@@ -202,7 +202,7 @@ describe("StatsExerciseDetailScreen", () => {
     }
   });
 
-  it("Ostatnie sesje: a timeline by month, identical sets folded, a gym badge only with several gyms (ADR 064)", () => {
+  it("Ostatnie sesje: a timeline by month, identical sets folded, the gym on each session (ADR 064, 084)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getAllByTestId("session-month").length).toBeGreaterThan(0);
     expect(screen.queryAllByTestId("session-gym")).toHaveLength(0);

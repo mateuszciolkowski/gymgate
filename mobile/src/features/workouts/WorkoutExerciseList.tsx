@@ -10,7 +10,7 @@ import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { canAddAllFromPlan } from "@/domain/planNext";
 import type { ItemMachineView } from "@/domain/machineSetups";
-import { SupersetFrame } from "./SupersetFrame";
+import { PAIR_GAP, SupersetFrame } from "./SupersetFrame";
 import { WorkoutItemCard, type ItemCardProps } from "./WorkoutItemCard";
 
 export type SwapChoice = { id: string; name: string };
@@ -36,6 +36,7 @@ interface Props {
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
   bodyKg?: ItemCardProps["bodyKg"];
+  gymId?: ItemCardProps["gymId"];
   /** Machine of each machine-type item (#304). */
   machineByItemId?: Map<string, ItemMachineView>;
   /** The workout's plan while it is in progress: cards without sets offer "Zamień" (#295). */
@@ -46,6 +47,8 @@ interface Props {
   onToggle: ItemCardProps["onToggle"];
   onAddSet: ItemCardProps["onAddSet"];
   onRevealRow?: ItemCardProps["onRevealRow"];
+  onExpanded?: ItemCardProps["onExpanded"];
+  onPlannedSetsDone?: ItemCardProps["onPlannedSetsDone"];
   /** Superset pairs (#341): open the pair dialog for an item / unlink its pair. */
   onLinkSuperset?: ItemCardProps["onLinkSuperset"];
   onUnlink?: ItemCardProps["onUnlink"];
@@ -54,7 +57,7 @@ interface Props {
   onDeleteItem: ItemCardProps["onDeleteItem"];
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number; nextName: string | null };
+  planRemaining?: { count: number; nextName?: string };
   onAddNext?: () => void;
   onAddAll?: () => void;
 }
@@ -70,6 +73,7 @@ export function WorkoutExerciseList({
   previousSetsByExerciseId,
   historyByExerciseId,
   bodyKg,
+  gymId,
   machineByItemId,
   swapPlan,
   plan,
@@ -77,6 +81,8 @@ export function WorkoutExerciseList({
   onToggle,
   onAddSet,
   onRevealRow,
+  onExpanded,
+  onPlannedSetsDone,
   onLinkSuperset,
   onUnlink,
   onUpdateSet,
@@ -97,9 +103,7 @@ export function WorkoutExerciseList({
           <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
-              {planRemaining.nextName ? (
-                <Text style={[styles.noneHint, styles.noneNext, { color: c.textMuted }]}>{`Kolejne z planu: ${planRemaining.nextName}`}</Text>
-              ) : null}
+              <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak chcesz iść przez plan?</Text>
               <View style={styles.noneActions}>
                 {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
@@ -107,8 +111,11 @@ export function WorkoutExerciseList({
                   </Button>
                 ) : null}
                 <Button variant="secondary" fullWidth testID="plan-empty-add-next" onPress={onAddNext}>
-                  Dodaj następne
+                  Po kolei
                 </Button>
+                {planRemaining.nextName ? (
+                  <Text style={[styles.noneHint, { color: c.textMuted }]}>Po kolei zaczyna od: {planRemaining.nextName}</Text>
+                ) : null}
               </View>
             </>
           ) : null}
@@ -123,36 +130,49 @@ export function WorkoutExerciseList({
           // The second exercise of a pair is shown right after the first (#341); a pair stands in one frame.
           const order = supersetDisplayOrder(items);
           const cards: ReactNode[] = [];
+          // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in
+          // the list, so opening one keeps its state (an unsaved note). A superset pair joins only inside its frame.
+          const joined = (a: number | undefined, b: number | undefined) =>
+            a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0];
           for (let pos = 0; pos < order.length; pos++) {
             const index = order[pos]!;
             const card = (i: number, p: number) => {
               const item = items[i]!;
+              const joinedAbove = joined(order[p - 1], i);
               return (
-                <WorkoutItemCard
-                  key={item.id}
-                  item={item}
-                  number={p + 1}
-                  canEdit={canEdit}
-                  isExpanded={expanded === item.id}
-                  stats={stats.get(item.exerciseId)}
-                  lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-                  previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-                  history={historyByExerciseId?.get(item.exerciseId)}
-                  bodyKg={bodyKg}
-                  machine={machineByItemId?.get(item.id)}
-                  swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
-                  onSwap={onSwap}
-                  onToggle={onToggle}
-                  onAddSet={onAddSet}
-                  onRevealRow={onRevealRow}
-                  supersetLabel={labels[i]}
-                  onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
-                  onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
-                  onUpdateSet={onUpdateSet}
-                  onDeleteSet={onDeleteSet}
-                  onDeleteItem={onDeleteItem}
-                  onUpdateNotes={onUpdateNotes}
-                />
+                // The gap differs inside a pair's frame.
+                <View key={item.id} style={joinedAbove && { marginTop: labels[i] ? -PAIR_GAP : -LIST_GAP }}>
+                  <WorkoutItemCard
+                    planned={!isCompleted}
+                    joinedAbove={joinedAbove}
+                    joinedBelow={joined(i, order[p + 1])}
+                    item={item}
+                    number={p + 1}
+                    canEdit={canEdit}
+                    isExpanded={expanded === item.id}
+                    stats={stats.get(item.exerciseId)}
+                    lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+                    previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+                    history={historyByExerciseId?.get(item.exerciseId)}
+                    bodyKg={bodyKg}
+                    gymId={gymId}
+                    machine={machineByItemId?.get(item.id)}
+                    swapChoices={swapPlan && item.sets.length === 0 ? swapChoices(swapPlan, item.exerciseId) : undefined}
+                    onSwap={onSwap}
+                    onToggle={onToggle}
+                    onAddSet={onAddSet}
+                    onRevealRow={onRevealRow}
+                    onExpanded={onExpanded}
+                    onPlannedSetsDone={onPlannedSetsDone}
+                    supersetLabel={labels[i]}
+                    onLinkSuperset={onLinkSuperset && supersetRole(items, i) === null ? onLinkSuperset : undefined}
+                    onUnlink={onUnlink && labels[i] ? onUnlink : undefined}
+                    onUpdateSet={onUpdateSet}
+                    onDeleteSet={onDeleteSet}
+                    onDeleteItem={onDeleteItem}
+                    onUpdateNotes={onUpdateNotes}
+                  />
+                </View>
               );
             };
             if (supersetRole(items, index) === "first") {
@@ -176,8 +196,10 @@ export function WorkoutExerciseList({
   );
 }
 
+const LIST_GAP = 12;
+
 const styles = StyleSheet.create({
-  list: { gap: 12 },
+  list: { gap: LIST_GAP },
   none: {
     alignItems: "center",
     paddingVertical: 48,
@@ -187,7 +209,6 @@ const styles = StyleSheet.create({
     borderStyle: "dashed",
   },
   noneTitle: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 22.5, marginBottom: 4 },
-  noneNext: { marginBottom: 12 },
-  noneActions: { alignSelf: "stretch", gap: 8, paddingHorizontal: 16 },
+  noneActions: { alignSelf: "stretch", gap: 8, marginTop: 8, paddingHorizontal: 16 },
   noneHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

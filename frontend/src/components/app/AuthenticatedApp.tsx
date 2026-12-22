@@ -31,8 +31,12 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
+import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedCard, useCoachNotices } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { useViewScroll } from "@/hooks/useViewScroll";
+import { PLAN_GONE } from "@/utils/planGone";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
 import { SyncFailureBanner } from "./SyncFailureBanner";
@@ -51,7 +55,9 @@ interface AuthenticatedAppProps {
 }
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
-const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu"];
+const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu", "clients"];
+
+const startError = (error: unknown) => (error instanceof Error && error.message === PLAN_GONE ? PLAN_GONE : "Nie udało się utworzyć treningu");
 
 export function AuthenticatedApp({
   activeTab,
@@ -62,8 +68,15 @@ export function AuthenticatedApp({
   setTheme,
 }: AuthenticatedAppProps) {
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard();
-  const changeTab = (tab: TabType) => requestLeave(() => setActiveTab(tab));
-  const { user: authUser } = useAuth();
+  // "Podopieczni" chosen while a trainee is open goes back to the list.
+  const [clientsVisit, setClientsVisit] = useState(0);
+  const changeTab = (tab: TabType) =>
+    requestLeave(() => {
+      if (tab === "clients") setClientsVisit((n) => n + 1);
+      setActiveTab(tab);
+    });
+  useEffect(() => forgetIsCoach, []);
+  const { user: authUser, refreshUser, setActivePlanKey } = useAuth();
   const {
     createWorkout,
     createExercise,
@@ -77,6 +90,7 @@ export function AuthenticatedApp({
     failedSyncOperations,
     dismissSyncFailures,
     syncNow,
+    refetchAll,
     isOnline,
     pendingSyncCount,
     plans,
@@ -124,6 +138,13 @@ export function AuthenticatedApp({
     setScreen("plans");
     setActiveTab("plans");
   };
+  const closePlanForm = () => {
+    setPlanDraft(null);
+    setEditingPlan(null);
+    setNewDayOf(null);
+    setScreen(editingProgramId ? "plan-edit" : "plans");
+    if (!editingProgramId) setActiveTab("plans");
+  };
   const openExercise = (exerciseId: string, origin: "exercises" | "stats") => {
     setSelectedStatsExerciseId(exerciseId);
     setExerciseDetailOrigin(origin);
@@ -136,6 +157,70 @@ export function AuthenticatedApp({
     setBodyWeightOrigin(origin);
     setScreen("body-weight");
   };
+  /** "Wróć" of the open sub-screen, also run by the browser's back (ADR 077). Tab screens have none. */
+  const goBack = () => {
+    switch (screen) {
+      case "workout-detail":
+        // Back to the tab the workout was opened from (Start, Treningi, Plany).
+        setSelectedWorkoutId(null);
+        return setScreen(activeTab);
+      case "add-exercise":
+        return requestLeave(() => setScreen(addExerciseOrigin));
+      case "edit-exercise":
+        return requestLeave(() => {
+          setEditingExercise(null);
+          setScreen("stats-exercise-detail");
+        });
+      case "stats-exercise-detail":
+        setSelectedStatsExerciseId(null);
+        return setScreen(exerciseDetailOrigin);
+      case "gym-weights":
+        return setScreen("stats");
+      case "account":
+        return requestLeave(() => setScreen("menu"));
+      case "training-settings":
+        return setScreen("menu");
+      case "body-weight":
+        return setScreen(bodyWeightOrigin);
+      case "plan-edit":
+        return requestLeave(closePlanEdit);
+      case "plan-form":
+        return requestLeave(closePlanForm);
+      default:
+        return undefined;
+    }
+  };
+  /** How many screens deep the open one is under its tab: one step of "back" each. */
+  const screenDepth = ((): number => {
+    const planForm = editingProgramId ? 2 : 1;
+    switch (screen) {
+      case "workout-detail":
+      case "stats-exercise-detail":
+      case "gym-weights":
+      case "account":
+      case "training-settings":
+      case "plan-edit":
+        return 1;
+      case "edit-exercise":
+        return 2;
+      case "body-weight":
+        return bodyWeightOrigin === "home" ? 1 : 2;
+      case "plan-form":
+        return planForm;
+      case "add-exercise":
+        return addExerciseOrigin === "exercises" ? 1 : addExerciseOrigin === "plan-form" ? planForm + 1 : 2;
+      default:
+        return 0;
+    }
+  })();
+  useBackLayer(activeTab !== "home", () => changeTab("home"), "tab");
+  useBackLayer(screenDepth >= 1, goBack, "screen");
+  useBackLayer(screenDepth >= 2, goBack, "screen");
+  useBackLayer(screenDepth >= 3, goBack, "screen");
+  useViewScroll(
+    screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen,
+    screenDepth,
+  );
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [staleWorkout, setStaleWorkout] = useState<Workout | null>(null);
@@ -167,11 +252,14 @@ export function AuthenticatedApp({
     }
   }, [activeWorkoutId, isLoading, getWorkout]);
 
-  const activeWorkout = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
-  const workoutStartedAt =
-    activeWorkout && activeWorkout.status !== "COMPLETED"
-      ? activeWorkout.createdAt
-      : null;
+  const storedActive = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
+  const activeWorkout = storedActive && storedActive.status !== "COMPLETED" ? storedActive : null;
+  const coachNews = useCoachNotices({
+    isOnline,
+    // Until the local data is read a running workout is not known yet.
+    isTraining: isLoading || !!activeWorkout,
+    refresh: () => Promise.all([refetchAll(), refreshUser()]),
+  });
 
   const handleCompleteStaleWorkout = async () => {
     if (!staleWorkout) return;
@@ -197,14 +285,15 @@ export function AuthenticatedApp({
 
   const handleDismissStaleWorkout = () => setStaleWorkout(null);
 
-  const handleAddWorkoutClick = () => {
-    if (activeWorkout && activeWorkout.status !== "COMPLETED") {
-      setSelectedWorkoutId(activeWorkoutId);
-      setScreen("workout-detail");
-    } else {
-      setIsWorkoutFormOpen(true);
-    }
-  };
+  const handleAddWorkoutClick = () =>
+    requestLeave(() => {
+      if (activeWorkout && activeWorkout.status !== "COMPLETED") {
+        setSelectedWorkoutId(activeWorkoutId);
+        setScreen("workout-detail");
+      } else {
+        setIsWorkoutFormOpen(true);
+      }
+    });
 
   const handleCreateWorkout = async (data: {
     workoutName?: string;
@@ -219,7 +308,7 @@ export function AuthenticatedApp({
       setSelectedWorkoutId(newWorkout.id);
       setScreen("workout-detail");
     } catch (error) {
-      showToast("Nie udało się utworzyć treningu");
+      showToast(startError(error));
       // Re-throw so the modal unlocks its button and allows retrying.
       throw error;
     }
@@ -233,12 +322,12 @@ export function AuthenticatedApp({
       const id = await startWorkoutFromPlan(plan, {
         activeWorkout: activeWorkout ?? null,
         createWorkout,
-        copy: { plans, userId: authUser?.id ?? "", duplicatePlan },
+        copy: { plans, userId: authUser?.id ?? "", duplicatePlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey },
       });
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
-    } catch {
-      showToast("Nie udało się utworzyć treningu");
+    } catch (error) {
+      showToast(startError(error));
     }
   };
 
@@ -265,11 +354,7 @@ export function AuthenticatedApp({
       return (
         <WorkoutDetailScreen
           workoutId={selectedWorkout.id}
-          // Back to the tab the workout was opened from (Start, Treningi, Plany).
-          onBack={() => {
-            setSelectedWorkoutId(null);
-            setScreen(activeTab);
-          }}
+          onBack={goBack}
           onCreateNewExercise={() => {
             setAddExerciseOrigin("workout-detail");
             setScreen("add-exercise");
@@ -284,7 +369,7 @@ export function AuthenticatedApp({
       return (
         <AddExerciseScreen
           isAdmin={authUser?.isAdmin}
-          onBack={() => requestLeave(() => setScreen(addExerciseOrigin))}
+          onBack={goBack}
           // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onAddExercise={async (data) => {
             const newExercise = await createExercise(data);
@@ -303,12 +388,7 @@ export function AuthenticatedApp({
       return (
         <EditExerciseScreen
           exercise={editingExercise}
-          onBack={() =>
-            requestLeave(() => {
-              setEditingExercise(null);
-              setScreen("stats-exercise-detail");
-            })
-          }
+          onBack={goBack}
           // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onUpdate={async (id, data) => {
             await updateExercise(id, data);
@@ -337,10 +417,7 @@ export function AuthenticatedApp({
           key={selectedStatsExerciseId}
           // An exercise created offline keeps its temp id here; after sync the list and workouts use the server id.
           exerciseId={resolveExerciseId(selectedStatsExerciseId)}
-          onBack={() => {
-            setSelectedStatsExerciseId(null);
-            setScreen(exerciseDetailOrigin);
-          }}
+          onBack={goBack}
           onEdit={(exercise) => {
             setEditingExercise(exercise);
             setScreen("edit-exercise");
@@ -352,19 +429,19 @@ export function AuthenticatedApp({
     }
 
     if (screen === "gym-weights") {
-      return <GymWeightsScreen onBack={() => setScreen("stats")} onOpenExercise={(id) => openExercise(id, "stats")} />;
+      return <GymWeightsScreen onBack={goBack} onOpenExercise={(id) => openExercise(id, "stats")} />;
     }
 
     if (screen === "account") {
-      return <AccountScreen onBack={() => requestLeave(() => setScreen("menu"))} />;
+      return <AccountScreen onBack={goBack} />;
     }
 
     if (screen === "training-settings") {
-      return <TrainingSettingsScreen onBack={() => setScreen("menu")} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
+      return <TrainingSettingsScreen onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
     }
 
     if (screen === "body-weight") {
-      return <BodyWeightScreen onBack={() => setScreen(bodyWeightOrigin)} />;
+      return <BodyWeightScreen onBack={goBack} />;
     }
 
     if (screen === "plan-edit" && editingProgramId) {
@@ -372,39 +449,32 @@ export function AuthenticatedApp({
         <PlanEditScreen
           programId={editingProgramId}
           draftName={draftProgramName}
-          onBack={closePlanEdit}
-          onCreatePlan={(day) => {
+          onBack={goBack}
+          onCreatePlan={(day) => requestLeave(() => {
             // "+ Dodaj dzień" (ADR 070): a new day of that plan; a draft plan keeps its (renamed) name.
             if (draftProgramName !== null) setDraftProgramName(day.programName);
             setNewDayOf(day);
             setPlanDraft(null);
             setEditingPlan(null);
             setScreen("plan-form");
-          }}
-          onEditPlan={(plan) => {
+          })}
+          onEditPlan={(plan) => requestLeave(() => {
             setNewDayOf(null);
             setPlanDraft(null);
             setEditingPlan(plan);
             setScreen("plan-form");
-          }}
+          })}
         />
       );
     }
 
     if (screen === "plan-form") {
-      const closePlanForm = () => {
-        setPlanDraft(null);
-        setEditingPlan(null);
-        setNewDayOf(null);
-        setScreen(editingProgramId ? "plan-edit" : "plans");
-        if (!editingProgramId) setActiveTab("plans");
-      };
       return (
         <PlanFormScreen
           editingPlan={editingPlan}
           initialDraft={planDraft}
           newDayOf={newDayOf}
-          onBack={() => requestLeave(closePlanForm)}
+          onBack={goBack}
           onSaved={() => {
             // The first day saved makes a new plan a real one (ADR 070).
             setDraftProgramName(null);
@@ -435,6 +505,8 @@ export function AuthenticatedApp({
             }}
             onNewWorkout={handleAddWorkoutClick}
             onStartPlan={(plan) => void handleStartFromPlan(plan)}
+            onOpenPlans={() => changeTab("plans")}
+            coachNews={<PlanChangedCard {...coachNews} />}
           />
         );
       // Historia and Statystyki are two views of the Treningi tab (ADR 057).
@@ -495,8 +567,11 @@ export function AuthenticatedApp({
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
+            onOpenClients={() => changeTab("clients")}
           />
         );
+      case "clients":
+        return <CoachPanel key={clientsVisit} requestLeave={requestLeave} />;
       default:
         return renderTrainingsScreen();
     }
@@ -530,7 +605,6 @@ export function AuthenticatedApp({
         <NavigationDrawer
           isOpen={isDrawerOpen}
           onClose={() => setIsDrawerOpen(false)}
-          onOpen={() => setIsDrawerOpen(true)}
           activeTab={activeTab}
           onNavigate={changeTab}
           theme={theme}
@@ -548,8 +622,7 @@ export function AuthenticatedApp({
           onTabChange={changeTab}
           onAddWorkout={handleAddWorkoutClick}
           isWorkoutDetail={screen === "workout-detail"}
-          hasActiveWorkout={!!workoutStartedAt}
-          workoutStartedAt={workoutStartedAt}
+          activeWorkout={activeWorkout}
         />
         )
       }
@@ -563,6 +636,8 @@ export function AuthenticatedApp({
           onSubmit={handleCreateWorkout}
         />
       )}
+
+      <CoachInviteLink />
 
       {staleWorkout && (
         <StaleWorkoutDialog

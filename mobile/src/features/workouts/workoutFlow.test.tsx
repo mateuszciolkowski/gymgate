@@ -1,0 +1,217 @@
+import { useEffect as mockUseEffect, useState as mockUseState } from "react";
+import { act, fireEvent, screen } from "@testing-library/react-native";
+import { addExercisesWithPairs, addItem, addSet, createPlan, getWorkout } from "@/db/repositories";
+import { setProgressionStore } from "@/features/settings/progressionStore";
+import { seedExercise, setupWorld } from "@/db/testing";
+import type { Ctx, Db } from "@/db/types";
+import { renderThemed } from "@/ui/testUtils";
+import { startFromPlan } from "./startFromPlan";
+import { WorkoutScreen } from "./WorkoutScreen";
+
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null }));
+jest.mock("react-native-keyboard-controller", () =>
+  jest.requireActual("react-native-keyboard-controller/jest"),
+);
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  usePanGesture: () => ({}),
+}));
+jest.mock("react-native-worklets", () => ({
+  ...jest.requireActual("react-native-worklets"),
+  scheduleOnRN: (fn: (...a: unknown[]) => void, ...a: unknown[]) => fn(...a),
+}));
+jest.mock("@/ui/haptics", () => ({ tapHaptic: () => undefined, successHaptic: () => undefined }));
+jest.mock("expo-sqlite/kv-store", () => ({
+  __esModule: true,
+  default: { getItemSync: () => null, setItemSync: () => undefined },
+}));
+const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(), push: jest.fn() };
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  usePreventRemove: jest.fn(),
+}));
+const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
+// Reads re-run after every write, like the live queries of the app.
+const mockListeners = new Set<() => void>();
+jest.mock("@/providers", () => ({
+  useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
+  useDbQuery: (read: (db: Db) => unknown) => {
+    const [, tick] = mockUseState(0);
+    mockUseEffect(() => {
+      const l = () => tick((n) => n + 1);
+      mockListeners.add(l);
+      return () => void mockListeners.delete(l);
+    }, []);
+    return read(mockWorld.ctx.db);
+  },
+  useAction: () => (run: (ctx: Ctx) => unknown) => {
+    const result = run(mockWorld.ctx);
+    mockListeners.forEach((l) => l());
+    return result;
+  },
+  useSession: () => ({ session: { api: {} } }),
+}));
+
+let device: Map<string, string>;
+beforeEach(() => {
+  jest.useFakeTimers();
+  device = new Map([["gymgate-rest-offered", "1"]]);
+  setProgressionStore({ getItemSync: (k) => device.get(k) ?? null, setItemSync: (k, v) => void device.set(k, v) });
+});
+afterEach(() => {
+  setProgressionStore(null);
+  jest.useRealTimers();
+});
+
+/** A workout started from a plan of three exercises, three planned sets each. */
+function started() {
+  const w = setupWorld({});
+  mockWorld.ctx = w.ctx;
+  for (const [id, name] of [["e1", "Wyciskanie"], ["e2", "Rozpiętki"], ["e3", "Przysiad"], ["e4", "Uginanie"]]) seedExercise(w.db, id!, name!);
+  const plan = createPlan(w.ctx, { name: "Klatka", exerciseIds: ["e1", "e2", "e3"], isPublic: false });
+  const workout = startFromPlan(w.ctx, plan);
+  addExercisesWithPairs(w.ctx, workout.id, ["e1", "e2", "e3"]);
+  const itemId = (n: number) => getWorkout(w.db, workout.id)!.items[n - 1]!.id;
+  const log = (n: number, times: number) => {
+    for (let i = 0; i < times; i++) addSet(w.ctx, itemId(n), { weight: 50, repetitions: 5 });
+  };
+  return { ...w, workout, log };
+}
+const isOpen = (n: number) => screen.queryByTestId(`add-set-${n}`) !== null;
+const saveSet = async (n: number) => {
+  await fireEvent.press(screen.getByTestId(`add-set-${n}`));
+  if (!screen.queryByTestId("draft-weight")) return;
+  await fireEvent.changeText(screen.getByTestId("draft-weight"), "50");
+  await fireEvent.changeText(screen.getByTestId("draft-reps"), "5");
+  await fireEvent.press(screen.getByTestId("draft-confirm"));
+};
+
+describe("a workout in progress leads from one exercise to the next (ADR 076)", () => {
+  it("opens the first exercise at once; no banner while nothing of the plan is missing", async () => {
+    const { workout } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]);
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
+    expect(screen.queryByTestId("plan-add-next")).toBeNull();
+  });
+
+  it("coming back opens the first unfinished exercise", async () => {
+    const { workout, log } = started();
+    log(1, 3);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect([1, 2, 3].map(isOpen)).toEqual([false, true, false]);
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("1 z 3 ćwiczeń zrobione");
+  });
+
+  it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {
+    const { workout, log } = started();
+    log(1, 2);
+    log(3, 3);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("item-header-2"));
+    log(2, 2);
+    await fireEvent.press(screen.getByTestId("item-header-2"));
+    await fireEvent.press(screen.getByTestId("item-header-2"));
+    await saveSet(2);
+    expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]); // wraps round to the one left out
+    await saveSet(1);
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("3 z 3 ćwiczeń zrobione");
+    expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]);
+  });
+
+  it("an exercise added later opens by itself", async () => {
+    const { workout } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await act(async () => {
+      addItem(mockWorld.ctx, workout.id, "e4");
+      mockListeners.forEach((l) => l());
+    });
+    expect([1, 2, 3, 4].map(isOpen)).toEqual([false, false, false, true]);
+  });
+
+  it("'⋯' opens the notes, the plan's exercises and the delete question once the menu is gone", async () => {
+    const { workout } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("workout-more"));
+    expect(screen.getByTestId("plan-progress-button")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("workout-delete"));
+    await act(async () => jest.advanceTimersByTime(500));
+    expect(screen.getByText("Usunąć trening?")).toBeOnTheScreen();
+  });
+});
+
+describe("the rest timer is offered once per device (ADR 076)", () => {
+  it("after the first saved set; the next set takes it away and it never comes back", async () => {
+    device.delete("gymgate-rest-offered");
+    const { workout } = started();
+    const view = await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    await saveSet(1);
+    expect(screen.getByTestId("rest-offer")).toBeOnTheScreen();
+    await saveSet(1);
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    await saveSet(1);
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    expect(device.get("gymgate-rest-timer")).toBeUndefined();
+    await view.unmount();
+  });
+
+  it("'Włącz timer' turns it on and counts from the set; 'Nie, dzięki' closes it", async () => {
+    device.delete("gymgate-rest-offered");
+    const { workout } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await saveSet(1);
+    await act(async () => jest.advanceTimersByTime(10_000));
+    await fireEvent.press(screen.getByTestId("rest-offer-yes"));
+    expect(device.get("gymgate-rest-timer")).toBe("1");
+    expect(screen.getByTestId("rest-timer-time")).toHaveTextContent("1:20");
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+  });
+
+  it("not when the timer was already switched off in the settings", async () => {
+    device.delete("gymgate-rest-offered");
+    device.set("gymgate-rest-timer", "0");
+    const { workout } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await saveSet(1);
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+  });
+});
+
+describe("an empty workout from a plan: all at once or one by one (ADR 083)", () => {
+  function empty() {
+    const w = setupWorld();
+    mockWorld.ctx = w.ctx;
+    for (const [id, name] of [["e1", "Wyciskanie"], ["e2", "Rozpiętki"], ["e3", "Przysiad"]]) seedExercise(w.db, id!, name!);
+    const plan = createPlan(w.ctx, { name: "Klatka", exerciseIds: ["e1", "e2", "e3"], isPublic: false });
+    const workout = startFromPlan(w.ctx, plan);
+    return { ...w, workout, ids: () => getWorkout(w.db, workout.id)!.items.map((i) => i.exerciseId) };
+  }
+
+  it("two quick taps on 'Dodaj wszystkie' add each exercise once", async () => {
+    const { workout, ids } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.queryByTestId("plan-add-next")).toBeNull();
+    const press = screen.getByTestId("plan-empty-add-all");
+    // Both taps land before the screen is drawn again.
+    await act(async () => {
+      press.props.onClick();
+      press.props.onClick();
+    });
+    expect(ids()).toEqual(["e1", "e2", "e3"]);
+    expect(isOpen(1)).toBe(true);
+  });
+
+  it("'Po kolei' opens the first exercise, the bar counts the whole plan and the banner has the next one", async () => {
+    const { workout, ids } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.getByText(/Po kolei zaczyna od: Wyciskanie/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
+    expect(ids()).toEqual(["e1"]);
+    expect(isOpen(1)).toBe(true);
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
+    await fireEvent.press(screen.getByTestId("plan-add-next"));
+    expect(ids()).toEqual(["e1", "e2"]);
+  });
+});

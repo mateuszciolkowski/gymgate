@@ -15,6 +15,8 @@ appId: com.gymgate.app
       - tapOn:
           id: "bar-continue-workout"
       - tapOn:
+          id: "workout-more"
+      - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
       - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
@@ -39,6 +41,8 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-submit"
 - assertVisible: "Gym X"
+- tapOn:
+    id: "workout-more"
 - tapOn:
     id: "workout-edit"
 - assertVisible: "Aktywny trening"
@@ -74,7 +78,7 @@ appId: com.gymgate.app
     commands:
       - tapOn:
           id: "draft-confirm"
-      - assertVisible: "Edytuj serię 1"
+      - assertVisible: "Edytuj serię 1.*"
 - scroll
 - scrollUntilVisible:
     element:

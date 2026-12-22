@@ -124,7 +124,7 @@ Per-operation results (`data.results[]`, always HTTP 200):
 |---|---|---|
 | `applied` | done | none |
 | `duplicate` | replay of an applied operation, nothing done | none |
-| `superseded` | a newer change is on the server, `current` is its row | none |
+| `superseded` | a newer change is on the server, or a coach sent the plan later ([coach process](../coach/process.md)), `current` is its row | none |
 | `rejected` | permanent refusal, `error` is the message, `current` the server row or null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
 Examples of the representative operation: `workout.create` with `startedAt` older than 30 days
@@ -138,7 +138,7 @@ changes only the fields it carries. And
 `profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
 the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026);
 `profile.setBodyWeight` sets or removes one day of the body weight log, merged the same way (ADR 038);
-`profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067).
+`profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067); a plan that no longer exists answers `superseded`.
 
 ### Change log (triggers)
 
@@ -335,7 +335,7 @@ Wyniki operacji (`data.results[]`, zawsze HTTP 200):
 |---|---|---|
 | `applied` | wykonana | brak |
 | `duplicate` | powtórka wykonanej operacji, nic nie zrobiono | brak |
-| `superseded` | na serwerze jest nowsza zmiana, `current` to jej wiersz | brak |
+| `superseded` | na serwerze jest nowsza zmiana albo trener wysłał plan później ([proces trenera](../coach/process.md)), `current` to jej wiersz | brak |
 | `rejected` | trwała odmowa, `error` to komunikat, `current` wiersz z serwera albo null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
 Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż 30 dni jest
@@ -349,7 +349,7 @@ zmienia tylko pola, które niesie. A
 `profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`
 cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026);
 `profile.setBodyWeight` ustawia albo usuwa jeden dzień dziennika wagi ciała, scalany tak samo (ADR 038);
-`profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067).
+`profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067); plan, którego już nie ma, daje `superseded`.
 
 ### Dziennik zmian (wyzwalacze)
 

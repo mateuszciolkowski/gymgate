@@ -89,6 +89,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -120,6 +122,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -150,6 +154,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #34D399;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(52, 211, 153, 0.12);
   --gg-active-bg:      rgba(52, 211, 153, 0.08);
   --gg-error:          #F26464;
@@ -180,6 +186,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -210,6 +218,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -240,6 +250,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -270,6 +282,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -302,6 +316,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #38BDF8;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(56, 189, 248, 0.12);
   --gg-active-bg: rgba(56, 189, 248, 0.08);
   --gg-error: #F26464;
@@ -365,6 +381,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #38BDF8;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(56, 189, 248, 0.12);
   --gg-active-bg: rgba(56, 189, 248, 0.08);
   --gg-error: #C62828;
@@ -428,6 +446,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #5EC8E5;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(94, 200, 229, 0);
   --gg-active-bg: rgba(94, 200, 229, 0.08);
   --gg-error: #F26464;
@@ -491,6 +511,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #5EC8E5;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(94, 200, 229, 0);
   --gg-active-bg: rgba(94, 200, 229, 0.08);
   --gg-error: #C62828;
@@ -554,6 +576,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #4FE3C1;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(79, 227, 193, 0.12);
   --gg-active-bg: rgba(79, 227, 193, 0.08);
   --gg-error: #F26464;
@@ -617,6 +641,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #4FE3C1;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(79, 227, 193, 0.12);
   --gg-active-bg: rgba(79, 227, 193, 0.08);
   --gg-error: #C62828;
@@ -680,6 +706,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #F2C230;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(242, 194, 48, 0.12);
   --gg-active-bg: rgba(242, 194, 48, 0.08);
   --gg-error: #F26464;
@@ -748,6 +776,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #F2C230;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(242, 194, 48, 0.12);
   --gg-active-bg: rgba(242, 194, 48, 0.08);
   --gg-error: #C62828;
@@ -790,6 +820,305 @@
   --gg-tile-aspect: 1;
   --gg-tile-ring: inset 0 0 0 5px rgba(0, 0, 0, 0.22);
 }
+
+/* ─── CALM THEMES (ADR 082): each in a dark and a light variant. The surfaces carry the colour, the accent stays rare;
+   DM Sans everywhere, only radii, the tab marker and the icon set differ from the classic themes. ─── */
+/* Kreda (ciemny) */
+.kreda-dark {
+  --gg-bg: #171A1C;
+  --gg-surface: #232528;
+  --gg-surface2: #2E3133;
+  --gg-surface3: #3F4144;
+  --gg-border: rgba(255, 255, 255, 0.07);
+  --gg-border-med: rgba(255, 255, 255, 0.15);
+  --gg-border-strong: rgba(255, 255, 255, 0.26);
+  --gg-text: #F2F3F5;
+  --gg-text-sub: #C5C7CA;
+  --gg-text-muted: #ADB0B3;
+  --gg-a1: #F3F0E8;
+  --gg-a2: #F5D67B;
+  --gg-btn-bg: #F3F0E8;
+  --gg-btn-hover: #DAD6CB;
+  --gg-on-accent: #1B1C1E;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(245, 214, 123, 0.1);
+  --gg-record-text: #F5D67B;
+  --gg-nav-bg: rgba(35, 37, 40, 0.92);
+  --gg-shadow: none;
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.40);
+  --gg-active-border: #8CC8F0;
+  --gg-on-active: #000000;
+  --gg-success: #5FE08F;
+  --gg-active-glow: rgba(140, 200, 240, 0.12);
+  --gg-active-bg: rgba(140, 200, 240, 0.08);
+  --gg-error: #FF9C96;
+  --gg-radius-sm: 6px;
+  --gg-radius-md: 10px;
+  --gg-radius-lg: 12px;
+  --gg-nav-indicator: color;
+  --gg-icon-set: default;
+}
+
+/* Kreda (jasny) */
+.kreda-light {
+  --gg-bg: #F6F4F1;
+  --gg-surface: #FEFDFC;
+  --gg-surface2: #EEEDE8;
+  --gg-surface3: #E0DED8;
+  --gg-border: rgba(0, 0, 0, 0.06);
+  --gg-border-med: rgba(0, 0, 0, 0.13);
+  --gg-border-strong: rgba(0, 0, 0, 0.22);
+  --gg-text: #211F1A;
+  --gg-text-sub: #4C4A44;
+  --gg-text-muted: #5B5953;
+  --gg-a1: #24272D;
+  --gg-a2: #2450A8;
+  --gg-btn-bg: #24272D;
+  --gg-btn-hover: #3A3E46;
+  --gg-on-accent: #FFFFFF;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(36, 80, 168, 0.07);
+  --gg-record-text: #2450A8;
+  --gg-nav-bg: rgba(254, 253, 252, 0.92);
+  --gg-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
+  --gg-active-border: #B45309;
+  --gg-on-active: #FFFFFF;
+  --gg-success: #14602F;
+  --gg-active-glow: rgba(180, 83, 9, 0.12);
+  --gg-active-bg: rgba(180, 83, 9, 0.08);
+  --gg-error: #B3261E;
+  --gg-radius-sm: 6px;
+  --gg-radius-md: 10px;
+  --gg-radius-lg: 12px;
+  --gg-nav-indicator: color;
+  --gg-icon-set: default;
+}
+
+/* Las (ciemny) */
+.las-dark {
+  --gg-bg: #0F2017;
+  --gg-surface: #1D2D24;
+  --gg-surface2: #28392F;
+  --gg-surface3: #384A40;
+  --gg-border: rgba(255, 255, 255, 0.07);
+  --gg-border-med: rgba(255, 255, 255, 0.15);
+  --gg-border-strong: rgba(255, 255, 255, 0.26);
+  --gg-text: #EFF5F1;
+  --gg-text-sub: #BCCCC2;
+  --gg-text-muted: #A3B5AA;
+  --gg-a1: #F2C45A;
+  --gg-a2: #F7D27C;
+  --gg-btn-bg: #F2C45A;
+  --gg-btn-hover: #DDAE42;
+  --gg-on-accent: #1F1703;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(247, 210, 124, 0.1);
+  --gg-record-text: #F7D27C;
+  --gg-nav-bg: rgba(29, 45, 36, 0.92);
+  --gg-shadow: none;
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.40);
+  --gg-active-border: #8CC8F0;
+  --gg-on-active: #000000;
+  --gg-success: #5FE08F;
+  --gg-active-glow: rgba(140, 200, 240, 0.12);
+  --gg-active-bg: rgba(140, 200, 240, 0.08);
+  --gg-error: #FF9C96;
+  --gg-radius-sm: 8px;
+  --gg-radius-md: 14px;
+  --gg-radius-lg: 20px;
+  --gg-nav-indicator: fill;
+  --gg-icon-set: solid;
+}
+
+/* Las (jasny) */
+.las-light {
+  --gg-bg: #F5F3E9;
+  --gg-surface: #FDFCFA;
+  --gg-surface2: #ECE9DC;
+  --gg-surface3: #DBD8C9;
+  --gg-border: rgba(0, 0, 0, 0.06);
+  --gg-border-med: rgba(0, 0, 0, 0.13);
+  --gg-border-strong: rgba(0, 0, 0, 0.22);
+  --gg-text: #231F12;
+  --gg-text-sub: #4E4A3D;
+  --gg-text-muted: #5D5A4B;
+  --gg-a1: #235C41;
+  --gg-a2: #235C41;
+  --gg-btn-bg: #235C41;
+  --gg-btn-hover: #1B4A34;
+  --gg-on-accent: #FFFFFF;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(35, 92, 65, 0.07);
+  --gg-record-text: #235C41;
+  --gg-nav-bg: rgba(253, 252, 250, 0.92);
+  --gg-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
+  --gg-active-border: #A34E08;
+  --gg-on-active: #FFFFFF;
+  --gg-success: #14602F;
+  --gg-active-glow: rgba(163, 78, 8, 0.12);
+  --gg-active-bg: rgba(163, 78, 8, 0.08);
+  --gg-error: #B3261E;
+  --gg-radius-sm: 8px;
+  --gg-radius-md: 14px;
+  --gg-radius-lg: 20px;
+  --gg-nav-indicator: fill;
+  --gg-icon-set: solid;
+}
+
+/* Piernik (ciemny) */
+.piernik-dark {
+  --gg-bg: #231610;
+  --gg-surface: #31231D;
+  --gg-surface2: #3C2E28;
+  --gg-surface3: #4F4039;
+  --gg-border: rgba(255, 255, 255, 0.07);
+  --gg-border-med: rgba(255, 255, 255, 0.15);
+  --gg-border-strong: rgba(255, 255, 255, 0.26);
+  --gg-text: #F8F2EF;
+  --gg-text-sub: #D3C4BD;
+  --gg-text-muted: #BCACA4;
+  --gg-a1: #F3AE85;
+  --gg-a2: #F8C3A2;
+  --gg-btn-bg: #F3AE85;
+  --gg-btn-hover: #E0976C;
+  --gg-on-accent: #2A1206;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(248, 195, 162, 0.1);
+  --gg-record-text: #F8C3A2;
+  --gg-nav-bg: rgba(49, 35, 29, 0.92);
+  --gg-shadow: none;
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.40);
+  --gg-active-border: #8FD6B4;
+  --gg-on-active: #000000;
+  --gg-success: #5FE08F;
+  --gg-active-glow: rgba(143, 214, 180, 0.12);
+  --gg-active-bg: rgba(143, 214, 180, 0.08);
+  --gg-error: #FF9C96;
+  --gg-radius-sm: 10px;
+  --gg-radius-md: 16px;
+  --gg-radius-lg: 22px;
+  --gg-nav-indicator: dot;
+  --gg-icon-set: default;
+}
+
+/* Piernik (jasny) */
+.piernik-light {
+  --gg-bg: #F7F0E8;
+  --gg-surface: #FDFBF9;
+  --gg-surface2: #EFE5DC;
+  --gg-surface3: #DFD3C9;
+  --gg-border: rgba(0, 0, 0, 0.06);
+  --gg-border-med: rgba(0, 0, 0, 0.13);
+  --gg-border-strong: rgba(0, 0, 0, 0.22);
+  --gg-text: #271D13;
+  --gg-text-sub: #53483E;
+  --gg-text-muted: #63574D;
+  --gg-a1: #8F4220;
+  --gg-a2: #8F4220;
+  --gg-btn-bg: #8F4220;
+  --gg-btn-hover: #763417;
+  --gg-on-accent: #FFFFFF;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(143, 66, 32, 0.07);
+  --gg-record-text: #8F4220;
+  --gg-nav-bg: rgba(253, 251, 249, 0.92);
+  --gg-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
+  --gg-active-border: #1F6B4E;
+  --gg-on-active: #FFFFFF;
+  --gg-success: #14602F;
+  --gg-active-glow: rgba(31, 107, 78, 0.12);
+  --gg-active-bg: rgba(31, 107, 78, 0.08);
+  --gg-error: #B3261E;
+  --gg-radius-sm: 10px;
+  --gg-radius-md: 16px;
+  --gg-radius-lg: 22px;
+  --gg-nav-indicator: dot;
+  --gg-icon-set: default;
+}
+
+/* Fiord (ciemny) */
+.fiord-dark {
+  --gg-bg: #071F28;
+  --gg-surface: #152C36;
+  --gg-surface2: #213943;
+  --gg-surface3: #324A54;
+  --gg-border: rgba(255, 255, 255, 0.07);
+  --gg-border-med: rgba(255, 255, 255, 0.15);
+  --gg-border-strong: rgba(255, 255, 255, 0.26);
+  --gg-text: #EDF5F9;
+  --gg-text-sub: #B5CCD5;
+  --gg-text-muted: #9CB4BE;
+  --gg-a1: #7FD8DE;
+  --gg-a2: #9BE4E8;
+  --gg-btn-bg: #7FD8DE;
+  --gg-btn-hover: #66C3CA;
+  --gg-on-accent: #04211F;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(155, 228, 232, 0.1);
+  --gg-record-text: #9BE4E8;
+  --gg-nav-bg: rgba(21, 44, 54, 0.92);
+  --gg-shadow: none;
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.40);
+  --gg-active-border: #F6B96B;
+  --gg-on-active: #000000;
+  --gg-success: #5FE08F;
+  --gg-active-glow: rgba(246, 185, 107, 0.12);
+  --gg-active-bg: rgba(246, 185, 107, 0.08);
+  --gg-error: #FF9C96;
+  --gg-radius-sm: 8px;
+  --gg-radius-md: 12px;
+  --gg-radius-lg: 18px;
+  --gg-nav-indicator: fill;
+  --gg-icon-set: default;
+}
+
+/* Fiord (jasny) */
+.fiord-light {
+  --gg-bg: #EAF3F6;
+  --gg-surface: #FBFDFE;
+  --gg-surface2: #DFE9ED;
+  --gg-surface3: #CCD8DD;
+  --gg-border: rgba(0, 0, 0, 0.06);
+  --gg-border-med: rgba(0, 0, 0, 0.13);
+  --gg-border-strong: rgba(0, 0, 0, 0.22);
+  --gg-text: #162125;
+  --gg-text-sub: #414D51;
+  --gg-text-muted: #4F5C60;
+  --gg-a1: #0F6470;
+  --gg-a2: #0F6470;
+  --gg-btn-bg: #0F6470;
+  --gg-btn-hover: #0B515B;
+  --gg-on-accent: #FFFFFF;
+  --gg-tag-bg: var(--gg-surface2);
+  --gg-tag-text: var(--gg-text-sub);
+  --gg-record-bg: rgba(15, 100, 112, 0.07);
+  --gg-record-text: #0F6470;
+  --gg-nav-bg: rgba(251, 253, 254, 0.92);
+  --gg-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
+  --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
+  --gg-active-border: #B04A0C;
+  --gg-on-active: #FFFFFF;
+  --gg-success: #14602F;
+  --gg-active-glow: rgba(176, 74, 12, 0.12);
+  --gg-active-bg: rgba(176, 74, 12, 0.08);
+  --gg-error: #B3261E;
+  --gg-radius-sm: 8px;
+  --gg-radius-md: 12px;
+  --gg-radius-lg: 18px;
+  --gg-nav-indicator: fill;
+  --gg-icon-set: default;
+}
+
 
 /* ─── SCROLLBAR HIDE ─────────────────────────────────────── */
 .scrollbar-hide {
@@ -952,6 +1281,9 @@ html[data-nav-ind="plates"] .gg-nav-tab[aria-current="page"] .gg-nav-icon::befor
 .gg-tabs-soft .gg-tab { border-radius: 0.5rem; }
 .gg-tab { background: transparent; color: var(--gg-text-muted); border: none; border-radius: max(0px, calc(var(--gg-radius-lg) - 3px)); }
 .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--gg-a1); color: var(--gg-on-accent); }
+/* A switch between two views of a screen: the chosen side is a darker well, so the screen's own button keeps the accent. */
+.gg-tabs-quiet { border: 1px solid var(--gg-border); }
+.gg-tabs-quiet .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) { background: var(--gg-bg); color: var(--gg-text); }
 .gg-tabs-soft .gg-tab:is([aria-selected="true"], [aria-pressed="true"]) {
   background: var(--gg-surface);
   color: var(--gg-text);
@@ -984,6 +1316,16 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-fill { background: var(--gg-surface2); }
 .gg-look-fill3 { background: var(--gg-surface3); }
 .gg-look-row { background: var(--gg-surface2); border: 1px solid var(--gg-border); }
+.gg-look-setline { background: transparent; border: 0; border-top: 1px solid var(--gg-border); }
+/* A workout's exercises (ADR 080): the open one in the accent colour; closed neighbours joined into one card of rows. */
+.gg-item-open { border: 1.5px solid var(--gg-a1); }
+.gg-joined-above { border-top: 1px solid var(--gg-border) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.gg-joined-below { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+:is(.gg-joined-above, .gg-joined-below) { background: var(--gg-surface) !important; box-shadow: none !important; }
+/* Number of an exercise, "✓" when it is done. */
+.gg-marker { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--gg-text-sub); }
+.gg-marker-open { background: transparent; border: 1.5px solid var(--gg-a1); color: var(--gg-a2); }
+.gg-marker-done { background: color-mix(in srgb, var(--gg-a1) 16%, transparent); color: var(--gg-a2); }
 .gg-look-active { background: var(--gg-active-bg); border: 1px solid var(--gg-active-border); }
 .gg-look-active-fill { background: var(--gg-active-bg); }
 .gg-look-banner { background: var(--gg-surface); border: 1px solid var(--gg-active-border); }
@@ -994,6 +1336,8 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-drawer { background: var(--gg-bg); border-right: 1px solid var(--gg-border-med); }
 /* Plan card (PlansScreen). */
 .gg-look-plan { background: var(--gg-surface); border: 1.5px solid var(--gg-border-med); border-radius: var(--gg-radius-lg); box-shadow: var(--gg-card-shadow); }
+/* The active plan (ADR 081); one class of weight, so a skin's .gg-card-active still wins. */
+:where(.gg-look-plan).gg-item-open { border-color: var(--gg-a1); }
 .gg-look-radius-md { border-radius: var(--gg-radius-md); }
 .gg-look-radius-sm { border-radius: var(--gg-radius-sm); }
 .gg-look-tag { color: var(--gg-tag-text); background: var(--gg-tag-bg); border-radius: var(--gg-radius-sm); }
@@ -1009,6 +1353,15 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   border: 1px solid var(--gg-border-med, var(--gg-border));
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
+
+/* Focus in a text field (WCAG 2.4.7). The fields and their .gg-input wrappers turn the browser's outline off, so this
+   ring is the only sign of focus in the classic themes; unlayered, so it wins over the outline-none utility. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus-visible,
+.gg-input:focus-within {
+  outline: 2px solid var(--gg-a1);
+  outline-offset: 1px;
+}
+.gg-input input:focus-visible { outline: none; }
 
 /* Tabular numbers utility for weights, reps, timers */
 .num-tabular,
@@ -1070,6 +1423,15 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A button whose hit area is its nearest positioned ancestor, e.g. a whole card header. Other buttons there need z-index. */
+.gg-stretched { min-height: 0; }
+.gg-stretched::after { content: ""; position: absolute; inset: 0; }
+.gg-stretched:focus-visible { outline: none; }
+.gg-stretched:focus-visible::after { outline: 2px solid var(--gg-a1); outline-offset: -2px; border-radius: var(--gg-radius-lg); }
+/* Rows divided inside one card, which clips an outer outline. */
+.gg-row:focus-visible { outline: 2px solid var(--gg-a1); outline-offset: -2px; }
+.gg-row .gg-stretched:focus-visible::after { border-radius: 0; }
 
 /* ─── TOUCH TARGET (>= 44x44, issue #168) ───────────────────
    Keeps the visual size of a small control but extends its hit area to 44x44

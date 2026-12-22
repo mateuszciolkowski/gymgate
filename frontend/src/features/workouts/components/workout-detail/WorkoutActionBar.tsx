@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
+import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
 
 interface WorkoutActionBarProps {
@@ -9,6 +10,8 @@ interface WorkoutActionBarProps {
   isEditMode: boolean;
   /** Active workout: the rest timer (#339) shows above the bar for this workout. */
   workoutId?: string;
+  /** Every exercise has its planned sets: "Zakończ trening" becomes the main action (ADR 076). */
+  allDone?: boolean;
   onAddExercise: () => void;
   onComplete: () => void;
 }
@@ -47,7 +50,7 @@ const secondary = { background: "var(--gg-surface)", border: "1px solid var(--gg
  * Active workout: a bar stuck to the bottom of the screen with "Dodaj ćwiczenie" / "Zakończ trening", in place of the tab
  * bar and hidden while the keyboard is open (#206). Edit mode of a completed workout: "Dodaj ćwiczenie" under the list.
  */
-export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, onAddExercise, onComplete }: WorkoutActionBarProps) {
+export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone = false, onAddExercise, onComplete }: WorkoutActionBarProps) {
   const fieldFocused = useFieldFocused();
 
   if (isCompleted) {
@@ -73,6 +76,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, onAddExer
       className="absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center gap-2 pointer-events-none"
       style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
     >
+      {workoutId && <RestOfferBar workoutId={workoutId} />}
       {workoutId && <RestTimerChip workoutId={workoutId} />}
       <div
         data-testid="workout-action-bar"
@@ -86,7 +90,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, onAddExer
       >
         <button
           onClick={() => onAddExercise()}
-          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={secondary}
         >
           {plusIcon}
@@ -94,8 +98,8 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, onAddExer
         </button>
         <button
           onClick={onComplete}
-          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] flex items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
-          style={buttonVariantStyle("primary")}
+          className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
+          style={allDone ? buttonVariantStyle("primary") : secondary}
         >
           <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M5 12l5 5 9-9" />

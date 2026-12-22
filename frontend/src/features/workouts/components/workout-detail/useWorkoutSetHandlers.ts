@@ -2,7 +2,7 @@ import { useCallback, type RefObject } from "react";
 import { WorkoutNotFoundError } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { startsRestAfterSet } from "@/utils/superset";
-import { startRest } from "./restTimerStore";
+import { dismissRestOffer, startRest } from "./restTimerStore";
 import { useUndoableSetDelete } from "./useUndoableSetDelete";
 
 interface Params {
@@ -23,7 +23,8 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
-      const nextSetNumber = (targetItem?.sets.length ?? 0) + 1;
+      // Like the server: the highest number + 1, not the count, so a deleted middle set leaves no duplicate.
+      const nextSetNumber = Math.max(0, ...(targetItem?.sets.map((s) => s.setNumber) ?? [])) + 1;
       try {
         await addSet(itemId, { ...data, setNumber: nextSetNumber });
         // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).
@@ -50,7 +51,12 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   );
 
   // The bin button and the swipe both end here and stay undoable for a few seconds (ADR 023).
-  const { pending: pendingSetDelete, request: handleDeleteSet, undo: undoDeleteSet, flush: flushPendingSetDelete } = useUndoableSetDelete(commitDeleteSet);
+  const { pending: pendingSetDelete, request: requestDelete, undo: undoDeleteSet, flush: flushPendingSetDelete } = useUndoableSetDelete(commitDeleteSet);
+  // A deleted set takes the timer offer with it, as in the app.
+  const handleDeleteSet = useCallback((itemId: string, setId: string | null) => {
+    dismissRestOffer();
+    requestDelete(itemId, setId);
+  }, [requestDelete]);
 
   const handleUpdateSet = useCallback(
     async (setId: string, data: { weight?: number; repetitions?: number }) => {

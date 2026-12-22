@@ -5499,7 +5499,7 @@
           ]
         },
         {
-          "name": "Pominięcie ćwiczenia w treningu bez planu → 400",
+          "name": "Pominięcie ćwiczenia w treningu bez planu → 200",
           "request": {
             "method": "POST",
             "header": [
@@ -5545,8 +5545,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "{",
-                  "pm.test(\"400: odmowa\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"komunikat: Trening nie jest powiązany z planem\", () => pm.expect(pm.response.json().error).to.eql(\"Trening nie jest powiązany z planem\"));",
+                  "pm.test(\"200: pominięte\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"ćwiczenie na liście pominiętych\", () => pm.expect(pm.response.json().data.skippedPlanExerciseIds).to.include(pm.collectionVariables.get(\"ex1\")));",
                   "}"
                 ]
               }
@@ -5702,7 +5702,7 @@
           ]
         },
         {
-          "name": "Pominięcie ćwiczenia spoza planu → 400",
+          "name": "Pominięcie nieistniejącego ćwiczenia → 404",
           "request": {
             "method": "POST",
             "header": [
@@ -5748,8 +5748,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "{",
-                  "pm.test(\"400: odmowa\", () => pm.response.to.have.status(400));",
-                  "pm.test(\"komunikat: Ćwiczenie nie należy do planu tego treningu\", () => pm.expect(pm.response.json().error).to.eql(\"Ćwiczenie nie należy do planu tego treningu\"));",
+                  "pm.test(\"404: odmowa\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"komunikat: Nie znaleziono ćwiczenia\", () => pm.expect(pm.response.json().error).to.eql(\"Nie znaleziono ćwiczenia\"));",
                   "}"
                 ]
               }

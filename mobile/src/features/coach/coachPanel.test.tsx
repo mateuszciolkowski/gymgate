@@ -1,0 +1,550 @@
+import { Alert, Share } from "react-native";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-native";
+import { HttpError, NetworkError } from "@/api/errors";
+import { exercises as exerciseRows } from "@/db/schema";
+import { createPlan } from "@/db/repositories";
+import { seedExercise, setupWorld } from "@/db/testing";
+import type { Ctx, Db } from "@/db/types";
+import { renderThemed } from "@/ui/testUtils";
+import { subscribeToast } from "@/ui/toast";
+import { ClientScreen } from "./ClientScreen";
+import { ClientsScreen } from "./ClientsScreen";
+
+jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
+jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
+jest.mock("react-native-gesture-handler", () => ({
+  GestureDetector: ({ children }: { children: unknown }) => children,
+  GestureHandlerRootView: ({ children }: { children: unknown }) => children,
+  usePanGesture: () => ({}),
+}));
+const mockStore = new Map<string, string>();
+let mockFull = false;
+jest.mock("expo-sqlite/kv-store", () => ({
+  __esModule: true,
+  default: {
+    getItemSync: (k: string) => mockStore.get(k) ?? null,
+    setItemSync: (k: string, v: string) => {
+      if (mockFull) throw new Error("full");
+      mockStore.set(k, v);
+    },
+    removeItemSync: (k: string) => mockStore.delete(k),
+    getAllKeysSync: () => [...mockStore.keys()],
+  },
+}));
+let mockUuid = 0;
+jest.mock("expo-crypto", () => ({ randomUUID: () => `new-${++mockUuid}` }));
+const mockRouter = { back: jest.fn(), canGoBack: () => true, push: jest.fn(), replace: jest.fn() };
+type Prevented = (e: { data: { action: { type: string } }; repeat: () => void }) => void;
+/** The guards on screen, the innermost last. */
+let mockGuards: { on: boolean; cb: Prevented }[] = [];
+jest.mock("expo-router", () => ({
+  useRouter: () => mockRouter,
+  useIsFocused: () => true,
+  usePreventRemove: (on: boolean, cb: Prevented) => {
+    const { useEffect } = jest.requireActual<typeof import("react")>("react");
+    useEffect(() => {
+      const guard = { on, cb };
+      mockGuards.push(guard);
+      return () => void (mockGuards = mockGuards.filter((g) => g !== guard));
+    });
+  },
+}));
+const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
+const mockSession = { session: { api: mockApi } };
+const mockSync = { offline: false, state: { lastSuccessAt: "t1" }, engine: null };
+const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
+jest.mock("@/providers", () => ({
+  useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
+  useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
+  useSession: () => mockSession,
+  useSync: () => mockSync,
+}));
+
+const plan = (id: string, over: object, exercises: [string, string][]) => ({
+  id, shortName: null, creatorUserId: "ola", isPublic: false, isFavorite: false, currentVersion: 2, createdAt: "", updatedAt: `2026-12-20T10:00:0${id.length}.000Z`, dayOptional: false,
+  items: exercises.map(([exerciseId, name], orderInPlan) => ({ id: `${id}-${exerciseId}`, exerciseId, orderInPlan, exercise: { id: exerciseId, name, muscleGroups: ["BACK"] }, alternativeExerciseIds: [] as string[], supersetGroup: null })),
+  ...over,
+});
+const day = (id: string, dayName: string, dayOrder: number, exercises: [string, string][], over = {}) =>
+  plan(id, { name: `FBW - ${dayName}`, programId: "fbw", programName: "FBW", dayName, dayOrder, ...over }, exercises);
+
+let server: { plans: ReturnType<typeof plan>[]; activePlanKey: string | null; exercises: unknown[]; changedByClient: Record<string, string> };
+let calls: [string, string, unknown?][];
+let publish: () => Promise<unknown>;
+let plansAnswer: () => Promise<unknown>;
+let workouts: () => Promise<unknown>;
+const CONFLICT = () => new HttpError(409, "Plan zmienił się w trakcie edycji", {});
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockStore.clear();
+  mockFull = false;
+  mockGuards = [];
+  mockSync.offline = false;
+  const w = setupWorld();
+  mockWorld.ctx = w.ctx;
+  seedExercise(w.db, "s", "Przysiad");
+  seedExercise(w.db, "b", "Wyciskanie");
+  seedExercise(w.db, "mine", "Tajne trenera", w.ctx.userId);
+  const olas = { ...w.db.select().from(exerciseRows).all()[0]!, id: "ola1", name: "Ćwiczenie Oli", creatorUserId: "ola" };
+  server = {
+    plans: [plan("solo", { name: "Solo", programId: null }, [["b", "Wyciskanie"]]), day("d1", "A", 0, [["s", "Przysiad"]]), day("d2", "B", 1, [["b", "Wyciskanie"]])],
+    activePlanKey: "fbw", exercises: [olas], changedByClient: { fbw: "2026-12-21T12:00:00.000Z" },
+  };
+  calls = [];
+  publish = async () => ({ planKey: "fbw", version: 3, noticeId: "n" });
+  plansAnswer = async () => structuredClone(server);
+  workouts = async () => ({ workouts: [] });
+  const now = new Date().toISOString();
+  mockApi.get.mockImplementation(async (url: string) => {
+    calls.push(["GET", url]);
+    if (url.endsWith("/clients"))
+      return { data: { clients: [{ linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak", lastWorkoutAt: now, recentWorkouts: [now], activePlanName: "FBW" }], invites: [{ id: "i1", expiresAt: "2026-12-29T10:00:00.000Z" }] } };
+    return { data: url.endsWith("/workouts") ? await workouts() : await plansAnswer() };
+  });
+  mockApi.post.mockImplementation(async (url: string, body?: unknown) => {
+    calls.push(["POST", url, body]);
+    if (url.endsWith("/invites")) return { data: { id: "i2", code: "ABCD2345", expiresAt: "2026-12-29T10:00:00.000Z" } };
+    return { data: url.endsWith("/publish") ? await publish() : null };
+  });
+  mockApi.delete.mockImplementation(async (url: string) => void calls.push(["DELETE", url]));
+});
+
+const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+const openOla = async () => {
+  const view = await renderThemed(<ClientScreen linkId="l1" userId="ola" firstName="Ola" lastName="Nowak" />);
+  await screen.findByTestId("client-plan-solo");
+  return view;
+};
+const editFbw = async () => {
+  const view = await openOla();
+  await press("client-edit-fbw");
+  return view;
+};
+const rename = (value: string) => fireEvent.changeText(screen.getByTestId("client-plan-name"), value);
+const planName = () => screen.getByTestId("client-plan-name").props.value as string;
+const canSend = () => !screen.getByTestId("client-send").props.accessibilityState?.disabled;
+const sendIt = async () => {
+  await press("client-send");
+  await press("client-send-confirm");
+};
+const published = () => calls.filter(([, p]) => p.endsWith("/publish")).map(([, , b]) => b as Record<string, unknown>);
+/** What the system back button, swipe or a tab in the bar does to the screen. */
+const navigate = async (type: "GO_BACK" | "POP_TO") => {
+  const guard = mockGuards.findLast((g) => g.on);
+  const repeat = jest.fn();
+  if (!guard) repeat();
+  else await act(async () => guard.cb({ data: { action: { type } }, repeat }));
+  return repeat;
+};
+/** Answers the native question with the button of that text. */
+const answer = (text: string) => {
+  const spy = jest.spyOn(Alert, "alert").mockImplementation((_t, _m, buttons) => void buttons!.find((b) => b.text === text)!.onPress!());
+  return spy;
+};
+afterEach(() => jest.restoreAllMocks());
+
+describe("Podopieczni", () => {
+  it("lists people with their week, active plan and open invitations, and opens one", async () => {
+    await renderThemed(<ClientsScreen />);
+    const row = await screen.findByTestId("client-ola");
+    expect(within(row).getByText("Ola Nowak")).toBeOnTheScreen();
+    expect(within(row).getByText("Ostatni trening: dziś · 1 trening w tym tygodniu")).toBeOnTheScreen();
+    expect(within(row).getByText("Aktywny plan: FBW")).toBeOnTheScreen();
+    await press("client-ola");
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/client", params: { linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak" } });
+    await press("invite-cancel-i1");
+    expect(calls).toContainEqual(["DELETE", "/api/coach/links/i1"]);
+  });
+
+  it("„Dodaj podopiecznego” gives a code and shares a link", async () => {
+    const share = jest.spyOn(Share, "share").mockResolvedValue({ action: "sharedAction", activityType: undefined });
+    await renderThemed(<ClientsScreen />);
+    await screen.findByTestId("client-ola");
+    await press("client-add");
+    expect(await screen.findByText("ABCD2345")).toBeOnTheScreen();
+    await press("invite-share");
+    expect(share.mock.calls[0]![0]).toEqual({ message: expect.stringMatching(/^Zostań moim podopiecznym w GymGate: https:.*\/#trener=ABCD2345\nKod do wpisania w aplikacji: ABCD2345$/) });
+  });
+
+  it("offline says so and asks nothing", async () => {
+    mockSync.offline = true;
+    await renderThemed(<ClientsScreen />);
+    expect(screen.getByText("Podopieczni wymagają połączenia z internetem.")).toBeOnTheScreen();
+    expect(calls).toEqual([]);
+  });
+
+  it("a failed list can be tried again", async () => {
+    mockApi.get.mockRejectedValueOnce(new NetworkError("x"));
+    await renderThemed(<ClientsScreen />);
+    await fireEvent.press(await screen.findByText("Spróbuj ponownie"));
+    expect(await screen.findByTestId("client-ola")).toBeOnTheScreen();
+  });
+});
+
+describe("Plany podopiecznego", () => {
+  it("the active plan is first, cannot be deleted and shows the trainee's own change", async () => {
+    await openOla();
+    expect(screen.getAllByTestId(/^client-plan-(fbw|solo)$/).map((n) => n.props.testID)).toEqual(["client-plan-fbw", "client-plan-solo"]);
+    const fbw = within(screen.getByTestId("client-plan-fbw"));
+    expect(fbw.getByText("Aktywny")).toBeOnTheScreen();
+    expect(fbw.getByText("Zmieniony przez podopiecznego 21 gru")).toBeOnTheScreen();
+    expect(screen.queryByTestId("client-delete-fbw")).toBeNull();
+    await press("client-delete-solo");
+    expect(calls.some(([m]) => m === "DELETE")).toBe(false);
+    await press("confirm-yes");
+    expect(calls).toContainEqual(["DELETE", "/api/coach/clients/ola/plans/solo"]);
+  });
+
+  it("„Ustaw jako aktywny” works at once", async () => {
+    await openOla();
+    await press("client-activate-solo");
+    expect(calls).toContainEqual(["POST", "/api/coach/clients/ola/active-plan", { planKey: "solo" }]);
+  });
+
+  it("a new plan needs a free name and starts without days", async () => {
+    await openOla();
+    await press("client-new-plan");
+    await fireEvent.changeText(screen.getByTestId("client-new-name"), "fbw");
+    await press("client-new-submit");
+    expect(screen.getByText("Ta osoba ma już plan o tej nazwie")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("client-new-name"), "Siła");
+    await press("client-new-submit");
+    expect(planName()).toBe("Siła");
+    await press("client-send");
+    expect(screen.getByText("Dodaj co najmniej jeden dzień")).toBeOnTheScreen();
+  });
+
+  it("the coach's own plan names the private exercises to replace before it can be sent", async () => {
+    createPlan(mockWorld.ctx, { name: "Mój plan", exerciseIds: ["s", "mine"], alternatives: { s: ["mine"] }, isPublic: false });
+    await openOla();
+    await press("client-use-mine");
+    await fireEvent.press(screen.getByText("Mój plan"));
+    expect(screen.getByText("Bez alternatyw, których ta osoba nie ma: Tajne trenera")).toBeOnTheScreen();
+    await press("client-send");
+    expect(screen.getByText("Zamień ćwiczenia, których ta osoba nie ma: Tajne trenera")).toBeOnTheScreen();
+    await press("plan-row-remove-mine");
+    await sendIt();
+    await waitFor(() => expect(published()).toHaveLength(1));
+    expect(published()[0]).toMatchObject({ planKey: null, name: "Mój plan", base: [], days: [{ id: null, dayName: null, exerciseIds: ["s"], alternatives: { s: [] } }] });
+  });
+
+  it("„Zakończ współpracę” asks, ends the link, drops the drafts and leaves", async () => {
+    mockStore.set("gymgate_coach_draft:u1:ola:x", "{}");
+    await openOla();
+    await press("client-end");
+    expect(calls.some(([m]) => m === "DELETE")).toBe(false);
+    await press("confirm-yes");
+    expect(calls).toContainEqual(["DELETE", "/api/coach/links/l1"]);
+    await waitFor(() => expect(mockRouter.back).toHaveBeenCalled());
+  });
+});
+
+describe("Edycja planu podopiecznego", () => {
+  it("nothing changed: nothing to send, and going back asks nothing", async () => {
+    const alert = jest.spyOn(Alert, "alert");
+    await editFbw();
+    expect(canSend()).toBe(false);
+    await navigate("GO_BACK");
+    expect(await screen.findByTestId("client-plan-solo")).toBeOnTheScreen();
+    expect(alert).not.toHaveBeenCalled();
+  });
+
+  it("counts changed days, offers only the trainee's exercises, shows the message and sends once", async () => {
+    await editFbw();
+    await press("client-day-edit-d1");
+    await press("plan-add-exercise");
+    expect(screen.getByText("Ćwiczenie Oli")).toBeOnTheScreen();
+    expect(screen.queryByText("Tajne trenera")).toBeNull();
+    await fireEvent.press(screen.getByText("Ćwiczenie Oli"));
+    await press("client-day-done");
+    expect(screen.getByText("Wyślij podopiecznemu · 1 zmieniony dzień")).toBeOnTheScreen();
+    await press("client-send");
+    expect(screen.getByText("FBW: wersja 3")).toBeOnTheScreen();
+    expect(screen.getByText("+ Ćwiczenie Oli")).toBeOnTheScreen();
+    await press("client-send-confirm");
+    expect(await screen.findByTestId("client-plan-solo")).toBeOnTheScreen();
+    expect(published()).toHaveLength(1);
+    expect(published()[0]).toMatchObject({ planKey: "fbw", activate: false, days: [{ id: "d1", exerciseIds: ["s", "ola1"] }, { id: "d2" }] });
+    expect([...mockStore.keys()]).toEqual([]);
+  });
+
+  it("the system back goes one view up: picker, day, plan", async () => {
+    await editFbw();
+    await press("client-day-edit-d1");
+    await press("plan-alt-add-s");
+    expect(screen.getByTestId("picker-search")).toBeOnTheScreen();
+    await navigate("GO_BACK");
+    expect(screen.getByTestId("client-day-name")).toBeOnTheScreen();
+    await navigate("GO_BACK");
+    expect(screen.getByTestId("client-plan-name")).toBeOnTheScreen();
+  });
+
+  it("days: add, name, mark as extra, delete, reorder", async () => {
+    await editFbw();
+    await press("client-add-day");
+    await fireEvent.changeText(screen.getByTestId("client-day-name"), "C");
+    await press("plan-add-exercise");
+    await fireEvent.press(screen.getByText("Przysiad"));
+    await press("client-day-done");
+    await press("client-day-more-d2");
+    await press("client-day-optional");
+    await press("client-day-more-d1");
+    await press("client-day-delete");
+    const grips = screen.getAllByLabelText("Przeciągnij aby zmienić kolejność");
+    await fireEvent(grips[0]!, "accessibilityAction", { nativeEvent: { actionName: "increment" } });
+    await sendIt();
+    await waitFor(() => expect(published()).toHaveLength(1));
+    expect(published()[0]).toMatchObject({ days: [{ id: null, dayName: "C", exerciseIds: ["s"] }, { id: "d2", dayOptional: true }] });
+  });
+
+  it("the draft survives closing the app", async () => {
+    const view = await editFbw();
+    await rename("Siła");
+    await view.unmount();
+    await openOla();
+    expect(within(screen.getByTestId("client-plan-fbw")).getByText("Niewysłany szkic")).toBeOnTheScreen();
+    await press("client-edit-fbw");
+    expect(planName()).toBe("Siła");
+  });
+
+  it("going back asks: stay, keep the draft or send it", async () => {
+    await editFbw();
+    await rename("Siła");
+    answer("Zostań");
+    await navigate("GO_BACK");
+    expect(planName()).toBe("Siła");
+    answer("Zostaw szkic i wyjdź");
+    await navigate("GO_BACK");
+    expect(await screen.findByText("Niewysłany szkic")).toBeOnTheScreen();
+    expect(published()).toEqual([]);
+    await press("client-edit-fbw");
+    answer("Wyślij i wyjdź");
+    await navigate("GO_BACK");
+    await waitFor(() => expect(screen.queryByText("Niewysłany szkic")).toBeNull());
+    expect(published()).toHaveLength(1);
+  });
+
+  it("while „Wyślij i wyjdź” sends, the editor is covered; a failure says the draft is kept", async () => {
+    const toasts: string[] = [];
+    const stop = subscribeToast((t) => t && toasts.push(t.message));
+    await editFbw();
+    await rename("Siła");
+    let fail!: (e: Error) => void;
+    publish = () => new Promise((_, reject) => (fail = reject));
+    answer("Wyślij i wyjdź");
+    await navigate("GO_BACK");
+    expect(await screen.findByTestId("client-sending")).toBeOnTheScreen();
+    await act(async () => fail(new HttpError(500, "HTTP 500", {})));
+    expect(screen.queryByTestId("client-sending")).toBeNull();
+    expect(planName()).toBe("Siła");
+    expect(toasts).toContain("Nie wysłano. Szkic czeka na tym telefonie.");
+    stop();
+  });
+
+  it("a tab in the bar leaves the panel after the same question, but not when the send was refused", async () => {
+    await editFbw();
+    await rename("Siła");
+    answer("Wyślij i wyjdź");
+    publish = async () => { throw CONFLICT(); };
+    expect(await navigate("POP_TO")).not.toHaveBeenCalled();
+    expect(await screen.findByText("Plan się zmienił")).toBeOnTheScreen();
+    answer("Zostaw szkic i wyjdź");
+    expect(await navigate("POP_TO")).toHaveBeenCalledTimes(1);
+    expect([...mockStore.keys()]).toEqual(["gymgate_coach_draft:u1:ola:fbw"]);
+  });
+
+  it("a draft the phone could not store is not promised", async () => {
+    mockFull = true;
+    await editFbw();
+    await rename("Siła");
+    const alert = answer("Zostań");
+    await navigate("GO_BACK");
+    expect(alert.mock.calls[0]![2]!.map((b) => b.text)).toEqual(["Zostań", "Wyjdź bez zapisywania", "Wyślij i wyjdź"]);
+  });
+
+  it("a plan changed meanwhile: replace it with the coach's version", async () => {
+    publish = async () => { throw CONFLICT(); };
+    await editFbw();
+    await rename("Siła");
+    await sendIt();
+    await screen.findByText("Plan się zmienił");
+    server.plans = [day("d1", "A", 0, [["b", "Wyciskanie"]], { updatedAt: "2026-12-22T11:00:00.000Z", currentVersion: 4 })];
+    publish = async () => ({ planKey: "fbw", version: 5, noticeId: "n" });
+    await press("client-conflict-replace");
+    await waitFor(() => expect(published()).toHaveLength(2));
+    expect(published()[1]).toMatchObject({ name: "Siła", base: [{ id: "d1", updatedAt: "2026-12-22T11:00:00.000Z" }], days: [{ id: "d1", exerciseIds: ["s"] }, { id: null, dayName: "B" }] });
+  });
+
+  it("„Wczytaj aktualny plan” drops the draft", async () => {
+    publish = async () => { throw CONFLICT(); };
+    await editFbw();
+    await rename("Siła");
+    await sendIt();
+    await fireEvent.press(await screen.findByTestId("client-conflict-load"));
+    await waitFor(() => expect(planName()).toBe("FBW"));
+    expect(canSend()).toBe(false);
+    expect([...mockStore.keys()]).toEqual([]);
+  });
+
+  it("„Wczytaj aktualny plan” never drops the draft of a plan deleted meanwhile", async () => {
+    publish = async () => { throw CONFLICT(); };
+    await editFbw();
+    await rename("Siła");
+    await sendIt();
+    await screen.findByTestId("client-conflict-load");
+    server = { ...server, plans: [] };
+    await press("client-conflict-load");
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(mockStore.size).toBe(1);
+    await press("client-gone-delete");
+    expect(mockStore.size).toBe(0);
+  });
+
+  it("drafts of people who are no longer trainees are dropped with the list", async () => {
+    const me = mockWorld.ctx.userId;
+    for (const k of [`${me}:gone:x`, `${me}:ola:x`, "other:gone:x"]) mockStore.set(`gymgate_coach_draft:${k}`, "{}");
+    await renderThemed(<ClientsScreen />);
+    await screen.findByTestId("client-ola");
+    expect([...mockStore.keys()]).toEqual([`gymgate_coach_draft:${me}:ola:x`, "gymgate_coach_draft:other:gone:x"]);
+  });
+
+  it("a plan the trainee deleted goes as a new one, active again", async () => {
+    publish = async () => { throw new HttpError(404, "Nie znaleziono planu", {}); };
+    await editFbw();
+    await rename("Siła");
+    server = { ...server, plans: [server.plans[0]!], activePlanKey: null };
+    await sendIt();
+    await screen.findByText(/^Ola nie ma już tego planu/);
+    expect(screen.queryByTestId("client-conflict-load")).toBeNull();
+    publish = async () => ({ planKey: "new", version: 1, noticeId: "n" });
+    await press("client-gone-new");
+    await fireEvent.press(await screen.findByTestId("client-send-confirm"));
+    await waitFor(() => expect(published()).toHaveLength(2));
+    expect(published()[1]).toMatchObject({ planKey: null, activate: true, base: [], days: [{ id: null }, { id: null }] });
+  });
+
+  it.each([
+    ["the end of the cooperation", new HttpError(403, "Ta osoba nie jest Twoim podopiecznym", {}), "Ta osoba nie jest Twoim podopiecznym"],
+    ["no connection", new NetworkError("x"), "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie."],
+  ])("%s keeps the draft and says why", async (_name, error, text) => {
+    publish = async () => { throw error; };
+    await editFbw();
+    await rename("Siła");
+    await sendIt();
+    expect(await screen.findByText(text)).toBeOnTheScreen();
+    expect([...mockStore.keys()]).toEqual(["gymgate_coach_draft:u1:ola:fbw"]);
+  });
+
+  it("a send whose answer was lost is not sent again", async () => {
+    await editFbw();
+    await rename("Siła");
+    publish = async () => {
+      server.plans = server.plans.map((p) => ("programName" in p ? { ...p, programName: "Siła", updatedAt: "2026-12-22T11:00:00.000Z" } : p));
+      throw new NetworkError("x");
+    };
+    await sendIt();
+    expect(await screen.findByText("Siła")).toBeOnTheScreen(); // the list, with the plan as sent
+    expect(published()).toHaveLength(1);
+    expect([...mockStore.keys()]).toEqual([]);
+  });
+
+  it("„Odrzuć zmiany” brings back the plan as the trainee has it", async () => {
+    await editFbw();
+    await press("client-day-more-d1");
+    await press("client-day-delete");
+    expect(screen.queryByTestId("client-day-row-d1")).toBeNull();
+    await press("client-discard");
+    await press("confirm-yes");
+    expect(await screen.findByTestId("client-day-row-d1")).toBeOnTheScreen();
+    expect([...mockStore.keys()]).toEqual([]);
+  });
+
+  it("after a send the old plan cannot be edited before the new one is read", async () => {
+    await editFbw();
+    await rename("Siła");
+    plansAnswer = () => new Promise(() => undefined);
+    await sendIt();
+    expect(await screen.findByText("Ładowanie...")).toBeOnTheScreen();
+    expect(screen.queryByTestId("client-edit-fbw")).toBeNull();
+  });
+});
+
+describe("Postępy podopiecznego", () => {
+  const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
+  const session = (id: string, days: number, items: [string, string, string | null, [number, number][]][]) => ({
+    id, status: "COMPLETED", workoutName: `Trening ${id}`, workoutDate: ago(days), createdAt: ago(days), durationSeconds: 3600,
+    items: items.map(([exerciseId, name, equipment, sets], orderInWorkout) => ({
+      id: `${id}-${exerciseId}`, exerciseId, orderInWorkout,
+      exercise: { id: exerciseId, name, equipment, muscleGroups: ["LEGS"], primaryMuscleGroups: ["LEGS"], muscles: [], primaryMuscles: [] },
+      sets: sets.map(([weight, repetitions], i) => ({ id: `${id}-${exerciseId}-${i}`, setNumber: i + 1, weight: String(weight), repetitions })),
+    })),
+  });
+  const openProgress = async () => {
+    await openOla();
+    await press("client-view-progress");
+  };
+  beforeEach(() => {
+    workouts = async () => ({
+      workouts: [
+        session("2", 0, [["s", "Przysiad", "BARBELL", [[90, 8], [90, 8]]], ["p", "Podciąganie", "BODYWEIGHT", [[0, 12]]]]),
+        session("1", 7, [["s", "Przysiad", "BARBELL", [[80, 10]]], ["p", "Podciąganie", "BODYWEIGHT", [[0, 9]]]]),
+      ],
+    });
+  });
+
+  it("shows workouts per week, exercises with records and the history with sets, reading only", async () => {
+    await openProgress();
+    expect((await screen.findAllByTestId("client-week")).map((w) => w.props.accessibilityLabel)).toEqual(["Ten tydzień: 1 trening", expect.stringMatching(/: 1 trening$/)]);
+    expect(within(screen.getByTestId("client-exercise-s")).getByText("90 kg × 8")).toBeOnTheScreen();
+    expect(within(screen.getByTestId("client-exercise-p")).getByText("12 powt.")).toBeOnTheScreen();
+    expect(screen.queryByText("2 × 8 · 90 kg")).toBeNull();
+    await press("client-workout-2");
+    expect(screen.getByText("2 × 8 · 90 kg")).toBeOnTheScreen();
+    expect(calls.every(([method]) => method === "GET")).toBe(true);
+  });
+
+  it("an exercise opens its records, chart and sessions; back finds the list as it was left", async () => {
+    await openProgress();
+    await screen.findByTestId("client-exercise-s");
+    await press("client-workout-2");
+    await press("client-exercise-s");
+    expect(screen.getByText("Szac. 1RM")).toBeOnTheScreen();
+    expect(screen.getAllByTestId("stats-session")).toHaveLength(2);
+    expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeOnTheScreen();
+    await navigate("GO_BACK");
+    expect(screen.queryByText("Szac. 1RM")).toBeNull();
+    expect(screen.getByText("2 × 8 · 90 kg")).toBeOnTheScreen();
+  });
+
+  it("a bodyweight exercise has reps, never an estimated 1RM", async () => {
+    await openProgress();
+    await fireEvent.press(await screen.findByTestId("client-exercise-p"));
+    expect(screen.queryByText(/1RM/)).toBeNull();
+    expect(screen.getByText("Powtórzenia w czasie")).toBeOnTheScreen();
+  });
+
+  it("without workouts says so; a failed load can be tried again", async () => {
+    workouts = async () => { throw new NetworkError("x"); };
+    await openProgress();
+    const again = await screen.findByText("Spróbuj ponownie");
+    workouts = async () => ({ workouts: [] });
+    await fireEvent.press(again);
+    expect(await screen.findByText("Ta osoba nie ma jeszcze treningów")).toBeOnTheScreen();
+    await press("client-view-plan");
+    expect(await screen.findByTestId("client-plan-fbw")).toBeOnTheScreen();
+  });
+});
+
+describe("Użyj mojego planu", () => {
+  it("a plan refused for its name is not taken for sent because an equal older one is there", async () => {
+    createPlan(mockWorld.ctx, { name: "Solo", exerciseIds: ["b"], isPublic: false });
+    publish = async () => { throw new HttpError(400, "Ta osoba ma już plan o tej nazwie", {}); };
+    await openOla();
+    await press("client-use-mine");
+    await fireEvent.press((await screen.findAllByText("Solo")).at(-1)!); // the trainee's own card has the same name
+    await sendIt();
+    expect(await screen.findByText("Ta osoba ma już plan o tej nazwie")).toBeOnTheScreen();
+    expect(mockStore.size).toBe(1);
+  });
+});

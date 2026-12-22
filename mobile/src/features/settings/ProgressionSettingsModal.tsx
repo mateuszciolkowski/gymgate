@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { progressionSettingDescription, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -11,7 +11,7 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
 ];
 const SET_CHOICES = [2, 3, 4, 5];
 
-type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
+type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
 
 /** "Ustawienia sugestii" (PWA ProgressionSettingsModal): which sets count, the extra set (ADR 020) and the usual number of sets (#304). */
 /** Summary in normal secondary text, the example (and an optional note) below it, smaller and muted. */
@@ -41,31 +41,53 @@ export function ProgressionSettingsModal({
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  const [commonRange, setCommonRange] = useState(initial.commonRange);
   const { isDirty } = useFormDirty(
-    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets },
-    { countedSets, extraSets, defaultSets },
+    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
+    { countedSets, extraSets, defaultSets, commonRange },
   );
   // A stored count outside the chips (set elsewhere) still shows as selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
 
-  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets });
+  // A stored range outside the chips stays visible and selected.
+  const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
-  // The range is per exercise now (#137); the stored device-wide one is kept as it was.
-  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets });
+  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
+    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets, commonRange });
+
+  // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
+  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
 
   return (
     <Modal
       isOpen
       onClose={onClose}
-      dirty={isDirty}
+      dirty={isDirty} onSave={save}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom">
       <Text style={[styles.text, { color: c.textSub }]}>
-        Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
+        {"• Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.\n• Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.\n• Po 10 dniach bez treningu: bez dokładania."}
       </Text>
-      <Text style={[styles.text, { color: c.textSub }]}>
-        Zakres powtórzeń ma każde ćwiczenie osobno: wolny ciężar i maszyny na talerze 6–8, maszyny na stosie i wyciąg 8–12, masa ciała: wielostawowe 6–8, pozostałe 8–12. Zmienisz go w szczegółach ćwiczenia.
-      </Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>Zakres powtórzeń</Text>
+      <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
+        {rangeChoices.map((r) => {
+          const on = rangeLabel(commonRange) === rangeLabel(r);
+          return (
+            <Pressable hitSlop={HIT_SLOP_Y}
+              key={rangeLabel(r)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: on }}
+              testID={`progression-range-${r ? rangeLabel(r) : "exercise"}`}
+              onPress={() => setCommonRange(r)}
+              style={[styles.switchBtn, r === null && styles.wide, on && { backgroundColor: c.a1 }]}
+            >
+              <Text numberOfLines={1} style={[styles.switchText, { color: on ? c.onAccent : c.textMuted }]}>{rangeLabel(r)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <View testID="progression-desc-commonRange" style={styles.section}>
+        <Describe d={describe("commonRange")} />
+      </View>
       <Text style={[styles.label, { color: c.textMuted }]}>Domyślna liczba serii</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {setChoices.map((n) => (
@@ -135,5 +157,6 @@ const styles = StyleSheet.create({
   example: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 17, marginTop: 2, opacity: 0.8 },
   extra: { marginTop: 16 },
   section: { marginBottom: 16 },
+  wide: { flex: 2 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },
 });

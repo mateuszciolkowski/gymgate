@@ -43,19 +43,19 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const [isGlobal, setIsGlobal] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { isDirty, markSaved } = useFormDirty(EMPTY_FORM, { name, main, secondary, compound, equipment, description, isGlobal })
+  const { isDirty, markSaved } = useFormDirty(EMPTY_FORM, { name, main, secondary, compound, equipment, description, isGlobal }, () => handleSubmit())
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (e?: React.FormEvent): Promise<boolean> => {
+    e?.preventDefault()
 
     if (!name.trim()) {
       setError('Nazwa ćwiczenia jest wymagana')
-      return
+      return false
     }
 
     if (main.length === 0) {
       setError('Wybierz co najmniej jeden główny mięsień')
-      return
+      return false
     }
 
     try {
@@ -70,8 +70,10 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       })
       markSaved()
       onBack()
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Błąd podczas dodawania ćwiczenia')
+      return false
     } finally {
       setIsSubmitting(false)
     }

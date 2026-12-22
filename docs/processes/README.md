@@ -30,6 +30,7 @@ docs/processes/
 | Training plans | [`process.md`](plan/process.md) | overview: [en](plan/diagrams/en/overview.svg) / [pl](plan/diagrams/pl/overview.svg) | [`plan.postman_collection.json`](plan/e2e/plan.postman_collection.json) |
 | Workout | [`process.md`](workout/process.md) | overview: [en](workout/diagrams/en/overview.svg) / [pl](workout/diagrams/pl/overview.svg) | [`workout.postman_collection.json`](workout/e2e/workout.postman_collection.json) |
 | App sync | [`process.md`](sync/process.md) | overview: [en](sync/diagrams/en/overview.svg) / [pl](sync/diagrams/pl/overview.svg) | [`sync.postman_collection.json`](sync/e2e/sync.postman_collection.json) |
+| Coach and trainee | [`process.md`](coach/process.md) | overview: [en](coach/diagrams/en/overview.svg) / [pl](coach/diagrams/pl/overview.svg) | [`coach.postman_collection.json`](coach/e2e/coach.postman_collection.json) |
 
 ## Reading a diagram
 
@@ -359,6 +360,7 @@ docs/processes/
 | Plany treningowe | [`process.md`](plan/process.md) | przegląd: [en](plan/diagrams/en/overview.svg) / [pl](plan/diagrams/pl/overview.svg) | [`plan.postman_collection.json`](plan/e2e/plan.postman_collection.json) |
 | Trening | [`process.md`](workout/process.md) | przegląd: [en](workout/diagrams/en/overview.svg) / [pl](workout/diagrams/pl/overview.svg); start i plan: [en](workout/diagrams/en/stage-start.svg) / [pl](workout/diagrams/pl/stage-start.svg); w trakcie: [en](workout/diagrams/en/stage-during.svg) / [pl](workout/diagrams/pl/stage-during.svg); zakończenie i statystyki: [en](workout/diagrams/en/stage-finish.svg) / [pl](workout/diagrams/pl/stage-finish.svg); po treningu: [en](workout/diagrams/en/stage-after.svg) / [pl](workout/diagrams/pl/stage-after.svg) | [`workout.postman_collection.json`](workout/e2e/workout.postman_collection.json) |
 | Synchronizacja aplikacji | [`process.md`](sync/process.md) | przegląd: [en](sync/diagrams/en/overview.svg) / [pl](sync/diagrams/pl/overview.svg); pobieranie: [en](sync/diagrams/en/stage-pull.svg) / [pl](sync/diagrams/pl/stage-pull.svg) | [`sync.postman_collection.json`](sync/e2e/sync.postman_collection.json) |
+| Trener i podopieczny | [`process.md`](coach/process.md) | overview: [en](coach/diagrams/en/overview.svg) / [pl](coach/diagrams/pl/overview.svg) | [`coach.postman_collection.json`](coach/e2e/coach.postman_collection.json) |
 
 ## Jak czytać diagram
 

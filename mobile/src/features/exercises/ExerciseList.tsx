@@ -1,18 +1,17 @@
 import { useIsFocused } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllStats, listWorkouts } from "@/db/repositories";
+import { getAllStats, listWorkouts, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { doneExercises, filterExercises, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
 import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Icon, useBarClearance } from "@/ui";
-import { HIT_SLOP } from "@/ui/touch";
-import { Card, Pill } from "./ExerciseCard";
+import { SearchField, useBarClearance } from "@/ui";
+import { Card, ExerciseLine, Pill } from "./ExerciseCard";
 import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
 
 interface Props {
@@ -25,7 +24,11 @@ interface Props {
   bottomPadding?: number;
   /** Picking alternatives of this exercise: its other versions (same family), then exercises on the same main muscles (#304). */
   familyOf?: string;
+  /** Picking for somebody else (a coach's trainee): their exercises, without the user's own history. */
+  foreign?: { userId: string; exercises: ExerciseRow[] };
 }
+
+const NO_STATS: ReadonlyMap<string, ReturnType<typeof getAllStats>[number]> = new Map();
 
 /** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
 export function ExerciseList({
@@ -35,18 +38,22 @@ export function ExerciseList({
   onSelect,
   bottomPadding,
   familyOf,
+  foreign,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const { userId } = useDb();
+  const { userId: ownId } = useDb();
+  const userId = foreign?.userId ?? ownId;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const focused = useIsFocused();
-  const all = useExercises(focused);
-  const stats = useDbQuery(
+  const own = useExercises(focused);
+  const all = foreign?.exercises ?? own;
+  const ownStats = useDbQuery(
     useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
     focused,
   );
+  const stats = foreign ? NO_STATS : ownStats;
   // Newest completed workout only, for the "Z ostatniego treningu" section (#340).
   const lastWorkouts = useDbQuery(useCallback((db: Db) => listWorkouts(db, { status: "COMPLETED", limit: 1 }), []), focused);
   const [query, setQuery] = useState("");
@@ -71,7 +78,7 @@ export function ExerciseList({
     const bodyweight = new Set(all.filter((e) => e.equipment === "BODYWEIGHT").map((e) => e.id));
     const byId = new Map(filtered.map((e) => [e.id, e]));
     const last =
-      mode === "select" && !familyOf && plain
+      mode === "select" && !familyOf && !foreign && plain
         ? lastWorkoutPicks(lastWorkouts ?? [], bodyweight, excludeIds ?? new Set<string>())
             .filter((p) => byId.has(p.exerciseId))
             .map((p) => ({ e: byId.get(p.exerciseId)!, summary: p.summary }))
@@ -90,7 +97,7 @@ export function ExerciseList({
         section: i === 0 && recent.length + last.length + family.length + similar.length > 0 ? "Pozostałe" : undefined,
       })),
     ];
-  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf, mode, lastWorkouts]);
+  }, [all, userId, query, picked, onlyMine, onlyDone, excludeIds, stats, familyOf, foreign, mode, lastWorkouts]);
   const select = useCallback(
     (id: string) => {
       Keyboard.dismiss();
@@ -103,29 +110,7 @@ export function ExerciseList({
     <View>
       {header}
       <View style={[styles.section, { borderBottomColor: c.border }]}>
-        <View style={[styles.search, { backgroundColor: c.surface2, borderColor: c.border }]}>
-          <Icon name="search" color={c.textMuted} />
-          <TextInput
-            testID={mode === "select" ? "picker-search" : "exercise-search"}
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Szukaj ćwiczenia..."
-            placeholderTextColor={c.textMuted}
-            selectionColor={c.a1}
-            autoCorrect={false}
-            style={[styles.searchInput, { color: c.text }]}
-          />
-          {query ? (
-            <Pressable hitSlop={HIT_SLOP}
-              accessibilityRole="button"
-              accessibilityLabel="Wyczyść"
-              testID="exercise-search-clear"
-              onPress={() => setQuery("")}
-            >
-              <Text style={[styles.clear, { color: c.textMuted }]}>✕</Text>
-            </Pressable>
-          ) : null}
-        </View>
+        <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia..." />
       </View>
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
@@ -143,7 +128,7 @@ export function ExerciseList({
         {mode === "manage" ? (
           <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
         ) : null}
-        <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />
+        {foreign ? null : <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />}
       </View>
       <MusclePickerModal
         isOpen={musclesOpen}
@@ -167,7 +152,7 @@ export function ExerciseList({
       contentContainerStyle={{
         paddingBottom: (bottomPadding ?? clearance) + (mode === "select" ? insets.bottom : 0),
       }}
-      ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+      ItemSeparatorComponent={mode === "select" ? () => <View style={{ height: 10 }} /> : undefined}
       ListHeaderComponent={top}
       ListEmptyComponent={
         <Text style={[styles.none, { color: c.textMuted }]}>
@@ -178,16 +163,16 @@ export function ExerciseList({
               : "Nie znaleziono ćwiczeń"}
         </Text>
       }
-      renderItem={({ item: { e, section, summary } }) => (
+      renderItem={({ item: { e, section, summary }, index }) => (
         <View style={styles.cardWrap}>
-          {section ? <Text accessibilityRole="header" style={[styles.sectionLabel, { color: c.textSub }]}>{section}</Text> : null}
-          <Card
-            exercise={e}
-            mode={mode}
-            stats={stats.get(e.id)}
-            summary={summary}
-            onSelect={select}
-          />
+          {section ? (
+            <Text accessibilityRole="header" style={[styles.sectionLabel, mode === "manage" && index > 0 && styles.nextSection, { color: c.textSub }]}>{section}</Text>
+          ) : null}
+          {mode === "manage" ? (
+            <ExerciseLine exercise={e} stats={stats.get(e.id)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
+          ) : (
+            <Card exercise={e} stats={stats.get(e.id)} summary={summary} onSelect={select} />
+          )}
         </View>
       )}
     />
@@ -196,19 +181,9 @@ export function ExerciseList({
 
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1 },
-  search: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-  },
-  searchInput: { flex: 1, padding: 0, fontFamily: fonts.dmSans[400], fontSize: 14 },
-  clear: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
+  nextSection: { marginTop: 20 },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,

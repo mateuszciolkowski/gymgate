@@ -1,17 +1,12 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState, type ReactNode } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
+import { useCallback, useState } from "react";
+import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, listAllPlans, startPlanVersion, updatePlan } from "@/db/repositories";
 import { dayRowName } from "@/domain/planDays";
 import type { Db } from "@/db/types";
-import { mainPartLabels } from "@/domain/exerciseFilter";
-import { PLAN_FULL, planMuscleLoad } from "@/domain/muscleLoad";
-import { supersetCandidates, supersetRole } from "@/domain/superset";
-import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
-import { loadBodyGender } from "@/features/settings/progressionStore";
-import { MAX_PLAN_EXERCISES, planDraftError } from "@/domain/planDraft";
+import { planDraftError } from "@/domain/planDraft";
 import { AUDIENCE_FILTERS } from "@/domain/planList";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
@@ -23,8 +18,6 @@ import {
   FormField,
   Icon,
   IconButton,
-  Modal,
-  MuscleMapToggle,
   Switch,
   TextField,
   useBarClearance,
@@ -32,25 +25,18 @@ import {
   useLeaveGuard,
 } from "@/ui";
 import {
-  MAX_ALTERNATIVES,
   clearDraft,
   draftAlternatives,
   draftGroups,
   draftSupersetGroups,
   draftWithAlternatives,
   ensureDraft,
-  linkDraftWith,
-  moveDraftItem,
-  normalizeDraft,
-  removeAlternativeFromDraft,
-  unlinkDraftSuperset,
   updateDraft,
   usePlanDraft,
 } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
+import { PlanItemsEditor } from "./PlanItemsEditor";
 import { PlanVersionsModal } from "./PlanVersionsModal";
-import { ReorderList, ROW_HEIGHT } from "./ReorderList";
-import { HIT_SLOP } from "@/ui/touch";
 
 /** What the form edits, for the unsaved-changes check: order, alternatives and superset pairs of the exercises count. */
 function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
@@ -69,45 +55,6 @@ function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
 }
 
 /**
- * One row slot of the plan list. The two slots of a superset pair (#341) are drawn as one accent frame: "top" and
- * "bottom" halves (the top one reaches over the gap between the slots), with the pills on the top edge.
- */
-function FrameSegment({
-  part,
-  testID,
-  onUnlink,
-  children,
-}: {
-  part: "top" | "bottom" | null;
-  testID: string;
-  onUnlink: () => void;
-  children: ReactNode;
-}) {
-  const frame = useFrameStyle(part ?? "all");
-  if (!part) return <View style={styles.slot}>{children}</View>;
-  return (
-    <View testID={testID} style={[part === "top" ? styles.frameTop : styles.frameBottom, frame]}>
-      {part === "top" ? (
-        <>
-          <View style={styles.pillLeft}>
-            <SupersetPill label="⇄ SUPERSERIA" />
-          </View>
-          <View style={styles.pillRight}>
-            <SupersetPill
-              label="Rozłącz"
-              accessibilityLabel="Rozłącz superserię"
-              testID={`plan-superset-unlink-${testID.replace("plan-superset-frame-", "")}`}
-              onPress={onUnlink}
-            />
-          </View>
-        </>
-      ) : null}
-      {children}
-    </View>
-  );
-}
-
-/**
  * PWA PlanFormScreen: create (no `editId`) or edit a plan. The unsaved form lives in `draftStore`. A day of a plan with
  * days (ADR 070) is created only from "Edytuj plan": `newDayOf` names the plan; editing a day keeps it in its plan.
  */
@@ -123,7 +70,6 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const plan = useDbQuery(useCallback((db: Db) => (editId ? getPlan(db, editId) : null), [editId]));
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
-  const byId = new Map(exercises.map((e) => [e.id, e]));
   useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
   const draft = usePlanDraft(key);
   const { userId } = useDb();
@@ -135,9 +81,6 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const set = (patch: Partial<typeof draft>) => updateDraft(key, (d) => ({ ...d, ...patch }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  /** The exercise whose "⋯" menu is open, and the one a superset partner is being picked for (ADR 051). */
-  const [menuFor, setMenuFor] = useState<string | null>(null);
-  const [linkFor, setLinkFor] = useState<string | null>(null);
   const [history, setHistory] = useState(false);
   const [newVersionOpen, setNewVersionOpen] = useState(false);
 
@@ -147,7 +90,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
     planFormValues(draft),
   );
   // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
-  useLeaveGuard(dirtyRef, isDirty, clearDraft);
+  useLeaveGuard(dirtyRef, isDirty, { onLeave: clearDraft, save: () => save() });
 
   const back = () => {
     if (!dirtyRef.current) clearDraft();
@@ -158,13 +101,17 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   // A day of a plan with days is versioned with its plan on "Edytuj plan" (ADR 069).
   const ownVersions = editing && !plan?.programId;
 
-  const submit = () => {
+  /** False = not saved, the error is shown. */
+  const save = (): boolean => {
     Keyboard.dismiss();
     const creators = new Map(exercises.map((e) => [e.id, e.creatorUserId]));
     const nameTaken = program && ownPlans.some((p) => p.id !== editId && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null;
     const invalid =
       (program && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? nameTaken ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
-    if (invalid) return setError(invalid);
+    if (invalid) {
+      setError(invalid);
+      return false;
+    }
     setBusy(true);
     setError(null);
     try {
@@ -195,22 +142,20 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         act((ctx) => createPlan(ctx, { ...base, isGlobal: isAdmin ? draft.isGlobal : undefined }));
       }
       markSaved();
-      back();
+      return true;
     } catch (e) {
       setBusy(false);
       setError(e instanceof ValidationError ? e.message : "Błąd zapisu planu");
+      return false;
     }
+  };
+  const submit = () => {
+    if (save()) back();
   };
 
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });
   const openAlternativePicker = (alternativeFor: string) =>
     router.push({ pathname: "/exercise-picker", params: { planKey: key, alternativeFor } });
-  const role = draft.items.map((_, n) => supersetRole(draft.items, n));
-  const move = (from: number, to: number) => moveDraftItem(key, from, to);
-  // A pair is one drag block: both rows share the index of the first one.
-  const blockStart = role.map((r, n) => (r === "second" ? n - 1 : n));
-  const menuIndex = menuFor ? draft.items.findIndex((i) => i.exerciseId === menuFor) : -1;
-  const linkIndex = linkFor ? draft.items.findIndex((i) => i.exerciseId === linkFor) : -1;
 
   return (
     <>
@@ -327,142 +272,13 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         ) : null}
 
 
-        <Text style={[styles.label, { color: c.textSub }]}>
-          Ćwiczenia{" "}
-          <Text testID="plan-count" style={[styles.count, { color: c.textMuted }]}>
-            ({draft.items.length}/{MAX_PLAN_EXERCISES})
-          </Text>
-        </Text>
-
-        <ReorderList
+        <PlanItemsEditor
           items={draft.items}
-          keyOf={(i) => i.exerciseId}
-          onMove={move}
-          blockStart={blockStart}
-          renderRow={(item, index, handle) => (
-            <FrameSegment
-              part={role[index] === "first" ? "top" : role[index] === "second" ? "bottom" : null}
-              testID={`plan-superset-frame-${item.exerciseId}`}
-              onUnlink={() => unlinkDraftSuperset(key, index)}
-            >
-              <View
-                testID={`plan-row-${item.exerciseId}`}
-                accessible={false}
-                accessibilityActions={[
-                  { name: "decrement", label: "Przesuń wyżej" },
-                  { name: "increment", label: "Przesuń niżej" },
-                ]}
-                onAccessibilityAction={(e) =>
-                  move(index, index + (e.nativeEvent.actionName === "decrement" ? -1 : 1))
-                }
-                style={[styles.row, { backgroundColor: c.surface2, borderColor: c.border }]}
-              >
-                {handle(
-                  <View
-                    accessible
-                    accessibilityLabel="Przeciągnij aby zmienić kolejność"
-                    testID={`plan-row-handle-${item.exerciseId}`}
-                    style={styles.grip}
-                  >
-                    <Icon name="grip" color={c.textMuted} />
-                  </View>,
-                )}
-                <View style={styles.flex}>
-                  <Text
-                    numberOfLines={1}
-                    style={[styles.rowName, display(700, true), { color: c.text }]}
-                  >
-                    {item.name}
-                  </Text>
-                  {item.muscleGroups.length > 0 ? (
-                    <Text numberOfLines={1} style={[styles.rowGroups, { color: c.textMuted }]}>
-                      {mainPartLabels(byId.get(item.exerciseId) ?? item).join(", ")}
-                    </Text>
-                  ) : null}
-                </View>
-                <IconButton
-                  label="Więcej opcji"
-                  variant="ghost"
-                  size={32}
-                  testID={`plan-row-more-${item.exerciseId}`}
-                  onPress={() => setMenuFor(item.exerciseId)}
-                >
-                  <Icon name="more" size={16} color={c.textMuted} />
-                </IconButton>
-                <IconButton
-                  label="Usuń ćwiczenie z planu"
-                  variant="ghost"
-                  size={32}
-                  testID={`plan-row-remove-${item.exerciseId}`}
-                  onPress={() =>
-                    updateDraft(key, (d) =>
-                      normalizeDraft({
-                        ...d,
-                        items: d.items.filter((i) => i.exerciseId !== item.exerciseId),
-                      }),
-                    )
-                  }
-                >
-                  <Icon name="close" size={16} strokeWidth={2} color={c.textMuted} />
-                </IconButton>
-              </View>
-              {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
-              <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
-                {(item.alternatives ?? []).map((a) => (
-                  <View
-                    key={a.id}
-                    style={[styles.altChip, { backgroundColor: c.surface2, borderColor: c.border }]}
-                  >
-                    <Text style={[styles.altOr, { color: c.a2 }]}>lub</Text>
-                    <Text numberOfLines={1} style={[styles.altName, { color: c.textSub }]}>
-                      {a.name}
-                    </Text>
-                    <Pressable
-                      hitSlop={HIT_SLOP}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Usuń alternatywę ${a.name}`}
-                      testID={`plan-alt-remove-${item.exerciseId}-${a.id}`}
-                      onPress={() => removeAlternativeFromDraft(key, item.exerciseId, a.id)}
-                    >
-                      <Icon name="close" size={12} strokeWidth={2} color={c.textMuted} />
-                    </Pressable>
-                  </View>
-                ))}
-                {(item.alternatives?.length ?? 0) < MAX_ALTERNATIVES ? (
-                  <Pressable
-                    hitSlop={HIT_SLOP}
-                    accessibilityRole="button"
-                    testID={`plan-alt-add-${item.exerciseId}`}
-                    onPress={() => openAlternativePicker(item.exerciseId)}
-                  >
-                    <Text style={[styles.altAdd, { color: c.a2 }]}>+ Alternatywa</Text>
-                  </Pressable>
-                ) : null}
-              </View>
-            </FrameSegment>
-          )}
+          onChange={(change) => updateDraft(key, (d) => ({ ...d, items: change(d.items) }))}
+          exercises={exercises}
+          onAdd={openPicker}
+          onAddAlternative={openAlternativePicker}
         />
-
-        {draft.items.length < MAX_PLAN_EXERCISES ? (
-          <Pressable
-            accessibilityRole="button"
-            testID="plan-add-exercise"
-            onPress={openPicker}
-            style={[styles.add, { borderColor: c.borderMed }]}
-          >
-            <Icon name="plusLines" size={16} strokeWidth={2.5} color={c.textMuted} />
-            <Text style={[styles.addText, { color: c.textMuted }]}>Dodaj ćwiczenie</Text>
-          </Pressable>
-        ) : null}
-
-        <View style={styles.muscles}>
-          <MuscleMapToggle
-            load={planMuscleLoad(draft.items, exercises)}
-            full={PLAN_FULL}
-            hint="Ćwiczenia na partię; poboczna liczy się jako pół."
-            gender={loadBodyGender()}
-          />
-        </View>
 
         <Button
           testID="plan-submit"
@@ -489,65 +305,6 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
           }
         }}
       />
-      <Modal isOpen={menuIndex >= 0} onClose={() => setMenuFor(null)} title={draft.items[menuIndex]?.name ?? ""} maxWidth="sm">
-        <View testID="plan-row-menu" style={styles.menu}>
-          {role[menuIndex] ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-row-superset-unlink-${menuFor}`}
-              onPress={() => {
-                unlinkDraftSuperset(key, menuIndex);
-                setMenuFor(null);
-              }}
-            >
-              Rozłącz superserię
-            </Button>
-          ) : supersetCandidates(draft.items, menuIndex).length > 0 ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-row-superset-link-${menuFor}`}
-              onPress={() => {
-                setLinkFor(menuFor);
-                setMenuFor(null);
-              }}
-            >
-              ⇄ Połącz w superserię
-            </Button>
-          ) : (
-            <Text style={[styles.menuHint, { color: c.textMuted }]}>Dodaj drugie ćwiczenie, żeby połączyć je w superserię.</Text>
-          )}
-          <Button fullWidth size="lg" variant="ghost" testID="plan-row-menu-cancel" onPress={() => setMenuFor(null)}>
-            Anuluj
-          </Button>
-        </View>
-      </Modal>
-      <Modal isOpen={linkIndex >= 0} onClose={() => setLinkFor(null)} title="Superseria" maxWidth="sm">
-        <View testID="plan-superset-dialog" style={styles.menu}>
-          <Text style={[styles.menuHint, { color: c.textSub }]}>{`Z czym połączyć ${draft.items[linkIndex]?.name ?? ""}?`}</Text>
-          {supersetCandidates(draft.items, linkIndex).map((n) => (
-            <Button
-              key={draft.items[n]!.exerciseId}
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`plan-superset-pick-${draft.items[n]!.exerciseId}`}
-              onPress={() => {
-                linkDraftWith(key, linkIndex, n);
-                setLinkFor(null);
-              }}
-            >
-              {draft.items[n]!.name}
-            </Button>
-          ))}
-          <Button fullWidth size="lg" variant="ghost" testID="plan-superset-cancel" onPress={() => setLinkFor(null)}>
-            Anuluj
-          </Button>
-        </View>
-      </Modal>
       {history && editId ? (
         <PlanVersionsModal planId={editId} onClose={() => setHistory(false)} />
       ) : null}
@@ -574,7 +331,6 @@ const styles = StyleSheet.create({
     letterSpacing: -0.56,
     marginTop: 2,
   },
-  link: { fontFamily: fonts.dmSans[500], fontSize: 14, lineHeight: 21 },
   error: {
     borderRadius: 12,
     borderWidth: 1.5,
@@ -586,7 +342,6 @@ const styles = StyleSheet.create({
   errorText: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5 },
   field: { borderWidth: 1.5, fontSize: 14 },
   switch: { marginBottom: 16 },
-  muscles: { marginTop: 16 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   label: {
     fontFamily: fonts.dmSans[700],
@@ -594,59 +349,5 @@ const styles = StyleSheet.create({
     lineHeight: 18,
     marginBottom: 8,
   },
-  count: { fontFamily: fonts.dmSans[400], textTransform: "none" },
-  menu: { gap: 10 },
-  menuHint: { fontFamily: fonts.dmSans[500], fontSize: 14, lineHeight: 21 },
-  frameTop: { height: ROW_HEIGHT, paddingHorizontal: 8, paddingTop: 12 },
-  frameBottom: { height: ROW_HEIGHT - 8, paddingHorizontal: 8 },
-  pillLeft: { position: "absolute", top: -9, left: 14, zIndex: 2 },
-  pillRight: { position: "absolute", top: -9, right: 14, zIndex: 2 },
-  slot: { height: ROW_HEIGHT - 8 },
-  alts: {
-    height: 34,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingLeft: 54,
-    paddingRight: 8,
-    overflow: "hidden",
-  },
-  altOr: { fontFamily: fonts.dmSans[700], fontSize: 12 },
-  altChip: {
-    flexShrink: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-  },
-  altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
-  altAdd: { fontFamily: fonts.dmSans[700], fontSize: 12 },
-  row: {
-    height: 62,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    borderRadius: 999,
-    borderWidth: 1,
-    paddingHorizontal: 14,
-  },
-  grip: { width: 28, height: 44, alignItems: "center", justifyContent: "center" },
-  rowName: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 18 },
-  rowGroups: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
-  add: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 8,
-    paddingVertical: 13,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderStyle: "dashed",
-    marginTop: 0,
-  },
-  addText: { fontFamily: fonts.dmSans[500], fontSize: 14 },
   submit: { marginTop: 24 },
 });

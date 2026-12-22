@@ -16,6 +16,8 @@ appId: com.gymgate.app
       - tapOn:
           id: "bar-continue-workout"
       - tapOn:
+          id: "workout-more"
+      - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
       - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
@@ -56,7 +58,7 @@ appId: com.gymgate.app
     commands:
       - tapOn:
           id: "draft-confirm"
-      - assertVisible: "Edytuj serię 1"
+      - assertVisible: "Edytuj serię 1.*"
 - scroll
 - scrollUntilVisible:
     element:
@@ -73,15 +75,15 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/30-trening-zakonczony
 - tapOn:
     id: "item-header-1"
-- assertVisible: ".*powt\\..*"
-- assertNotVisible: "Edytuj serię 1"
+- assertVisible: "Seria 1"
+- assertNotVisible: "Edytuj serię 1.*"
 - takeScreenshot: ${OUT}/31-trening-zakonczony-cwiczenie-rozwiniete
 # edit mode
 - tapOn:
     id: "workout-edit"
-- assertVisible: "Edytuj serię 1"
+- assertVisible: "Edytuj serię 1.*"
 - takeScreenshot: ${OUT}/32-trening-zakonczony-edycja
-- tapOn: "Edytuj serię 1"
+- tapOn: "Edytuj serię 1.*"
 - tapOn:
     id: "set-1-weight"
 - eraseText: 10

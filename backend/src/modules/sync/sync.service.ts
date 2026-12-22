@@ -15,6 +15,7 @@ import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
+import { coachSentAfter } from "../coach/coach.service.js";
 import {
   operationSchema,
   type OpOf,
@@ -110,8 +111,14 @@ const workoutHandlers = {
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
-    // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
-    const plan = op.workoutPlanId ? await planService.planForNewWorkout(op.workoutPlanId, c.userId, op.workoutPlanVersion) : null;
+    // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts). A plan deleted while
+    // the workout was offline is no reason to lose the workout and its sets: it is saved without the plan.
+    const plan = op.workoutPlanId
+      ? await planService.planForNewWorkout(op.workoutPlanId, c.userId, op.workoutPlanVersion).catch(async (error: unknown) => {
+          if (error instanceof NotFoundError && !(await repo.findPlanHead(op.workoutPlanId!))) return null;
+          throw error;
+        })
+      : null;
 
     const gym = await gymService.resolveGymLink(c.userId, op);
     await workoutRepo.createWorkout({
@@ -351,6 +358,13 @@ const exerciseHandlers = {
   },
 };
 
+/** A day added or copied offline before a coach's send (ADR 074). Rejected, not superseded: the phone must not keep a day the server never had. */
+const refuseLateDay = async (op: { programId?: string | null | undefined }, c: Ctx): Promise<void> => {
+  if (op.programId && (await coachSentAfter.anything(c.userId, op.programId, c.at))) {
+    throw new Reject("conflict", "Trener zmienił ten plan w międzyczasie. Dodaj dzień jeszcze raz");
+  }
+};
+
 const planHandlers = {
   "plan.create": async (op: OpOf<"plan.create">, c: Ctx): Promise<Outcome> => {
     const existing = await repo.findPlanHead(op.id);
@@ -358,6 +372,7 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
+    await refuseLateDay(op, c);
     await planService.createPlan(
       {
         name: op.name,
@@ -382,6 +397,7 @@ const planHandlers = {
     if (!head) throw new NotFoundError("Nie znaleziono planu");
     if (!canModify(head, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
     if (isSuperseded(c.at, head.updatedAt)) return "superseded";
+    if (await coachSentAfter.plan(c.userId, head.programId ?? head.id, c.at)) return "superseded";
     await planService.updatePlan(
       op.id,
       {
@@ -405,6 +421,7 @@ const planHandlers = {
   "plan.newVersion": async (op: OpOf<"plan.newVersion">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
     if (!head) throw new NotFoundError("Nie znaleziono planu");
+    if (await coachSentAfter.plan(c.userId, head.programId ?? head.id, c.at)) return "superseded";
     // updatedAt never moves back: a later queued plan.update keeps winning over this one.
     const updatedAt = isSuperseded(c.at, head.updatedAt) ? head.updatedAt : c.at;
     await planService.startNewVersion(op.id, c.userId, c.isAdmin, { updatedAt });
@@ -414,6 +431,10 @@ const planHandlers = {
   "plan.delete": async (op: OpOf<"plan.delete">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findPlanHead(op.id);
     if (!head) return "applied";
+    if (await coachSentAfter.anything(c.userId, head.programId ?? head.id, c.at)) {
+      await repo.resendPlanWorkouts(c.userId, op.id);
+      return "superseded";
+    }
     await planService.deletePlan(op.id, c.userId, c.isAdmin);
     return "applied";
   },
@@ -424,6 +445,7 @@ const planHandlers = {
       if (!canModify(existing, c.userId, c.isAdmin)) throw new ForbiddenError("Możesz edytować tylko własne plany");
       return "applied";
     }
+    await refuseLateDay(op, c);
     await planService.duplicatePlan(
       op.sourceId,
       c.userId,
@@ -503,6 +525,10 @@ const profileHandlers = {
   },
   "profile.setActivePlan": async (op: OpOf<"profile.setActivePlan">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    // An offline choice made before the coach set the active plan must not undo it (ADR 074).
+    if (await coachSentAfter.activePlan(c.userId, c.at)) return "superseded";
+    // The chosen plan may be gone by now, e.g. deleted by the coach: the server's choice stays.
+    if (op.planKey !== null && !(await repo.planKeyExists(op.planKey))) return "superseded";
     await repo.updateUser(c.userId, { activePlanKey: op.planKey });
     return "applied";
   },

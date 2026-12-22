@@ -35,6 +35,8 @@ interface DrawerProps {
   onClose: () => void;
   onNavigate: (tab: TabId) => void;
   onLogout: () => void;
+  /** "Podopieczni" (ADR 074); the item is hidden without it. */
+  onClients?: () => void;
   /** "Zgłoś uwagę"; the item is hidden without it. */
   onFeedback?: () => void;
 }
@@ -50,6 +52,7 @@ export function Drawer({
   onClose,
   onNavigate,
   onLogout,
+  onClients,
   onFeedback,
 }: DrawerProps) {
   const { theme, display } = useTheme();
@@ -191,17 +194,23 @@ export function Drawer({
                   </Pressable>
                 );
               })}
-              {onFeedback ? (
-                <Pressable
-                  accessibilityRole="button"
-                  testID="drawer-item-feedback"
-                  onPress={onFeedback}
-                  style={[styles.item, { backgroundColor: "transparent" }]}
-                >
-                  <Icon name="feedback" size={22} strokeWidth={1.8} color={c.textMuted} />
-                  <Text style={[styles.itemLabel, display(700), { color: c.textSub }]}>Zgłoś uwagę</Text>
-                </Pressable>
-              ) : null}
+              {[
+                { id: "clients", label: "Podopieczni", icon: "user" as const, onPress: onClients },
+                { id: "feedback", label: "Zgłoś uwagę", icon: "feedback" as const, onPress: onFeedback },
+              ].map(({ id, label, icon, onPress }) =>
+                onPress ? (
+                  <Pressable
+                    key={id}
+                    accessibilityRole="button"
+                    testID={`drawer-item-${id}`}
+                    onPress={onPress}
+                    style={[styles.item, { backgroundColor: "transparent" }]}
+                  >
+                    <Icon name={icon} size={22} strokeWidth={1.8} color={c.textMuted} />
+                    <Text style={[styles.itemLabel, display(700), { color: c.textSub }]}>{label}</Text>
+                  </Pressable>
+                ) : null,
+              )}
             </View>
 
             <View style={styles.flex} />

@@ -1,3 +1,4 @@
+import { phoneError } from "@/utils/phone";
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
@@ -41,16 +42,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 /** One request at a time per section: loading flag, error text, success note. */
 function useAction() {
   const [state, setState] = useState({ loading: false, error: "", notice: "" });
-  const run = async (action: () => Promise<string>) => {
+  /** False = failed, the error is shown. */
+  const run = async (action: () => Promise<string>): Promise<boolean> => {
     setState({ loading: true, error: "", notice: "" });
     try {
       setState({ loading: false, error: "", notice: await action() });
+      return true;
     } catch (err) {
       setState({
         loading: false,
         error: err instanceof Error ? err.message : "Coś poszło nie tak. Spróbuj ponownie.",
         notice: "",
       });
+      return false;
     }
   };
   const fail = (error: string) => setState({ loading: false, error, notice: "" });
@@ -82,6 +86,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const profileDirty = useFormDirty(
     { firstName: user?.firstName, lastName: user?.lastName, phone: user?.phone },
     { firstName, lastName, phone },
+    () => saveProfile(),
   ).isDirty;
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -101,9 +106,14 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
   const [askDelete, setAskDelete] = useState(false);
   const removal = useAction();
 
-  const saveProfile = (e: FormEvent) => {
-    e.preventDefault();
-    void profile.run(async () => {
+  const saveProfile = (e?: FormEvent): Promise<boolean> => {
+    e?.preventDefault();
+    const badPhone = phoneError(phone, user?.phone);
+    if (badPhone) {
+      profile.fail(badPhone);
+      return Promise.resolve(false);
+    }
+    return profile.run(async () => {
       await accountRequest("/me", "PATCH", {
         firstName: firstName.trim(),
         lastName: lastName.trim(),

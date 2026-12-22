@@ -25,7 +25,7 @@
           "exerciseId": "bench",
           "sets": [
             {
-              "setNumber": 2,
+              "setNumber": 3,
               "weight": "72.5",
               "repetitions": 6
             },
@@ -96,7 +96,7 @@
       "squat"
     ]
   },
-  "_doc": "Cases with callbacks: JSON holds no functions, so every workout item carries `setup` = its EFFECTIVE setup key (an item on the usual machine states the usual setup's key, e.g. \"home\", even when it was logged at another gym) and `currentSetups` maps exerciseId -> the setup key of the current workout. The runners build setupOf = (w, item) => item.setup and currentSetupOf = id => currentSetups[id]; only items with setup === currentSetups[id] count.",
+  "_doc": "Sets are numbered by place: the stored 3 after a deleted 2 is 2. Cases with callbacks: JSON holds no functions, so every workout item carries `setup` = its EFFECTIVE setup key (an item on the usual machine states the usual setup's key, e.g. \"home\", even when it was logged at another gym) and `currentSetups` maps exerciseId -> the setup key of the current workout. The runners build setupOf = (w, item) => item.setup and currentSetupOf = id => currentSetups[id]; only items with setup === currentSetups[id] count.",
   "setupCases": [
     {
       "name": "two gyms, current on gym B: previous sets from B only",

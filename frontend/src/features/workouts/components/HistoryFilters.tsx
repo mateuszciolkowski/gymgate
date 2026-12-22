@@ -1,112 +1,206 @@
-import { useState } from "react";
-import { FilterChip, TextField } from "@/components/ui";
+import { useState, type ReactNode } from "react";
+import { Button, Modal, SearchField } from "@/components/ui";
+import { RowChevron } from "@/components/icons";
 import {
-  activeFilterCount,
   EMPTY_HISTORY_FILTER,
+  filterChips,
   HISTORY_PERIODS,
-  OPTIONS_SHOWN,
-  visibleOptions,
+  resultsLabel,
+  searchOptions,
   type HistoryFilter,
-  type HistoryOption,
+  type historyOptions,
 } from "@/utils/historyFilter";
 
-interface Options {
-  plans: HistoryOption[];
-  exercises: HistoryOption[];
-  gyms: HistoryOption[];
+type Options = ReturnType<typeof historyOptions>;
+type ListKey = "exerciseId" | "planId" | "gym";
+
+/** From this many options a list gets its own search field. */
+const SEARCH_FROM = 8;
+
+interface HistoryFiltersProps {
+  filter: HistoryFilter;
+  onChange: (filter: HistoryFilter) => void;
+  options: Options;
+  /** How many workouts pass the filter now. */
+  found: number;
+  /** Right side of the "Filtruj" row (sorting). */
+  children?: ReactNode;
 }
 
-/** One group of the "Filtry" panel: tap a chip to pick it, tap it again to clear; a long list gets its own search. */
-function Group({ title, items, value, onPick }: { title: string; items: HistoryOption[]; value: string | null; onPick: (id: string | null) => void }) {
-  const [query, setQuery] = useState("");
-  if (items.length === 0) return null;
-  const shown = visibleOptions(items, query, value);
+/**
+ * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): "Filtruj" opens one window with search, period
+ * and a row per list (exercise, plan, gym); set filters are chips above the workouts, a tap removes one. Every choice
+ * works at once. Same as the app's HistoryFilters.
+ */
+export function HistoryFilters({ filter, onChange, options, found, children }: HistoryFiltersProps) {
+  const [open, setOpen] = useState(false);
+  const chips = filterChips(filter, options);
+  const clear = () => onChange(EMPTY_HISTORY_FILTER);
+
   return (
-    <div>
-      <div className="text-label font-bold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
-        {title}
+    <div className="mb-4 flex flex-col gap-2.5" data-testid="history-filters">
+      <div className="flex items-center justify-between gap-3">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setOpen(true)}
+          className="gg-chip gg-look-row min-h-11 px-4 rounded-xl text-[14px] font-semibold cursor-pointer flex items-center gap-2 whitespace-nowrap"
+          style={{ color: "var(--gg-text)" }}
+        >
+          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          {chips.length > 0 ? `Filtruj · ${chips.length}` : "Filtruj"}
+        </button>
+        {children}
       </div>
-      {items.length > OPTIONS_SHOWN && (
-        <TextField
-          type="search"
-          aria-label={`Szukaj: ${title.toLowerCase()}`}
-          placeholder={`Szukaj (${items.length})`}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="mb-1.5"
-        />
+      {chips.length > 0 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Ustawione filtry">
+          {chips.map((c) => (
+            <button
+              key={c.key}
+              type="button"
+              aria-label={`Usuń filtr: ${c.label}`}
+              onClick={() => onChange({ ...filter, [c.key]: EMPTY_HISTORY_FILTER[c.key] })}
+              className="gg-chip hit-44 max-w-full pl-3 pr-2.5 rounded-lg text-[13px] font-semibold cursor-pointer flex items-center gap-1.5"
+              style={{ minHeight: 36, background: "var(--gg-surface)", color: "var(--gg-a2)", border: "1px solid var(--gg-a1)" }}
+            >
+              <span className="truncate">{c.label}</span>
+              <svg className="gg-icon shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          ))}
+          {chips.length > 1 && (
+            <button type="button" onClick={clear} className="hit-44 px-2 text-[13px] font-semibold bg-transparent border-none cursor-pointer" style={{ minHeight: 36, color: "var(--gg-text-sub)" }}>
+              Wyczyść
+            </button>
+          )}
+        </div>
       )}
-      <div className="flex flex-wrap gap-1.5">
-        {shown.length === 0 && (
-          <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-            Nic nie pasuje
-          </span>
-        )}
-        {shown.map((o) => (
-          <FilterChip key={o.id} label={o.name} isActive={value === o.id} onClick={() => onPick(value === o.id ? null : o.id)} />
-        ))}
-      </div>
+      <FilterModal isOpen={open} onClose={() => setOpen(false)} filter={filter} onChange={onChange} options={options} found={found} canClear={chips.length > 0} onClear={clear} />
     </div>
   );
 }
 
-/**
- * Filters above the completed workouts on Historia → Treningi (ADR 063): one "Filtruj" button (with the count of set
- * filters) opens a panel with search, period, plan, exercise and gym. Same as the app's HistoryFilters.
- */
-export function HistoryFilters({ filter, onChange, options }: { filter: HistoryFilter; onChange: (f: HistoryFilter) => void; options: Options }) {
-  const [open, setOpen] = useState(false);
-  const active = activeFilterCount(filter);
-  const set = (patch: Partial<HistoryFilter>) => onChange({ ...filter, ...patch });
+function FilterModal({ isOpen, onClose, filter, onChange, options, found, canClear, onClear }: {
+  isOpen: boolean;
+  onClose: () => void;
+  filter: HistoryFilter;
+  onChange: (filter: HistoryFilter) => void;
+  options: Options;
+  found: number;
+  canClear: boolean;
+  onClear: () => void;
+}) {
+  const [list, setList] = useState<ListKey | null>(null);
+  const [query, setQuery] = useState("");
+  const lists = [
+    { key: "exerciseId" as const, title: "Ćwiczenie", any: "Dowolne", items: options.exercises },
+    { key: "planId" as const, title: "Plan", any: "Dowolny", items: options.plans },
+    { key: "gym" as const, title: "Siłownia", any: "Dowolna", items: options.gyms.length > 1 ? options.gyms : [] },
+  ].filter((l) => l.items.length > 0);
+  const shown = lists.find((l) => l.key === list);
+  const show = (key: ListKey | null) => {
+    setQuery("");
+    setList(key);
+  };
+  const close = () => {
+    show(null);
+    onClose();
+  };
 
-  const count = active + (filter.period !== "all" ? 1 : 0);
   return (
-    <div className="flex flex-col gap-2.5 mb-3" data-testid="history-filters">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((v) => !v)}
-          className="gg-chip min-h-9 px-3.5 rounded-full border-none cursor-pointer text-[13px] font-semibold whitespace-nowrap"
-          style={{ background: count > 0 ? "var(--gg-btn-bg)" : "var(--gg-surface2)", color: count > 0 ? "var(--gg-on-accent)" : "var(--gg-text-sub)" }}
-        >
-          Filtruj{count > 0 ? ` · ${count}` : ""}
-        </button>
-        {count > 0 && (
-          <button
-            type="button"
-            onClick={() => onChange(EMPTY_HISTORY_FILTER)}
-            className="text-[13px] font-semibold bg-transparent border-none cursor-pointer p-0"
-            style={{ color: "var(--gg-a1)" }}
-          >
-            Wyczyść
-          </button>
-        )}
-      </div>
-      {open && (
-        <div className="gg-card gg-look-card p-3.5 flex flex-col gap-3" data-testid="history-filter-panel">
-          <TextField
-            type="search"
-            aria-label="Szukaj treningu"
-            placeholder="Szukaj treningu"
-            value={filter.query}
-            onChange={(e) => set({ query: e.target.value })}
-          />
-          <div>
-            <div className="text-label font-bold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
-              Okres
-            </div>
-            <div className="flex flex-wrap gap-1.5" role="group" aria-label="Okres">
-              {HISTORY_PERIODS.map((p) => (
-                <FilterChip key={p.id} label={p.label} isActive={filter.period === p.id} onClick={() => set({ period: p.id })} />
-              ))}
-            </div>
+    <Modal isOpen={isOpen} onClose={close} title={shown?.title ?? "Filtruj treningi"} onBack={shown && (() => show(null))}>
+      {shown ? (
+        <div className="flex flex-col gap-2 max-h-[calc(100dvh-9rem)]" data-testid="history-filter-list">
+          {shown.items.length >= SEARCH_FROM && <SearchField value={query} onChange={setQuery} placeholder="Szukaj" label={`Szukaj: ${shown.title.toLowerCase()}`} />}
+          <div className="overflow-y-auto min-h-0 -mx-2 px-2">
+            {[...(query.trim() ? [] : [{ id: null, name: shown.any }]), ...searchOptions(shown.items, query)].map((o, i) => {
+              const on = filter[shown.key] === o.id;
+              return (
+                <button
+                  key={o.id ?? ""}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => {
+                    onChange({ ...filter, [shown.key]: o.id });
+                    show(null);
+                  }}
+                  className="gg-row w-full py-2 px-1 flex items-center justify-between gap-3 text-left text-[15px] font-semibold bg-transparent border-none cursor-pointer"
+                  style={{ minHeight: 52, color: on ? "var(--gg-a2)" : "var(--gg-text)", borderTop: i > 0 ? "1px solid var(--gg-border)" : undefined }}
+                >
+                  <span className="min-w-0">{o.name}</span>
+                  {on && (
+                    <svg className="gg-icon shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 12l5 5 9-9" />
+                    </svg>
+                  )}
+                </button>
+              );
+            })}
+            {query.trim() && searchOptions(shown.items, query).length === 0 && (
+              <p className="m-0 py-6 text-center text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Nic nie pasuje</p>
+            )}
           </div>
-          <Group title="Plan" items={options.plans} value={filter.planId} onPick={(planId) => set({ planId })} />
-          <Group title="Ćwiczenie" items={options.exercises} value={filter.exerciseId} onPick={(exerciseId) => set({ exerciseId })} />
-          {options.gyms.length > 1 && <Group title="Siłownia" items={options.gyms} value={filter.gym} onPick={(gym) => set({ gym })} />}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-5 max-h-[calc(100dvh-9rem)]" data-testid="history-filter-panel">
+          <div className="overflow-y-auto min-h-0 flex flex-col gap-5 -m-1 p-1">
+            <SearchField value={filter.query} onChange={(q) => onChange({ ...filter, query: q })} placeholder="Szukaj treningu" />
+            <div>
+              <h4 className="m-0 mb-2 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>Okres</h4>
+              <div className="grid grid-cols-2 gap-2" role="group" aria-label="Okres">
+                {HISTORY_PERIODS.map((p) => {
+                  const on = filter.period === p.id;
+                  return (
+                    <button
+                      key={p.id}
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => onChange({ ...filter, period: p.id })}
+                      className="gg-chip min-h-11 px-2 rounded-xl text-[14px] font-semibold cursor-pointer"
+                      style={{
+                        background: "var(--gg-surface2)",
+                        color: on ? "var(--gg-a2)" : "var(--gg-text-sub)",
+                        border: `1px solid ${on ? "var(--gg-a1)" : "var(--gg-border)"}`,
+                      }}
+                    >
+                      {p.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {lists.length > 0 && (
+              <div className="gg-look-radius-md overflow-hidden shrink-0" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)" }}>
+                {lists.map((l, i) => {
+                  const value = filter[l.key];
+                  return (
+                    <button
+                      key={l.key}
+                      type="button"
+                      onClick={() => show(l.key)}
+                      className="gg-row w-full pl-4 pr-3 flex items-center gap-2.5 text-left bg-transparent border-none cursor-pointer"
+                      style={{ minHeight: 56, borderTop: i > 0 ? "1px solid var(--gg-border)" : undefined }}
+                    >
+                      <span className="text-[15px] font-semibold" style={{ color: "var(--gg-text)" }}>{l.title}</span>
+                      <span className="flex-1 min-w-0 truncate text-right text-[14px] font-semibold" style={{ color: value === null ? "var(--gg-text-muted)" : "var(--gg-a2)" }}>
+                        {value === null ? l.any : (l.items.find((o) => o.id === value)?.name ?? l.title)}
+                      </span>
+                      <RowChevron />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2.5 shrink-0">
+            <Button variant="secondary" size="lg" style={{ paddingInline: 16 }} onClick={onClear} disabled={!canClear}>Wyczyść</Button>
+            <Button size="lg" fullWidth className="min-w-0" style={{ paddingInline: 10 }} onClick={close} disabled={found === 0}>{resultsLabel(found)}</Button>
+          </div>
         </div>
       )}
-    </div>
+    </Modal>
   );
 }

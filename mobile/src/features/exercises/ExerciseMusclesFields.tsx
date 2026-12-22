@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { EQUIPMENT, muscleLabel, toLegacy } from "@/domain/muscles";
 import { exerciseRepRange } from "@/domain/progression";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { FilterChip, FormField, Icon } from "@/ui";
 import { MusclePickerModal } from "./MusclePickerModal";
@@ -37,7 +38,7 @@ export function ExerciseMusclesFields({
   const { theme } = useTheme();
   const c = theme.colors;
   const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
-  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, {});
+  const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, loadProgressionSettings());
 
   const block = (role: "main" | "secondary", label: string, muscles: string[], onChange: (m: string[]) => void) => (
     <FormField label={label}>

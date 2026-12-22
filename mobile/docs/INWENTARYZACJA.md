@@ -98,7 +98,7 @@ Edycja dozwolona (`canEdit`) = trening aktywny albo zakończony w trybie edycji.
 - **Numer następnej serii:** `max(setNumber) + 1` (dla pustej listy 1).
 - **Wartości domyślne szkicu automatycznego:** seria o tym samym numerze z poprzedniego treningu (`previousSets`), a gdy jej nie ma: `stats.lastWeight` / `stats.lastReps`, a gdy brak statystyk: `0` / `1`.
 - **Wartości domyślne po „+ Dodaj serię”:** ostatnia seria bieżącego ćwiczenia (ciężar nie mniejszy niż 0, te same powtórzenia); gdy brak serii: seria o tym numerze z poprzedniego treningu; dalej statystyki; dalej `0` / `1`.
-- **Walidacja** (szkic i edycja): puste pole ciężaru = 0; błąd, gdy wartości nie są liczbami, ciężar < 0 lub powtórzenia < 1. Komunikat: „Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)”. Błąd znika przy zmianie pola.
+- **Walidacja** (szkic i edycja): puste pole ciężaru = 0; błąd, gdy wartości nie są liczbami, ciężar < 0 lub powtórzenia < 1. Komunikat: „Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie”. Błąd znika przy zmianie pola.
 - Pola liczbowe: ciężar z krokiem 0,5 i minimum 0, placeholder „0”, etykieta „Ciężar (kg)”; powtórzenia z minimum 1, placeholder „1”, etykieta „Powtórzenia”. Autofocus na ciężarze. Enter zatwierdza, Escape anuluje.
 - Przyciski: „Zapisz serię”, „Anuluj” (w edycji istniejącej serii `aria-label` „Anuluj edycję serii”).
 - Zapis szkicu wysyła `setNumber` = numer następnej serii i zamyka szkic.
@@ -488,8 +488,8 @@ Uwagi:
 
 ### 8.2 Szuflada (`NavigationDrawer`)
 
-- Panel z lewej, szerokość 330 px, z przyciemnionym tłem. Otwierana przyciskiem w dolnym pasku lub przeciągnięciem od lewej krawędzi; zamykana przyciskiem „Zamknij menu”, kliknięciem tła lub przeciągnięciem w lewo.
-- Gest: start po 8 px ruchu; otwarcie po przeciągnięciu ≥ 35% szerokości (115,5 px), zamknięcie po ≥ 30% (99 px); panel i przyciemnienie podążają za palcem.
+- Panel z lewej, szerokość 330 px, z przyciemnionym tłem. Otwierana przyciskiem ☰ (przeciągnięcie od lewej krawędzi usunięte w PWA, D-111); zamykana przyciskiem „Zamknij menu”, kliknięciem tła lub przeciągnięciem w lewo.
+- Gest: start po 8 px ruchu; otwarcie po przeciągnięciu ≥ 35% szerokości (115,5 px, dziś tylko apka), zamknięcie po ≥ 30% (99 px); panel i przyciemnienie podążają za palcem.
 - Zawartość: awatar z inicjałami (pierwsze litery imienia i nazwiska, wielkie; bez użytkownika „?”), imię i nazwisko, e-mail; pozycje „Historia treningów”, „Ćwiczenia”, „Statystyki”, „Plany treningowe”, „Ustawienia” (aktywna wyróżniona); na dole „Wyloguj się” i „GymGate v1.0.0”.
 - Wybór pozycji przełącza zakładkę i zamyka szufladę. Wylogowanie bez potwierdzenia.
 - W apce: gest od lewej krawędzi koliduje z systemowym gestem cofania na iOS; rozstrzygnięcie w `PLAN.md`.
@@ -511,6 +511,8 @@ Motywy (identyfikator, nazwa, opis):
 | `steel` Kobalt, Granat i błękit | `sky` Błękit, Jasny, niebieski |
 | `ember` Żar, Węgiel i pomarańcz | `blossom` Róż, Jasny, różany |
 | `violet` Malina, Śliwka i róż | |
+
+Spokojne, każdy ciemny i jasny (ADR 082), sekcja „Spokojne” zaraz pod „Własnym”: `kreda` Kreda, `las` Las, `piernik` Piernik, `fiord` Fiord.
 
 Usunięte motywy przechodzą na najbliższy: `graphite` → `steel`, `crimson` → `ember`, `sand` i `sage` → `light`, `slate` → `sky` (fixture `shared/parity/themeFallback.json`).
 

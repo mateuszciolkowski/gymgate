@@ -18,6 +18,7 @@ const fake = vi.hoisted(() => {
     state, emit, makeItem, names,
     NotFound: class NotFound extends Error {},
     addExercise: vi.fn(),
+    addExercises: vi.fn(),
     setItemsSuperset: vi.fn(),
     updatePlan: vi.fn(),
     createPlan: vi.fn(),
@@ -48,6 +49,7 @@ vi.mock("@/contexts/data", () => ({
       loading: false,
       error: null,
       addExercise: fake.addExercise,
+      addExercises: fake.addExercises,
       addSet: vi.fn(),
       updateSet: vi.fn(),
       deleteSet: vi.fn(),
@@ -77,6 +79,10 @@ beforeEach(() => {
     fake.state.items.push(fake.makeItem(data.exerciseId, data.supersetGroup ?? null));
     fake.emit();
   });
+  fake.addExercises.mockImplementation(async (entries: Array<{ exerciseId: string; supersetGroup?: string | null }>) => {
+    fake.state.items.push(...entries.map((e) => fake.makeItem(e.exerciseId, e.supersetGroup ?? null)));
+    fake.emit();
+  });
   fake.setItemsSuperset.mockImplementation(async (changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
     fake.state.items = fake.state.items.map((i) => {
       const c = changes.find((x) => x.itemId === i.id);
@@ -98,10 +104,10 @@ const renderScreen = () => render(<WorkoutDetailScreen workoutId="w1" onBack={no
 const itemOf = (exerciseId: string) => (fake.state.items as unknown as WorkoutItem[]).find((i) => i.exerciseId === exerciseId)!;
 
 describe("adding a paired plan exercise (#341)", () => {
-  it("'Dodaj następne' adds both exercises of the plan pair with the group and frames them as recommended", async () => {
+  it("'Po kolei' adds both exercises of the plan pair with the group and frames them as recommended", async () => {
     seed([], "p1");
     renderScreen();
-    fireEvent.click(screen.getByText("Dodaj następne"));
+    fireEvent.click(screen.getByText("Po kolei"));
     await waitFor(() => expect(fake.addExercise).toHaveBeenCalledTimes(2));
     expect(fake.addExercise.mock.calls.map(([d]) => d)).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },
@@ -115,12 +121,15 @@ describe("adding a paired plan exercise (#341)", () => {
   it("'Dodaj wszystkie' adds the pair once and then the rest", async () => {
     seed([], "p1");
     renderScreen();
-    fireEvent.click(screen.getByText("Dodaj wszystkie (3)"));
-    await waitFor(() => expect(fake.addExercise).toHaveBeenCalledTimes(3));
-    expect(fake.addExercise.mock.calls.map(([d]) => d)).toEqual([
+    expect(screen.queryByText("Kolejne z planu")).toBeNull(); // the empty workout has its own buttons (ADR 083)
+    const all = screen.getByText("Dodaj wszystkie (3)");
+    fireEvent.click(all);
+    fireEvent.click(all); // a second quick tap adds nothing
+    await waitFor(() => expect(fake.addExercises).toHaveBeenCalledTimes(1));
+    expect(fake.addExercises.mock.calls[0][0]).toEqual([
       { exerciseId: "bench", supersetGroup: "gp" },
       { exerciseId: "fly", supersetGroup: "gp" },
-      { exerciseId: "squat" },
+      { exerciseId: "squat", supersetGroup: null },
     ]);
   });
 
@@ -191,7 +200,8 @@ describe("'⇄ Połącz w superserię' dialog (#341)", () => {
     seed(["curl", "press"], null);
     fake.state.items = fake.state.items.map((i) => ({ ...i, supersetGroup: "gx" }));
     renderScreen();
-    fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf("press").id}`));
+    // The first exercise of the pair is open already.
+    fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf("curl").id}`));
     fireEvent.click(screen.getByText("Rozłącz superserię"));
     await waitFor(() => expect(fake.setItemsSuperset).toHaveBeenCalledTimes(1));
     expect(fake.setItemsSuperset.mock.calls[0][0]).toEqual([

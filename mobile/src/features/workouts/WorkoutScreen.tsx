@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   addExerciseWithPair,
   addExercisesWithPairs,
+  getWorkout,
   addItemPairedWith,
   addSet,
   linkItems,
@@ -19,8 +20,12 @@ import {
   updateSet,
   updateWorkout,
 } from "@/db/repositories";
+import type { Ctx } from "@/db/types";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
 import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
+import { doneCount, nextOpenItem, progressParts } from "@/domain/nextExercise";
+import { exerciseTargetSets } from "@/domain/progression";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
@@ -30,8 +35,9 @@ import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
 import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
+import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
 import { WorkoutActionBar } from "./WorkoutActionBar";
-import { startRest } from "./restTimerStore";
+import { dismissRestOffer, startRest } from "./restTimerStore";
 import { revealDelta } from "./revealDelta";
 import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -51,7 +57,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, plan, previous, history, stats, machineViews, bodyKg } = useWorkoutScreen(id);
+  const { workout, plan, previous, history, stats, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
@@ -76,7 +82,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     pendingPicker.current = null;
     if (itemId) router.push({ pathname: "/exercise-picker", params: { workoutId: id, pairWith: itemId } });
   };
-  const known = useRef<Set<string> | null>(null);
+  const [known, setKnown] = useState<string[] | null>(null);
   const leaving = useRef(false);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const scrollY = useRef(0);
@@ -121,18 +127,42 @@ export function WorkoutScreen({ id }: { id: string }) {
     if (!workout && !leaving.current) router.replace("/home");
   }, [workout, router]);
 
-  // A newly added exercise opens by itself (and with it its pre-filled draft set).
-  useEffect(() => {
-    if (!workout) return;
-    const ids = new Set(workout.items.map((i) => i.id));
-    if (known.current) {
-      const added = workout.items.find((i) => !known.current?.has(i.id));
-      if (added) {
-        setExpanded(added.id);
-      }
+  const inProgress = !!workout && workout.status !== "COMPLETED";
+  const progression = loadProgressionSettings();
+  const planned = items.map((i) => ({ key: i.id, sets: i.sets.length, target: exerciseTargetSets(i.exercise.id, progression).sets, supersetGroup: i.supersetGroup }));
+  // The next exercise opens by itself (ADR 076): on entering the workout, after the planned sets, and one just added.
+  const [revealId, setRevealId] = useState<string | null>(null);
+  const openItem = (itemId: string) => {
+    setRevealId(itemId);
+    setExpanded(itemId);
+  };
+  const onExpanded = (itemId: string, card: ViewHandle) => {
+    if (revealId !== itemId) return;
+    setRevealId(null);
+    requestAnimationFrame(() =>
+      card.measureInWindow((_x, y, _w, h) => {
+        const top = insets.top + 8;
+        // As much of the card as fits, its header always in view.
+        const delta = y < top ? y - top : Math.min(revealDelta(y, h, windowHeight - clearance), y - top);
+        if (delta !== 0) scroll.current?.scrollTo({ y: Math.max(0, scrollY.current + delta), animated: true });
+      }),
+    );
+  };
+  // Adjusted while rendering, not in an effect: the list never shows once with nothing open.
+  const itemIds = workout?.items.map((i) => i.id) ?? []; // with one waiting for "Cofnij", so undoing is not an addition
+  if (workout && itemIds.join() !== known?.join()) {
+    setKnown(itemIds);
+    const first = inProgress ? nextOpenItem(planned, null) : null;
+    if (known) {
+      const added = itemIds.find((i) => !known.includes(i));
+      if (added) openItem((known.length === 0 && first) || added);
+    } else if (first) {
+      // The first exercise is on the screen already: scrolling to it would only hide the bar with the timer.
+      if (first === planned[0]?.key) setExpanded(first);
+      else openItem(first);
     }
-    known.current = ids;
-  }, [workout]);
+  }
+  useEffect(() => dismissRestOffer, []);
 
   if (!workout) return <LoadingBlock />;
   const isCompleted = workout.status === "COMPLETED";
@@ -144,15 +174,22 @@ export function WorkoutScreen({ id }: { id: string }) {
   const nextName = next
     ? (plan?.items.find((i) => i.exerciseId === next.exerciseId)?.exercise.name ?? "")
     : null;
-  const planTotal = plan?.items.length ?? 0;
   const planRemainingCount = remainingFromPlan(plan, added, skipped);
-  const planDone = planTotal - planRemainingCount;
+  // Plan exercises not added yet count too, so going one by one shows the whole plan (ADR 083).
+  const progress = {
+    done: doneCount(planned),
+    total: planned.length + planRemainingCount,
+    parts: [...progressParts(planned), ...Array<number>(planRemainingCount).fill(0)],
+  };
   // "Dodaj wszystkie": the same local write as adding one (addItem), in plan order, skipped ones left out; one sync request.
   // An exercise the plan pairs brings its partner along (#341): every add path goes through addExerciseWithPair.
-  const addNextFromPlan = () => next && guardWrite(() => act((ctx) => addExerciseWithPair(ctx, id, next.exerciseId)));
+  // A second quick tap comes before the screen is drawn again: what is in the workout is read anew (ADR 083).
+  const inWorkout = (ctx: Ctx) => getWorkout(ctx.db, id)?.items.map((i) => i.exerciseId) ?? [];
+  const addNextFromPlan = () =>
+    next && guardWrite(() => act((ctx) => (inWorkout(ctx).includes(next.exerciseId) ? undefined : addExerciseWithPair(ctx, id, next.exerciseId))));
   const addAllFromPlan = () =>
     guardWrite(() =>
-      act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, added, skipped))),
+      act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, inWorkout(ctx), skipped))),
     );
 
   // Pair dialog (#341): workout exercises that can be paired, and plan exercises not added yet. A pair made here is kept
@@ -199,24 +236,33 @@ export function WorkoutScreen({ id }: { id: string }) {
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
     >
-      <WorkoutTopBar
-        workoutName={workout.workoutName}
-        workoutDate={workout.workoutDate}
-        isCompleted={isCompleted}
-        editMode={editMode}
-        onBack={goBack}
-        onOpenDetails={() => setDetailsOpen(true)}
-        onToggleEditMode={() => setEditMode((v) => !v)}
-        onDelete={() => setConfirmDelete(true)}
-      />
+      {isCompleted ? (
+        <WorkoutTopBar
+          workoutName={workout.workoutName}
+          workoutDate={workout.workoutDate}
+          editMode={editMode}
+          onBack={goBack}
+          onOpenDetails={() => setDetailsOpen(true)}
+          onToggleEditMode={() => setEditMode((v) => !v)}
+          onDelete={() => setConfirmDelete(true)}
+        />
+      ) : (
+        <ActiveWorkoutBar
+          workout={workout}
+          progress={progress}
+          onBack={goBack}
+          onOpenNotes={() => setNotesOpen(true)}
+          onOpenDetails={() => setDetailsOpen(true)}
+          onOpenPlanChecklist={plan ? () => setPlanOpen(true) : undefined}
+          onDelete={() => setConfirmDelete(true)}
+        />
+      )}
 
       <WorkoutOverview
         workout={workout}
         items={items}
-        planProgress={plan ? { done: planDone, total: planTotal } : null}
         nextName={nextName}
         onOpenNotes={() => setNotesOpen(true)}
-        onOpenPlanChecklist={() => setPlanOpen(true)}
         onAddNext={addNextFromPlan}
         onSkipNext={() => {
           try {
@@ -237,6 +283,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         previousSetsByExerciseId={previous.previousSetsByExerciseId}
         historyByExerciseId={history}
         bodyKg={bodyKg}
+        gymId={gymId}
         machineByItemId={machineViews}
         swapPlan={isCompleted ? null : plan}
         onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
@@ -244,6 +291,15 @@ export function WorkoutScreen({ id }: { id: string }) {
           setExpanded((cur) => (cur === itemId ? null : itemId));
         }}
         onRevealRow={revealRow}
+        onExpanded={onExpanded}
+        onPlannedSetsDone={
+          isCompleted
+            ? undefined
+            : (itemId) => {
+                const nextItem = nextOpenItem(planned, itemId);
+                if (nextItem) openItem(nextItem);
+              }
+        }
         onLinkSuperset={setPairingId}
         plan={plan}
         onUnlink={(itemId) => guardWrite(() => act((ctx) => unlinkItemSuperset(ctx, itemId)))}
@@ -261,10 +317,13 @@ export function WorkoutScreen({ id }: { id: string }) {
             tapHaptic();
           })
         }
-        onDeleteSet={(setId) => requestDelete({ id: setId })}
+        onDeleteSet={(setId) => {
+          dismissRestOffer(); // its card would cover "Cofnij"
+          requestDelete({ id: setId });
+        }}
         onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
         onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
-        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName } : undefined}
+        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
         onAddNext={addNextFromPlan}
         onAddAll={addAllFromPlan}
       />
@@ -327,7 +386,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

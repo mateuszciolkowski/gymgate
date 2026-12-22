@@ -35,6 +35,8 @@ jest.mock("./restTimerStore", () => ({
   useRestTimer: () => null,
   dismissRest: jest.fn(),
   adjustRest: jest.fn(),
+  useRestOffer: () => null,
+  dismissRestOffer: jest.fn(),
 }));
 
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -117,7 +119,7 @@ describe("supersets in a workout (#341)", () => {
     expect(screen.getByText("⇄ ZALECANA SUPERSERIA")).toBeOnTheScreen();
     expect(screen.getByTestId("item-header-2")).toHaveTextContent(/A1.*Wyciskanie/);
     expect(screen.getByTestId("item-header-3")).toHaveTextContent(/A2.*Rozpiętki/);
-    expect(screen.getByTestId("item-header-1")).toHaveTextContent(/#1/);
+    expect(screen.getByTestId("item-header-1")).toHaveTextContent(/^1.*Przysiad/);
   });
 
   it("the rest timer waits for the second exercise of a pair", async () => {

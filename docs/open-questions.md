@@ -37,12 +37,13 @@ How to find out: Ask the owner (issue #146).
 Current interim decision: Only the sets inside an exercise card on the workout screen, in both clients (`TODO(OQ-3)` in `WorkoutItemCard`, both clients). The delete buttons with confirmation stay.
 
 ## OQ-4 — Should the PWA also require 0.5 kg steps for a set's weight (as the app does)?
-Status: open
+Status: resolved → ADR 085
 Scope: code
 What we don't know: Whether set weights must be multiples of 0.5 kg in both clients. The app rejects 62.25; the PWA inputs use `step="0.5"` but accept any weight from 0 to 9999.99, like the server.
 Why it matters: Two clients with one account should accept the same input. Today a value typed in the PWA that the app would refuse can still be synced; a lifting log with 1.25 kg plates would need finer steps in the app instead.
 How to find out: Ask the owner (issue #193); check whether any real user logs weights outside 0.5 kg steps.
 Current interim decision: The PWA does not apply the step rule (`frontend/src/utils/setValidation.ts`); the app keeps it, marked `TODO(OQ-4)` in `mobile/src/domain/validation.ts`. `shared/parity/setValidation.json` covers only the rules both share (weight 0..9999.99, integer reps 1..10000).
+Answer (22.12.2026): no step rule in either client — the owner asked for sets in pounds, and 135 lb is stored as 61.23 kg. The app dropped its 0.5 kg rule.
 
 ## OQ-5 — Should an admin set a built-in plan's audience in the plan form?
 Status: resolved → ADR 060
@@ -96,12 +97,13 @@ Jak to ustalić: Zapytać właściciela (issue #146).
 Obecna decyzja tymczasowa: Tylko serie w karcie ćwiczenia na ekranie treningu, w obu klientach (`TODO(OQ-3)` w `WorkoutItemCard`, oba klienty). Przyciski usuwania z potwierdzeniem zostają.
 
 ## OQ-4 — Czy PWA też ma wymagać kroku 0,5 kg przy ciężarze serii (jak apka)?
-Stan: otwarte
+Stan: rozstrzygnięte → ADR 085
 Zakres: kod
 Czego nie wiemy: Czy ciężar serii musi być wielokrotnością 0,5 kg w obu klientach. Apka odrzuca 62,25; pola w PWA mają `step="0.5"`, ale przyjmują dowolny ciężar od 0 do 9999,99, tak jak serwer.
 Dlaczego to ważne: Dwa klienty na jednym koncie powinny przyjmować te same dane. Dziś wartość wpisana w PWA, którą apka by odrzuciła, i tak się zsynchronizuje; przy talerzach 1,25 kg drobniejszy krok trzeba by raczej dopuścić w apce.
 Jak to ustalić: Zapytać właściciela (issue #193); sprawdzić, czy ktoś zapisuje ciężary spoza kroku 0,5 kg.
 Obecna decyzja tymczasowa: PWA nie stosuje reguły kroku (`frontend/src/utils/setValidation.ts`); apka ją zachowuje, oznaczona `TODO(OQ-4)` w `mobile/src/domain/validation.ts`. `shared/parity/setValidation.json` obejmuje tylko wspólne reguły (ciężar 0..9999,99, całkowite powtórzenia 1..10000).
+Odpowiedź (22.12.2026): bez reguły kroku w obu klientach — właściciel poprosił o serie w funtach, a 135 lb zapisuje się jako 61,23 kg. Apka nie ma już reguły 0,5 kg.
 
 ## OQ-5 — Czy admin ma ustawiać odbiorcę planu wbudowanego w formularzu planu?
 Stan: rozstrzygnięte → ADR 060

@@ -1,0 +1,30 @@
+// Identical in the PWA (frontend/src/utils/nextExercise.ts); fixture shared/parity/nextExercise.json.
+import { supersetDisplayOrder } from "./superset";
+
+export interface PlannedItem {
+  key: string;
+  /** Sets logged so far. */
+  sets: number;
+  /** Planned working sets (#304). */
+  target: number;
+  supersetGroup?: string | null;
+}
+
+const isDone = (i: PlannedItem): boolean => i.sets >= i.target;
+
+/** Exercises with all planned sets: "3 z 8 ćwiczeń zrobione". */
+export const doneCount = (items: readonly PlannedItem[]): number => items.filter(isDone).length;
+
+/** How full each exercise's part of the progress bar is, 0 to 1, in display order (ADR 080). */
+export const progressParts = (items: readonly PlannedItem[]): number[] =>
+  supersetDisplayOrder(items).map((i) => (isDone(items[i]!) ? 1 : items[i]!.sets / items[i]!.target));
+
+/**
+ * The exercise that opens by itself (ADR 076): the first unfinished one after `after` in display order, wrapping round
+ * to those left out earlier; from the start when `after` is null. Null when nothing is left.
+ */
+export function nextOpenItem(items: readonly PlannedItem[], after: string | null): string | null {
+  const order = supersetDisplayOrder(items).map((i) => items[i]!);
+  const from = order.findIndex((i) => i.key === after) + 1;
+  return [...order.slice(from), ...order.slice(0, from)].find((i) => i.key !== after && !isDone(i))?.key ?? null;
+}

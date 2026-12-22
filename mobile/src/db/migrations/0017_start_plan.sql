@@ -1,0 +1,1 @@
+ALTER TABLE `workouts` ADD `start_plan` text;

@@ -70,7 +70,7 @@ export function useWorkoutCompletion({
       flushPendingSetDelete();
       for (const id of ids) await deleteExercise(id);
       setEmptyExercises(null);
-      await finishWorkout(withoutPendingSet(workout.items, pendingSetDelete).filter((i) => !ids.has(i.id)));
+      await finishWorkout(withoutPendingSet(workout.items, pendingSetDelete).filter((i) => i.sets.length > 0)); // by sets, not id: a sync meanwhile changes temp ids
     } catch (error) {
       setEmptyExercises(null);
       if (error instanceof WorkoutNotFoundError) {

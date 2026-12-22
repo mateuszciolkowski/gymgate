@@ -1,0 +1,13 @@
+{
+  "_doc": "phoneError(value, saved) is null when valid. 7 to 15 digits (E.164), optional; an unchanged old value never blocks the form.",
+  "cases": [
+    { "value": "", "saved": null, "valid": true },
+    { "value": "+48 123 456 789", "saved": null, "valid": true },
+    { "value": "(22) 123-45-67", "saved": null, "valid": true },
+    { "value": "abc", "saved": null, "valid": false },
+    { "value": "123", "saved": null, "valid": false },
+    { "value": "12+3456789", "saved": null, "valid": false },
+    { "value": "1234567890123456", "saved": null, "valid": false },
+    { "value": "abc", "saved": "abc", "valid": true }
+  ]
+}

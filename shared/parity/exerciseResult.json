@@ -1,0 +1,75 @@
+{
+  "_doc": "ADR 078. exerciseResult(stats): the right side of a row on Ćwiczenia. last = the last set; without a load only the repetitions. record = the heaviest weight, null when there never was a load. isRecord = the last set is the record (same weight, at least its repetitions).",
+  "cases": [
+    {
+      "name": "below the record",
+      "stats": {
+        "lastWeight": "33",
+        "lastReps": 10,
+        "maxWeight": "100",
+        "maxWeightReps": 5
+      },
+      "expected": {
+        "last": "33 kg × 10",
+        "record": "rekord 100 kg",
+        "isRecord": false
+      }
+    },
+    {
+      "name": "the last set is the record",
+      "stats": {
+        "lastWeight": "42.5",
+        "lastReps": 8,
+        "maxWeight": "42.50",
+        "maxWeightReps": 8
+      },
+      "expected": {
+        "last": "42,5 kg × 8",
+        "record": "rekord 42,5 kg",
+        "isRecord": true
+      }
+    },
+    {
+      "name": "record weight with fewer repetitions",
+      "stats": {
+        "lastWeight": "100",
+        "lastReps": 3,
+        "maxWeight": "100",
+        "maxWeightReps": 5
+      },
+      "expected": {
+        "last": "100 kg × 3",
+        "record": "rekord 100 kg",
+        "isRecord": false
+      }
+    },
+    {
+      "name": "without a load",
+      "stats": {
+        "lastWeight": "0",
+        "lastReps": 12,
+        "maxWeight": "0",
+        "maxWeightReps": 15
+      },
+      "expected": {
+        "last": "12 powt.",
+        "record": null,
+        "isRecord": false
+      }
+    },
+    {
+      "name": "without a load now, with one before",
+      "stats": {
+        "lastWeight": 0,
+        "lastReps": 12,
+        "maxWeight": 10,
+        "maxWeightReps": 6
+      },
+      "expected": {
+        "last": "12 powt.",
+        "record": "rekord 10 kg",
+        "isRecord": false
+      }
+    }
+  ]
+}

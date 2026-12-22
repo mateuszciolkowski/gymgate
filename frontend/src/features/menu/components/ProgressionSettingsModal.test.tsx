@@ -13,7 +13,7 @@ describe("ProgressionSettingsModal (#125)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
     fireEvent.click(screen.getByRole("switch"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3 });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3, commonRange: null });
   });
 
   it("saves the default number of sets; a stored count outside the chips shows as its own chip (#304)", () => {
@@ -24,6 +24,27 @@ describe("ProgressionSettingsModal (#125)", () => {
     fireEvent.click(screen.getByTestId("default-sets-4"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ defaultSets: 4 }));
+  });
+});
+
+describe("ProgressionSettingsModal common range (#432)", () => {
+  it("'Wg ćwiczenia' by default; a picked range is saved and described", () => {
+    const onSave = vi.fn();
+    render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Wg ćwiczenia" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "8–12" }));
+    expect(screen.getByTestId("desc-commonRange").textContent).toContain("Każde ćwiczenie w zakresie 8–12 powtórzeń.");
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
+  });
+
+  it("goes back to 'Wg ćwiczenia'", () => {
+    const onSave = vi.fn();
+    render(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, commonRange: { repMin: 6, repMax: 8 } }} onSave={onSave} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "6–8" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Wg ćwiczenia" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: null }));
   });
 });
 

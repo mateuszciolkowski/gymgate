@@ -1,12 +1,17 @@
-import { useState, useMemo, type ReactNode } from "react";
+import { Fragment, useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
-import type { Exercise } from "@/types";
+import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
+import { SearchField } from "@/components/ui";
 import { ExerciseItem } from "./ExerciseItem";
+import { ExerciseRow } from "./ExerciseRow";
 import { MusclePickerModal } from "./MusclePickerModal";
+
+const NO_STATS: ExerciseStats[] = [];
+const NO_WORKOUTS: Workout[] = [];
 
 interface ExerciseListProps {
   mode: "select" | "manage";
@@ -14,6 +19,8 @@ interface ExerciseListProps {
   excludeExerciseIds?: string[];
   /** Picking an alternative for this exercise: its other versions (same family), then similar exercises come first (#304). */
   familyOf?: string;
+  /** Show exactly this list (another person's exercises, ADR 074), without the signed-in user's own ones, stats and history. */
+  exercises?: Exercise[];
 }
 
 export function ExerciseList({
@@ -21,6 +28,7 @@ export function ExerciseList({
   onSelectExercise,
   excludeExerciseIds = [],
   familyOf,
+  exercises: given,
 }: ExerciseListProps) {
   const [picked, setPicked] = useState<string[]>([]);
   const [groupsOpen, setGroupsOpen] = useState(false);
@@ -28,7 +36,11 @@ export function ExerciseList({
   const [onlyDone, setOnlyDone] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { exercises: allExercises, stats: allStats, workouts = [], isLoading: loading } = useData();
+  const data = useData();
+  const allExercises = given ?? data.exercises;
+  const allStats = given ? NO_STATS : data.stats;
+  const workouts = given ? NO_WORKOUTS : (data.workouts ?? NO_WORKOUTS);
+  const loading = data.isLoading;
   const { user } = useAuth();
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
   const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
@@ -38,7 +50,7 @@ export function ExerciseList({
   const filtered = useMemo(() => {
     let list = [...exercises];
 
-    if (user) list = list.filter((ex) => visibleTo(ex, user.id));
+    if (user && !given) list = list.filter((ex) => visibleTo(ex, user.id));
 
     if (mode === "select" && excludeExerciseIds.length > 0) {
       list = list.filter((ex) => !excludeExerciseIds.includes(ex.id));
@@ -57,13 +69,13 @@ export function ExerciseList({
     list.sort((a, b) => rank.get(a)! - rank.get(b)! || a.name.localeCompare(b.name, "pl"));
     // "Wykonywane": only done exercises, last done first (#304).
     return onlyDone ? doneExercises(list, lastUsed) : list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, mode, picked, onlyDone, lastUsed]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, given, mode, picked, onlyDone, lastUsed]);
 
   // For an alternative: other versions, then exercises on the same main muscles, each within the current results.
   const { versions, similar } = useMemo(() => {
     const of = allExercises.find((e) => e.id === familyOf);
-    const versionIds = new Set(familyVersions(allExercises, of, user?.id).map((e) => e.id));
-    const visible = allExercises.filter((e) => visibleTo(e, user?.id));
+    const versionIds = new Set(familyVersions(allExercises, of, given ? undefined : user?.id).map((e) => e.id));
+    const visible = given ?? allExercises.filter((e) => visibleTo(e, user?.id));
     const inResults = new Map(filtered.map((e) => [e.id, e]));
     return {
       versions: filtered.filter((e) => versionIds.has(e.id)),
@@ -72,7 +84,7 @@ export function ExerciseList({
         .map((e) => inResults.get(e.id))
         .filter((e): e is (typeof filtered)[number] => e !== undefined && !versionIds.has(e.id)),
     };
-  }, [allExercises, familyOf, user?.id, filtered]);
+  }, [allExercises, familyOf, given, user?.id, filtered]);
   // "Z ostatniego treningu": the exercises of the last completed workout with what was logged (#340), only in the plain picker.
   const plain = !(searchQuery.trim() || picked.length > 0 || onlyDone);
   const lastWorkout = useMemo(() => {
@@ -90,47 +102,22 @@ export function ExerciseList({
     return plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
   }, [filtered, versions, similar, lastUsed, plain, lastWorkout]);
 
-  const renderItem = (exercise: Exercise, summary?: string) => (
-    <ExerciseItem
-      key={exercise.id}
-      exercise={exercise}
-      mode={mode}
-      stats={statsById.get(exercise.id)}
-      summary={summary}
-      onSelect={onSelectExercise}
-    />
-  );
+  const none: { exercise: Exercise; summary?: string }[] = [];
+  const plainItems = (list: Exercise[]) => list.map((exercise) => ({ exercise, summary: undefined }));
+  const grouped = lastWorkout.length + versions.length + similar.length + recent.length > 0;
+  const sections = [
+    { label: lastWorkout.length > 0 ? lastWorkoutLabel(workouts) : null, items: lastWorkout.length > 0 ? lastWorkout : none },
+    { label: "Inne wersje", items: plainItems(versions) },
+    { label: "Alternatywy", items: plainItems(similar) },
+    { label: "Ostatnio używane", items: plainItems(recent) },
+    { label: grouped ? "Pozostałe" : null, items: plainItems(rest) },
+  ].filter((s) => s.items.length > 0);
 
   return (
     <div className="flex flex-col">
       {/* Search */}
       <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <div
-          className="gg-input gg-look-row flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
-        >
-          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
-            <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
-          </svg>
-          <input
-            type="text"
-            placeholder="Szukaj ćwiczenia..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 border-none outline-none bg-transparent text-[14px]"
-            style={{ color: "var(--gg-text)", fontFamily: "'DM Sans', sans-serif" }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Wyczyść wyszukiwanie"
-              onClick={() => setSearchQuery("")}
-              className="border-none bg-transparent cursor-pointer text-[12px]"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia..." />
       </div>
 
       {/* Filters */}
@@ -146,9 +133,11 @@ export function ExerciseList({
             Moje własne
           </FilterPill>
         )}
-        <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
-          Wykonywane
-        </FilterPill>
+        {!given && (
+          <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
+            Wykonywane
+          </FilterPill>
+        )}
       </div>
       <MusclePickerModal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} picked={picked} onChange={setPicked} />
 
@@ -171,19 +160,22 @@ export function ExerciseList({
                 : "Nie znaleziono ćwiczeń"}
           </div>
         ) : (
-          <>
-            {lastWorkout.length > 0 && <SectionLabel>{lastWorkoutLabel(workouts)}</SectionLabel>}
-            {lastWorkout.map(({ exercise, summary }) => renderItem(exercise, summary))}
-            {versions.length > 0 && <SectionLabel>Inne wersje</SectionLabel>}
-            {versions.map((e) => renderItem(e))}
-            {similar.length > 0 && <SectionLabel>Alternatywy</SectionLabel>}
-            {similar.map((e) => renderItem(e))}
-            {versions.length + similar.length + lastWorkout.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
-            {recent.length > 0 && <SectionLabel>Ostatnio używane</SectionLabel>}
-            {recent.map((e) => renderItem(e))}
-            {recent.length > 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
-            {rest.map((e) => renderItem(e))}
-          </>
+          sections.map((section) => (
+            <Fragment key={section.label ?? ""}>
+              {section.label && <SectionLabel>{section.label}</SectionLabel>}
+              {mode === "manage" ? (
+                <div className="gg-card gg-look-card overflow-hidden mb-2">
+                  {section.items.map(({ exercise }, i) => (
+                    <ExerciseRow key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />
+                  ))}
+                </div>
+              ) : (
+                section.items.map(({ exercise, summary }) => (
+                  <ExerciseItem key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} summary={summary} onSelect={onSelectExercise} />
+                ))
+              )}
+            </Fragment>
+          ))
         )}
       </div>
     </div>

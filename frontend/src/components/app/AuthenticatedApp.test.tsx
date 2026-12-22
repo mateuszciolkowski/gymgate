@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useNavigation } from "@/hooks/useNavigation";
 import type { TabType } from "@/types";
+import { setFormDirty } from "@/utils/leaveGuard";
 import { AuthenticatedApp } from "./AuthenticatedApp";
 
 // Screens are stubs: these tests cover only AuthenticatedApp's navigation and error wiring.
@@ -48,7 +49,7 @@ vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() })
 vi.mock("@/components", () => ({
   MainLayout: ({ children, bottomBar }: { children: ReactNode; bottomBar: ReactNode }) => (
     <>
-      {children}
+      <main>{children}</main>
       {bottomBar}
     </>
   ),
@@ -56,6 +57,7 @@ vi.mock("@/components", () => ({
   NavigationDrawer: () => null,
 }));
 vi.mock("@/features/workouts", () => ({
+  HomeScreen: stub("home", (p) => p.coachNews as unknown as ReactNode),
   TrainingsScreen: stub("trainings", (p) => (
     <>
       <button onClick={() => p.onSelectWorkout("temp_w1" as never)}>open active</button>
@@ -82,6 +84,13 @@ vi.mock("@/features/stats", () => ({
 vi.mock("@/features/plans", () => ({ PlansScreen: stub("plans"), PlanFormScreen: stub("plan-form"), appendExercise: vi.fn(), startWorkoutFromPlan: vi.fn() }));
 vi.mock("@/features/menu", () => ({ MenuScreen: stub("menu"), AccountScreen: stub("account"), TrainingSettingsScreen: stub("training-settings") }));
 vi.mock("@/features/feedback", () => ({ useFeedbackQueue: () => {} }));
+vi.mock("@/features/coach", () => ({
+  CoachInviteLink: () => null,
+  CoachPanel: () => null,
+  forgetIsCoach: () => {},
+  useCoachNotices: () => ({ notices: [], onAccept: () => {} }),
+  PlanChangedCard: () => <p>coach card</p>,
+}));
 vi.mock("./ToastHost", () => ({ ToastHost: () => null }));
 vi.mock("./SyncFailureBanner", () => ({ SyncFailureBanner: () => null }));
 vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => null }));
@@ -109,6 +118,14 @@ afterEach(() => {
 });
 
 describe("AuthenticatedApp", () => {
+  it("the coach's change is on Start only (ADR 079)", () => {
+    render(<App tab="home" />);
+    expect(screen.getByTestId("home").textContent).toBe("coach card");
+    cleanup();
+    render(<App tab="trainings" />);
+    expect(screen.queryByText("coach card")).toBeNull();
+  });
+
   it("hides the tab bar on the active workout, also when the screen still holds its temp id (#206)", () => {
     render(<App tab="trainings" />);
     fireEvent.click(screen.getByText("open active"));
@@ -162,5 +179,74 @@ describe("AuthenticatedApp", () => {
       fireEvent.click(screen.getByText("Zakończ trening"));
     });
     expect(screen.getByTestId("stale-dialog")).toBeTruthy();
+  });
+});
+
+describe("the browser's back (ADR 077)", () => {
+  /** Lets our own history calls and their popstate settle. */
+  const settle = () => act(() => new Promise((r) => setTimeout(r, 30)));
+  const back = async () => {
+    window.history.back();
+    await settle();
+  };
+  const start = async (tab: TabType) => {
+    await settle(); // the previous test's entries
+    render(<App tab={tab} />);
+    await settle();
+  };
+
+  it("goes one step at a time: exercise edit, exercise, its tab, Start", async () => {
+    await start("stats");
+    fireEvent.click(screen.getByText("open exercise"));
+    fireEvent.click(screen.getByText("edit"));
+    await settle();
+    await back();
+    expect(screen.getByTestId("stats-exercise-detail")).toBeTruthy();
+    await back();
+    expect(screen.getByTestId("stats")).toBeTruthy();
+    await back();
+    expect(screen.getByTestId("home")).toBeTruthy();
+    expect(window.history.state?.ggDepth ?? 0).toBe(0);
+  });
+
+  it("a step closed with its own button takes its history entry with it", async () => {
+    await start("stats");
+    fireEvent.click(screen.getByText("open exercise"));
+    await settle();
+    expect(window.history.state.ggDepth).toBe(2);
+    act(() => void props["stats-exercise-detail"].onBack());
+    await settle();
+    expect(window.history.state.ggDepth).toBe(1);
+    await back();
+    expect(screen.getByTestId("home")).toBeTruthy();
+  });
+
+  it("asks about unsaved input and stays when told to", async () => {
+    await start("stats");
+    fireEvent.click(screen.getByText("open exercise"));
+    fireEvent.click(screen.getByText("edit"));
+    await settle();
+    const form = Symbol("form");
+    setFormDirty(form, true);
+    await back();
+    expect(screen.getByText("Niezapisane zmiany")).toBeTruthy();
+    await back(); // closes the question
+    expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
+    expect(screen.getByTestId("edit-exercise")).toBeTruthy();
+    setFormDirty(form, false);
+    await back();
+    expect(screen.getByTestId("stats-exercise-detail")).toBeTruthy();
+  });
+
+  it("opens a screen at its top and comes back to the same place on the list", async () => {
+    await start("stats");
+    const main = screen.getByRole("main");
+    main.scrollTop = 900;
+    fireEvent.scroll(main);
+    fireEvent.click(screen.getByText("open exercise"));
+    expect(main.scrollTop).toBe(0);
+    await settle();
+    await back();
+    expect(main.scrollTop).toBe(900);
   });
 });

@@ -1,5 +1,7 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useRef } from "react";
+import type { Exercise } from "@/types";
 import { Button, IconButton } from "@/components/ui";
+import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import { ExerciseList } from "./ExerciseList";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
@@ -12,6 +14,8 @@ interface ExerciseSelectionModalProps {
   familyOf?: string;
   /** Heading; "Wybierz ćwiczenie" by default. */
   title?: string;
+  /** Pick from this list (another person's exercises, ADR 074) instead of the signed-in user's. */
+  exercises?: Exercise[];
 }
 
 export function ExerciseSelectionModal({
@@ -21,6 +25,7 @@ export function ExerciseSelectionModal({
   onCreateNewExercise,
   familyOf,
   title = "Wybierz ćwiczenie",
+  exercises,
 }: ExerciseSelectionModalProps) {
   useEffect(() => {
     const scrollY = window.scrollY;
@@ -52,6 +57,9 @@ export function ExerciseSelectionModal({
   const handleSelect = useCallback((id: string) => { blurActive(); onSelectExercise(id); }, [blurActive, onSelectExercise]);
   const handleCreate = useCallback(() => { blurActive(); onCreateNewExercise?.(); }, [blurActive, onCreateNewExercise]);
 
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogBehavior(panelRef, true, handleClose);
+
   return (
     <div
       className="absolute inset-0 z-[70] flex items-end justify-center overflow-hidden"
@@ -60,7 +68,9 @@ export function ExerciseSelectionModal({
       role="presentation"
     >
       <div
-        className="w-full flex flex-col overflow-hidden"
+        ref={panelRef}
+        tabIndex={-1}
+        className="outline-none w-full flex flex-col overflow-hidden"
         style={{
           height: "90%",
           background: "var(--gg-surface)",
@@ -119,6 +129,7 @@ export function ExerciseSelectionModal({
             onSelectExercise={handleSelect}
             excludeExerciseIds={existingExerciseIds}
             familyOf={familyOf}
+            exercises={exercises}
           />
         </div>
       </div>

@@ -12,3 +12,4 @@ export { TextField, type TextFieldProps } from "./TextField";
 export type { ButtonVariant } from "./buttonStyles";
 export { PasswordField } from "./PasswordField";
 export { PasswordToggle } from "./PasswordToggle";
+export { SearchField } from "./SearchField";

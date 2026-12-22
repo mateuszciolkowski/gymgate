@@ -5,6 +5,12 @@
   "maxSeconds": 3600,
   "parseSeconds": [[null, 90], ["60", 60], ["120", 120], ["180", 180], ["45", 90], ["abc", 90], ["", 90]],
   "parseEnabled": [[null, false], ["1", true], ["0", false], ["x", false]],
+  "offer": [
+    { "name": "never switched, never asked", "stored": null, "offered": false, "expected": true },
+    { "name": "asked once, answered or ignored", "stored": null, "offered": true, "expected": false },
+    { "name": "already on", "stored": "1", "offered": false, "expected": false },
+    { "name": "switched off by the user", "stored": "0", "offered": false, "expected": false }
+  ],
   "remaining": [
     { "name": "full", "endAt": 1090000, "now": 1000000, "expected": 90 },
     { "name": "rounds up a started second", "endAt": 1090000, "now": 1000001, "expected": 90 },

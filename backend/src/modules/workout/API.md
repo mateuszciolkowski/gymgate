@@ -310,7 +310,7 @@ Returns the first uncompleted exercise from the plan sorted by `orderInPlan`, ex
 }
 ```
 
-Adds `exerciseId` to `workout.skippedPlanExerciseIds`. Idempotent — subsequent calls with the same `exerciseId` do not change state.
+Adds `exerciseId` to `workout.skippedPlanExerciseIds`. Idempotent — subsequent calls with the same `exerciseId` do not change state. The exercise need not be in the plan any more (the plan may have changed or been deleted since the start); one the user cannot see gives 404.
 
 **Response (200):**
 
@@ -468,6 +468,7 @@ All values are calculated only from workouts with status `COMPLETED`.
    - System automatically updates stats and records
 7. **Delete workout (optional path):** `DELETE /api/workouts/:id`
    - System also removes nested workout items and sets.
+   - Deleting a workout that is not `COMPLETED`, or one exercise of it, puts the exercise's `previousNote` back as its carry-over note (a newer one wins).
 
 ## Idempotency (clientId)
 

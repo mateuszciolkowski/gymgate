@@ -1,5 +1,5 @@
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, type ProgressionSettings, type RepRange } from "./progression";
+import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
@@ -36,7 +36,7 @@ export function saveExerciseSets(exerciseId: string, n: number | null): void {
 export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
   counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
 
-export const progressionSummary = (s: ProgressionSettings) => `Zakres wg ćwiczenia · ${countedSetsLabel(s.countedSets)}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.commonRange ? rangeLabel(s.commonRange) : "wg ćwiczenia"} · ${countedSetsLabel(s.countedSets)}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {

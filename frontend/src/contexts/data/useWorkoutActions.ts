@@ -1,4 +1,6 @@
+import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
+import { saveStartPlan } from "@/utils/workoutPlanSnapshot";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { serverErrorText } from "@/utils/serverMessages";
@@ -27,6 +29,7 @@ export function useWorkoutActions(store: DataStore) {
     refreshWorkout,
     fetchAllFromServer,
     createWorkoutInFlightRef,
+    plansRef,
   } = store;
 
   const createWorkout = useCallback(
@@ -66,14 +69,17 @@ export function useWorkoutActions(store: DataStore) {
             if (response.status === 404) {
               // Plan ID may be stale — refresh plans and surface a clear message
               fetchAllFromServer().catch(() => {});
-              throw new Error("Plan nie istnieje — plany zostały odświeżone, spróbuj ponownie.");
+              throw new Error(PLAN_GONE);
             }
             throw new Error("Błąd tworzenia treningu");
           }
 
           const result = await response.json();
           const newWorkout = result.data;
+          saveStartPlan(newWorkout, plansRef.current);
 
+          // The ref too: the plan's exercises are added before the next render (ADR 076).
+          workoutsRef.current = [newWorkout, ...workoutsRef.current];
           setWorkouts((prev) => [newWorkout, ...prev]);
           setActiveWorkoutId(newWorkout.id);
           await localStore.put("workouts", newWorkout);
@@ -101,6 +107,9 @@ export function useWorkoutActions(store: DataStore) {
             updatedAt: nowIso,
           };
 
+          saveStartPlan(tempWorkout, plansRef.current);
+          // The ref too: the plan's exercises are added before the next render (ADR 076).
+          workoutsRef.current = [tempWorkout, ...workoutsRef.current];
           setWorkouts((prev) => [tempWorkout, ...prev]);
           setActiveWorkoutId(tempWorkoutId);
           await localStore.put("workouts", tempWorkout);
@@ -133,6 +142,7 @@ export function useWorkoutActions(store: DataStore) {
       createWorkoutInFlightRef,
       fetchAllFromServer,
       isOfflineError,
+      plansRef,
       queueSyncOperation,
       setActiveWorkoutId,
       setWorkouts,

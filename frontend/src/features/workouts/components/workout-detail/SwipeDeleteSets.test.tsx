@@ -123,15 +123,17 @@ describe("swipe right to delete a set (#146)", () => {
     expect(commit).not.toHaveBeenCalled();
   });
 
-  it("the bin buttons of a set and an exercise delete without a question, with Cofnij (ADR 023)", () => {
+  it("'Usuń serię' in the editor and 'Usuń ćwiczenie' in the menu delete without a question, with Cofnij (ADR 023)", () => {
     const commit = vi.fn();
     const { unmount } = render(<Harness commit={commit} />);
-    fireEvent.click(screen.getAllByTitle("Usuń serię")[0]);
+    expect(screen.queryByText("Usuń serię")).toBeNull();
+    fireEvent.click(screen.getAllByTitle("Edytuj serię")[0]);
+    fireEvent.click(screen.getByText("Usuń serię"));
     expect(setRows()).toHaveLength(1);
     fireEvent.click(screen.getByText("Cofnij"));
     expect(setRows()).toHaveLength(2);
     unmount();
-    render(<ExerciseHarness commit={commit} />);
+    render(<ExerciseHarness commit={commit} expanded />);
     fireEvent.click(screen.getByLabelText("Więcej akcji"));
     fireEvent.click(screen.getByTestId("workout-item-delete-item-1"));
     expect(screen.queryByText("Wyciskanie")).toBeNull();

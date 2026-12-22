@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, within } from "@testing-library/react-native";
 import { eq } from "drizzle-orm";
 import { addItem, addSet, completeWorkout, createWorkout, getExercise, listExercises } from "@/db/repositories";
 import { exercises } from "@/db/schema";
@@ -365,18 +365,44 @@ describe("ExerciseList", () => {
     await fireEvent.press(screen.getByTestId("exercise-filter-done"));
     expect(screen.getByText("Nie masz jeszcze wykonanych ćwiczeń.")).toBeOnTheScreen();
   });
-  it("shows the equipment badge under the name and the main body parts as tags (#304)", async () => {
-    const { db } = world();
+  it("Ćwiczenia: one line with the part, the equipment, the last result and the record (ADR 078)", async () => {
+    const { db, ctx } = world();
     seedExercise(db, "g", "Wyciąganie", null);
     seedExercise(db, "n", "Bez sprzętu", null);
+    db.update(exercises)
+      .set({ description: "Szeroki chwyt", equipment: "CABLE", muscleGroups: ["LATS", "BICEPS"], muscles: ["LATS", "MIDDLE_BACK", "BICEPS"], primaryMuscles: ["LATS", "MIDDLE_BACK"] })
+      .where(eq(exercises.id, "g"))
+      .run();
+    for (const [date, weight] of [["2026-12-01T10:00:00.000Z", 60], ["2026-12-05T10:00:00.000Z", 50]] as const) {
+      const w = createWorkout(ctx, { workoutDate: date });
+      addSet(ctx, addItem(ctx, w.id, "g").id, { weight, repetitions: 8 });
+      completeWorkout(ctx, w.id, 100);
+    }
+    await renderThemed(<ExerciseList mode="manage" onSelect={jest.fn()} />);
+    // Main parts only: "Plecy" once, no secondary "Biceps", no detailed muscle names.
+    expect(screen.getByTestId("exercise-about-g")).toHaveTextContent("Plecy · Wyciąg");
+    expect(screen.getByLabelText("Wyciąganie, Plecy · Wyciąg, 50 kg × 8, rekord 60 kg")).toBeOnTheScreen();
+    expect(screen.queryByText("Szeroki chwyt")).toBeNull();
+  });
+  it("Ćwiczenia: the photo is a button next to the row, not inside it", async () => {
+    const { db } = world();
+    seedExercise(db, "g", "Wyciąganie", null);
+    db.update(exercises).set({ photos: [{ id: "p1", photoStage: "START", photoUrl: "/g.jpg" }] }).where(eq(exercises.id, "g")).run();
+    const onSelect = jest.fn();
+    await renderThemed(<ExerciseList mode="manage" onSelect={onSelect} />);
+    expect(within(screen.getByTestId("exercise-g")).queryByTestId("item-photo")).toBeNull();
+    await fireEvent.press(screen.getByTestId("item-photo"));
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+  it("the picker keeps the card with the equipment badge and the part tags (#304)", async () => {
+    const { db } = world();
+    seedExercise(db, "g", "Wyciąganie", null);
     db.update(exercises)
       .set({ equipment: "CABLE", muscleGroups: ["LATS", "BICEPS"], muscles: ["LATS", "MIDDLE_BACK", "BICEPS"], primaryMuscles: ["LATS", "MIDDLE_BACK"] })
       .where(eq(exercises.id, "g"))
       .run();
-    await renderThemed(<ExerciseList mode="manage" onSelect={jest.fn()} />);
+    await renderThemed(<ExerciseList mode="select" onSelect={jest.fn()} />);
     expect(screen.getByTestId("exercise-equipment-g")).toHaveTextContent("Wyciąg");
-    expect(screen.queryByTestId("exercise-equipment-n")).toBeNull();
-    // Main parts only: "Plecy" once, no secondary "Biceps", no detailed muscle names.
     expect(screen.getByTestId("exercise-g")).toHaveTextContent(/^WyciąganieWyciąg(Ostatnio.*)?Plecy$/);
   });
   it("picking alternatives: other versions (same family), then exercises on the same main muscles, then the rest (#304)", async () => {

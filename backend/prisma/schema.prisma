@@ -164,6 +164,10 @@ model User {
   gyms           Gym[]                  @relation("GymCreator")
   gymMachines    GymMachine[]
   defaultGym     Gym?                   @relation("DefaultGym", fields: [defaultGymId], references: [id], onDelete: SetNull)
+  coachLinks     CoachLink[]            @relation("CoachLinkCoach")
+  clientLinks    CoachLink[]            @relation("CoachLinkClient")
+  sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
+  coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
 
   @@map("users")
 }
@@ -495,4 +499,48 @@ model RateLimitHit {
 
   @@index([resetAt])
   @@map("rate_limit_hits")
+}
+
+/// A coach and a trainee (ADR 074). PENDING = an invitation nobody accepted yet (clientUserId null).
+/// At most one ACTIVE row per clientUserId: a partial unique index in the migration (Prisma cannot express it).
+model CoachLink {
+  id           String    @id @default(uuid())
+  coachUserId  String
+  clientUserId String?
+  status       String    @default("PENDING")
+  codeHash     String?   @unique
+  expiresAt    DateTime
+  createdAt    DateTime  @default(now())
+  acceptedAt   DateTime?
+  endedAt      DateTime?
+
+  coach  User  @relation("CoachLinkCoach", fields: [coachUserId], references: [id], onDelete: Cascade)
+  client User? @relation("CoachLinkClient", fields: [clientUserId], references: [id], onDelete: Cascade)
+
+  @@index([coachUserId, status])
+  @@index([clientUserId, status])
+  @@map("coach_links")
+}
+
+/// One message to a trainee about a change their coach sent (ADR 074). Kept after it is read: sync compares its time
+/// with late offline changes.
+model CoachPlanNotice {
+  id             String    @id @default(uuid())
+  clientUserId   String
+  coachUserId    String?
+  coachName      String
+  planKey        String
+  planName       String
+  kind           String
+  version        Int?
+  changes        Json
+  activePlanName String?
+  createdAt      DateTime  @default(now())
+  seenAt         DateTime?
+
+  client User  @relation("CoachNoticeClient", fields: [clientUserId], references: [id], onDelete: Cascade)
+  coach  User? @relation("CoachNoticeCoach", fields: [coachUserId], references: [id], onDelete: SetNull)
+
+  @@index([clientUserId, createdAt])
+  @@map("coach_plan_notices")
 }

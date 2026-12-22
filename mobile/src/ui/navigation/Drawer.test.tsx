@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react-native";
+import { fireEvent, screen } from "@testing-library/react-native";
 import { makeMutable } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { renderThemed } from "../testUtils";
@@ -15,7 +15,7 @@ const frame = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const renderDrawer = (isOpen: boolean) =>
+const renderDrawer = (isOpen: boolean, onClients?: () => void) =>
   renderThemed(
     <SafeAreaProvider initialMetrics={frame}>
       <Drawer
@@ -28,6 +28,7 @@ const renderDrawer = (isOpen: boolean) =>
         onClose={() => {}}
         onNavigate={() => {}}
         onLogout={() => {}}
+        onClients={onClients}
       />
     </SafeAreaProvider>,
   );
@@ -46,5 +47,17 @@ describe("Drawer accessibility (#175)", () => {
     expect(panel.props.accessibilityElementsHidden).toBe(false);
     expect(panel.props.importantForAccessibility).toBe("yes");
     expect(panel.props.accessibilityViewIsModal).toBe(true);
+  });
+});
+
+describe("„Podopieczni” in the menu (ADR 074)", () => {
+  it("shows only to a coach and opens the panel", async () => {
+    const open = jest.fn();
+    const { unmount } = await renderDrawer(true);
+    expect(screen.queryByTestId("drawer-item-clients")).toBeNull();
+    await unmount();
+    await renderDrawer(true, open);
+    await fireEvent.press(screen.getByTestId("drawer-item-clients"));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 });

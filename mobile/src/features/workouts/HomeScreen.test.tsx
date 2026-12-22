@@ -1,9 +1,11 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
+import { deleteWorkout, getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
 import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
+import type { CoachNotice } from "@/domain/coachNotice";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
+import { setCoachNews } from "@/features/coach/coachStore";
 import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
 import fixture from "../../../../shared/parity/homeHints.json";
@@ -54,16 +56,22 @@ describe("HomeScreen: the starter plan runs on the user's own copy (#402, ADR 05
     ctx.db.insert(plans).values({ id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
     ctx.db.insert(planItems).values({ id: "pi1", planId: "b1", exerciseId: "e1", orderInPlan: 0 }).run();
     mockData.builtin = listPlans(ctx.db, "builtin", "");
-    mockRouter.push.mockClear();
+    mockRouter.navigate.mockClear();
     await renderThemed(<HomeScreen />);
     await fireEvent.press(screen.getByTestId("starter-men"));
     await fireEvent.press(screen.getByTestId("starter-start"));
     const copy = listPlans(ctx.db, "mine", ctx.userId);
     expect(copy.map((p) => p.name)).toEqual(["FBW Mężczyzna - Trening A"]);
     expect(listWorkouts(ctx.db).map((w) => w.workoutPlanId)).toEqual([copy[0]!.id]);
-    expect(mockRouter.push).toHaveBeenCalled();
+    expect(mockRouter.navigate).toHaveBeenCalled();
 
+    // A second quick tap opens the same workout.
     await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listWorkouts(ctx.db)).toHaveLength(1);
+
+    deleteWorkout(ctx, listWorkouts(ctx.db)[0]!.id);
+    await fireEvent.press(screen.getByTestId("starter-start"));
+    expect(listWorkouts(ctx.db)).toHaveLength(1);
     expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(1);
   });
 });
@@ -156,7 +164,7 @@ describe("HomeScreen: Waga tile", () => {
   it("no entry today: no extra button, the Waga tile is highlighted and opens the entry (ADR 061)", async () => {
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
-    expect(screen.getAllByLabelText("Dodaj dzisiejszą wagę")).toHaveLength(1);
+    expect(screen.getAllByLabelText(/Waga: .*Dodaj dzisiejszą wagę/)).toHaveLength(1);
     expect(tile().props.accessibilityHint).toBe("Brak wagi z dzisiaj");
     await fireEvent.press(tile());
     expect(screen.getByTestId("body-weight-input")).toBeOnTheScreen();
@@ -169,7 +177,9 @@ describe("HomeScreen: Waga tile", () => {
   });
 });
 
-const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc", muscleGroups: [] } }] });
+/** The same plan with a squat too, the exercise with the best recent progress in the fixture. */
+const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad", muscleGroups: [] } }] });
 const done = () => fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
 
 // Before the suites that unmount and render again in one test: that breaks the tests after them.
@@ -189,14 +199,13 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     jest.useRealTimers();
   });
 
-  it("shows the plan's days in order, the next one 'Zalecany dziś', instead of the favourites; a day starts a workout", async () => {
+  it("today's day of the plan has the one big button above the achievements, the other days follow; a day starts its workout (ADR 076)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    const section = screen.getByTestId("home-active-plan");
-    expect(section).toHaveTextContent(/^Szybki trening · Split.*Góra.*Dół.*Ręce/);
-    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
-    expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-recommended"));
-    expect(screen.getByTestId("home-recommended")).toHaveTextContent("Zalecany dziś");
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie.*Rozpocznij trening$/);
+    expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
+    expect(screen.getByTestId("other-days")).toHaveTextContent(/^Inny dzień planu.*Góra.*Dół/);
+    expect(screen.root).toHaveTextContent(/Rozpocznij trening.*Twoje osiągnięcia/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("home-active-hint")).toBeNull();
     const at = "2026-12-01T10:00:00.000Z";
@@ -205,24 +214,32 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(listWorkouts(mockWorld.ctx.db).map((w) => w.workoutPlanId)).toEqual(["d3"]);
   });
 
-  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never 'Zalecany dziś'", async () => {
+  it("the hints are about the recommended day only, not a favourite plan, and name it (ADR 071)", async () => {
+    mockData.plans = [day("d1", "Góra", 0), withSquat(day("d2", "Nogi", 1)), plan("fav", "Ulubiony", true)];
+    mockData.workouts = [...done(), doneOn("d1", "2026-12-18T10:00:00.000Z")];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
+  });
+
+  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never today's day", async () => {
     // Ręce is extra and first in day order: Góra, Dół, then Ręce; after Dół the rotation wraps to Góra.
     mockData.plans = [{ ...day("d3", "Ręce", 0), dayOptional: true }, day("d1", "Góra", 1), day("d2", "Dół", 2)];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("home-active-plan")).toHaveTextContent(/Góra.*Dół.*Ręce.*Dodatkowy/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/Góra/);
+    expect(screen.getByTestId("other-days")).toHaveTextContent(/Dół.*Ręce.*Dodatkowy/);
     expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-extra-d3"));
-    expect(screen.getByTestId("home-extra-d3")).toHaveTextContent("Dodatkowy");
-    expect(screen.queryByTestId("home-extra-d1")).toBeNull();
-    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
-    expect(screen.getByTestId("quick-plan-d1")).toContainElement(screen.getByTestId("home-recommended"));
+    expect(screen.queryByTestId("home-extra-d2")).toBeNull();
   });
 
   it("no active plan (or it is gone): the hint above the favourites' quick start", async () => {
     setActivePlan(mockWorld.ctx, "deleted-plan");
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("home-active-plan")).toBeNull();
-    expect(screen.getByTestId("home-active-hint")).toHaveTextContent("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+    expect(screen.getByTestId("home-active-hint")).toHaveTextContent(/Ustaw plan jako aktywny, a tu zobaczysz jego dni\./);
+    await fireEvent.press(screen.getByTestId("home-open-plans"));
+    expect(mockRouter.navigate).toHaveBeenCalledWith("/plans");
     expect(screen.getByTestId("quick-start")).toBeOnTheScreen();
     expect(screen.getByTestId("quick-plan-fav")).toBeOnTheScreen();
   });
@@ -259,7 +276,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     await renderThemed(<HomeScreen />);
     expect(screen.queryByText("Plan B")).toBeNull();
     await fireEvent.press(screen.getByTestId("quick-plan-c"));
-    expect(mockRouter.push).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
+    expect(mockRouter.navigate).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
     expect(screen.queryByText("Pusty trening")).toBeNull();
     expect(screen.queryByText("Wszystkie plany")).toBeNull();
   });
@@ -278,11 +295,12 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
 
   it("hints: progress only with suggestions off, the plan target first with them on", async () => {
+    mockData.plans = mockData.plans.map(withSquat as never);
     await renderThemed(<HomeScreen />);
     expect(screen.getByText("Ostatnio dobrze Ci idzie: Przysiad")).toBeOnTheScreen();
     expect(screen.queryByText("Dziś spróbuj 65 kg")).toBeNull();
     saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
-    screen.unmount();
+    await screen.unmount();
     await renderThemed(<HomeScreen />);
     expect(screen.getByText("Dziś spróbuj 65 kg")).toBeOnTheScreen();
     expect(screen.getByText("Wyciskanie leżąc · 3 × 6 powt.")).toBeOnTheScreen();
@@ -291,6 +309,17 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   it("no data: no hints", async () => {
     mockData.workouts = [];
     await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Start")).toBeOnTheScreen();
     expect(screen.queryByTestId("home-hints")).toBeNull();
+  });
+
+  it("the coach's change is a card on Start until it is accepted (ADR 079)", async () => {
+    const accept = jest.fn(() => setCoachNews([]));
+    setCoachNews([{ id: "n1", coachName: "Mateusz Kowal" } as CoachNotice], accept);
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("coach-accept-change"));
+    expect(accept).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("coach-change")).toBeNull();
   });
 });

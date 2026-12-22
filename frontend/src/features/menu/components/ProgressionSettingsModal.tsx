@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
-import { progressionSettingDescription, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type SettingDescription, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
-  initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets">;
-  onSave: (settings: ProgressionRange & Pick<ProgressionSettings, "defaultSets">) => void;
+  initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
+  onSave: (settings: ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">) => void;
   onClose: () => void;
 }
 
@@ -32,20 +32,24 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
+  const [commonRange, setCommonRange] = useState(initial.commonRange);
   const { isDirty } = useFormDirty(
-    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets },
-    { countedSets, extraSets, defaultSets },
+    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
+    { countedSets, extraSets, defaultSets, commonRange },
   );
   // A stored count outside the chips (e.g. 6) stays visible and selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
 
-  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets });
+  // A stored range outside the chips stays visible and selected.
+  const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
-  // The range is per exercise now (#137); the stored device-wide one is kept as it was.
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets });
+  const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
+    progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets, commonRange });
+
+  // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
+    onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
   };
 
   return (
@@ -53,14 +57,40 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       isOpen
       onClose={onClose}
       dirty={isDirty}
+      onSave={() => submit()}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
-        <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Podpowiedź pojawia się tylko wtedy, gdy warto dołożyć. Ciężar: gdy dwa razy z rzędu dojdziesz do górnej granicy we wszystkich liczonych seriach albo raz ją przekroczysz. Serię lub powtórzenie: gdy wynik stoi w miejscu. Po co najmniej 10 dniach bez treningu nic nie dokładaj. Poza tym trzymaj ten sam poziom.
-        </p>
-        <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Zakres powtórzeń ma każde ćwiczenie osobno: wolny ciężar i maszyny na talerze 6–8, maszyny na stosie i wyciąg 8–12, masa ciała: wielostawowe 6–8, pozostałe 8–12. Zmienisz go w szczegółach ćwiczenia.
-        </p>
+        <ul className="m-0 pl-4 list-disc flex flex-col gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+          <li>Więcej kg: dwa treningi z rzędu na górze zakresu albo jeden ponad nim.</li>
+          <li>Seria lub powtórzenie więcej: gdy wynik stoi w miejscu.</li>
+          <li>Po 10 dniach bez treningu: bez dokładania.</li>
+        </ul>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            Zakres powtórzeń
+          </span>
+          <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
+            {rangeChoices.map((r) => (
+              <button
+                key={rangeLabel(r)}
+                type="button"
+                data-testid={`common-range-${r ? rangeLabel(r) : "exercise"}`}
+                aria-pressed={rangeLabel(commonRange) === rangeLabel(r)}
+                onClick={() => setCommonRange(r)}
+                className="flex-auto px-2 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all whitespace-nowrap"
+                style={{
+                  background: rangeLabel(commonRange) === rangeLabel(r) ? "var(--gg-a1)" : "transparent",
+                  color: rangeLabel(commonRange) === rangeLabel(r) ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
+                }}
+              >
+                {rangeLabel(r)}
+              </button>
+            ))}
+          </div>
+          <div data-testid="desc-commonRange">
+            <Describe d={describe("commonRange")} />
+          </div>
+        </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Liczone serie

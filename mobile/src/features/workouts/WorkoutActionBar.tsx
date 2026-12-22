@@ -4,6 +4,7 @@ import { useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
+import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   editMode: boolean;
   /** Active workout: the rest timer (#339) shows above the bar for this workout. */
   workoutId?: string;
+  /** Every exercise has its planned sets: "Zakończ trening" becomes the main action (ADR 076). */
+  allDone?: boolean;
   onAddExercise: () => void;
   onFinish: () => void;
 }
@@ -20,7 +23,7 @@ interface Props {
  * the tab bar and hidden while the keyboard is open (#206, PWA WorkoutActionBar). Edit mode of a completed workout:
  * "Dodaj ćwiczenie" under the list.
  */
-export function WorkoutActionBar({ isCompleted, editMode, workoutId, onAddExercise, onFinish }: Props) {
+export function WorkoutActionBar({ isCompleted, editMode, workoutId, allDone = false, onAddExercise, onFinish }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
@@ -44,6 +47,7 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, onAddExerci
   if (keyboard) return null;
   return (
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}>
+      {workoutId ? <RestOfferBar workoutId={workoutId} /> : null}
       {workoutId ? <RestTimerChip workoutId={workoutId} /> : null}
       <View
         testID="workout-action-bar"
@@ -54,10 +58,10 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, onAddExerci
           accessibilityRole="button"
           testID="finish-workout"
           onPress={onFinish}
-          style={({ pressed }) => [styles.action, { backgroundColor: c.btnBg, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+          style={({ pressed }) => [styles.action, allDone ? { backgroundColor: c.btnBg } : { backgroundColor: c.surface, borderColor: c.borderMed, borderWidth: 1 }, { transform: [{ scale: pressed ? 0.98 : 1 }] }]}
         >
-          <Icon name="check" size={15} strokeWidth={2.5} color={c.onAccent} />
-          <Text style={[styles.actionText, { color: c.onAccent }]}>Zakończ trening</Text>
+          <Icon name="check" size={15} strokeWidth={2.5} color={allDone ? c.onAccent : c.text} />
+          <Text style={[styles.actionText, { color: allDone ? c.onAccent : c.text }]}>Zakończ trening</Text>
         </Pressable>
       </View>
     </View>

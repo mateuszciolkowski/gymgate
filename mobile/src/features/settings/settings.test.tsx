@@ -15,12 +15,12 @@ import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightTracking, s
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
-import { CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
+import { CALM_THEMES, CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
 
 const mockSession = {
   state: { status: "active", user: { id: "u1", firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" } },
   logout: jest.fn(),
-  session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn() },
+  session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn(), api: { get: jest.fn(async () => ({ data: { coach: null, isCoach: false, notices: [] } })) } },
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
@@ -230,9 +230,9 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
     expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Granat", "Talerze"]);
     for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
-    // Every preview (Własny, 7 classic, 4 crazy) shows its theme's four nav icons.
+    // Every preview (Własny, 4 calm, 7 classic, 4 crazy) shows its theme's four nav icons.
     const rows = screen.getAllByTestId("theme-preview-icons");
-    expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CRAZY_THEMES.length);
+    expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CALM_THEMES.length + CRAZY_THEMES.length);
     for (const row of rows) expect(row.children).toHaveLength(4);
     // The switch applies its variant at once and keeps the sheet open.
     await fireEvent.press(screen.getByTestId("crazy-theme-granat-light"));
@@ -266,10 +266,16 @@ describe("SettingsScreen", () => {
     return { stored: () => parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY] ?? null), data };
   }
 
-  it("puts the Własny card first, above Ciemne, Jasne and Crazy themes", async () => {
+  it("puts the Własny card first, above Spokojne, Ciemne, Jasne and Crazy themes", async () => {
     await openWithStorage();
-    const texts = screen.getAllByText(/^(Własny|Ciemne|Jasne|Crazy themes)$/).map((n) => n.props.children);
-    expect(texts).toEqual(["Własny", "Ciemne", "Jasne", "Crazy themes"]);
+    const texts = screen.getAllByText(/^(Własny|Spokojne|Ciemne|Jasne|Crazy themes)$/).map((n) => n.props.children);
+    expect(texts).toEqual(["Własny", "Spokojne", "Ciemne", "Jasne", "Crazy themes"]);
+  });
+
+  it("a calm theme's switch stores its light variant (ADR 082)", async () => {
+    const { data } = await openWithStorage();
+    await fireEvent.press(screen.getByTestId("calm-theme-las-light"));
+    expect(data.theme).toBe("las-light");
   });
 
   it("keeps the sheet inside the screen: max height is the window minus the top inset and a gap", async () => {

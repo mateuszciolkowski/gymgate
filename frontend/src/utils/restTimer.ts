@@ -19,6 +19,12 @@ export function parseRestSeconds(raw: string | null): number {
 /** The timer is off unless the device says "1" (#339, the owner wants it opt-in). */
 export const parseRestEnabled = (raw: string | null): boolean => raw === "1";
 
+/** Set once the offer to turn the timer on was shown on this device, whatever the user did with it. */
+export const REST_OFFERED_STORAGE_KEY = "gymgate-rest-offered";
+
+/** Offer the timer (ADR 076): once per device, and never to someone who already switched it on or off. */
+export const shouldOfferRest = (stored: string | null, offered: boolean): boolean => stored === null && !offered;
+
 /** Whole seconds left until `endAt` (a started second counts), never below 0. Computed from the end time, so it survives the background. */
 export const restRemaining = (endAt: number, now: number): number => Math.max(0, Math.ceil((endAt - now) / 1000));
 

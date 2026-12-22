@@ -14,7 +14,7 @@ const FILES = [
   "SetChoiceRow.tsx",
   "ExerciseNotes.tsx",
   "WorkoutOverview.tsx",
-  "WorkoutTimerCard.tsx",
+  "ActiveWorkoutBar.tsx",
   "WorkoutSummaryCard.tsx",
   "WorkoutSummaryModal.tsx",
 ];
@@ -30,8 +30,8 @@ function sourceFiles(d: string): string[] {
 // Files on the active workout screen whose Text caps system font scaling (ScaledText or per-element prop).
 const CAPPED = [
   "EmptyExercisesModal", "ExercisePhotoButton", "NumPad", "PlanBanner", "PlanChecklistModal", "SetEditor",
-  "StepButtons", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
-  "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "WorkoutTimerCard", "WorkoutTopBar",
+  "StepField", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
+  "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "ActiveWorkoutBar", "WorkoutTopBar",
 ];
 
 function luminance(hex: string) {

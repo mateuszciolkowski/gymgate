@@ -7,7 +7,7 @@ import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import type { Workout, WorkoutItem } from "@/types/workout";
 
 const rest = vi.hoisted(() => ({ startRest: vi.fn() }));
-vi.mock("./restTimerStore", () => ({ startRest: rest.startRest }));
+vi.mock("./restTimerStore", () => ({ startRest: rest.startRest, dismissRestOffer: () => undefined }));
 
 const noop = () => {};
 const mk = (id: string, order: number, supersetGroup: string | null = null): WorkoutItem => ({
@@ -53,16 +53,16 @@ describe("workout superset frame, markers and menu (#341)", () => {
     const frame = screen.getByTestId("workout-superset-frame-i1");
     expect(frame.textContent).toContain("⇄ SUPERSERIA");
     expect(frame.textContent).not.toContain("ZALECANA");
-    expect(frame.querySelectorAll("[data-testid^='workout-item-more-']")).toHaveLength(2);
+    expect(frame.querySelectorAll("[data-testid^='workout-item-sets-']")).toHaveLength(2);
     expect(screen.getByTestId("workout-item-superset-i1").textContent).toBe("A1");
     expect(screen.getByTestId("workout-item-superset-i3").textContent).toBe("A2");
-    expect(frame.querySelector("[data-testid='workout-item-more-i3']")).toBeTruthy();
-    expect(screen.queryByText("#1")).toBeNull();
-    expect(screen.queryByText("#2")).toBeNull();
-    expect(screen.getByText("#3")).toBeTruthy(); // the unpaired exercise keeps its marker, numbered in display order
+    expect(frame.querySelector("[data-testid='workout-item-sets-i3']")).toBeTruthy();
+    expect(screen.queryByText("1")).toBeNull();
+    expect(screen.queryByText("2")).toBeNull();
+    expect(screen.getByText("3")).toBeTruthy(); // the unpaired exercise keeps its marker, numbered in display order
     // i1, i3, then i2 in the document
-    const more = screen.getAllByTestId(/workout-item-more-/).map((e) => e.dataset.testid);
-    expect(more).toEqual(["workout-item-more-i1", "workout-item-more-i3", "workout-item-more-i2"]);
+    const rows = screen.getAllByTestId(/workout-item-sets-/).map((e) => e.dataset.testid);
+    expect(rows).toEqual(["workout-item-sets-i1", "workout-item-sets-i3", "workout-item-sets-i2"]);
   });
 
   it("calls the pair ZALECANA SUPERSERIA when the plan has it, and numbers the next pair B1/B2", () => {
@@ -81,12 +81,15 @@ describe("workout superset frame, markers and menu (#341)", () => {
   it("offers '⇄ Połącz w superserię' only outside a pair, and 'Rozłącz superserię' only inside one", () => {
     const onOpenSuperset = vi.fn();
     const onUnlinkSuperset = vi.fn();
-    renderList([mk("i1", 1), mk("i2", 2, "g1"), mk("i3", 3, "g1")], { onOpenSuperset, onUnlinkSuperset });
+    const items = [mk("i1", 1), mk("i2", 2, "g1"), mk("i3", 3, "g1")];
+    renderList(items, { onOpenSuperset, onUnlinkSuperset, expandedItemId: "i1" });
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
     expect(screen.queryByText("Rozłącz superserię")).toBeNull();
     fireEvent.click(screen.getByText("⇄ Połącz w superserię"));
     expect(onOpenSuperset).toHaveBeenCalledExactlyOnceWith("i1");
 
+    cleanup();
+    renderList(items, { onOpenSuperset, onUnlinkSuperset, expandedItemId: "i3" });
     fireEvent.click(screen.getByTestId("workout-item-more-i3"));
     expect(screen.queryByText("⇄ Połącz w superserię")).toBeNull();
     fireEvent.click(screen.getByText("Rozłącz superserię"));

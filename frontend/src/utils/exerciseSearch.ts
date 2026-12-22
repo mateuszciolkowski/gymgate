@@ -1,4 +1,4 @@
-import { fuzzyMatch } from "./fuzzyMatch";
+import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
 import { formatNumber } from "./numberFormat";
 import { localDayString } from "./workoutDates";
@@ -31,13 +31,13 @@ export function exerciseMatchesQuery(ex: SearchableExercise, query: string): boo
 }
 
 /**
- * 0 when the exercise is listed for a primary group (or its name), 1 when only for a secondary one, per the query and
- * the group filter; the list sorts by it before A-Z. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
+ * Lowest first: the name holds the query's words, then a primary group (or the name with a typo), then a secondary
+ * group; the group filter adds one for a secondary match; the list sorts by it before A-Z. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
  */
 export function exerciseRank(ex: SearchableExercise, query: string, picked: readonly string[] = []): number {
   const primary = exercisePrimaryMuscles(ex);
   const q = query.trim();
-  const byQuery = q && !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 1 : 0;
+  const byQuery = q && !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(ex.name, q) ? 1 : 0;
   const byMuscle = picked.length > 0 && !primary.some((m) => picked.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }

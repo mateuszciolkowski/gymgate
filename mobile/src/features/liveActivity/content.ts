@@ -2,7 +2,7 @@ import { computeWorkoutLastActivity, STALE_WORKOUT_MS } from "@/domain/workoutTi
 import type { Workout } from "@/domain/types";
 import { draftDefaults } from "@/domain/draftSet";
 import type { PreviousSetData } from "@/domain/previousSets";
-import { formatNumber } from "@/domain/numberFormat";
+import { weightText, type WeightUnit } from "@/domain/weightUnit";
 
 /** Everything the Live Activity shows. Plain JSON: it is handed to the system and rendered by the widget extension. */
 export interface ActivityProps {
@@ -41,7 +41,6 @@ export function currentItem(workout: Workout) {
   return best?.item ?? null;
 }
 
-const kg = (w: string | number) => formatNumber(w);
 /** Keeps button labels on one line on the lock screen. */
 const short = (s: string, max = 16) => (s.length > max ? `${s.slice(0, max - 1).trimEnd()}…` : s);
 
@@ -71,6 +70,8 @@ export interface Guide {
   /** Name of the next plan exercise. */
   nextName?: string | null;
   plan?: { done: number; total: number } | null;
+  /** kg or lb on the machine of the current exercise (ADR 085). */
+  unit?: WeightUnit;
 }
 
 export function workoutToActivity(
@@ -88,13 +89,13 @@ export function workoutToActivity(
     workoutId: workout.id,
     name: workout.workoutName?.trim() || "Trening",
     plan: guide.plan && guide.plan.total > 0 ? `Plan ${guide.plan.done}/${guide.plan.total}` : null,
-    setLabel: item ? `seria ${Math.max(0, ...item.sets.map((x) => x.setNumber)) + 1}` : null,
+    setLabel: item ? `seria ${item.sets.length + 1}` : null,
     startedAt: new Date(workout.createdAt).getTime() - clockOffsetMs,
     lastActivityAt,
     abandoned: now - lastActivityAt > STALE_WORKOUT_MS,
     exercise: item?.exercise.name ?? null,
-    logged: last ? `Seria ${last.setNumber}: ${kg(last.weight)} kg × ${last.repetitions}` : null,
-    proposal: guide.proposal ? `${kg(guide.proposal.weight)} kg × ${guide.proposal.repetitions}` : null,
+    logged: last ? `Seria ${item!.sets.length}: ${weightText(last.weight, guide.unit ?? "kg")} × ${last.repetitions}` : null,
+    proposal: guide.proposal ? `${weightText(guide.proposal.weight, guide.unit ?? "kg")} × ${guide.proposal.repetitions}` : null,
     next: guide.nextName ? short(guide.nextName, 14) : null,
     accent,
   };

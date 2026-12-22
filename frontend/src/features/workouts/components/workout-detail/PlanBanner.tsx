@@ -7,7 +7,7 @@ interface PlanBannerProps {
   onSkip: (exerciseId: string) => void;
 }
 
-/** "Kolejne z planu" banner with "Pomiń", or the "all added" indicator. */
+/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076). */
 export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
   return (
     <>
@@ -17,13 +17,13 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
           <div className="flex">
           <button
             onClick={() => onAdd(next.exerciseId)}
-            className="flex-1 flex items-center gap-2.5 p-3.5 text-left border-none cursor-pointer min-w-0"
+            className="flex-1 flex flex-col items-start gap-1 px-3.5 py-2.5 text-left border-none cursor-pointer min-w-0"
             style={{ background: "transparent", color: "var(--gg-text)" }}
           >
             <span className="gg-chip gg-look-active-fill text-label font-bold px-2 py-0.5 rounded-lg" style={{ color: "var(--gg-active-border)" }}>
               Kolejne z planu
             </span>
-            <span className="font-bold text-[14px] truncate">{next.exercise.name}</span>
+            <span className="font-bold text-[14px] leading-snug line-clamp-2">{next.exercise.name}</span>
           </button>
           <button
             onClick={() => onSkip(next.exerciseId)}
@@ -37,19 +37,6 @@ export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
             <span>Pomiń</span>
           </button>
           </div>
-        </div>
-      )}
-
-      {/* Plan completed indicator */}
-      {!next && (
-        <div
-          className="gg-banner gg-look-active mb-3 flex items-center justify-center gap-2 rounded-xl py-3 px-4"
-          style={{ color: "var(--gg-active-border)" }}
-        >
-          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M5 12l5 5 9-9"/>
-          </svg>
-          <span className="text-[12px] font-bold">Wszystkie ćwiczenia z planu zostały dodane</span>
         </div>
       )}
     </>

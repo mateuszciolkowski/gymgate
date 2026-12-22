@@ -13,7 +13,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onOpenPlans: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
@@ -107,7 +107,7 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
   it("no entry today: no extra button, the Waga tile is highlighted and opens the entry; not once logged (ADR 061)", () => {
     auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     renderHome();
-    expect(screen.getAllByRole("button", { name: "Dodaj dzisiejszą wagę" })).toEqual([tile()]);
+    expect(screen.getAllByRole("button", { name: /Waga/ })).toEqual([tile()]);
     expect(tile().dataset.due).toBe("true");
     fireEvent.click(tile());
     expect(screen.getByRole("dialog")).toBeTruthy();
@@ -118,7 +118,9 @@ describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
   });
 });
 
-const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc" } }] });
+const plan = (id: string, name: string, isFavorite: boolean) => ({ id, name, creatorUserId: "u1", isFavorite, items: [{ id: "i", exerciseId: "bench", orderInPlan: 1, exercise: { name: "Wyciskanie leżąc", muscleGroups: [] } }] });
+/** The same plan with a squat too, the exercise with the best recent progress in the fixture. */
+const withSquat = <P extends { items: unknown[] }>(p: P): P => ({ ...p, items: [...p.items, { id: "i2", exerciseId: "squat", orderInPlan: 2, exercise: { name: "Przysiad", muscleGroups: [] } }] });
 
 describe("HomeScreen: quick start and hints (#404)", () => {
   beforeEach(() => {
@@ -160,6 +162,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
 
   it("hints: progress only with suggestions off, the plan target first with them on", () => {
+    data.plans = (data.plans as ReturnType<typeof plan>[]).map(withSquat);
     renderHome();
     expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
       "Podpowiedzi",
@@ -191,6 +194,18 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 });
 
 describe("HomeScreen: active plan (ADR 067)", () => {
+  it("the hints are about the recommended day only, named in the heading (ADR 071)", () => {
+    auth.activePlanKey = "g";
+    data.plans = [day("a", "Push", 0), withSquat(day("b", "Nogi", 1)), withSquat(plan("fav", "Ulubiony", true))];
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    renderHome();
+    expect(screen.queryByTestId("home-hints")).toBeNull(); // the progress is on a squat, not in Push
+    cleanup();
+    data.workouts = [...data.workouts, done("a", "2026-12-18T10:00:00.000Z")];
+    renderHome();
+    expect(screen.getByTestId("home-hints").textContent).toMatch(/^Podpowiedzi · NogiOstatnio dobrze Ci idzie: Przysiad/);
+  });
+
   const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder, ...over });
   const done = (planId: string, date: string) => ({ id: `w-${planId}-${date}`, status: "COMPLETED", workoutPlanId: planId, workoutDate: date, createdAt: date, items: [] });
   beforeEach(() => {
@@ -202,38 +217,42 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = null;
   });
 
-  it("shows every day of the active plan in day order, the one after the last done marked 'Zalecany dziś'; each starts its day", () => {
+  it("the day after the last done has the one big button above the achievements, the plan's other days follow; each starts its day (ADR 076)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(section.getByText(/^Szybki trening/).textContent).toBe("Szybki trening · Split");
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Push", "Pull", "NogiZalecany dziś"]);
-    expect(screen.getAllByTestId("home-recommended")).toHaveLength(1);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1 ćwiczenie/);
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull"]);
+    expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("achievements"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
     fireEvent.click(section.getByText("Pull"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+    fireEvent.click(section.getByText("Rozpocznij trening"));
+    expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
   });
 
-  it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never 'Zalecany dziś'", () => {
+  it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never today's day", () => {
     auth.activePlanKey = "g";
     data.plans = [day("x", "Ekstra", 0, { dayOptional: true }), day("a", "Push", 1), day("b", "Pull", 2)];
     // The extra day was done last: the rotation goes on from Pull to Push.
     data.workouts = [done("b", "2026-12-10T10:00:00.000Z"), done("x", "2026-12-12T10:00:00.000Z")];
     renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["PushZalecany dziś", "Pull", "EkstraDodatkowy"]);
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Pull", "EkstraDodatkowy"]);
     expect(screen.getByTestId("home-extra-x").textContent).toBe("Dodatkowy");
-    expect(within(section.getByText("Ekstra").closest("button")!).queryByTestId("home-recommended")).toBeNull();
+    expect(within(screen.getByTestId("today-plan")).getByText("Push")).toBeTruthy();
     expect(screen.queryByTestId("home-extra-a")).toBeNull();
   });
 
   it("no active plan, or it was deleted: the hint above the favourites' quick start", () => {
     for (const key of [null, "gone"]) {
       auth.activePlanKey = key;
-      renderHome();
+      const p = renderHome();
       expect(screen.queryByTestId("active-plan")).toBeNull();
-      expect(screen.getByTestId("active-plan-hint").textContent).toBe("Ustaw plan jako aktywny w Planach, a tu zobaczysz jego dni.");
+      expect(screen.getByTestId("active-plan-hint").textContent).toBe("Ustaw plan jako aktywny, a tu zobaczysz jego dni.Wybierz plan");
+      fireEvent.click(screen.getByRole("button", { name: "Wybierz plan" }));
+      expect(p.onOpenPlans).toHaveBeenCalledOnce();
       expect(within(screen.getByTestId("quick-start")).getByText("Ulubiony")).toBeTruthy();
       cleanup();
     }

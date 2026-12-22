@@ -77,8 +77,23 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 068 | [A plan with days is edited on its own screen](068-plan-edit-screen.md) (the card of 065/067 loses its day actions) |
 | 069 | [A plan with days has one version; a day's history stays inside a version](069-plan-level-versions.md) (versions of 046/052 for plans with days) |
 | 070 | [Days are created only inside a plan; extra days](070-days-only-inside-a-plan.md) (the form part of 065) |
+| 071 | [Start hints follow the recommended plan](071-start-hints-follow-the-plan.md) (partly supersedes 056) |
+| 072 | [One common rep range can replace the defaults by exercise](072-common-rep-range.md) (partly supersedes 028, 030) |
+| 073 | [One clear way to start: the active plan first, one primary button](073-one-clear-start.md) |
+| 074 | [A coach changes the trainee's own plans, with one notice per change](074-coach-and-trainees.md) |
+| 075 | [Phone notifications about a coach's change are empty Web Push signals](075-coach-notifications-web-push.md) |
+| 076 | [The plan leads into the workout, with fewer taps](076-plan-leads-into-the-workout.md) (supersedes 073, 067, 058 and 047 in part) |
+| 077 | [The browser's back closes one step in the PWA](077-browser-back-in-the-pwa.md) |
+| 078 | [Ćwiczenia and Historia are compact lists, filters are one window](078-compact-lists-and-filter-window.md) (partly supersedes 063) |
+| 079 | [A coach's change is a card on Start, without phone notifications](079-coach-change-is-a-card-on-start.md) (supersedes 075, and 074 in part) |
+| 080 | [In a workout the current exercise stands out, the others are rows](080-current-exercise-stands-out.md) (partly supersedes 076) |
+| 081 | [On Plany the active plan is first and open, the others are rows](081-active-plan-first-others-are-rows.md) (partly supersedes 067, 070, 073, 076) |
+| 082 | [Four Calm Themes, Each Dark and Light](082-calm-themes.md) (adds to 032 and 042) |
+| 083 | [A workout from a plan starts with a choice: all at once or one by one](083-plan-workout-starts-with-a-choice.md) (partly supersedes 076) |
+| 084 | [The gym is always visible in the history](084-gym-visible-in-history.md) (partly supersedes 078 and 064) |
+| 085 | [Pounds on the machines the user picks, storage in kg](085-pounds-per-machine.md) |
 
-Next free number: 071
+Next free number: 086
 
 ---
 
@@ -164,5 +179,20 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 068 | [Plan z dniami edytuje się na osobnym ekranie](068-plan-edit-screen.md) (karta z 065/067 traci akcje dni) |
 | 069 | [Plan z dniami ma jedną wersję; historia dnia zostaje w obrębie wersji](069-plan-level-versions.md) (wersje z 046/052 dla planów z dniami) |
 | 070 | [Dni tworzy się tylko w planie; dni dodatkowe](070-days-only-inside-a-plan.md) (część formularza z 065) |
+| 071 | [Podpowiedzi na Starcie dotyczą zalecanego planu](071-start-hints-follow-the-plan.md) (częściowo zastępuje 056) |
+| 072 | [Jeden wspólny zakres powtórzeń może zastąpić domyślne zakresy ćwiczeń](072-common-rep-range.md) (częściowo zastępuje 028, 030) |
+| 073 | [Jeden jasny sposób na start: najpierw aktywny plan, jeden główny przycisk](073-one-clear-start.md) |
+| 074 | [Trener zmienia własne plany podopiecznego, jedna wiadomość na zmianę](074-coach-and-trainees.md) |
+| 075 | [Powiadomienia o zmianie trenera to puste sygnały Web Push](075-coach-notifications-web-push.md) |
+| 076 | [Plan prowadzi do treningu, mniej stuknięć](076-plan-leads-into-the-workout.md) (częściowo zastępuje 073, 067, 058 i 047) |
+| 077 | [„Wstecz” przeglądarki zamyka w PWA jeden krok](077-browser-back-in-the-pwa.md) |
+| 078 | [Ćwiczenia i Historia to zwarte listy, filtry to jedno okno](078-compact-lists-and-filter-window.md) (częściowo zastępuje 063) |
+| 079 | [Zmiana trenera to karta na Starcie, bez powiadomień na telefon](079-coach-change-is-a-card-on-start.md) (zastępuje 075 i część 074) |
+| 080 | [W treningu bieżące ćwiczenie się wyróżnia, pozostałe to wiersze](080-current-exercise-stands-out.md) (częściowo zastępuje 076) |
+| 081 | [W Planach aktywny plan jest pierwszy i otwarty, pozostałe to wiersze](081-active-plan-first-others-are-rows.md) (częściowo zastępuje 067, 070, 073, 076) |
+| 082 | [Cztery spokojne motywy, każdy ciemny i jasny](082-calm-themes.md) (uzupełnia 032 i 042) |
+| 083 | [Trening z planu zaczyna się od wyboru: wszystko naraz albo po kolei](083-plan-workout-starts-with-a-choice.md) (częściowo zastępuje 076) |
+| 084 | [Siłownia jest zawsze widoczna w historii](084-gym-visible-in-history.md) (częściowo zastępuje 078 i 064) |
+| 085 | [Funty na wybranych maszynach, zapis w kg](085-pounds-per-machine.md) |
 
-Następny wolny numer: 071
+Następny wolny numer: 086

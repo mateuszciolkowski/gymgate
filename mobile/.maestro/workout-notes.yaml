@@ -16,6 +16,8 @@ appId: com.gymgate.app
       - tapOn:
           id: "bar-continue-workout"
       - tapOn:
+          id: "workout-more"
+      - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
       - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
@@ -29,8 +31,11 @@ appId: com.gymgate.app
 - hideKeyboard
 - tapOn:
     id: "workout-submit"
-- assertVisible: "Czas trwania"
+- assertVisible:
+    id: "workout-timer"
 # workout note
+- tapOn:
+    id: "workout-more"
 - tapOn:
     id: "workout-notes"
 - assertVisible: "Sesja treningowa"
@@ -54,7 +59,7 @@ appId: com.gymgate.app
     id: "add-set-1"
 - tapOn:
     id: "draft-confirm"
-- assertVisible: "Edytuj serię 1"
+- assertVisible: "Edytuj serię 1.*"
 - tapOn:
     id: "item-more-1"
 - tapOn:
@@ -96,6 +101,8 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/21b-uwaga
 - tapOn:
     id: "draft-cancel"
+- tapOn:
+    id: "workout-more"
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"

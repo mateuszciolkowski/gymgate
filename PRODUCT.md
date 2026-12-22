@@ -12,7 +12,7 @@ Osoby trenujące siłowo (od amatorów po zaawansowanych bywalców siłowni), kt
 
 ## Product Purpose
 
-GymGate to platforma webowa do inteligentnego śledzenia treningów siłowych. Zapewnia natychmiastowe, responsywne logowanie ćwiczeń, automatyczne przeliczanie statystyk osobistych, przenoszenie notatek między treningami oraz elastyczną obsługę planów treningowych. Sukces oznacza maksymalną redukcję tarcia podczas treningu (zero lagów, zero utraty wpisanych danych).
+GymGate to dziennik treningów siłowych z dwoma równorzędnymi klientami na jednym backendzie: PWA (`frontend/`) i aplikacją natywną (`mobile/`, opis w `mobile/PRODUCT.md`). Zapewnia natychmiastowe, responsywne logowanie ćwiczeń, automatyczne przeliczanie statystyk osobistych, przenoszenie notatek między treningami oraz elastyczną obsługę planów treningowych. Sukces oznacza maksymalną redukcję tarcia podczas treningu (zero lagów, zero utraty wpisanych danych).
 
 ## Positioning
 
@@ -21,7 +21,7 @@ Aplikacja wyróżnia się architekturą **offline-first** z optymistycznymi aktu
 ## Operating Context
 
 - **Środowisko:** Sala treningowa, telefon w dłoni (często spocone lub pokryte magnezją dłonie, pośpiech, krótki czas na wpisanie serii w przerwie między ćwiczeniami).
-- **Urządzenia:** Przede wszystkim przeglądarki mobilne na smartfonach (oraz przeglądarki desktopowe do przeglądania historii/statystyk i zarządzania planami).
+- **Urządzenia:** Przede wszystkim telefon: przeglądarka mobilna albo aplikacja natywna na iPhonie (oraz przeglądarki desktopowe do przeglądania historii/statystyk i zarządzania planami).
 - **Warunki sieciowe:** Zmienne, niestabilne połączenie (piwniczne siłownie, brak Wi-Fi), wymagające pełnej funkcjonalności offline podczas rejestracji sesji.
 
 ## Capabilities and Constraints
@@ -35,7 +35,7 @@ Aplikacja wyróżnia się architekturą **offline-first** z optymistycznymi aktu
 ## Brand Commitments
 
 - **Nazwa:** GymGate.
-- **Stylistyka:** Czysty, nowoczesny, ciemny motyw (dark mode) o wysokim kontraście, taktylne i czytelne elementy interfejsu (duże przyciski akcji, czytelne pola numeryczne dostosowane do szybkiej obsługi kciukiem).
+- **Stylistyka:** Czysty, nowoczesny, domyślnie ciemny motyw o wysokim kontraście (motywów jest kilkanaście, zasady w `DESIGN.md`), taktylne i czytelne elementy interfejsu (duże przyciski akcji, czytelne pola numeryczne dostosowane do szybkiej obsługi kciukiem).
 
 ## Evidence on Hand
 

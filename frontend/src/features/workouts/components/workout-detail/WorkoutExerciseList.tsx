@@ -28,6 +28,7 @@ interface WorkoutExerciseListProps {
   swapOptionsByExerciseId?: Map<string, NonNullable<CardProps["swapOptions"]>>;
   onSwapExercise?: CardProps["onSwap"];
   bodyKgToday?: CardProps["bodyKgToday"];
+  gymId?: CardProps["gymId"];
   onToggleExpand: CardProps["onToggleExpand"];
   onUpdateSet: CardProps["onUpdateSet"];
   onDeleteSet: CardProps["onDeleteSet"];
@@ -37,10 +38,11 @@ interface WorkoutExerciseListProps {
   /** Superset menu actions of an exercise (#341). */
   onOpenSuperset?: CardProps["onOpenSuperset"];
   onUnlinkSuperset?: CardProps["onUnlinkSuperset"];
+  onPlannedSetsDone?: CardProps["onPlannedSetsDone"];
   /** Items of the plan the workout was started from: a pair it recommends is framed "ZALECANA SUPERSERIA". */
   planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
-  /** Plan exercises still to add; with a plan the empty state offers to add them. */
-  planRemaining?: { count: number; nextName: string | null };
+  /** Plan exercises still to add; with a plan the empty state offers all at once or one by one (ADR 083). */
+  planRemaining?: { count: number; nextName?: string };
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
 }
@@ -60,6 +62,7 @@ export function WorkoutExerciseList({
   swapOptionsByExerciseId,
   onSwapExercise,
   bodyKgToday,
+  gymId,
   onToggleExpand,
   onUpdateSet,
   onDeleteSet,
@@ -68,6 +71,7 @@ export function WorkoutExerciseList({
   onUpdateExerciseNotes,
   onOpenSuperset,
   onUnlinkSuperset,
+  onPlannedSetsDone,
   planItems,
   planRemaining,
   onAddNextFromPlan,
@@ -76,35 +80,46 @@ export function WorkoutExerciseList({
   const visibleItems = withoutPendingSet(items, pendingSetDelete);
   const labels = supersetLabels(visibleItems);
   const order = supersetDisplayOrder(visibleItems);
+  const isOpen = (index: number | undefined) => index !== undefined && expandedItemId === clientKey(visibleItems[index]!);
+  // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in the
+  // list, so opening one keeps its state (an unsaved note). A superset pair is a list of its own inside its frame.
+  const joined = (a: number | undefined, b: number | undefined) =>
+    a !== undefined && b !== undefined && !isOpen(a) && !isOpen(b) && labels[a]?.[0] === labels[b]?.[0];
   const renderCard = (index: number, position: number) => {
     const item = visibleItems[index]!;
+    const joinedAbove = joined(order[position - 1], index);
     return (
-      <WorkoutItemCard
-        key={clientKey(item)}
-        item={item}
-        exerciseNumber={position + 1}
-        isCompleted={isCompleted}
-        isEditMode={isCompleted && isEditMode}
-        isExpanded={expandedItemId === clientKey(item)}
-        stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
-        lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
-        lastExerciseNote={item.previousNote ?? undefined}
-        previousSets={previousSetsByExerciseId.get(item.exerciseId)}
-        history={historyByExerciseId?.get(item.exerciseId)}
-        machine={machineByItemId?.get(item.id)}
-        swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
-        onSwap={onSwapExercise}
-        bodyKgToday={bodyKgToday}
-        onToggleExpand={onToggleExpand}
-        onUpdateSet={onUpdateSet}
-        onDeleteSet={onDeleteSet}
-        onAddSet={onAddSet}
-        onDeleteExercise={onDeleteExercise}
-        onUpdateExerciseNotes={onUpdateExerciseNotes}
-        supersetLabel={labels[index]}
-        onOpenSuperset={onOpenSuperset}
-        onUnlinkSuperset={onUnlinkSuperset}
-      />
+      <div key={clientKey(item)} className={joinedAbove ? "-mt-3" : undefined}>
+        <WorkoutItemCard
+          item={item}
+          exerciseNumber={position + 1}
+          isCompleted={isCompleted}
+          isEditMode={isCompleted && isEditMode}
+          isExpanded={expandedItemId === clientKey(item)}
+          stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
+          lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
+          lastExerciseNote={item.previousNote ?? undefined}
+          previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+          history={historyByExerciseId?.get(item.exerciseId)}
+          machine={machineByItemId?.get(item.id)}
+          gymId={gymId}
+          swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}
+          onSwap={onSwapExercise}
+          bodyKgToday={bodyKgToday}
+          onToggleExpand={onToggleExpand}
+          onUpdateSet={onUpdateSet}
+          onDeleteSet={onDeleteSet}
+          onAddSet={onAddSet}
+          onDeleteExercise={onDeleteExercise}
+          onUpdateExerciseNotes={onUpdateExerciseNotes}
+          supersetLabel={labels[index]}
+          onOpenSuperset={onOpenSuperset}
+          onUnlinkSuperset={onUnlinkSuperset}
+          onPlannedSetsDone={onPlannedSetsDone}
+          joinedAbove={joinedAbove}
+          joinedBelow={joined(index, order[position + 1])}
+        />
+      </div>
     );
   };
   return (
@@ -119,18 +134,21 @@ export function WorkoutExerciseList({
           </p>
           {!isCompleted && planRemaining && planRemaining.count > 0 && (
             <>
-              {planRemaining.nextName && (
-                <p className="text-[13px] mb-3" style={{ color: "var(--gg-text-muted)" }}>
-                  Kolejne z planu: {planRemaining.nextName}
-                </p>
-              )}
-              <div className="flex flex-col gap-2 w-full max-w-[280px]">
+              <p className="text-[13px] mb-2" style={{ color: "var(--gg-text-muted)" }}>
+                Jak chcesz iść przez plan?
+              </p>
+              <div className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
                 {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
                   <Button onClick={onAddAllFromPlan}>Dodaj wszystkie ({planRemaining.count})</Button>
                 )}
                 <Button variant="secondary" onClick={onAddNextFromPlan}>
-                  Dodaj następne
+                  Po kolei
                 </Button>
+                {planRemaining.nextName && (
+                  <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>
+                    Po kolei zaczyna od: {planRemaining.nextName}
+                  </p>
+                )}
               </div>
             </>
           )}

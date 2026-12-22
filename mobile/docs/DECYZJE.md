@@ -20,7 +20,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-07 (2026-11-15) Bez NativeWind; typowany obiekt motywu.** Powód: PWA używa zmiennych CSS i wartości w pikselach w stylach inline, które mapują się 1:1 na obiekt motywu; mniej warstw i ryzyka przy 12 motywach.
 
-**D-08 (2026-11-15) Gest szuflady tylko na ekranach zakładek.** Na ekranach podrzędnych lewa krawędź należy do systemowego gestu cofania iOS. W PWA szuflada otwiera się gestem wszędzie.
+**D-08 (2026-11-15) Gest szuflady tylko na ekranach zakładek.** Na ekranach podrzędnych lewa krawędź należy do systemowego gestu cofania iOS. W PWA szuflada otwierała się gestem wszędzie; od D-111 tylko przyciskiem ☰.
 
 **D-09 (2026-11-15) Dolny pasek widoczny na ekranach podrzędnych.** Jak w PWA; realizowany jako nakładka nad natywnym stosem.
 
@@ -342,3 +342,45 @@ Format: numer, data, decyzja, powód, skutek.
 ## Przeglądarka wersji planu (ADR 052)
 
 **D-100 (2026-12-19) „Wersje” i „Historia zmian” to osobne widoki, wersja ma szczegóły.** Właściciel (#382, #375): rozdzielić wersje planu od historii zmian i dać się przeglądać każdej wersji. Od siebie: (1) jedno okno z trzema widokami (lista, szczegóły wersji, historia zmian) zamiast nowych tras, przycisk „Wersje” w edytorze w miejscu dawnej „Historii”, „Utwórz nową wersję” bez zmian; (2) ćwiczenia wersji bez serii i powtórzeń, bo migawka ich nie przechowuje, bez nowego pola w backendzie; (3) wyniki wersji to liczba treningów, suma serii i data ostatniego treningu z istniejącej odpowiedzi historii; (4) zakres dat wersji kończy się datą założenia następnej, bez długich myślników („od 10 sty”, „10 sty do 1 lut”); (5) w apce id przycisku to `plan-versions-open` (dawne `plan-history-open`), Maestro zaktualizowane. ADR 052 zastępuje punkt 6 ADR 046.
+
+## Pytanie „Niezapisane zmiany”
+
+**D-101 (2026-12-22) „Zostań” znika tylko w PWA.** Właściciel poprosił o usunięcie przycisku. W PWA zostaje się na formularzu przez X albo dotknięcie obok okna. Apka używa systemowego `Alert`, który na iOS nie ma X i nie zamyka się dotknięciem obok, więc bez „Zostań” nie dałoby się wrócić do formularza.
+
+## Trener i podopieczny (ADR 074)
+
+**D-102 (2026-12-22) Panel trenera jest tylko w PWA, apka ma stronę podopiecznego.** Właściciel zatwierdził etap 1 z panelem trenera w PWA. W apce: Ustawienia → „Trener” (kod, zgoda, koniec współpracy) i okno „Trener zmienił Twój plan”. Od siebie: (1) apka nie otwiera linku z zaproszeniem, kod wpisuje się ręcznie; (2) o wiadomości apka pyta po udanej synchronizacji, a nie przy każdym powrocie na wierzch, bo wtedy ma już nowy plan; (3) dzień planu trwającego treningu leży w kolumnie `workouts.start_plan` (tylko lokalnie), w PWA w localStorage; (4) własna edycja planu w trakcie treningu działa od razu jak dotąd, zamrożone są tylko zmiany trenera.
+
+**D-103 (2026-12-22) Panel trenera jest też w apce (zastępuje pierwszą część D-102).** Właściciel poprosił o etap 3. Te same ekrany, teksty i zasady co w PWA, tylko z siecią. Różnice, od siebie: (1) „Usuń plan” jest przyciskiem na karcie, nie w menu „⋯”; (2) przy wyjściu z niewysłanymi zmianami pyta systemowy `Alert` z „Zostań” (jak D-101); (3) „Wstecz” cofa o jeden widok (wybór ćwiczenia, dzień, plan), a dotknięcie zakładki wychodzi z całego panelu po tym samym pytaniu; w tym celu pasek w całej apce zamyka ekrany leżące nad zakładkami (`useGoToTab`), zamiast układać na nich drugi zestaw zakładek, więc każdy formularz z niezapisanymi zmianami pyta także przy dotknięciu zakładki; (4) szkic leży na telefonie (`expo-sqlite/kv-store`) i nie przechodzi między telefonem a przeglądarką; (5) link z zaproszeniem idzie przez systemowe udostępnianie i otwiera PWA.
+
+**D-104 (2026-12-22) Powiadomienia na telefon o zmianie trenera są tylko w PWA (ADR 075).** Właściciel poprosił o powiadomienia (etap 3). Apka na iOS potrzebuje do nich uprawnienia, które podpisuje tylko płatne konto Apple Developer, a apka jest dziś podpisywana darmowym Apple ID. Do tego czasu apka pokazuje „Trener zmienił Twój plan” po otwarciu i synchronizacji, a kto chce sygnału na telefon, włącza go w PWA dodanej do ekranu początkowego.
+
+**D-105 (2026-12-22) Plan prowadzi do treningu, mniej stuknięć (ADR 076).** Właściciel zatwierdził makiety etapu 1 i 2 oraz propozycję timera przerwy „ale by nie pojawiało się zawsze”; wybór kilku ćwiczeń naraz odrzucił. Oba klienty działają tak samo. Od siebie: (1) propozycja timera pokazuje się raz na urządzenie, samo pokazanie ją zużywa, a następna seria ją chowa; (2) w edytorze serii zostaje „Anuluj”; (3) w apce dodatkowo ekran przewija się do ćwiczenia, które otworzyło się samo; (4) notatka z poprzedniego razu wraca do puli, gdy ćwiczenie albo cały trwający trening zostaje usunięty.
+
+**D-106 (2026-12-22) Poprawki po audycie: co jest wspólne, a co tylko w PWA (ADR 077).** W obu klientach: menu „⋯” i zdjęcie leżą obok przycisku rozwijania ćwiczenia, a nie w nim (VoiceOver i TalkBack nie sięgają do przycisku w przycisku), nagłówek mówi, czy jest rozwinięty, kafelki na Starcie czytają swoje wartości, a kolor „dodane” i tekst na `activeBorder` mają kontrast co najmniej 4,5:1 w każdym motywie. Tylko w PWA: „wstecz” przeglądarki, pozycja przewinięcia, fokus w oknach i w polach oraz rozmiar zegara w motywach „crazy”; w apce robi to stos nawigacji i systemowe okna, a zegar ma jeden rozmiar. Od siebie: dotknięcie notatki z poprzedniego razu w apce nie zwija już ćwiczenia.
+
+**D-107 (2026-12-22) Zwarte Ćwiczenia i Historia, filtry w jednym oknie (ADR 078).** Właściciel zatwierdził makiety i poprosił o dopracowanie filtrów. Oba klienty działają tak samo. Od siebie: (1) lista ćwiczenia, planu i siłowni jest drugim krokiem w tym samym oknie, nie drugim oknem na wierzchu; (2) wybór działa od razu, bez „Zastosuj”; (3) na telefonie węższym niż 390 trening w toku pokazuje samo „w toku”, żeby zmieściła się nazwa; (4) okno „Wybierz ćwiczenie” zostaje przy kartach. Błąd zegara w dolnym pasku (liczył dalej po 2 godzinach bez aktywności) był tylko w PWA; apka już używała `computeWorkoutElapsed`.
+
+**D-108 (2026-12-22) Zmiana trenera to karta na Starcie, bez okna i bez powiadomień (ADR 079, zastępuje D-104).** Właściciel uznał, że wystarczy znak na ekranie startu z akceptacją. Oba klienty działają tak samo. Od siebie: „Akceptuj” znaczy „widziałem”, bo plan zmienia się od razu.
+
+**D-109 (2026-12-22) Ekran treningu: bieżące ćwiczenie i wiersze (ADR 080).** Właściciel zatwierdził makiety. Oba klienty działają tak samo. Od siebie: (1) chip maszyny i „Uwaga:” z poprzedniego razu są tylko przy otwartym ćwiczeniu; (2) w superserii A1/A2 zostaje w kółku, a „✓” stoi przed linią pod nazwą; (3) na wąskim telefonie pola ciężaru i powtórzeń są jedno pod drugim, a w PWA poniżej 380 px przyciski na dole nie mają ikon, żeby tekst mieścił się w jednej linii.
+
+**D-110 (2026-12-22) Plany: aktywny plan otwarty, pozostałe jako wiersze (ADR 081).** Właściciel zatwierdził makiety. Oba klienty działają tak samo. Od siebie: (1) plan jednodniowy ma ten sam układ, a jego jedyny wiersz nazywa się „Ćwiczenia”; (2) administrator zachowuje „⋯” przy każdym dniu planu wbudowanego; (3) gwiazdka znika z „Gotowych”, bo zmieniała tam tylko kolejność; (4) nowa kopia gotowego planu ląduje w „Moje” otwarta; (5) szukanie znajduje cały plan, gdy pasuje choć jeden jego dzień.
+
+## Gest od lewej krawędzi (#459)
+
+**D-111 (2026-12-22) W PWA menu otwiera tylko przycisk ☰, lewa krawędź należy do cofania.** Właściciel nie chce, żeby cofanie palcem otwierało menu z „Wyloguj się”. Telefon daje zainstalowanej PWA własny gest cofania od tej samej krawędzi, więc oba ruszały naraz, a przerwany gest zostawiał menu w połowie ekranu. Zamykanie przeciągnięciem w lewo zostaje. Od siebie: w apce nic się nie zmienia (D-08), bo gest menu działa tam tylko na zakładkach, gdzie iOS nie ma cofania, a przerwany gest zawsze kończy się menu otwartym albo zamkniętym.
+
+## Błędy z przeklikania całej aplikacji (2026-12-22)
+
+**D-112 (2026-12-22) Poprawki po przejściu całej aplikacji.** Zlecenie właściciela: znaleźć i usunąć błędy. Oba klienty działają tak samo: (1) dwa szybkie dotknięcia „Rozpocznij” dają jeden trening (w PWA dublowały ćwiczenia, w apce tworzyły drugi trening); w apce start z planu jednym dotknięciem otwiera trwający trening, a okno „Nowy trening” dalej zawsze zaczyna nowy; (2) serie mają numery według miejsca, także w CSV i na ekranie blokady, bo zapisany numer po usunięciu środkowej serii ma lukę; (3) szukanie stawia nazwy z wpisanym słowem przed nazwami tylko podobnymi; (4) karta startowa bez gotowych planów na urządzeniu nie każe wybierać wersji; (5) komunikat o złej serii podaje zakres. Tylko w PWA: podsumowanie po „Usuń puste i zakończ” pokazywało usunięte ćwiczenia, gdy w tym czasie wróciła sieć i zmieniły się tymczasowe id; apka ma stałe id.
+
+**D-113 (2026-12-22) Cztery spokojne motywy.** Właściciel poprosił o około cztery nowe motywy i zostawił wybór. Kreda, Las, Piernik i Fiord, każdy ciemny i jasny, w sekcji „Spokojne” zaraz pod „Własnym”, w obu klientach tak samo (ADR 082).
+
+**D-114 (2026-12-22) Wybór przy pustym treningu i siłownia w historii.** Prośby właściciela (#457, #458), oba klienty tak samo: trening z planu zaczyna się pusty z przyciskami „Dodaj wszystkie” i „Po kolei” (ADR 083), a siłownia ma w historii osobną linię i jest przy każdej sesji ćwiczenia (ADR 084). Od siebie: wyboru nie zapamiętujemy, a pasek postępu liczy także ćwiczenia z planu jeszcze niedodane.
+
+**D-115 (2026-12-22) Funty na wybranej maszynie.** Prośba właściciela, oba klienty tak samo (ADR 085). Od siebie: baza zostaje w kg, jednostkę pamięta urządzenie (osobno telefon i przeglądarka), ukończony trening i statystyki są w kg, a proponowany ciężar jest zaokrąglany do skoku, który da się ustawić. Reguła 0,5 kg w apce zniknęła, bo 135 lb to 61,23 kg (OQ-4).
+
+**D-116 (2026-12-22) Telefon w profilu musi wyglądać jak numer.** Oba klienty zapisywały dowolny tekst. Teraz pole przyjmuje 7–15 cyfr ze spacjami, myślnikami, nawiasami i „+” na początku (fixture `phone.json`) i dalej może zostać puste. Od siebie: serwer sprawdza tylko długość jak dotąd, bo starsze wersje apki mogą wysłać wcześniej zapisany tekst, a niezmieniony stary numer nie blokuje zapisu imienia.
+
+**D-117 (2026-12-22) Pytanie o nową wersję planu czeka, aż zamknie się menu (tylko apka).** iOS nie pokazuje okna otwartego w trakcie znikania poprzedniego, więc „Utwórz nową wersję” z „⋯” na Planach mogło nic nie zrobić. Reguła jest teraz w jednym miejscu (`useOpenAfterClose`), wspólnym z menu treningu i ćwiczenia. PWA nie ma tego ograniczenia.

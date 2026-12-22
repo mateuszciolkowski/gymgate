@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { Modal } from "./Modal";
 
 describe("Modal (#175)", () => {
@@ -64,11 +64,23 @@ describe("Modal (#175)", () => {
     );
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Zostań" }));
+    expect(screen.queryByText("Zostań")).toBeNull();
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Niezapisane zmiany" })).getByRole("button", { name: "Zamknij" }));
     expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
     fireEvent.click(document.querySelector(".fixed.inset-0")!);
     fireEvent.click(screen.getByRole("button", { name: "Wyjdź" }));
     expect(onClose).toHaveBeenCalledTimes(1);
+    cleanup();
+  });
+
+  it("with onSave the question has 'Zapisz i wyjdź', which saves instead of closing", () => {
+    const onClose = vi.fn();
+    const onSave = vi.fn();
+    render(<Modal isOpen onClose={onClose} dirty onSave={onSave} title="Notatki">treść</Modal>);
+    fireEvent.keyDown(window, { key: "Escape" });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz i wyjdź" }));
+    expect(onSave).toHaveBeenCalledTimes(1);
+    expect(onClose).not.toHaveBeenCalled();
     cleanup();
   });
 

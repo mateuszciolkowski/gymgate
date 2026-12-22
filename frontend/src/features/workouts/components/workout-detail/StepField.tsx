@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { formatNumber } from "@/utils/numberFormat";
 
 const HOLD_DELAY_MS = 400;
@@ -50,28 +50,31 @@ function HoldButton({ label, text, onFire }: { label: string; text: string; onFi
         if (held.current) held.current = false;
         else onFire();
       }}
-      className="hit-44 flex-1 h-8 rounded-lg border-none cursor-pointer select-none font-barlow font-bold text-[14px] num-tabular"
-      style={{ background: "var(--gg-surface3)", color: "var(--gg-text-sub)", touchAction: "manipulation", WebkitTouchCallout: "none" }}
+      className="w-11 shrink-0 p-0 border-none cursor-pointer select-none font-barlow font-bold text-[13px] num-tabular"
+      style={{ background: "var(--gg-surface3)", color: "var(--gg-text)", touchAction: "manipulation", WebkitTouchCallout: "none" }}
     >
       {text}
     </button>
   );
 }
 
-interface StepButtonsProps {
+interface StepFieldProps {
   /** "ciężar" or "powtórzenia", for the screen-reader label. */
   what: string;
   step: number;
   unit?: string;
   onStep: (delta: number) => void;
+  /** The input between the buttons. */
+  children: ReactNode;
 }
 
-/** −/+ under a set field: the weight step comes from the settings, reps step by 1 (#207). */
-export function StepButtons({ what, step, unit = "", onStep }: StepButtonsProps) {
+/** A set field with − and + on its sides (ADR 080): the weight step comes from the settings, reps step by 1 (#207). */
+export function StepField({ what, step, unit = "", onStep, children }: StepFieldProps) {
   const n = formatNumber(step);
   return (
-    <div className="flex gap-1 mt-1">
+    <div className="gg-input flex h-[52px] rounded-xl overflow-hidden" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)" }}>
       <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} onFire={() => onStep(-step)} />
+      {children}
       <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} onFire={() => onStep(step)} />
     </div>
   );

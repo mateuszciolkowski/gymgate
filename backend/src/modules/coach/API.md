@@ -1,0 +1,49 @@
+# Coach API
+
+Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Authorization: Bearer <token>`.
+
+| Endpoint | Who | Answer |
+|---|---|---|
+| `GET /me` | both | `{ coach: { linkId, name } \| null, isCoach, notices[] }`; notices are the unread ones, newest first |
+| `POST /invites` | coach | 201 `{ id, code, expiresAt }`; the code is shown only here. 400 with 20 open invitations |
+| `POST /invites/preview` `{ code }` | trainee | `{ coachName }`, links nothing |
+| `POST /invites/accept` `{ code }` | trainee | `{ coachName }`. 409: has a coach already |
+| `DELETE /links/:id` | both | 204; ends the link or cancels an invitation |
+| `POST /notices/seen` `{ ids }` | trainee | 204 |
+| `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days |
+| `GET /clients/:clientId/plans` | coach | `{ plans[], activePlanKey, exercises[], changedByClient }`; `exercises` = that person's own ones, `changedByClient` = plan key to the time of a change made after the coach's last send |
+| `GET /clients/:clientId/workouts` | coach | `{ workouts[] }`: completed ones, newest first, with exercises and sets; never notes, gyms, machines, the place or a running workout |
+| `POST /clients/:clientId/plans/publish` | coach | `{ planKey, version, noticeId }` |
+| `POST /clients/:clientId/active-plan` `{ planKey }` | coach | `{ planKey }`; no notice when it already is the active one |
+| `DELETE /clients/:clientId/plans/:planKey` | coach | 204. 409: the active plan |
+
+An unknown, used and expired code all answer 404 `Kod jest nieprawidłowy lub wygasł`; the own code 400. Preview and accept
+together: 20 tries per 15 minutes per user. Every `/clients/:clientId` endpoint answers 403 without an active link.
+
+## Publish
+
+```json
+{
+  "planKey": "programId, or the id of a one-day plan; null = a new plan",
+  "name": "FBW",
+  "days": [{ "id": "uuid or null (new day)", "dayName": "A", "shortName": null, "dayOptional": false, "exerciseIds": [], "alternatives": {}, "supersetGroups": {} }],
+  "base": [{ "id": "uuid", "updatedAt": "as loaded" }],
+  "activate": false
+}
+```
+
+The whole plan, in one transaction: a day missing from `days` is deleted, the order of `days` is the order of the plan.
+`dayName: null` = a one-day plan (exactly one day); a plan never turns from one kind into the other. `shortName` is used for a
+new day only.
+
+- `base` must match the plan's present rows, otherwise 409 `Plan zmienił się w trakcie edycji`.
+- `version` is the new version of every day, or null when only names, day order, extra days, alternatives, supersets or the
+  active plan changed. A new plan is version 1.
+- 400: nothing changed, a name the trainee already uses, a repeated day name, an exercise that is neither shared nor the
+  trainee's own.
+- One notice: `kind` `CREATED` or `UPDATED`, `changes` as in `planChanges.ts` (`planRenamedFrom` = the former name of a renamed plan with days), `activePlanName` when it became the active plan.
+
+## Sync
+
+`plan.update`, `plan.newVersion`, `plan.delete` and `profile.setActivePlan` made before the coach's last send for that plan
+answer `superseded`.

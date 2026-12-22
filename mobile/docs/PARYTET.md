@@ -45,7 +45,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu
 - [~] B7 Dolny pasek: pływający, rozmyte tło, margines bezpieczny od dołu — widoczne w Maestro i na zrzutach, bez dokładnego porównania
 - [~] B8 Szuflada: otwarcie przyciskiem, zamknięcie przyciskiem i tłem — przycisk w Maestro; dotknięcie tła niesprawdzone
-- [~] B9 Szuflada: gest otwarcia od krawędzi i zamknięcia przeciągnięciem, progi 35% / 30% — progi w teście jednostkowym; gest niesprawdzony na symulatorze
+- [~] B9 Szuflada: gest otwarcia od krawędzi (tylko apka, D-111) i zamknięcia przeciągnięciem, progi 35% / 30% — PWA: `NavigationDrawer.test.tsx`; apka: progi w teście jednostkowym; gest niesprawdzony na symulatorze
 - [x] B10 Szuflada: profil z inicjałami, imieniem, nazwiskiem, e-mailem — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B11 Szuflada: pięć pozycji, wyróżnienie aktywnej, przejście i zamknięcie — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B12 Szuflada: „Wyloguj się”, „GymGate v1.0.0” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
@@ -383,12 +383,13 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] AB3 Wspólna walidacja serii: ciężar 0..9999,99, powtórzenia całkowite 1..10000 — PWA `utils/setValidation.ts` (DraftSetRow, SetRowEditable); apka `domain/validation.ts`; fixture `setValidation.json` w obu runnerach
 - [x] AB4 Przyciski −/+ pod ciężarem i powtórzeniami w edytorze serii (#207): krok ciężaru z Ustawień („Krok ciężaru” 1 / 2,5 / 5 kg, domyślnie 2,5, na urządzeniu), powtórzenia o 1; przytrzymanie powtarza co 100 ms po 400 ms; pole dalej edytowalne — PWA `StepButtons` w `DraftSetRow`/`SetRowEditable`, apka `StepButtons` w `SetEditor`; fixture `setStep.json` w obu runnerach + `StepButtons.test.tsx` (PWA), `SetEditor.test.tsx` (apka); przytrzymanie na urządzeniu niesprawdzone
 - [x] AB5 Błędy bez blokujących okienek (#208): `showToast` + `ToastHost` (pasek nad dolną nawigacją, znika po 4 s, ogłaszany czytnikom) zamiast `alert()`/`showAlert` w treningu, planach, ćwiczeniach, odświeżaniu danych i wylogowaniu; „usunięte na innym urządzeniu” też jako toast; akcje tylko online mają w toaście „Ponów” (D-85), pytania w PWA w `ConfirmModal` zamiast `confirm()`, błąd nowej siłowni pod polem nazwy — `ToastHost.test.tsx`, `MenuScreen.test.tsx`, `GymPicker.test.tsx` (PWA), `toast.test.tsx`, `errorHandling.test.tsx`, `settings.test.tsx`, `gyms.test.tsx` (apka)
-- [ ] AB4 Krok 0,5 kg ciężaru obowiązuje tylko w apce — decyzja produktowa otwarta, OQ-4 (`TODO(OQ-4)`)
+- [x] AB4 Ciężar serii bez kroku 0,5 kg także w apce (OQ-4 rozstrzygnięte w ADR 085: 135 lb to 61,23 kg) — fixture `setValidation.json`
 - [x] AB5 Ciężar zapisanej serii z przecinkiem dziesiętnym (`formatNumber`) w `WorkoutItemCard` i `SetRowEditable` (PWA) oraz `WorkoutItemCard` (apka)
 
 - [x] AB6 Szukanie i filtr po szczegółowych mięśniach (#304, ADR 029): zapytanie pasuje do mięśnia i jego partii, filtr „Partia” grupuje mięśnie pod partią, dotknięcie partii zaznacza wszystkie jej mięśnie — fixture `exerciseSearch.json` i `muscles.json`, testy `MusclePickerModal` / `musclePick` w obu klientach
 - [x] AB7 Sprzęt i rodziny ćwiczeń (#304): plakietka sprzętu na liście i ekranie ćwiczenia, „Inne wersje” na ekranie ćwiczenia i na początku wyboru alternatyw w planie, formularz z wyborem sprzętu i mięśni (zapis szczegółowych mięśni + starych partii) — testy listy, ekranu ćwiczenia, formularza i repozytorium w obu klientach
 - [x] AB8 Zakres powtórzeń według sprzętu (#304, ADR 030): wolny ciężar i talerze 6–8, stos i wyciąg 8–12, masa ciała wielostawowe 6–8, reszta 8–12; rodzaj ruchu (`compound`) w formularzu; „Własny zakres” na ekranie ćwiczenia (`shared/parity/progression.json`)
+- [~] AB8a „Ustawienia sugestii” → „Zakres powtórzeń”: „Wg ćwiczenia” (domyślnie) albo wspólny 4–6, 6–8, 8–12, 12–15; własny zakres ćwiczenia ma pierwszeństwo (#432, ADR 072) — fixture `progression.json`, testy okna w obu klientach; apka na urządzeniu niesprawdzona
 - [x] AB9 Ekran ćwiczenia (#304): górna karta (zdjęcie, nazwa, plakietka, rodzaj i zakres, mięśnie główne i pomocnicze), zakładki Osiągnięcia / Trend / Historia / Wersje przesuwane w bok, „Alternatywy” z `similarExercises` (`shared/parity/muscles.json`), także w wyborze alternatywy w planie („Alternatywa dla: …”)
 - [x] AB10 Karty: plakietka sprzętu pod nazwą, tagi tylko głównych partii (lista, plany, karta ćwiczenia w treningu z nazwą na całą szerokość); bez „Ostatnio używanych” przy wyszukiwaniu i filtrze
 - [x] AB11 Filtr „Wykonywane” na liście ćwiczeń i w wyborze (#304): tylko wykonane, od ostatnio wykonanego, łączy się z „Partią”, wyszukiwaniem i „Moimi własnymi” (`doneExercises`, `shared/parity/recentExercises.json`); „Zmień” zakres jako przycisk z obrysem
@@ -633,6 +634,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] BV1 Przycisk zapisu jest wyszarzony, dopóki formularz nie różni się od stanu początkowego (wpisanie, wybór, przestawienie); po cofnięciu zmian znów jest nieaktywny. Porównanie (spacje na brzegach i puste pola się nie liczą) jest w `shared/parity/formDirty.json`, wspólny wzorzec to hook `useFormDirty` w obu klientach: formularze ćwiczenia, planu, profilu, hasła, e-maila, wagi ciała, treningu (szczegóły i notatki), serii i powtórzeń, ustawień sugestii, uwag; PWA dodatkowo zmiana nazwy i dodanie maszyny.
 - [x] BV2 Wyjście z formularza pełnoekranowego (ćwiczenie, plan) z niezapisanymi danymi pyta „Niezapisane zmiany” („Zostań” / „Wyjdź”): w apce przy każdym sposobie cofnięcia (`useLeaveGuard`, `usePreventRemove`), w PWA przy „Wróć”, „Anuluj”, zmianie zakładki lub szuflady (`useLeaveGuard`) oraz przy zamknięciu karty przeglądarki; okna dialogowe pytają od #291. Bez zmian wychodzi się bez pytania; po zapisie też.
+- [~] BV3 Pytanie „Niezapisane zmiany” ma „Zapisz i wyjdź” (obok „Wyjdź bez zapisywania”; w PWA zostaje się przez X lub dotknięcie obok, w apce przez „Zostań”, bo systemowe okno iOS nie ma X) na ekranach i w oknach, które coś zapisują (plan, dzień, ćwiczenie, profil, notatki, szczegóły treningu, waga, serie i powtórzenia, sugestie); nieudany zapis zostawia na formularzu. Zmiana hasła i e-maila, uwaga i nowy trening mają nadal dwa przyciski — testy w obu klientach; apka na urządzeniu niesprawdzona
 - [x] BV3 Logowanie i rejestracja bez zmian (zapis nie ma sensu bez wypełnienia, a pola wypełnia menedżer haseł).
 
 ## BW. Nowe hasło: min. 8 znaków, litera i cyfra (#344)
@@ -661,7 +663,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CA2 Trzy zakładki: „Moje · N”, „Gotowe · N”, „Społeczność” (licznik tylko przy dwóch pierwszych); zakładka „Ulubione” zniknęła; domyślnie pierwsza niepusta (Moje, jeśli są własne plany), nic nie jest zapamiętywane — fixture `planTabs.json`, testy w obu klientach
 - [~] CA3 W „Moje” i „Gotowe” ulubione na górze pod nagłówkiem „Ulubione”, reszta pod „Pozostałe”; nagłówki tylko gdy są obie grupy; sortowanie i wyszukiwanie działają w obrębie grup — fixture `planTabs.json` (`sections`)
 - [~] CA4 Karta planu: gwiazdka 44 px w prawym górnym rogu, „Rozpocznij trening” + przycisk „⋯” („Więcej”) z oknem: „Edytuj” (autor), „Duplikuj” (cudze i wbudowane), „Usuń plan” (autor, z cofnięciem, ADR 023); historia planu zostaje w formularzu edycji, jak dotąd; puste stany: „Brak planów” / „Stwórz swój pierwszy plan treningowy”, „Gotowe” i „Społeczność” bez zmian, „Brak ulubionych” zniknęło
-- [~] CA5 Karta planu z dniami w „Moje”: nazwa, liczba dni, gwiazdka, aktywny i „Edytuj”; dni tylko rozpoczynają trening. „Edytuj plan”: nazwa (zmienia nazwę każdego dnia, `programRename`), dni z przeciąganiem, przy dniu „Edytuj” i usuwanie, „+ Dodaj dzień”, „Usuń plan” (ADR 068) — fixture `planDays.json` (`rename`), testy obu klientów; apka na urządzeniu niesprawdzona
+- [~] CA5 Karta planu z dniami w „Moje”: nazwa, liczba dni, gwiazdka, aktywny i „Edytuj”; dni tylko rozpoczynają trening. „Edytuj plan”: nazwa (zmienia nazwę każdego dnia, `programRename`; „Zapisz zmiany” na dole, wyjście z niezapisaną nazwą pyta), dni z przeciąganiem, przy dniu „Edytuj” i usuwanie, „+ Dodaj dzień”, „Usuń plan” (ADR 068) — fixture `planDays.json` (`rename`), testy obu klientów; apka na urządzeniu niesprawdzona
 - [~] CA6 Plan z dniami ma jedną wersję („Wersja N” na karcie i w „Edytuj plan”, dni bez wersji); „Utwórz nową wersję planu” podnosi wszystkie dni, nowy dzień dostaje wersję planu; „Wersje planu” pokazuje ćwiczenia każdego dnia i zmiany względem poprzedniej wersji; „Historia dnia” — zmiany w obrębie bieżącej wersji (ADR 069) — fixture `planDays.json` (`versions`), `plan.history.test.ts`, `plan-versions.itest.ts`, testy obu klientów; apka na urządzeniu niesprawdzona
 - [~] CA7 „+ Nowy plan” pyta o nazwę i otwiera pusty „Edytuj plan”; dni tylko przez „+ Dodaj dzień”; formularz bez „Plan z dniami” edytuje jeden dzień („Nazwa dnia”); „✎ Edytuj plan” to pełny przycisk; dzień „Dodatkowy” (`dayOptional`) poza kolejką, na Starcie na końcu (ADR 070) — fixture `planDays.json` (`active.recommended`), `plan.schema.test.ts`, testy obu klientów; apka na urządzeniu niesprawdzona
 - [x] CA5 Wybór planu przy starcie treningu pokazuje własne plany bez gwiazdki (już od BL1: ulubione na górze, reszta pod „Pozostałe plany (N)”); gwiazdka tylko sortuje — fixture `startPlans.json`
@@ -704,6 +706,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CK. „Dodaj wszystkie” tylko raz, na pustym treningu
 
 - [~] CK1 „Dodaj wszystkie (N)” jest tylko na pustym ekranie treningu z planu (bez żadnego ćwiczenia, od 2 pozostałych); zniknęło z banera „Kolejne z planu” i z listy planu („Dodaj pozostałe”); gdy jest choć jedno ćwiczenie, ćwiczenia z planu dodaje się pojedynczo z podpowiedzi „Kolejne z planu” (para planu nadal dodaje oba) — `canAddAllFromPlan`, fixture `planNext.json` (`addAll`), testy w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CK2 Pusty trening nie powtarza nazwy następnego ćwiczenia (jest w banerze); nazwa treningu i nazwa ćwiczenia w banerze do dwóch linii; „Ustawienia sugestii” zaczynają się trzema krótkimi punktami — testy listy w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CI. Dopracowanie po uwagach właściciela (#380, #381, #385, #386)
 
@@ -726,7 +729,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## CO. Ustawienia w sekcjach i śledzenie wagi (ADR 053)
 
 - [~] CO1 Główny ekran Ustawień w sekcjach „Preferencje” (Trening, Motyw), „Twoje dane” (eksport CSV, odświeżenie), „Aplikacja” (wersja/aktualizacja, w apce też dokumenty); w PWA karta profilu otwiera Konto, w apce sekcja „Konto” z wierszami (ADR 054); bez osobnego wiersza „Waga” — `MenuScreen.test.tsx` (PWA), `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
-- [~] CO2 Ekran Trening w sekcjach „Podpowiedzi”, „Przerwa”, „Cel i waga”, „Domyślne” (ADR 054), każdy wiersz z krótkim opisem; dźwięk na koniec przerwy tylko w PWA (D z #339) — te same testy
+- [~] CO2 „Trener zmienił Twój plan”: karta na Starcie z „Zobacz zmiany” i „Akceptuj”, nigdy w trakcie treningu, żadnego okna (ADR 079, D-108) — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CO3 „Śledzenie wagi” (klucz `gymgate-weight-button`, domyślnie wyłączone, chyba że konto ma wagę): włączone = „Waga” stałym trzecim kafelkiem, wybór dwóch statystyk, „Dziennik wagi” i waga w sugestiach; wyłączone = bez kafelka, trzy statystyki, sugestie bez wagi — `parseWeightTracking`, `cardStats`, fixture `summaryStats.json` (`tracking`, `card`), testy `SummaryStatsCard`, `HomeScreen`, `WorkoutItemCard` w obu klientach; apka na urządzeniu niesprawdzona
 
 ## CP. Filtr siłowni i „Ciężary na siłowniach” (#400, #401)
@@ -743,7 +746,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] CR1 Start pierwszą zakładką i ekranem po otwarciu; pasek: Start, Treningi, Trenuj, Ćwiczenia, Plany; Statystyki w szufladzie — testy `BottomNavigation` (PWA), `BottomBar` (apka), touchTargets w obu; apka na urządzeniu niesprawdzona
 - [~] CR2 Start: karta podsumowania, „Dodaj dzisiejszą wagę” bez dzisiejszego wpisu, trwający trening albo szybki start tylko z ulubionych planów, najdawniej robiony pierwszy, bez ulubionych bez sekcji (ADR 059) — `HomeScreen.test.tsx` w obu klientach
-- [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji) — fixture `homeHints.json` w obu zestawach parytetu
+- [~] CR3 Podpowiedzi celu (asystent progresji, tylko przy włączonych sugestiach) i postępu (rekord e1RM w ostatniej sesji), przy następnym planie tylko o jego ćwiczeniach (ADR 071) — fixture `homeHints.json` w obu zestawach parytetu
+- [~] CR4 „Nowy trening”: dni aktywnego planu na górze, następny „Zalecany dziś”; na Starcie wypełnione „Zacznij” tylko przy zalecanym dniu, bez aktywnego planu przycisk „Wybierz plan”; „✓ Aktywny” to obrysowany stan (ADR 073) — fixture `planDays.json` (`startDays`), testy obu klientów; apka na urządzeniu niesprawdzona
 
 ## CU. Kafelek „Waga” na Start (ADR 061)
 
@@ -778,3 +782,56 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CA2 „Moje”: „Ustaw jako aktywny” na każdym planie, aktywny ma „Aktywny” (ponowne dotknięcie czyści); zapis na koncie: `PATCH /api/auth/me` `activePlanKey` (PWA), `profile.setActivePlan` przez kolejkę (apka), pull i lokalny profil — testy obu klientów, `auth.schema.test.ts`, `sync.service.test.ts`; apka na urządzeniu niesprawdzona
 - [~] CA3 Start z aktywnym planem pokazuje tylko ten plan ze wszystkimi dniami, „Zalecany dziś” na dniu po ostatnio zrobionym; bez aktywnego zostaje szybki start i podpowiedź — fixture `planDays.json` (`active`), testy Startu w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CA4 Dni własnego planu przeciąga się na ekranie „Edytuj plan” (ADR 068; PWA: za uchwyt „⠿”; apka: `ReorderList`); nowa kolejność zapisuje się jako `dayOrder` — `dayOrderChanges`, testy obu klientów; przeciąganie na urządzeniu niesprawdzone
+
+## CO. Trener i podopieczny (ADR 074, D-102, D-103)
+
+- [~] CO1 Ustawienia → „Trener”: kod, pytanie o zgodę („Zgadzam się” / „Nie teraz”), „Zakończ współpracę” z pytaniem, bez sieci tylko komunikat — `coach.test.tsx` w obu klientach; link `/#trener=` tylko w PWA; apka na urządzeniu niesprawdzona
+- [~] CO2 „Trener zmienił Twój plan”: karta na Starcie z „Zobacz zmiany” i „Akceptuj”, nigdy w trakcie treningu, żadnego okna (ADR 079, D-108) — fixture `coachChanges.json` (`noticeText`), `coach.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [x] CO3 Trwający trening zostaje na dniu planu, z którym się zaczął (podpowiedzi, zamiany, pary, pominięcia); własna edycja planu działa od razu — `workoutPlanSnapshot.test.ts` (PWA), `startPlan.test.ts` (apka)
+- [~] CO4 Panel trenera „Podopieczni” (lista, zaproszenie, plany, edytor ze szkicem, wysyłka) — `coachPanel.test.tsx`, `clientPlanDraft.test.ts` w obu klientach, fixture `coachChanges.json`; apka na urządzeniu niesprawdzona
+- [~] CO5 „Postępy” podopiecznego (tygodnie, mięśnie, rekordy, historia, wykres ćwiczenia), do odczytu — `coachPanel.test.tsx` w obu klientach, `coach.itest.ts`; apka na urządzeniu niesprawdzona
+- [x] CO6 Powiadomienia na telefon o zmianie planu: usunięte (ADR 079, D-108)
+
+## CV. Plan prowadzi do treningu (ADR 076, D-105)
+
+- [~] CV1 Start i „Nowy trening”: „Dziś: <dzień>” z jednym wypełnionym przyciskiem, pozostałe dni niżej; karta planu z „Rozpocznij <dzień>” na całą szerokość — `HomeScreen`, `WorkoutFormModal` / `newWorkoutSheet`, `PlansScreen` / `plans` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV2 Plan startowy kopiuje wszystkie dni i staje się aktywny; trening z planu ma od razu ćwiczenia (też offline) — fixture `starterPlans.json`, `startFromPlan.test.ts` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV3 Pierwsze niezrobione ćwiczenie otwiera się samo na starcie, po powrocie i po zaplanowanych seriach — fixture `nextExercise.json`, `WorkoutFlow.test.tsx` / `workoutFlow.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CV4 Jeden pasek: powrót, „N z M ćwiczeń zrobione”, zegar, „Więcej”; „Zakończ trening” wyciszony do końca; usuwanie serii w edytorze — testy jak CV3; apka na urządzeniu niesprawdzona
+- [~] CV5 „Wpisz sam”: ostatni ciężar na szaro, −/+ liczą od niego, puste pole nie zapisuje podpowiedzi — fixture `setStep.json`, `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CV6 Propozycja timera przerwy raz na urządzenie, bez blokowania — fixture `restTimer.json`, testy jak CV3; apka na urządzeniu niesprawdzona
+- [x] CV7 Niewykorzystana notatka wraca po usunięciu ćwiczenia z trwającego treningu albo tego treningu — `workout.repository` (backend), `repositories.test.ts` (apka)
+
+## CW. Zwarte Ćwiczenia i Historia (ADR 078, D-107)
+
+- [~] CW1 Ćwiczenia: wiersz ze zdjęciem, partią, sprzętem, ostatnim wynikiem i rekordem; zdjęcie obok przycisku wiersza, nie w nim — fixture `exerciseResult.json`, `ExerciseList.test.tsx` / `exercises.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CW2 Historia: treningi po miesiącach, trening w toku w jednym wierszu, „Filtruj” i sortowanie w jednym rzędzie — fixture `historyFilter.json` (`months`), `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CW3 „Filtruj” (zastępuje panel z CS2): okno z listami jako drugi krok, licznik wyników, chipy do usuwania — fixture `historyFilter.json` (`chips`, `search`, `resultsLabel`), testy jak CW2; apka na urządzeniu niesprawdzona
+
+## CX. Ekran treningu: bieżące ćwiczenie i wiersze (ADR 080, D-109)
+
+- [~] CX1 Otwarte ćwiczenie w ramce akcentu ze zdjęciem i „⋯”; zwinięte jako wiersze jednej karty z linią stanu (zmienia BZ1: „⋯” tylko przy otwartym) — fixture `workoutLine.json`, `WorkoutExerciseList.test.tsx` / `WorkoutItemCard.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CX2 „✓ Seria N”, cały wiersz otwiera edytor; następna seria podpisana — testy jak CX1; apka na urządzeniu niesprawdzona
+- [~] CX3 −/+ po bokach wartości (`StepField`, zmienia AB4) — `StepField.test.tsx` (PWA), `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CX4 Pasek postępu z odcinkiem na ćwiczenie, rośnie po każdej serii — fixture `nextExercise.json` (`parts`), `WorkoutFlow.test.tsx` (PWA); apka na urządzeniu niesprawdzona
+
+## CY. Plany: aktywny otwarty, pozostałe jako wiersze (ADR 081, D-110)
+
+- [~] CY1 „Moje”: aktywny plan na górze, otwarty, z jedynym wypełnionym przyciskiem; pozostałe jako wiersze, jeden otwarty naraz — fixture `planShelf.json` (`order`, `open`), `PlansScreen.test.tsx` / `plans.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CY2 Dzień jako wiersz z ćwiczeniami po stuknięciu, „Dziś” albo „Zacznij”; edycja, ulubione i wyłączenie aktywnego w „⋯” (zmienia CV1 dla karty planu) — testy jak CY1; apka na urządzeniu niesprawdzona
+- [~] CY3 „Gotowe” bez gwiazdki, filtr „Dla kogo” bez wypełnienia; szukanie i sortowanie od 6 planów — fixture `planShelf.json` (`tools`), testy jak CY1; apka na urządzeniu niesprawdzona
+
+## CZ. Spokojne motywy (ADR 082, D-113)
+
+- [~] CZ1 Sekcja „Spokojne” pod „Własnym”: Kreda, Las, Piernik, Fiord, każdy z przełącznikiem „Ciemny | Jasny”; kolory z `npm run gen:themes`, czytelność 4,5:1 — fixture `themeFallback.json`, `useTheme.test.ts` i `ThemePicker.test.tsx` (PWA), `themes.test.ts` i `settings.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## DA. Wybór przy pustym treningu i siłownia w historii (ADR 083, 084, D-114)
+
+- [~] DA1 Trening z planu zaczyna się pusty: „Dodaj wszystkie (n)” albo „Po kolei”, postęp liczy cały plan, dwa szybkie dotknięcia nic nie dublują (zmienia CV2) — `startFromPlan.test.ts` w obu klientach, `WorkoutDetailSuperset.test.tsx` / `workoutFlow.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] DA2 Siłownia w osobnej linii w Historii i przy każdej sesji ćwiczenia — fixture `sessionTimeline.json`, `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DB. Funty na wybranej maszynie (ADR 085, D-115)
+
+- [~] DB1 „kg | lb” w edytorze serii, zapamiętane na urządzeniu dla maszyny w danej siłowni; zapis zawsze w kg, w edytorze widać „W historii: 61,23 kg” — fixture `weightUnit.json`, `weightUnitUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DB2 „Jak ostatnio”, „Sugerowane”, −/+ (5 lb przy skoku 2,5 kg), okno innej maszyny i „Dziś spróbuj” na Starcie w lb, zaokrąglone do skoku — testy jak DB1; w apce także Live Activity; na urządzeniu niesprawdzone
+- [~] DB3 Ciężar ok. 2,2 raza większy niż ostatnio: „Ta sama, ale to były funty (lb)” przelicza serię i zapamiętuje jednostkę — testy jak DB1

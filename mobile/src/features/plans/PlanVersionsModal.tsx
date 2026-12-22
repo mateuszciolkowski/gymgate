@@ -62,7 +62,7 @@ export function PlanVersionsModal({ planId, onClose }: { planId: string; onClose
 
   const versions = useMemo(() => (history && plan ? planVersionViews(history.versions, plan, planWorkouts) : undefined), [history, plan, planWorkouts]);
   const summaries = useMemo(() => (versions ? versionSummaries(versions) : []), [versions]);
-  const changeColor: Record<PlanChange["type"], string> = { added: "#22c55e", removed: c.error, moved: c.a1, name: c.textSub, shortName: c.textSub, public: c.textSub };
+  const changeColor: Record<PlanChange["type"], string> = { added: c.success, removed: c.error, moved: c.a1, name: c.textSub, shortName: c.textSub, public: c.textSub };
 
   const detail: PlanVersionView | undefined = view.kind === "detail" ? versions?.find((v) => v.version === view.version) : undefined;
   const summary = detail ? summaries.find((s) => s.version === detail.version) : undefined;

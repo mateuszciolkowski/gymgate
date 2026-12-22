@@ -7,7 +7,9 @@
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./plural";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, type ProgressionSettings } from "./progression";
+import { homeGymId } from "./machineRatio";
 import { exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
 import { startPlans } from "./workoutDates";
 
 export const QUICK_START_MAX = 3;
@@ -52,6 +54,7 @@ interface HintWorkout {
   status: string;
   workoutDate: string;
   createdAt: string;
+  gymId?: string | null;
   items: Array<{
     exerciseId: string;
     gymMachineId?: string | null;
@@ -64,34 +67,43 @@ interface HintPlan {
   items: Array<{ exerciseId: string; orderInPlan: number; exercise: { name: string } }>;
 }
 
+/** The unit remembered for a machine (`unitKey`, ADR 085). */
+type UnitOf = (key: string) => WeightUnit;
+
 /** The assistant's advice for the first exercise of `plan` that has one (a weight step preferred); null with suggestions off. */
-function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null): HomeHint | null {
+function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf): HomeHint | null {
   if (!plan || !settings.enabled) return null;
   const history = exerciseHistory(done, { id: "", workoutDate: now.toISOString() });
+  const home = homeGymId(null, done);
   const newestFirst = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate));
   const advices = [...plan.items]
     .sort((a, b) => a.orderInPlan - b.orderInPlan)
     .flatMap((item) => {
-      const last = newestFirst.flatMap((w) => w.items).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
+      const last = newestFirst.flatMap((w) => w.items.map((i) => ({ ...i, gymId: w.gymId }))).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
       // ponytail: a named machine's setups are compared only on the workout screen (#304); here it is skipped.
       if (!last || last.gymMachineId) return [];
-      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings.ranges), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
-      const advice = progressionAdvice(history.get(item.exerciseId), progression, step, last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
-      return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice }] : [];
+      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
+      const unit = unitOf(unitKey(item.exerciseId, null, last.gymId ?? home));
+      const advice = progressionAdvice(history.get(item.exerciseId), progression, adviceStep(step, unit), last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
+      return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
     });
   const pick = advices.find((a) => a.advice.kind === "weight") ?? advices[0];
   if (!pick) return null;
-  const { advice, name, exerciseId } = pick;
-  const kg = `${formatNumber(advice.weight)} kg`;
-  if (advice.kind === "weight") return { kind: "target", exerciseId, title: `Dziś spróbuj ${kg}`, detail: `${name} · ${advice.sets} × ${advice.reps} powt.` };
+  const { advice, name, exerciseId, unit } = pick;
+  const weight = weightText(settableWeight(advice.weight, unit, step), unit);
+  if (advice.kind === "weight") return { kind: "target", exerciseId, title: `Dziś spróbuj ${weight}`, detail: `${name} · ${advice.sets} × ${advice.reps} powt.` };
   if (advice.kind === "set") return { kind: "target", exerciseId, title: "Dziś 1 seria więcej", detail: `${name} · ${advice.sets} ${setsWord(advice.sets)}` };
-  return { kind: "target", exerciseId, title: "Dziś 1 powtórzenie więcej", detail: Number(advice.weight) > 0 ? `${name} · ${kg}` : name };
+  return { kind: "target", exerciseId, title: "Dziś 1 powtórzenie więcej", detail: Number(advice.weight) > 0 ? `${name} · ${weight}` : name };
 }
 
-/** The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first. */
-function progressHint(done: HintWorkout[], now: Date): HomeHint | null {
+/**
+ * The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first.
+ * With a next plan only its exercises count (ADR 071).
+ */
+function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null): HomeHint | null {
   const names = new Map<string, string>();
-  for (const w of done) for (const i of w.items) names.set(i.exerciseId, i.exercise.name);
+  const inPlan = plan && new Set(plan.items.map((i) => i.exerciseId));
+  for (const w of done) for (const i of w.items) if (!inPlan || inPlan.has(i.exerciseId)) names.set(i.exerciseId, i.exercise.name);
   let best: { exerciseId: string; name: string; change: number } | null = null;
   for (const [exerciseId, name] of names) {
     const series = sessionSeries(done, exerciseId, "e1rm");
@@ -111,13 +123,13 @@ function progressHint(done: HintWorkout[], now: Date): HomeHint | null {
 
 /**
  * Up to two hints for the start screen: the target for the next plan (only with suggestions on), then the recent
- * progress on another exercise. Only completed workouts count; nothing is said when the data is thin.
+ * progress on another exercise of that plan (of any exercise when there is no next plan). Only completed workouts count; nothing is said when the data is thin.
  * `bodyKg`: today's body weight when weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
  */
-export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null): HomeHint[] {
+export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg"): HomeHint[] {
   const done = workouts.filter((w) => w.status === "COMPLETED");
-  const target = targetHint(done, now, plan, settings, step, bodyKg);
-  const progress = progressHint(done, now);
+  const target = targetHint(done, now, plan, settings, step, bodyKg, unitOf);
+  const progress = progressHint(done, now, plan);
   return [target, progress?.exerciseId === target?.exerciseId ? null : progress].filter((h): h is HomeHint => h !== null);
 }
 

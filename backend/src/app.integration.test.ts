@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
@@ -38,6 +41,18 @@ describe("app integration", () => {
       expect(res.status).toBe(200);
       expect(res.body.status).toBe("ok");
       expect(typeof res.body.timestamp).toBe("string");
+    });
+  });
+
+  describe("exercise photos (public files)", () => {
+    it("are readable from a page outside the allowlist, while the API still refuses it", async () => {
+      const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../uploads/exercise-photos");
+      const photo = `/uploads/exercise-photos/${encodeURIComponent(fs.readdirSync(dir).find((f) => f.endsWith(".jpeg"))!)}`;
+      const res = await request(app).get(photo).set("Origin", "https://preview.example.com");
+      expect(res.status).toBe(200);
+      expect(res.headers["access-control-allow-origin"]).toBe("*");
+      const api = await request(app).get("/health").set("Origin", "https://preview.example.com");
+      expect(api.headers["access-control-allow-origin"]).toBeUndefined();
     });
   });
 

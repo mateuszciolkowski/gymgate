@@ -656,11 +656,40 @@ describe("POST /api/sync/push", () => {
       expect(r[1]).toMatchObject({ status: "rejected", code: "not_found" });
     });
 
-    it("pominięcie ćwiczenia spoza planu i trening bez planu: komunikaty z serwisu", async () => {
+    it("a workout of a deleted plan is created without it and takes its sets", async () => {
       const pub = await createTestExercise(null);
       const { id, create } = workoutOps();
-      const r = await pushOk(user, [create, op("workout.skipPlanExercise", { id, exerciseId: pub.id })]);
-      expect(r[1]).toMatchObject({ status: "rejected", code: "bad_request", error: "Trening nie jest powiązany z planem" });
+      create.workoutPlanId = uuid();
+      const itemId = uuid();
+      const r = await pushOk(user, [
+        create,
+        op("item.add", { id: itemId, workoutId: id, exerciseId: pub.id, orderInWorkout: 1 }),
+        op("set.add", { id: uuid(), itemId, setNumber: 1, weight: 50, repetitions: 5 }),
+      ]);
+      expect(statuses(r)).toEqual(["applied", "applied", "applied"]);
+      expect((await prisma.workout.findUniqueOrThrow({ where: { id } })).workoutPlanId).toBeNull();
+      expect(await prisma.workoutSet.count()).toBe(1);
+    });
+
+    it("skipping an exercise that left the plan is recorded; an unknown exercise is refused", async () => {
+      const kept = await createTestExercise(null, "A");
+      const gone = await createTestExercise(null, "B");
+      const foreign = await createTestExercise(other.id, "Cudze");
+      const planId = uuid();
+      const { id, create } = workoutOps();
+      create.workoutPlanId = planId;
+      const r = await pushOk(user, [
+        op("plan.create", { id: planId, name: "Plan", exerciseIds: [kept.id], isPublic: false }),
+        create,
+        op("workout.skipPlanExercise", { id, exerciseId: gone.id }),
+        op("workout.skipPlanExercise", { id, exerciseId: foreign.id }),
+        op("workout.skipPlanExercise", { id, exerciseId: uuid() }),
+        op("plan.delete", { id: planId }),
+        op("workout.skipPlanExercise", { id, exerciseId: kept.id }),
+      ]);
+      expect(statuses(r)).toEqual(["applied", "applied", "applied", "rejected", "rejected", "applied", "applied"]);
+      expect(r[3]).toMatchObject({ code: "not_found" });
+      expect((await prisma.workout.findUniqueOrThrow({ where: { id } })).skippedPlanExerciseIds).toEqual([gone.id, kept.id]);
     });
   });
 

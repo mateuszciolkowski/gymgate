@@ -120,6 +120,9 @@ export function activeGroup<P extends DayFields>(plans: readonly P[], key: strin
   return groupPlanDays(plans).find((g) => g.key === key) ?? null;
 }
 
+/** The active plan's days as they are offered for starting (Start and "Nowy trening"): the rotation in day order, then extra days (ADR 070). */
+export const startDays = <P extends { dayOptional?: boolean | null }>(days: readonly P[]): P[] => [...days.filter((d) => !d.dayOptional), ...days.filter((d) => d.dayOptional)];
+
 interface DoneWorkout {
   workoutPlanId?: string | null;
   workoutDate: string;
@@ -146,6 +149,14 @@ export function recommendedDayId(days: readonly { id: string; dayOptional?: bool
     }
   }
   return rotation[(last + 1) % rotation.length]!.id;
+}
+
+/** When the plan (or day) was last done: the date of its latest completed workout, null when never. */
+export function lastDoneDate(planId: string, workouts: readonly DoneWorkout[]): string | null {
+  return workouts.reduce<string | null>(
+    (last, w) => (w.status === "COMPLETED" && w.workoutPlanId === planId && (!last || Date.parse(w.workoutDate) > Date.parse(last)) ? w.workoutDate : last),
+    null,
+  );
 }
 
 /** The days whose dayOrder changes when the plan's days take the order `orderedIds` (drag and drop, ADR 067). */

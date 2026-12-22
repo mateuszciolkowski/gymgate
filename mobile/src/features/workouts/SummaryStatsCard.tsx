@@ -50,7 +50,7 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
             <Pressable
               key={id}
               accessibilityRole="button"
-              accessibilityLabel={weight ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
+              accessibilityLabel={`${stats[id].label}: ${stats[id].value} ${stats[id].unit}`.trim() + (weight ? ". Dodaj dzisiejszą wagę" : ". Zmień statystyki")}
               accessibilityHint={due ? "Brak wagi z dzisiaj" : undefined}
               testID={`summary-stat-${id}`}
               onPress={weight ? onAddWeight : () => setPicking(tracking ? chosen.filter((x) => x !== "bodyWeight") : chosen)}

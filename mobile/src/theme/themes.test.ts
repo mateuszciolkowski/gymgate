@@ -16,10 +16,10 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains the 7 classic PWA themes, then the 8 crazy ones (ADR 032)", () => {
+  it("contains the 7 classic PWA themes, then the 8 calm (ADR 082) and the 8 crazy ones (ADR 032)", () => {
     expect(THEME_NAMES.slice(0, 7)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom"]);
-    const crazy = ["grafit", "bursztyn", "granat", "talerze"];
-    expect(THEME_NAMES.slice(7)).toEqual(crazy.flatMap((n) => [`${n}-dark`, `${n}-light`]));
+    const paired = ["kreda", "las", "piernik", "fiord", "grafit", "bursztyn", "granat", "talerze"];
+    expect(THEME_NAMES.slice(7)).toEqual(paired.flatMap((n) => [`${n}-dark`, `${n}-light`]));
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
 
@@ -35,7 +35,7 @@ describe("generated themes", () => {
     }
   });
 
-  it("marks the four dark classic themes and every -dark crazy theme as dark", () => {
+  it("marks the four dark classic themes and every -dark theme as dark", () => {
     const dark = THEME_NAMES.filter((n) => themes[n].isDark);
     expect(dark).toEqual(["dark", "steel", "ember", "violet", ...THEME_NAMES.filter((n) => n.endsWith("-dark"))]);
   });
@@ -56,6 +56,18 @@ describe("generated themes", () => {
       expect(t.iconSet).toBe("default");
       // Classic display text stays exactly what it was.
       expect(displayFontFamily(t.display, 800)).toBe(pwaBarlow[800]);
+    }
+  });
+
+  it("keeps the calm themes in DM Sans, flat and without bands (ADR 082)", () => {
+    for (const name of THEME_NAMES.slice(7, 15)) {
+      const t = themes[name];
+      expect(t.display).toEqual(themes.dark.display);
+      expect(t.button).toEqual(themes.dark.button);
+      expect(t.band).toBeNull();
+      expect(t.textureDot).toBeNull();
+      expect(t.cardShadow).toEqual([]);
+      expect(t.colors.activeBorder).not.toBe(t.colors.a1);
     }
   });
 
@@ -99,6 +111,23 @@ describe("generated themes", () => {
       for (const value of Object.values(themes[name].colors)) {
         expect(value).toMatch(/^(#[0-9A-Fa-f]{6}|rgba\()/);
       }
+    }
+  });
+
+  it("keeps the text on activeBorder and the 'added' colour readable in every theme (WCAG 1.4.3)", () => {
+    const luminance = (hex: string) =>
+      [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    for (const name of THEME_NAMES) {
+      const c = themes[name].colors;
+      expect([name, contrast(c.onActive, c.activeBorder) >= 4.5]).toEqual([name, true]);
+      for (const ground of [c.surface, c.surface2]) expect([name, ground, contrast(c.success, ground) >= 4.5]).toEqual([name, ground, true]);
     }
   });
 });

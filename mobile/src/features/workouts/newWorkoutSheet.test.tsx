@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { createPlan, getActiveWorkout, setPlanFavorite } from "@/db/repositories";
+import { createPlan, getActiveWorkout, setActivePlan, setPlanFavorite } from "@/db/repositories";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -15,6 +15,8 @@ jest.mock("@/providers", () => ({
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
 }));
+
+const G = "aaaaaaaa-0000-4000-8000-000000000001";
 
 /** One tap starts a workout (#166). */
 describe("NewWorkoutSheet", () => {
@@ -33,11 +35,11 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
     await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
     const w = getActiveWorkout(mockWorld.ctx.db)!;
-    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push" });
+    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push", items: [] });
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
   });
 
-  it("'Pusty trening' starts without a plan and uses the name from 'Więcej opcji'", async () => {
+  it("'Pusty trening' starts without a plan and uses the name from 'Data i siłownia'", async () => {
     await renderThemed(<NewWorkoutSheet />);
     await fireEvent.press(screen.getByTestId("workout-options"));
     await fireEvent.changeText(screen.getByTestId("workout-name"), "Moja nazwa");
@@ -54,6 +56,18 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByTestId("plans-show-others")).toHaveTextContent("Zwiń pozostałe plany");
     await fireEvent.press(screen.getByTestId("plans-show-others"));
     expect(screen.queryByTestId(`plan-option-${other}`)).toBeNull();
+  });
+
+  it("the active plan comes first: today's day with the big button, the others under it, not repeated below (ADR 073, 076)", async () => {
+    const day = (dayName: string, dayOrder: number) => createPlan(mockWorld.ctx, { name: `Split - ${dayName}`, exerciseIds: ["e1"], isPublic: false, programId: G, programName: "Split", dayName, dayOrder }).id;
+    const [a, b] = [day("Góra", 0), day("Dół", 1)];
+    setActivePlan(mockWorld.ctx, G);
+    await renderThemed(<NewWorkoutSheet />);
+    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Dziś.*Góra.*Split · 1 ćwiczenie.*Rozpocznij trening.*Inny dzień planu.*Dół/);
+    expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent("Rozpocznij trening");
+    expect(screen.queryByTestId("plans-show-others")).toBeNull();
+    await fireEvent.press(screen.getByTestId(`plan-option-${b}`));
+    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: b, items: [] });
   });
 
   it("without favourites the plans still wait under 'Pozostałe plany'", async () => {

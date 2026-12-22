@@ -3,9 +3,12 @@ import { flushSync } from "react-dom";
 import { Button } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
+import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
+import { formatNumber } from "@/utils/numberFormat";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
-import { StepButtons } from "./StepButtons";
+import { StepField } from "./StepField";
+import { UnitSwitch } from "./UnitSwitch";
 
 const NUM_PAD_HEIGHT = 224;
 
@@ -19,6 +22,14 @@ interface SetEditorProps {
   cancelLabel?: string;
   /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
   bodyweight?: boolean;
+  /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
+  hint?: { weight: string; reps: string } | null;
+  /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
+  unit?: WeightUnit;
+  /** "kg | lb" beside the title; without it there is no switch. */
+  onUnitChange?: (unit: WeightUnit) => void;
+  /** A saved set: "Usuń serię" under the buttons. */
+  onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
@@ -30,12 +41,24 @@ export function SetEditor({
   defaultReps,
   cancelLabel = "Anuluj",
   bodyweight = false,
+  hint = null,
+  unit = "kg",
+  onUnitChange,
+  onDelete,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
   const weightId = useId();
   const repsId = useId();
-  const [weight, setWeight] = useState(defaultWeight);
+  const inUnit = (kg: string, u: WeightUnit) => (kg.trim() === "" ? "" : String(fromKg(Number(kg), u)));
+  const [weight, setWeight] = useState(() => inUnit(defaultWeight, unit));
+  // Where the number comes from: a typed one stays when the unit changes, any other is converted; an untouched one is saved as it was.
+  const [origin, setOrigin] = useState<"given" | "stepped" | "typed">("given");
+  const [shownUnit, setShownUnit] = useState(unit);
+  if (unit !== shownUnit) {
+    setShownUnit(unit);
+    if (weight.trim() !== "" && origin !== "typed") setWeight(inUnit(origin === "given" ? defaultWeight : String(toKg(Number(weight), shownUnit)), unit));
+  }
   const [reps, setReps] = useState(defaultReps);
   const [error, setError] = useState<string | null>(null);
   const [focused, setFocused] = useState<Field | null>(null);
@@ -44,6 +67,7 @@ export function SetEditor({
   const repsInput = useRef<HTMLInputElement>(null);
   // A touch screen gets our digits instead of the phone keyboard (#262); a mouse and a keyboard type as before.
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
+  const hintWeight = hint && Number(hint.weight) > 0 ? inUnit(hint.weight, unit) : null;
   const padOpen = touch && focused !== null;
 
   // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
@@ -67,6 +91,7 @@ export function SetEditor({
     const shown = text.replace(".", ",");
     if (!isTypedSetValue(shown, field === "weight")) return;
     (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
+    if (field === "weight") setOrigin("typed");
     setError(null);
   };
 
@@ -92,12 +117,17 @@ export function SetEditor({
   });
 
   const handleConfirm = () => {
+    // The grey weight is only a hint: it is never saved unless the user picks it.
+    if (hintWeight && weight.trim() === "") {
+      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} ${unit} to wynik z ostatniego razu.`);
+      return;
+    }
     const parsed = parseSetInput(weight, reps);
     if (!parsed.ok) {
       setError(parsed.message);
       return;
     }
-    onConfirm(parsed.weight, parsed.reps);
+    onConfirm(origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit), parsed.reps);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -115,72 +145,68 @@ export function SetEditor({
       ref={root}
       // Buttons do not take the focus, so the pad stays and nothing moves under the finger.
       onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}
-      className="flex flex-col gap-1.5 w-full rounded-xl p-2.5 transition-all"
+      className="flex flex-col gap-2 w-full py-2"
       style={{
         scrollMarginBottom: `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom))`,
-        background: "var(--gg-surface2)",
-        border: "1.5px solid var(--gg-a1)",
       }}
     >
-      <div className="flex items-start gap-2 w-full">
-        {/* Set number badge */}
-        <span
-          className="w-6 text-center font-bold text-[13px] num-tabular shrink-0 pt-[30px]"
-          style={{ color: "var(--gg-a2)" }}
-        >
-          #{setNumber}
-        </span>
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>
+          Seria {setNumber}
+        </h4>
+        {unit === "lb" && Number(weight) > 0 && (
+          <span data-testid="weight-in-kg" className="text-label mr-auto num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+            W historii: {weightText(toKg(Number(weight), "lb"), "kg")}
+          </span>
+        )}
+        {onUnitChange && <UnitSwitch unit={unit} onChange={onUnitChange} />}
+      </div>
 
-        {/* Weight column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={weightId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
-            {bodyweight ? "+ obciążenie (kg)" : "Ciężar (kg)"}
+      {/* Side by side; one under the other where a value would not fit between the buttons. */}
+      <div className="flex flex-wrap gap-2 w-full">
+        <div className="flex-1 min-w-[140px]">
+          <label htmlFor={weightId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
+            {bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`}
           </label>
-          <input
-            id={weightId}
-            ref={weightInput}
-            {...fieldProps("weight")}
-            value={weight.replace(".", ",")}
-            onKeyDown={handleKeyDown}
-            autoFocus
-            placeholder="0"
-            className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-            style={{
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border-med)",
-              color: "var(--gg-text)",
-            }}
-          />
-          <StepButtons what="ciężar" unit=" kg" step={loadWeightStep()} onStep={(d) => { setWeight((v) => String(stepSetValue(v, d, 0))); setError(null); }} />
+          <StepField what="ciężar" unit={` ${unit}`} step={unitStep(loadWeightStep(), unit)} onStep={(d) => { setOrigin((o) => (o === "typed" ? o : "stepped")); setWeight((v) => String(stepWeight(v, d, hintWeight ?? "", unit))); setError(null); }}>
+            <input
+              id={weightId}
+              ref={weightInput}
+              {...fieldProps("weight")}
+              value={weight.replace(".", ",")}
+              onKeyDown={handleKeyDown}
+              autoFocus
+              placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
+              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
+              style={{ background: "transparent", color: "var(--gg-text)" }}
+            />
+          </StepField>
         </div>
 
-        <span className="font-bold text-[14px] shrink-0 opacity-40 pt-[30px]" style={{ color: "var(--gg-text)" }}>
-          ×
-        </span>
-
-        {/* Reps column */}
-        <div className="flex-1 min-w-0 flex flex-col">
-          <label htmlFor={repsId} className="text-label font-bold text-center mb-1" style={{ color: "var(--gg-text-muted)" }}>
+        <div className="flex-1 min-w-[140px]">
+          <label htmlFor={repsId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
             Powtórzenia
           </label>
-          <input
-            id={repsId}
-            ref={repsInput}
-            {...fieldProps("reps")}
-            value={reps}
-            onKeyDown={handleKeyDown}
-            placeholder="1"
-            className="w-full px-2 py-2 rounded-xl font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-            style={{
-              background: "var(--gg-surface)",
-              border: "1px solid var(--gg-border-med)",
-              color: "var(--gg-text)",
-            }}
-          />
-          <StepButtons what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }} />
+          <StepField what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }}>
+            <input
+              id={repsId}
+              ref={repsInput}
+              {...fieldProps("reps")}
+              value={reps}
+              onKeyDown={handleKeyDown}
+              placeholder="1"
+              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
+              style={{ background: "transparent", color: "var(--gg-text)" }}
+            />
+          </StepField>
         </div>
-
       </div>
+
+      {hintWeight && (
+        <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>
+          Ostatnio: {formatNumber(hintWeight)} {unit} × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
+        </p>
+      )}
 
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
       <div className="flex gap-2">
@@ -191,6 +217,12 @@ export function SetEditor({
           Zapisz serię
         </Button>
       </div>
+
+      {onDelete && (
+        <Button variant="ghost" fullWidth style={{ color: "var(--gg-error)" }} onClick={onDelete}>
+          Usuń serię
+        </Button>
+      )}
 
       {error && (
         <p className="text-label text-center font-semibold" style={{ color: "var(--gg-error)" }}>

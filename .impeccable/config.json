@@ -1,3 +1,41 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "telemetry": false,
+  "updateCheck": false,
+  "hook": {
+    "enabled": false
+  },
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "codex-grid-background",
+        "value": "*",
+        "files": [
+          "frontend/src/styles/skins/grafit.css"
+        ],
+        "createdAt": "2026-12-22T09:38:37.379Z",
+        "reason": "Owner: drafting-paper grid is the Grafit theme (ADR 032, 042)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "frontend/src/styles/skins/granat.css"
+        ],
+        "createdAt": "2026-12-22T09:38:37.385Z",
+        "reason": "Owner: record stripe belongs to the Granat theme (ADR 032, 042)"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "frontend/src/styles/skins/talerze.css"
+        ],
+        "createdAt": "2026-12-22T09:38:37.391Z",
+        "reason": "Owner: drawer edge belongs to the Talerze theme (ADR 032, 042)"
+      }
+    ]
+  }
 }

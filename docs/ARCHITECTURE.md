@@ -215,7 +215,7 @@ WorkoutPlanVersion
 
 ### CORS
 
-`ALLOWED_ORIGINS` (env var, CSV) – defaults to `http://localhost:5173` + `https://gymgate.vercel.app`.
+`ALLOWED_ORIGINS` (env var, CSV) – defaults to `http://localhost:5173` + `https://gymgate.vercel.app`. It covers the API only: the exercise photos under `/uploads` are public and readable from any origin, so they also load on the dev site and on previews.
 
 ## Architecture Decision Records
 

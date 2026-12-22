@@ -7,7 +7,8 @@ import { TrainingsScreen } from "./TrainingsScreen";
 const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const cards = () => screen.queryAllByText(/^(Push A|Nogi|Wolny)$/, { selector: "span" }).map((el) => el.textContent);
+/** Names of the listed completed workouts (the workout in progress is outside the months). */
+const cards = () => screen.queryAllByRole("region").flatMap((month) => within(month).getAllByText(/^(Push A|Nogi|Wolny)$/).map((el) => el.textContent));
 const workouts = fixture.workouts.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, sets: [] })) }));
 
 describe("TrainingsScreen: history filters (ADR 063)", () => {
@@ -22,34 +23,89 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     vi.useRealTimers();
   });
 
-  it("no visible title (the switch names it); everything sits behind Filtruj: search, period, plan, exercise (ADR 063)", () => {
+  const openFilters = () => fireEvent.click(screen.getByRole("button", { name: /^Filtruj/ }));
+  const panel = () => within(screen.getByRole("dialog"));
+  const pick = (list: string, option: string) => {
+    fireEvent.click(panel().getByRole("button", { name: new RegExp(`^${list}`) }));
+    fireEvent.click(panel().getByRole("button", { name: option }));
+  };
+
+  it("no visible title (the switch names it); every filter sits in one window (ADR 063, 078)", () => {
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Historia" })).toBeTruthy();
     expect(cards()).toHaveLength(5);
     expect(screen.queryByLabelText("Szukaj treningu")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
-    const panel = () => within(screen.getByTestId("history-filter-panel"));
+    openFilters();
     fireEvent.click(panel().getByRole("button", { name: "Ten miesiąc" }));
     expect(cards()).toEqual(["Push A"]);
-    expect(screen.getByRole("button", { name: "Filtruj · 1" })).toBeTruthy();
     fireEvent.click(panel().getByRole("button", { name: "Wszystko" }));
-    fireEvent.change(screen.getByLabelText("Szukaj treningu"), { target: { value: "osiedl" } });
+    fireEvent.change(panel().getByLabelText("Szukaj treningu"), { target: { value: "osiedl" } });
     expect(cards()).toEqual(["Nogi"]);
-    fireEvent.change(screen.getByLabelText("Szukaj treningu"), { target: { value: "" } });
-    fireEvent.click(panel().getByRole("button", { name: "Bez planu" }));
-    expect(cards()).toEqual(["Wolny"]);
-    fireEvent.click(panel().getByRole("button", { name: "Przysiad" }));
+    fireEvent.click(panel().getByRole("button", { name: "Wyczyść" }));
+    pick("Siłownia", "Zdrofit");
+    expect(panel().getByRole("button", { name: /^Siłownia/ }).textContent).toBe("SiłowniaZdrofit");
+    fireEvent.click(panel().getByRole("button", { name: "Pokaż 3 treningi" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(cards()).toEqual(["Push A", "Push A", "Push A"]);
+  });
+
+  it("set filters are chips above the list; a tap removes one, 'Wyczyść' all", () => {
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    openFilters();
+    pick("Plan", "Bez planu");
+    pick("Ćwiczenie", "Przysiad");
+    expect((panel().getByRole("button", { name: "Brak treningów" }) as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(panel().getByRole("button", { name: "Zamknij" }));
     expect(screen.getByTestId("history-no-match")).toBeTruthy();
-    fireEvent.click(within(screen.getByTestId("history-no-match")).getByText("Wyczyść filtry"));
+    expect(screen.getByRole("button", { name: "Filtruj · 2" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Bez planu" }));
+    expect(cards()).toEqual(["Nogi"]);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Przysiad" }));
+    expect(cards()).toHaveLength(5);
+    expect(screen.queryByRole("group", { name: "Ustawione filtry" })).toBeNull();
+  });
+
+  it("a list is a second step: the arrow and Escape go back to the filters, 'Dowolne' clears it", () => {
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    openFilters();
+    pick("Ćwiczenie", "Przysiad");
+    fireEvent.click(panel().getByRole("button", { name: /^Ćwiczenie/ }));
+    expect(screen.getByRole("dialog", { name: "Ćwiczenie" })).toBe(document.activeElement);
+    fireEvent.click(panel().getByRole("button", { name: "Wróć" }));
+    expect(screen.getByRole("dialog", { name: "Filtruj treningi" })).toBeTruthy();
+    fireEvent.click(panel().getByRole("button", { name: /^Ćwiczenie/ }));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.getByRole("dialog", { name: "Filtruj treningi" })).toBeTruthy();
+    pick("Ćwiczenie", "Dowolne");
     expect(cards()).toHaveLength(5);
   });
 
-  it("the gym group shows only with more than one gym", () => {
+  it("the gym row shows only with more than one gym", () => {
+    data.workouts = workouts.filter((w) => w.gymId !== "g2");
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
-    const panel = within(screen.getByTestId("history-filter-panel"));
-    expect(panel.getByText("Siłownia")).toBeTruthy();
-    fireEvent.click(panel.getByRole("button", { name: "Zdrofit" }));
-    expect(cards()).toEqual(["Push A", "Push A", "Push A"]);
+    openFilters();
+    expect(panel().queryByRole("button", { name: /^Siłownia/ })).toBeNull();
+    expect(panel().getByRole("button", { name: /^Plan/ })).toBeTruthy();
+  });
+
+  it("workouts are grouped by month, in the chosen order; a tap opens one (ADR 078)", () => {
+    const open = vi.fn();
+    render(<TrainingsScreen onSelectWorkout={open} />);
+    const months = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
+    const row = within(screen.getByRole("region", { name: "Listopad 2026" })).getByRole("button");
+    expect(row.textContent).toContain("10 wt");
+    expect(row.textContent).toContain("1 ćwiczenie · 0 seriiSiłownia: Siłownia Osiedlowa");
+    fireEvent.click(row);
+    expect(open).toHaveBeenCalledWith("h2");
+    fireEvent.click(screen.getByRole("button", { name: "Od najnowszych" }));
+    expect(months()[0]).toBe("Grudzień 2025");
+  });
+
+  it("the workout in progress is one line that goes back to it", () => {
+    const open = vi.fn();
+    render(<TrainingsScreen onSelectWorkout={open} />);
+    fireEvent.click(screen.getByRole("button", { name: /w toku ?, 0 serii/ }));
+    expect(open).toHaveBeenCalledWith("h6");
   });
 });

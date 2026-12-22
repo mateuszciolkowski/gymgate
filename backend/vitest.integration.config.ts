@@ -5,6 +5,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     include: ["src/**/*.itest.ts"],
+    setupFiles: ["src/test/loopbackPort.ts"],
     // Wszystkie pliki dzielą jedną bazę testową i czyszczą ją przed każdym testem.
     fileParallelism: false,
     testTimeout: 30_000,

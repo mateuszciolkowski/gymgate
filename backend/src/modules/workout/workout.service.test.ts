@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Prisma } from "@prisma/client";
+import { ExerciseService } from "../exercise/exercise.service.js";
 import * as workoutService from "./workout.service.js";
 import * as workoutRepo from "./workout.repository.js";
 import { PlanService } from "../plan/plan.service.js";
@@ -34,6 +35,7 @@ vi.mock("./workout.repository.js", () => ({
   getAllUserStats: vi.fn(),
   setPendingExerciseNote: vi.fn(),
   clearPendingExerciseNote: vi.fn(),
+  restorePendingExerciseNote: vi.fn(),
   findWorkoutWithPlan: vi.fn(),
   setSkippedPlanExerciseIds: vi.fn(),
   findWorkoutStatus: vi.fn(),
@@ -861,6 +863,26 @@ describe("workout.service", () => {
     expect(workoutRepo.deleteWorkoutItem).not.toHaveBeenCalled();
   });
 
+  it("deleteWorkoutItem / deleteWorkout: an unfinished workout gives the carry-over note back, a finished one does not (ADR 076)", async () => {
+    const item = { id: "item-1", workoutId: "w1", exerciseId: "ex-1", previousNote: "Węższy chwyt", sets: [] };
+    vi.mocked(workoutRepo.findWorkoutItemById).mockResolvedValue(item as any);
+    const workout = (status: string) => ({ id: "w1", userId: "u1", status, items: [item, { ...item, exerciseId: "ex-2", previousNote: null }] }) as any;
+
+    vi.mocked(workoutRepo.findWorkoutById).mockResolvedValue(workout("DRAFT"));
+    await workoutService.deleteWorkoutItem("item-1", "u1");
+    await workoutService.deleteWorkout("w1", "u1");
+    expect(vi.mocked(workoutRepo.restorePendingExerciseNote).mock.calls).toEqual([
+      ["u1", "ex-1", "Węższy chwyt"],
+      ["u1", "ex-1", "Węższy chwyt"],
+    ]);
+
+    vi.mocked(workoutRepo.restorePendingExerciseNote).mockClear();
+    vi.mocked(workoutRepo.findWorkoutWithPlan).mockResolvedValue(null as any);
+    vi.mocked(workoutRepo.findWorkoutById).mockResolvedValue(workout("COMPLETED"));
+    await workoutService.deleteWorkoutItem("item-1", "u1");
+    expect(workoutRepo.restorePendingExerciseNote).not.toHaveBeenCalled();
+  });
+
   it("deleteWorkoutItem: deletes and rebuilds stats for a COMPLETED workout", async () => {
     vi.mocked(workoutRepo.findWorkoutItemById).mockResolvedValue({
       id: "item-1",
@@ -1097,14 +1119,20 @@ describe("workout.service", () => {
       expect(result.skippedPlanExerciseIds).toEqual(["e1"]);
     });
 
-    it("rejects when exercise does not belong to plan", async () => {
+    it("rejects an exercise outside the plan that the user cannot see", async () => {
       vi.mocked(workoutRepo.findWorkoutWithPlan).mockResolvedValue(
         planWorkout() as any,
       );
+      const lookup = vi
+        .spyOn(ExerciseService.prototype, "getExerciseById")
+        .mockRejectedValue(new Error("Nie znaleziono ćwiczenia"));
 
       await expect(
         workoutService.skipPlanExercise("w1", "u1", "e-outside"),
-      ).rejects.toThrow(/Ćwiczenie nie należy/);
+      ).rejects.toThrow(/Nie znaleziono ćwiczenia/);
+      expect(lookup).toHaveBeenCalledWith("e-outside", "u1");
+      expect(workoutRepo.setSkippedPlanExerciseIds).not.toHaveBeenCalled();
+      lookup.mockRestore();
     });
 
     it("rejects when caller is not the owner", async () => {

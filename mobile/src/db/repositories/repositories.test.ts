@@ -208,6 +208,23 @@ describe("items, sets and pending notes", () => {
     expect(item3.previousNote).toBeNull();
   });
 
+  it("a carry-over note taken by an exercise that is removed waits again; a newer note is kept (ADR 076)", () => {
+    const { ctx, db } = setupWorld();
+    seedExercise(db, "e1", "Przysiad");
+    const at = "2026-01-01T00:00:00.000Z";
+    const add = (note: string) => db.insert(pendingNotes).values({ id: ctx.newId(), exerciseId: "e1", note, updatedAt: at }).run();
+    add("łokcie wąsko");
+    const w = createWorkout(ctx, {});
+    const item = addItem(ctx, w.id, "e1");
+    expect(getPendingNote(db, "e1")).toBeNull();
+    deleteItem(ctx, item.id);
+    expect(getPendingNote(db, "e1")).toBe("łokcie wąsko");
+    addItem(ctx, w.id, "e1");
+    add("nowsza");
+    deleteWorkout(ctx, w.id);
+    expect(getPendingNote(db, "e1")).toBe("nowsza");
+  });
+
   it("deleteItem removes its sets", () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx, {});
@@ -248,8 +265,8 @@ describe("items, sets and pending notes", () => {
     const s2 = addSet(ctx, item.id, { weight: 0, repetitions: 1 });
     expect([s1.setNumber, s1.weight, s2.setNumber, s2.weight]).toEqual([1, "62.5", 2, "0"]);
     expect(() => addSet(ctx, item.id, { weight: -1, repetitions: 5 })).toThrow(ValidationError);
-    expect(() => addSet(ctx, item.id, { weight: 10, repetitions: 0 })).toThrow("Wpisz poprawny ciężar (≥0) i powtórzenia (≥1)");
-    expect(() => addSet(ctx, item.id, { weight: 10.25, repetitions: 5 })).toThrow(ValidationError);
+    expect(() => addSet(ctx, item.id, { weight: 10, repetitions: 0 })).toThrow("Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie");
+    expect(() => addSet(ctx, item.id, { weight: 10000, repetitions: 5 })).toThrow(ValidationError);
     expect(countOf(db, workoutSets)).toBe(2);
     expect(outboxOps(db).filter((o) => o.type === "set.add")[0]).toMatchObject({ id: s1.id, itemId: item.id, setNumber: 1, weight: "62.5", repetitions: 5 });
     expectWireValid(db);

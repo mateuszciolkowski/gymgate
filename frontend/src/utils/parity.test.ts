@@ -11,6 +11,7 @@ import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
+import { phoneError } from "./phone";
 import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planChecklist";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
@@ -26,7 +27,11 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { ownCopyOf, starterPlan } from "./starterPlans";
+import { doneCount, nextOpenItem, progressParts } from "./nextExercise";
+import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
+import { workoutLine } from "./workoutLine";
+import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
+import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -35,11 +40,11 @@ import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
-import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining } from "./restTimer";
+import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
-import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
+import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
@@ -50,7 +55,8 @@ import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymR
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
-import { activeFilterCount, filterHistory, historyOptions, visibleOptions } from "./historyFilter";
+import { exerciseResult } from "./exerciseResult";
+import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel, searchOptions } from "./historyFilter";
 import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
 
@@ -223,6 +229,10 @@ describe("shared parity fixtures", () => {
 
   it("starterPlans", () => {
     const f = fixture("starterPlans");
+    for (const c of f.starterDays) {
+      const template = c.plans.find((p: { id: string }) => p.id === c.template);
+      expect([c.name, starterDays(c.plans as Parameters<typeof starterDays>[0], template).map((p) => p.id)]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
     for (const c of f.ownCopyOf) {
       const template = f.plans.find((p: { id: string }) => p.id === c.template);
@@ -301,7 +311,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.settingDescriptions) expect([c.name, progressionSettingDescription(c.key, c.settings)]).toEqual([c.name, c.expected]);
     for (const c of f.parse) expect([c.raw, parseProgressionSettings(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.targetSets) expect([c.name, exerciseTargetSets(c.exerciseId, c.settings)]).toEqual([c.name, c.expected]);
-    for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, c.ranges)]).toEqual([c.name, c.expected]);
+    for (const c of f.repRange) expect([c.name, exerciseRepRange(c.exercise, { ranges: c.ranges, commonRange: c.commonRange ?? null })]).toEqual([c.name, c.expected]);
   });
 
   it("chartScale", () => {
@@ -330,6 +340,9 @@ describe("shared parity fixtures", () => {
       expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
   });
+  it("phone", () => {
+    for (const c of fixture("phone").cases) expect([c.value, phoneError(c.value, c.saved) === null]).toEqual([c.value, c.valid]);
+  });
   it("newPassword", () => {
     const f = fixture("newPassword");
     for (const c of f.cases) expect([c.name, newPasswordError(c.value)]).toEqual([c.name, c.expected]);
@@ -348,7 +361,7 @@ describe("shared parity fixtures", () => {
 
   it("setStep", () => {
     const f = fixture("setStep");
-    for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min)]).toEqual([c, c.expected]);
+    for (const c of f.step) expect([c, stepSetValue(c.raw, c.delta, c.min, c.base)]).toEqual([c, c.expected]);
     for (const c of f.parse) expect([c.raw, parseWeightStep(c.raw)]).toEqual([c.raw, c.expected]);
     for (const c of f.pad) expect([c, pressPadKey(c.text, c.key, c.start, c.end, c.decimal)]).toEqual([c, c.expected]);
   });
@@ -373,12 +386,46 @@ describe("shared parity fixtures", () => {
     for (const [group, expected] of f.isPlanSuperset.cases) expect([group, isPlanSuperset(f.isPlanSuperset.items, group)]).toEqual([group, expected]);
   });
 
+  it("nextExercise", () => {
+    for (const c of fixture("nextExercise").cases) {
+      expect([c.name, nextOpenItem(c.items, c.after), doneCount(c.items), progressParts(c.items)]).toEqual([c.name, c.expected, c.done, c.parts]);
+    }
+  });
+
+  it("weightUnit", () => {
+    const f = fixture("weightUnit");
+    for (const [v, u, kg] of f.toKg) expect([v, u, toKg(v, u)]).toEqual([v, u, kg]);
+    for (const [kg, u, v] of f.fromKg) expect([kg, u, fromKg(kg, u)]).toEqual([kg, u, v]);
+    for (const [kg, u, text] of f.text) expect(weightText(kg, u)).toBe(text);
+    for (const [s, u, step] of f.step) expect([s, u, unitStep(s, u)]).toEqual([s, u, step]);
+    for (const [kg, u, s, out] of f.settable) expect([kg, u, settableWeight(kg, u, s)]).toEqual([kg, u, out]);
+    for (const [raw, d, base, u, out] of f.tap) expect([raw, d, base, u, stepWeight(raw, d, base, u)]).toEqual([raw, d, base, u, out]);
+    for (const c of f.choices) expect([c.name, choicesInUnit(c.in, c.unit, 2.5)]).toEqual([c.name, c.expected]);
+    for (const [e, m, g, key] of f.keys) expect(unitKey(e, m, g)).toBe(key);
+    for (const [raw, keys] of f.stored) expect(parsePoundKeys(raw)).toEqual(keys);
+    for (const [v, before, yes] of f.looksLikePounds) expect([v, before, looksLikePounds(v, before)]).toEqual([v, before, yes]);
+    // Every half pound a stack can show survives the way to kg and back.
+    for (let lb = 0; lb <= 1000; lb += 0.5) expect(fromKg(toKg(lb, "lb"), "lb")).toBe(lb);
+  });
+  it("workoutLine", () => {
+    for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
+  });
+
+  it("planShelf", () => {
+    const f = fixture("planShelf");
+    for (const c of f.order) expect([c.note, shelfOrder(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
+    for (const c of f.open) expect([c.note, openPlans(c.keys, c.activeKey, c.picked)]).toEqual([c.note, c.expected]);
+    for (const c of f.tools) expect([c.count, planToolsShown(c.count)]).toEqual([c.count, c.expected]);
+    for (const c of f.lastDone) expect(programLastDone(c.days.map((id: string) => ({ id })), c.workouts)).toBe(c.expected);
+  });
+
   it("restTimer", () => {
     const f = fixture("restTimer");
     expect([[...REST_DURATIONS], DEFAULT_REST_SECONDS, REST_GRACE_MS, MAX_REST_SECONDS]).toEqual([f.durations, f.defaultSeconds, f.graceMs, f.maxSeconds]);
     for (const [raw, expected] of f.parseSeconds) expect([raw, parseRestSeconds(raw)]).toEqual([raw, expected]);
     for (const [raw, expected] of f.parseEnabled) expect([raw, parseRestEnabled(raw)]).toEqual([raw, expected]);
     for (const c of f.remaining) expect([c.name, restRemaining(c.endAt, c.now)]).toEqual([c.name, c.expected]);
+    for (const c of f.offer) expect([c.name, shouldOfferRest(c.stored, c.offered)]).toEqual([c.name, c.expected]);
     for (const c of f.phase) expect([c.name, restPhase(c.endAt, c.now)]).toEqual([c.name, c.expected]);
     for (const [seconds, expected] of f.format) expect([seconds, formatRest(seconds)]).toEqual([seconds, expected]);
     for (const c of f.adjust) expect([c.name, adjustRestEnd(c.endAt, c.now, c.deltaSeconds)]).toEqual([c.name, c.expected]);
@@ -453,8 +500,10 @@ describe("shared parity fixtures", () => {
     const a = f.active;
     for (const c of a.keys) expect(activeGroup(a.plans as DayFields[], c.key)?.days.map((d) => d.id) ?? null).toEqual(c.expected);
     for (const c of a.planKey) expect(planKey(c.plan)).toBe(c.expected);
+    for (const c of a.lastDone) expect([c.note, lastDoneDate(c.planId, c.workouts)]).toEqual([c.note, c.expected]);
     for (const c of a.recommended) expect([c.note, recommendedDayId(c.days.map((d: string | { id: string }) => (typeof d === "string" ? { id: d } : d)), c.workouts)]).toEqual([c.note, c.expected]);
     for (const c of f.newProgram) expect([c.name, newProgramError(c.name, c.own)]).toEqual([c.name, c.expected]);
+    for (const c of a.startDays) expect(startDays(c.days as { id: string; dayOptional?: boolean }[]).map((d) => d.id)).toEqual(c.expected);
     for (const c of a.orderChanges) expect(dayOrderChanges(a.plans as DayFields[], c.order)).toEqual(c.expected);
     for (const c of f.rename.cases) expect(programRename(f.rename.days as DayFields[], c.name, c.own)).toEqual(c.expected);
     const v = f.versions;
@@ -489,9 +538,18 @@ describe("shared parity fixtures", () => {
     for (const c of f.cases)
       expect([c.name, filterHistory<{ id: string; status: string; workoutDate: string; items: [] }>(f.workouts, c.filter, new Date(f.now), f.timeZone).map((w) => w.id)]).toEqual([c.name, c.expected]);
     expect(historyOptions(f.workouts, f.planNames)).toEqual(f.options);
-    for (const c of f.activeCount) expect([c.filter, activeFilterCount(c.filter)]).toEqual([c.filter, c.expected]);
-    for (const c of f.visible.cases)
-      expect([c.name, visibleOptions(f.visible.items, c.query, c.selected).map((o) => o.id)]).toEqual([c.name, c.expected]);
+    for (const c of f.months) {
+      const list: Array<{ id: string; workoutDate: string }> = c.workouts ?? c.order.map((id: string) => f.workouts.find((w: { id: string }) => w.id === id));
+      const months = historyMonths(list, f.timeZone).map((m) => ({ ...m, rows: m.rows.map(({ workout, ...r }) => ({ id: workout.id, ...r })) }));
+      expect([c.name, months]).toEqual([c.name, c.expected]);
+    }
+    for (const c of f.chips) expect(filterChips(c.filter, f.options)).toEqual(c.expected);
+    for (const c of f.search.cases) expect([c.query, searchOptions(f.search.items, c.query).map((o) => o.id)]).toEqual([c.query, c.expected]);
+    for (const c of f.resultsLabel) expect(resultsLabel(c.n)).toBe(c.expected);
+  });
+
+  it("exerciseResult", () => {
+    for (const c of fixture("exerciseResult").cases) expect([c.name, exerciseResult(c.stats)]).toEqual([c.name, c.expected]);
   });
 
   it("homeHints", () => {
@@ -500,7 +558,9 @@ describe("shared parity fixtures", () => {
     for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now))]).toEqual([c.name, c.expected]);
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
-      const hints = homeHints(workouts, new Date(c.now), c.withPlan ? f.hints.plan : null, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
+      const items = f.hints.plan.items.filter((i: { exerciseId: string }) => !c.planItems || c.planItems.includes(i.exerciseId));
+      const plan = c.withPlan ? { items } : null;
+      const hints = homeHints(workouts, new Date(c.now), plan, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
       expect([c.name, hints]).toEqual([c.name, c.expected]);
     }
   });

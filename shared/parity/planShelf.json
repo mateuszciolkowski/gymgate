@@ -1,0 +1,25 @@
+{
+  "_doc": "The Plany list (ADR 081). shelfOrder: 'Moje' shows the active plan first, then favourites (any favourite day counts), then the rest, each in the input order. openPlans: the active plan is always open; 'picked' is the plan the user opened (null = closed it, undefined/absent = nothing chosen yet). Without an active plan on the list the first one starts open, also when the picked one is not on the list. toolsShown: search and sorting only from 6 plans. programLastDone: the latest completed workout on any of the plan's days.",
+  "order": [
+    { "note": "active, favourites, rest", "activeKey": "c", "groups": [{ "key": "a", "days": [{}] }, { "key": "b", "days": [{ "isFavorite": false }, { "isFavorite": true }] }, { "key": "c", "days": [{}] }, { "key": "d", "days": [{ "isFavorite": true }] }], "expected": ["c", "b", "d", "a"] },
+    { "note": "a favourite active plan shows once", "activeKey": "b", "groups": [{ "key": "a", "days": [{ "isFavorite": true }] }, { "key": "b", "days": [{ "isFavorite": true }] }], "expected": ["b", "a"] },
+    { "note": "no active plan", "activeKey": null, "groups": [{ "key": "a", "days": [{}] }, { "key": "b", "days": [{ "isFavorite": true }] }], "expected": ["b", "a"] },
+    { "note": "the active plan is gone", "activeKey": "x", "groups": [{ "key": "a", "days": [{}] }], "expected": ["a"] }
+  ],
+  "open": [
+    { "note": "only the active plan", "keys": ["a", "b"], "activeKey": "a", "expected": ["a"] },
+    { "note": "one more beside the active one", "keys": ["a", "b"], "activeKey": "a", "picked": "b", "expected": ["a", "b"] },
+    { "note": "closed again", "keys": ["a", "b"], "activeKey": "a", "picked": null, "expected": ["a"] },
+    { "note": "no active plan: the first", "keys": ["a", "b"], "activeKey": null, "expected": ["a"] },
+    { "note": "no active plan: the picked one only", "keys": ["a", "b"], "activeKey": null, "picked": "b", "expected": ["b"] },
+    { "note": "no active plan: all closed by the user", "keys": ["a", "b"], "activeKey": null, "picked": null, "expected": [] },
+    { "note": "picked plan filtered out: the first", "keys": ["c"], "activeKey": null, "picked": "b", "expected": ["c"] },
+    { "note": "active plan filtered out", "keys": ["b"], "activeKey": "a", "expected": ["b"] },
+    { "note": "empty list", "keys": [], "activeKey": "a", "expected": [] }
+  ],
+  "tools": [{ "count": 0, "expected": false }, { "count": 5, "expected": false }, { "count": 6, "expected": true }],
+  "lastDone": [
+    { "days": ["a", "b"], "expected": "2026-12-10T10:00:00.000Z", "workouts": [{ "workoutPlanId": "a", "workoutDate": "2026-12-10T10:00:00.000Z", "status": "COMPLETED" }, { "workoutPlanId": "b", "workoutDate": "2026-12-03T10:00:00.000Z", "status": "COMPLETED" }, { "workoutPlanId": "b", "workoutDate": "2026-12-12T10:00:00.000Z", "status": "DRAFT" }, { "workoutPlanId": "x", "workoutDate": "2026-12-14T10:00:00.000Z", "status": "COMPLETED" }] },
+    { "days": ["a"], "expected": null, "workouts": [] }
+  ]
+}

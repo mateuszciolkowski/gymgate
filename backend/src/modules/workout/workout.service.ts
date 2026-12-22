@@ -11,6 +11,7 @@ import type {
 import * as workoutRepo from "./workout.repository.js";
 import type { WriteStamp } from "./workout.repository.js";
 import { Prisma } from "@prisma/client";
+import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService } from "../plan/plan.service.js";
 import { gymRelation, resolveGymLink } from "../gym/gym.service.js";
 import { ownMachineId } from "../gym-machine/gymMachine.service.js";
@@ -147,6 +148,21 @@ export const updateWorkout = async (
   return updatedWorkout;
 };
 
+/**
+ * Adding an exercise takes its carry-over note (`previousNote`). An exercise removed from a workout that was not
+ * finished gives it back, so the next session still shows it (ADR 076: a plan's exercises are all added at the start).
+ */
+const restoreUnusedNotes = async (
+  userId: string,
+  status: string,
+  items: ReadonlyArray<{ exerciseId: string; previousNote?: string | null }>,
+) => {
+  if (status === "COMPLETED") return;
+  for (const item of items) {
+    if (item.previousNote) await workoutRepo.restorePendingExerciseNote(userId, item.exerciseId, item.previousNote);
+  }
+};
+
 export const deleteWorkout = async (id: string, userId: string) => {
   const workout = await getWorkoutById(id, userId);
   const affectedExerciseIds = [
@@ -154,6 +170,7 @@ export const deleteWorkout = async (id: string, userId: string) => {
   ];
 
   const deletedWorkout = await workoutRepo.deleteWorkout(id);
+  await restoreUnusedNotes(userId, workout.status, workout.items);
 
   for (const exerciseId of affectedExerciseIds) {
     await rebuildExerciseStatsFromCompletedWorkouts(userId, exerciseId);
@@ -284,6 +301,7 @@ export const deleteWorkoutItem = async (itemId: string, userId: string) => {
   }
 
   const deletedItem = await workoutRepo.deleteWorkoutItem(itemId);
+  await restoreUnusedNotes(userId, workout.status, [item]);
   if (workout.status === "COMPLETED") {
     await rebuildExerciseStatsFromCompletedWorkouts(userId, item.exerciseId);
   }
@@ -565,15 +583,9 @@ export const skipPlanExercise = async (
   if (workout.userId !== userId) {
     throw new ForbiddenError("Brak uprawnień do tego treningu");
   }
-  if (!workout.plan) {
-    throw new BadRequestError("Trening nie jest powiązany z planem");
-  }
-
-  const planHasExercise = workout.plan.items.some(
-    (item) => item.exerciseId === exerciseId,
-  );
-  if (!planHasExercise) {
-    throw new BadRequestError("Ćwiczenie nie należy do planu tego treningu");
+  // The plan may have changed or gone since the workout started: any exercise the user can see may be skipped.
+  if (!workout.plan?.items.some((item) => item.exerciseId === exerciseId)) {
+    await new ExerciseService().getExerciseById(exerciseId, userId);
   }
 
   if (workout.skippedPlanExerciseIds.includes(exerciseId)) {

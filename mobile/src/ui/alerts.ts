@@ -42,18 +42,36 @@ export function confirmAlert(message: string, confirmLabel = "OK", cancelLabel =
 
 export const DISCARD_TITLE = "Niezapisane zmiany";
 export const DISCARD_MESSAGE = "Wyjść bez zapisywania? Wpisane dane przepadną.";
+export const SAVE_MESSAGE = "Zapisać zmiany przed wyjściem?";
 
-/** Asked before a tap outside a form drops what was typed (#291); resolves true on "Wyjdź". */
-export function confirmDiscard(): Promise<boolean> {
+/** Asked before a form drops what was typed (#291, #330); null = "Zostań". `canSave` adds "Zapisz i wyjdź". */
+export function confirmDiscard(canSave = false): Promise<"leave" | "save" | null> {
   return new Promise((resolve) => {
     Alert.alert(
       DISCARD_TITLE,
-      DISCARD_MESSAGE,
+      canSave ? SAVE_MESSAGE : DISCARD_MESSAGE,
       [
-        { text: "Zostań", style: "cancel", onPress: () => resolve(false) },
-        { text: "Wyjdź", style: "destructive", onPress: () => resolve(true) },
+        { text: "Zostań", style: "cancel", onPress: () => resolve(null) },
+        { text: canSave ? "Wyjdź bez zapisywania" : "Wyjdź", style: "destructive", onPress: () => resolve("leave") },
+        ...(canSave ? [{ text: "Zapisz i wyjdź", onPress: () => resolve("save") }] : []),
       ],
-      { cancelable: true, onDismiss: () => resolve(false) },
+      { cancelable: true, onDismiss: () => resolve(null) },
+    );
+  });
+}
+
+/** Asked before leaving changes meant for somebody else (ADR 074); null = "Zostań". `kept`: this phone has them as a draft. */
+export function confirmLeaveDraft(kept: boolean): Promise<"leave" | "send" | null> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      "Niewysłane zmiany",
+      kept ? "Wysłać zmiany teraz? Szkic zostanie na tym telefonie." : "Telefon nie zapisał szkicu. Bez wysłania zmiany przepadną.",
+      [
+        { text: "Zostań", style: "cancel", onPress: () => resolve(null) },
+        { text: kept ? "Zostaw szkic i wyjdź" : "Wyjdź bez zapisywania", style: kept ? "default" : "destructive", onPress: () => resolve("leave") },
+        { text: "Wyślij i wyjdź", onPress: () => resolve("send") },
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) },
     );
   });
 }

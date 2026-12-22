@@ -9,7 +9,15 @@ export const CRAZY_THEMES = [
   "talerze-dark", "talerze-light",
 ] as const;
 
-export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "custom", ...CRAZY_THEMES] as const;
+/** Calm themes (ADR 082): colour, radii and icons only, no display font; also `<base>-dark` and `<base>-light`. */
+export const CALM_THEMES = [
+  "kreda-dark", "kreda-light",
+  "las-dark", "las-light",
+  "piernik-dark", "piernik-light",
+  "fiord-dark", "fiord-light",
+] as const;
+
+export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "custom", ...CALM_THEMES, ...CRAZY_THEMES] as const;
 export type Theme = (typeof VALID_THEMES)[number];
 
 const DARK_THEMES = new Set<Theme>(["dark", "steel", "ember", "violet"]);
@@ -31,14 +39,15 @@ export function saveCustomTheme(s: CustomThemeSettings) {
   applyThemeClass("custom");
 }
 
-/** Icon sets of the crazy themes (`--gg-icon-set`; drawings in `shared/icons/iconSets.json`, ThemedIcon). */
+/** Icon sets of the calm and crazy themes (`--gg-icon-set`; drawings in `shared/icons/iconSets.json`, ThemedIcon). */
 export type IconSet = "default" | "pixel" | "sketch" | "solid" | "duotone" | "geometric";
 
-/** `--gg-icon-set` per crazy theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
+/** `--gg-icon-set` per theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
 const SET_BY_BASE: Record<string, IconSet> = {
   bursztyn: "pixel",
   talerze: "solid",
   granat: "duotone",
+  las: "solid",
 };
 /** The icon set of a theme, for previews of a theme that is not the current one. */
 export const iconSetFor = (theme: Theme): IconSet => (theme.includes("-") ? SET_BY_BASE[theme.split("-")[0]] : undefined) ?? "default";

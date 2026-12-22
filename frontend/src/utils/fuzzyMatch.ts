@@ -44,6 +44,12 @@ function tokenMatches(queryToken: string, textWords: string[]): boolean {
   return false;
 }
 
+/** Every token of the query is literally in some word: a real match, not one forgiven as a typo. */
+export function exactMatch(text: string, query: string): boolean {
+  const textWords = normalize(text).split(/\s+/).filter(Boolean);
+  return normalize(query).split(/\s+/).filter(Boolean).every((token) => textWords.some((w) => w.includes(token)));
+}
+
 /**
  * Token-based fuzzy match with Polish diacritic normalization.
  * Every token in query must fuzzy-match at least one word in text.

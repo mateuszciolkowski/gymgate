@@ -1,0 +1,207 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useSyncExternalStore } from "react";
+import { WorkoutDetailScreen } from "./WorkoutDetailScreen";
+
+// A small fake of DataContext: the workout lives in a store, adds and superset changes update it like the real optimistic path.
+const fake = vi.hoisted(() => {
+  const state = { items: [] as Array<Record<string, unknown>>, planId: null as string | null, listeners: new Set<() => void>(), version: 0, counter: 0 };
+  const emit = () => { state.version++; state.listeners.forEach((l) => l()); };
+  const names: Record<string, string> = { bench: "Wyciskanie", fly: "Rozpiętki", squat: "Przysiad", curl: "Uginanie", press: "Wyciskanie nad głowę", newex: "Nowe ćwiczenie" };
+  const makeItem = (exerciseId: string, supersetGroup: string | null = null) => {
+    state.counter++;
+    return { id: `n${state.counter}`, workoutId: "w1", exerciseId, orderInWorkout: state.counter, supersetGroup, createdAt: "", updatedAt: "", exercise: { id: exerciseId, name: names[exerciseId] ?? exerciseId, muscleGroups: [] }, sets: [] };
+  };
+  return {
+    state, emit, makeItem, names,
+    NotFound: class NotFound extends Error {},
+    addExercise: vi.fn(),
+    addExercises: vi.fn(),
+    addSet: vi.fn(),
+    setItemsSuperset: vi.fn(),
+    updatePlan: vi.fn(),
+    createPlan: vi.fn(),
+  };
+});
+
+const planItem = (exerciseId: string, order: number, supersetGroup: string | null) => ({ id: `pi-${exerciseId}`, planId: "p1", exerciseId, orderInPlan: order, supersetGroup, alternativeExerciseIds: [], exercise: { id: exerciseId, name: fake.names[exerciseId], muscleGroups: [] } });
+const pushPlan = { id: "p1", name: "Push", creatorUserId: "1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [planItem("bench", 1, "gp"), planItem("fly", 2, "gp"), planItem("squat", 3, null)] };
+const otherPlan = { ...pushPlan, id: "p2", name: "Nogi", items: [{ ...planItem("squat", 1, null), planId: "p2" }] };
+
+vi.mock("@/contexts/data", () => ({
+  WorkoutNotFoundError: fake.NotFound,
+  useData: () => ({
+    deleteWorkout: vi.fn(),
+    stats: [],
+    workouts: [],
+    plans: [pushPlan, otherPlan],
+    exercises: Object.entries(fake.names).map(([id, name]) => ({ id, name, muscleGroups: [] })),
+    skipPlanExercise: vi.fn(),
+    updatePlan: fake.updatePlan,
+    createPlan: fake.createPlan,
+  }),
+  useWorkoutData: () => {
+    const version = useSyncExternalStore((l) => { fake.state.listeners.add(l); return () => void fake.state.listeners.delete(l); }, () => fake.state.version);
+    void version;
+    return {
+      workout: { id: "w1", status: "DRAFT", workoutName: "Trening", workoutDate: new Date().toISOString(), workoutPlanId: fake.state.planId, skippedPlanExerciseIds: [], items: [...fake.state.items], createdAt: "", updatedAt: "" },
+      loading: false,
+      error: null,
+      addExercise: fake.addExercise,
+      addExercises: fake.addExercises,
+      addSet: fake.addSet,
+      updateSet: vi.fn(),
+      deleteSet: vi.fn(),
+      deleteExercise: vi.fn(),
+      updateExerciseNotes: vi.fn(),
+      setItemsSuperset: fake.setItemsSuperset,
+      updateWorkout: vi.fn(),
+      completeWorkout: vi.fn(),
+    };
+  },
+}));
+vi.mock("@/features/exercises", () => ({
+  ExerciseSelectionModal: ({ onSelectExercise }: { onSelectExercise: (id: string) => void }) => <button onClick={() => onSelectExercise("newex")}>Wybierz nowe</button>,
+}));
+vi.mock("@/features/bodyWeight/useBodyWeight", () => ({ useBodyWeight: () => ({ log: [], today: "2026-01-01" }) }));
+vi.mock("./useWorkoutHistory", () => ({
+  useWorkoutHistory: () => ({ latestSetsByExerciseId: new Map(), previousSetsByExerciseId: new Map(), historyByExerciseId: null, machineByItemId: new Map() }),
+}));
+
+const noop = () => {};
+
+beforeEach(() => {
+  fake.state.items = [];
+  fake.state.planId = null;
+  fake.state.counter = 0;
+  fake.addExercise.mockImplementation(async (data: { exerciseId: string; supersetGroup?: string | null }) => {
+    fake.state.items.push(fake.makeItem(data.exerciseId, data.supersetGroup ?? null));
+    fake.emit();
+  });
+  fake.addExercises.mockImplementation(async (entries: Array<{ exerciseId: string; supersetGroup?: string | null }>) => {
+    fake.state.items.push(...entries.map((e) => fake.makeItem(e.exerciseId, e.supersetGroup ?? null)));
+    fake.emit();
+  });
+  fake.addSet.mockImplementation(async (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => {
+    fake.state.items = fake.state.items.map((i) => (i.id === itemId ? { ...i, sets: [...(i.sets as unknown[]), { ...data, id: `s${data.setNumber}-${itemId}`, itemId, weight: String(data.weight), createdAt: "" }] } : i));
+    fake.emit();
+  });
+  localStorage.setItem("gymgate-rest-offered", "1");
+  fake.setItemsSuperset.mockImplementation(async (changes: Array<{ itemId: string; supersetGroup: string | null }>) => {
+    fake.state.items = fake.state.items.map((i) => {
+      const c = changes.find((x) => x.itemId === i.id);
+      return c ? { ...i, supersetGroup: c.supersetGroup } : i;
+    });
+    fake.emit();
+  });
+});
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+const set = (n: number) => ({ id: `s${n}`, setNumber: n, weight: "50", repetitions: 5, createdAt: "" });
+/** Exercises with the number of sets already logged (three are planned). */
+const seed = (logged: Record<string, number>, planId: string | null = null) => {
+  fake.state.items = Object.entries(logged).map(([id, n]) => ({ ...fake.makeItem(id), sets: Array.from({ length: n }, (_, i) => set(i + 1)) }));
+  fake.state.planId = planId;
+};
+const renderScreen = () => render(<WorkoutDetailScreen workoutId="w1" onBack={noop} />);
+/** Names of the open exercises. */
+const open = () =>
+  Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
+    .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz sam|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
+    .map((el) => el.dataset.itemKey);
+const key = (n: number) => String(fake.state.items[n]!.id);
+/** The last value again, in one tap. */
+const saveSet = async () => {
+  await act(async () => fireEvent.click(screen.getByTestId("set-choice-last")));
+};
+
+describe("a workout in progress leads from one exercise to the next (ADR 076)", () => {
+  it("opens the first unfinished exercise and shows how many are done", () => {
+    seed({ bench: 3, squat: 1, curl: 0 });
+    renderScreen();
+    expect(open()).toEqual([key(1)]);
+    expect(screen.getByTestId("workout-progress").textContent).toBe("1 z 3 ćwiczeń zrobione");
+    expect(screen.getAllByTestId("workout-progress-part")).toHaveLength(3);
+  });
+
+  it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {
+    seed({ bench: 2, squat: 2, curl: 3 });
+    renderScreen();
+    fireEvent.click(screen.getByText("Przysiad"));
+    expect(open()).toEqual([key(1)]);
+    await saveSet();
+    expect(open()).toEqual([key(0)]);
+    await saveSet();
+    expect(open()).toEqual([key(0)]);
+    expect(screen.getByTestId("workout-progress").textContent).toBe("3 z 3 ćwiczeń zrobione");
+  });
+
+  it("an exercise the user adds opens; one that comes with a sync does not", async () => {
+    seed({ bench: 0 }, "p1");
+    renderScreen();
+    await act(async () => {
+      fake.state.items = [...fake.state.items, fake.makeItem("curl")];
+      fake.emit();
+    });
+    expect(open()).toEqual([key(0)]);
+    await act(async () => fireEvent.click(screen.getByText("Kolejne z planu")));
+    expect(open()).toEqual([key(2)]);
+  });
+
+  it("no plan banner when the whole plan is in the workout; '⋯' has the plan, notes, details and delete", () => {
+    seed({ bench: 0, fly: 0, squat: 0 }, "p1");
+    renderScreen();
+    expect(screen.queryByText("Kolejne z planu")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Więcej"));
+    for (const name of ["Ćwiczenia z planu", "Notatki", "Edytuj szczegóły treningu"]) expect(screen.getByText(name)).toBeTruthy();
+    fireEvent.click(screen.getByText("Usuń trening"));
+    expect(screen.getByText("Usunąć trening?")).toBeTruthy();
+  });
+});
+
+describe("the rest timer is offered once per device (ADR 076)", () => {
+  beforeEach(() => localStorage.removeItem("gymgate-rest-offered"));
+
+  it("after the first saved set; the next set takes it away and it never comes back", async () => {
+    seed({ bench: 1, squat: 1 });
+    renderScreen();
+    await saveSet();
+    expect(screen.getByTestId("rest-offer").textContent).toContain("90 sekund");
+    await saveSet();
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    await saveSet();
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    expect(localStorage.getItem("gymgate-rest-timer")).toBeNull();
+  });
+
+  it("'Włącz timer' turns it on and starts counting", async () => {
+    seed({ bench: 1 });
+    renderScreen();
+    await saveSet();
+    fireEvent.click(screen.getByText("Włącz timer"));
+    expect(localStorage.getItem("gymgate-rest-timer")).toBe("1");
+    expect(screen.getByRole("timer")).toBeTruthy();
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+  });
+
+  it("leaving the workout takes it away; never asked when the timer was switched off in the settings", async () => {
+    seed({ bench: 1 });
+    const { unmount } = renderScreen();
+    await saveSet();
+    unmount();
+    renderScreen();
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+    cleanup();
+    localStorage.clear();
+    localStorage.setItem("gymgate-rest-timer", "0");
+    seed({ bench: 1 });
+    renderScreen();
+    await saveSet();
+    expect(screen.queryByTestId("rest-offer")).toBeNull();
+  });
+});

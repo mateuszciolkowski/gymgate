@@ -53,6 +53,22 @@ describe("ThemePicker crazy themes (ADR 032)", () => {
   });
 });
 
+describe("ThemePicker calm themes (ADR 082)", () => {
+  it("shows four cards; a card picks its dark variant, the switch the light one", () => {
+    const { setTheme, onClose } = open();
+    const cards = screen.getAllByTestId(/^calm-theme-/).map((c) => c.dataset.testid);
+    expect(cards).toEqual(["kreda", "las", "piernik", "fiord"].map((b) => `calm-theme-${b}`));
+    const las = screen.getByTestId("calm-theme-las");
+    fireEvent.click(within(las).getByRole("button", { name: "Jasny" }));
+    expect(setTheme).toHaveBeenLastCalledWith("las-light");
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(within(screen.getByTestId("calm-theme-fiord")).getByText("Fiord"));
+    expect(setTheme).toHaveBeenLastCalledWith("fiord-dark");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(themeLabel("piernik-light")).toBe("Piernik");
+  });
+});
+
 describe("ThemePicker custom theme (ADR 033)", () => {
   afterEach(() => localStorage.clear());
   const stored = () => JSON.parse(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)!);
@@ -60,9 +76,9 @@ describe("ThemePicker custom theme (ADR 033)", () => {
   it("is the first item, above the dark, light and crazy themes, with the editor shown", () => {
     open();
     const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Ciemne", "Jasne", "Crazy themes"]);
+    expect(headings).toEqual(["Spokojne", "Ciemne", "Jasne", "Crazy themes"]);
     const card = screen.getByTestId("custom-theme");
-    expect(card.compareDocumentPosition(screen.getByText("Ciemne")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(screen.getByText("Spokojne")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     for (const a of CUSTOM_ACCENTS) expect(within(card).getByRole("button", { name: a.label })).toBeTruthy();
     expect(within(card).getByRole("slider", { name: "Paleta kolorów" })).toBeTruthy();
     expect(within(card).getByRole("slider", { name: "Odcień" })).toBeTruthy();

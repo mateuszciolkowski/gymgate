@@ -1,3 +1,5 @@
+import { keepDraftsOf } from "@/utils/coachDrafts";
+import { clearStartPlan } from "@/utils/workoutPlanSnapshot";
 import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
 import { API_BASE } from "@/config/api";
@@ -237,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    clearStartPlan();
     // Stop the sync and await the wipe before the session ends, so an
     // in-flight sync cannot write this account's data back afterwards.
     await syncManager.shutdown();
@@ -249,7 +252,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshUser = async () => {
     try {
+      const token = localStorage.getItem(TOKEN_KEY);
       const fresh = await accountRequest<User>("/me", "GET");
+      // Logged out meanwhile: a late answer must not bring the user back without a session.
+      if (token && !localStorage.getItem(TOKEN_KEY)) return;
       localStorage.setItem(USER_KEY, JSON.stringify(fresh));
       setUser(fresh);
     } catch {
@@ -305,6 +311,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = async (password: string) => {
     await accountRequest("/account", "DELETE", { password });
+    if (user) keepDraftsOf(user.id, []);
     // Nothing is left on the server to sync to, so the unsynced-changes prompt is skipped.
     await logout({ skipUnsyncedPrompt: true });
   };

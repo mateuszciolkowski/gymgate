@@ -18,5 +18,7 @@ appId: com.gymgate.app
     id: "plans-tab-mine"
 - assertVisible: ".*Offline Plan.*"
 - tapOn:
+    id: "plan-more-.*"
+- tapOn:
     id: "plan-delete-.*"
 - assertVisible: "Stwórz swój pierwszy plan treningowy"

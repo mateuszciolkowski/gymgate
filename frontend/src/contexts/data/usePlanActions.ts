@@ -1,7 +1,9 @@
+import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { API_BASE } from "@/config/api";
+import { refreshStartPlan } from "@/utils/workoutPlanSnapshot";
 import { serverErrorText } from "@/utils/serverMessages";
 import type { PlanAudience, WorkoutPlan, WorkoutPlanVersion } from "@/types";
 import type { DataStore } from "./useDataStore";
@@ -56,6 +58,7 @@ export function usePlanActions(store: DataStore) {
       const result = await response.json();
       const updatedPlan: WorkoutPlan = result.data;
 
+      refreshStartPlan(updatedPlan);
       setPlans((prev) => prev.map((p) => (p.id === id ? updatedPlan : p)));
       await localStore.put("plans", updatedPlan);
     },
@@ -94,7 +97,7 @@ export function usePlanActions(store: DataStore) {
       if (!response.ok) {
         if (response.status === 404) {
           fetchAllFromServer().catch(() => {});
-          throw new Error("Plan nie istnieje — plany zostały odświeżone, spróbuj ponownie.");
+          throw new Error(PLAN_GONE);
         }
         const err = await response.json().catch(() => ({}));
         throw new Error(serverErrorText(err, "Błąd duplikacji planu"));

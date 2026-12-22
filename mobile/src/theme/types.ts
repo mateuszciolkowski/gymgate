@@ -38,9 +38,13 @@ export interface ThemeColors {
   recordText: string;
   navBg: string;
   activeBorder: string;
+  /** Text on activeBorder. */
+  onActive: string;
   activeGlow: string;
   activeBg: string;
   error: string;
+  /** Added, done well. */
+  success: string;
 }
 
 /** One of the three "Twoje ustawienia treningowe" tiles (--gg-tileN-bg/-fg/-label/-own). */

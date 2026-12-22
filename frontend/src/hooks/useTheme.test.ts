@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { CUSTOM_ACCENTS, customThemeColors } from "@/utils/customTheme";
-import { CRAZY_THEMES, VALID_THEMES, isDarkTheme, resolveTheme } from "./useTheme";
+import { CALM_THEMES, CRAZY_THEMES, VALID_THEMES, isDarkTheme, resolveTheme, themeClasses } from "./useTheme";
 
 const css = readFileSync(join(__dirname, "../index.css"), "utf8");
 
@@ -63,5 +63,18 @@ describe("crazy themes (ADR 032)", () => {
     expect(root).toMatch(/--gg-card-border-width:\s*1px/);
     expect(root).toMatch(/--gg-band:\s*none/);
     expect(root).toMatch(/--gg-texture-dot:\s*none/);
+  });
+});
+
+describe("calm themes (ADR 082)", () => {
+  it.each(CALM_THEMES)("%s: own block, DM Sans, coloured surfaces and a running-workout colour that is not the accent", (theme) => {
+    expect(resolveTheme(theme)).toBe(theme);
+    expect(isDarkTheme(theme)).toBe(theme.endsWith("-dark"));
+    expect(themeClasses(theme)).toBe(theme);
+    const start = css.indexOf(`\n.${theme} {`);
+    expect(css.slice(start, css.indexOf("}", start))).not.toMatch(/--gg-(font|display|btn-font|btn-transform|band|texture)/);
+    expect(token(theme, "active-border")).not.toBe(token(theme, "a1"));
+    for (const ground of ["surface", "surface2"])
+      for (const fg of ["success", "error"]) expect(contrast(token(theme, fg), token(theme, ground)), `${fg} on ${ground}`).toBeGreaterThanOrEqual(4.5);
   });
 });

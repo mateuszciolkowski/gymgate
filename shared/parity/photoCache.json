@@ -4,6 +4,7 @@
     { "photoUrl": "bench/start.jpg", "expected": "https://api.example.com/uploads/bench/start.jpg" },
     { "photoUrl": "/uploads/bench/end.jpg", "expected": "https://api.example.com/uploads/bench/end.jpg" },
     { "photoUrl": "uploads/row.png", "expected": "https://api.example.com/uploads/row.png" },
+    { "photoUrl": "https://api-other.example.com/uploads/exercise-photos/a.jpeg", "expected": "https://api.example.com/uploads/exercise-photos/a.jpeg" },
     { "photoUrl": "https://cdn.example.com/squat.jpg", "expected": "https://cdn.example.com/squat.jpg" }
   ],
   "exercises": [

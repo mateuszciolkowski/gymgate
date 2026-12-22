@@ -101,11 +101,24 @@ describe("ExerciseList filters", () => {
     expect(screen.getByRole("button", { name: "Partia" })).toBeTruthy();
   });
 
-  it("shows the equipment under the name and the main body parts as tags (#304)", () => {
-    extra.push({ ...ex("press", "Hip thrust", ["GLUTES", "HAMSTRINGS"]), muscles: ["GLUTES", "HAMSTRINGS"], primaryMuscles: ["GLUTES"], equipment: "MACHINE" });
+  it("Ćwiczenia: one line with the part, the equipment, the last result and the record (ADR 078)", () => {
+    extra.push({ ...ex("press", "Hip thrust", ["GLUTES", "HAMSTRINGS"]), muscles: ["GLUTES", "HAMSTRINGS"], primaryMuscles: ["GLUTES"], equipment: "MACHINE", description: "Mocne pośladki" });
     render(<ExerciseList mode="manage" />);
-    const card = screen.getByRole("button", { name: "Hip thrust" });
     expect(screen.getByRole("heading", { name: "Hip thrust" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Hip thrust", description: "Pośladki · Maszyna" })).toBeTruthy();
+    expect(screen.queryByText("Mocne pośladki")).toBeNull();
+    expect(screen.getByRole("button", { name: "Wyciskanie", description: /^Klatka 50 kg × 8 ?rekord 60 kg$/ })).toBeTruthy();
+  });
+
+  it("Ćwiczenia: no button inside another button", () => {
+    const { container } = render(<ExerciseList mode="manage" />);
+    expect(container.querySelector("button button, [role=button] button")).toBeNull();
+  });
+
+  it("the picker keeps the card with the equipment and the part tags (#304)", () => {
+    extra.push({ ...ex("press", "Hip thrust", ["GLUTES", "HAMSTRINGS"]), muscles: ["GLUTES", "HAMSTRINGS"], primaryMuscles: ["GLUTES"], equipment: "MACHINE" });
+    render(<ExerciseList mode="select" />);
+    const card = screen.getByRole("button", { name: "Hip thrust" });
     expect(card.textContent).toContain("Hip thrustMaszynaPośladki");
     expect(card.textContent).not.toContain("Nogi");
   });
@@ -174,7 +187,7 @@ describe("ExerciseList filters", () => {
 
   it("keyboard: Enter and Space open the card, but not keys from its photo button or photo modal", () => {
     const onSelect = vi.fn();
-    render(<ExerciseList mode="manage" onSelectExercise={onSelect} />);
+    render(<ExerciseList mode="select" onSelectExercise={onSelect} />);
     const card = screen.getAllByRole("button", { name: "Rozpiętki" })[0];
     const photo = screen.getByTitle("Pokaż zdjęcie");
     fireEvent.keyDown(photo, { key: "Enter" });

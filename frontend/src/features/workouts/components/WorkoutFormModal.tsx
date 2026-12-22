@@ -3,8 +3,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
-import { FormField, Modal, TextField } from "@/components/ui";
+import { Button, FormField, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
+import { activeGroup } from "@/utils/planDays";
+import { TodayPlan } from "./TodayPlan";
 import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
@@ -29,8 +31,10 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
   const [showOptions, setShowOptions] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { plans } = useData();
-  const { favorites, others } = useMemo(() => startPlans(plans, user?.id), [plans, user?.id]);
+  const { plans, workouts, exercises } = useData();
+  // The active plan comes first, as on Start (ADR 073, 076); the rest without its days.
+  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey), [plans, user?.id, user?.activePlanKey]);
+  const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), user?.id), [plans, active, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
@@ -63,18 +67,21 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
       dirty={!isSubmitting && (workoutName.trim() !== "" || pickedGym !== null || workoutDate !== today)}
       title="Nowy trening" subtitle="Dotknij, żeby zacząć">
       <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px)" }}>
-        <button
-          type="button"
-          aria-expanded={showOptions}
-          onClick={() => setShowOptions((v) => !v)}
-          className="gg-link self-start min-h-11 -my-2 flex items-center gap-1.5 border-none bg-transparent p-0 text-[13px] font-bold cursor-pointer"
-          style={{ color: "var(--gg-text-sub)" }}
-        >
-          Więcej opcji
-          <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ transform: showOptions ? "rotate(180deg)" : undefined, transition: "transform 0.15s ease" }}>
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </button>
+        {active && (
+          <div data-testid="sheet-active-plan">
+            <TodayPlan group={active} workouts={workouts} exercises={exercises ?? []} disabled={isSubmitting} onStart={(day) => void start(day)} />
+          </div>
+        )}
+
+        {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
+        <div className="flex gap-2">
+          <Button variant="secondary" className="flex-1 min-w-0" disabled={isSubmitting} onClick={() => void start()}>
+            Pusty trening
+          </Button>
+          <Button variant="secondary" className="flex-1 min-w-0" aria-expanded={showOptions} onClick={() => setShowOptions((v) => !v)}>
+            Data i siłownia
+          </Button>
+        </div>
 
         {showOptions && (
           <>
@@ -126,8 +133,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
         )}
 
         <div className="flex flex-col gap-2">
-          <StartRow label="Pusty trening" disabled={isSubmitting} onClick={() => void start()} />
-          {favorites.length + others.length === 0 && (
+          {!active && favorites.length + others.length === 0 && (
             <p className="text-[13px] m-0 text-center" style={{ color: "var(--gg-text-muted)" }}>
               Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
             </p>

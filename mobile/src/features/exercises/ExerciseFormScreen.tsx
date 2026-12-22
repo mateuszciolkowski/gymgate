@@ -71,7 +71,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
   // What the form opened with; the form is dirty only while it differs from this.
   const [initialForm] = useState(() => ({ name, main, secondary, compound, equipment, description, isGlobal }));
   const { isDirty, markSaved, dirtyRef } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description, isGlobal });
-  useLeaveGuard(dirtyRef, isDirty);
+  useLeaveGuard(dirtyRef, isDirty, { save: () => save() });
 
   const back = () => (router.canGoBack() ? router.back() : router.replace("/exercises"));
   if (editing && !existing) return null;
@@ -92,7 +92,12 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
     setSecondary((s) => s.filter((m) => !next.includes(m)));
   };
 
-  const submit = () => {
+  /** False = not saved, the error is shown. */
+  const save = (): boolean => {
+    const fail = (text: string) => {
+      setError(text);
+      return false;
+    };
     Keyboard.dismiss();
     // Servers before ADR 029 read only the legacy groups, so both are sent.
     const muscles = [...main, ...secondary];
@@ -104,8 +109,8 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
       equipment,
       compound,
     };
-    if (!name.trim()) return setError(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Nazwa ćwiczenia jest wymagana");
-    if (main.length === 0) return setError("Wybierz co najmniej jeden główny mięsień");
+    if (!name.trim()) return fail(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Nazwa ćwiczenia jest wymagana");
+    if (main.length === 0) return fail("Wybierz co najmniej jeden główny mięsień");
     setBusy(true);
     setError(null);
     try {
@@ -132,10 +137,10 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
         else if (planKey) appendToDraft(planKey, created);
       }
       markSaved();
-      back();
+      return true;
     } catch (e) {
       setBusy(false);
-      setError(
+      return fail(
         e instanceof ValidationError
           ? e.message
           : editing
@@ -143,6 +148,9 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
             : "Błąd podczas dodawania ćwiczenia",
       );
     }
+  };
+  const submit = () => {
+    if (save()) back();
   };
 
   return (

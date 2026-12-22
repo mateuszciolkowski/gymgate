@@ -8,14 +8,14 @@ appId: com.gymgate.app
     optional: true
 - tapOn:
     id: "bar-tab-trainings"
-- assertVisible: "Historia sesji"
+- assertVisible: "Filtruj"
 - assertVisible: "Od najnowszych"
-- assertVisible: "Barki i ramiona.*"
+- assertVisible: ".*Barki i ramiona.*"
 - tapOn:
     id: "sort-toggle"
 - assertVisible: "Od najstarszych"
-- assertNotVisible: "Barki i ramiona.*12 lis.*"
+- assertNotVisible: ".*12.*Barki i ramiona.*"
 - tapOn:
     id: "sort-toggle"
 - assertVisible: "Od najnowszych"
-- assertVisible: "Barki i ramiona.*"
+- assertVisible: ".*Barki i ramiona.*"

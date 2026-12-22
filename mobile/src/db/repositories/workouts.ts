@@ -1,11 +1,12 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { completionError, ValidationError } from "../../domain/validation";
-import type { Workout, WorkoutItem, WorkoutSet } from "../../domain/types";
-import { exercises, planItems, plans, profile, workoutItems, workoutSets, workouts } from "../schema";
+import type { Workout, WorkoutItem, WorkoutPlan, WorkoutSet } from "../../domain/types";
+import { exercises, profile, workoutItems, workoutSets, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit, emptyToNull, forChunks, inChunks, NotFoundLocalError } from "./common";
 import { getDefaultGym } from "./gyms";
-import { syncPendingNote } from "./notes";
+import { restorePendingNote, syncPendingNote } from "./notes";
+import { getPlan } from "./plans";
 import { setActiveWorkoutPointer } from "./profile";
 
 type WorkoutRow = typeof workouts.$inferSelect;
@@ -104,6 +105,13 @@ export function getWorkout(db: Db, id: string): Workout | null {
   return row ? (hydrate(db, [row])[0] ?? null) : null;
 }
 
+/** The plan a workout follows: a running one keeps the day it started with, whatever a coach sent meanwhile (ADR 074). */
+export function planOfWorkout(db: Db, workoutId: string): WorkoutPlan | null {
+  const w = db.select().from(workouts).where(eq(workouts.id, workoutId)).get();
+  if (w?.status === "DRAFT" && w.startPlan) return w.startPlan;
+  return w?.workoutPlanId ? getPlan(db, w.workoutPlanId) : null;
+}
+
 /**
  * Active workout id with the server's self-healing: a pointer to a missing or COMPLETED workout is cleared.
  * This is a read-time repair of derived state, not a user action (no outbox).
@@ -140,12 +148,9 @@ export interface CreateWorkoutInput {
 /** Always creates a new workout and makes it the active one; an older draft stays a DRAFT (PLAN 5.5). */
 export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout {
   return act(ctx, (tx, at) => {
-    let planVersion: number | null = null;
-    if (input.workoutPlanId) {
-      const plan = tx.select({ id: plans.id, currentVersion: plans.currentVersion }).from(plans).where(eq(plans.id, input.workoutPlanId)).get();
-      if (!plan) throw new NotFoundLocalError("Nie znaleziono planu");
-      planVersion = plan.currentVersion;
-    }
+    const plan = input.workoutPlanId ? getPlan(tx, input.workoutPlanId) : null;
+    if (input.workoutPlanId && !plan) throw new NotFoundLocalError("Nie znaleziono planu");
+    const planVersion = plan ? (plan.currentVersion ?? 1) : null;
     const defaultGym = input.gymId === undefined && !input.gymName ? getDefaultGym(tx) : null;
     const id = ctx.newId();
     const row: WorkoutRow = {
@@ -162,6 +167,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       workoutPlanId: input.workoutPlanId ?? null,
       workoutPlanVersion: planVersion,
       skippedPlanExerciseIds: [],
+      startPlan: plan,
       createdAt: at,
       updatedAt: at,
     };
@@ -219,7 +225,7 @@ export function completeWorkout(ctx: Ctx, id: string, durationSeconds: number, o
       const err = completionError(w);
       if (err) throw new ValidationError(err);
     }
-    tx.update(workouts).set({ status: "COMPLETED", durationSeconds, updatedAt: at }).where(eq(workouts.id, id)).run();
+    tx.update(workouts).set({ status: "COMPLETED", durationSeconds, startPlan: null, updatedAt: at }).where(eq(workouts.id, id)).run();
     for (const item of w.items) syncPendingNote(tx, ctx.newId, item.exerciseId, item.notes, at);
     const p = tx.select().from(profile).where(eq(profile.id, ctx.userId)).get();
     if (p?.activeWorkoutId === id) setActiveWorkoutPointer(tx, ctx.userId, null);
@@ -230,7 +236,10 @@ export function completeWorkout(ctx: Ctx, id: string, durationSeconds: number, o
 /** Cascade: items and their sets. Clears the active pointer if it points here. */
 export function deleteWorkout(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {
+    const w = tx.select().from(workouts).where(eq(workouts.id, id)).get();
+    const items = w && w.status !== "COMPLETED" ? tx.select().from(workoutItems).where(eq(workoutItems.workoutId, id)).all() : [];
     deleteWorkoutRows(tx, id);
+    for (const i of items) restorePendingNote(tx, ctx.newId, i.exerciseId, i.previousNote, at);
     const p = tx.select().from(profile).where(eq(profile.id, ctx.userId)).get();
     if (p?.activeWorkoutId === id) setActiveWorkoutPointer(tx, ctx.userId, null);
     emit(ctx, tx, at, "workout.delete", "workout", id, { id });
@@ -248,13 +257,9 @@ export function deleteWorkoutRows(tx: Db, id: string): void {
 export function skipPlanExercise(ctx: Ctx, workoutId: string, exerciseId: string): void {
   act(ctx, (tx, at) => {
     const w = requireWorkout(tx, workoutId);
-    if (!w.workoutPlanId) throw new ValidationError("Trening nie jest powiązany z planem");
-    const inPlan = tx
-      .select({ id: planItems.id })
-      .from(planItems)
-      .where(and(eq(planItems.planId, w.workoutPlanId), eq(planItems.exerciseId, exerciseId)))
-      .get();
-    if (!inPlan) throw new ValidationError("Ćwiczenie nie należy do planu tego treningu");
+    const plan = planOfWorkout(tx, workoutId);
+    if (!plan) throw new ValidationError("Trening nie jest powiązany z planem");
+    if (!plan.items.some((i) => i.exerciseId === exerciseId)) throw new ValidationError("Ćwiczenie nie należy do planu tego treningu");
     if (w.skippedPlanExerciseIds.includes(exerciseId)) return;
     tx.update(workouts)
       .set({ skippedPlanExerciseIds: [...w.skippedPlanExerciseIds, exerciseId], updatedAt: at })
