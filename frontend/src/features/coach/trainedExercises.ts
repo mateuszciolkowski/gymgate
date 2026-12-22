@@ -1,0 +1,37 @@
+import type { Workout } from "@/types";
+import { formatNumber } from "@/utils/numberFormat";
+import { bodyweightRecord, localExerciseStats, sessionSeries, type SessionPoint } from "@/utils/strengthMetrics";
+
+export interface TrainedExercise {
+  id: string;
+  name: string;
+  /** The coach never gets the body weight, so these have no estimated 1RM. */
+  bodyweight: boolean;
+}
+
+/** Exercises with at least one set, the most recently trained first (`workouts` come newest first). */
+export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
+  const found = new Map<string, TrainedExercise>();
+  for (const { exercise, sets } of workouts.flatMap((w) => w.items)) {
+    if (sets.length > 0 && !found.has(exercise.id)) found.set(exercise.id, { id: exercise.id, name: exercise.name, bodyweight: exercise.equipment === "BODYWEIGHT" });
+  }
+  return [...found.values()];
+}
+
+export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExercise): string {
+  if (bodyweight) {
+    const best = bodyweightRecord(workouts, id);
+    return !best ? "—" : best.weight > 0 ? `+${formatNumber(best.weight)} kg × ${best.reps}` : `${best.reps} powt.`;
+  }
+  const stats = localExerciseStats(workouts, id);
+  return stats ? `${formatNumber(stats.maxWeight)} kg × ${stats.maxWeightReps}` : "—";
+}
+
+/** Most repetitions in one set per workout, oldest first: the chart of a bodyweight exercise done without added load. */
+export function repsSeries(workouts: Workout[], exerciseId: string): SessionPoint[] {
+  const byId = new Map(workouts.map((w) => [w.id, w]));
+  return sessionSeries(workouts, exerciseId, "weight").map((p) => ({
+    ...p,
+    value: Math.max(...byId.get(p.workoutId)!.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => i.sets.map((s) => s.repetitions))),
+  }));
+}

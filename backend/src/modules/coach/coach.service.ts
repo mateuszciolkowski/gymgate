@@ -118,6 +118,11 @@ export const listClients = async (coachId: string) => {
   return { clients, invites };
 };
 
+export const getClientWorkouts = async (coachId: string, clientId: string) => {
+  await requireClient(coachId, clientId);
+  return { workouts: await repo.completedWorkouts(clientId) };
+};
+
 export const getClientPlans = async (coachId: string, clientId: string) => {
   await requireClient(coachId, clientId);
   const [plans, activePlanKey, visible, sends] = await Promise.all([

@@ -482,6 +482,39 @@
           }
         },
         {
+          "name": "Trener otwiera postępy podopiecznego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"lista treningów\", () => pm.expect(pm.response.json().data.workouts).to.be.an(\"array\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/workouts"
+          }
+        },
+        {
           "name": "[coach.publish] Trener zmienia dzień A: nowa wersja planu",
           "event": [
             {
@@ -861,6 +894,39 @@
               }
             ],
             "url": "{{base_url}}/api/coach/clients/{{client_id}}/plans"
+          }
+        },
+        {
+          "name": "[status.ended] Treningów też już nie zobaczy → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"komunikat\", () => pm.expect(pm.response.json().error).to.eql(\"Ta osoba nie jest Twoim podopiecznym\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/workouts"
           }
         }
       ]

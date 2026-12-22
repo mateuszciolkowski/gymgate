@@ -3,6 +3,7 @@ import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { formatDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord } from "@/utils/plural";
 import { EMPTY_HISTORY_FILTER, filterHistory, historyOptions } from "@/utils/historyFilter";
 import { HistoryFilters } from "./HistoryFilters";
@@ -17,14 +18,6 @@ function formatDate(dateStr: string) {
     month: "short",
     year: "numeric",
   });
-}
-
-function formatDuration(seconds: number | null | undefined): string {
-  if (!seconds) return "";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0) return `${h}h ${m}m`;
-  return `${m} min`;
 }
 
 const WorkoutCard = memo(function WorkoutCard({

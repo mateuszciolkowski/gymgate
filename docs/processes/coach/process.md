@@ -17,6 +17,9 @@ code:
   - frontend/src/features/coach/ClientsScreen.tsx
   - frontend/src/features/coach/ClientScreen.tsx
   - frontend/src/features/coach/ClientPlanEditor.tsx
+  - frontend/src/features/coach/ClientProgress.tsx
+  - frontend/src/features/coach/ClientExercise.tsx
+  - frontend/src/features/coach/trainedExercises.ts
   - frontend/src/features/coach/clientPlanDraft.ts
   - frontend/src/utils/workoutPlanSnapshot.ts
   - mobile/src/features/coach/CoachInviteModal.tsx
@@ -34,7 +37,7 @@ training plans of other people on their accounts (ADR 074). The trainee sees who
 
 1. **Invitation.** The coach gets a code, valid 7 days and good for one person, and sends it any way they like.
 2. **Consent.** The trainee enters the code, sees who invites and agrees or not. Before that nothing is shared. A person has at most one coach.
-3. **Plans.** The coach opens the trainee's plans, changes one or makes a new one, and sends the whole plan at once. It lands on the trainee's account. The coach can also make another plan active and delete any plan except the active one.
+3. **Plans.** The coach opens the trainee's plans, changes one or makes a new one, and sends the whole plan at once. It lands on the trainee's account. The coach can also make another plan active and delete any plan except the active one. Next to the plans, "Postępy" shows the trainee's finished workouts and records, read only.
 4. **Message.** Each send leaves the trainee one message: what changed on which day, the new version, the new active plan. Closing it on one device closes it everywhere.
 5. **End.** Either side ends the cooperation; the access is gone at once and the plans stay with the trainee.
 
@@ -55,6 +58,7 @@ Tests: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Active plan.** Deleting it is refused: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
 - **Late offline changes.** A trainee's offline change of the plan, its version, its deletion or the active plan made before the send answers `superseded`; a day added to that plan is `rejected` (`conflict`); a later change applies. After a `superseded` deletion the server sends the plan's workouts to the phone again, because the phone has already cleared their link to the plan.
 - **Coach's side (PWA only, online).** Settings → "Zostań trenerem", then "Podopieczni" in the menu (shown to somebody with a trainee or a valid invitation). Changes gather in a draft kept in the browser per coach, trainee and plan (`gymgate_coach_draft:*`), also over a logout; "Wyślij podopiecznemu" shows the same summary the trainee will read. After a 409 (or a plan deleted by the trainee, 404) the coach loads the present plan or sends the own version on top of it. A refused or failed send keeps the draft.
+- **Progress (PWA only, online, read only).** `GET /clients/:clientId/workouts` returns all completed workouts with sets. "Postępy" shows workouts per week (8 weeks), muscles, exercises with records, the history, and per exercise the chart and sessions, with the same calculations as the user's own statistics. Without the body weight a bodyweight exercise has reps and added load and no estimated 1RM; without gyms, results from different machines are together. The exercise screen says so.
 - **Trainee's side (PWA and app).** Settings → "Trener": the code, the consent question, "Zakończ współpracę". The PWA also opens the question from a link `/#trener=<code>` after login (the code waits in the tab's sessionStorage until the question is closed); the app takes only the typed code. "Trener zmienił Twój plan" lists all unread messages, newest first; the PWA asks for them when it opens or comes back to the front, the app after a sync. Never during a workout.
 - **Running workout.** The device keeps the plan day the workout started with and takes hints, swaps, pairs, skips and progress from it until the workout ends (PWA: `gymgate_start_plan` in localStorage; app: `workouts.start_plan`). The user's own edit of the plan refreshes it; a workout continued on another device follows the live plan.
 
@@ -73,7 +77,7 @@ treningowe innym osobom na ich kontach (ADR 074). Podopieczny widzi, kto jest tr
 
 1. **Zaproszenie.** Trener dostaje kod, ważny 7 dni i dla jednej osoby, i wysyła go, jak chce.
 2. **Zgoda.** Podopieczny wpisuje kod, widzi, kto zaprasza, i zgadza się albo nie. Wcześniej nic nie jest udostępnione. Jedna osoba ma najwyżej jednego trenera.
-3. **Plany.** Trener otwiera plany podopiecznego, zmienia któryś albo tworzy nowy i wysyła cały plan naraz. Plan trafia na konto podopiecznego. Trener może też ustawić inny plan jako aktywny i usunąć każdy plan oprócz aktywnego.
+3. **Plany.** Trener otwiera plany podopiecznego, zmienia któryś albo tworzy nowy i wysyła cały plan naraz. Plan trafia na konto podopiecznego. Trener może też ustawić inny plan jako aktywny i usunąć każdy plan oprócz aktywnego. Obok planów „Postępy” pokazują zakończone treningi i rekordy podopiecznego, tylko do odczytu.
 4. **Wiadomość.** Każda wysyłka zostawia podopiecznemu jedną wiadomość: co zmieniło się w którym dniu, nową wersję, nowy aktywny plan. Zamknięcie na jednym urządzeniu zamyka ją wszędzie.
 5. **Koniec.** Każda strona może zakończyć współpracę; dostęp znika od razu, a plany zostają u podopiecznego.
 
@@ -94,6 +98,7 @@ Testy: [`e2e/coach.postman_collection.json`](e2e/coach.postman_collection.json).
 - **Aktywny plan.** Nie można go usunąć: 409 `To aktywny plan. Najpierw ustaw tej osobie inny`.
 - **Spóźnione zmiany offline.** Zmiana planu, jego wersji, usunięcie albo wybór aktywnego planu zrobione offline przez podopiecznego przed wysyłką dają `superseded`; dzień dodany do tego planu jest odrzucany (`rejected`, `conflict`); późniejsze zmiany działają. Po usunięciu z odpowiedzią `superseded` serwer wysyła telefonowi treningi tego planu jeszcze raz, bo telefon zdążył już skasować ich powiązanie z planem.
 - **Strona trenera (tylko PWA, online).** Ustawienia → „Zostań trenerem”, potem „Podopieczni” w menu (widzi je ktoś, kto ma podopiecznego albo ważne zaproszenie). Zmiany zbierają się w szkicu w przeglądarce, osobno dla trenera, podopiecznego i planu (`gymgate_coach_draft:*`), także po wylogowaniu; „Wyślij podopiecznemu” pokazuje to samo podsumowanie, które przeczyta podopieczny. Po 409 (albo gdy podopieczny usunął plan, 404) trener wczytuje aktualny plan albo wysyła na niego swoją wersję. Odrzucona lub nieudana wysyłka zostawia szkic.
+- **Postępy (tylko PWA, online, do odczytu).** `GET /clients/:clientId/workouts` zwraca wszystkie zakończone treningi z seriami. „Postępy” pokazują treningi w tygodniu (8 tygodni), mięśnie, ćwiczenia z rekordami, historię, a po wejściu w ćwiczenie wykres i sesje; obliczenia są te same co we własnych statystykach. Bez wagi ciała ćwiczenie z ciężarem własnym ma powtórzenia i dołożony ciężar, bez szacowanego 1RM; bez siłowni wyniki z różnych maszyn są razem. Ekran ćwiczenia o tym mówi.
 - **Strona podopiecznego (PWA i aplikacja).** Ustawienia → „Trener”: kod, pytanie o zgodę, „Zakończ współpracę”. PWA otwiera pytanie także z linku `/#trener=<code>` po zalogowaniu (kod czeka w sessionStorage karty do zamknięcia pytania); aplikacja przyjmuje tylko wpisany kod. „Trener zmienił Twój plan” pokazuje wszystkie nieprzeczytane wiadomości, od najnowszej; PWA pyta o nie po otwarciu i po powrocie na wierzch, aplikacja po synchronizacji. Nigdy w trakcie treningu.
 - **Trwający trening.** Urządzenie pamięta dzień planu, z którym trening się zaczął, i bierze z niego podpowiedzi, zamiany, pary, pominięcia i postęp do końca treningu (PWA: `gymgate_start_plan` w localStorage; aplikacja: `workouts.start_plan`). Własna edycja planu go odświeża; trening kontynuowany na innym urządzeniu idzie za bieżącym planem.
 
