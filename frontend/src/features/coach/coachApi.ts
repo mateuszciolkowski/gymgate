@@ -81,6 +81,8 @@ function setIsCoach(value: boolean) {
   isCoach = value;
   listeners.forEach((l) => l());
 }
+/** Logout: the next account is not a coach until the server says so. */
+export const forgetIsCoach = () => setIsCoach(false);
 export const useIsCoach = (): boolean =>
   useSyncExternalStore(
     (l) => {

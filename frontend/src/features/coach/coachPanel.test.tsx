@@ -60,6 +60,7 @@ function Host() {
   return (
     <>
       <CoachPanel requestLeave={requestLeave} />
+      <button onClick={() => requestLeave(() => undefined)}>Wpis w menu</button>
       {dialog}
     </>
   );
@@ -239,5 +240,101 @@ describe("Edycja planu podopiecznego", () => {
     confirmSend();
     await waitFor(() => expect(screen.getAllByRole("alert").some((a) => a.textContent === error.message)).toBe(true));
     expect(Object.keys(localStorage)).toEqual(["gymgate_coach_draft:coach:ola:fbw"]);
+  });
+
+  it("„Wyślij i wyjdź” to the same screen closes the editor", async () => {
+    render(<Host />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ola Nowak/ }));
+    await screen.findByRole("heading", { name: "FBW" });
+    fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+    rename("Siła");
+    fireEvent.click(screen.getByText("Wpis w menu"));
+    fireEvent.click(await screen.findByRole("button", { name: "Wyślij i wyjdź" }));
+    await screen.findByRole("heading", { name: "Solo" });
+    expect(published()).toHaveLength(1);
+  });
+
+  it("a send whose answer was lost is not sent again", async () => {
+    publish = async () => { throw new OfflineError(); };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    const lost = api.getMockImplementation()!;
+    api.mockImplementation(async (url: string, method: string, body?: unknown) => {
+      if (method === "GET" && url.endsWith("/plans")) throw new OfflineError();
+      return lost(url, method, body);
+    });
+    confirmSend();
+    await screen.findByRole("alert");
+    // The server had saved it: the same plan is there under a new time.
+    api.mockImplementation(lost);
+    server.plans = [day("d1", "A", 0, [["s", "Przysiad"]], { programName: "Siła", updatedAt: "2026-12-22T11:00:00.000Z" }), day("d2", "B", 1, [["b", "Wyciskanie"]], { programName: "Siła", updatedAt: "2026-12-22T11:00:00.000Z" })];
+    publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
+    fireEvent.click(sendButton());
+    confirmSend();
+    expect(await screen.findByRole("heading", { name: "Siła" })).toBeTruthy();
+    expect(screen.queryByText("Plan się zmienił")).toBeNull();
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("„Odrzuć zmiany” brings back the plan as the trainee has it", async () => {
+    await editFbw();
+    fireEvent.click(screen.getAllByRole("button", { name: "Więcej" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń dzień" }));
+    expect(screen.getAllByRole("button", { name: "Edytuj" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Odrzuć zmiany" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Odrzuć zmiany" }));
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Edytuj" })).toHaveLength(2));
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("a send refused while a day is open shows the reason", async () => {
+    publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
+    render(<Host />);
+    fireEvent.click(await screen.findByRole("button", { name: /Ola Nowak/ }));
+    await screen.findByRole("heading", { name: "FBW" });
+    fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[0]!);
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Góra" } });
+    fireEvent.click(screen.getByText("Wpis w menu"));
+    fireEvent.click(await screen.findByRole("button", { name: "Wyślij i wyjdź" }));
+    expect(await screen.findByText("Plan się zmienił")).toBeTruthy();
+  });
+
+  it("alternatives the trainee does not have are named, not dropped silently", async () => {
+    const own = plan("m", { name: "Mój plan", programId: null, creatorUserId: "coach" }, [["s", "Przysiad"]]);
+    own.items[0]!.alternativeExerciseIds = ["mine", "b"] as never;
+    data.plans = [own];
+    await openOla();
+    fireEvent.click(screen.getByRole("button", { name: "Użyj mojego planu" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Mój plan/ }));
+    expect(await screen.findByText("Bez zamienników, których ta osoba nie ma: Tajne trenera")).toBeTruthy();
+  });
+
+  it("a stored draft loses an alternative the trainee has deleted since, so it can be sent", async () => {
+    const plans = server.plans as ReturnType<typeof plan>[];
+    plans[1]!.items[0]!.alternativeExerciseIds = ["ola1"] as never;
+    await editFbw();
+    rename("Siła");
+    cleanup();
+    server.exercises = [];
+    await openOla();
+    fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+    fireEvent.click(sendButton());
+    confirmSend();
+    await waitFor(() => expect(published()).toHaveLength(1));
+    expect(published()[0]).toMatchObject({ days: [{ alternatives: { s: [] } }, {}] });
+  });
+
+  it("after a send the old plan cannot be edited before the new one is read", async () => {
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    const base = api.getMockImplementation()!;
+    api.mockImplementation((url: string, method: string, body?: unknown) =>
+      method === "GET" && url.endsWith("/plans") ? new Promise(() => undefined) : base(url, method, body));
+    confirmSend();
+    await screen.findByText("Ładowanie...");
+    expect(screen.queryByRole("button", { name: "Edytuj plan" })).toBeNull();
   });
 });

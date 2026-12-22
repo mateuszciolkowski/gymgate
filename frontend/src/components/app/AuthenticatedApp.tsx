@@ -31,7 +31,7 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
-import { CoachInviteLink, CoachPanel, PlanChangedDialog } from "@/features/coach";
+import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedDialog } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { showToast } from "@/utils/toast";
@@ -63,7 +63,14 @@ export function AuthenticatedApp({
   setTheme,
 }: AuthenticatedAppProps) {
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard();
-  const changeTab = (tab: TabType) => requestLeave(() => setActiveTab(tab));
+  // "Podopieczni" chosen while a trainee is open goes back to the list.
+  const [clientsVisit, setClientsVisit] = useState(0);
+  const changeTab = (tab: TabType) =>
+    requestLeave(() => {
+      if (tab === "clients") setClientsVisit((n) => n + 1);
+      setActiveTab(tab);
+    });
+  useEffect(() => forgetIsCoach, []);
   const { user: authUser, refreshUser } = useAuth();
   const {
     createWorkout,
@@ -502,7 +509,7 @@ export function AuthenticatedApp({
           />
         );
       case "clients":
-        return <CoachPanel requestLeave={requestLeave} />;
+        return <CoachPanel key={clientsVisit} requestLeave={requestLeave} />;
       default:
         return renderTrainingsScreen();
     }

@@ -9,7 +9,7 @@ import { planTabs } from "@/utils/planTabs";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { ClientPlanEditor } from "./ClientPlanEditor";
-import { copyAsDraft, discardDraft, draftFromGroup, emptyDraft, loadDrafts, type ClientDraft } from "./clientPlanDraft";
+import { copyAsDraft, discardDraft, draftFromGroup, emptyDraft, loadDrafts, withoutUnknownAlternatives, type ClientDraft } from "./clientPlanDraft";
 import { coachApi, type ClientPlans, type CoachClient } from "./coachApi";
 import { message, shortDate } from "./coachText";
 
@@ -47,7 +47,13 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
   }, [load]);
 
   // What the trainee can use: the shared exercises and their own, never the coach's private ones.
-  const exercises = useMemo(() => [...ownExercises.filter((e) => visibleTo(e, "")), ...(data?.exercises ?? [])].sort(byName), [ownExercises, data]);
+  const shared = useMemo(() => ownExercises.filter((e) => visibleTo(e, "")), [ownExercises]);
+  const exercises = useMemo(() => [...shared, ...(data?.exercises ?? [])].sort(byName), [shared, data]);
+  const reload = async () => {
+    const fresh = await load();
+    const ids = new Set([...shared, ...fresh.exercises].map((e) => e.id));
+    return { ...fresh, isKnown: (id: string) => ids.has(id) };
+  };
 
   if (error && !data) {
     return (
@@ -70,6 +76,8 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
 
   const known = new Set(exercises.map((e) => e.id));
   const isKnown = (id: string) => known.has(id);
+  const nameOf = (id: string) => ownExercises.find((e) => e.id === id)?.name;
+  const open = (d: ClientDraft) => setEditing(withoutUnknownAlternatives(d, isKnown, nameOf));
   const groups = groupPlanDays(data.plans).sort((a, b) => Number(b.key === data.activePlanKey) - Number(a.key === data.activePlanKey));
 
   if (editing) {
@@ -81,12 +89,14 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
         coachId={coachId}
         initial={editing}
         exercises={exercises}
-        isActive={editing.planKey !== null && editing.planKey === data.activePlanKey}
-        reload={load}
+        activePlanKey={data.activePlanKey}
+        reload={reload}
         requestLeave={requestLeave}
         onClose={() => {
+          // The plans on screen are from before the send: nothing to edit until the new ones are here.
           setEditing(null);
-          load().catch((e) => showToast(message(e)));
+          setData(null);
+          load().catch((e) => setError(message(e)));
         }}
       />
     );
@@ -97,8 +107,11 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
   const loose = drafts.filter((d) => !groups.some((g) => g.key === d.key));
   const mine = groupPlanDays(planTabs(ownPlans, coachId).mine);
   const run = (action: Promise<unknown>, done: string) =>
-    action.then(load).then(
-      () => showToast(done),
+    action.then(
+      () => {
+        showToast(done);
+        return load().then(() => undefined, (e) => showToast(message(e)));
+      },
       (e) => showToast(message(e)),
     );
   const create = () => {
@@ -145,7 +158,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
             {changed && <p className="m-0 mt-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Zmieniony przez podopiecznego {shortDate(changed)}</p>}
             {draft && <p className="m-0 mt-1 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Niewysłany szkic</p>}
             <div className="flex gap-2 mt-3">
-              <Button variant={active ? "primary" : "secondary"} className="flex-1 whitespace-nowrap" onClick={() => setEditing(draft ?? draftFromGroup(g, isKnown))}>Edytuj plan</Button>
+              <Button variant={active ? "primary" : "secondary"} className="flex-1 whitespace-nowrap" onClick={() => open(draft ?? draftFromGroup(g, isKnown))}>Edytuj plan</Button>
               {!active && (
                 <Button variant="secondary" className="flex-1 whitespace-nowrap" onClick={() => void run(coachApi.setActivePlan(clientId, g.key), `Aktywny plan: ${g.name}`)}>Ustaw jako aktywny</Button>
               )}
@@ -159,7 +172,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
           <h3 className="m-0 font-barlow font-bold text-[17px] line-clamp-2" style={{ color: "var(--gg-text)" }}>{d.name}</h3>
           <p className="m-0 mt-1 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Niewysłany szkic</p>
           <div className="flex gap-2 mt-3">
-            <Button variant="secondary" className="flex-1" onClick={() => setEditing(d)}>Dokończ</Button>
+            <Button variant="secondary" className="flex-1" onClick={() => open(d)}>Dokończ</Button>
             <Button variant="ghost" onClick={() => { discardDraft(coachId, clientId, d.key); setData({ ...data }); }}>Usuń szkic</Button>
           </div>
         </div>
@@ -182,7 +195,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
       <Modal isOpen={asked === "mine"} onClose={() => setAsked(null)} title="Użyj mojego planu" subtitle="Podopieczny dostanie własną kopię" maxWidth="sm">
         <div className="flex flex-col gap-2 overflow-y-auto" style={{ maxHeight: "50vh" }}>
           {mine.map((g) => (
-            <Button key={g.key} variant="secondary" fullWidth onClick={() => { setAsked(null); setEditing(copyAsDraft(g, isKnown)); }}>{g.name}</Button>
+            <Button key={g.key} variant="secondary" fullWidth onClick={() => { setAsked(null); setEditing(copyAsDraft(g, isKnown, nameOf)); }}>{g.name}</Button>
           ))}
         </div>
       </Modal>
@@ -197,8 +210,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
         onConfirm={() => {
           const g = deleting!;
           setDeleting(null);
-          discardDraft(coachId, clientId, g.key);
-          void run(coachApi.deletePlan(clientId, g.key), "Usunięto plan");
+          void run(coachApi.deletePlan(clientId, g.key).then(() => discardDraft(coachId, clientId, g.key)), "Usunięto plan");
         }}
       />
       <ConfirmModal

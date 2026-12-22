@@ -27,6 +27,8 @@ export interface ClientDraft {
   /** A one-day plan: its only day has the plan's name. */
   oneDay: boolean;
   days: DraftDay[];
+  /** What was left out of the draft and why, for the coach to read. */
+  note?: string;
   /** The plan as the coach loaded it. */
   before: { name: string; version: number; days: ChangeDay[]; base: PublishBody["base"] };
 }
@@ -70,7 +72,20 @@ const asNew = (d: ClientDraft): ClientDraft => ({
 });
 
 /** "Daj jej mój plan": the coach's plan as a new one for the trainee. */
-export const copyAsDraft = (group: PlanGroup<WorkoutPlan>, isKnown: Known): ClientDraft => asNew(draftFromGroup(group, isKnown));
+export const copyAsDraft = (group: PlanGroup<WorkoutPlan>, isKnown: Known, nameOf: (id: string) => string | undefined = () => undefined): ClientDraft =>
+  withoutUnknownAlternatives(asNew(draftFromGroup(group, () => true)), isKnown, nameOf);
+
+/** The server refuses alternatives the trainee does not have, and the editor cannot show them: left out, and said so. */
+export function withoutUnknownAlternatives(draft: ClientDraft, isKnown: Known, nameOf: (id: string) => string | undefined): ClientDraft {
+  const gone = new Set(draft.days.flatMap((d) => d.items.flatMap((i) => i.alternativeExerciseIds ?? [])).filter((id) => !isKnown(id)));
+  if (gone.size === 0) return draft;
+  const names = [...gone].flatMap((id) => nameOf(id) ?? []);
+  return {
+    ...draft,
+    note: `Bez zamienników, których ta osoba nie ma${names.length > 0 ? `: ${names.join(", ")}` : ""}`,
+    days: draft.days.map((d) => ({ ...d, items: d.items.map((i) => ({ ...i, alternativeExerciseIds: (i.alternativeExerciseIds ?? []).filter(isKnown) })) })),
+  };
+}
 
 export const newDay = (name: string): DraftDay => ({ key: crypto.randomUUID(), id: null, name, shortName: null, optional: false, items: [] });
 
@@ -88,6 +103,18 @@ const dayName = (draft: ClientDraft, day: DraftDay) => (draft.oneDay ? draft.nam
 
 export const draftChanges = (draft: ClientDraft): PlanChanges =>
   planChanges(draft.before.days, draft.days.map((d) => changeDay(d.id, dayName(draft, d), d.optional, d.items)));
+
+/** The trainee's plan already is what the draft says: an earlier send was saved, only its answer got lost. */
+export function isSamePlan(draft: ClientDraft, group: PlanGroup<WorkoutPlan>, isKnown: Known): boolean {
+  const now = draftFromGroup(group, isKnown);
+  const asDay = (d: ClientDraft, i: number) => changeDay("same", dayName(d, d.days[i]!), d.days[i]!.optional, d.days[i]!.items);
+  return (
+    now.name === draft.name.trim() &&
+    now.oneDay === draft.oneDay &&
+    now.days.length === draft.days.length &&
+    draft.days.every((_, i) => planChanges([asDay(now, i)], [asDay(draft, i)]).days.length === 0)
+  );
+}
 
 export function hasChanges(draft: ClientDraft): boolean {
   if (draft.planKey === null) return true;
