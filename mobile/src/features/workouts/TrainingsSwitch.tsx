@@ -9,13 +9,13 @@ const VIEWS = [
 
 /**
  * "Treningi | Statystyki" on top of the Historia tab (ADR 057, 063): the two screens stay separate routes and this strip
- * switches between them, in the theme's tab look (pill, underline or boxes) like the exercise tabs. Same as the PWA's TrainingsSwitch.
+ * switches between them, in the theme's tab look (pill, underline or boxes) without the accent fill in the "pill" themes (ADR 078). Same as the PWA's TrainingsSwitch.
  */
 export function TrainingsSwitch({ value }: { value: "trainings" | "stats" }) {
   const router = useRouter();
   return (
     <View style={styles.wrap}>
-      <Segments testID="trainings-switch" options={VIEWS} value={value} onChange={(id) => router.navigate(`/${id}`)} />
+      <Segments quiet testID="trainings-switch" options={VIEWS} value={value} onChange={(id) => router.navigate(`/${id}`)} />
     </View>
   );
 }

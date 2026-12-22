@@ -1,7 +1,8 @@
 /**
- * Filters of the completed workouts on Historia → Treningi (ADR 063). Same module as
+ * Filters and months of the completed workouts on Historia → Treningi (ADR 063, 078). Same module as
  * `frontend/src/utils/historyFilter.ts`; fixture `shared/parity/historyFilter.json`.
  */
+import { workoutsWord } from "./formatters";
 import { localDayNumber } from "./weeklyStreak";
 
 export type HistoryPeriod = "all" | "month" | "3months" | "year";
@@ -43,10 +44,6 @@ const DAY_MS = 86_400_000;
 const gymKey = (w: FilterWorkout) => w.gymId ?? w.gymName ?? null;
 /** Lower case without Polish marks, so "lawka" finds "ławka". */
 const norm = (s: string) => s.toLocaleLowerCase("pl").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ł/g, "l");
-
-/** How many filters other than the period are set (the badge on "Filtry"). */
-export const activeFilterCount = (f: HistoryFilter): number =>
-  [f.planId, f.exerciseId, f.gym].filter((v) => v !== null).length + (f.query.trim() ? 1 : 0);
 
 /** The completed workouts that pass every set filter; the period counts local calendar days up to `now`. */
 export function filterHistory<W extends FilterWorkout>(workouts: readonly W[], f: HistoryFilter, now: Date, timeZone?: string): W[] {
@@ -99,16 +96,49 @@ export function historyOptions(workouts: readonly FilterWorkout[], planNames: Re
   };
 }
 
-/** How many options a filter group shows before its search narrows them (ADR 063). */
-export const OPTIONS_SHOWN = 6;
-
-/**
- * The chips of one filter group: with an empty `query` the OPTIONS_SHOWN most used, else every option whose name has
- * all the words (marks ignored); the selected option is always kept, first when it would be cut.
- */
-export function visibleOptions(items: readonly HistoryOption[], query: string, selected: string | null): HistoryOption[] {
+/** The options of one filter list whose name has every word of `query` (marks ignored), in order; all for an empty one. */
+export function searchOptions(items: readonly HistoryOption[], query: string): HistoryOption[] {
   const words = norm(query).split(/\s+/).filter(Boolean);
-  const hits = words.length ? items.filter((o) => words.every((w) => norm(o.name).includes(w))) : items.slice(0, OPTIONS_SHOWN);
-  const chosen = items.find((o) => o.id === selected);
-  return chosen && !hits.includes(chosen) ? [chosen, ...hits] : hits;
+  return items.filter((o) => words.every((w) => norm(o.name).includes(w)));
+}
+
+export interface HistoryFilterChip {
+  /** The field of the filter this chip clears. */
+  key: keyof HistoryFilter;
+  label: string;
+}
+/** The set filters as the removable labels above the list (ADR 078). */
+export function filterChips(f: HistoryFilter, options: ReturnType<typeof historyOptions>): HistoryFilterChip[] {
+  const name = (items: readonly HistoryOption[], id: string, fallback: string) => items.find((o) => o.id === id)?.name ?? fallback;
+  const chips: HistoryFilterChip[] = [];
+  if (f.period !== "all") chips.push({ key: "period", label: HISTORY_PERIODS.find((p) => p.id === f.period)!.label });
+  if (f.exerciseId !== null) chips.push({ key: "exerciseId", label: name(options.exercises, f.exerciseId, "Ćwiczenie") });
+  if (f.planId !== null) chips.push({ key: "planId", label: name(options.plans, f.planId, "Plan") });
+  if (f.gym !== null) chips.push({ key: "gym", label: name(options.gyms, f.gym, "Siłownia") });
+  if (f.query.trim()) chips.push({ key: "query", label: `„${f.query.trim()}”` });
+  return chips;
+}
+
+/** The button that closes the filter window and shows the list. */
+export const resultsLabel = (n: number): string => (n === 0 ? "Brak treningów" : `Pokaż ${n} ${workoutsWord(n)}`);
+
+const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+const WEEKDAYS = ["nd", "pon", "wt", "śr", "czw", "pt", "sob"];
+
+export interface HistoryMonth<W> {
+  key: string;
+  /** "Grudzień 2026". */
+  label: string;
+  rows: Array<{ workout: W; day: number; weekday: string }>;
+}
+/** The already sorted workouts by local month, with the day of each row (ADR 078). */
+export function historyMonths<W extends { workoutDate: string }>(workouts: readonly W[], timeZone?: string): HistoryMonth<W>[] {
+  const months: HistoryMonth<W>[] = [];
+  for (const workout of workouts) {
+    const d = new Date(localDayNumber(new Date(workout.workoutDate), timeZone) * DAY_MS);
+    const key = d.toISOString().slice(0, 7);
+    if (months.at(-1)?.key !== key) months.push({ key, label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, rows: [] });
+    months.at(-1)!.rows.push({ workout, day: d.getUTCDate(), weekday: WEEKDAYS[d.getUTCDay()]! });
+  }
+  return months;
 }

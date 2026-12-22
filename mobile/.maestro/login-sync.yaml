@@ -32,5 +32,5 @@ appId: com.gymgate.app
 - assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
 - assertVisible: "Od najnowszych"
 - scrollUntilVisible:
-    element: "Barki i ramiona.*"
+    element: ".*Barki i ramiona.*"
     timeout: 30000

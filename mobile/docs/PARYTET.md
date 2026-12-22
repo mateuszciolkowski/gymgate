@@ -801,3 +801,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CV5 „Wpisz sam”: ostatni ciężar na szaro, −/+ liczą od niego, puste pole nie zapisuje podpowiedzi — fixture `setStep.json`, `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CV6 Propozycja timera przerwy raz na urządzenie, bez blokowania — fixture `restTimer.json`, testy jak CV3; apka na urządzeniu niesprawdzona
 - [x] CV7 Niewykorzystana notatka wraca po usunięciu ćwiczenia z trwającego treningu albo tego treningu — `workout.repository` (backend), `repositories.test.ts` (apka)
+
+## CW. Zwarte Ćwiczenia i Historia (ADR 078, D-107)
+
+- [~] CW1 Ćwiczenia: wiersz ze zdjęciem, partią, sprzętem, ostatnim wynikiem i rekordem; zdjęcie obok przycisku wiersza, nie w nim — fixture `exerciseResult.json`, `ExerciseList.test.tsx` / `exercises.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CW2 Historia: treningi po miesiącach, trening w toku w jednym wierszu, „Filtruj” i sortowanie w jednym rzędzie — fixture `historyFilter.json` (`months`), `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] CW3 „Filtruj” (zastępuje panel z CS2): okno z listami jako drugi krok, licznik wyników, chipy do usuwania — fixture `historyFilter.json` (`chips`, `search`, `resultsLabel`), testy jak CW2; apka na urządzeniu niesprawdzona

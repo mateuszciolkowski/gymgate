@@ -1,5 +1,5 @@
 # Navigation through the bottom bar (Start, Treningi, Ćwiczenia, Plany; ADR 056) and the drawer (all six).
-# Needs the seeded account (the list shows "Historia sesji"); Ustawienia is the real screen now.
+# Needs the seeded account (the list shows "Filtruj"); Ustawienia is the real screen now.
 appId: com.gymgate.app
 ---
 - launchApp
@@ -10,13 +10,13 @@ appId: com.gymgate.app
 - assertVisible: "Zacznij trening|Trening w toku"
 - tapOn:
     id: "bar-tab-trainings"
-- assertVisible: "Historia sesji"
+- assertVisible: "Filtruj"
 - tapOn:
     id: "trainings-switch-stats"
 - assertVisible: "Statystyki"
 - tapOn:
     id: "trainings-switch-trainings"
-- assertVisible: "Historia sesji"
+- assertVisible: "Filtruj"
 - tapOn:
     id: "bar-tab-exercises"
 - assertVisible: "Ćwiczenia"
@@ -54,4 +54,4 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-trainings"
-- assertVisible: "Historia sesji"
+- assertVisible: "Filtruj"

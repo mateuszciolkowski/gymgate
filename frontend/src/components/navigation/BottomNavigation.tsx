@@ -1,5 +1,6 @@
 import { cloneElement, memo, useCallback, useEffect, useState, type ReactElement, type SVGProps } from "react";
-import type { TabType } from "@/types";
+import type { TabType, Workout } from "@/types";
+import { computeWorkoutElapsed } from "@/utils/workoutTimer";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
 import type { IconSet } from "@/hooks/useTheme";
@@ -9,8 +10,8 @@ interface BottomNavigationProps {
   onTabChange: (tab: TabType) => void;
   onAddWorkout: () => void;
   isWorkoutDetail?: boolean;
-  hasActiveWorkout?: boolean;
-  workoutStartedAt?: string | null;
+  /** The workout in progress, whose time shows in the centre. */
+  activeWorkout?: Workout | null;
 }
 
 /**
@@ -92,23 +93,15 @@ function formatElapsed(seconds: number): string {
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function WorkoutTimerPill({
-  onClick,
-  workoutStartedAt,
-}: {
-  onClick: () => void;
-  workoutStartedAt: string;
-}) {
-  const [elapsed, setElapsed] = useState(() =>
-    Math.max(0, Math.floor((Date.now() - new Date(workoutStartedAt).getTime()) / 1000)),
-  );
+/** The same time as on the workout's screen: an abandoned workout stops at its last activity. */
+function WorkoutTimerPill({ onClick, workout }: { onClick: () => void; workout: Workout }) {
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    const id = setInterval(() => {
-      setElapsed(Math.max(0, Math.floor((Date.now() - new Date(workoutStartedAt).getTime()) / 1000)));
-    }, 1000);
+    const id = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(id);
-  }, [workoutStartedAt]);
+  }, []);
+  const { elapsed } = computeWorkoutElapsed(workout, now);
 
   return (
     <button
@@ -137,8 +130,7 @@ export const BottomNavigation = memo(function BottomNavigation({
   onTabChange,
   onAddWorkout,
   isWorkoutDetail = false,
-  hasActiveWorkout = false,
-  workoutStartedAt,
+  activeWorkout,
 }: BottomNavigationProps) {
   const handleTabChange = useCallback(
     (tab: TabType) => onTabChange(tab),
@@ -176,8 +168,8 @@ export const BottomNavigation = memo(function BottomNavigation({
         {/* Two tabs, the centre action, two tabs (#248). Equal sides keep the action in the middle. */}
         <div className="flex flex-1 basis-0 justify-around">{navTabs.slice(0, 2).map(renderTab)}</div>
 
-        {hasActiveWorkout && workoutStartedAt ? (
-          <WorkoutTimerPill onClick={onAddWorkout} workoutStartedAt={workoutStartedAt} />
+        {activeWorkout ? (
+          <WorkoutTimerPill onClick={onAddWorkout} workout={activeWorkout} />
         ) : (
           <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
             <span

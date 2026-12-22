@@ -27,6 +27,8 @@ export const ExercisesScreen = memo(function ExercisesScreen({
         </div>
 
         <Button
+          variant="secondary"
+          aria-label="Nowe ćwiczenie"
           onClick={onAddExercise}
           icon={
             <ThemedIcon id="plus" size={15}>
@@ -37,7 +39,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
             </ThemedIcon>
           }
         >
-          Nowe ćwiczenie
+          Nowe
         </Button>
       </div>
 

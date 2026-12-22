@@ -73,7 +73,7 @@ appId: com.gymgate.app
     id: "exercise-search"
 - inputText: "picker nowe"
 - hideKeyboard
-- tapOn: "Picker Nowe"
+- tapOn: "Picker Nowe.*"
 - tapOn:
     id: "exercise-open-edit"
 - scrollUntilVisible:

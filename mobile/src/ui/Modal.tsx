@@ -27,6 +27,8 @@ export interface ModalProps {
   onSave?: () => void;
   /** Runs once the window is gone (after its fade-out), e.g. to open the next window: iOS cannot show one while another fades. */
   onDismiss?: () => void;
+  /** The window shows its second step: an arrow before the title and Android back return to the first one. */
+  onBack?: () => void;
 }
 
 const MAX_WIDTH = { sm: 384, md: 448, lg: 512, xl: 576 } as const;
@@ -43,6 +45,7 @@ export function Modal({
   dirty = false,
   onSave,
   onDismiss,
+  onBack,
 }: ModalProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -55,7 +58,7 @@ export function Modal({
       visible={isOpen}
       transparent
       animationType="fade"
-      onRequestClose={dismiss}
+      onRequestClose={onBack ?? dismiss}
       onDismiss={onDismiss}
       statusBarTranslucent
     >
@@ -74,6 +77,11 @@ export function Modal({
           >
             {title || showCloseButton ? (
               <View style={styles.header}>
+                {onBack ? (
+                  <Pressable hitSlop={8} accessibilityRole="button" accessibilityLabel="Wróć" testID="modal-back" onPress={onBack} style={styles.back}>
+                    <Icon name="chevronLeft" size={20} color={c.text} />
+                  </Pressable>
+                ) : null}
                 <View style={styles.titles}>
                   {title ? (
                     <Text numberOfLines={1} style={[styles.title, display(700, true), { color: c.text }]}>
@@ -126,6 +134,7 @@ const styles = StyleSheet.create({
   titles: { flex: 1 },
   title: { fontFamily: pwaBarlow[700], fontSize: 20, lineHeight: 30 },
   subtitle: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
+  back: { width: 32, height: 32, marginLeft: -6, alignItems: "center", justifyContent: "center" },
   close: {
     width: 32,
     height: 32,

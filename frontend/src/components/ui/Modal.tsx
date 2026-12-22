@@ -1,5 +1,6 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import { Button } from "./Button";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -16,6 +17,8 @@ export interface ModalProps {
   dirty?: boolean;
   /** The form's own save, which closes the dialog when it succeeds: adds "Zapisz i wyjdź" to that question. */
   onSave?: () => void;
+  /** The dialog shows its second step: an arrow before the title, Escape and the browser's "back" return to the first one. */
+  onBack?: () => void;
 }
 
 export function Modal({
@@ -28,13 +31,20 @@ export function Modal({
   showCloseButton = true,
   dirty = false,
   onSave,
+  onBack,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const [askDiscard, setAskDiscard] = useState(false);
   const dismiss = dirty ? () => setAskDiscard(true) : onClose;
 
-  useDialogBehavior(panelRef, isOpen, dismiss);
+  useDialogBehavior(panelRef, isOpen, onBack ?? dismiss);
+  const inStep = !!onBack;
+  useBackLayer(isOpen && inStep, () => onBack?.(), "dialog");
+  // The control that changed the step is gone, so focus would fall behind the dialog.
+  useEffect(() => {
+    if (isOpen) panelRef.current?.focus({ preventScroll: true });
+  }, [isOpen, inStep]);
 
   if (!isOpen) return null;
 
@@ -64,7 +74,20 @@ export function Modal({
       >
         {(title || showCloseButton) && (
           <div className="flex items-center justify-between gap-3 mb-5">
-            <div className="min-w-0">
+            {onBack && (
+              <button
+                type="button"
+                onClick={onBack}
+                className="gg-icon-btn hit-44 -ml-1.5 w-8 h-8 rounded-full border-none bg-transparent cursor-pointer flex items-center justify-center shrink-0"
+                style={{ color: "var(--gg-text)" }}
+                aria-label="Wróć"
+              >
+                <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </button>
+            )}
+            <div className="min-w-0 flex-1">
               {typeof title === "string" ? (
                 <h3 id={titleId} className="gg-modal-title font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
                   {title}

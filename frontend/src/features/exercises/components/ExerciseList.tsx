@@ -1,11 +1,13 @@
-import { useState, useMemo, type ReactNode } from "react";
+import { Fragment, useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
+import { SearchField } from "@/components/ui";
 import { ExerciseItem } from "./ExerciseItem";
+import { ExerciseRow } from "./ExerciseRow";
 import { MusclePickerModal } from "./MusclePickerModal";
 
 const NO_STATS: ExerciseStats[] = [];
@@ -100,47 +102,22 @@ export function ExerciseList({
     return plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
   }, [filtered, versions, similar, lastUsed, plain, lastWorkout]);
 
-  const renderItem = (exercise: Exercise, summary?: string) => (
-    <ExerciseItem
-      key={exercise.id}
-      exercise={exercise}
-      mode={mode}
-      stats={statsById.get(exercise.id)}
-      summary={summary}
-      onSelect={onSelectExercise}
-    />
-  );
+  const none: { exercise: Exercise; summary?: string }[] = [];
+  const plainItems = (list: Exercise[]) => list.map((exercise) => ({ exercise, summary: undefined }));
+  const grouped = lastWorkout.length + versions.length + similar.length + recent.length > 0;
+  const sections = [
+    { label: lastWorkout.length > 0 ? lastWorkoutLabel(workouts) : null, items: lastWorkout.length > 0 ? lastWorkout : none },
+    { label: "Inne wersje", items: plainItems(versions) },
+    { label: "Alternatywy", items: plainItems(similar) },
+    { label: "Ostatnio używane", items: plainItems(recent) },
+    { label: grouped ? "Pozostałe" : null, items: plainItems(rest) },
+  ].filter((s) => s.items.length > 0);
 
   return (
     <div className="flex flex-col">
       {/* Search */}
       <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <div
-          className="gg-input gg-look-row flex items-center gap-2.5 rounded-xl px-3.5 py-2.5"
-        >
-          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
-            <circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>
-          </svg>
-          <input
-            type="text"
-            placeholder="Szukaj ćwiczenia..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 border-none outline-none bg-transparent text-[14px]"
-            style={{ color: "var(--gg-text)", fontFamily: "'DM Sans', sans-serif" }}
-          />
-          {searchQuery && (
-            <button
-              type="button"
-              aria-label="Wyczyść wyszukiwanie"
-              onClick={() => setSearchQuery("")}
-              className="border-none bg-transparent cursor-pointer text-[12px]"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              ✕
-            </button>
-          )}
-        </div>
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia..." />
       </div>
 
       {/* Filters */}
@@ -183,19 +160,22 @@ export function ExerciseList({
                 : "Nie znaleziono ćwiczeń"}
           </div>
         ) : (
-          <>
-            {lastWorkout.length > 0 && <SectionLabel>{lastWorkoutLabel(workouts)}</SectionLabel>}
-            {lastWorkout.map(({ exercise, summary }) => renderItem(exercise, summary))}
-            {versions.length > 0 && <SectionLabel>Inne wersje</SectionLabel>}
-            {versions.map((e) => renderItem(e))}
-            {similar.length > 0 && <SectionLabel>Alternatywy</SectionLabel>}
-            {similar.map((e) => renderItem(e))}
-            {versions.length + similar.length + lastWorkout.length > 0 && recent.length === 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
-            {recent.length > 0 && <SectionLabel>Ostatnio używane</SectionLabel>}
-            {recent.map((e) => renderItem(e))}
-            {recent.length > 0 && rest.length > 0 && <SectionLabel>Pozostałe</SectionLabel>}
-            {rest.map((e) => renderItem(e))}
-          </>
+          sections.map((section) => (
+            <Fragment key={section.label ?? ""}>
+              {section.label && <SectionLabel>{section.label}</SectionLabel>}
+              {mode === "manage" ? (
+                <div className="gg-card gg-look-card overflow-hidden mb-2">
+                  {section.items.map(({ exercise }, i) => (
+                    <ExerciseRow key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />
+                  ))}
+                </div>
+              ) : (
+                section.items.map(({ exercise, summary }) => (
+                  <ExerciseItem key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} summary={summary} onSelect={onSelectExercise} />
+                ))
+              )}
+            </Fragment>
+          ))
         )}
       </div>
     </div>
