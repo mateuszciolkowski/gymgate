@@ -182,7 +182,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - A superset is `supersetGroup` on both items (`item.update` with only that field in the app,
   `PATCH /api/workouts/items/:itemId` in the PWA; null unlinks); no new endpoint.
 - Skipping adds the exercise to `skippedPlanExerciseIds`; skipping it again changes nothing.
-- Refusals: `400 Trening nie jest powiązany z planem` (no plan), `400 Ćwiczenie nie należy do planu tego treningu`.
+- The plan may change or be deleted during the workout: a skip of an exercise that left the plan is recorded, and an
+  offline workout whose plan was deleted meanwhile is saved without a plan, sets included.
+- Refusal: `404 Nie znaleziono ćwiczenia` (an exercise the user cannot see).
 
 ### Exercises, sets and notes
 
@@ -430,7 +432,9 @@ brakujący 404.
 - Superseria to `supersetGroup` na obu pozycjach (`item.update` tylko z tym polem w aplikacji,
   `PATCH /api/workouts/items/:itemId` w PWA; null rozłącza); bez nowego endpointu.
 - Pominięcie dodaje ćwiczenie do `skippedPlanExerciseIds`; ponowne pominięcie niczego nie zmienia.
-- Odmowy: `400 Trening nie jest powiązany z planem` (brak planu), `400 Ćwiczenie nie należy do planu tego treningu`.
+- Plan może się zmienić albo zniknąć w trakcie treningu: pominięcie ćwiczenia, którego nie ma już w planie, jest zapisywane,
+  a trening offline z planu usuniętego w międzyczasie zapisuje się bez planu, razem z seriami.
+- Odmowa: `404 Nie znaleziono ćwiczenia` (ćwiczenie niewidoczne dla użytkownika).
 
 ### Ćwiczenia, serie i notatki
 

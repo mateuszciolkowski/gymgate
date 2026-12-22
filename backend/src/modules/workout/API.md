@@ -310,7 +310,7 @@ Returns the first uncompleted exercise from the plan sorted by `orderInPlan`, ex
 }
 ```
 
-Adds `exerciseId` to `workout.skippedPlanExerciseIds`. Idempotent — subsequent calls with the same `exerciseId` do not change state.
+Adds `exerciseId` to `workout.skippedPlanExerciseIds`. Idempotent — subsequent calls with the same `exerciseId` do not change state. The exercise need not be in the plan any more (the plan may have changed or been deleted since the start); one the user cannot see gives 404.
 
 **Response (200):**
 

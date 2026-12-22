@@ -110,8 +110,14 @@ const workoutHandlers = {
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
-    // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts).
-    const plan = op.workoutPlanId ? await planService.planForNewWorkout(op.workoutPlanId, c.userId, op.workoutPlanVersion) : null;
+    // Throws NotFoundError when the plan is not visible to the user (same as POST /api/workouts). A plan deleted while
+    // the workout was offline is no reason to lose the workout and its sets: it is saved without the plan.
+    const plan = op.workoutPlanId
+      ? await planService.planForNewWorkout(op.workoutPlanId, c.userId, op.workoutPlanVersion).catch(async (error: unknown) => {
+          if (error instanceof NotFoundError && !(await repo.findPlanHead(op.workoutPlanId!))) return null;
+          throw error;
+        })
+      : null;
 
     const gym = await gymService.resolveGymLink(c.userId, op);
     await workoutRepo.createWorkout({

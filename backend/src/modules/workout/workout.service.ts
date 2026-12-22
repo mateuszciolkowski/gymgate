@@ -11,6 +11,7 @@ import type {
 import * as workoutRepo from "./workout.repository.js";
 import type { WriteStamp } from "./workout.repository.js";
 import { Prisma } from "@prisma/client";
+import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService } from "../plan/plan.service.js";
 import { gymRelation, resolveGymLink } from "../gym/gym.service.js";
 import { ownMachineId } from "../gym-machine/gymMachine.service.js";
@@ -565,15 +566,9 @@ export const skipPlanExercise = async (
   if (workout.userId !== userId) {
     throw new ForbiddenError("Brak uprawnień do tego treningu");
   }
-  if (!workout.plan) {
-    throw new BadRequestError("Trening nie jest powiązany z planem");
-  }
-
-  const planHasExercise = workout.plan.items.some(
-    (item) => item.exerciseId === exerciseId,
-  );
-  if (!planHasExercise) {
-    throw new BadRequestError("Ćwiczenie nie należy do planu tego treningu");
+  // The plan may have changed or gone since the workout started: any exercise the user can see may be skipped.
+  if (!workout.plan?.items.some((item) => item.exerciseId === exerciseId)) {
+    await new ExerciseService().getExerciseById(exerciseId, userId);
   }
 
   if (workout.skippedPlanExerciseIds.includes(exerciseId)) {
