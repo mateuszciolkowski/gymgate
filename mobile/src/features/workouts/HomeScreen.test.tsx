@@ -156,7 +156,7 @@ describe("HomeScreen: Waga tile", () => {
   it("no entry today: no extra button, the Waga tile is highlighted and opens the entry (ADR 061)", async () => {
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
-    expect(screen.getAllByLabelText("Dodaj dzisiejszą wagę")).toHaveLength(1);
+    expect(screen.getAllByLabelText(/Waga: .*Dodaj dzisiejszą wagę/)).toHaveLength(1);
     expect(tile().props.accessibilityHint).toBe("Brak wagi z dzisiaj");
     await fireEvent.press(tile());
     expect(screen.getByTestId("body-weight-input")).toBeOnTheScreen();

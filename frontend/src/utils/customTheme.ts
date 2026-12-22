@@ -37,7 +37,7 @@ export type CustomThemeColors = Record<
   | "bg" | "surface" | "surface2" | "surface3" | "border" | "border-med" | "border-strong"
   | "text" | "text-sub" | "text-muted" | "a1" | "a2" | "btn-bg" | "btn-hover" | "on-accent"
   | "tag-bg" | "tag-text" | "record-bg" | "record-text" | "nav-bg"
-  | "active-border" | "active-glow" | "active-bg" | "error",
+  | "active-border" | "on-active" | "active-glow" | "active-bg" | "error" | "success",
   string
 >;
 
@@ -134,8 +134,9 @@ export function customThemeColors({ mode, accent, tinted }: CustomThemeSettings)
     "tag-bg": surface2, "tag-text": textSub,
     "record-bg": rgba(a1, dark ? 0.08 : 0.1), "record-text": a2,
     "nav-bg": rgba(surface, 0.9),
-    "active-border": active, "active-glow": rgba(active, 0.12), "active-bg": rgba(active, 0.08),
+    "active-border": active, "on-active": "#000000", "active-glow": rgba(active, 0.12), "active-bg": rgba(active, 0.08),
     error: dark ? "#F26464" : "#C62828",
+    success: dark ? "#22C55E" : "#166534",
   };
 }
 

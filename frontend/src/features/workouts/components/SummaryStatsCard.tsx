@@ -46,7 +46,8 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
               type="button"
               data-testid={`summary-stat-${id}`}
               data-due={due || undefined}
-              aria-label={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
+              // The name is the visible label and value; the title adds what the tap does.
+              title={id === "bodyWeight" ? "Dodaj dzisiejszą wagę" : "Zmień statystyki"}
               onClick={id === "bodyWeight" ? onAddWeight : () => setPicking(tracking ? chosen.filter((x) => x !== "bodyWeight") : chosen)}
               className={`gg-stat relative flex-1 min-w-0 num-tabular text-center cursor-pointer bg-transparent border-0 p-0 transition-transform active:scale-[0.98] ${i > 0 ? "ml-3 border-l" : ""} ${due ? "rounded-xl -my-1.5 px-2.5 py-1.5" : i > 0 ? "pl-3" : ""}`}
               style={

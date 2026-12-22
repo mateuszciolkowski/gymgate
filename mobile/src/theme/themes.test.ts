@@ -101,4 +101,21 @@ describe("generated themes", () => {
       }
     }
   });
+
+  it("keeps the text on activeBorder and the 'added' colour readable in every theme (WCAG 1.4.3)", () => {
+    const luminance = (hex: string) =>
+      [1, 3, 5]
+        .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const contrast = (a: string, b: string) => {
+      const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+      return (hi + 0.05) / (lo + 0.05);
+    };
+    for (const name of THEME_NAMES) {
+      const c = themes[name].colors;
+      expect([name, contrast(c.onActive, c.activeBorder) >= 4.5]).toEqual([name, true]);
+      for (const ground of [c.surface, c.surface2]) expect([name, ground, contrast(c.success, ground) >= 4.5]).toEqual([name, ground, true]);
+    }
+  });
 });

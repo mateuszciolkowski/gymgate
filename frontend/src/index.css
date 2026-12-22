@@ -89,6 +89,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -120,6 +122,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -150,6 +154,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #34D399;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(52, 211, 153, 0.12);
   --gg-active-bg:      rgba(52, 211, 153, 0.08);
   --gg-error:          #F26464;
@@ -180,6 +186,8 @@
   --gg-shadow:         none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border:  #F5A524;
+  --gg-on-active:  #000000;
+  --gg-success:  #22C55E;
   --gg-active-glow:    rgba(245, 165, 36, 0.12);
   --gg-active-bg:      rgba(245, 165, 36, 0.08);
   --gg-error:          #F26464;
@@ -210,6 +218,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -240,6 +250,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -270,6 +282,8 @@
   --gg-shadow:         0 1px 2px rgba(0, 0, 0, 0.05), 0 2px 10px rgba(0, 0, 0, 0.04);
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.12);
   --gg-active-border:  #B45309;
+  --gg-on-active:  #FFFFFF;
+  --gg-success:  #166534;
   --gg-active-glow:    rgba(180, 83, 9, 0.12);
   --gg-active-bg:      rgba(180, 83, 9, 0.08);
   --gg-error:          #C92A2A;
@@ -302,6 +316,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #38BDF8;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(56, 189, 248, 0.12);
   --gg-active-bg: rgba(56, 189, 248, 0.08);
   --gg-error: #F26464;
@@ -365,6 +381,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #38BDF8;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(56, 189, 248, 0.12);
   --gg-active-bg: rgba(56, 189, 248, 0.08);
   --gg-error: #C62828;
@@ -428,6 +446,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #5EC8E5;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(94, 200, 229, 0);
   --gg-active-bg: rgba(94, 200, 229, 0.08);
   --gg-error: #F26464;
@@ -491,6 +511,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #5EC8E5;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(94, 200, 229, 0);
   --gg-active-bg: rgba(94, 200, 229, 0.08);
   --gg-error: #C62828;
@@ -554,6 +576,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #4FE3C1;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(79, 227, 193, 0.12);
   --gg-active-bg: rgba(79, 227, 193, 0.08);
   --gg-error: #F26464;
@@ -617,6 +641,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #4FE3C1;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(79, 227, 193, 0.12);
   --gg-active-bg: rgba(79, 227, 193, 0.08);
   --gg-error: #C62828;
@@ -680,6 +706,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 28px rgba(0, 0, 0, 0.50);
   --gg-active-border: #F2C230;
+  --gg-on-active: #000000;
+  --gg-success: #22C55E;
   --gg-active-glow: rgba(242, 194, 48, 0.12);
   --gg-active-bg: rgba(242, 194, 48, 0.08);
   --gg-error: #F26464;
@@ -748,6 +776,8 @@
   --gg-shadow: none;
   --gg-shadow-elevated: 0 8px 24px rgba(0, 0, 0, 0.14);
   --gg-active-border: #F2C230;
+  --gg-on-active: #000000;
+  --gg-success: #166534;
   --gg-active-glow: rgba(242, 194, 48, 0.12);
   --gg-active-bg: rgba(242, 194, 48, 0.08);
   --gg-error: #C62828;
@@ -1010,6 +1040,15 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
+/* Focus in a text field (WCAG 2.4.7). The fields and their .gg-input wrappers turn the browser's outline off, so this
+   ring is the only sign of focus in the classic themes; unlayered, so it wins over the outline-none utility. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea):focus-visible,
+.gg-input:focus-within {
+  outline: 2px solid var(--gg-a1);
+  outline-offset: 1px;
+}
+.gg-input input:focus-visible { outline: none; }
+
 /* Tabular numbers utility for weights, reps, timers */
 .num-tabular,
 [data-tabular="true"] {
@@ -1070,6 +1109,12 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
     transition-duration: 0.01ms !important;
   }
 }
+
+/* A button whose hit area is its nearest positioned ancestor, e.g. a whole card header. Other buttons there need z-index. */
+.gg-stretched { min-height: 0; }
+.gg-stretched::after { content: ""; position: absolute; inset: 0; }
+.gg-stretched:focus-visible { outline: none; }
+.gg-stretched:focus-visible::after { outline: 2px solid var(--gg-a1); outline-offset: -2px; border-radius: var(--gg-radius-lg); }
 
 /* ─── TOUCH TARGET (>= 44x44, issue #168) ───────────────────
    Keeps the visual size of a small control but extends its hit area to 44x44

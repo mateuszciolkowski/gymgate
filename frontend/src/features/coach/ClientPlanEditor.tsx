@@ -4,6 +4,8 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSo
 import { Button, ConfirmModal, FormField, IconButton, Modal, ScreenHeader, Switch, TextField } from "@/components/ui";
 import { SortableDay } from "@/features/plans/components/PlanEditScreen";
 import { PlanItemsEditor } from "@/features/plans/components/PlanItemsEditor";
+import { useBackLayer } from "@/hooks/useBackLayer";
+import { useViewScroll } from "@/hooks/useViewScroll";
 import type { Exercise } from "@/types";
 import { ApiResponseError, OfflineError } from "@/utils/account";
 import { setFormDirty } from "@/utils/leaveGuard";
@@ -41,6 +43,9 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
   const [kept, setKept] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  useBackLayer(true, () => (dayKey ? setDayKey(null) : requestLeave(onClose)), "inner");
+  useBackLayer(dayKey !== null, () => setDayKey(null), "inner");
+  useViewScroll(dayKey ?? "plan", dayKey ? 1 : 0);
   const formId = useRef(Symbol("coach-draft"));
   const sent = useRef(false);
   const known = new Set(exercises.map((e) => e.id));

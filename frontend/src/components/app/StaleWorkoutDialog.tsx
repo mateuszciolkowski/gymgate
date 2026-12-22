@@ -1,5 +1,6 @@
-import { useEffect } from "react";
+import { useRef } from "react";
 import { Button } from "@/components/ui";
+import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import type { Workout } from "@/types";
 import { computeWorkoutLastActivity } from "@/utils/workoutTimer";
 
@@ -10,14 +11,9 @@ interface StaleWorkoutDialogProps {
 }
 
 export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWorkoutDialogProps) {
-  // Escape is the safe answer: keep the workout running.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onDismiss();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onDismiss]);
+  // Escape and "back" are the safe answer: keep the workout running.
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogBehavior(panelRef, true, onDismiss);
 
   const lastActivity = computeWorkoutLastActivity(workout);
   const diffMs = Date.now() - lastActivity;
@@ -29,10 +25,12 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
 
   return (
     <div
+      ref={panelRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="Trening się skończył?"
-      className="fixed inset-0 z-50 flex items-end justify-center pb-8 px-4"
+      className="outline-none fixed inset-0 z-50 flex items-end justify-center pb-8 px-4"
       style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
     >
       <div
@@ -61,10 +59,10 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
           </p>
         )}
         <div className="flex gap-2 mt-4">
-          <Button variant="secondary" size="sm" className="flex-1" onClick={onDismiss}>
+          <Button variant="secondary" size="md" className="flex-1" onClick={onDismiss}>
             Kontynuuj
           </Button>
-          <Button size="sm" className="flex-1" onClick={onComplete}>
+          <Button size="md" className="flex-1" onClick={onComplete}>
             Zakończ trening
           </Button>
         </div>

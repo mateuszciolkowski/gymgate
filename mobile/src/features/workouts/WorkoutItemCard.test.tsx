@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, within } from "@testing-library/react-native";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
 import { ThemeProvider } from "@/theme";
@@ -274,6 +274,14 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     enable({ sets: { e1: 2 } });
     await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets: [set(1), set(2)] }, canEdit: false })} />);
     expect(screen.getByTestId("item-sets-progress-1")).toHaveTextContent("· ✓ 2/2 serie");
+  });
+
+  it("the header says whether it is open, and '⋯' lies beside it, not inside", async () => {
+    await renderThemed(<WorkoutItemCard {...props()} />);
+    const header = screen.getByTestId("item-header-1");
+    expect(header.props.accessibilityState).toMatchObject({ expanded: true });
+    expect(within(header).queryByTestId("item-more-1")).toBeNull();
+    expect(screen.getByTestId("item-more-1")).toBeOnTheScreen();
   });
 
   it("shows a saved set's weight with the decimal comma (#193)", async () => {

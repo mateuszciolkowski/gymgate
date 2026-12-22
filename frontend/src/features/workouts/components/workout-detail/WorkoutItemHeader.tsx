@@ -68,13 +68,8 @@ export function WorkoutItemHeader({
   };
   return (
     <>
-      <div
-        role="button"
-        tabIndex={0}
-        onClick={onToggle}
-        onKeyDown={(e) => e.key === "Enter" && onToggle()}
-        className="w-full text-left cursor-pointer transition-colors p-4"
-      >
+      {/* The name is the toggle, stretched over the whole header; the photo and "⋯" lie above it as buttons of their own. */}
+      <div className="relative w-full text-left transition-colors p-4">
         <div className="flex items-start gap-2">
           <span
             data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
@@ -87,7 +82,15 @@ export function WorkoutItemHeader({
             className="font-barlow font-bold text-[15px] leading-snug break-words min-w-0"
             style={{ color: "var(--gg-text)" }}
           >
-            {item.exercise.name}
+            <button
+              type="button"
+              aria-expanded={isExpanded}
+              onClick={onToggle}
+              className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
+              style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
+            >
+              {item.exercise.name}
+            </button>
           </h3>
         </div>
         {machineChip && (
@@ -113,15 +116,16 @@ export function WorkoutItemHeader({
             </PartTags>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={32} />
+            <span className="relative z-[1] flex empty:hidden">
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={32} />
+            </span>
             {(canSwap || canEdit) && (
               <button
                 type="button"
                 data-testid={`workout-item-more-${item.id}`}
                 aria-label="Więcej akcji"
-                onClick={(e) => { e.stopPropagation(); setActionsOpen(true); }}
-                onKeyDown={(e) => e.stopPropagation()}
-                className="gg-icon-btn gg-look-fill hit-44 w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
+                onClick={() => setActionsOpen(true)}
+                className="gg-icon-btn gg-look-fill hit-44 z-[1] w-8 h-8 rounded-lg border-none cursor-pointer flex items-center justify-center transition-colors"
                 style={{ color: "var(--gg-text-muted)", minHeight: 32 }}
               >
                 <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">

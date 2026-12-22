@@ -1,13 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import { Button } from "./Button";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-
-const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-
-// Open dialogs, the top one last: Escape and Tab belong to it alone when one opens over another.
-const openDialogs: object[] = [];
 
 export interface ModalProps {
   isOpen: boolean;
@@ -39,55 +34,7 @@ export function Modal({
   const [askDiscard, setAskDiscard] = useState(false);
   const dismiss = dirty ? () => setAskDiscard(true) : onClose;
 
-  useEffect(() => {
-    if (!isOpen) return;
-    openDialogs.push(panelRef);
-    return () => void openDialogs.splice(openDialogs.indexOf(panelRef), 1);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && openDialogs.at(-1) === panelRef) {
-        if (dirty) setAskDiscard(true);
-        else onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose, dirty]);
-
-  // Focus moves into the dialog on open and returns to the trigger on close;
-  // Tab is kept inside the dialog while it is open.
-  useEffect(() => {
-    if (!isOpen) return;
-    const trigger = document.activeElement as HTMLElement | null;
-    const panel = panelRef.current;
-    panel?.focus({ preventScroll: true });
-    const handleTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !panel || openDialogs.at(-1) !== panelRef) return;
-      const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      const first = items[0];
-      const last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === panel)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", handleTab);
-    return () => {
-      document.removeEventListener("keydown", handleTab);
-      if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true });
-    };
-  }, [isOpen]);
+  useDialogBehavior(panelRef, isOpen, dismiss);
 
   if (!isOpen) return null;
 

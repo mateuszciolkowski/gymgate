@@ -82,78 +82,84 @@ export function WorkoutItemHeader({
     setMoreOpen(false);
     setTimeout(flushOpen, 400);
   };
+  const buttons = 1 + (item.exercise.photos?.length ? 1 : 0) + (canSwap || canEdit ? 1 : 0);
+  const buttonsWidth = buttons * (BUTTON + BUTTONS_GAP);
   return (
     <>
-      <Pressable
-        accessibilityRole="button"
-        testID={`item-header-${number}`}
-        onPress={onToggle}
-        style={styles.header}
-      >
-        <View style={styles.nameRow}>
-          <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
-            {supersetLabel ?? `#${number}`}
-          </Text>
-          <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
-            {item.exercise.name}
-          </Text>
-        </View>
-        {machineChip ? (
-          <View testID={`item-machine-chip-${number}`} style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
-            <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
-              {machineChip}
+      <View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: isExpanded }}
+          testID={`item-header-${number}`}
+          onPress={onToggle}
+          style={styles.header}
+        >
+          <View style={styles.nameRow}>
+            <Text style={[styles.numberChip, { backgroundColor: c.surface2, color: c.textSub }]}>
+              {supersetLabel ?? `#${number}`}
+            </Text>
+            <Text numberOfLines={2} style={[styles.name, display(700, true), { color: c.text }]}>
+              {item.exercise.name}
             </Text>
           </View>
-        ) : null}
-        <View style={styles.row2}>
-          <View style={styles.tags}>
-            {mainPartLabels(item.exercise).map((p) => (
-              <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
-                {p}
+          {machineChip ? (
+            <View testID={`item-machine-chip-${number}`} style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+              <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
+                {machineChip}
               </Text>
-            ))}
-            <Text testID={`item-sets-progress-${number}`} style={[styles.count, { color: reached ? c.a2 : c.textMuted }]}>
-              · {reached ? "✓ " : ""}{done}/{target} {setsWord(target)}
-            </Text>
+            </View>
+          ) : null}
+          <View style={[styles.row2, { paddingRight: buttonsWidth }]}>
+            <View style={styles.tags}>
+              {mainPartLabels(item.exercise).map((p) => (
+                <Text key={p} style={[styles.tag, { color: c.tagText, backgroundColor: c.tagBg }]}>
+                  {p}
+                </Text>
+              ))}
+              <Text testID={`item-sets-progress-${number}`} style={[styles.count, { color: reached ? c.a2 : c.textMuted }]}>
+                · {reached ? "✓ " : ""}{done}/{target} {setsWord(target)}
+              </Text>
+            </View>
           </View>
-          <View style={styles.headerButtons}>
-            <ExercisePhotoButton
-              photos={item.exercise.photos}
-              exerciseName={item.exercise.name}
-              thumbnail
-              size={32}
-            />
-            {canSwap || canEdit ? (
-              <Pressable
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Więcej akcji"
-                testID={`item-more-${number}`}
-                onPress={() => setMoreOpen(true)}
-                style={[styles.headerButton, { backgroundColor: c.surface2 }]}
-              >
-                <Icon name="more" color={c.textMuted} />
-              </Pressable>
-            ) : null}
-            <View style={[styles.headerButton, { backgroundColor: c.surface2 }]}>
-              <View style={{ transform: [{ rotate: isExpanded ? "180deg" : "0deg" }] }}>
-                <Icon name="chevronDown" color={c.textMuted} />
-              </View>
+        </Pressable>
+        {/* Over the toggle, not inside it: a button nested in a button cannot be reached with VoiceOver or TalkBack. */}
+        <View style={styles.headerButtons} pointerEvents="box-none">
+          <ExercisePhotoButton
+            photos={item.exercise.photos}
+            exerciseName={item.exercise.name}
+            thumbnail
+            size={BUTTON}
+          />
+          {canSwap || canEdit ? (
+            <Pressable
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Więcej akcji"
+              testID={`item-more-${number}`}
+              onPress={() => setMoreOpen(true)}
+              style={[styles.headerButton, { backgroundColor: c.surface2 }]}
+            >
+              <Icon name="more" color={c.textMuted} />
+            </Pressable>
+          ) : null}
+          <View pointerEvents="none" style={[styles.headerButton, { backgroundColor: c.surface2 }]}>
+            <View style={{ transform: [{ rotate: isExpanded ? "180deg" : "0deg" }] }}>
+              <Icon name="chevronDown" color={c.textMuted} />
             </View>
           </View>
         </View>
-        {item.previousNote ? (
-          <View
-            style={[styles.carry, { backgroundColor: c.surface2, borderColor: c.border }]}
-            testID={`item-previous-note-${number}`}
-          >
-            <Text style={[styles.carryLabel, { color: c.a2 }]}>Uwaga:</Text>
-            <Text numberOfLines={1} style={[styles.carryText, { color: c.textSub }]}>
-              {`"${item.previousNote}"`}
-            </Text>
-          </View>
-        ) : null}
-      </Pressable>
+      </View>
+      {item.previousNote ? (
+        <View
+          style={[styles.carry, { backgroundColor: c.surface2, borderColor: c.border }]}
+          testID={`item-previous-note-${number}`}
+        >
+          <Text style={[styles.carryLabel, { color: c.a2 }]}>Uwaga:</Text>
+          <Text numberOfLines={1} style={[styles.carryText, { color: c.textSub }]}>
+            {`"${item.previousNote}"`}
+          </Text>
+        </View>
+      ) : null}
       <Modal
         isOpen={moreOpen}
         onClose={() => setMoreOpen(false)}
@@ -245,6 +251,10 @@ export function WorkoutItemHeader({
   );
 }
 
+/** Side of the header's photo, "⋯" and chevron. */
+const BUTTON = 32;
+const BUTTONS_GAP = 6;
+
 const styles = StyleSheet.create({
   header: { padding: 16 },
   nameRow: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
@@ -253,8 +263,7 @@ const styles = StyleSheet.create({
   row2: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
+    minHeight: BUTTON,
     marginTop: 8,
   },
   numberChip: {
@@ -294,7 +303,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 6,
-    marginTop: 10,
+    marginTop: -6,
+    marginHorizontal: 16,
+    marginBottom: 16,
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 8,
@@ -308,14 +319,14 @@ const styles = StyleSheet.create({
     fontSize: typeScale.label,
     lineHeight: 16.5,
   },
-  headerButtons: { flexDirection: "row", alignItems: "center", gap: 6 },
+  headerButtons: { position: "absolute", right: 16, bottom: 16, flexDirection: "row", alignItems: "center", gap: BUTTONS_GAP },
   actions: { gap: 10 },
   info: { paddingHorizontal: 4, gap: 2 },
   infoLine: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, fontVariant: ["tabular-nums"] },
   infoValue: { fontFamily: fonts.dmSans[600] },
   headerButton: {
-    width: 32,
-    height: 32,
+    width: BUTTON,
+    height: BUTTON,
     borderRadius: 8,
     alignItems: "center",
     justifyContent: "center",

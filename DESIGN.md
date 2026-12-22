@@ -95,6 +95,7 @@ Cztery stopnie prawie czarnej zieleni i jeden akcent.
 - **Akcent** (`--gg-a1`, `--gg-btn-bg`): główna akcja, bieżący wybór, ukończony stan. Tekst w akcencie to `--gg-a2`.
 - **Aktywny** (`--gg-active-*`, bursztyn): coś trwa albo czeka, na przykład baner planu.
 - **Błąd** (`--gg-error`): błędy i usuwanie, zawsze z tekstem.
+- **Dodane** (`--gg-success`): rzeczy dodane, zawsze z „+”. Tekst na `--gg-active-border` ma kolor `--gg-on-active`.
 - **Neutralne**: tło, karta, wiersz i pole, element wciśnięty (`--gg-bg`, `--gg-surface`, `--gg-surface2`, `--gg-surface3`).
 
 **The Token Rule.** Kolor w komponencie to zawsze zmienna `--gg-*` (PWA) albo `theme.colors.*` (aplikacja). Wpisany hex psuje pozostałe motywy.

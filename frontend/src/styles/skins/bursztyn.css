@@ -49,6 +49,9 @@
   background: var(--bz-ink);
   animation: bz-blink 1.1s steps(1) infinite;
 }
+/* The workout's name shares its row with the timer: no room for the cursor. */
+:is(.bursztyn-dark, .bursztyn-light) h1.gg-bar-title { padding-right: 0; letter-spacing: 0; }
+:is(.bursztyn-dark, .bursztyn-light) h1.gg-bar-title::after { content: none; }
 @keyframes bz-blink { 50% { opacity: 0; } }
 
 /* Section labels: [UPPERCASE IN BRACKETS]. */
@@ -142,30 +145,17 @@
 }
 :is(.bursztyn-dark, .bursztyn-light) .gg-set-unit { text-transform: uppercase; letter-spacing: 0.06em; font-size: 10.5px; }
 
-/* Timer: a flat dark LCD window with amber digits, in both variants. */
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card {
-  background: var(--bz-lcd);
-  border: 1px solid #4A3500;
-  box-shadow: 0 0 0 3px var(--bz-bezel);
-}
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-section-label { color: var(--bz-lcd-sub) !important; }
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-section-label::before,
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-section-label::after { color: var(--bz-lcd-text); }
+/* Timer in the workout's top bar (ADR 076): a small dark LCD window with amber digits, in both variants. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-timer {
   font-family: 'Chakra Petch', sans-serif !important;
   font-weight: 700;
-  font-size: 52px;
-  letter-spacing: 0.08em;
+  font-size: 20px;
   font-style: italic;
+  padding: 6px 8px;
+  border-radius: 3px;
+  background: var(--bz-lcd);
   color: var(--bz-lcd-text) !important;
 }
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-chip { color: var(--bz-lcd-text); border-color: #6B4D00; }
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-btn-secondary {
-  background: rgba(255, 176, 0, 0.08);
-  border-color: #6B4D00 !important;
-  color: var(--bz-lcd-text) !important;
-}
-:is(.bursztyn-dark, .bursztyn-light) .gg-timer-card .gg-btn-secondary.gg-look-active { color: #8FDDF2 !important; border-color: #5EC8E5 !important; }
 
 /* Stat numbers: LED amber. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-stat-value {
