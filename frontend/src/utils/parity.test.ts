@@ -11,6 +11,7 @@ import { parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
+import { phoneError } from "./phone";
 import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planChecklist";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
@@ -338,6 +339,9 @@ describe("shared parity fixtures", () => {
       const urls = photoUrlsToCache({ plans: c.plans, activeExerciseIds: c.activeExerciseIds, exercises: f.exercises }, f.apiBase);
       expect([c.name, urls]).toEqual([c.name, c.expected]);
     }
+  });
+  it("phone", () => {
+    for (const c of fixture("phone").cases) expect([c.value, phoneError(c.value, c.saved) === null]).toEqual([c.value, c.valid]);
   });
   it("newPassword", () => {
     const f = fixture("newPassword");
