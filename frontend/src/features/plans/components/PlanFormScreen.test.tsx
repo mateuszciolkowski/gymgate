@@ -283,6 +283,16 @@ describe("PlanFormScreen days of a plan (ADR 065, ADR 070)", () => {
     expect(data.updatePlan.mock.calls[0]).toEqual(["s1", expect.objectContaining({ name: "Split - Klatka", programId: "g", programName: "Split", dayName: "Klatka", dayOrder: 0 })]);
   });
 
+  it("a plan renamed just before the form opened keeps its new name in the edited day", async () => {
+    data.updatePlan.mockClear();
+    data.plans = [{ ...góra, name: "Nowy - Góra", programName: "Nowy" }] as never;
+    render(<PlanFormScreen editingPlan={{ ...góra, items: [{ id: "i", exerciseId: "bench", order: 0, exercise: { id: "bench", name: "Wyciskanie", muscleGroups: ["CHEST"] } }] } as never} onBack={noop} onSaved={noop} />);
+    fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Klatka" } });
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(1));
+    expect(data.updatePlan.mock.calls[0]![1]).toMatchObject({ name: "Nowy - Klatka", programName: "Nowy" });
+  });
+
   it("a new day joins at its plan's version (ADR 069): raised to the plan's version right after it is created", async () => {
     data.createPlanVersion.mockClear();
     data.createPlan.mockImplementationOnce(() => Promise.resolve({ id: "new", currentVersion: 1 } as never));

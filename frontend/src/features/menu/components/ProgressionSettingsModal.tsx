@@ -47,8 +47,8 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
     progressionSettingDescription(key, { enabled: true, useBodyWeight: true, countedSets, defaultSets, extraSets, commonRange });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
+  const submit = (e?: FormEvent) => {
+    e?.preventDefault();
     onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
   };
 
@@ -57,6 +57,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       isOpen
       onClose={onClose}
       dirty={isDirty}
+      onSave={() => submit()}
       title="Ustawienia sugestii" subtitle="Kiedy dołożyć, a kiedy trzymać poziom" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <ul className="m-0 pl-4 list-disc flex flex-col gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>

@@ -49,17 +49,17 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
   const [error, setError] = useState<string | null>(null)
   // What the form opened with; the form is dirty only while it differs from this.
   const [initialForm] = useState(() => ({ name, main, secondary, compound, equipment, description }))
-  const { isDirty, markSaved } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description })
+  const { isDirty, markSaved } = useFormDirty(initialForm, { name, main, secondary, compound, equipment, description }, () => handleSubmit())
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  const handleSubmit = async (e?: React.FormEvent): Promise<boolean> => {
+    e?.preventDefault()
     if (!name.trim()) {
       setError('Nazwa ćwiczenia jest wymagana')
-      return
+      return false
     }
     if (main.length === 0) {
       setError('Wybierz co najmniej jeden główny mięsień')
-      return
+      return false
     }
     try {
       setIsSubmitting(true)
@@ -73,8 +73,10 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       })
       markSaved()
       onBack()
+      return true
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Błąd aktualizacji ćwiczenia')
+      return false
     } finally {
       setIsSubmitting(false)
     }

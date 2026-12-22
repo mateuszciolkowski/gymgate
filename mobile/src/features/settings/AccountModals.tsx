@@ -26,6 +26,8 @@ interface FormProps {
   onClose: () => void;
   /** Something typed: a tap outside asks before closing (#291). */
   dirty: boolean;
+  /** The question about unsaved input offers "Zapisz i wyjdź"; not for a password or an e-mail change. */
+  saveOnLeave?: boolean;
   children: (busy: boolean) => ReactNode;
 }
 
@@ -33,14 +35,14 @@ interface FormProps {
  * Dialog of an online-only account action: these calls go straight to the server (never through the outbox). The
  * server's own error text is shown as is; a wrong password (403) keeps the dialog open and the session untouched.
  */
-function AccountForm({ title, subtitle, submitLabel, testID, validate, run, doneText, onClose, dirty, children }: FormProps) {
+function AccountForm({ title, subtitle, submitLabel, testID, validate, run, doneText, onClose, dirty, saveOnLeave, children }: FormProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  const submit = async () => {
+  const submit = async (leave = false) => {
     const invalid = validate();
     if (invalid) return setError(invalid);
     setBusy(true);
@@ -52,11 +54,12 @@ function AccountForm({ title, subtitle, submitLabel, testID, validate, run, done
       return setBusy(false);
     }
     setBusy(false);
-    setDone(true);
+    if (leave) onClose();
+    else setDone(true);
   };
 
   return (
-    <Modal isOpen onClose={() => !busy && onClose()} dirty={dirty && !done} title={title} subtitle={subtitle}>
+    <Modal isOpen onClose={() => !busy && onClose()} dirty={dirty && !done} onSave={saveOnLeave ? () => void submit(true) : undefined} title={title} subtitle={subtitle}>
       {done ? (
         <View style={styles.form}>
           <Text testID={`${testID}-done`} style={[styles.text, { color: c.textSub }]}>
@@ -100,6 +103,7 @@ export function EditProfileModal({ user, session, onClose }: Close & { user: Ses
       submitLabel="Zapisz profil"
       testID="profile"
       doneText={PROFILE_SAVED_TEXT}
+      saveOnLeave
       validate={() => (firstName.trim().length < 2 ? SHORT_FIRST_NAME : lastName.trim().length === 1 ? SHORT_LAST_NAME : undefined)}
       dirty={useFormDirty({ firstName: user.firstName, lastName: user.lastName, phone: user.phone }, { firstName, lastName, phone }).isDirty}
       run={() => session.updateProfile({ firstName: firstName.trim(), lastName: lastName.trim(), phone: phone.trim() || null })}

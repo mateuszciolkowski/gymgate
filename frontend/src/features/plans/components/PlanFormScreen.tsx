@@ -244,7 +244,9 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
   const [name, setName] = useState(initial.name);
   // A day of a plan with days (ADR 070): a new one of the plan it was opened from, or the day being edited; `name` is the day's name.
-  const dayOf = newDayOf ?? (editingPlan?.programId ? { programId: editingPlan.programId, programName: editingPlan.programName || editingPlan.name } : null);
+  const openedFrom = newDayOf ?? (editingPlan?.programId ? { programId: editingPlan.programId, programName: editingPlan.programName || editingPlan.name } : null);
+  // The plan's name comes from the store: "Zapisz i wyjdź" on "Edytuj plan" may have just renamed it.
+  const dayOf = openedFrom && { ...openedFrom, programName: plans.find((p) => p.programId === openedFrom.programId)?.programName || openedFrom.programName };
   const isDay = !!dayOf;
   const programName = initial.programName ?? "";
   const [shortName, setShortName] = useState(initial.shortName);
@@ -263,7 +265,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
   const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
-  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, shortName, isPublic, isGlobal, audience, items }));
+  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, shortName, isPublic, isGlobal, audience, items }), () => handleSave());
   const [error, setError] = useState<string | null>(null);
 
   const sensors = useSensors(
@@ -322,11 +324,11 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
     });
 
-  const handleSave = async () => {
+  const handleSave = async (): Promise<boolean> => {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
-      return;
+      return false;
     }
 
     setSaving(true);
@@ -368,8 +370,10 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
       markSaved();
       onSaved();
+      return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Błąd zapisu planu");
+      return false;
     } finally {
       setSaving(false);
     }

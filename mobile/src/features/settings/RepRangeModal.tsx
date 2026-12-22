@@ -49,7 +49,7 @@ export function RepRangeModal({
     <Modal
       isOpen
       onClose={onClose}
-      dirty={isDirty}
+      dirty={isDirty} onSave={save}
       title="Serie i powtórzenia"
       subtitle="Według nich asystent podpowiada ciężar i powtórzenia"
     >

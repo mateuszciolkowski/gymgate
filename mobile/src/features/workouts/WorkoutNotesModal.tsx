@@ -34,7 +34,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} title="Notatki do treningu" subtitle="Sesja treningowa">
+    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} onSave={save} title="Notatki do treningu" subtitle="Sesja treningowa">
       <Text style={[styles.label, { color: c.textMuted }]}>Treść notatki</Text>
       <TextInput
         testID="workout-notes-input"

@@ -135,8 +135,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
 
   const editedDurationSeconds = isCompleted ? calculateDurationSeconds(startTime, endTime) : null;
 
-  const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSave = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setSaving(true);
     try {
       const payload: {
@@ -170,6 +170,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       isOpen={isOpen}
       onClose={onClose}
       dirty={!saving && dirty}
+      onSave={() => void handleSave()}
       title="Szczegóły treningu"
       subtitle={isCompleted ? "Zakończony trening" : "Aktywny trening"}
       maxWidth="md"

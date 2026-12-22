@@ -110,7 +110,7 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
   const [savingName, setSavingName] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
   // The save button is at the bottom, so leaving with an unsaved name asks first (#330). A draft's name goes with its first day.
-  const { isDirty } = useFormDirty(saved?.name ?? "", saved ? name.trim() : "");
+  const { isDirty } = useFormDirty(saved?.name ?? "", saved ? name.trim() : "", () => saveName());
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [versionsOpen, setVersionsOpen] = useState(false);
   /** The version "Utwórz nową wersję planu" aims at, fixed when asked so a retry after a partial failure finishes it. */
@@ -131,20 +131,22 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
 
   const days = (orderShown ? orderShown.flatMap((id) => group.days.find((d) => d.id === id) ?? []) : group.days).filter((d) => d.id !== pending?.itemId);
 
-  const saveName = async () => {
-    if (isDraft) return;
+  const saveName = async (): Promise<boolean> => {
+    if (isDraft) return true;
     const { error, changes } = programRename(group.days, name, own.map((p) => p.name));
     if (error) {
       setNameError(error);
       nameRef.current?.focus(); // the field may be scrolled away from the button
-      return;
+      return false;
     }
     setSavingName(true);
     try {
       await Promise.all(changes.map((c) => updatePlan(c.id, { name: c.name, programName: c.programName })));
       showToast("Zapisano nazwę planu");
+      return true;
     } catch (e) {
       setNameError(e instanceof Error ? e.message : "Nie udało się zmienić nazwy");
+      return false;
     } finally {
       setSavingName(false);
     }

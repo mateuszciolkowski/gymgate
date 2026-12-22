@@ -28,7 +28,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
   };
 
   return (
-    <Modal isOpen onClose={onClose} dirty={isDirty} title="Waga ciała">
+    <Modal isOpen onClose={onClose} dirty={isDirty} onSave={save} title="Waga ciała">
       <FormField error={error || undefined}>
         <View style={styles.row}>
           <TextField

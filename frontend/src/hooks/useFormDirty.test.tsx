@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useFormDirty } from "./useFormDirty";
 import { useLeaveGuard } from "./useLeaveGuard";
 import { AddExerciseScreen } from "@/features/exercises/components/AddExerciseScreen";
@@ -81,6 +81,54 @@ describe("useFormDirty (#330)", () => {
     fireEvent.click(screen.getByText("Zapisz"));
     fireEvent.click(screen.getByText("Inna zakładka"));
     expect(leave).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("'Zapisz i wyjdź' in the unsaved-changes question", () => {
+  function SavingHost({ save, leave, plain }: { save: () => Promise<boolean>; leave: () => void; plain?: boolean }) {
+    const { requestLeave, dialog } = useLeaveGuard();
+    useFormDirty({ a: 1 }, { a: 2 }, save);
+    return (
+      <>
+        {plain && <PlainForm />}
+        <button onClick={() => requestLeave(leave)}>Wróć</button>
+        {dialog}
+      </>
+    );
+  }
+  function PlainForm() {
+    useFormDirty({ password: "" }, { password: "x" });
+    return null;
+  }
+
+  it("saves, then leaves; 'Wyjdź bez zapisywania' leaves without saving", async () => {
+    const order: string[] = [];
+    const save = vi.fn(async () => { order.push("save"); return true; });
+    const leave = vi.fn(() => void order.push("leave"));
+    render(<SavingHost save={save} leave={leave} />);
+    fireEvent.click(screen.getByText("Wróć"));
+    fireEvent.click(screen.getByText("Zapisz i wyjdź"));
+    await waitFor(() => expect(order).toEqual(["save", "leave"]));
+    expect(screen.queryByText("Niezapisane zmiany")).toBeNull();
+    fireEvent.click(screen.getByText("Wróć"));
+    fireEvent.click(screen.getByText("Wyjdź bez zapisywania"));
+    expect(order).toEqual(["save", "leave", "leave"]);
+  });
+
+  it("stays on the form when the save fails", async () => {
+    const leave = vi.fn();
+    render(<SavingHost save={async () => false} leave={leave} />);
+    fireEvent.click(screen.getByText("Wróć"));
+    fireEvent.click(screen.getByText("Zapisz i wyjdź"));
+    await waitFor(() => expect(screen.queryByText("Niezapisane zmiany")).toBeNull());
+    expect(leave).not.toHaveBeenCalled();
+  });
+
+  it("is not offered when another unsaved form cannot save itself (a password)", () => {
+    render(<SavingHost save={async () => true} leave={vi.fn()} plain />);
+    fireEvent.click(screen.getByText("Wróć"));
+    expect(screen.queryByText("Zapisz i wyjdź")).toBeNull();
+    expect(screen.getByText("Wyjdź")).toBeTruthy();
   });
 });
 
