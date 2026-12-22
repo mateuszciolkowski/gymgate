@@ -17,10 +17,12 @@ code:
   - frontend/src/contexts/data/useDataStore.ts
   - frontend/src/features/plans/components/PlansScreen.tsx
   - frontend/src/features/plans/components/PlanEditScreen.tsx
+  - frontend/src/features/plans/components/PlanCard.tsx
   - frontend/src/features/plans/components/PlanFormScreen.tsx
   - frontend/src/features/plans/components/PlanVersionsModal.tsx
   - mobile/src/db/repositories/plans.ts
   - mobile/src/features/plans/PlansScreen.tsx
+  - mobile/src/features/plans/PlanCard.tsx
   - mobile/src/features/plans/ProgramEditScreen.tsx
   - mobile/src/features/plans/PlanFormScreen.tsx
   - mobile/src/features/plans/PlanVersionsModal.tsx
@@ -43,12 +45,14 @@ them) and **own** plans (the user's). Other users' plans never show, even public
 plans were removed (#403, ADR 055). The user does the same things in the PWA and in the app.
 
 1. **Browsing.** The user sees the plans in two tabs: own („Moje”) and built-in („Gotowe”);
-   the screen opens on the first non-empty one, and in „Moje” and „Gotowe” the
-   favourites come first under „Ulubione”. Edit, new version and delete are in the card's „⋯” menu
-   (only on plans the user may change). „Gotowe” has chips „Wszystkie / Mężczyzna / Kobieta /
-   Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its card; „Mężczyzna” and
-   „Kobieta” also show unisex plans. A plan with days (ADR 065) is one card: its name, „N dni”
-   and its days in order, each with its own card; an own one has „Edytuj”, which opens „Edytuj plan”
+   the screen opens on the first non-empty one. In „Moje” the active plan is first and always
+   open, then favourites, then the rest as rows: name, days, version, when last done (ADR 081).
+   A tap opens one more plan; „⋯” of an open plan has „Edytuj plan”, the favourite and „Wyłącz jako
+   aktywny”, and for a one-day plan also the new version and delete. „Gotowe” has chips „Wszystkie /
+   Kobieta / Mężczyzna / Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its
+   card; „Mężczyzna” and „Kobieta” also show unisex plans. Search and sorting show from 6 plans in
+   the tab. A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
+   a tap on a day shows its exercises; „Edytuj plan” of an own one opens that screen
    (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” at the bottom saves the name; everything else there is saved at once.
    Leaving a changed form asks: „Zapisz i wyjdź” or „Wyjdź bez zapisywania”; the X (in the app „Zostań”) stays.
@@ -86,12 +90,13 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    „Utwórz nową wersję planu” moves every day to N+1, „Wersje planu” shows each day's exercises
    per version with what changed, and a day's „Historia dnia” lists the changes of its exercises
    inside the current version (the server logs them in `workout_plan_versions.edits`).
-5. **Favourites.** Any plan the user can see, a built-in one too, can be starred; the star is
-   the user's own and can be removed at any time.
+5. **Favourites.** An own plan can be made a favourite from „⋯”; it moves up the list and can be
+   taken out at any time. The API still accepts a built-in one, but the clients no longer offer it
+   (ADR 081).
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
-7. **Starting a workout.** Every own plan card has a primary „Rozpocznij trening” button above the
-   other actions, a day of a plan with days too (a built-in one has „Zacznij z tym planem” instead, and the new-workout sheet lists
+7. **Starting a workout.** The active plan has the main button „Rozpocznij <today's day>”
+   („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Zacznij z tym planem” instead, and the new-workout sheet lists
    only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the whole built-in plan, every day of it,
    under its name, or reuses that copy, makes it the active plan when none is, and starts on it, ADR 076): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
@@ -290,12 +295,14 @@ ich nie posiada) i plany **własne** (użytkownika). Cudze plany nigdy się nie 
 publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to samo w PWA i w aplikacji.
 
 1. **Przeglądanie.** Użytkownik widzi plany w dwóch zakładkach: własne („Moje”) i wbudowane
-   („Gotowe”); ekran otwiera się na pierwszej niepustej, a w „Moje” i „Gotowe”
-   ulubione są na górze pod „Ulubione”. Edycja, nowa wersja i usuwanie są w menu „⋯” karty
-   (tylko przy planach, które użytkownik może zmieniać). „Gotowe” ma chipy „Wszystkie / Mężczyzna /
-   Kobieta / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na karcie;
-   „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Plan z dniami (ADR 065) to jedna karta:
-   nazwa, „N dni” i dni po kolei, każdy z własną kartą; własny ma „Edytuj”, które otwiera „Edytuj plan”
+   („Gotowe”); ekran otwiera się na pierwszej niepustej. W „Moje” aktywny plan jest pierwszy i zawsze
+   otwarty, potem ulubione, potem reszta jako wiersze: nazwa, dni, wersja, kiedy ostatnio (ADR 081).
+   Stuknięcie otwiera jeszcze jeden plan; „⋯” otwartego planu ma „Edytuj plan”, ulubione i „Wyłącz
+   jako aktywny”, a w planie jednodniowym także nową wersję i usuwanie. „Gotowe” ma chipy „Wszystkie /
+   Kobieta / Mężczyzna / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na
+   karcie; „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Szukanie i sortowanie są od 6 planów w
+   zakładce. Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
+   stuknięcie w dzień pokazuje jego ćwiczenia; „Edytuj plan” własnego otwiera ten ekran
    (nazwa, dni z przeciąganiem, formularz każdego dnia, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” na dole zapisuje nazwę; reszta zapisuje się od razu.
    Wyjście ze zmienionego formularza pyta: „Zapisz i wyjdź” albo „Wyjdź bez zapisywania”; X (w aplikacji „Zostań”) zostawia na formularzu.
@@ -333,12 +340,13 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    „Utwórz nową wersję planu” przenosi każdy dzień na N+1, „Wersje planu” pokazuje ćwiczenia każdego
    dnia w każdej wersji ze zmianami, a „Historia dnia” wylicza zmiany jego ćwiczeń
    w obrębie bieżącej wersji (serwer zapisuje je w `workout_plan_versions.edits`).
-5. **Ulubione.** Każdy plan, który użytkownik widzi, także wbudowany, można oznaczyć gwiazdką;
-   gwiazdka należy do użytkownika i w każdej chwili można ją zdjąć.
+5. **Ulubione.** Własny plan można dodać do ulubionych w „⋯”; przesuwa się wtedy w górę listy i w
+   każdej chwili można go z nich usunąć. API nadal przyjmuje plan wbudowany, ale klienty już tego nie
+   proponują (ADR 081).
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
-7. **Rozpoczęcie treningu.** Każda karta własnego planu ma główny przycisk „Rozpocznij trening” nad
-   pozostałymi akcjami, także dzień planu z dniami (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
+7. **Rozpoczęcie treningu.** Aktywny plan ma główny przycisk „Rozpocznij <dzisiejszy dzień>”
+   („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
    pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje cały plan
    wbudowany, ze wszystkimi dniami, pod jego nazwą albo używa tej kopii, ustawia go jako aktywny, gdy żadnego nie ma, i zaczyna na nim, ADR 076): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się

@@ -814,3 +814,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] CX2 „✓ Seria N”, cały wiersz otwiera edytor; następna seria podpisana — testy jak CX1; apka na urządzeniu niesprawdzona
 - [~] CX3 −/+ po bokach wartości (`StepField`, zmienia AB4) — `StepField.test.tsx` (PWA), `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] CX4 Pasek postępu z odcinkiem na ćwiczenie, rośnie po każdej serii — fixture `nextExercise.json` (`parts`), `WorkoutFlow.test.tsx` (PWA); apka na urządzeniu niesprawdzona
+
+## CY. Plany: aktywny otwarty, pozostałe jako wiersze (ADR 081, D-110)
+
+- [~] CY1 „Moje”: aktywny plan na górze, otwarty, z jedynym wypełnionym przyciskiem; pozostałe jako wiersze, jeden otwarty naraz — fixture `planShelf.json` (`order`, `open`), `PlansScreen.test.tsx` / `plans.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] CY2 Dzień jako wiersz z ćwiczeniami po stuknięciu, „Dziś” albo „Zacznij”; edycja, ulubione i wyłączenie aktywnego w „⋯” (zmienia CV1 dla karty planu) — testy jak CY1; apka na urządzeniu niesprawdzona
+- [~] CY3 „Gotowe” bez gwiazdki, filtr „Dla kogo” bez wypełnienia; szukanie i sortowanie od 6 planów — fixture `planShelf.json` (`tools`), testy jak CY1; apka na urządzeniu niesprawdzona
