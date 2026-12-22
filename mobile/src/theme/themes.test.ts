@@ -16,10 +16,10 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains the 7 classic PWA themes, then the 8 crazy ones (ADR 032)", () => {
+  it("contains the 7 classic PWA themes, then the 8 calm (ADR 082) and the 8 crazy ones (ADR 032)", () => {
     expect(THEME_NAMES.slice(0, 7)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom"]);
-    const crazy = ["grafit", "bursztyn", "granat", "talerze"];
-    expect(THEME_NAMES.slice(7)).toEqual(crazy.flatMap((n) => [`${n}-dark`, `${n}-light`]));
+    const paired = ["kreda", "las", "piernik", "fiord", "grafit", "bursztyn", "granat", "talerze"];
+    expect(THEME_NAMES.slice(7)).toEqual(paired.flatMap((n) => [`${n}-dark`, `${n}-light`]));
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
 
@@ -35,7 +35,7 @@ describe("generated themes", () => {
     }
   });
 
-  it("marks the four dark classic themes and every -dark crazy theme as dark", () => {
+  it("marks the four dark classic themes and every -dark theme as dark", () => {
     const dark = THEME_NAMES.filter((n) => themes[n].isDark);
     expect(dark).toEqual(["dark", "steel", "ember", "violet", ...THEME_NAMES.filter((n) => n.endsWith("-dark"))]);
   });
@@ -56,6 +56,18 @@ describe("generated themes", () => {
       expect(t.iconSet).toBe("default");
       // Classic display text stays exactly what it was.
       expect(displayFontFamily(t.display, 800)).toBe(pwaBarlow[800]);
+    }
+  });
+
+  it("keeps the calm themes in DM Sans, flat and without bands (ADR 082)", () => {
+    for (const name of THEME_NAMES.slice(7, 15)) {
+      const t = themes[name];
+      expect(t.display).toEqual(themes.dark.display);
+      expect(t.button).toEqual(themes.dark.button);
+      expect(t.band).toBeNull();
+      expect(t.textureDot).toBeNull();
+      expect(t.cardShadow).toEqual([]);
+      expect(t.colors.activeBorder).not.toBe(t.colors.a1);
     }
   });
 

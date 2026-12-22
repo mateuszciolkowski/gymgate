@@ -29,6 +29,7 @@ const OUT = join(root, "src/theme/themes.generated.ts");
 const ICONS_SRC = join(root, "../shared/icons/iconSets.json");
 const ICONS_OUT = join(root, "src/ui/iconSets.generated.ts");
 
+const CALM = ["kreda", "las", "piernik", "fiord"];
 const CRAZY = ["grafit", "bursztyn", "granat", "talerze"];
 export const THEME_ORDER = [
   "dark",
@@ -38,6 +39,7 @@ export const THEME_ORDER = [
   "light",
   "sky",
   "blossom",
+  ...CALM.flatMap((n) => [`${n}-dark`, `${n}-light`]),
   ...CRAZY.flatMap((n) => [`${n}-dark`, `${n}-light`]),
 ];
 const DARK = new Set(["dark", "steel", "ember", "violet"]);

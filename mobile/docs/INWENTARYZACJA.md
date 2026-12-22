@@ -512,6 +512,8 @@ Motywy (identyfikator, nazwa, opis):
 | `ember` Żar, Węgiel i pomarańcz | `blossom` Róż, Jasny, różany |
 | `violet` Malina, Śliwka i róż | |
 
+Spokojne, każdy ciemny i jasny (ADR 082), sekcja „Spokojne” zaraz pod „Własnym”: `kreda` Kreda, `las` Las, `piernik` Piernik, `fiord` Fiord.
+
 Usunięte motywy przechodzą na najbliższy: `graphite` → `steel`, `crimson` → `ember`, `sand` i `sage` → `light`, `slate` → `sky` (fixture `shared/parity/themeFallback.json`).
 
 Motyw jest zapisywany w `localStorage` pod kluczem `theme` (domyślnie `dark`, nieznana wartość też daje `dark`) i stosowany jako klasa na elemencie `html`. Jest ustawieniem urządzenia, nie konta: nie synchronizuje się i przetrwa wylogowanie. Aplikacja nie reaguje na systemowy tryb ciemny/jasny.
