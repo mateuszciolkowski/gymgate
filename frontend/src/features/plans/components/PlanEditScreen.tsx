@@ -28,8 +28,8 @@ interface PlanEditScreenProps {
 
 const exerciseCount = (n: number) => `${n} ${n === 1 ? "ćwiczenie" : n < 5 ? "ćwiczenia" : "ćwiczeń"}`;
 
-/** A day row, reordered by its handle (ADR 067). */
-function SortableDay({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
+/** A day row, reordered by its handle (ADR 067). Also in the coach's editor (ADR 074). */
+export function SortableDay({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const handle = (
     <button

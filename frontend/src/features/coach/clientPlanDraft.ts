@@ -96,14 +96,14 @@ export function hasChanges(draft: ClientDraft): boolean {
 }
 
 /** The message as the trainee will read it. */
-export function draftNotice(draft: ClientDraft): NoticeText {
+export function draftNotice(draft: ClientDraft, activate = false): NoticeText {
   const changes = draftChanges(draft);
   return noticeText({
     kind: draft.planKey === null ? "CREATED" : "UPDATED",
     planName: draft.name.trim(),
     version: changes.startsVersion ? draft.before.version + 1 : null,
     changes,
-    activePlanName: null,
+    activePlanName: activate ? draft.name.trim() : null,
   });
 }
 
@@ -121,10 +121,10 @@ export function draftError(draft: ClientDraft, isKnown: Known): string | null {
   return foreign.size > 0 ? `Zamień ćwiczenia, których ta osoba nie ma: ${[...foreign].join(", ")}` : null;
 }
 
-export const publishBody = (draft: ClientDraft): PublishBody => ({
+export const publishBody = (draft: ClientDraft, activate = false): PublishBody => ({
   planKey: draft.planKey,
   name: draft.name.trim(),
-  activate: false,
+  activate,
   base: draft.before.base,
   days: draft.days.map((d) => ({
     id: d.id,

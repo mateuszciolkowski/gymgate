@@ -10,6 +10,9 @@ vi.mock("@/features/feedback", () => ({
   useShake: () => {},
 }));
 
+const api = vi.hoisted(() => vi.fn(async () => ({ coach: null, isCoach: false, notices: [] as unknown[] })));
+vi.mock("@/utils/account", () => ({ apiRequest: api }));
+
 import { NavigationDrawer } from "./NavigationDrawer";
 
 const props = (isOpen: boolean, onClose = () => {}) => ({
@@ -37,6 +40,18 @@ describe("NavigationDrawer a11y (#175)", () => {
     expect(screen.getByRole("dialog", { name: "Menu nawigacyjne" }).hasAttribute("inert")).toBe(false);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalled();
+    cleanup();
+  });
+});
+
+describe("Podopieczni in the menu (ADR 074)", () => {
+  it("shows only to somebody with a trainee or a valid invitation", async () => {
+    render(<NavigationDrawer {...props(true)} />);
+    expect(screen.queryByText("Podopieczni")).toBeNull();
+    cleanup();
+    api.mockResolvedValue({ coach: null, isCoach: true, notices: [] });
+    render(<NavigationDrawer {...props(true)} />);
+    expect(await screen.findByText("Podopieczni")).toBeTruthy();
     cleanup();
   });
 });

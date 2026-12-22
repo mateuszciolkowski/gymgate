@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { API_BASE } from "@/config/api";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
@@ -73,10 +74,30 @@ export interface PublishBody {
   activate: boolean;
 }
 
+// Whether "Podopieczni" shows in the menu: the last answer of the server.
+let isCoach = false;
+const listeners = new Set<() => void>();
+function setIsCoach(value: boolean) {
+  isCoach = value;
+  listeners.forEach((l) => l());
+}
+export const useIsCoach = (): boolean =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => void listeners.delete(l);
+    },
+    () => isCoach,
+  );
+
 const URL = `${API_BASE}/api/coach`;
 
 export const coachApi = {
-  me: () => apiRequest<CoachMe>(`${URL}/me`, "GET"),
+  me: async () => {
+    const me = await apiRequest<CoachMe>(`${URL}/me`, "GET");
+    setIsCoach(me.isCoach);
+    return me;
+  },
   preview: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/preview`, "POST", { code }),
   accept: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/accept`, "POST", { code }),
   endLink: (linkId: string) => apiRequest(`${URL}/links/${linkId}`, "DELETE"),

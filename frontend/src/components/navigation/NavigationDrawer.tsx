@@ -3,6 +3,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { IconButton } from "@/components/ui/IconButton";
 import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal, useShake } from "@/features/feedback";
+import { coachApi, useIsCoach } from "@/features/coach/coachApi";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -83,6 +84,19 @@ const drawerItems: { id: TabType; label: string; icon: ReactElement }[] = [
   },
 ];
 
+/** Only for a coach (ADR 074), above "Ustawienia". */
+const clientsItem: (typeof drawerItems)[number] = {
+  id: "clients",
+  label: "Podopieczni",
+  icon: (
+    <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="9" cy="8" r="3.5"/>
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/>
+      <path d="M16 4.6a3.5 3.5 0 010 6.8M18 14.5c2.1.8 3.5 2.8 3.5 5.5"/>
+    </svg>
+  ),
+};
+
 interface NavigationDrawerProps {
   isOpen: boolean;
   onClose: () => void;
@@ -101,6 +115,12 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   onNavigate,
 }: NavigationDrawerProps) {
   const { user } = useAuth();
+  const isCoach = useIsCoach();
+  // A coach may gain or lose trainees elsewhere: asked again each time the menu opens.
+  useEffect(() => {
+    if (isOpen && navigator.onLine) coachApi.me().catch(() => undefined);
+  }, [isOpen]);
+  const items = isCoach ? [...drawerItems.slice(0, -1), clientsItem, ...drawerItems.slice(-1)] : drawerItems;
   const { logout, dialog: logoutDialog } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
@@ -315,7 +335,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
 
         {/* Navigation items */}
         <nav className="flex flex-col px-3 py-3 gap-1">
-          {drawerItems.map((item) => {
+          {items.map((item) => {
             const isActive = activeTab === item.id;
             return (
               <button

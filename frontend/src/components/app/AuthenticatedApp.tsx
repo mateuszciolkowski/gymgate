@@ -31,7 +31,7 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
-import { CoachInviteLink, PlanChangedDialog } from "@/features/coach";
+import { CoachInviteLink, CoachPanel, PlanChangedDialog } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { showToast } from "@/utils/toast";
@@ -52,7 +52,7 @@ interface AuthenticatedAppProps {
 }
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
-const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu"];
+const MAIN_SCREENS: readonly Screen[] = ["home", "trainings", "exercises", "stats", "plans", "menu", "clients"];
 
 export function AuthenticatedApp({
   activeTab,
@@ -498,8 +498,11 @@ export function AuthenticatedApp({
             setTheme={setTheme}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
+            onOpenClients={() => changeTab("clients")}
           />
         );
+      case "clients":
+        return <CoachPanel requestLeave={requestLeave} />;
       default:
         return renderTrainingsScreen();
     }

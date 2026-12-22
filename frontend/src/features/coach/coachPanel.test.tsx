@@ -1,0 +1,243 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { ApiResponseError, OfflineError } from "@/utils/account";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { hasUnsavedForm } from "@/utils/leaveGuard";
+import { CoachPanel } from "./CoachPanel";
+import { BecomeCoachRow } from "./BecomeCoachRow";
+
+const api = vi.hoisted(() => vi.fn());
+vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/utils/account")>()), apiRequest: api }));
+vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
+const ex = (id: string, name: string, creatorId: string | null = null) => ({ id, name, muscleGroups: ["BACK"], muscles: [], creator: creatorId ? { id: creatorId } : null, creatorUserId: creatorId });
+const plan = (id: string, over: object, exercises: [string, string][]) => ({
+  id, shortName: null, creatorUserId: "ola", isPublic: false, isFavorite: false, currentVersion: 2, createdAt: "", updatedAt: `2026-12-20T10:00:0${id.length}.000Z`, dayOptional: false,
+  items: exercises.map(([exerciseId, name], orderInPlan) => ({ id: `${id}-${exerciseId}`, exerciseId, orderInPlan, exercise: ex(exerciseId, name), alternativeExerciseIds: [], supersetGroup: null })),
+  ...over,
+});
+const day = (id: string, dayName: string, dayOrder: number, exercises: [string, string][], over = {}) =>
+  plan(id, { name: `FBW - ${dayName}`, programId: "fbw", programName: "FBW", dayName, dayOrder, ...over }, exercises);
+const data = vi.hoisted(() => ({ exercises: [] as unknown[], stats: [], workouts: [], plans: [] as unknown[], isLoading: false, isOnline: true }));
+vi.mock("@/contexts/data", () => ({ useData: () => data }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "coach", firstName: "Mateusz", lastName: "Kowal" } }) }));
+
+let server: { plans: unknown[]; activePlanKey: string | null; exercises: unknown[]; changedByClient: Record<string, string> };
+let clients: unknown[];
+let calls: [string, string, unknown][];
+let publish: () => Promise<unknown>;
+
+beforeEach(() => {
+  localStorage.clear();
+  data.exercises = [ex("s", "Przysiad"), ex("b", "Wyciskanie"), ex("mine", "Tajne trenera", "coach")];
+  data.plans = [];
+  data.isOnline = true;
+  clients = [{ linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak", lastWorkoutAt: new Date().toISOString(), recentWorkouts: [new Date().toISOString()], activePlanName: "FBW" }];
+  server = {
+    plans: [plan("solo", { name: "Solo", programId: null }, [["b", "Wyciskanie"]]), day("d1", "A", 0, [["s", "Przysiad"]]), day("d2", "B", 1, [["b", "Wyciskanie"]])],
+    activePlanKey: "fbw", exercises: [ex("ola1", "Ćwiczenie Oli", "ola")], changedByClient: { fbw: "2026-12-21T12:00:00.000Z" },
+  };
+  calls = [];
+  publish = async () => ({ planKey: "fbw", version: 3, noticeId: "n" });
+  api.mockImplementation(async (url: string, method: string, body?: unknown) => {
+    const path = url.slice(url.indexOf("/api/coach") + 10);
+    calls.push([method, path, body]);
+    if (path === "/me") return { coach: null, isCoach: true, notices: [] };
+    if (path === "/clients") return { clients, invites: [{ id: "i1", expiresAt: "2026-12-29T10:00:00.000Z" }] };
+    if (path === "/invites") return { id: "i2", code: "ABCD2345", expiresAt: "2026-12-29T10:00:00.000Z" };
+    if (path.endsWith("/plans") && method === "GET") return structuredClone(server);
+    if (path.endsWith("/publish")) return publish();
+    return null;
+  });
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+
+function Host() {
+  const { requestLeave, dialog } = useLeaveGuard();
+  return (
+    <>
+      <CoachPanel requestLeave={requestLeave} />
+      {dialog}
+    </>
+  );
+}
+const openOla = async () => {
+  render(<Host />);
+  fireEvent.click(await screen.findByRole("button", { name: /Ola Nowak/ }));
+  await screen.findByRole("heading", { name: "FBW" });
+};
+const card = (name: string) => within(screen.getByRole("heading", { name }).closest("[data-plan]") as HTMLElement);
+const editFbw = async () => {
+  await openOla();
+  fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+  await screen.findByLabelText("Nazwa planu");
+};
+const rename = (value: string) => fireEvent.change(screen.getByLabelText("Nazwa planu"), { target: { value } });
+const sendButton = () => screen.getByRole("button", { name: /Wyślij podopiecznemu/ }) as HTMLButtonElement;
+const published = () => calls.filter(([, p]) => p.endsWith("/publish")).map(([, , b]) => b as Record<string, unknown>);
+const confirmSend = () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Wyślij" }));
+
+describe("Podopieczni", () => {
+  it("lists people with their week, active plan and open invitations", async () => {
+    render(<Host />);
+    const row = await screen.findByRole("button", { name: /Ola Nowak/ });
+    expect(row.textContent).toContain("Ostatni trening: dziś");
+    expect(row.textContent).toContain("1 trening w tym tygodniu");
+    expect(row.textContent).toContain("FBW");
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj zaproszenie" }));
+    await waitFor(() => expect(calls).toContainEqual(["DELETE", "/links/i1", undefined]));
+  });
+
+  it("„Dodaj podopiecznego” gives a code and a link to send", async () => {
+    render(<Host />);
+    fireEvent.click(await screen.findByRole("button", { name: "Dodaj podopiecznego" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("ABCD2345")).toBeTruthy();
+    expect(dialog.getByText(/\/#trener=ABCD2345$/)).toBeTruthy();
+  });
+
+  it("offline says so and asks nothing", () => {
+    data.isOnline = false;
+    render(<Host />);
+    expect(screen.getByText("Podopieczni wymagają połączenia z internetem.")).toBeTruthy();
+    expect(calls).toEqual([]);
+  });
+
+  it("settings lead here", async () => {
+    const open = vi.fn();
+    render(<BecomeCoachRow onOpen={open} />);
+    fireEvent.click(screen.getByRole("button", { name: /Zostań trenerem|Podopieczni/ }));
+    expect(open).toHaveBeenCalled();
+  });
+});
+
+describe("Plany podopiecznego", () => {
+  it("the active plan is first, cannot be deleted and shows the trainee's own change", async () => {
+    await openOla();
+    expect(screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent)).toEqual(["FBW", "Solo"]);
+    expect(card("FBW").getByText("Aktywny")).toBeTruthy();
+    expect(card("FBW").getByText("Zmieniony przez podopiecznego 21 gru")).toBeTruthy();
+    expect(card("FBW").queryByRole("button", { name: "Więcej" })).toBeNull();
+    fireEvent.click(card("Solo").getByRole("button", { name: "Więcej" }));
+    fireEvent.click(screen.getByRole("button", { name: "Usuń plan" }));
+    expect(calls.some(([m]) => m === "DELETE")).toBe(false);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Usuń plan" }));
+    await waitFor(() => expect(calls).toContainEqual(["DELETE", "/clients/ola/plans/solo", undefined]));
+  });
+
+  it("„Ustaw jako aktywny” works at once", async () => {
+    await openOla();
+    fireEvent.click(card("Solo").getByRole("button", { name: "Ustaw jako aktywny" }));
+    await waitFor(() => expect(calls).toContainEqual(["POST", "/clients/ola/active-plan", { planKey: "solo" }]));
+  });
+
+  it("the coach's own plan lists the private exercises to replace before it can be sent", async () => {
+    data.plans = [{ ...plan("m", { name: "Mój plan", programId: null, creatorUserId: "coach" }, [["s", "Przysiad"], ["mine", "Tajne trenera"]]) }];
+    await openOla();
+    fireEvent.click(screen.getByRole("button", { name: "Użyj mojego planu" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Mój plan/ }));
+    await screen.findByLabelText("Nazwa planu");
+    fireEvent.click(sendButton());
+    expect(screen.getByRole("alert").textContent).toBe("Zamień ćwiczenia, których ta osoba nie ma: Tajne trenera");
+    fireEvent.click(screen.getAllByRole("button", { name: "Usuń ćwiczenie z planu" })[1]!);
+    fireEvent.click(sendButton());
+    confirmSend();
+    await waitFor(() => expect(published()).toHaveLength(1));
+    expect(published()[0]).toMatchObject({ planKey: null, name: "Mój plan", base: [], days: [{ id: null, dayName: null, exerciseIds: ["s"] }] });
+  });
+});
+
+describe("Edycja planu podopiecznego", () => {
+  it("nothing changed: nothing to send", async () => {
+    await editFbw();
+    expect(sendButton().disabled).toBe(true);
+    expect(hasUnsavedForm()).toBe(false);
+  });
+
+  it("counts changed days, shows what the trainee will read and sends once", async () => {
+    await editFbw();
+    fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: "Dodaj ćwiczenie" }));
+    const picker = within(screen.getByRole("dialog"));
+    expect(picker.getByText("Ćwiczenie Oli")).toBeTruthy();
+    expect(picker.queryByText("Tajne trenera")).toBeNull();
+    fireEvent.click(picker.getByText("Ćwiczenie Oli"));
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(sendButton().textContent).toContain("1 zmieniony dzień");
+    fireEvent.click(sendButton());
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.textContent).toContain("FBW: wersja 3");
+    expect(dialog.textContent).toContain("+ Ćwiczenie Oli");
+    confirmSend();
+    await screen.findByRole("heading", { name: "Solo" });
+    expect(published()).toHaveLength(1);
+    expect(published()[0]).toMatchObject({ planKey: "fbw", activate: false, days: [{ id: "d1", exerciseIds: ["s", "ola1"] }, { id: "d2" }] });
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it("the draft survives a reload", async () => {
+    await editFbw();
+    rename("Siła");
+    cleanup();
+    await openOla();
+    expect(card("FBW").getByText("Niewysłany szkic")).toBeTruthy();
+    fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+    expect(((await screen.findByLabelText("Nazwa planu")) as HTMLInputElement).value).toBe("Siła");
+  });
+
+  it("leaving asks: keep the draft or send it", async () => {
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Zostaw szkic i wyjdź" }));
+    expect(await screen.findByText("Niewysłany szkic")).toBeTruthy();
+    expect(published()).toEqual([]);
+    fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Wróć" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Wyślij i wyjdź" }));
+    await waitFor(() => expect(published()).toHaveLength(1));
+    await waitFor(() => expect(screen.queryByText("Niewysłany szkic")).toBeNull());
+  });
+
+  it("a plan changed meanwhile: load it, or replace it with the coach's version", async () => {
+    publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    confirmSend();
+    await screen.findByText("Plan zmienił się w trakcie edycji");
+    server.plans = [day("d1", "A", 0, [["b", "Wyciskanie"]], { updatedAt: "2026-12-22T11:00:00.000Z", currentVersion: 4 })];
+    publish = async () => ({ planKey: "fbw", version: 5, noticeId: "n" });
+    fireEvent.click(screen.getByRole("button", { name: "Zastąp moją wersją" }));
+    await waitFor(() => expect(published()).toHaveLength(2));
+    expect(published()[1]).toMatchObject({ name: "Siła", base: [{ id: "d1", updatedAt: "2026-12-22T11:00:00.000Z" }], days: [{ id: "d1", exerciseIds: ["s"] }, { id: null, dayName: "B" }] });
+  });
+
+  it("„Wczytaj aktualny plan” drops the draft", async () => {
+    publish = async () => { throw new ApiResponseError("Plan zmienił się w trakcie edycji", 409); };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    confirmSend();
+    fireEvent.click(await screen.findByRole("button", { name: "Wczytaj aktualny plan" }));
+    await waitFor(() => expect((screen.getByLabelText("Nazwa planu") as HTMLInputElement).value).toBe("FBW"));
+    expect(sendButton().disabled).toBe(true);
+    expect(Object.keys(localStorage)).toEqual([]);
+  });
+
+  it.each([
+    ["the end of the cooperation", new ApiResponseError("Ta osoba nie jest Twoim podopiecznym", 403)],
+    ["no connection", new OfflineError()],
+  ])("%s keeps the draft and says why", async (_name, error) => {
+    publish = async () => { throw error; };
+    await editFbw();
+    rename("Siła");
+    fireEvent.click(sendButton());
+    confirmSend();
+    await waitFor(() => expect(screen.getAllByRole("alert").some((a) => a.textContent === error.message)).toBe(true));
+    expect(Object.keys(localStorage)).toEqual(["gymgate_coach_draft:coach:ola:fbw"]);
+  });
+});
