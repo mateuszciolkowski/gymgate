@@ -181,25 +181,27 @@ interface DiscardModalProps {
   /** Missing = the form cannot save by itself: only "Wyjdź". */
   onSave?: () => void;
   saving?: boolean;
+  /** The input is kept as a draft either way (ADR 074): the choice is to send it now or later. */
+  draft?: boolean;
   onLeave: () => void;
   onStay: () => void;
 }
 
 /** The question about unsaved input (#291, #330), the same for dialogs and full-screen forms. The X or a tap outside stays on the form. */
-export function DiscardModal({ isOpen, onSave, saving = false, onLeave, onStay }: DiscardModalProps) {
+export function DiscardModal({ isOpen, onSave, saving = false, draft = false, onLeave, onStay }: DiscardModalProps) {
   return (
-    <Modal isOpen={isOpen} onClose={onStay} title="Niezapisane zmiany" maxWidth="sm">
+    <Modal isOpen={isOpen} onClose={onStay} title={draft ? "Niewysłane zmiany" : "Niezapisane zmiany"} maxWidth="sm">
       <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
-        {onSave ? "Zapisać zmiany przed wyjściem?" : "Wyjść bez zapisywania? Wpisane dane przepadną."}
+        {draft ? "Wysłać zmiany teraz? Szkic zostanie w tej przeglądarce." : onSave ? "Zapisać zmiany przed wyjściem?" : "Wyjść bez zapisywania? Wpisane dane przepadną."}
       </p>
       <div className="flex flex-col gap-2.5 mt-5">
         {onSave && (
-          <Button size="md" fullWidth onClick={onSave} loading={saving} loadingText="Zapisywanie...">
-            Zapisz i wyjdź
+          <Button size="md" fullWidth onClick={onSave} loading={saving} loadingText={draft ? "Wysyłanie..." : "Zapisywanie..."}>
+            {draft ? "Wyślij i wyjdź" : "Zapisz i wyjdź"}
           </Button>
         )}
-        <Button variant="danger" size="md" fullWidth onClick={onLeave} disabled={saving}>
-          {onSave ? "Wyjdź bez zapisywania" : "Wyjdź"}
+        <Button variant={draft ? "secondary" : "danger"} size="md" fullWidth onClick={onLeave} disabled={saving}>
+          {draft ? "Zostaw szkic i wyjdź" : onSave ? "Wyjdź bez zapisywania" : "Wyjdź"}
         </Button>
       </div>
     </Modal>
