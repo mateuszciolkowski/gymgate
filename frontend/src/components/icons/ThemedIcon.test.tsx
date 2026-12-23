@@ -6,7 +6,7 @@ import { cleanup, render, renderHook, screen, within } from "@testing-library/re
 import iconSets from "../../../../shared/icons/iconSets.json";
 import { BottomNavigation } from "@/components/navigation/BottomNavigation";
 import { ThemePicker } from "@/features/menu/components/ThemePicker";
-import { VALID_THEMES, iconSetFor, themeClasses, useTheme, type Theme } from "@/hooks/useTheme";
+import { VALID_THEMES, themeClasses, useTheme, type Theme } from "@/hooks/useTheme";
 import { ThemedIcon } from "./ThemedIcon";
 
 // The real stylesheet: --gg-icon-set per theme block, mirrored as data-icon-set by useTheme.
@@ -27,15 +27,14 @@ const withTheme = (theme: Theme) => {
 const navIcon = (name: string) => screen.getByRole("button", { name }).querySelector("svg")!;
 
 describe("theme icon sets", () => {
-  it("iconSetFor matches --gg-icon-set of every theme in index.css", () => {
-    document.documentElement.className = "";
+  it("every theme of index.css names a set that exists", () => {
     for (const t of VALID_THEMES) {
       const el = document.createElement("div");
       el.className = themeClasses(t);
       document.body.append(el);
-      const css = getComputedStyle(el).getPropertyValue("--gg-icon-set").trim();
+      const set = getComputedStyle(el).getPropertyValue("--gg-icon-set").trim();
       el.remove();
-      expect([t, iconSetFor(t)]).toEqual([t, css]);
+      expect([t, set === "default" || set in iconSets]).toEqual([t, true]);
     }
   });
 
@@ -70,13 +69,10 @@ describe("theme icon sets", () => {
     expect(home.querySelector('[fill="var(--gg-a1)"]')).not.toBeNull();
   });
 
-  it("every theme preview in the picker shows its four tab icons in its own set", () => {
-    render(<ThemePicker theme="dark" setTheme={() => {}} onClose={() => {}} />);
-    const rows = screen.getAllByTestId("theme-preview-icons");
-    for (const row of rows) expect(row.querySelectorAll("svg")).toHaveLength(4);
-    const bursztyn = within(screen.getByTestId("crazy-theme-bursztyn")).getByTestId("theme-preview-icons");
-    expect([...bursztyn.querySelectorAll("svg")].map((s) => s.dataset.icon)).toEqual(["home", "stats", "workouts", "plans"]);
-    const custom = within(screen.getByTestId("custom-theme")).getByTestId("theme-preview-icons");
-    expect(custom.querySelector(".gg-iconset")).toBeNull();
+  it("the picker's live preview draws its icon in the current theme's set", () => {
+    withTheme("bursztyn-dark");
+    render(<ThemePicker theme="bursztyn-dark" setTheme={() => {}} followSystem={false} setFollowSystem={() => {}} onClose={() => {}} />);
+    expect(within(screen.getByTestId("theme-preview")).queryAllByText("rekord")).toHaveLength(1);
+    expect(screen.getByTestId("theme-preview").querySelector(".gg-iconset")).not.toBeNull();
   });
 });

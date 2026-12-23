@@ -50,8 +50,8 @@ function HoldButton({ label, text, onFire }: { label: string; text: string; onFi
         if (held.current) held.current = false;
         else onFire();
       }}
-      className="w-11 shrink-0 p-0 border-none cursor-pointer select-none font-barlow font-bold text-[13px] num-tabular"
-      style={{ background: "var(--gg-surface3)", color: "var(--gg-text)", touchAction: "manipulation", WebkitTouchCallout: "none" }}
+      className="flex-1 min-w-0 h-11 p-0 rounded-xl border-none cursor-pointer select-none font-barlow font-bold text-[16px] num-tabular"
+      style={{ background: "var(--gg-surface2)", color: "var(--gg-text)", touchAction: "manipulation", WebkitTouchCallout: "none" }}
     >
       {text}
     </button>
@@ -59,23 +59,38 @@ function HoldButton({ label, text, onFire }: { label: string; text: string; onFi
 }
 
 interface StepFieldProps {
+  label: string;
+  /** Id of the input. */
+  htmlFor: string;
+  /** The digits go to this field. */
+  active: boolean;
   /** "ciężar" or "powtórzenia", for the screen-reader label. */
   what: string;
   step: number;
   unit?: string;
   onStep: (delta: number) => void;
-  /** The input between the buttons. */
+  /** The input. */
   children: ReactNode;
 }
 
-/** A set field with − and + on its sides (ADR 080): the weight step comes from the settings, reps step by 1 (#207). */
-export function StepField({ what, step, unit = "", onStep, children }: StepFieldProps) {
+/** A big set field with − and + under it (ADR 094): the weight step comes from the settings, reps step by 1 (#207). */
+export function StepField({ label, htmlFor, active, what, step, unit = "", onStep, children }: StepFieldProps) {
   const n = formatNumber(step);
   return (
-    <div className="gg-input flex h-[52px] rounded-xl overflow-hidden" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)" }}>
-      <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} onFire={() => onStep(-step)} />
-      {children}
-      <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} onFire={() => onStep(step)} />
+    <div className="min-w-0 flex flex-col gap-2">
+      <label htmlFor={htmlFor} className="block text-[13px] leading-4 font-semibold text-center" style={{ color: "var(--gg-text-sub)" }}>
+        {label}
+      </label>
+      <div
+        className="gg-input h-[clamp(52px,7.6dvh,64px)] rounded-2xl overflow-hidden"
+        style={{ background: "var(--gg-bg)", border: `2px solid ${active ? "var(--gg-a1)" : "var(--gg-border)"}` }}
+      >
+        {children}
+      </div>
+      <div className="flex gap-2">
+        <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} onFire={() => onStep(-step)} />
+        <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} onFire={() => onStep(step)} />
+      </div>
     </div>
   );
 }

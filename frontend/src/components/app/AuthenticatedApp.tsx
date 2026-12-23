@@ -53,6 +53,8 @@ interface AuthenticatedAppProps {
   setScreen: (screen: Screen) => void;
   theme: Theme;
   setTheme: (t: Theme) => void;
+  followSystem: boolean;
+  setFollowSystem: (on: boolean) => void;
 }
 
 /** Main (tab) screens show the ☰ button in the top strip (#141); sub-screens have their back button. */
@@ -67,6 +69,8 @@ export function AuthenticatedApp({
   setScreen,
   theme,
   setTheme,
+  followSystem,
+  setFollowSystem,
 }: AuthenticatedAppProps) {
   const { requestLeave, dialog: leaveDialog } = useLeaveGuard();
   // "Podopieczni" chosen while a trainee is open goes back to the list.
@@ -568,6 +572,8 @@ export function AuthenticatedApp({
           <MenuScreen
             theme={theme}
             setTheme={setTheme}
+            followSystem={followSystem}
+            setFollowSystem={setFollowSystem}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
             onOpenClients={() => changeTab("clients")}

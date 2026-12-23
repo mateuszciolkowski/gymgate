@@ -416,3 +416,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-132 (2026-12-23) Rekordy bez obciążenia w powtórzeniach, kafelki nazwane po tym, co liczą.** „0 kg” przy podciąganiu nic nie mówiło, więc „Rekordy” i „Aktualne” pokazują „11 powt.”. „Miesiąc” i „Ten rok” liczyły ostatnie 30 dni i 12 miesięcy, więc nazywają się „Ostatni miesiąc” i „Ostatni rok”. Oba klienty.
 
 **D-133 (2026-12-23) Pusty ciężar trzeba wpisać (ADR 091).** Właściciel poprosił. W ćwiczeniu bez historii „Zapisz serię” nie zapisuje już 0 kg × 1, tylko prosi o ciężar; wpisane 0 przechodzi, a ćwiczenia z masą ciała zapisują się bez obciążenia. Oba klienty.
+
+**D-134 (2026-12-23) Nowe kolory motywów i ich wybór, Historia tygodniami, serię wpisuje się w panelu na dole (ADR 092, 093, 094).** Właściciel zatwierdził makiety tych trzech rzeczy; układ ekranów Start i Trening zostaje. Oba klienty tak samo. Jedyna różnica: bez ekranu dotykowego PWA nie pokazuje w panelu cyfr.

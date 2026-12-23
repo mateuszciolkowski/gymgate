@@ -120,7 +120,7 @@ describe("Settings groups the training preferences under Trening", () => {
 
   it("the main list shows one Trening row that opens the sub-screen, not the preferences themselves", () => {
     const onOpenTraining = vi.fn();
-    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={onOpenTraining} onOpenClients={vi.fn()} />);
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={onOpenTraining} onOpenClients={vi.fn()} />);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.queryByText("Cel tygodniowy")).toBeNull();
     expect(screen.queryByText("Krok ciężaru")).toBeNull();
@@ -151,7 +151,7 @@ describe("Settings: Eksportuj treningi (CSV) (#210)", () => {
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
       expect(this.download).toMatch(/^gymgate-treningi-\d{4}-\d{2}-\d{2}\.csv$/);
     });
-    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
+    render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
     fireEvent.click(screen.getByText("Eksportuj treningi (CSV)"));
     expect(click).toHaveBeenCalled();
     const text = await new Promise<string>((resolve) => {

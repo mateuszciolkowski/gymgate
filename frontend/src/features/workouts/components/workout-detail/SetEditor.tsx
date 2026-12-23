@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { flushSync } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Button } from "@/components/ui";
+import { useBackLayer } from "@/hooks/useBackLayer";
+import { formatNumber } from "@/utils/numberFormat";
 import { emptyWeightError, parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
@@ -9,7 +11,9 @@ import { NumPad } from "./NumPad";
 import { StepField } from "./StepField";
 import { UnitSwitch } from "./UnitSwitch";
 
-const NUM_PAD_HEIGHT = 224;
+/** Editors open now (a set can be tapped while another is being typed): the first makes the room, the last gives it back. */
+let openPanels = 0;
+let giveRoomBack = () => {};
 
 type Field = "weight" | "reps";
 
@@ -23,15 +27,18 @@ interface SetEditorProps {
   bodyweight?: boolean;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
-  /** "kg | lb" beside the title; without it there is no switch. */
+  /** "kg | lb" in the panel; without it there is no switch. */
   onUnitChange?: (unit: WeightUnit) => void;
-  /** A saved set: "Usuń serię" under the buttons. */
+  /** A saved set: "Usuń serię" under the save. */
   onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
 
-/** Inline editor of one set: the new-set draft and a saved set being edited (app SetEditor). */
+/**
+ * Editor of one set, the new-set draft and a saved set being edited (ADR 094, app SetEditor): a row in the list with the
+ * values as they change, and one panel at the bottom of the screen with the fields, the steps, the digits and the save.
+ */
 export function SetEditor({
   setNumber,
   defaultWeight,
@@ -57,35 +64,43 @@ export function SetEditor({
   }
   const [reps, setReps] = useState(defaultReps);
   const [error, setError] = useState<string | null>(null);
-  const [focused, setFocused] = useState<Field | null>(null);
-  const root = useRef<HTMLDivElement>(null);
+  // The field the digits go to; it stays when the focus leaves the panel.
+  const [active, setActive] = useState<Field>("weight");
+  const [frame] = useState(() => document.querySelector("main")?.parentElement ?? document.body);
+  const row = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const weightInput = useRef<HTMLInputElement>(null);
   const repsInput = useRef<HTMLInputElement>(null);
   // A touch screen gets our digits instead of the phone keyboard (#262); a mouse and a keyboard type as before.
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
-  const padOpen = touch && focused !== null;
+  useBackLayer(true, onCancel, "inner");
 
-  // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
-  // (MainLayout's <main>); the body does not scroll, so padding it gave no room (#345). The action bar is hidden
-  // while a field has focus, so its scroll padding is dropped meanwhile (the editor's scroll margin covers the pad).
+  // Room under the content, so the row can also scroll above the panel. It goes on the element that scrolls
+  // (MainLayout's <main>); the body does not scroll, so padding it gave no room (#345).
   useEffect(() => {
-    if (!padOpen) return;
-    const scroller = root.current?.closest("main") ?? document.body;
-    const { paddingBottom, scrollPaddingBottom } = scroller.style;
-    scroller.style.paddingBottom = `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom, 0px))`;
-    scroller.style.scrollPaddingBottom = "0px";
-    const reveal = () => root.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    const scroller = row.current?.closest("main") ?? document.body;
+    if (openPanels++ === 0) {
+      const { paddingBottom, scrollPaddingBottom } = scroller.style;
+      giveRoomBack = () => Object.assign(scroller.style, { paddingBottom, scrollPaddingBottom });
+    }
+    const reveal = () => {
+      const room = `${(panel.current?.offsetHeight ?? 0) + 12}px`;
+      scroller.style.paddingBottom = room;
+      scroller.style.scrollPaddingBottom = "0px";
+      if (!row.current) return;
+      row.current.style.scrollMarginBottom = room;
+      row.current.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    };
     reveal();
-    // Again when the room or the editor changes under the open pad: a banner above, the error line below (#479).
+    // Again when the panel or the page changes size: the error line, a banner above (#479).
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
-    if (root.current) observer?.observe(root.current);
+    if (panel.current) observer?.observe(panel.current);
     observer?.observe(scroller);
     return () => {
       observer?.disconnect();
-      scroller.style.paddingBottom = paddingBottom;
-      scroller.style.scrollPaddingBottom = scrollPaddingBottom;
+      if (--openPanels === 0) giveRoomBack();
     };
-  }, [padOpen]);
+  }, []);
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
@@ -97,12 +112,12 @@ export function SetEditor({
   };
 
   const press = (key: string) => {
-    const input = focused === "weight" ? weightInput.current : repsInput.current;
-    if (!input || !focused) return;
+    const input = active === "weight" ? weightInput.current : repsInput.current;
+    if (!input) return;
     const end = input.selectionEnd ?? input.value.length;
-    const next = pressPadKey(input.value, key, input.selectionStart ?? end, end, focused === "weight");
+    const next = pressPadKey(input.value, key, input.selectionStart ?? end, end, active === "weight");
     if (!next) return;
-    flushSync(() => change(focused, next.text));
+    flushSync(() => change(active, next.text));
     input.setSelectionRange(next.caret, next.caret);
   };
 
@@ -111,8 +126,7 @@ export function SetEditor({
     type: "text",
     inputMode: touch ? ("none" as const) : ("decimal" as const),
     autoComplete: "off",
-    onFocus: (e: React.FocusEvent<HTMLInputElement>) => { setFocused(field); e.target.select(); },
-    onBlur: () => setFocused(null),
+    onFocus: (e: React.FocusEvent<HTMLInputElement>) => { setActive(field); e.target.select(); },
     onClick: (e: React.MouseEvent<HTMLInputElement>) => e.currentTarget.select(),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => { change(field, e.target.value); },
   });
@@ -142,35 +156,56 @@ export function SetEditor({
     }
   };
 
-  return (
+  const inputClass = "gg-set-input w-full h-full px-1 border-none font-barlow font-extrabold text-[length:clamp(28px,4.3dvh,36px)] outline-none text-center num-tabular";
+  const inputStyle = { background: "transparent", color: "var(--gg-text)" };
+
+  // In a portal to the app's frame: over the bottom bar, under the drawer, and inside the phone shape on a computer.
+  // React events still bubble to that card, so pointerdown stops here and a slide over the keys does not swipe it.
+  const bottomPanel = createPortal(
     <div
-      ref={root}
-      // Buttons do not take the focus, so the pad stays and nothing moves under the finger.
+      ref={panel}
+      role="group"
+      aria-label={`Seria ${setNumber}`}
+      data-testid="set-panel"
+      onPointerDown={(e) => e.stopPropagation()}
+      // Buttons do not take the focus, so nothing moves under the finger.
       onMouseDown={(e) => { if (!(e.target instanceof HTMLInputElement)) e.preventDefault(); }}
-      className="flex flex-col gap-2 w-full py-2"
+      className="absolute inset-x-0 bottom-0 z-[36] overflow-y-auto"
       style={{
-        scrollMarginBottom: `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom))`,
+        maxHeight: "calc(100% - env(safe-area-inset-top, 0px))",
+        background: "var(--gg-surface)",
+        borderTop: "1px solid var(--gg-border-med)",
+        borderRadius: "24px 24px 0 0",
+        boxShadow: "var(--gg-shadow-elevated)",
+        paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
       }}
     >
-      <div className="flex items-center justify-between gap-2">
-        <h4 className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>
-          Seria {setNumber}
-        </h4>
-        {unit === "lb" && Number(weight) > 0 && (
-          <span data-testid="weight-in-kg" className="text-label mr-auto num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-            W historii: {weightText(toKg(Number(weight), "lb"), "kg")}
-          </span>
-        )}
-        {onUnitChange && <UnitSwitch unit={unit} onChange={onUnitChange} />}
-      </div>
+      <div className="mx-auto max-w-xl px-4 pt-2 flex flex-col gap-2.5">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 min-h-11">
+          <button type="button" aria-label={cancelLabel} onClick={onCancel} className="justify-self-start min-h-11 px-1 text-[15px] font-semibold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+            Anuluj
+          </button>
+          <div className="text-center">
+            <h4 className="m-0 text-[16px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>Seria {setNumber}</h4>
+            {unit === "lb" && Number(weight) > 0 && (
+              <span data-testid="weight-in-kg" className="block text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+                W historii: {weightText(toKg(Number(weight), "lb"), "kg")}
+              </span>
+            )}
+          </div>
+          <div className="justify-self-end">{onUnitChange && <UnitSwitch unit={unit} onChange={onUnitChange} />}</div>
+        </div>
 
-      {/* Side by side; one under the other where a value would not fit between the buttons. */}
-      <div className="flex flex-wrap gap-2 w-full">
-        <div className="flex-1 min-w-[140px]">
-          <label htmlFor={weightId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
-            {bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`}
-          </label>
-          <StepField what="ciężar" unit={` ${unit}`} step={unitStep(loadWeightStep(), unit)} onStep={(d) => { setOrigin((o) => (o === "typed" ? o : "stepped")); setWeight((v) => String(stepWeight(v, d, "", unit))); setError(null); }}>
+        <div className="grid grid-cols-2 gap-3">
+          <StepField
+            htmlFor={weightId}
+            label={bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`}
+            active={active === "weight"}
+            what="ciężar"
+            unit={` ${unit}`}
+            step={unitStep(loadWeightStep(), unit)}
+            onStep={(d) => { setOrigin((o) => (o === "typed" ? o : "stepped")); setWeight((v) => String(stepWeight(v, d, "", unit))); setError(null); }}
+          >
             <input
               id={weightId}
               ref={weightInput}
@@ -179,17 +214,18 @@ export function SetEditor({
               onKeyDown={handleKeyDown}
               autoFocus
               placeholder={bodyweight ? "0" : "–"}
-              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-              style={{ background: "transparent", color: "var(--gg-text)" }}
+              className={inputClass}
+              style={inputStyle}
             />
           </StepField>
-        </div>
-
-        <div className="flex-1 min-w-[140px]">
-          <label htmlFor={repsId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
-            Powtórzenia
-          </label>
-          <StepField what="powtórzenia" step={1} onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }}>
+          <StepField
+            htmlFor={repsId}
+            label="Powtórzenia"
+            active={active === "reps"}
+            what="powtórzenia"
+            step={1}
+            onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }}
+          >
             <input
               id={repsId}
               ref={repsInput}
@@ -197,35 +233,47 @@ export function SetEditor({
               value={reps}
               onKeyDown={handleKeyDown}
               placeholder="1"
-              className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
-              style={{ background: "transparent", color: "var(--gg-text)" }}
+              className={inputClass}
+              style={inputStyle}
             />
           </StepField>
         </div>
-      </div>
 
-      {/* Full-width save in thumb reach, at least 48 px (#206). */}
-      <div className="flex gap-2">
-        <Button variant="secondary" size="lg" aria-label={cancelLabel} onClick={onCancel}>
-          Anuluj
-        </Button>
+        {error && (
+          <p role="alert" className="m-0 text-[13px] text-center font-semibold" style={{ color: "var(--gg-error)" }}>
+            {error}
+          </p>
+        )}
+
+        {touch && <NumPad decimal={active === "weight"} onKey={press} onBackspace={() => press("")} />}
+
+        {/* Full width in thumb reach (#206). */}
         <Button variant="primary" size="lg" fullWidth onClick={handleConfirm}>
           Zapisz serię
         </Button>
+        {onDelete && (
+          <Button variant="ghost" fullWidth style={{ color: "var(--gg-error)" }} onClick={onDelete}>
+            Usuń serię
+          </Button>
+        )}
       </div>
+    </div>,
+    frame,
+  );
 
-      {onDelete && (
-        <Button variant="ghost" fullWidth style={{ color: "var(--gg-error)" }} onClick={onDelete}>
-          Usuń serię
-        </Button>
-      )}
-
-      {error && (
-        <p className="text-label text-center font-semibold" style={{ color: "var(--gg-error)" }}>
-          {error}
-        </p>
-      )}
-      {padOpen && <NumPad height={NUM_PAD_HEIGHT} decimal={focused === "weight"} onKey={press} onBackspace={() => press("")} />}
+  return (
+    <div
+      ref={row}
+      data-testid="set-in-editor"
+      aria-hidden="true"
+      className="flex items-center gap-2.5 min-h-[48px] px-3 rounded-xl num-tabular"
+      style={{ background: "var(--gg-record-bg)", color: "var(--gg-text)" }}
+    >
+      <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--gg-a2)" }}>Seria {setNumber}</span>
+      <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "–") : formatNumber(Number(weight))}</span>
+      <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit} ×</span>
+      <span className="font-barlow font-extrabold text-[17px]">{reps.trim() === "" ? "–" : reps}</span>
+      {bottomPanel}
     </div>
   );
 }

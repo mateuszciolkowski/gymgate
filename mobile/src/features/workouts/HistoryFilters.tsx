@@ -25,16 +25,18 @@ interface Props {
   options: Options;
   /** How many workouts pass the filter now. */
   found: number;
-  /** Right side of the "Filtruj" row (sorting). */
+  /** Left side of the row: the first month of the list. */
+  title: ReactNode;
+  /** Beside the filter button (sorting). */
   children?: ReactNode;
 }
 
 /**
- * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): "Filtruj" opens one window with search, period
+ * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): the filter button opens one window with search, period
  * and a row per list (exercise, plan, gym); set filters are chips above the workouts, a tap removes one. Every choice
  * works at once. Same as the PWA's HistoryFilters.
  */
-export function HistoryFilters({ filter, onChange, options, found, children }: Props) {
+export function HistoryFilters({ filter, onChange, options, found, title, children }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
@@ -44,16 +46,22 @@ export function HistoryFilters({ filter, onChange, options, found, children }: P
   return (
     <View style={styles.root} testID="history-filters">
       <View style={styles.row}>
+        <View style={styles.title}>{title}</View>
+        {children}
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={chips.length > 0 ? `Filtruj, ustawione: ${chips.length}` : "Filtruj"}
           testID="history-filters-toggle"
           onPress={() => setOpen(true)}
-          style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}
+          style={styles.toggle}
         >
-          <Icon name="sortLines" size={15} strokeWidth={2.2} color={c.text} />
-          <Text style={[styles.toggleText, { color: c.text }]}>{chips.length > 0 ? `Filtruj · ${chips.length}` : "Filtruj"}</Text>
+          <Icon name="sortLines" size={21} strokeWidth={2.2} color={chips.length > 0 ? c.a2 : c.textSub} />
+          {chips.length > 0 ? (
+            <View style={[styles.badge, { backgroundColor: c.a1 }]}>
+              <Text allowFontScaling={false} style={[styles.badgeText, { color: c.onAccent }]}>{chips.length}</Text>
+            </View>
+          ) : null}
         </Pressable>
-        {children}
       </View>
       {chips.length > 0 ? (
         <View style={styles.chips}>
@@ -196,10 +204,12 @@ function FilterModal({ isOpen, onClose, filter, onChange, options, found, canCle
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 10, marginBottom: 16 },
-  row: { flexDirection: "row", gap: 12, alignItems: "center", justifyContent: "space-between" },
-  toggle: { minHeight: 44, paddingHorizontal: 16, borderRadius: 12, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 8 },
-  toggleText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  root: { marginBottom: 8, gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 4 },
+  title: { flex: 1, minWidth: 0 },
+  toggle: { width: 44, height: 44, marginRight: -10, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: 2, right: 2, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  badgeText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 15 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { minHeight: 36, maxWidth: "100%", paddingLeft: 12, paddingRight: 10, borderRadius: 8, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
   chipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },

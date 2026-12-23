@@ -30,10 +30,18 @@ function expectReadable(tok: (name: string) => string) {
     expect(contrast(tok("on-accent"), tok(bg)), `label on ${bg}`).toBeGreaterThanOrEqual(4.5);
 }
 
+const CLASSIC: string[] = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "ember-light"];
+
 describe("themes", () => {
   // `custom` has no index.css block: its colours are derived at run time (tested below).
   it.each(VALID_THEMES.filter((t) => t !== "custom"))("%s: text and button labels reach 4.5:1", (theme) => {
     expectReadable((name) => token(theme, name));
+  });
+
+  it.each(VALID_THEMES.filter((t) => t !== "custom"))("%s: a record reads on its own background and on a card", (theme) => {
+    const medal = new RegExp(`--gg-medal:\\s*(var|#)`).exec(css.slice(css.indexOf(theme === "dark" ? ":root, .dark {" : `\n.${theme} {`)))![1] === "var" ? token(theme, "record-text") : token(theme, "medal");
+    for (const ground of ["surface", "surface2"]) expect(contrast(medal, token(theme, ground))).toBeGreaterThanOrEqual(4.5);
+    if (CLASSIC.includes(theme)) expect(contrast(medal, token(theme, "medal-bg"))).toBeGreaterThanOrEqual(4.5);
   });
 
   const combos = CUSTOM_ACCENTS.flatMap((a) =>
@@ -53,7 +61,7 @@ describe("crazy themes (ADR 032)", () => {
   });
 
   it("the classic themes keep the default shape tokens from :root", () => {
-    for (const theme of ["steel", "ember", "violet", "light", "sky", "blossom"]) {
+    for (const theme of ["steel", "ember", "violet", "light", "sky", "blossom", "ember-light"]) {
       const start = css.indexOf(`\n.${theme} {`);
       const block = css.slice(start, css.indexOf("}", start));
       expect(block, theme).not.toMatch(/--gg-(font-display|radius|card-border|display-transform|tile\d|band|texture)/);

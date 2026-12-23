@@ -1,3 +1,4 @@
+import { plural } from "./formatters";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
@@ -117,4 +118,35 @@ export function summaryRecords(
     result[e.exerciseId] = { record };
   }
   return result;
+}
+
+/** "2 rekordy" beside a workout on the history list. */
+export const recordsLabel = (n: number): string => `${n} ${plural(n, "rekord", "rekordy", "rekordów")}`;
+
+/**
+ * Records per finished workout for the history list (ADR 093): the exercises whose best set beat every earlier workout,
+ * by the rule of `summaryRecords`. Workouts without a record are left out.
+ */
+export function workoutRecords(workouts: readonly HistoryWorkout[]): Map<string, number> {
+  const best = new Map<string, { weight: number; reps: number }>();
+  const beats = (a: { weight: number; reps: number }, b: { weight: number; reps: number }) => a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps);
+  const records = new Map<string, number>();
+  const done = workouts.filter((w) => w.status === "COMPLETED").sort((a, b) => Date.parse(a.workoutDate) - Date.parse(b.workoutDate));
+  for (const w of done) {
+    const today = new Map<string, { weight: number; reps: number }>();
+    for (const item of w.items)
+      for (const s of item.sets) {
+        const set = { weight: Number(s.weight) || 0, reps: s.repetitions };
+        const top = today.get(item.exerciseId);
+        if (!top || beats(set, top)) today.set(item.exerciseId, set);
+      }
+    let n = 0;
+    for (const [id, set] of today) {
+      const before = best.get(id);
+      if (before && beats(set, before)) n += 1;
+      if (!before || beats(set, before)) best.set(id, set);
+    }
+    if (n > 0) records.set(w.id, n);
+  }
+  return records;
 }

@@ -55,7 +55,7 @@ CI: `.github/workflows/mobile-ci.yml` (typecheck, lint, test na zmianach w `mobi
 ```
 app/            trasy expo-router: (auth)/login|register, (app)/(tabs)/{trainings,exercises,stats,plans,settings}
 src/domain/     czysta logika skopiowana z PWA razem z testami (bez React i bez bazy)
-src/theme/      7 motywów (generowane z CSS PWA), typografia, ThemeProvider + useTheme (wybór w expo-sqlite/kv-store)
+src/theme/      24 motywy (generowane z CSS PWA), typografia, ThemeProvider + useTheme (wybór w expo-sqlite/kv-store)
 src/ui/         ikony (react-native-svg, ścieżki z PWA), ScreenPlaceholder
 src/api/        klient HTTP: timeout 15 s, błędy Network/Timeout/Http, wstrzykiwany dostawca tokenu
 src/session/    secureStore (expo-secure-store)

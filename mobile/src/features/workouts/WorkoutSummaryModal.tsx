@@ -58,7 +58,7 @@ export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
               <View style={styles.nameRow}>
                 <Text style={[styles.name, { color: c.text }]}>{e.name}</Text>
                 {cmp?.record ? (
-                  <Text testID={`summary-record-${e.exerciseId}`} style={[styles.badge, { color: c.a1, backgroundColor: c.surface3 }]}>
+                  <Text testID={`summary-record-${e.exerciseId}`} style={[styles.badge, { color: c.medal, backgroundColor: c.medalBg }]}>
                     Rekord
                   </Text>
                 ) : null}

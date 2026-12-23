@@ -1,13 +1,14 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { formatNumber } from "@/domain/numberFormat";
 import { emptyWeightError, validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { loadWeightStep } from "@/features/settings/progressionStore";
-import { useNumPad } from "./NumPad";
+import { NumPad, useLowWindow, usePanelHost } from "./NumPad";
 import { StepField } from "./StepField";
 import { UnitSwitch } from "./UnitSwitch";
 
@@ -26,15 +27,18 @@ interface SetEditorProps {
   bodyweight?: boolean;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
-  /** "kg | lb" beside the title; without it there is no switch. */
+  /** "kg | lb" in the panel; without it there is no switch. */
   onUnitChange?: (unit: WeightUnit) => void;
-  /** A saved set: "Usuń serię" under the buttons. */
+  /** A saved set: "Usuń serię" under the save. */
   onDelete?: () => void;
   onConfirm: (weight: number, reps: number) => void;
   onCancel: () => void;
 }
 
-/** Inline editor of one set: used for the new-set draft and for editing a saved set (PWA SetEditor). */
+/**
+ * Editor of one set, the new-set draft and a saved set being edited (ADR 094, PWA SetEditor): a row in the list with the
+ * values as they change, and one panel at the bottom of the screen with the fields, the steps, the digits and the save.
+ */
 export function SetEditor({
   setNumber,
   initialWeight,
@@ -60,12 +64,15 @@ export function SetEditor({
   }
   const [reps, setReps] = useState(initialReps);
   const [error, setError] = useState<string | null>(null);
-  const [focused, setFocused] = useState<Field | null>(null);
+  // The field the digits go to; it stays when the focus leaves the panel.
+  const [active, setActive] = useState<Field>("weight");
   // The value is selected on entry, so the first key replaces it.
   const [selected, setSelected] = useState(true);
-  const root = useRef<ComponentRef<typeof View>>(null);
+  const row = useRef<ComponentRef<typeof View>>(null);
   const weightInput = useRef<ComponentRef<typeof TextInput>>(null);
-  const { show } = useNumPad();
+  const low = useLowWindow();
+  const host = usePanelHost();
+  const id = useId();
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
@@ -78,33 +85,21 @@ export function SetEditor({
   };
 
   const press = (key: string) => {
-    if (!focused) return;
-    const text = (focused === "weight" ? weight : reps).replace(".", ",");
-    const next = pressPadKey(text, key, selected ? 0 : text.length, text.length, focused === "weight");
-    if (next) change(focused, next.text);
+    const text = (active === "weight" ? weight : reps).replace(".", ",");
+    const next = pressPadKey(text, key, selected ? 0 : text.length, text.length, active === "weight");
+    if (next) change(active, next.text);
   };
-  const latestPress = useRef(press);
-  useEffect(() => {
-    latestPress.current = press;
-  });
-
-  // Our digits instead of the system keyboard (#262). Shown anew with an error: the editor is taller by its line, so the
-  // screen scrolls it above the pad again (#479).
-  useEffect(() => {
-    if (!focused) return;
-    show({ decimal: focused === "weight", onKey: (key) => latestPress.current(key), editor: root });
-    return () => show(null);
-  }, [focused, show, error]);
 
   const fieldProps = (field: Field, length: number) => ({
     showSoftInputOnFocus: false,
     // The pad types over the whole value or at its end, so the field shows exactly that.
-    ...(focused === field && { selection: { start: selected ? 0 : length, end: length } }),
+    ...(active === field && { selection: { start: selected ? 0 : length, end: length } }),
     onFocus: () => {
-      setFocused(field);
+      setActive(field);
       setSelected(true);
     },
-    onBlur: () => setFocused((f) => (f === field ? null : f)),
+    // Only when the panel is drawn anew (back from another screen): the field in use takes the focus again.
+    autoFocus: active === field,
     onChangeText: (text: string) => change(field, text),
   });
 
@@ -131,114 +126,138 @@ export function SetEditor({
   const weightLabel = bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`;
   const input = [
     styles.input,
+    low && styles.inputLow,
     display(800),
     tabularNums,
     { color: c.text },
   ];
-  return (
-    <View ref={root} collapsable={false} style={styles.root}>
+  const panel = (
+    <View style={styles.panel}>
       <View style={styles.head}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
-        {unit === "lb" && Number(weight) > 0 ? (
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-in-kg`} style={[styles.hint, styles.inKg, tabularNums, { color: c.textMuted }]}>
-            {`W historii: ${weightText(toKg(Number(weight), "lb"), "kg")}`}
-          </Text>
-        ) : null}
-        {onUnitChange ? <UnitSwitch unit={unit} onChange={onUnitChange} testID={`${testIDPrefix}-unit`} /> : null}
-      </View>
-      {/* Side by side; one under the other where a value would not fit between the buttons. */}
-      <View style={styles.row}>
-        <View style={styles.column}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>{weightLabel}</Text>
-          <StepField
-            what="ciężar"
-            unit={` ${unit}`}
-            step={unitStep(loadWeightStep(), unit)}
-            testID={`${testIDPrefix}-weight-step`}
-            focused={focused === "weight"}
-            onStep={(d) => {
-              setOrigin((o) => (o === "typed" ? o : "stepped"));
-              setWeight((v) => String(stepWeight(v, d, "", unit)));
-              setError(null);
-            }}
-          >
-            <TextInput
-              maxFontSizeMultiplier={MAX_FONT_SCALE}
-              accessibilityLabel={weightLabel}
-              testID={`${testIDPrefix}-weight`}
-              ref={weightInput}
-              {...fieldProps("weight", weight.length)}
-              value={weight.replace(".", ",")}
-              keyboardType="decimal-pad"
-              placeholder={bodyweight ? "0" : "–"}
-              autoFocus
-              placeholderTextColor={c.textMuted}
-              selectionColor={c.a1}
-              style={input}
-            />
-          </StepField>
+        <Pressable accessibilityRole="button" accessibilityLabel="Anuluj" testID={`${testIDPrefix}-cancel`} onPress={onCancel} style={[styles.side, styles.cancel]}>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.cancelText, { color: c.textSub }]}>Anuluj</Text>
+        </Pressable>
+        <View style={styles.titleBox}>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.text }]}>Seria {setNumber}</Text>
+          {unit === "lb" && Number(weight) > 0 ? (
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-in-kg`} style={[styles.hint, tabularNums, { color: c.textMuted }]}>
+              {`W historii: ${weightText(toKg(Number(weight), "lb"), "kg")}`}
+            </Text>
+          ) : null}
         </View>
-        <View style={styles.column}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>Powtórzenia</Text>
-          <StepField
-            what="powtórzenia"
-            step={1}
-            testID={`${testIDPrefix}-reps-step`}
-            focused={focused === "reps"}
-            onStep={(d) => {
-              setReps((v) => String(stepSetValue(v, d, 1)));
-              setError(null);
-            }}
-          >
-            <TextInput
-              maxFontSizeMultiplier={MAX_FONT_SCALE}
-              accessibilityLabel="Powtórzenia"
-              testID={`${testIDPrefix}-reps`}
-              value={reps}
-              {...fieldProps("reps", reps.length)}
-              keyboardType="number-pad"
-              placeholder="1"
-              placeholderTextColor={c.textMuted}
-              selectionColor={c.a1}
-              style={input}
-            />
-          </StepField>
-        </View>
+        <View style={styles.side}>{onUnitChange ? <UnitSwitch unit={unit} onChange={onUnitChange} testID={`${testIDPrefix}-unit`} /> : null}</View>
       </View>
-      {/* Full-width save in thumb reach, at least 48 px (#206). */}
-      <View style={styles.actions}>
-        <Button variant="secondary" size="lg" accessibilityLabel="Anuluj" testID={`${testIDPrefix}-cancel`} onPress={onCancel}>
-          Anuluj
-        </Button>
-        <View style={styles.save}>
-          <Button size="lg" fullWidth testID={`${testIDPrefix}-confirm`} onPress={confirm}>
-            Zapisz serię
-          </Button>
-        </View>
+      <View style={styles.fields}>
+        <StepField
+          label={weightLabel}
+          what="ciężar"
+          unit={` ${unit}`}
+          step={unitStep(loadWeightStep(), unit)}
+          testID={`${testIDPrefix}-weight-step`}
+          active={active === "weight"}
+          onStep={(d) => {
+            setOrigin((o) => (o === "typed" ? o : "stepped"));
+            setWeight((v) => String(stepWeight(v, d, "", unit)));
+            setError(null);
+          }}
+        >
+          <TextInput
+            maxFontSizeMultiplier={1}
+            accessibilityLabel={weightLabel}
+            testID={`${testIDPrefix}-weight`}
+            ref={weightInput}
+            {...fieldProps("weight", weight.length)}
+            value={weight.replace(".", ",")}
+            keyboardType="decimal-pad"
+            placeholder={bodyweight ? "0" : "–"}
+            placeholderTextColor={c.textMuted}
+            selectionColor={c.a1}
+            style={input}
+          />
+        </StepField>
+        <StepField
+          label="Powtórzenia"
+          what="powtórzenia"
+          step={1}
+          testID={`${testIDPrefix}-reps-step`}
+          active={active === "reps"}
+          onStep={(d) => {
+            setReps((v) => String(stepSetValue(v, d, 1)));
+            setError(null);
+          }}
+        >
+          <TextInput
+            maxFontSizeMultiplier={1}
+            accessibilityLabel="Powtórzenia"
+            testID={`${testIDPrefix}-reps`}
+            {...fieldProps("reps", reps.length)}
+            value={reps}
+            keyboardType="number-pad"
+            placeholder="1"
+            placeholderTextColor={c.textMuted}
+            selectionColor={c.a1}
+            style={input}
+          />
+        </StepField>
       </View>
+      {error ? <Text accessibilityRole="alert" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
+      <NumPad decimal={active === "weight"} onKey={press} />
+      {/* Full width in thumb reach (#206). */}
+      <Button size="lg" fullWidth testID={`${testIDPrefix}-confirm`} onPress={confirm}>
+        Zapisz serię
+      </Button>
       {onDelete ? (
         <Pressable accessibilityRole="button" testID={`${testIDPrefix}-delete`} onPress={onDelete} style={styles.delete}>
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.deleteText, { color: c.error }]}>Usuń serię</Text>
         </Pressable>
       ) : null}
-      {error ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
     </View>
+  );
+
+  // The panel is drawn by the provider above the app: every render hands it the current one, closing takes it away.
+  useLayoutEffect(() => {
+    host?.(id, { node: panel, editor: row, onCancel });
+  });
+  useLayoutEffect(() => () => host?.(id, null), [host, id]);
+
+  const value = [styles.rowValue, display(800), tabularNums, { color: c.text }];
+  return (
+    <>
+      <View
+        ref={row}
+        collapsable={false}
+        testID={`${testIDPrefix}-row`}
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        style={[styles.row, { backgroundColor: c.recordBg }]}
+      >
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowTitle, { color: c.a2 }]}>Seria {setNumber}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "–") : formatNumber(Number(weight))}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowUnit, { color: c.textMuted }]}>{unit} ×</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{reps.trim() === "" ? "–" : reps}</Text>
+      </View>
+      {host ? null : panel}
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { paddingVertical: 8, gap: 8 },
-  inKg: { flex: 1 },
-  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  title: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  column: { flex: 1, minWidth: 140 },
-  label: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
-  input: { flex: 1, minWidth: 0, paddingHorizontal: 2, paddingVertical: 0, textAlign: "center", fontFamily: pwaBarlow[800], fontSize: 18 },
-  actions: { flexDirection: "row", gap: 8 },
-  save: { flex: 1 },
-  hint: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5 },
+  row: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 12, borderRadius: 12 },
+  rowTitle: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21 },
+  rowValue: { fontFamily: pwaBarlow[800], fontSize: 17 },
+  rowUnit: { fontFamily: fonts.dmSans[500], fontSize: 13 },
+  panel: { gap: 10 },
+  head: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8 },
+  side: { width: 104 },
+  cancel: { minHeight: 44, justifyContent: "center", paddingHorizontal: 4 },
+  cancelText: { fontFamily: fonts.dmSans[600], fontSize: 15, lineHeight: 21 },
+  titleBox: { flex: 1, minWidth: 0, alignItems: "center" },
+  title: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 20 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
+  fields: { flexDirection: "row", gap: 12 },
+  input: { flex: 1, minWidth: 0, paddingHorizontal: 4, paddingVertical: 0, textAlign: "center", fontFamily: pwaBarlow[800], fontSize: 36 },
+  inputLow: { fontSize: 28 },
   delete: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   deleteText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
-  error: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, textAlign: "center" },
+  error: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18, textAlign: "center" },
 });

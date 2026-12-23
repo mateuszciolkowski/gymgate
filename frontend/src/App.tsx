@@ -20,7 +20,7 @@ const PUBLIC_PAGES: Record<string, () => React.ReactElement> = {
 
 function App() {
   const { user, isLoading, login, register } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, followSystem, setFollowSystem } = useTheme();
   const [authScreen, setAuthScreen] = useState<"login" | "register" | "forgot">("login");
 
   const { activeTab, setActiveTab, screen, setScreen } =
@@ -74,6 +74,8 @@ function App() {
       setScreen={setScreen}
       theme={theme}
       setTheme={setTheme}
+      followSystem={followSystem}
+      setFollowSystem={setFollowSystem}
     />
   );
 }

@@ -22,7 +22,7 @@ vi.mock("@/utils/pwaUpdate", () => ({
 }));
 
 const renderMenu = () =>
-  render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
+  render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
 
 afterEach(() => {
   cleanup();
@@ -117,7 +117,7 @@ describe("MenuScreen: sections (ADR 054)", () => {
 
   it("the profile card opens the account", () => {
     const onOpenAccount = vi.fn();
-    render(<MenuScreen theme="dark" setTheme={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
+    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} />);
     fireEvent.click(screen.getByText("Konto: profil, hasło, e-mail"));
     expect(onOpenAccount).toHaveBeenCalledOnce();
   });

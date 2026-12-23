@@ -30,6 +30,10 @@
       "expected": "blossom"
     },
     {
+      "stored": "ember-light",
+      "expected": "ember-light"
+    },
+    {
       "stored": "graphite",
       "expected": "steel"
     },

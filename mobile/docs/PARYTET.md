@@ -874,3 +874,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] DI2 Trening zaczęty offline zachowuje czas startu — `DataContext.test.tsx` (PWA), `reliability.itest.ts` (serwer); apka robi to od początku
 - [~] DI3 „Rekordy” i „Aktualne” w powtórzeniach, gdy nie ma obciążenia; kafelki „Ostatni miesiąc” i „Ostatni rok” — `StatsScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] DI4 Pusty ciężar trzeba wpisać, poza ćwiczeniami z masą ciała — fixture `setValidation.json` (`emptyWeight`), `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DJ. Nowe motywy, Historia tygodniami, panel serii (ADR 092, 093, 094, D-134)
+
+- [~] DJ1 Klasyczne motywy w nowych kolorach, nowy jasny Żar, osobny kolor rekordów — `gen:themes -- --check`, `themes.test.ts`, `useTheme.test.ts` (kontrast), zrzuty PWA; apka na urządzeniu niesprawdzona
+- [~] DJ2 Wybór motywu na jednym ekranie z podglądem, „Ciemny | Jasny | Jak telefon”, „Własny” w osobnym kroku (zmienia L2, AB18) — fixture `themeMode.json`, `ThemePicker.test.tsx`, `useTheme.custom.test.ts` (PWA), `settings.test.tsx`, `ThemeProvider.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DJ3 Historia: tygodnie w miesiącu z wynikiem celu, liczba rekordów przy treningu (zmienia CW2) — fixture `historyFilter.json` (`months`), `workoutRecords.json`, `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DJ4 Serię wpisuje się w jednym panelu na dole, na liście wiersz z wartościami na bieżąco (zmienia AN1, AX2, CX3) — `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
