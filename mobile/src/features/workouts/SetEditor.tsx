@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { validateSet, ValidationError } from "@/domain/validation";
+import { emptyWeightError, validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
@@ -13,7 +13,7 @@ import { UnitSwitch } from "./UnitSwitch";
 
 type Field = "weight" | "reps";
 
-/** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0 (PWA). */
+/** Weight as typed ("62,5" on a Polish keyboard) to a number; empty means 0. */
 export const parseWeight = (text: string): number =>
   text.trim() === "" ? 0 : Number(text.replace(",", "."));
 
@@ -64,6 +64,7 @@ export function SetEditor({
   // The value is selected on entry, so the first key replaces it.
   const [selected, setSelected] = useState(true);
   const root = useRef<ComponentRef<typeof View>>(null);
+  const weightInput = useRef<ComponentRef<typeof TextInput>>(null);
   const { show } = useNumPad();
 
   // State keeps a dot (as the API does), the field shows a comma.
@@ -108,6 +109,12 @@ export function SetEditor({
   });
 
   const confirm = () => {
+    const missing = emptyWeightError(weight, bodyweight);
+    if (missing) {
+      setError(missing);
+      weightInput.current?.focus();
+      return;
+    }
     const w = parseWeight(weight);
     const r = reps.trim() === "" ? NaN : Number(reps);
     try {
@@ -159,10 +166,11 @@ export function SetEditor({
               maxFontSizeMultiplier={MAX_FONT_SCALE}
               accessibilityLabel={weightLabel}
               testID={`${testIDPrefix}-weight`}
+              ref={weightInput}
               {...fieldProps("weight", weight.length)}
               value={weight.replace(".", ",")}
               keyboardType="decimal-pad"
-              placeholder="0"
+              placeholder={bodyweight ? "0" : "–"}
               autoFocus
               placeholderTextColor={c.textMuted}
               selectionColor={c.a1}

@@ -7,7 +7,7 @@ import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestP
 import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
-import { parseSetInput } from "./setValidation";
+import { emptyWeightError, parseSetInput } from "./setValidation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
@@ -121,6 +121,7 @@ describe("shared parity fixtures", () => {
   });
 
   it("setValidation", () => {
+    for (const c of fixture("setValidation").emptyWeight) expect(emptyWeightError(c.weight, c.bodyweight)).toBe(c.expected);
     for (const c of fixture("setValidation").cases) {
       expect([c.weight, c.reps, parseSetInput(c.weight, c.reps === null ? "" : String(c.reps)).ok]).toEqual([c.weight, c.reps, c.valid]);
     }

@@ -1,5 +1,12 @@
 {
-  "_comment": "Rules both clients share: weight >= 0 and <= 9999.99, reps an integer in 1..10000. Any step is valid, 61.23 kg is 135 lb (ADR 085). An empty weight is not covered either (PWA reads it as 0).",
+  "_comment": "Rules both clients share: weight >= 0 and <= 9999.99, reps an integer in 1..10000. Any step is valid, 61.23 kg is 135 lb (ADR 085). `emptyWeight`: an untouched field asks for the weight, except the added load of a bodyweight exercise, which is 0 (ADR 091).",
+  "emptyWeight": [
+    { "weight": "", "bodyweight": false, "expected": "Wpisz ciężar. Jeśli bez obciążenia, wpisz 0" },
+    { "weight": "  ", "bodyweight": false, "expected": "Wpisz ciężar. Jeśli bez obciążenia, wpisz 0" },
+    { "weight": "", "bodyweight": true, "expected": null },
+    { "weight": "0", "bodyweight": false, "expected": null },
+    { "weight": "60", "bodyweight": false, "expected": null }
+  ],
   "cases": [
     { "weight": "60", "reps": 8, "valid": true },
     { "weight": "0", "reps": 1, "valid": true },

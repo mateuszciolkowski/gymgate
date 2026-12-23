@@ -76,7 +76,7 @@ first and sends its changes when it is online.
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
    the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
-   values it opens the editor. "Wpisz sam" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). "kg | lb" in the editor switches the
+   values it opens the editor. "Wpisz sam" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
    set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
@@ -338,7 +338,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
    na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
-   wartości otwiera edytor. „Wpisz sam” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). „kg | lb” w edytorze przełącza maszynę
+   wartości otwiera edytor. „Wpisz sam” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). Bez znanego ciężaru pole jest puste, a zapis o niego prosi; 0 trzeba wpisać, poza dodatkowym obciążeniem w ćwiczeniu z masą ciała (ADR 091). „kg | lb” w edytorze przełącza maszynę
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg
    (ADR 085); Ustawienia → Trening → „Jednostki” pokazują maszyny w lb i wybierają jednostkę statystyk (ADR 086). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą

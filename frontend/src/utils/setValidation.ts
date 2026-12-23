@@ -10,7 +10,7 @@ export const MAX_REPS = 10_000;
 
 export type SetParse = { ok: true; weight: number; reps: number } | { ok: false; message: string };
 
-/** Weight text ("" counts as 0, like the placeholder) and reps text from the form inputs. */
+/** Weight text ("" counts as 0; the editor asks first, see `emptyWeightError`) and reps text from the form inputs. */
 export function parseSetInput(weight: string, reps: string): SetParse {
   const w = weight.trim() === "" ? 0 : Number(weight);
   const r = reps.trim() === "" ? NaN : Number(reps);
@@ -19,3 +19,7 @@ export function parseSetInput(weight: string, reps: string): SetParse {
   }
   return { ok: true, weight: w, reps: r };
 }
+
+/** An empty weight is asked for, not saved as 0 kg; the added load of a bodyweight exercise may stay empty (ADR 091). Null = OK. */
+export const emptyWeightError = (weight: string, bodyweight: boolean): string | null =>
+  weight.trim() === "" && !bodyweight ? "Wpisz ciężar. Jeśli bez obciążenia, wpisz 0" : null;

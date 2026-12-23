@@ -214,11 +214,12 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
   });
 
-  it("with no known values 'Wpisz sam' opens the editor at 0 × 1 and saves nothing", () => {
+  it("with no known values 'Wpisz sam' opens the editor with an empty weight and saves nothing (ADR 091)", () => {
     const onAddSet = renderCard([], []);
     fireEvent.click(screen.getByTestId("set-choice-own"));
+    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onAddSet).not.toHaveBeenCalled();
-    expect(screen.getByDisplayValue("0")).toBeTruthy();
   });
 
   it("'Sugerowane' saves the assistant's values in one tap", () => {

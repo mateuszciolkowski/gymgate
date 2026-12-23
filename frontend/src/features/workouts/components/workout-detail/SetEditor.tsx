@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Button } from "@/components/ui";
-import { parseSetInput } from "@/utils/setValidation";
+import { emptyWeightError, parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
 import { loadWeightStep } from "@/utils/progressionStore";
@@ -118,6 +118,12 @@ export function SetEditor({
   });
 
   const handleConfirm = () => {
+    const missing = emptyWeightError(weight, bodyweight);
+    if (missing) {
+      setError(missing);
+      weightInput.current?.focus();
+      return;
+    }
     const parsed = parseSetInput(weight, reps);
     if (!parsed.ok) {
       setError(parsed.message);
@@ -172,7 +178,7 @@ export function SetEditor({
               value={weight.replace(".", ",")}
               onKeyDown={handleKeyDown}
               autoFocus
-              placeholder="0"
+              placeholder={bodyweight ? "0" : "–"}
               className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
               style={{ background: "transparent", color: "var(--gg-text)" }}
             />
