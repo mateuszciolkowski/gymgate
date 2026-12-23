@@ -245,4 +245,20 @@ describe("an empty workout from a plan: all at once or one by one (ADR 083)", ()
     await fireEvent.press(screen.getByTestId("plan-add-next"));
     expect(ids()).toEqual(["e1", "e2"]);
   });
+
+  it("the banner stands under the exercise being done, and on top once it is (ADR 090)", async () => {
+    const { ctx, db, workout } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
+    const drawn = () => JSON.stringify(screen.toJSON());
+    expect(screen.getByTestId("plan-banner-quiet")).toBeOnTheScreen();
+    expect(drawn().indexOf('"plan-banner-quiet"')).toBeGreaterThan(drawn().indexOf('"item-header-1"'));
+    const item = getWorkout(db, workout.id)!.items[0]!.id;
+    await act(async () => {
+      for (let i = 0; i < 3; i++) addSet(ctx, item, { weight: 50, repetitions: 5 });
+      mockListeners.forEach((l) => l());
+    });
+    expect(screen.queryByTestId("plan-banner-quiet")).toBeNull();
+    expect(drawn().indexOf('"plan-banner"')).toBeLessThan(drawn().indexOf('"item-header-1"'));
+  });
 });

@@ -67,7 +67,7 @@ first and sends its changes when it is online.
 2. **The plan.** A workout from a plan starts empty, with two buttons (ADR 083): „Dodaj wszystkie” adds all its exercises in
    plan order, „Po kolei” only the next one. The first unfinished exercise opens by itself, also on coming back, and the next one opens after the
    planned number of sets. When a plan exercise is missing (going one by one, removed, or added to the plan later), the client suggests it. You do it or skip it;
-   a skipped exercise is remembered on the workout. Once the workout has an exercise, the "Kolejne z planu" banner names the next one; the progress bar counts the whole plan. „Dodaj wszystkie” (only when the workout is empty) adds every remaining exercise in plan order, one by one as if
+   a skipped exercise is remembered on the workout. Once the workout has an exercise, the "Kolejne z planu" banner names the next one, under the exercise being done and on top once all of them are (ADR 090); the progress bar counts the whole plan. „Dodaj wszystkie” (only when the workout is empty) adds every remaining exercise in plan order, one by one as if
    added singly; skipped ones stay out (#337, #383, #384). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
@@ -328,7 +328,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
 2. **Plan.** Trening z planu zaczyna się pusty, z dwoma przyciskami (ADR 083): „Dodaj wszystkie” dodaje wszystkie ćwiczenia w kolejności
    planu, „Po kolei” tylko następne. Pierwsze niezrobione ćwiczenie otwiera się samo, także po powrocie, a następne po zaplanowanej liczbie
    serii. Gdy ćwiczenia z planu brakuje (przy „Po kolei”, usunięte albo dodane do planu później), klient je podpowiada. Robisz je albo pomijasz; pominięte
-   ćwiczenie trening zapamiętuje. Gdy trening ma już ćwiczenie, następne nazywa baner „Kolejne z planu”; pasek postępu liczy cały plan. „Dodaj wszystkie” (tylko gdy trening jest pusty) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
+   ćwiczenie trening zapamiętuje. Gdy trening ma już ćwiczenie, następne nazywa baner „Kolejne z planu”, pod ćwiczeniem, które robisz, a na górze, gdy wszystkie są zrobione (ADR 090); pasek postępu liczy cały plan. „Dodaj wszystkie” (tylko gdy trening jest pusty) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
    pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
    „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.

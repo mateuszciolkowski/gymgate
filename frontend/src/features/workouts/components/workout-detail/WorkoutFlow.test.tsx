@@ -191,6 +191,31 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(open()).toEqual([key(2)]);
   });
 
+  it("the plan banner stands under the exercise being done, and on top after its last planned set (ADR 090)", async () => {
+    seed({ bench: 2 }, "p1");
+    renderScreen();
+    const under = () => !!(document.querySelector("[data-item-key]")!.compareDocumentPosition(screen.getByTestId("plan-banner")) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(under()).toBe(true);
+    expect(screen.getByTestId("plan-banner").className).toContain("gg-look-panel");
+    const reveal = vi.fn();
+    Element.prototype.scrollIntoView = reveal;
+    await saveSet();
+    expect(under()).toBe(false);
+    expect(screen.getByTestId("plan-banner").className).toContain("gg-look-banner");
+    expect(reveal).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("the plan banner stands under the whole superset frame", () => {
+    seed({ bench: 0, fly: 0 }, "p1");
+    fake.state.items = fake.state.items.map((i) => ({ ...i, supersetGroup: "g" }));
+    renderScreen();
+    const cards = document.querySelectorAll("[data-item-key]");
+    expect(cards).toHaveLength(2);
+    expect(cards[1]!.compareDocumentPosition(screen.getByTestId("plan-banner")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByTestId("plan-banner")).toHaveLength(1);
+  });
+
   it("no plan banner when the whole plan is in the workout; '⋯' has the plan, notes, details and delete", () => {
     seed({ bench: 0, fly: 0, squat: 0 }, "p1");
     renderScreen();

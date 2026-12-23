@@ -60,6 +60,8 @@ interface Props {
   planRemaining?: { count: number; nextName?: string };
   onAddNext?: () => void;
   onAddAll?: () => void;
+  /** The next plan exercise, under the exercise with this id; a superset pair is not split (ADR 090). */
+  planBanner?: { after: string; node: ReactNode };
 }
 
 /** The exercise cards of the workout, or the empty state (PWA WorkoutExerciseList). */
@@ -92,6 +94,7 @@ export function WorkoutExerciseList({
   planRemaining,
   onAddNext,
   onAddAll,
+  planBanner,
 }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -133,7 +136,7 @@ export function WorkoutExerciseList({
           // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in
           // the list, so opening one keeps its state (an unsaved note). A superset pair joins only inside its frame.
           const joined = (a: number | undefined, b: number | undefined) =>
-            a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0];
+            a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0] && (!!labels[a] || items[a]!.id !== planBanner?.after);
           for (let pos = 0; pos < order.length; pos++) {
             const index = order[pos]!;
             const card = (i: number, p: number) => {
@@ -184,9 +187,11 @@ export function WorkoutExerciseList({
                 </SupersetFrame>,
               );
               pos++;
+              if (items[second]!.id === planBanner?.after) cards.push(<View key="plan-banner">{planBanner.node}</View>);
             } else {
               cards.push(card(index, pos));
             }
+            if (items[index]!.id === planBanner?.after) cards.push(<View key="plan-banner">{planBanner.node}</View>);
           }
           return cards;
         })()
