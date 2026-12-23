@@ -29,7 +29,7 @@ describe("number pad of the set editor (#262)", () => {
     expect(onConfirm).toHaveBeenCalledWith(72.5, 10);
   });
 
-  it("scrolls the editor above the open pad again when it grows, e.g. by the error line (#479)", () => {
+  it("scrolls the edited row above the panel, again when the panel grows by the error line (#479)", () => {
     setTouch(true);
     let resized = () => {};
     const disconnect = vi.fn();
@@ -37,35 +37,49 @@ describe("number pad of the set editor (#262)", () => {
     const reveal = vi.fn();
     const had = Element.prototype.scrollIntoView;
     Element.prototype.scrollIntoView = reveal;
-    renderEditor();
+    const { unmount } = renderEditor();
     expect(reveal).toHaveBeenCalledTimes(1);
     resized();
     expect(reveal).toHaveBeenCalledTimes(2);
-    fireEvent.blur(field("Ciężar (kg)"));
+    unmount();
     expect(disconnect).toHaveBeenCalled();
     Element.prototype.scrollIntoView = had;
   });
 
-  it("hides when the field loses focus and gives the page its space back", () => {
+  it("the panel stays when the field loses focus, and the digits still go to that field", () => {
     setTouch(true);
     renderEditor();
-    expect(document.body.style.paddingBottom).not.toBe("");
-    fireEvent.blur(field("Ciężar (kg)"));
-    expect(screen.queryByTestId("num-pad")).toBeNull();
-    expect(document.body.style.paddingBottom).toBe("");
+    fireEvent.focus(field("Powtórzenia"));
+    fireEvent.blur(field("Powtórzenia"));
+    tap("5");
+    expect(field("Powtórzenia").value).toContain("5");
+    expect(field("Ciężar (kg)").value).toBe("60");
   });
 
-  it("makes the room on the scrolling <main>, not the body, and restores its own padding (#345)", () => {
+  it("the row in the list shows the values as they change", () => {
+    setTouch(true);
+    renderEditor();
+    expect(screen.getByTestId("set-in-editor").textContent).toBe("Seria 160kg ×8");
+    tap("7", "Przecinek", "5", "Zwiększ powtórzenia o 1");
+    expect(screen.getByTestId("set-in-editor").textContent).toBe("Seria 17,5kg ×9");
+  });
+
+  it("makes the room on the scrolling <main>, not the body, until the last editor closes (#345)", () => {
     setTouch(true);
     const main = document.createElement("main");
     main.style.paddingBottom = "96px";
     main.style.scrollPaddingBottom = "96px";
     document.body.appendChild(main);
-    render(<SetEditor setNumber={1} defaultWeight="60" defaultReps="8" onConfirm={vi.fn()} onCancel={vi.fn()} />, { container: main });
-    expect(main.style.paddingBottom).toContain("236px");
+    const Two = ({ n }: { n: number }) => (
+      <>{[1, 2].slice(2 - n).map((i) => <SetEditor key={i} setNumber={i} defaultWeight="60" defaultReps="8" onConfirm={vi.fn()} onCancel={vi.fn()} />)}</>
+    );
+    const { rerender } = render(<Two n={2} />, { container: main });
+    expect(main.style.paddingBottom).toBe("12px"); // the panel has no height in jsdom
     expect(main.style.scrollPaddingBottom).toBe("0px");
     expect(document.body.style.paddingBottom).toBe("");
-    fireEvent.blur(field("Ciężar (kg)"));
+    rerender(<Two n={1} />);
+    expect(main.style.paddingBottom).toBe("12px");
+    rerender(<Two n={0} />);
     expect(main.style.paddingBottom).toBe("96px");
     expect(main.style.scrollPaddingBottom).toBe("96px");
     main.remove();

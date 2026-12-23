@@ -2,7 +2,8 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
-import { pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { fonts, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { useLowWindow } from "./NumPad";
 
 const HOLD_DELAY_MS = 400;
 const REPEAT_MS = 100;
@@ -37,7 +38,7 @@ function HoldButton({ label, text, testID, onFire }: { label: string; text: stri
         }, REPEAT_MS);
       }}
       onPressOut={stop}
-      style={[styles.button, { backgroundColor: c.surface3 }]}
+      style={[styles.button, { backgroundColor: c.surface2 }]}
     >
       <Text style={[styles.text, display(700), tabularNums, { color: c.text }]}>{text}</Text>
     </Pressable>
@@ -45,33 +46,42 @@ function HoldButton({ label, text, testID, onFire }: { label: string; text: stri
 }
 
 interface StepFieldProps {
+  label: string;
   what: string;
   step: number;
   unit?: string;
   testID: string;
-  /** The input between the buttons has the focus. */
-  focused: boolean;
+  /** The digits go to this field. */
+  active: boolean;
   onStep: (delta: number) => void;
   /** The input. */
   children: ReactNode;
 }
 
-/** A set field with − and + on its sides (ADR 080, PWA StepField): the weight step comes from the settings, reps step by 1 (#207). */
-export function StepField({ what, step, unit = "", testID, focused, onStep, children }: StepFieldProps) {
+/** A big set field with − and + under it (ADR 094, PWA StepField): the weight step comes from the settings, reps step by 1 (#207). */
+export function StepField({ label, what, step, unit = "", testID, active, onStep, children }: StepFieldProps) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const low = useLowWindow();
   const n = formatNumber(step);
   return (
-    <View style={[styles.field, { backgroundColor: c.surface, borderColor: focused ? c.a1 : c.borderMed }]}>
-      <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} testID={`${testID}-minus`} onFire={() => onStep(-step)} />
-      {children}
-      <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} testID={`${testID}-plus`} onFire={() => onStep(step)} />
+    <View style={styles.root}>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.textSub }]}>{label}</Text>
+      <View style={[styles.field, low && styles.fieldLow, { backgroundColor: c.bg, borderColor: active ? c.a1 : c.border }]}>{children}</View>
+      <View style={styles.steps}>
+        <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} testID={`${testID}-minus`} onFire={() => onStep(-step)} />
+        <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} testID={`${testID}-plus`} onFire={() => onStep(step)} />
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  field: { flexDirection: "row", height: 52, borderRadius: radius.md, borderWidth: 1.5, overflow: "hidden" },
-  button: { width: 44, alignItems: "center", justifyContent: "center" },
-  text: { fontFamily: pwaBarlow[700], fontSize: 13 },
+  root: { flex: 1, minWidth: 0, gap: 8 },
+  label: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 16, textAlign: "center" },
+  field: { height: 64, borderRadius: 16, borderWidth: 2, overflow: "hidden" },
+  fieldLow: { height: 54 },
+  steps: { flexDirection: "row", gap: 8 },
+  button: { flex: 1, height: 44, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  text: { fontFamily: pwaBarlow[700], fontSize: 16 },
 });

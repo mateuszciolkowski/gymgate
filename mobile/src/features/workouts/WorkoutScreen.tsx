@@ -30,7 +30,7 @@ import { useAction } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
 import { useWorkoutScreen } from "./queries";
-import { NUM_PAD_HEIGHT, useNumPad } from "./NumPad";
+import { useShownPanel } from "./NumPad";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
 import { useUndoableSetDelete, withoutPendingSet } from "./useUndoableSetDelete";
@@ -87,9 +87,9 @@ export function WorkoutScreen({ id }: { id: string }) {
   const leaving = useRef(false);
   const scroll = useRef<KeyboardAwareScrollViewRef>(null);
   const scrollY = useRef(0);
-  const { target: pad } = useNumPad();
+  const { editor: editedRow, height: panelHeight } = useShownPanel();
   const { height: windowHeight } = useWindowDimensions();
-  const padTop = windowHeight - NUM_PAD_HEIGHT - insets.bottom;
+  const panelTop = windowHeight - panelHeight;
   const items = workout ? withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete) : [];
   const { summary, question, closeQuestion, reopen, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
     id,
@@ -100,22 +100,23 @@ export function WorkoutScreen({ id }: { id: string }) {
     leavingRef: leaving,
   });
 
-  // The edited set scrolls above the number pad (#262); the page gets room for it in paddingBottom.
+  // The edited row scrolls above the set panel (#262), again when the panel grows by its error line (#479); the page gets
+  // room for it in paddingBottom.
   useEffect(() => {
     const frame = requestAnimationFrame(() =>
-      pad?.editor.current?.measureInWindow((_x, y, _w, h) => {
-        const covered = y + h + 12 - padTop;
+      editedRow?.current?.measureInWindow((_x, y, _w, h) => {
+        const covered = y + h + 12 - panelTop;
         if (covered > 0) scroll.current?.scrollTo({ y: scrollY.current + covered, animated: true });
       }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [pad, padTop]);
+  }, [editedRow, panelTop]);
 
-  // A set added by a tap scrolls above the bottom bar (or the number pad) when it would land under it (#345).
+  // A set added by a tap scrolls above the bottom bar (or the set panel) when it would land under it (#345).
   const revealRow = (row: ViewHandle) => {
     requestAnimationFrame(() =>
       row.measureInWindow((_x, y, _w, h) => {
-        const covered = revealDelta(y, h, pad ? padTop : windowHeight - clearance);
+        const covered = revealDelta(y, h, editedRow ? panelTop : windowHeight - clearance);
         if (covered > 0) scroll.current?.scrollTo({ y: scrollY.current + covered, animated: true });
       }),
     );
@@ -236,12 +237,12 @@ export function WorkoutScreen({ id }: { id: string }) {
   const addExercise = () => router.push({ pathname: "/exercise-picker", params: { workoutId: id } });
 
   return (
-    // A tap that nothing else takes leaves the set field, which closes the number pad.
+    // A tap that nothing else takes closes the system keyboard.
     <View style={styles.root} onStartShouldSetResponder={() => true} onResponderRelease={() => Keyboard.dismiss()}>
     <KeyboardAwareScrollView
       ref={scroll}
-      // The number pad is not a keyboard; the effect above does the scrolling for it.
-      enabled={!pad}
+      // The set panel is not a keyboard; the effect above does the scrolling for it.
+      enabled={!editedRow}
       onScroll={(e) => {
         scrollY.current = e.nativeEvent.contentOffset.y;
       }}
@@ -250,7 +251,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       style={{ backgroundColor: c.bg }}
       contentContainerStyle={[
         styles.content,
-        { paddingTop: insets.top + 16, paddingBottom: clearance + (pad ? NUM_PAD_HEIGHT : 0) },
+        { paddingTop: insets.top + 16, paddingBottom: Math.max(clearance, panelHeight + 24) },
       ]}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"

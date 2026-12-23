@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
-import { Keyboard, Text } from "react-native";
+import { useState } from "react";
+import { BackHandler, Keyboard, Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { NumPadProvider, useNumPad } from "./NumPad";
+import { NumPadProvider, useShownPanel } from "./NumPad";
 import { SetEditor } from "./SetEditor";
 
 describe("SetEditor accessibility (#204)", () => {
@@ -112,45 +112,67 @@ describe("number pad of the set editor (#262)", () => {
     expect(onConfirm).toHaveBeenCalledWith(72.5, 10);
   });
 
-  it("an error line asks the screen to scroll the taller editor above the pad again (#479)", async () => {
-    const targets = new Set<unknown>();
+  it("hands the screen the edited row and the measured height of the panel (#479)", async () => {
     const Probe = () => {
-      const { target } = useNumPad();
-      useEffect(() => void (target && targets.add(target)), [target]);
-      return null;
+      const { editor: row, height } = useShownPanel();
+      return <Text testID="shown">{`${!!row} ${height}`}</Text>;
     };
-    await renderThemed(
+    const app = (open: boolean) => (
       <NumPadProvider screen="/workout/1">
-        <SetEditor setNumber={1} initialWeight="50" initialReps="" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} />
+        {open ? <SetEditor setNumber={1} initialWeight="50" initialReps="" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} /> : null}
         <Probe />
-      </NumPadProvider>,
+      </NumPadProvider>
     );
-    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
-    expect(targets.size).toBe(1);
+    await renderThemed(app(true));
+    const grow = (height: number) => fireEvent(screen.getByTestId("set-panel"), "layout", { nativeEvent: { layout: { height } } });
+    await grow(560);
+    expect(screen.getByTestId("shown")).toHaveTextContent("true 560");
     await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(screen.getByText(/^Wpisz ciężar od 0/)).toBeOnTheScreen();
-    expect(targets.size).toBe(2);
+    await grow(588);
+    expect(screen.getByTestId("shown")).toHaveTextContent("true 588");
   });
 
-  it("closes when the field loses focus and lets go of the focus when the screen changes", async () => {
+  it("the row in the list shows the values as they change; the digits stay with the last field after a blur", async () => {
+    await renderThemed(editor("/workout/1"));
+    const row = () => screen.getByTestId("set-row", { includeHiddenElements: true });
+    expect(row()).toHaveTextContent("Seria 160kg ×8");
+    await tap("7", "Przecinek", "5");
+    await fireEvent(screen.getByLabelText("Powtórzenia"), "focus");
+    await fireEvent(screen.getByLabelText("Powtórzenia"), "blur");
+    await tap("9");
+    expect(row()).toHaveTextContent("Seria 17,5kg ×9");
+  });
+
+  it("hides on another screen, comes back with the values, and Android back cancels", async () => {
+    const onCancel = jest.fn();
+    const backs: Parameters<typeof BackHandler.addEventListener>[1][] = [];
+    jest.spyOn(BackHandler, "addEventListener").mockImplementation((_e, handler) => {
+      backs.push(handler);
+      return { remove: () => void backs.splice(backs.indexOf(handler), 1) };
+    });
     function App() {
       const [path, setPath] = useState("/workout/1");
       return (
         <>
-          {editor(path)}
+          <NumPadProvider screen={path}>
+            <SetEditor setNumber={1} initialWeight="60" initialReps="8" testIDPrefix="set" onConfirm={jest.fn()} onCancel={onCancel} />
+          </NumPadProvider>
           <Text onPress={() => setPath("/stats")}>Statystyki</Text>
+          <Text onPress={() => setPath("/workout/1")}>Trening</Text>
         </>
       );
     }
     await renderThemed(<App />);
-    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
-    expect(screen.getByTestId("num-pad")).toBeOnTheScreen();
-    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "blur");
-    expect(screen.queryByTestId("num-pad")).toBeNull();
-    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
-    expect(screen.getByTestId("num-pad")).toBeOnTheScreen();
+    await tap("7");
     const dismiss = jest.spyOn(Keyboard, "dismiss");
     await fireEvent.press(screen.getByText("Statystyki"));
     expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("set-panel")).toBeNull();
+    expect(backs).toHaveLength(0);
+    await fireEvent.press(screen.getByText("Trening"));
+    expect(screen.getByLabelText("Ciężar (kg)").props.value).toBe("7");
+    await act(() => void backs.at(-1)!({} as never));
+    expect(onCancel).toHaveBeenCalledTimes(1);
   });
 });
