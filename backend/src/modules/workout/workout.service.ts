@@ -145,6 +145,11 @@ export const updateWorkout = async (
     await workoutRepo.clearActiveWorkoutIfMatches(userId, id);
   }
 
+  // "Wróć do treningu" (ADR 089): a finished workout opened again is the one in progress.
+  if (previousStatus === "COMPLETED" && nextStatus === "DRAFT") {
+    await workoutRepo.setActiveWorkout(userId, id);
+  }
+
   return updatedWorkout;
 };
 

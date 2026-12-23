@@ -29,7 +29,7 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
-import { doneCount, nextOpenItem, progressParts } from "./nextExercise";
+import { doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
@@ -403,6 +403,7 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("nextExercise").cases) {
       expect([c.name, nextOpenItem(c.items, c.after), doneCount(c.items), progressParts(c.items)]).toEqual([c.name, c.expected, c.done, c.parts]);
     }
+    for (const c of fixture("nextExercise").finish) expect([c.name, finishQuestion(c.items, c.notAdded)]).toEqual([c.name, c.expected]);
   });
 
   it("weightUnit", () => {

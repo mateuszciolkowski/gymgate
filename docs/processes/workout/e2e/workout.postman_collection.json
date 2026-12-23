@@ -1155,6 +1155,61 @@
           ]
         },
         {
+          "name": "Po usunięciu ćwiczenia notatka czeka na następny raz i pokazuje się znowu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/{{workout2_id}}/exercises",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "{{workout2_id}}",
+                "exercises"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"exerciseId\": \"{{ex1}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"201: ćwiczenie dodane\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"notatka wróciła\", () => pm.expect(pm.response.json().data.previousNote).to.eql(pm.collectionVariables.get(\"note\")));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Notatkę z poprzedniego razu system pokazuje tylko raz",
           "request": {
             "method": "POST",
@@ -2514,6 +2569,198 @@
                   "pm.test(\"200: statystyki ćwiczenia\", () => pm.response.to.have.status(200));",
                   "const s = pm.response.json().data;",
                   "pm.test(\"rekord 80 kg × 5\", () => { pm.expect(Number(s.maxWeight)).to.eql(80); pm.expect(s.maxWeightReps).to.eql(5); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[workout.reopen system.rebuild_after_reopen system.set_active] Użytkownik wraca do zakończonego treningu",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/{{workout_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "{{workout_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DRAFT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: trening znów trwa\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status DRAFT\", () => pm.expect(pm.response.json().data.status).to.eql(\"DRAFT\"));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Trening po powrocie jest trwającym treningiem konta",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/active",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "active"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: jest trwający trening\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"to ten trening\", () => pm.expect(pm.response.json().data.activeWorkoutId).to.eql(pm.collectionVariables.get(\"workout_id\")));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bez zakończonego treningu ćwiczenie nie ma statystyk",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/stats/exercise/{{ex1}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "stats",
+                "exercise",
+                "{{ex1}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: brak statystyk\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"data jest puste\", () => pm.expect(pm.response.json().data).to.eql(null));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[workout.complete] Użytkownik kończy trening drugi raz",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/workouts/{{workout_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "workouts",
+                "{{workout_id}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"COMPLETED\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: trening zakończony\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status COMPLETED\", () => pm.expect(pm.response.json().data.status).to.eql(\"COMPLETED\"));",
                   "}"
                 ]
               }
@@ -4202,6 +4449,146 @@
                   "pm.test(\"200: statystyki ćwiczenia\", () => pm.response.to.have.status(200));",
                   "const s = pm.response.json().data;",
                   "pm.test(\"rekord 50 kg × 10\", () => { pm.expect(Number(s.maxWeight)).to.eql(50); pm.expect(s.maxWeightReps).to.eql(10); });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[app.workout.reopen system.rebuild_after_reopen system.set_active] Użytkownik wraca do zakończonego treningu",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{op0}}\",\n      \"type\": \"workout.reopen\",\n      \"at\": \"{{at}}\",\n      \"id\": \"{{w_id}}\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.collectionVariables.set(\"at\", new Date().toISOString());",
+                  "pm.collectionVariables.set(\"op0\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: push przyjęty\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"1 wynik(i), każda operacja zastosowana\", () => {",
+                  "  pm.expect(results).to.have.length(1);",
+                  "  results.forEach((r) => pm.expect(r.status, JSON.stringify(r)).to.eql(\"applied\"));",
+                  "});",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[app.workout.complete] Użytkownik kończy trening drugi raz",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/sync/push",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "sync",
+                "push"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"deviceId\": \"{{device_id}}\",\n  \"ops\": [\n    {\n      \"opId\": \"{{op0}}\",\n      \"type\": \"workout.complete\",\n      \"at\": \"{{at}}\",\n      \"id\": \"{{w_id}}\",\n      \"durationSeconds\": 1800\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.collectionVariables.set(\"at\", new Date().toISOString());",
+                  "pm.collectionVariables.set(\"op0\", pm.variables.replaceIn(\"{{$guid}}\"));",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "{",
+                  "pm.test(\"200: push przyjęty\", () => pm.response.to.have.status(200));",
+                  "const results = pm.response.json().data.results;",
+                  "pm.test(\"1 wynik(i), każda operacja zastosowana\", () => {",
+                  "  pm.expect(results).to.have.length(1);",
+                  "  results.forEach((r) => pm.expect(r.status, JSON.stringify(r)).to.eql(\"applied\"));",
+                  "});",
                   "}"
                 ]
               }

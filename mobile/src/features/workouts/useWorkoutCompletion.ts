@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { completeWorkout, deleteItem, listWorkouts } from "@/db/repositories";
+import { completeWorkout, deleteItem, listWorkouts, reopenWorkout } from "@/db/repositories";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
 import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
@@ -19,12 +19,17 @@ interface Params {
   leavingRef: RefObject<boolean>;
 }
 
-/** "Zakończ trening": the empty-exercises check (#202), completion and the summary (PWA useWorkoutCompletion). */
+/**
+ * "Zakończ trening": the empty-exercises check (#202) or the question about the rest of the plan (ADR 089), completion,
+ * the summary and the way back from it (PWA useWorkoutCompletion).
+ */
 export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushPendingSetDelete, leavingRef }: Params) {
   const act = useAction();
   const { db } = useDb();
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
+
+  const [question, setQuestion] = useState<string | null>(null);
 
   const complete = (summaryItems: WorkoutItem[]) => {
     if (!workout) return;
@@ -42,8 +47,14 @@ export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushP
     }
   };
 
-  const finish = () => {
+  /** `left`: what is still to do in the plan; asked first, unless the sheet with the empty exercises asks already. */
+  const finish = (left: string | null = null) => {
+    setQuestion(null);
     if (!workout) return;
+    if (left && prepareCompletion(workout.items, pendingDelete, () => {}).ok) {
+      setQuestion(left);
+      return;
+    }
     // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
     const ready = prepareCompletion(workout.items, pendingDelete, flushPendingSetDelete);
     if (!ready.ok) {
@@ -70,5 +81,15 @@ export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushP
     complete(items.filter((i) => !ids.has(i.id)));
   };
 
-  return { summary, emptyExercises, closeEmptyExercises: () => setEmptyExercises(null), finish, removeEmptyAndFinish };
+  const reopen = () => {
+    try {
+      act((ctx) => reopenWorkout(ctx, id));
+      leavingRef.current = false;
+      setSummary(null);
+    } catch {
+      showToast("Nie udało się wrócić do treningu");
+    }
+  };
+
+  return { summary, question, closeQuestion: () => setQuestion(null), reopen, emptyExercises, closeEmptyExercises: () => setEmptyExercises(null), finish, removeEmptyAndFinish };
 }

@@ -80,6 +80,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     durationSeconds: int4.nonnegative().optional(),
   }),
   op("workout.complete", { id, durationSeconds: int4.nonnegative() }),
+  op("workout.reopen", { id }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
   op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: int4.positive(), ...itemMachineFields }),

@@ -404,3 +404,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-126 (2026-12-23) PWA pobiera dane na starcie raz (#473).** Tylko PWA: najpierw wysyła kolejkę zmian, potem pobiera wszystko jeden raz zamiast trzech. Apka pobiera same zmiany od początku.
 
 **D-127 (2026-12-23) „Zapisz serię” i komunikat o błędzie zawsze nad klawiaturą (#479).** Oba klienty: edytor przewija się ponownie, gdy urośnie o linijkę błędu. W PWA baner „Brak połączenia” nie pokazuje się w treningu, bo mówi to już etykieta w rogu; apka nie ma takiego banera.
+
+**D-128 (2026-12-23) Pytanie przed zakończeniem i powrót do treningu (#472, ADR 089).** Oba klienty: trening z planu, w którym coś zostało, pyta przed zakończeniem, a podsumowanie ma „Wróć do treningu”. PWA wysyła `PATCH` ze `status: DRAFT`, apka operację `workout.reopen`, więc serwer trzeba wydać przed nową wersją apki.

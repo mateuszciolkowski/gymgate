@@ -1179,6 +1179,8 @@ paths:
       description: |
         Gdy `status` jest zmieniony na `COMPLETED`, system automatycznie
         odbudowuje `ExerciseUserStats` dla wszystkich ćwiczeń w treningu.
+        Zmiana z `COMPLETED` na `DRAFT` („Wróć do treningu”) przelicza je bez tego treningu
+        i ustawia go jako trwający (`activeWorkoutId`).
       requestBody:
         content:
           application/json:

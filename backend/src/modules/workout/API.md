@@ -136,6 +136,8 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
 - Identifies new personal records
 - Updates last workout data
 
+Changing `COMPLETED` back to `DRAFT` ("Wróć do treningu", ADR 089) recounts the stats without this workout and makes it the active one.
+
 ### 5. Delete Workout
 
 **DELETE** `/api/workouts/:id`

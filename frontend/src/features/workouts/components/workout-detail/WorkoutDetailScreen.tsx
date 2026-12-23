@@ -24,7 +24,7 @@ import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
 import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 import { clientKey } from "@/types";
-import { doneCount, nextOpenItem, progressParts } from "@/utils/nextExercise";
+import { doneCount, finishQuestion, nextOpenItem, progressParts } from "@/utils/nextExercise";
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { dismissRestOffer } from "./restTimerStore";
@@ -72,6 +72,7 @@ export function WorkoutDetailScreen({
     setItemsSuperset,
     updateWorkout,
     completeWorkout,
+    reopenWorkout,
   } = useWorkoutData(workoutId);
 
   // An exercise the user just added opens by itself (as in the app); one that comes with a sync does not.
@@ -97,7 +98,7 @@ export function WorkoutDetailScreen({
     handleDeleteExercise,
     handleSwapExercise,
   } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor });
-  const { summary, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
+  const { summary, question, closeQuestion, reopening, handleReopen, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
     useWorkoutCompletion({
       workout,
       workoutId,
@@ -106,6 +107,7 @@ export function WorkoutDetailScreen({
       pendingSetDelete,
       flushPendingSetDelete,
       completeWorkout,
+      reopenWorkout,
       deleteExercise,
       onBack,
     });
@@ -415,13 +417,13 @@ export function WorkoutDetailScreen({
           onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
         />
         {isCompleted && (
-          <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+          <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={() => void handleCompleteWorkout()} />
         )}
       </div>
 
       {/* Outside the animated screen div (its transform would become the bar's containing block). */}
       {!isCompleted && (
-        <WorkoutActionBar isCompleted={false} workoutId={workoutId} allDone={progress.total > 0 && progress.done === progress.total} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={handleCompleteWorkout} />
+        <WorkoutActionBar isCompleted={false} workoutId={workoutId} allDone={progress.total > 0 && progress.done === progress.total} isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={() => void handleCompleteWorkout(activePlan ? finishQuestion(plannedItems, remainingFromPlanCount) : null)} />
       )}
 
       <ConfirmModal
@@ -503,7 +505,16 @@ export function WorkoutDetailScreen({
         onConfirm={handleRemoveEmptyAndComplete}
         onClose={closeEmptyExercises}
       />
-      <WorkoutSummaryModal summary={summary} onClose={onBack} />
+      <ConfirmModal
+        title="Zakończyć trening?"
+        message={question}
+        confirmLabel="Zakończ trening"
+        confirmVariant="primary"
+        cancelLabel="Wróć do treningu"
+        onConfirm={() => void handleCompleteWorkout()}
+        onClose={closeQuestion}
+      />
+      <WorkoutSummaryModal summary={summary} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
     </>
   );
 }

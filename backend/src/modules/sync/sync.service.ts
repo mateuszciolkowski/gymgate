@@ -181,6 +181,15 @@ const workoutHandlers = {
     return "applied";
   },
 
+  // "Wróć do treningu" (ADR 089). Stats are rebuilt and the workout becomes the one in progress in the service.
+  "workout.reopen": async (op: OpOf<"workout.reopen">, c: Ctx): Promise<Outcome> => {
+    const head = assertFound(await repo.findWorkoutHead(op.id));
+    if (head.userId !== c.userId) throw new ForbiddenError("Brak uprawnień do tego treningu");
+    if (isSuperseded(c.at, head.updatedAt)) return "superseded";
+    await workoutService.updateWorkout(op.id, c.userId, { status: "DRAFT" }, wo(c.at));
+    return "applied";
+  },
+
   "workout.delete": async (op: OpOf<"workout.delete">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findWorkoutHead(op.id);
     if (!head) return "applied"; // deleting a missing record succeeds
