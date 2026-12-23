@@ -70,6 +70,21 @@ describe("REST reliability", () => {
     expect((await post(`/api/workouts/items/${item.id}/sets`, { weight: 50, repetitions: 5 })).status).toBe(201);
   });
 
+  it("trening zaczęty offline zachowuje czas startu; przyszły lub bardzo stary nie jest zapisywany", async () => {
+    const create = async (startedAt: string) => {
+      await prisma.user.update({ where: { id: user.id }, data: { activeWorkoutId: null } });
+      const res = await post("/api/workouts", { startedAt });
+      expect(res.status, JSON.stringify(res.body)).toBe(201);
+      return new Date(res.body.data.createdAt).getTime();
+    };
+    const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+    const halfHourAgo = ago(30 * 60_000);
+    expect(await create(halfHourAgo)).toBe(new Date(halfHourAgo).getTime());
+    expect(Date.now() - (await create(ago(-3_600_000)))).toBeLessThan(60_000);
+    expect(await create(ago(-3_600_000))).toBeLessThanOrEqual(Date.now() + 1000);
+    expect(Date.now() - (await create(ago(40 * 86_400_000)))).toBeLessThan(60_000);
+  });
+
   it("powtórzone dodanie ćwiczenia z tym samym clientId zwraca tę samą pozycję", async () => {
     const exercise = await createTestExercise(null);
     const w = (await post("/api/workouts")).body.data as { id: string };

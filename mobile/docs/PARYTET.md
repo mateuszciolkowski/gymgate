@@ -867,3 +867,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DH. „Kolejne z planu” pod aktualnym ćwiczeniem (ADR 090, D-129)
 
 - [~] DH1 Baner pod ćwiczeniem, które się robi, a na górze z wyróżnieniem, gdy wszystkie są zrobione — fixture `nextExercise.json` (`banner`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## DI. Poprawki z przeklikania (D-130, D-131, D-132)
+
+- [~] DI1 Skopiowany gotowy plan staje się aktywny, gdy żadnego nie ma — `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [x] DI2 Trening zaczęty offline zachowuje czas startu — `DataContext.test.tsx` (PWA), `reliability.itest.ts` (serwer); apka robi to od początku
+- [~] DI3 „Rekordy” i „Aktualne” w powtórzeniach, gdy nie ma obciążenia; kafelki „Ostatni miesiąc” i „Ostatni rok” — `StatsScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona

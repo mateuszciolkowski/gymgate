@@ -170,7 +170,7 @@ describe("DataContext.createWorkout", () => {
     );
     expect(createOps.length).toBe(1);
     expect(createOps[0][0].data).toEqual(
-      expect.objectContaining({ workoutName: "Offline", clientTempId: created.id }),
+      expect.objectContaining({ workoutName: "Offline", clientTempId: created.id, startedAt: created.createdAt }),
     );
   });
 

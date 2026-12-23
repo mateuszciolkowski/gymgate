@@ -408,3 +408,9 @@ Format: numer, data, decyzja, powód, skutek.
 **D-128 (2026-12-23) Pytanie przed zakończeniem i powrót do treningu (#472, ADR 089).** Oba klienty: trening z planu, w którym coś zostało, pyta przed zakończeniem, a podsumowanie ma „Wróć do treningu”. PWA wysyła `PATCH` ze `status: DRAFT`, apka operację `workout.reopen`, więc serwer trzeba wydać przed nową wersją apki.
 
 **D-129 (2026-12-23) „Kolejne z planu” pod aktualnym ćwiczeniem (#474, ADR 090).** Właściciel wybrał z makiety; oba klienty tak samo. Baner stoi bez wyróżnienia pod ćwiczeniem, które się robi, a po ostatniej serii wraca na górę i ekran do niego przewija.
+
+**D-130 (2026-12-23) Skopiowany gotowy plan od razu jest aktywny, gdy żadnego nie ma.** „Zacznij z tym planem” na Planach działa teraz jak „Zacznij z gotowego planu” na Starcie (ADR 076): pierwszy plan widać na Starcie bez dodatkowego kroku. Aktywny plan nigdy nie jest podmieniany. Oba klienty.
+
+**D-131 (2026-12-23) Trening zaczęty offline w PWA zachowuje czas startu.** Tylko PWA i serwer (`startedAt` w `POST /api/workouts`): po synchronizacji licznik zaczynał od zera. Apka zawsze wysyłała czas startu w `workout.create`.
+
+**D-132 (2026-12-23) Rekordy bez obciążenia w powtórzeniach, kafelki nazwane po tym, co liczą.** „0 kg” przy podciąganiu nic nie mówiło, więc „Rekordy” i „Aktualne” pokazują „11 powt.”. „Miesiąc” i „Ten rok” liczyły ostatnie 30 dni i 12 miesięcy, więc nazywają się „Ostatni miesiąc” i „Ostatni rok”. Oba klienty.

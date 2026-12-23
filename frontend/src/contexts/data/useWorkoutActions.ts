@@ -122,6 +122,7 @@ export function useWorkoutActions(store: DataStore) {
             method: "POST",
             data: {
               ...data,
+              startedAt: nowIso, // the timer keeps counting from here after the sync
               clientTempId: tempWorkoutId,
             },
           });

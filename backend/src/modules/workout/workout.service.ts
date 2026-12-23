@@ -29,6 +29,16 @@ type StatsProgressMetric = "maxSetWeight" | "volume";
 const isUniqueConstraintViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
+const MAX_START_AGE_MS = 30 * 24 * 60 * 60 * 1000; // as in the sync module
+
+/** The start sent by the client, never in the future; one older than 30 days is a wrong clock and is ignored. */
+export const startTime = (startedAt: string | undefined, now = new Date()): Date | undefined => {
+  if (!startedAt) return undefined;
+  const start = new Date(startedAt);
+  if (now.getTime() - start.getTime() > MAX_START_AGE_MS) return undefined;
+  return start > now ? now : start;
+};
+
 export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
   // Throws NotFoundError when the plan does not exist or is not visible to the user.
   // Prevents attaching a workout to another user's private plan.
@@ -37,6 +47,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     : null;
 
   const gym = await resolveGymLink(userId, data);
+  const createdAt = startTime(data.startedAt);
   const workoutData: Prisma.WorkoutCreateInput = {
     workoutDate: data.workoutDate ? new Date(data.workoutDate) : new Date(),
     workoutName: data.workoutName ?? null,
@@ -47,6 +58,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     user: { connect: { id: userId } },
     ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
     ...(data.clientId && { clientId: data.clientId }),
+    ...(createdAt && { createdAt }),
   };
 
   try {
