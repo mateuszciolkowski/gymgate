@@ -48,11 +48,8 @@ vi.mock("../utils/auth", () => ({
   getAuthHeaders: vi.fn(() => ({ "Content-Type": "application/json" })),
 }));
 
-vi.mock("./AuthContext", () => ({
-  useAuth: () => ({
-    user: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" },
-  }),
-}));
+const auth = vi.hoisted(() => ({ user: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" } }));
+vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 
 import { DataProvider, useData } from "./data";
 import { syncManager } from "../utils/syncManager";
@@ -811,6 +808,26 @@ const queuedOp = (overrides: Record<string, unknown> = {}) => ({
   timestamp: 1,
   retries: 0,
   ...overrides,
+});
+
+describe("DataContext start (#473)", () => {
+  it("fetches once, after the queue was sent, also when the profile is refreshed meanwhile", async () => {
+    installServer(draftWorkout({ id: "w1", userId: "u1" }));
+    let queueSent = () => {};
+    mockedSync.start.mockImplementationOnce(() => new Promise<void>((resolve) => { queueSent = resolve; }));
+    const workoutGets = () => mockedFetch.mock.calls.filter(([url]) => String(url).endsWith("/api/workouts")).length;
+
+    const { rerender } = await renderData();
+    auth.user = { ...auth.user }; // the cached profile is followed by the one from the server
+    rerender();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+    expect(workoutGets()).toBe(0);
+
+    await act(async () => queueSent());
+    await waitFor(() => expect(workoutGets()).toBe(1));
+    expect(mockedSync.start).toHaveBeenCalledTimes(1);
+    expect(mockedSync.start).toHaveBeenCalledWith({ sendOnly: true });
+  });
 });
 
 describe("DataContext cache ownership (previous user's data must not leak)", () => {

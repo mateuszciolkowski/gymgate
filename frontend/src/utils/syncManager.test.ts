@@ -612,6 +612,15 @@ describe("syncManager", () => {
     expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
   });
 
+  it("start({ sendOnly }) sends the queue and fetches nothing: the caller does it once (#473)", async () => {
+    syncManager.stop();
+    mockedStore.getPendingSyncOperations.mockResolvedValueOnce([baseOp()]).mockResolvedValue([]);
+    await syncManager.start({ sendOnly: true });
+    syncManager.stop();
+    expect(mockedFetch.mock.calls.map(([, init]) => (init as RequestInit).method)).toEqual([baseOp().method]);
+    expect(mockedStore.setLastSync).not.toHaveBeenCalled();
+  });
+
   it("does not sync after stop() until start() (no replay after logout)", async () => {
     syncManager.stop();
     mockedStore.getPendingSyncOperations.mockResolvedValue([baseOp()]);

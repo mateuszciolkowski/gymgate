@@ -66,7 +66,7 @@ frontend/src/
   hooks/                    – useNavigation (custom SPA router), useTheme
   utils/
     localStore.ts           – IndexedDB wrapper (stores: workouts, exercises, stats, plans, activeWorkout, pendingSync, metadata)
-    syncManager.ts          – background sync (every 2 min) + offline operation queue + retry (max 3)
+    syncManager.ts          – background sync (every 2 min; the first pass only sends the queue, `useDataSync` then fetches once) + offline operation queue + retry (max 3)
     auth.ts                 – authFetch (auto 401 handling) + getAuthHeaders
     workoutTimer.ts         – workout duration helper (has unit tests)
   config/api.ts             – API_BASE (single source; VITE_API_URL, default http://localhost:3000)
@@ -154,7 +154,7 @@ frontend/src/
   hooks/                    – useNavigation (custom SPA router), useTheme
   utils/
     localStore.ts           – IndexedDB wrapper (stores: workouts, exercises, stats, plans, activeWorkout, pendingSync, metadata)
-    syncManager.ts          – background sync (every 2 min) + offline operation queue + retry (max 3)
+    syncManager.ts          – background sync (every 2 min; the first pass only sends the queue, `useDataSync` then fetches once) + offline operation queue + retry (max 3)
     auth.ts                 – authFetch (auto 401 handling) + getAuthHeaders
     workoutTimer.ts         – workout duration helper (has unit tests)
   config/api.ts             – API_BASE (single source; VITE_API_URL, default http://localhost:3000)
