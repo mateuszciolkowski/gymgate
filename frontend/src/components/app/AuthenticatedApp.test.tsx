@@ -54,8 +54,9 @@ vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false } }) }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/components", () => ({
-  MainLayout: ({ children, bottomBar }: { children: ReactNode; bottomBar: ReactNode }) => (
+  MainLayout: ({ children, bottomBar, topBanner }: { children: ReactNode; bottomBar: ReactNode; topBanner: ReactNode }) => (
     <>
+      {topBanner}
       <main>{children}</main>
       {bottomBar}
     </>
@@ -100,7 +101,7 @@ vi.mock("@/features/coach", () => ({
 }));
 vi.mock("./ToastHost", () => ({ ToastHost: () => null }));
 vi.mock("./SyncFailureBanner", () => ({ SyncFailureBanner: () => null }));
-vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => null }));
+vi.mock("./ConnectionStatusBanner", () => ({ ConnectionStatusBanner: () => <div>offline banner</div> }));
 vi.mock("./SyncStatusChip", () => ({ SyncStatusChip: () => null }));
 vi.mock("./UpdateBanner", () => ({ UpdateBanner: () => null }));
 vi.mock("./StaleWorkoutDialog", () => ({
@@ -138,6 +139,15 @@ describe("AuthenticatedApp", () => {
     fireEvent.click(screen.getByText("open active"));
     expect(screen.getByTestId("workout-detail")).toBeTruthy();
     expect(screen.queryByTestId("tabs")).toBeNull();
+  });
+
+  it("the offline banner stays out of a workout, where the chip already says it (#479)", () => {
+    data.isOnline = false;
+    render(<App tab="trainings" />);
+    expect(screen.getByText("offline banner")).toBeTruthy();
+    fireEvent.click(screen.getByText("open active"));
+    expect(screen.queryByText("offline banner")).toBeNull();
+    data.isOnline = true;
   });
 
   it("keeps the tab bar on a workout that is not the active one", () => {

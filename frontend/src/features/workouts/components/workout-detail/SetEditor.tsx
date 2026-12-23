@@ -74,8 +74,14 @@ export function SetEditor({
     const { paddingBottom, scrollPaddingBottom } = scroller.style;
     scroller.style.paddingBottom = `calc(${NUM_PAD_HEIGHT + 12}px + env(safe-area-inset-bottom, 0px))`;
     scroller.style.scrollPaddingBottom = "0px";
-    root.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    const reveal = () => root.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    reveal();
+    // Again when the room or the editor changes under the open pad: a banner above, the error line below (#479).
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(reveal);
+    if (root.current) observer?.observe(root.current);
+    observer?.observe(scroller);
     return () => {
+      observer?.disconnect();
       scroller.style.paddingBottom = paddingBottom;
       scroller.style.scrollPaddingBottom = scrollPaddingBottom;
     };

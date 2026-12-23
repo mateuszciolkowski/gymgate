@@ -587,7 +587,8 @@ export function AuthenticatedApp({
         (
           <>
             <ToastHost />
-            {!isOnline && <ConnectionStatusBanner />}
+            {/* In a workout the chip says it already, and the number pad needs the room (#479). */}
+            {!isOnline && screen !== "workout-detail" && <ConnectionStatusBanner />}
             <UpdateBanner />
             <SyncStatusChip
               pending={pendingSyncCount}

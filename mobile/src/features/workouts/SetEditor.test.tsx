@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Keyboard, Text } from "react-native";
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { NumPadProvider } from "./NumPad";
+import { NumPadProvider, useNumPad } from "./NumPad";
 import { SetEditor } from "./SetEditor";
 
 describe("SetEditor accessibility (#204)", () => {
@@ -91,6 +91,26 @@ describe("number pad of the set editor (#262)", () => {
     expect(screen.queryByRole("button", { name: "Przecinek" })).toBeNull();
     await tap("1", "0", "Zapisz serię");
     expect(onConfirm).toHaveBeenCalledWith(72.5, 10);
+  });
+
+  it("an error line asks the screen to scroll the taller editor above the pad again (#479)", async () => {
+    const targets = new Set<unknown>();
+    const Probe = () => {
+      const { target } = useNumPad();
+      useEffect(() => void (target && targets.add(target)), [target]);
+      return null;
+    };
+    await renderThemed(
+      <NumPadProvider screen="/workout/1">
+        <SetEditor setNumber={1} initialWeight="50" initialReps="" testIDPrefix="set" onConfirm={jest.fn()} onCancel={jest.fn()} />
+        <Probe />
+      </NumPadProvider>,
+    );
+    await fireEvent(screen.getByLabelText("Ciężar (kg)"), "focus");
+    expect(targets.size).toBe(1);
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(screen.getByText(/^Wpisz ciężar od 0/)).toBeOnTheScreen();
+    expect(targets.size).toBe(2);
   });
 
   it("closes when the field loses focus and lets go of the focus when the screen changes", async () => {

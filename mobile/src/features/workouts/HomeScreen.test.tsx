@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react-native";
+import { StyleSheet } from "react-native";
 import { deleteWorkout, getProfile, listPlans, listWorkouts, setActivePlan, setBodyWeight } from "@/db/repositories";
 import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -7,6 +8,7 @@ import type { CoachNotice } from "@/domain/coachNotice";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
 import { setCoachNews } from "@/features/coach/coachStore";
 import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
+import { themes } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import fixture from "../../../../shared/parity/homeHints.json";
 import { HomeScreen } from "./HomeScreen";
@@ -263,7 +265,9 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     const first = await renderThemed(<HomeScreen />);
     expect(await screen.findByText("Twoje osiągnięcia")).toBeOnTheScreen();
     expect(screen.getByText("Ostatnio słabiej: Wyciskanie leżąc")).toBeOnTheScreen();
-    expect(screen.getByText(/^75 kg, wcześniej 80 kg\./)).toBeOnTheScreen();
+    expect(screen.getByText(/^75 kg, wcześniej 80 kg\..*wrócić do 80 kg\.$/)).toBeOnTheScreen();
+    const color = (text: string | RegExp) => StyleSheet.flatten(screen.getByText(text).props.style).color;
+    expect(color("Ostatnio słabiej: Wyciskanie leżąc")).toBe(themes.dark.colors.text); // not an error of the app (ADR 088)
     await first.unmount();
     mockData.workouts = fixture.dip[2].workouts as never;
     await renderThemed(<HomeScreen />);

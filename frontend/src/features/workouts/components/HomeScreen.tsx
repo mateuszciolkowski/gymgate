@@ -154,10 +154,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         {dip && (
           <div
             data-testid="dip-note"
-            className="rounded-2xl px-4 py-3 -mt-2 mb-5"
-            style={{ background: "color-mix(in srgb, var(--gg-error) 12%, transparent)", border: "1px solid color-mix(in srgb, var(--gg-error) 40%, transparent)" }}
+            className="gg-card px-4 py-3 -mt-2 mb-5"
           >
-            <div className="text-[14px] font-semibold" style={{ color: "var(--gg-error)" }}>
+            <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
               {dip.title}
             </div>
             <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
