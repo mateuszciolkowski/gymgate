@@ -87,12 +87,13 @@ export function SetEditor({
     latestPress.current = press;
   });
 
-  // Our digits instead of the system keyboard (#262).
+  // Our digits instead of the system keyboard (#262). Shown anew with an error: the editor is taller by its line, so the
+  // screen scrolls it above the pad again (#479).
   useEffect(() => {
     if (!focused) return;
     show({ decimal: focused === "weight", onKey: (key) => latestPress.current(key), editor: root });
     return () => show(null);
-  }, [focused, show]);
+  }, [focused, show, error]);
 
   const fieldProps = (field: Field, length: number) => ({
     showSoftInputOnFocus: false,

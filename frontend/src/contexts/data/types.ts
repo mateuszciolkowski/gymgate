@@ -112,6 +112,7 @@ export interface DataContextType {
     setId: string,
   ) => Promise<void>;
   completeWorkout: (id: string, durationSeconds?: number) => Promise<void>;
+  reopenWorkout: (id: string) => Promise<void>;
 
   // Actions - Plans
   createPlan: (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }) => Promise<WorkoutPlan>;

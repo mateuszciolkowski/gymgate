@@ -23,7 +23,7 @@ import {
 import type { Ctx } from "@/db/types";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
 import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
-import { doneCount, nextOpenItem, progressParts } from "@/domain/nextExercise";
+import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "@/domain/nextExercise";
 import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction } from "@/providers";
@@ -42,6 +42,7 @@ import { revealDelta } from "./revealDelta";
 import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import type { ViewHandle } from "./WorkoutItemCard";
+import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
@@ -90,7 +91,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const { height: windowHeight } = useWindowDimensions();
   const padTop = windowHeight - NUM_PAD_HEIGHT - insets.bottom;
   const items = workout ? withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete) : [];
-  const { summary, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
+  const { summary, question, closeQuestion, reopen, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
     id,
     workout,
     items,
@@ -187,6 +188,24 @@ export function WorkoutScreen({ id }: { id: string }) {
   const inWorkout = (ctx: Ctx) => getWorkout(ctx.db, id)?.items.map((i) => i.exerciseId) ?? [];
   const addNextFromPlan = () =>
     next && guardWrite(() => act((ctx) => (inWorkout(ctx).includes(next.exerciseId) ? undefined : addExerciseWithPair(ctx, id, next.exerciseId))));
+  // "Kolejne z planu": under the exercise being done, on top once all of them are (ADR 090). An empty workout has its own
+  // two buttons for the plan (ADR 083).
+  const bannerId = isCompleted ? null : bannerAfter(planned, expanded);
+  const planBanner = (quiet: boolean) =>
+    nextName !== null && items.length > 0 ? (
+      <PlanBanner
+        nextName={nextName}
+        quiet={quiet}
+        onAdd={addNextFromPlan}
+        onSkip={() => {
+          try {
+            if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
+          } catch {
+            // silent, as in the PWA
+          }
+        }}
+      />
+    ) : null;
   const addAllFromPlan = () =>
     guardWrite(() =>
       act((ctx) => addExercisesWithPairs(ctx, id, remainingPlanExerciseIds(plan, inWorkout(ctx), skipped))),
@@ -261,16 +280,8 @@ export function WorkoutScreen({ id }: { id: string }) {
       <WorkoutOverview
         workout={workout}
         items={items}
-        nextName={nextName}
+        planBanner={bannerId === null ? planBanner(false) : null}
         onOpenNotes={() => setNotesOpen(true)}
-        onAddNext={addNextFromPlan}
-        onSkipNext={() => {
-          try {
-            if (next) act((ctx) => skipPlanExercise(ctx, id, next.exerciseId));
-          } catch {
-            // silent, as in the PWA
-          }
-        }}
       />
 
       <WorkoutExerciseList
@@ -298,6 +309,8 @@ export function WorkoutScreen({ id }: { id: string }) {
             : (itemId) => {
                 const nextItem = nextOpenItem(planned, itemId);
                 if (nextItem) openItem(nextItem);
+                // The next plan exercise is on top now (ADR 090).
+                else if (next) scroll.current?.scrollTo({ y: 0, animated: true });
               }
         }
         onLinkSuperset={setPairingId}
@@ -326,9 +339,10 @@ export function WorkoutScreen({ id }: { id: string }) {
         planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
         onAddNext={addNextFromPlan}
         onAddAll={addAllFromPlan}
+        planBanner={bannerId !== null ? { after: bannerId, node: planBanner(true) } : undefined}
       />
       {isCompleted ? (
-        <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={finish} />
+        <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={() => finish()} />
       ) : null}
       <PlanChecklistModal
         isOpen={planOpen}
@@ -372,7 +386,16 @@ export function WorkoutScreen({ id }: { id: string }) {
         onConfirm={remove}
         onClose={() => setConfirmDelete(false)}
       />
-      <WorkoutSummaryModal summary={summary} onClose={goBack} />
+      <ConfirmModal
+        title="Zakończyć trening?"
+        message={question}
+        confirmLabel="Zakończ trening"
+        confirmVariant="primary"
+        cancelLabel="Wróć do treningu"
+        onConfirm={() => finish()}
+        onClose={closeQuestion}
+      />
+      <WorkoutSummaryModal summary={summary} onReopen={reopen} onClose={goBack} />
       <WorkoutNotesModal
         isOpen={notesOpen}
         initialNotes={workout.workoutNotes}
@@ -386,7 +409,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={() => finish(plan ? finishQuestion(planned, planRemainingCount) : null)} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

@@ -16,7 +16,7 @@ import {
   startPlanVersion,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
+import { activeGroup, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
 import {
   AUDIENCE_FILTERS,
   byAudience,
@@ -137,6 +137,8 @@ export function PlansScreen() {
     const copy = from.programId
       ? act((ctx) => duplicateProgram(ctx, from.days.map((d) => d.id), name))[0]!
       : act((ctx) => duplicatePlan(ctx, from.days[0]!.id, name));
+    // Like the starter plan (ADR 076): the first plan shows on Start at once; a plan already active stays.
+    if (!activeGroup(tabbed.mine, activePlanKey)) act((ctx) => setActivePlan(ctx, planKey(copy)));
     setPickedPlan(planKey(copy));
     setCopyFrom(null);
     setSearch("");

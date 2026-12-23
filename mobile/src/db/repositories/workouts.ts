@@ -233,6 +233,18 @@ export function completeWorkout(ctx: Ctx, id: string, durationSeconds: number, o
   });
 }
 
+/** "Wróć do treningu" (ADR 089): a finished workout is the one in progress again, following its plan as it is now. */
+export function reopenWorkout(ctx: Ctx, id: string): void {
+  act(ctx, (tx, at) => {
+    const w = requireWorkout(tx, id);
+    if (w.status !== "COMPLETED") return;
+    const startPlan = w.workoutPlanId ? getPlan(tx, w.workoutPlanId) : null;
+    tx.update(workouts).set({ status: "DRAFT", startPlan, updatedAt: at }).where(eq(workouts.id, id)).run();
+    setActiveWorkoutPointer(tx, ctx.userId, id);
+    emit(ctx, tx, at, "workout.reopen", "workout", id, { id });
+  });
+}
+
 /** Cascade: items and their sets. Clears the active pointer if it points here. */
 export function deleteWorkout(ctx: Ctx, id: string): void {
   act(ctx, (tx, at) => {

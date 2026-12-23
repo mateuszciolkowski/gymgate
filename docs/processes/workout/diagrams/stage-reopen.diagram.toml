@@ -1,0 +1,27 @@
+# Source of diagrams/pl/stage-reopen.* and diagrams/en/stage-reopen.*: edit this file, then
+# `make processes-build`. Format and drawing rules: docs/processes/README.md ("How to draw a diagram").
+title = { pl = "Powrót do zakończonego treningu", en = "Going back to a finished workout" }
+
+lanes = [
+  { id = "lane.pwa", name = { pl = "Użytkownik (PWA)", en = "User (PWA)" }, rows = 1 },
+  { id = "lane.app", name = { pl = "Użytkownik (aplikacja)", en = "User (app)" }, rows = 1 },
+  { id = "lane.system", name = { pl = "System (automatycznie)", en = "System (automatic)" }, rows = 1 },
+]
+
+nodes = [
+  { id = "status.completed", kind = "status", label = { pl = "Zakończony", en = "Finished" }, lane = "lane.pwa", col = 0 },
+  { id = "workout.reopen", kind = "task", label = { pl = "Wróć do treningu z podsumowania", en = "Go back to the workout from the summary" }, lane = "lane.pwa", col = 2, endpoint = "PATCH /api/workouts/{id}", transition = "COMPLETED->DRAFT" },
+  { id = "status.draft", kind = "status", label = { pl = "W trakcie", en = "In progress" }, lane = "lane.pwa", col = 4 },
+  { id = "app.workout.reopen", kind = "task", label = { pl = "Wróć do treningu z podsumowania", en = "Go back to the workout from the summary" }, lane = "lane.app", col = 3, endpoint = "POST /api/sync/push", op = "workout.reopen", transition = "COMPLETED->DRAFT" },
+  { id = "system.rebuild_after_reopen", kind = "task", label = { pl = "Przelicz statystyki bez tego treningu", en = "Recount the stats without this workout" }, lane = "lane.system", col = 5, job = "backend/src/modules/workout/workout.service.ts:rebuildExerciseStatsFromCompletedWorkouts" },
+  { id = "system.set_active", kind = "task", label = { pl = "Ustaw ten trening jako trwający", en = "Make this workout the one in progress" }, lane = "lane.system", col = 6, job = "backend/src/modules/workout/workout.repository.ts:setActiveWorkout" },
+]
+
+flows = [
+  { from = "status.completed", to = "workout.reopen" },
+  { from = "workout.reopen", to = "status.draft" },
+  { from = "status.completed", to = "app.workout.reopen", bend = "vh" },
+  { from = "app.workout.reopen", to = "status.draft" },
+  { from = "status.draft", to = "system.rebuild_after_reopen" },
+  { from = "system.rebuild_after_reopen", to = "system.set_active" },
+]

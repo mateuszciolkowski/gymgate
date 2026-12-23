@@ -53,19 +53,23 @@ export function useDataSync(store: DataStore) {
     };
   }, [setIsOnline]);
 
+  // By id in both effects below: the cached profile is followed by the fresh one from the server, a new object for the
+  // same user, and running again would fetch everything again (#473).
+  const userId = user?.id;
+
   // Load local data on startup or when user changes
   useEffect(() => {
-    if (!user) {
+    if (!userId) {
       currentUserIdRef.current = null;
       cacheVerifiedForUserRef.current = null;
       initialLoadDone.current = false;
       return;
     }
 
-    const isDifferentUser = currentUserIdRef.current !== user.id;
+    const isDifferentUser = currentUserIdRef.current !== userId;
     if (!isDifferentUser && initialLoadDone.current) return;
 
-    currentUserIdRef.current = user.id;
+    currentUserIdRef.current = userId;
 
     const loadLocalData = async () => {
       setIsLoading(true);
@@ -79,17 +83,17 @@ export function useDataSync(store: DataStore) {
         // belong to another user.
         const ownerUserId = await localStore.getMetadata<string>(OWNER_USER_ID_KEY);
         const isForeignCache = ownerUserId
-          ? ownerUserId !== user.id
+          ? ownerUserId !== userId
           : (await localStore.getAll<Workout>("workouts")).some(
-              (workout) => workout.userId && workout.userId !== user.id,
+              (workout) => workout.userId && workout.userId !== userId,
             );
         if (isForeignCache) {
           await localStore.clearAll();
           idMappingRef.current.clear();
           progressionCacheRef.current.clear();
         }
-        if (ownerUserId !== user.id) {
-          await localStore.setMetadata(OWNER_USER_ID_KEY, user.id);
+        if (ownerUserId !== userId) {
+          await localStore.setMetadata(OWNER_USER_ID_KEY, userId);
         }
       } catch (error) {
         // Ownership unknown: do not render or replay possibly foreign local
@@ -101,10 +105,16 @@ export function useDataSync(store: DataStore) {
       }
 
       // Only now may the queue be replayed (see the sync manager effect below).
-      if (currentUserIdRef.current === user.id) {
-        cacheVerifiedForUserRef.current = user.id;
-        syncManager.start();
+      let queueSent: Promise<void> | undefined;
+      if (currentUserIdRef.current === userId) {
+        cacheVerifiedForUserRef.current = userId;
+        queueSent = syncManager.start({ sendOnly: true });
       }
+      // One fetch at the start (#473), after the queue: data read before it would lack the changes just sent.
+      const fetchOnce = async () => {
+        await queueSent;
+        if (currentUserIdRef.current === userId) await fetchAllFromServer();
+      };
 
       try {
         // Load from IndexedDB
@@ -146,17 +156,17 @@ export function useDataSync(store: DataStore) {
         // Local data is enough to render. Refresh from the server in the
         // background so a weak connection never keeps the app on a spinner.
         setIsLoading(false);
-        void fetchAllFromServer();
+        void fetchOnce();
       } catch (error) {
         console.error("[DataProvider] Failed to load data:", error);
         setIsLoading(false);
-        void fetchAllFromServer();
+        void fetchOnce();
       }
     };
 
     loadLocalData();
   }, [
-    user,
+    userId,
     fetchAllFromServer,
     idMappingRef,
     initialLoadDone,
@@ -173,7 +183,7 @@ export function useDataSync(store: DataStore) {
 
   // Start the sync manager
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
 
     // Listen for sync completion
     void refreshPendingSyncCount();
@@ -243,7 +253,7 @@ export function useDataSync(store: DataStore) {
     // Before the cache owner check passes, starting would replay a previous
     // user's queue with this user's token; the initial load starts the sync
     // then. This covers re-runs of the effect after that (its cleanup stops).
-    if (cacheVerifiedForUserRef.current === user.id) {
+    if (cacheVerifiedForUserRef.current === userId) {
       syncManager.start();
     }
 
@@ -254,7 +264,7 @@ export function useDataSync(store: DataStore) {
       syncManager.stop();
     };
   }, [
-    user,
+    userId,
     idMappingRef,
     initialLoadDone,
     invalidateProgressionCache,

@@ -1122,6 +1122,10 @@ paths:
                     Opcjonalny ID wygenerowany po stronie klienta (offline-sync).
                     Dedupe po (userId, clientId) — retry po timeout/utracie
                     odpowiedzi zwraca istniejący trening zamiast tworzyć duplikat.
+                startedAt:
+                  type: string
+                  format: date-time
+                  description: Kiedy trening naprawdę się zaczął (zaczęty offline); zapisuje się jako `createdAt`. Przyszły czas staje się bieżącym, starszy niż 30 dni jest pomijany
       responses:
         "201":
           description: Utworzony trening
@@ -1179,6 +1183,8 @@ paths:
       description: |
         Gdy `status` jest zmieniony na `COMPLETED`, system automatycznie
         odbudowuje `ExerciseUserStats` dla wszystkich ćwiczeń w treningu.
+        Zmiana z `COMPLETED` na `DRAFT` („Wróć do treningu”) przelicza je bez tego treningu
+        i ustawia go jako trwający (`activeWorkoutId`).
       requestBody:
         content:
           application/json:

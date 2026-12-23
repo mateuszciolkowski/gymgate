@@ -505,7 +505,7 @@
     { "id": "d1", "status": "COMPLETED", "workoutDate": "2026-11-30T10:00:00.000Z", "createdAt": "2026-11-30T10:00:00.000Z", "items": [{ "exerciseId": "bench", "exercise": { "id": "bench", "name": "Wyciskanie leżąc", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "80", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "id": "squat", "name": "Przysiad", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "100", "repetitions": 8 }] }] },
     { "id": "d2", "status": "COMPLETED", "workoutDate": "2026-12-15T10:00:00.000Z", "createdAt": "2026-12-15T10:00:00.000Z", "items": [{ "exerciseId": "bench", "exercise": { "id": "bench", "name": "Wyciskanie leżąc", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "75", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "id": "squat", "name": "Przysiad", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "100", "repetitions": 8 }] }] }
    ],
-   "expected": {"exerciseId": "bench", "title": "Ostatnio słabiej: Wyciskanie leżąc", "detail": "75 kg, wcześniej 80 kg. Nie przejmuj się, gorszy dzień każdemu się zdarza. Następnym razem odbijemy!"}
+   "expected": {"exerciseId": "bench", "title": "Ostatnio słabiej: Wyciskanie leżąc", "detail": "75 kg, wcześniej 80 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 80 kg."}
   },
   {
    "name": "the biggest drop wins",
@@ -514,7 +514,7 @@
     { "id": "d1", "status": "COMPLETED", "workoutDate": "2026-11-30T10:00:00.000Z", "createdAt": "2026-11-30T10:00:00.000Z", "items": [{ "exerciseId": "bench", "exercise": { "id": "bench", "name": "Wyciskanie leżąc", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "80", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "id": "squat", "name": "Przysiad", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "100", "repetitions": 8 }] }] },
     { "id": "d2", "status": "COMPLETED", "workoutDate": "2026-12-15T10:00:00.000Z", "createdAt": "2026-12-15T10:00:00.000Z", "items": [{ "exerciseId": "bench", "exercise": { "id": "bench", "name": "Wyciskanie leżąc", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "75", "repetitions": 8 }] }, { "exerciseId": "squat", "exercise": { "id": "squat", "name": "Przysiad", "muscleGroups": [] }, "sets": [{ "setNumber": 1, "weight": "90", "repetitions": 8 }] }] }
    ],
-   "expected": {"exerciseId": "squat", "title": "Ostatnio słabiej: Przysiad", "detail": "90 kg, wcześniej 100 kg. Nie przejmuj się, gorszy dzień każdemu się zdarza. Następnym razem odbijemy!"}
+   "expected": {"exerciseId": "squat", "title": "Ostatnio słabiej: Przysiad", "detail": "90 kg, wcześniej 100 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 100 kg."}
   },
   {
    "name": "same or heavier: no note",

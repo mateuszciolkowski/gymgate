@@ -8,14 +8,16 @@ interface Props {
   nextName: string;
   onAdd: () => void;
   onSkip: () => void;
+  /** Under the exercise being done: no highlight, the list sets the gap (ADR 090). */
+  quiet?: boolean;
 }
 
-/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076, PWA PlanBanner). */
-export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
+/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076, 090, PWA PlanBanner). */
+export function PlanBanner({ nextName, onAdd, onSkip, quiet = false }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
-    <View style={[styles.banner, { borderColor: c.activeBorder, backgroundColor: c.surface }]}>
+    <View testID={quiet ? "plan-banner-quiet" : "plan-banner"} style={[styles.banner, !quiet && styles.top, { borderColor: quiet ? c.border : c.activeBorder, backgroundColor: c.surface }]}>
       <View style={styles.row}>
         <Pressable accessibilityRole="button" testID="plan-add-next" onPress={onAdd} style={styles.add}>
           <Text style={[styles.badge, { backgroundColor: c.activeBg, color: c.activeBorder }]}>Kolejne z planu</Text>
@@ -33,7 +35,8 @@ export function PlanBanner({ nextName, onAdd, onSkip }: Props) {
 }
 
 const styles = StyleSheet.create({
-  banner: { borderRadius: 12, borderWidth: 1, overflow: "hidden", marginBottom: 12 },
+  banner: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },
+  top: { marginBottom: 12 },
   row: { flexDirection: "row" },
   add: { flex: 1, minWidth: 0, alignItems: "flex-start", gap: 4, paddingHorizontal: 14, paddingVertical: 10 },
   badge: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, overflow: "hidden" },

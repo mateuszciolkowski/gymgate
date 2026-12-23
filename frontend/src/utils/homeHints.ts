@@ -140,7 +140,7 @@ export interface DipNote {
 }
 
 /**
- * A gentle note under "Twoje osiągnięcia" (ADR 062): in the newest completed workout (within 14 days), the exercise
+ * A gentle note under "Twoje osiągnięcia" (ADR 062, 088): in the newest completed workout (within 14 days), the exercise
  * whose heaviest set is lighter than in its previous session, the biggest drop first; null when nothing dropped.
  */
 export function dipNote(workouts: HintWorkout[], now: Date): DipNote | null {
@@ -159,7 +159,7 @@ export function dipNote(workouts: HintWorkout[], now: Date): DipNote | null {
       exerciseId: item.exerciseId,
       drop,
       title: `Ostatnio słabiej: ${item.exercise.name}`,
-      detail: `${formatNumber(after)} kg, wcześniej ${formatNumber(before)} kg. Nie przejmuj się, gorszy dzień każdemu się zdarza. Następnym razem odbijemy!`,
+      detail: `${formatNumber(after)} kg, wcześniej ${formatNumber(before)} kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do ${formatNumber(before)} kg.`,
     };
   }
   return dip && { exerciseId: dip.exerciseId, title: dip.title, detail: dip.detail };

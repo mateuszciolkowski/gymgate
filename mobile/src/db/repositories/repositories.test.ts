@@ -11,6 +11,7 @@ import {
   addItemPairedWith,
   addSet,
   completeWorkout,
+  reopenWorkout,
   createExercise,
   createPlan,
   createWorkout,
@@ -111,6 +112,20 @@ describe("workout actions", () => {
     expect(getActiveWorkoutId(db)).toBeNull();
     expect(outboxOps(db).at(-1)).toMatchObject({ type: "workout.complete", id: w.id, durationSeconds: 3600 });
     expectWireValid(db);
+  });
+
+  it("reopenWorkout: the finished workout is in progress and active again; a running one queues nothing (ADR 089)", () => {
+    const { db, ctx } = world();
+    const w = createWorkout(ctx, {});
+    completeWorkout(ctx, w.id, 10, { force: true });
+    reopenWorkout(ctx, w.id);
+    expect(getWorkout(db, w.id)).toMatchObject({ status: "DRAFT" });
+    expect(getActiveWorkoutId(db)).toBe(w.id);
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "workout.reopen", id: w.id });
+    expectWireValid(db);
+    const n = countOf(db, outbox);
+    reopenWorkout(ctx, w.id);
+    expect(countOf(db, outbox)).toBe(n);
   });
 
   it("completeWorkout force skips the rule (abandoned workout, D-24); completing twice queues nothing new", () => {

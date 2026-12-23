@@ -22,6 +22,7 @@ const fake = vi.hoisted(() => {
     setItemsSuperset: vi.fn(),
     updatePlan: vi.fn(),
     createPlan: vi.fn(),
+    reopenWorkout: vi.fn(),
   };
 });
 
@@ -58,6 +59,7 @@ vi.mock("@/contexts/data", () => ({
       setItemsSuperset: fake.setItemsSuperset,
       updateWorkout: vi.fn(),
       completeWorkout: vi.fn(),
+      reopenWorkout: fake.reopenWorkout,
     };
   },
 }));
@@ -120,6 +122,42 @@ const saveSet = async () => {
   await act(async () => fireEvent.click(screen.getByTestId("set-choice-last")));
 };
 
+describe("finishing a workout from a plan (ADR 089)", () => {
+  const finish = async () => { await act(async () => fireEvent.click(screen.getByRole("button", { name: "Zakończ trening" }))); };
+
+  it("asks when something of the plan is left; the question does not finish", async () => {
+    seed({ bench: 3, fly: 1 }, "p1");
+    renderScreen();
+    await finish();
+    expect(screen.getByText("Do końca planu: 1 ćwiczenie i 2 serie.")).toBeTruthy();
+    expect(screen.queryByTestId("workout-summary")).toBeNull();
+    const buttons = screen.getAllByRole("button", { name: "Zakończ trening" });
+    await act(async () => fireEvent.click(buttons[buttons.length - 1]!));
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+  });
+
+  it("does not ask when all is done, nor without a plan", async () => {
+    seed({ bench: 3, fly: 3, squat: 3 }, "p1");
+    renderScreen();
+    await finish();
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+    cleanup();
+    seed({ bench: 1 });
+    renderScreen();
+    await finish();
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+  });
+
+  it("'Wróć do treningu' in the summary reopens the workout", async () => {
+    seed({ bench: 1 });
+    renderScreen();
+    await finish();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wróć do treningu" })));
+    expect(fake.reopenWorkout).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("workout-summary")).toBeNull();
+  });
+});
+
 describe("a workout in progress leads from one exercise to the next (ADR 076)", () => {
   it("opens the first unfinished exercise and shows how many are done", () => {
     seed({ bench: 3, squat: 1, curl: 0 });
@@ -151,6 +189,31 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(open()).toEqual([key(0)]);
     await act(async () => fireEvent.click(screen.getByText("Kolejne z planu")));
     expect(open()).toEqual([key(2)]);
+  });
+
+  it("the plan banner stands under the exercise being done, and on top after its last planned set (ADR 090)", async () => {
+    seed({ bench: 2 }, "p1");
+    renderScreen();
+    const under = () => !!(document.querySelector("[data-item-key]")!.compareDocumentPosition(screen.getByTestId("plan-banner")) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(under()).toBe(true);
+    expect(screen.getByTestId("plan-banner").className).toContain("gg-look-panel");
+    const reveal = vi.fn();
+    Element.prototype.scrollIntoView = reveal;
+    await saveSet();
+    expect(under()).toBe(false);
+    expect(screen.getByTestId("plan-banner").className).toContain("gg-look-banner");
+    expect(reveal).toHaveBeenCalledWith(expect.objectContaining({ block: "start" }));
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("the plan banner stands under the whole superset frame", () => {
+    seed({ bench: 0, fly: 0 }, "p1");
+    fake.state.items = fake.state.items.map((i) => ({ ...i, supersetGroup: "g" }));
+    renderScreen();
+    const cards = document.querySelectorAll("[data-item-key]");
+    expect(cards).toHaveLength(2);
+    expect(cards[1]!.compareDocumentPosition(screen.getByTestId("plan-banner")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByTestId("plan-banner")).toHaveLength(1);
   });
 
   it("no plan banner when the whole plan is in the workout; '⋯' has the plan, notes, details and delete", () => {

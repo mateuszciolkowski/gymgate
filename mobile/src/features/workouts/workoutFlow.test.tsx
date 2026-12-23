@@ -1,6 +1,6 @@
 import { useEffect as mockUseEffect, useState as mockUseState } from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { addExercisesWithPairs, addItem, addSet, createPlan, getWorkout } from "@/db/repositories";
+import { addExercisesWithPairs, addItem, addSet, createPlan, getActiveWorkoutId, getWorkout } from "@/db/repositories";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -86,6 +86,37 @@ const saveSet = async (n: number) => {
   await fireEvent.changeText(screen.getByTestId("draft-reps"), "5");
   await fireEvent.press(screen.getByTestId("draft-confirm"));
 };
+
+describe("finishing a workout from a plan (ADR 089)", () => {
+  const finish = () => fireEvent.press(screen.getByTestId("finish-workout"));
+
+  it("asks when something of the plan is left, then 'Wróć do treningu' in the summary makes it active again", async () => {
+    const { db, workout, log } = started();
+    log(1, 3);
+    log(2, 1);
+    log(3, 3);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await finish();
+    expect(screen.getByText("Do końca planu: 2 serie.")).toBeOnTheScreen();
+    expect(getWorkout(db, workout.id)!.status).toBe("DRAFT");
+    await fireEvent.press(screen.getByTestId("confirm-yes"));
+    expect(getWorkout(db, workout.id)!.status).toBe("COMPLETED");
+    expect(getActiveWorkoutId(db)).toBeNull();
+    await fireEvent.press(screen.getByTestId("workout-summary-reopen"));
+    expect(getWorkout(db, workout.id)!.status).toBe("DRAFT");
+    expect(getActiveWorkoutId(db)).toBe(workout.id);
+    expect(screen.queryByTestId("workout-summary")).toBeNull();
+  });
+
+  it("does not ask when all is done", async () => {
+    const { db, workout, log } = started();
+    [1, 2, 3].forEach((n) => log(n, 3));
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await finish();
+    expect(getWorkout(db, workout.id)!.status).toBe("COMPLETED");
+    expect(screen.getByText("Trening zakończony")).toBeOnTheScreen();
+  });
+});
 
 describe("a workout in progress leads from one exercise to the next (ADR 076)", () => {
   it("opens the first exercise at once; no banner while nothing of the plan is missing", async () => {
@@ -213,5 +244,21 @@ describe("an empty workout from a plan: all at once or one by one (ADR 083)", ()
     expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
     await fireEvent.press(screen.getByTestId("plan-add-next"));
     expect(ids()).toEqual(["e1", "e2"]);
+  });
+
+  it("the banner stands under the exercise being done, and on top once it is (ADR 090)", async () => {
+    const { ctx, db, workout } = empty();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
+    const drawn = () => JSON.stringify(screen.toJSON());
+    expect(screen.getByTestId("plan-banner-quiet")).toBeOnTheScreen();
+    expect(drawn().indexOf('"plan-banner-quiet"')).toBeGreaterThan(drawn().indexOf('"item-header-1"'));
+    const item = getWorkout(db, workout.id)!.items[0]!.id;
+    await act(async () => {
+      for (let i = 0; i < 3; i++) addSet(ctx, item, { weight: 50, repetitions: 5 });
+      mockListeners.forEach((l) => l());
+    });
+    expect(screen.queryByTestId("plan-banner-quiet")).toBeNull();
+    expect(drawn().indexOf('"plan-banner"')).toBeLessThan(drawn().indexOf('"item-header-1"'));
   });
 });

@@ -48,11 +48,8 @@ vi.mock("../utils/auth", () => ({
   getAuthHeaders: vi.fn(() => ({ "Content-Type": "application/json" })),
 }));
 
-vi.mock("./AuthContext", () => ({
-  useAuth: () => ({
-    user: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" },
-  }),
-}));
+const auth = vi.hoisted(() => ({ user: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" } }));
+vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 
 import { DataProvider, useData } from "./data";
 import { syncManager } from "../utils/syncManager";
@@ -173,7 +170,7 @@ describe("DataContext.createWorkout", () => {
     );
     expect(createOps.length).toBe(1);
     expect(createOps[0][0].data).toEqual(
-      expect.objectContaining({ workoutName: "Offline", clientTempId: created.id }),
+      expect.objectContaining({ workoutName: "Offline", clientTempId: created.id, startedAt: created.createdAt }),
     );
   });
 
@@ -813,6 +810,26 @@ const queuedOp = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+describe("DataContext start (#473)", () => {
+  it("fetches once, after the queue was sent, also when the profile is refreshed meanwhile", async () => {
+    installServer(draftWorkout({ id: "w1", userId: "u1" }));
+    let queueSent = () => {};
+    mockedSync.start.mockImplementationOnce(() => new Promise<void>((resolve) => { queueSent = resolve; }));
+    const workoutGets = () => mockedFetch.mock.calls.filter(([url]) => String(url).endsWith("/api/workouts")).length;
+
+    const { rerender } = await renderData();
+    auth.user = { ...auth.user }; // the cached profile is followed by the one from the server
+    rerender();
+    await waitFor(() => expect(mockedSync.start).toHaveBeenCalled());
+    expect(workoutGets()).toBe(0);
+
+    await act(async () => queueSent());
+    await waitFor(() => expect(workoutGets()).toBe(1));
+    expect(mockedSync.start).toHaveBeenCalledTimes(1);
+    expect(mockedSync.start).toHaveBeenCalledWith({ sendOnly: true });
+  });
+});
+
 describe("DataContext cache ownership (previous user's data must not leak)", () => {
   const seedCache = async (ownerUserId: string | null, workoutUserId: string) => {
     await Promise.all([
@@ -1132,6 +1149,37 @@ describe("DataContext.getWorkout id mapping", () => {
     expect(result.current.getWorkout("temp_workout_1")?.id).toBe("w1");
     expect(result.current.getWorkout("w1")?.id).toBe("w1");
     expect(result.current.getWorkout("temp_workout_unknown")).toBeUndefined();
+  });
+
+  it("completes and reopens the synced workout by its temp id: status and the active pointer follow, no queue (ADR 089)", async () => {
+    await localStore.addIdMappings({ temp_workout_1: "w1" });
+    installServer(draftWorkout(), (u, method, init) =>
+      method === "PATCH" && u.endsWith("/api/workouts/w1") ? Promise.resolve(makeRes(200, { data: draftWorkout(JSON.parse(String(init?.body))) })) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.activeWorkoutId).toBe("w1"));
+
+    await act(() => result.current.completeWorkout("temp_workout_1", 60));
+    expect(result.current.getWorkout("w1")?.status).toBe("COMPLETED");
+    expect(result.current.activeWorkoutId).toBeNull();
+
+    await act(() => result.current.reopenWorkout("temp_workout_1"));
+    expect(result.current.getWorkout("w1")?.status).toBe("DRAFT");
+    expect(result.current.activeWorkoutId).toBe("w1");
+    expect(await localStore.getActiveWorkoutId()).toBe("w1");
+    expect(mockedSync.queueOperation).not.toHaveBeenCalled();
+  });
+
+  it("reopening offline is queued and shown at once (ADR 089)", async () => {
+    installServer(draftWorkout({ status: "COMPLETED" }), (u, method) =>
+      method === "PATCH" ? Promise.reject(new TypeError("Failed to fetch")) : u.endsWith("/active") ? Promise.resolve(makeRes(200, { data: { activeWorkoutId: null } })) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(() => result.current.reopenWorkout("w1"));
+    expect(result.current.workouts[0]?.status).toBe("DRAFT");
+    expect(result.current.activeWorkoutId).toBe("w1");
+    expect(mockedSync.queueOperation).toHaveBeenCalledWith(expect.objectContaining({ method: "PATCH", endpoint: "/api/workouts/w1", data: { status: "DRAFT" } }));
   });
 });
 

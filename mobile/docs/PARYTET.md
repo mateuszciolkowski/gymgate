@@ -853,3 +853,23 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] DE1 Ćwiczenia, Historia i Plany zachowują filtry po powrocie z podrzędnego ekranu — `ExerciseList.test.tsx`, `TrainingsScreen.test.tsx`, `AuthenticatedApp.test.tsx` (PWA); apka trzyma zakładki w pamięci
 - [x] DE2 Stuknięta zakładka na ekranie ćwiczenia nie miga — `StatsExerciseDetailScreen.test.tsx` (PWA); apka zmienia zakładkę dopiero po zatrzymaniu przewijania
+
+## DF. Karta „Ostatnio słabiej” i edytor nad klawiaturą (ADR 088, D-125, D-126, D-127)
+
+- [~] DF1 „Ostatnio słabiej” w neutralnych kolorach, z ciężarem, do którego wrócić — fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DF2 Edytor serii z linijką błędu przewija się nad klawiaturę — `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DG. Pytanie przed zakończeniem i powrót do treningu (ADR 089, D-128)
+
+- [~] DG1 „Zakończyć trening?” z tym, co zostało z planu — fixture `nextExercise.json` (`finish`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DG2 „Wróć do treningu” w podsumowaniu, także offline — `useWorkoutCompletion.test.ts`, `DataContext.test.tsx` (PWA), `workoutFlow.test.tsx`, `repositories.test.ts` (apka), `sync-push.itest.ts` (serwer); apka na urządzeniu niesprawdzona
+
+## DH. „Kolejne z planu” pod aktualnym ćwiczeniem (ADR 090, D-129)
+
+- [~] DH1 Baner pod ćwiczeniem, które się robi, a na górze z wyróżnieniem, gdy wszystkie są zrobione — fixture `nextExercise.json` (`banner`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## DI. Poprawki z przeklikania (D-130, D-131, D-132)
+
+- [~] DI1 Skopiowany gotowy plan staje się aktywny, gdy żadnego nie ma — `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [x] DI2 Trening zaczęty offline zachowuje czas startu — `DataContext.test.tsx` (PWA), `reliability.itest.ts` (serwer); apka robi to od początku
+- [~] DI3 „Rekordy” i „Aktualne” w powtórzeniach, gdy nie ma obciążenia; kafelki „Ostatni miesiąc” i „Ostatni rok” — `StatsScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona

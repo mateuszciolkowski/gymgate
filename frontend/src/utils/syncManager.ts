@@ -201,21 +201,21 @@ class SyncManager {
   };
 
   /**
-   * Start automatic synchronization.
+   * Start automatic synchronization. Resolves when the first pass is over. `sendOnly`: that pass only sends the queue,
+   * because the caller fetches the data itself right after it (opening the app used to fetch everything twice, #473).
    */
-  start() {
+  async start({ sendOnly = false }: { sendOnly?: boolean } = {}): Promise<void> {
     this.stopped = false;
     if (this.syncInterval) return;
 
     console.log("[SyncManager] Starting background sync");
 
-    // Sync immediately
-    this.syncNow();
-
-    // Set up the interval
     this.syncInterval = window.setInterval(() => {
       this.syncNow();
     }, SYNC_INTERVAL);
+
+    // Sync immediately
+    await this.syncNow({ sendOnly });
   }
 
   /**
@@ -270,7 +270,7 @@ class SyncManager {
    * `retryFailed` (ręczne "Ponów" z banera) zdejmuje flagę trwałej porażki
    * z operacji w kolejce i zeruje licznik prób — bez czekania na kolejny limit.
    */
-  async syncNow(options: { retryFailed?: boolean } = {}): Promise<void> {
+  async syncNow(options: { retryFailed?: boolean; sendOnly?: boolean } = {}): Promise<void> {
     // navigator.onLine is read live: on iOS the "online" event is frequently
     // missed, which would leave the event-tracked flag stuck on false forever.
     this.isOnline = navigator.onLine;
@@ -288,7 +288,7 @@ class SyncManager {
     await this.currentSync;
   }
 
-  private async runSync(options: { retryFailed?: boolean }): Promise<void> {
+  private async runSync(options: { retryFailed?: boolean; sendOnly?: boolean }): Promise<void> {
     try {
       if (options.retryFailed) {
         await this.resurrectFailedOperations();
@@ -299,10 +299,12 @@ class SyncManager {
       if (this.stopped) return;
 
       // 2. Fetch fresh data from the server
-      await this.fetchFreshData();
+      if (!options.sendOnly) {
+        await this.fetchFreshData();
 
-      // 3. Update the last sync timestamp
-      await localStore.setLastSync(Date.now());
+        // 3. Update the last sync timestamp
+        await localStore.setLastSync(Date.now());
+      }
 
       // 4. Notify listeners
       this.listeners.forEach((cb) => cb());

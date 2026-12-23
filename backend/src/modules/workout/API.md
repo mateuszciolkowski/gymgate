@@ -20,7 +20,8 @@ Base URL: `/api/workouts`
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
   "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046); the id of a built-in `- vN` plan merged by #338 links to the merged plan and its version N
-  "clientId": "temp_workout_1700000000000" // optional, max 64 chars — see "Idempotency (clientId)" below
+  "clientId": "temp_workout_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
+  "startedAt": "2025-12-30T10:00:00Z" // optional: real start of a workout begun offline, stored as createdAt; a future time becomes now, one older than 30 days is ignored
 }
 ```
 
@@ -135,6 +136,8 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
 - Updates `ExerciseUserStats` for all exercises
 - Identifies new personal records
 - Updates last workout data
+
+Changing `COMPLETED` back to `DRAFT` ("Wróć do treningu", ADR 089) recounts the stats without this workout and makes it the active one.
 
 ### 5. Delete Workout
 

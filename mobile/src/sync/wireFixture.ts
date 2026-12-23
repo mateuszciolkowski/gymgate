@@ -64,6 +64,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     durationSeconds: z.number().int().nonnegative().optional(),
   }),
   op("workout.complete", { id, durationSeconds: z.number().int().nonnegative() }),
+  op("workout.reopen", { id }),
   op("workout.delete", { id }),
   op("workout.skipPlanExercise", { id, exerciseId: id }),
   op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive(), ...itemMachine, supersetGroup: supersetGroup.optional() }),

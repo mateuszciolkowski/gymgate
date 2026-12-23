@@ -9,7 +9,7 @@ import { AUDIENCE_FILTERS, byAudience, copyName, copyNameError, defaultPlanTab, 
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
-import { dayRowName, dayTitle, groupPlanDays, newProgramError, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
 import { PlanCard } from "./PlanCard";
 
@@ -336,6 +336,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         } else {
           key = (await duplicatePlan(copyFrom.days[0]!.id, name)).id;
         }
+        // Like the starter plan (ADR 076): the first plan shows on Start at once; a plan already active stays.
+        if (!activeGroup(tabPlans.mine, activeKey)) setActivePlanKey(key).catch(() => {});
         setCopyFrom(null);
         setSearch("");
         setPickedPlan(key); // the copy lands open

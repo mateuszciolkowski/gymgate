@@ -200,6 +200,18 @@ describe("StatsScreen", () => {
     expect(screen.getByText("Rekordy osobiste (PR)")).toBeOnTheScreen();
     expect(screen.getByText("wykonanych serii")).toBeOnTheScreen();
   });
+  it("shows repetitions instead of 0 kg for an exercise without load; the tiles say what they count", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Podciąganie");
+    day(ctx, "2026-03-01", BENCH, [[0, 8], [0, 11]]);
+    day(ctx, "2026-03-08", BENCH, [[0, 7]]);
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByTestId(`stat-row-${BENCH}`)).toHaveTextContent(/11 powt\./);
+    await fireEvent.press(screen.getByTestId("stats-mode-current"));
+    expect(screen.getByTestId(`stat-row-${BENCH}`)).toHaveTextContent(/7 powt\./);
+    expect(screen.getByTestId("stat-card-Ostatni miesiąc")).toBeOnTheScreen();
+    expect(screen.getByTestId("stat-card-Ostatni rok")).toBeOnTheScreen();
+  });
   it("lists records descending with comma decimals and switches to current weights", async () => {
     const { db, ctx } = world();
     seedExercise(db, BENCH, "Wyciskanie");

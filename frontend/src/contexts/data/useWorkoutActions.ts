@@ -122,6 +122,7 @@ export function useWorkoutActions(store: DataStore) {
             method: "POST",
             data: {
               ...data,
+              startedAt: nowIso, // the timer keeps counting from here after the sync
               clientTempId: tempWorkoutId,
             },
           });
@@ -154,6 +155,8 @@ export function useWorkoutActions(store: DataStore) {
   const updateWorkout = useCallback(
     async (id: string, data: Record<string, unknown>) => {
       const realWorkoutId = getRealId(id);
+      // The open screen may still hold the temp id of a workout started offline.
+      const isThis = (other: string | null) => other === id || other === realWorkoutId;
 
       try {
         // Temp id, offline, or earlier changes still queued (sets, exercises):
@@ -184,11 +187,11 @@ export function useWorkoutActions(store: DataStore) {
         }
 
         const result = await response.json();
-        setWorkouts((prev) => prev.map((w) => (w.id === id ? result.data : w)));
+        setWorkouts((prev) => prev.map((w) => (isThis(w.id) ? result.data : w)));
         await localStore.put("workouts", result.data);
 
         if (data.status === "COMPLETED") {
-          setActiveWorkoutId((current) => (current === id ? null : current));
+          setActiveWorkoutId((current) => (isThis(current) ? null : current));
           const storedActiveWorkoutId = await localStore.getActiveWorkoutId();
           if (storedActiveWorkoutId === id || storedActiveWorkoutId === realWorkoutId) {
             await localStore.setActiveWorkoutId(null);
@@ -210,18 +213,15 @@ export function useWorkoutActions(store: DataStore) {
           data,
         });
 
-        const updatedWorkout = applyWorkoutUpdate(id, (w) => ({
-          ...w,
-          ...data,
-          updatedAt: new Date().toISOString(),
-        } as Workout));
+        const update = (w: Workout) => ({ ...w, ...data, updatedAt: new Date().toISOString() }) as Workout;
+        const updatedWorkout = applyWorkoutUpdate(id, update) ?? applyWorkoutUpdate(realWorkoutId, update);
 
         if (updatedWorkout) {
           await localStore.put("workouts", updatedWorkout);
         }
 
         if (data.status === "COMPLETED") {
-          setActiveWorkoutId((current) => (current === id ? null : current));
+          setActiveWorkoutId((current) => (isThis(current) ? null : current));
           await localStore.setActiveWorkoutId(null);
         }
       }
@@ -323,6 +323,19 @@ export function useWorkoutActions(store: DataStore) {
     [invalidateProgressionCache, refreshStatsData, updateWorkout],
   );
 
+  /** "Wróć do treningu" (ADR 089): the finished workout is the one in progress again. */
+  const reopenWorkout = useCallback(
+    async (id: string) => {
+      await updateWorkout(id, { status: "DRAFT" });
+      const realWorkoutId = getRealId(id);
+      setActiveWorkoutId(realWorkoutId);
+      await localStore.setActiveWorkoutId(realWorkoutId);
+      await refreshStatsData();
+      await invalidateProgressionCache();
+    },
+    [getRealId, invalidateProgressionCache, refreshStatsData, setActiveWorkoutId, updateWorkout],
+  );
+
   const skipPlanExercise = useCallback(
     async (workoutId: string, exerciseId: string) => {
       const realWorkoutId = getRealId(workoutId);
@@ -404,6 +417,7 @@ export function useWorkoutActions(store: DataStore) {
       getWorkout,
       refreshWorkout,
       completeWorkout,
+      reopenWorkout,
       skipPlanExercise,
     }),
     [
@@ -413,6 +427,7 @@ export function useWorkoutActions(store: DataStore) {
       getWorkout,
       refreshWorkout,
       completeWorkout,
+      reopenWorkout,
       skipPlanExercise,
     ],
   );
