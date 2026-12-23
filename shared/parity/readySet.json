@@ -1,7 +1,7 @@
 {
   "cases": [
     {
-      "name": "nothing known: no choices, editor 0 x 1",
+      "name": "nothing known: no choices, the editor asks for the weight",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -13,7 +13,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "0",
+        "weight": "",
         "reps": "1"
       },
       "choices": {

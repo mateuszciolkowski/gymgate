@@ -414,3 +414,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-131 (2026-12-23) Trening zaczęty offline w PWA zachowuje czas startu.** Tylko PWA i serwer (`startedAt` w `POST /api/workouts`): po synchronizacji licznik zaczynał od zera. Apka zawsze wysyłała czas startu w `workout.create`.
 
 **D-132 (2026-12-23) Rekordy bez obciążenia w powtórzeniach, kafelki nazwane po tym, co liczą.** „0 kg” przy podciąganiu nic nie mówiło, więc „Rekordy” i „Aktualne” pokazują „11 powt.”. „Miesiąc” i „Ten rok” liczyły ostatnie 30 dni i 12 miesięcy, więc nazywają się „Ostatni miesiąc” i „Ostatni rok”. Oba klienty.
+
+**D-133 (2026-12-23) Pusty ciężar trzeba wpisać (ADR 091).** Właściciel poprosił. W ćwiczeniu bez historii „Zapisz serię” nie zapisuje już 0 kg × 1, tylko prosi o ciężar; wpisane 0 przechodzi, a ćwiczenia z masą ciała zapisują się bez obciążenia. Oba klienty.

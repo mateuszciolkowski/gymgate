@@ -41,6 +41,10 @@ export function validateSet(weight: string | number, repetitions: number): void 
   validateReps(repetitions);
 }
 
+/** An empty weight is asked for, not saved as 0 kg; the added load of a bodyweight exercise may stay empty (ADR 091). Null = OK. */
+export const emptyWeightError = (weight: string, bodyweight: boolean): string | null =>
+  weight.trim() === "" && !bodyweight ? "Wpisz ciężar. Jeśli bez obciążenia, wpisz 0" : null;
+
 // ---- workout completion ----
 
 interface CompletableWorkout {

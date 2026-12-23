@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { SetEditor } from "./SetEditor";
 
 const setTouch = (coarse: boolean) => vi.stubGlobal("matchMedia", () => ({ matches: coarse }));
@@ -69,6 +69,26 @@ describe("number pad of the set editor (#262)", () => {
     expect(main.style.paddingBottom).toBe("96px");
     expect(main.style.scrollPaddingBottom).toBe("96px");
     main.remove();
+  });
+
+  it("an empty weight is asked for, not saved as 0 kg; a typed 0 is saved (ADR 091)", () => {
+    setTouch(true);
+    const onConfirm = vi.fn();
+    render(<SetEditor setNumber={1} defaultWeight="" defaultReps="1" onConfirm={onConfirm} onCancel={vi.fn()} />);
+    act(() => field("Powtórzenia").focus());
+    tap("Zapisz serię");
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByText("Wpisz ciężar. Jeśli bez obciążenia, wpisz 0")).toBeTruthy();
+    expect(document.activeElement).toBe(field("Ciężar (kg)"));
+    tap("0", "Zapisz serię");
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(0, 1);
+  });
+
+  it("a bodyweight exercise saves without an added load", () => {
+    const onConfirm = vi.fn();
+    render(<SetEditor setNumber={1} defaultWeight="" defaultReps="12" bodyweight onConfirm={onConfirm} onCancel={vi.fn()} />);
+    tap("Zapisz serię");
+    expect(onConfirm).toHaveBeenCalledExactlyOnceWith(0, 12);
   });
 
   it("no pad with a mouse; typing takes a comma or a dot and ignores letters", () => {

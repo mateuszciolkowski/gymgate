@@ -97,8 +97,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 088 | [The drop note is calm and names the weight to go back to](088-drop-note-is-calm.md) (supersedes 062 in part) |
 | 089 | [Finishing asks when something of the plan is left, and can be undone](089-finish-question-and-reopen.md) |
 | 090 | [The next plan exercise stands under the one being done](090-next-plan-exercise-under-the-current-one.md) (supersedes 083 in part) |
+| 091 | [An empty weight is asked for, not saved as 0 kg](091-empty-weight-is-asked-for.md) (supersedes 087 in part) |
 
-Next free number: 091
+Next free number: 092
 
 ---
 
@@ -204,5 +205,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 088 | [Notatka o spadku jest spokojna i podaje ciężar, do którego wrócić](088-drop-note-is-calm.md) (częściowo zastępuje 062) |
 | 089 | [Zakończenie pyta, gdy z planu coś zostało, i da się je cofnąć](089-finish-question-and-reopen.md) |
 | 090 | [Następne ćwiczenie z planu stoi pod tym, które się robi](090-next-plan-exercise-under-the-current-one.md) (częściowo zastępuje 083) |
+| 091 | [Pusty ciężar trzeba wpisać, nie zapisuje się jako 0 kg](091-empty-weight-is-asked-for.md) (częściowo zastępuje 087) |
 
-Następny wolny numer: 091
+Następny wolny numer: 092

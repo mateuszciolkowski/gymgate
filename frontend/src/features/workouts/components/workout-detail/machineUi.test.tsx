@@ -349,7 +349,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(dialog()).toBeNull();
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
     fireEvent.click(screen.getByTestId("set-choice-own"));
-    expect(screen.getByDisplayValue("0")).toBeTruthy();
+    expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("");
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
     expect(screen.getByTestId("workout-item-info-i1").textContent).toBe("Rekord: 90 kg × 5");
   });
