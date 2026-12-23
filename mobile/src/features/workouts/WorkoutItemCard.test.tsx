@@ -84,14 +84,15 @@ describe("WorkoutItemCard", () => {
     await fireEvent.press(screen.getByText("+ Dodaj serię"));
     expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 62.5, repetitions: 7 });
   });
-  it("without any known values only 'Wpisz sam' is shown and it opens the editor at 0 (#167)", async () => {
+  it("without any known values only 'Wpisz sam' is shown and it opens the editor with an empty weight (#167, ADR 091)", async () => {
     const p = props({ previousSets: [] });
     await renderThemed(<WorkoutItemCard {...p} />);
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
     expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
     await fireEvent.press(screen.getByText("Wpisz sam"));
+    expect(screen.getByTestId("draft-weight").props.value).toBe("");
+    await fireEvent.press(screen.getByTestId("draft-confirm"));
     expect(p.onAddSet).not.toHaveBeenCalled();
-    expect(screen.getByTestId("draft-weight").props.value).toBe("0");
   });
   it("a saved set can still be edited", async () => {
     const saved = { id: "s1", itemId: "i1", setNumber: 1, weight: "60", repetitions: 8, createdAt: item.createdAt, updatedAt: item.updatedAt };

@@ -24,6 +24,25 @@ describe("SetEditor accessibility (#204)", () => {
     await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
     expect(onConfirm).toHaveBeenCalledWith(0, 8);
   });
+
+  it("an empty weight is asked for, not saved as 0 kg; a typed 0 is saved (ADR 091)", async () => {
+    const onConfirm = jest.fn();
+    await renderThemed(<SetEditor setNumber={1} initialWeight="" initialReps="1" testIDPrefix="set" onConfirm={onConfirm} onCancel={jest.fn()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByText("Wpisz ciężar. Jeśli bez obciążenia, wpisz 0")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByLabelText("Ciężar (kg)"), "0");
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    expect(onConfirm).toHaveBeenCalledWith(0, 1);
+  });
+
+  it("a bodyweight exercise saves without an added load", async () => {
+    const onConfirm = jest.fn();
+    await renderThemed(<SetEditor setNumber={1} initialWeight="" initialReps="12" testIDPrefix="set" bodyweight onConfirm={onConfirm} onCancel={jest.fn()} />);
+    await fireEvent.press(screen.getByRole("button", { name: "Zapisz serię" }));
+    expect(onConfirm).toHaveBeenCalledWith(0, 12);
+  });
 });
 
 describe("SetEditor −/+ buttons (#207)", () => {

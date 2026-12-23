@@ -370,7 +370,7 @@ describe("machine UI in the workout (#304)", () => {
     await renderThemed(<WorkoutItemCard {...card({ previousSets: [], stats: allMachineStats, machine: baseView({ setup: "m:gate" }) })} />);
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
     await fireEvent.press(screen.getByText("Wpisz sam"));
-    expect(screen.getByTestId("draft-weight").props.value).toBe("0");
+    expect(screen.getByTestId("draft-weight").props.value).toBe("");
     await fireEvent.press(screen.getByTestId("item-more-1"));
     expect(screen.getByTestId("item-info-1")).toHaveTextContent("Rekord: 90 kg × 5");
     expect(screen.queryByText(/Ostatnio/)).toBeNull();

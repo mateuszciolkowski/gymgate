@@ -9,7 +9,7 @@ import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestP
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
-import { validateSet } from "./validation";
+import { emptyWeightError, validateSet } from "./validation";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
@@ -127,6 +127,7 @@ describe("shared parity fixtures", () => {
   });
 
   it("setValidation", () => {
+    for (const c of fixture("setValidation").emptyWeight) expect(emptyWeightError(c.weight, c.bodyweight)).toBe(c.expected);
     for (const c of fixture("setValidation").cases) {
       let ok = true;
       try {

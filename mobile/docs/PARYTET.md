@@ -873,3 +873,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DI1 Skopiowany gotowy plan staje się aktywny, gdy żadnego nie ma — `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [x] DI2 Trening zaczęty offline zachowuje czas startu — `DataContext.test.tsx` (PWA), `reliability.itest.ts` (serwer); apka robi to od początku
 - [~] DI3 „Rekordy” i „Aktualne” w powtórzeniach, gdy nie ma obciążenia; kafelki „Ostatni miesiąc” i „Ostatni rok” — `StatsScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DI4 Pusty ciężar trzeba wpisać, poza ćwiczeniami z masą ciała — fixture `setValidation.json` (`emptyWeight`), `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
