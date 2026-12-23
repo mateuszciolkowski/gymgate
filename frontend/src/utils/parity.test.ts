@@ -26,7 +26,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, summaryCheer, summaryRecords } from "./workoutSummary";
+import { computeWorkoutSummary, recordsLabel, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
@@ -57,6 +57,7 @@ import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { exerciseResult } from "./exerciseResult";
+import { themeInMode } from "./themeMode";
 import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel, searchOptions } from "./historyFilter";
 import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
@@ -251,6 +252,12 @@ describe("shared parity fixtures", () => {
 
   it("summaryRecords", () => {
     for (const c of fixture("summaryRecords").cases) expect([c.name, summaryRecords(c.exercises, c.workouts, c.excludeWorkoutId)]).toEqual([c.name, c.expected]);
+  });
+
+  it("workoutRecords", () => {
+    const f = fixture("workoutRecords");
+    for (const c of f.cases) expect([c.name, Object.fromEntries(workoutRecords(c.workouts))]).toEqual([c.name, c.expected]);
+    for (const c of f.labels) expect(recordsLabel(c.n)).toBe(c.expected);
   });
 
   it("previousSets", () => {
@@ -493,6 +500,10 @@ describe("shared parity fixtures", () => {
     for (const c of f.fileName) expect(csvFileName(new Date(c.now), c.timeZone)).toBe(c.expected);
   });
 
+  it("themeMode", () => {
+    for (const c of fixture("themeMode").cases) expect([c.id, c.mode, themeInMode(c.id, c.mode)]).toEqual([c.id, c.mode, c.expected]);
+  });
+
   it("themeFallback", () => {
     for (const c of fixture("themeFallback").cases) expect([c.stored, resolveTheme(c.stored)]).toEqual([c.stored, c.expected]);
   });
@@ -550,7 +561,11 @@ describe("shared parity fixtures", () => {
     expect(historyOptions(f.workouts, f.planNames)).toEqual(f.options);
     for (const c of f.months) {
       const list: Array<{ id: string; workoutDate: string }> = c.workouts ?? c.order.map((id: string) => f.workouts.find((w: { id: string }) => w.id === id));
-      const months = historyMonths(list, f.timeZone).map((m) => ({ ...m, rows: m.rows.map(({ workout, ...r }) => ({ id: workout.id, ...r })) }));
+      const goal = c.goals && { all: [...(c.order ? f.workouts : c.workouts), ...(c.drafts ?? [])], goals: c.goals };
+      const months = historyMonths(list, new Date(f.now), goal, f.timeZone).map((m) => ({
+        ...m,
+        weeks: m.weeks.map((w) => ({ ...w, rows: w.rows.map(({ workout, ...r }) => ({ id: (workout as { id: string }).id, ...r })) })),
+      }));
       expect([c.name, months]).toEqual([c.name, c.expected]);
     }
     for (const c of f.chips) expect(filterChips(c.filter, f.options)).toEqual(c.expected);

@@ -23,36 +23,44 @@ interface HistoryFiltersProps {
   options: Options;
   /** How many workouts pass the filter now. */
   found: number;
-  /** Right side of the "Filtruj" row (sorting). */
+  /** Left side of the row: the first month of the list. */
+  title: ReactNode;
+  /** Beside the filter button (sorting). */
   children?: ReactNode;
 }
 
 /**
- * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): "Filtruj" opens one window with search, period
+ * Filters of the completed workouts on Historia → Treningi (ADR 063, 078): the filter button opens one window with search, period
  * and a row per list (exercise, plan, gym); set filters are chips above the workouts, a tap removes one. Every choice
  * works at once. Same as the app's HistoryFilters.
  */
-export function HistoryFilters({ filter, onChange, options, found, children }: HistoryFiltersProps) {
+export function HistoryFilters({ filter, onChange, options, found, title, children }: HistoryFiltersProps) {
   const [open, setOpen] = useState(false);
   const chips = filterChips(filter, options);
   const clear = () => onChange(EMPTY_HISTORY_FILTER);
 
   return (
-    <div className="mb-4 flex flex-col gap-2.5" data-testid="history-filters">
-      <div className="flex items-center justify-between gap-3">
+    <div className="mb-2 flex flex-col gap-2" data-testid="history-filters">
+      <div className="flex items-center gap-1">
+        <div className="flex-1 min-w-0">{title}</div>
+        {children}
         <button
           type="button"
           aria-haspopup="dialog"
+          aria-label={chips.length > 0 ? `Filtruj, ustawione: ${chips.length}` : "Filtruj"}
           onClick={() => setOpen(true)}
-          className="gg-chip gg-look-row min-h-11 px-4 rounded-xl text-[14px] font-semibold cursor-pointer flex items-center gap-2 whitespace-nowrap"
-          style={{ color: "var(--gg-text)" }}
+          className="relative shrink-0 w-11 h-11 -mr-2.5 flex items-center justify-center rounded-xl bg-transparent border-none cursor-pointer"
+          style={{ color: chips.length > 0 ? "var(--gg-a2)" : "var(--gg-text-sub)" }}
         >
-          <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+          <svg className="gg-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
             <path d="M4 6h16M7 12h10M10 18h4" />
           </svg>
-          {chips.length > 0 ? `Filtruj · ${chips.length}` : "Filtruj"}
+          {chips.length > 0 && (
+            <span className="absolute top-0.5 right-0.5 min-w-[18px] h-[18px] px-1 rounded-full text-[12px] leading-[18px] font-bold text-center num-tabular" style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}>
+              {chips.length}
+            </span>
+          )}
         </button>
-        {children}
       </div>
       {chips.length > 0 && (
         <div className="flex flex-wrap gap-2" role="group" aria-label="Ustawione filtry">

@@ -1,13 +1,16 @@
 import { memo, useMemo } from "react";
 import { useKeptState } from "@/hooks/useKeptState";
 import { EmptyState } from "@/components/ui";
+import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { RowChevron } from "@/components/icons";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { formatDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
-import { EMPTY_HISTORY_FILTER, filterHistory, historyMonths, historyOptions } from "@/utils/historyFilter";
+import { goalHistory } from "@/utils/progressionStore";
+import { recordsLabel, workoutRecords } from "@/utils/workoutSummary";
+import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions, type HistoryMonth } from "@/utils/historyFilter";
 import { HistoryFilters } from "./HistoryFilters";
 
 interface TrainingsScreenProps {
@@ -18,12 +21,15 @@ const WorkoutRow = memo(function WorkoutRow({
   workout,
   day,
   weekday,
+  records,
   divided,
   onSelect,
 }: {
   workout: Workout;
   day: number;
   weekday: string;
+  /** Exercises with a new best set in this workout. */
+  records: number;
   divided: boolean;
   onSelect: (id: string) => void;
 }) {
@@ -35,23 +41,34 @@ const WorkoutRow = memo(function WorkoutRow({
     <button
       type="button"
       onClick={() => onSelect(workout.id)}
-      className="gg-row w-full py-2.5 pl-2 pr-3 flex items-center gap-3 text-left bg-transparent border-none cursor-pointer"
-      style={{ minHeight: 62, borderTop: divided ? "1px solid var(--gg-border)" : undefined }}
+      className="gg-row w-full py-2.5 px-3 flex items-center gap-3 text-left bg-transparent border-none cursor-pointer"
+      style={{ minHeight: 68, borderTop: divided ? "1px solid var(--gg-border)" : undefined }}
     >
-      <span className="w-11 shrink-0 flex flex-col items-center num-tabular">
+      <span className="w-11 h-12 shrink-0 rounded-xl flex flex-col items-center justify-center num-tabular" style={{ background: "var(--gg-surface2)" }}>
         <span className="font-barlow font-bold text-[18px] leading-[22px]" style={{ color: "var(--gg-text)" }}>{day}</span>{" "}
-        <span className="text-[12px] leading-4" style={{ color: "var(--gg-text-muted)" }}>{weekday}</span>
+        <span className="text-[12px] leading-4" style={{ color: "var(--gg-text-sub)" }}>{weekday}</span>
       </span>
       <span className="flex-1 min-w-0">
-        <span className="block font-barlow font-bold text-[15px] truncate" style={{ color: "var(--gg-text)" }}>
-          {workout.workoutName || "Trening"}
+        <span className="flex items-center gap-2">
+          <span className="min-w-0 font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
+            {workout.workoutName || "Trening"}
+          </span>
+          {records > 0 && (
+            <span data-testid="workout-records" className="shrink-0 flex items-center gap-1 rounded-lg pl-1.5 pr-2 py-0.5 text-[12px] leading-4 font-bold num-tabular" style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}>
+              <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="9" r="6" />
+                <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
+              </svg>
+              {recordsLabel(records)}
+            </span>
+          )}
         </span>
-        <span className="block text-[13px] truncate num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-          {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}
+        <span className="block text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+          {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}{duration && ` · ${duration}`}
         </span>
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
         {workout.gymName && (
-          <span data-testid="workout-gym" className="flex items-center gap-1 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+          <span data-testid="workout-gym" className="flex items-center gap-1 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
             <svg className="gg-icon shrink-0" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
               <circle cx="12" cy="10" r="2.5" />
@@ -61,13 +78,20 @@ const WorkoutRow = memo(function WorkoutRow({
           </span>
         )}
       </span>
-      {duration && (
-        <span className="shrink-0 text-[13px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>{duration}</span>
-      )}
       <RowChevron />
     </button>
   );
 });
+
+/** "Grudzień 2026 · 9 treningów" over the weeks of a month. */
+const MonthTitle = ({ month }: { month: HistoryMonth<Workout> }) => (
+  <h2 className="m-0 font-barlow font-bold text-[18px] leading-6" style={{ color: "var(--gg-text)" }}>
+    {month.label}
+    <span className="text-[13px] font-medium whitespace-nowrap num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+      {" "}· {month.count} {workoutsWord(month.count)}
+    </span>
+  </h2>
+);
 
 /** The workout in progress: a card that goes back to it; `compact` is the single line above the history (ADR 078). */
 export function DraftWorkoutCard({ workout, onClick, compact = false }: { workout: Workout; onClick: () => void; compact?: boolean }) {
@@ -145,7 +169,14 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     () => filterHistory(workouts, filter, new Date()).sort(sortFn),
     [workouts, dateSort, filter],
   );
-  const months = useMemo(() => historyMonths(completedWorkouts), [completedWorkouts]);
+  const { user } = useAuth();
+  const records = useMemo(() => workoutRecords(workouts), [workouts]);
+  // A filtered list shows a part of each week, so the weeks have no goal result then.
+  const filtered = filterChips(filter, options).length > 0;
+  const months = useMemo(
+    () => historyMonths(completedWorkouts, new Date(), filtered ? null : { all: workouts, goals: goalHistory(user?.weeklyGoals) }),
+    [completedWorkouts, workouts, filtered, user?.weeklyGoals],
+  );
 
   if (loading) {
     return (
@@ -179,17 +210,17 @@ export const TrainingsScreen = memo(function TrainingsScreen({
       {/* Completed workouts history */}
       <div>
         {allCompleted > 0 && (
-          <HistoryFilters filter={filter} onChange={setFilter} options={options} found={completedWorkouts.length}>
+          <HistoryFilters filter={filter} onChange={setFilter} options={options} found={completedWorkouts.length} title={months[0] && <MonthTitle month={months[0]} />}>
             {completedWorkouts.length > 1 && (
               <button
                 type="button"
+                aria-label={dateSort === "desc" ? "Sortuj, teraz od najnowszych" : "Sortuj, teraz od najstarszych"}
                 onClick={() => setDateSort((prev) => (prev === "desc" ? "asc" : "desc"))}
-                className="min-h-11 flex items-center gap-1.5 text-[14px] font-semibold border-none bg-transparent cursor-pointer pl-2 pr-0 whitespace-nowrap"
-                style={{ color: "var(--gg-text-sub)" }}
+                className="shrink-0 w-11 h-11 flex items-center justify-center rounded-xl bg-transparent border-none cursor-pointer"
+                style={{ color: dateSort === "desc" ? "var(--gg-text-sub)" : "var(--gg-a2)" }}
               >
-                {dateSort === "desc" ? "Od najnowszych" : "Od najstarszych"}
-                <svg className="gg-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4" />
+                <svg className="gg-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d={dateSort === "desc" ? "M6 5v14M3 16l3 3 3-3M13 6h8M13 12h6M13 18h4" : "M6 19V5M3 8l3-3 3 3M13 6h4M13 12h6M13 18h8"} />
                 </svg>
               </button>
             )}
@@ -221,20 +252,32 @@ export const TrainingsScreen = memo(function TrainingsScreen({
             />
           </div>
         ) : (
-          <div className="flex flex-col gap-5">
-            {months.map((m) => (
-              <section key={m.key} aria-label={m.label}>
-                <div className="flex items-baseline justify-between gap-3 mb-2">
-                  <h2 className="gg-section-label m-0 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>{m.label}</h2>
-                  <span className="text-[13px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-                    {m.rows.length} {workoutsWord(m.rows.length)}
-                  </span>
-                </div>
-                <div className="gg-card gg-look-card overflow-hidden">
-                  {m.rows.map(({ workout, day, weekday }, i) => (
-                    <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} divided={i > 0} onSelect={onSelectWorkout} />
-                  ))}
-                </div>
+          <div className="flex flex-col gap-6">
+            {months.map((m, i) => (
+              <section key={m.key} aria-label={m.label} className="flex flex-col gap-4">
+                {i > 0 && <MonthTitle month={m} />}
+                {m.weeks.map((w) => (
+                  <div key={w.key} data-testid="history-week">
+                    <div className="flex items-baseline justify-between gap-3 mb-2 px-1">
+                      <h3 className="gg-section-label m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>{w.label}</h3>
+                      {w.result && (
+                        <span className="shrink-0 flex items-center gap-1 text-[13px] num-tabular" style={{ color: w.goalDone ? "var(--gg-a2)" : "var(--gg-text-muted)", fontWeight: w.goalDone ? 700 : 400 }}>
+                          {w.goalDone && (
+                            <svg className="self-center" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                              <polyline points="20 6 9 17 4 12" />
+                            </svg>
+                          )}
+                          {w.result}
+                        </span>
+                      )}
+                    </div>
+                    <div className="gg-card gg-look-card overflow-hidden">
+                      {w.rows.map(({ workout, day, weekday }, j) => (
+                        <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} records={records.get(workout.id) ?? 0} divided={j > 0} onSelect={onSelectWorkout} />
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </section>
             ))}
           </div>

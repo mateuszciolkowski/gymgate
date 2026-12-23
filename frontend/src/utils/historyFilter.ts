@@ -1,9 +1,9 @@
 /**
- * Filters and months of the completed workouts on Historia → Treningi (ADR 063, 078). Same module as
+ * Filters, months and weeks of the completed workouts on Historia → Treningi (ADR 063, 078, 093). Same module as
  * `mobile/src/domain/historyFilter.ts`; fixture `shared/parity/historyFilter.json`.
  */
 import { workoutsWord } from "./plural";
-import { localDayNumber } from "./weeklyStreak";
+import { goalOfWeek, localDayNumber, weekIndex, type GoalPeriod, type StreakWorkout } from "./weeklyStreak";
 
 export type HistoryPeriod = "all" | "month" | "3months" | "year";
 export const HISTORY_PERIODS: ReadonlyArray<{ id: HistoryPeriod; label: string }> = [
@@ -123,22 +123,70 @@ export function filterChips(f: HistoryFilter, options: ReturnType<typeof history
 export const resultsLabel = (n: number): string => (n === 0 ? "Brak treningów" : `Pokaż ${n} ${workoutsWord(n)}`);
 
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
+const MONTHS_OF = ["stycznia", "lutego", "marca", "kwietnia", "maja", "czerwca", "lipca", "sierpnia", "września", "października", "listopada", "grudnia"];
 const WEEKDAYS = ["nd", "pon", "wt", "śr", "czw", "pt", "sob"];
 
+export interface HistoryWeek<W> {
+  key: string;
+  /** "Ten tydzień", "14–20 grudnia", "30 listopada – 6 grudnia". */
+  label: string;
+  /** "2 z 3", "3 z 3, cel zrobiony", or "2 treningi" with a goal of one; null when the list is filtered. */
+  result: string | null;
+  goalDone: boolean;
+  rows: Array<{ workout: W; day: number; weekday: string }>;
+}
 export interface HistoryMonth<W> {
   key: string;
   /** "Grudzień 2026". */
   label: string;
-  rows: Array<{ workout: W; day: number; weekday: string }>;
+  count: number;
+  weeks: HistoryWeek<W>[];
 }
-/** The already sorted workouts by local month, with the day of each row (ADR 078). */
-export function historyMonths<W extends { workoutDate: string }>(workouts: readonly W[], timeZone?: string): HistoryMonth<W>[] {
+
+function weekName(week: number, current: number): string {
+  if (week === current) return "Ten tydzień";
+  const [from, to] = [new Date((week * 7 - 3) * DAY_MS), new Date((week * 7 + 3) * DAY_MS)];
+  const end = `${to.getUTCDate()} ${MONTHS_OF[to.getUTCMonth()]}`;
+  return from.getUTCMonth() === to.getUTCMonth() ? `${from.getUTCDate()}–${end}` : `${from.getUTCDate()} ${MONTHS_OF[from.getUTCMonth()]} – ${end}`;
+}
+
+/**
+ * The already sorted workouts by local month and, inside it, by week (Monday to Sunday), with the day of each row
+ * (ADR 078, 093). A week across two months stands in both, each part with its own rows. `goal` gives the result of a
+ * whole week from every workout; it is left out while the list is filtered, where a week shows only a part.
+ */
+export function historyMonths<W extends { workoutDate: string }>(
+  workouts: readonly W[],
+  now: Date,
+  goal: { all: readonly StreakWorkout[]; goals: readonly GoalPeriod[] } | null,
+  timeZone?: string,
+): HistoryMonth<W>[] {
+  const dayOf = (iso: string) => localDayNumber(new Date(iso), timeZone);
+  const current = weekIndex(localDayNumber(now, timeZone));
+  const done = new Map<number, number>();
+  for (const w of goal?.all ?? []) {
+    if (w.status !== "COMPLETED") continue;
+    const week = weekIndex(dayOf(w.workoutDate));
+    done.set(week, (done.get(week) ?? 0) + 1);
+  }
+  const result = (week: number) => {
+    if (!goal) return { result: null, goalDone: false };
+    const [n, target] = [done.get(week) ?? 0, goalOfWeek(goal.goals, week)];
+    if (target === 1) return { result: `${n} ${workoutsWord(n)}`, goalDone: false };
+    return { result: `${n} z ${target}${n >= target ? ", cel zrobiony" : ""}`, goalDone: n >= target };
+  };
   const months: HistoryMonth<W>[] = [];
   for (const workout of workouts) {
-    const d = new Date(localDayNumber(new Date(workout.workoutDate), timeZone) * DAY_MS);
+    const day = dayOf(workout.workoutDate);
+    const d = new Date(day * DAY_MS);
     const key = d.toISOString().slice(0, 7);
-    if (months.at(-1)?.key !== key) months.push({ key, label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, rows: [] });
-    months.at(-1)!.rows.push({ workout, day: d.getUTCDate(), weekday: WEEKDAYS[d.getUTCDay()]! });
+    if (months.at(-1)?.key !== key) months.push({ key, label: `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`, count: 0, weeks: [] });
+    const month = months.at(-1)!;
+    const week = weekIndex(day);
+    const weekKey = `${key}-${week}`;
+    if (month.weeks.at(-1)?.key !== weekKey) month.weeks.push({ key: weekKey, label: weekName(week, current), ...result(week), rows: [] });
+    month.count += 1;
+    month.weeks.at(-1)!.rows.push({ workout, day: d.getUTCDate(), weekday: WEEKDAYS[d.getUTCDay()]! });
   }
   return months;
 }

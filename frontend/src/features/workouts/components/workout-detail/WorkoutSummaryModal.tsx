@@ -69,7 +69,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
                     <span
                       data-testid={`summary-record-${e.exerciseId}`}
                       className="text-label font-bold rounded-md px-1.5 py-0.5"
-                      style={{ color: "var(--gg-a1)", background: "var(--gg-surface3)" }}
+                      style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}
                     >
                       Rekord
                     </span>

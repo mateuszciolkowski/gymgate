@@ -23,12 +23,14 @@ const CHECK_MESSAGES: Record<Exclude<PwaUpdateCheck, "update">, string> = {
 interface MenuScreenProps {
   theme: Theme;
   setTheme: (t: Theme) => void;
+  followSystem: boolean;
+  setFollowSystem: (on: boolean) => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
   onOpenClients: () => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAccount, onOpenTraining, onOpenClients }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts, isOnline } = useData();
@@ -124,7 +126,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>}
             label="Motyw kolorystyczny"
-            desc={`Aktualny: ${themeLabel(theme)}`}
+            desc={`Aktualny: ${themeLabel(theme)}${followSystem ? ", jak telefon" : ""}`}
             onClick={() => setShowThemePicker(true)}
           />
         </SettingsSection>
@@ -184,7 +186,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, onOpenAcco
       </div>
 
       {showThemePicker && (
-        <ThemePicker theme={theme} setTheme={setTheme} onClose={() => setShowThemePicker(false)} />
+        <ThemePicker theme={theme} setTheme={setTheme} followSystem={followSystem} setFollowSystem={setFollowSystem} onClose={() => setShowThemePicker(false)} />
       )}
 
       <ConfirmModal

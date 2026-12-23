@@ -36,6 +36,9 @@ export interface ThemeColors {
   tagText: string;
   recordBg: string;
   recordText: string;
+  /** Records only: text and its background. The accent stays for actions and the current choice (ADR 092). */
+  medal: string;
+  medalBg: string;
   navBg: string;
   activeBorder: string;
   /** Text on activeBorder. */

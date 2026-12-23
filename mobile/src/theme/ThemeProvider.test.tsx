@@ -38,6 +38,58 @@ function Probe() {
   );
 }
 
+jest.mock("react-native/Libraries/Utilities/useColorScheme", () => ({ __esModule: true, default: jest.fn(() => "light") }));
+const mockScheme = jest.requireMock("react-native/Libraries/Utilities/useColorScheme").default as jest.Mock;
+
+describe("'Jak telefon' (ADR 092)", () => {
+  function ModeProbe() {
+    const { setMode, customTheme } = useTheme();
+    return (
+      <>
+        <Text testID="custom">{JSON.stringify(customTheme)}</Text>
+        {(["dark", "light", "system"] as const).map((m) => (
+          <Pressable key={m} testID={m} onPress={() => setMode(m)}><Text>{m}</Text></Pressable>
+        ))}
+      </>
+    );
+  }
+  const app = (storage: ThemeStorage) => (
+    <ThemeProvider storage={storage}>
+      <Probe />
+      <ModeProbe />
+    </ThemeProvider>
+  );
+  const name = () => screen.getByTestId("name").props.children;
+  afterEach(() => mockScheme.mockReturnValue("light"));
+
+  it("takes the variant of the phone's mode, follows it live and is kept on the device", async () => {
+    const storage = fakeStorage({ [THEME_STORAGE_KEY]: "ember" });
+    await render(app(storage));
+    expect(name()).toBe("ember");
+    await fireEvent.press(screen.getByTestId("system"));
+    expect(name()).toBe("ember-light");
+    mockScheme.mockReturnValue("dark");
+    await screen.rerender(app(storage));
+    expect(name()).toBe("ember");
+    mockScheme.mockReturnValue("light");
+    await screen.unmount();
+    await render(app(storage));
+    expect(name()).toBe("ember-light");
+    await fireEvent.press(screen.getByTestId("dark"));
+    expect(name()).toBe("ember");
+    expect(storage.data).toMatchObject({ [THEME_STORAGE_KEY]: "ember", themeFollowsSystem: "0" });
+  });
+
+  it("'Własny' keeps its colours and changes its mode", async () => {
+    const settings = { mode: "dark", accent: "#8B5CF6", tinted: false };
+    await render(app(fakeStorage({ [THEME_STORAGE_KEY]: "custom", [CUSTOM_THEME_STORAGE_KEY]: JSON.stringify(settings) })));
+    await fireEvent.press(screen.getByTestId("system"));
+    expect(name()).toBe("custom");
+    expect(JSON.parse(screen.getByTestId("custom").props.children)).toEqual({ ...settings, mode: "light" });
+    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors({ ...settings, mode: "light" }).bg);
+  });
+});
+
 describe("ThemeProvider", () => {
   it("defaults to the PWA default theme (dark)", async () => {
     await render(

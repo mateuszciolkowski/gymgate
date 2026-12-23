@@ -3,16 +3,21 @@ import { renderThemed } from "@/ui/testUtils";
 import fixture from "../../../../shared/parity/historyFilter.json";
 import { TrainingsScreen } from "./TrainingsScreen";
 
-jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
+jest.mock("@shopify/flash-list", () => {
+  const { FlatList } = jest.requireActual("react-native");
+  // Every row at once: the test list has no height to fill.
+  return { FlashList: (props: object) => <FlatList initialNumToRender={50} {...props} /> };
+});
 const mockRouter = { push: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true }));
 jest.mock("@/providers", () => ({ useDb: () => ({ userId: "u1" }) }));
 const mockData = {
   workouts: fixture.workouts.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, sets: [] })) })),
   plans: [{ id: "planA", name: "Push / Pull" }],
+  goals: null as { week: number; goal: number }[] | null,
 };
 jest.mock("./queries", () => ({
-  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: [] }),
+  useTrainings: () => ({ workouts: mockData.workouts, goals: mockData.goals, builtinPlans: [] }),
   usePlansForNewWorkout: () => mockData.plans,
 }));
 
@@ -56,7 +61,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     expect(screen.getByTestId("history-filter-show")).toBeDisabled();
     await fireEvent.press(screen.getByLabelText("Zamknij"));
     expect(screen.getByTestId("history-no-match")).toBeOnTheScreen();
-    expect(screen.getByText("Filtruj · 2")).toBeOnTheScreen();
+    expect(screen.getByLabelText("Filtruj, ustawione: 2")).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText("Usuń filtr: Bez planu"));
     expect(cards()).toEqual(["workout-card-h2"]);
     await press("history-chip-exerciseId");
@@ -87,13 +92,34 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("workouts are grouped by month, in the chosen order; a tap opens one (ADR 078)", async () => {
     await renderThemed(<TrainingsScreen />);
-    const months = () => screen.getAllByRole("header").map((h) => h.props.children);
+    const months = () => screen.getAllByRole("header").map((h) => h.props.children).filter(Array.isArray).map((c) => c[0]);
     expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
     expect(screen.getByTestId("workout-card-h2")).toHaveTextContent("10wtNogi1 ćwiczenie · 0 seriiSiłownia Osiedlowa");
     await press("workout-card-h2");
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "h2" } });
     await press("sort-toggle");
     expect(months()[0]).toBe("Grudzień 2025");
+  });
+
+  it("a week shows its goal result and a workout its records; a filtered list has no results (ADR 093)", async () => {
+    const all = mockData.workouts;
+    const day = (id: string, date: string, weight: string) => ({ ...all[0]!, id, workoutDate: `${date}T10:00:00.000Z`, items: [{ ...all[0]!.items[0]!, sets: [{ weight, repetitions: 5 }] }] });
+    mockData.workouts = [day("a", "2026-12-18", "65"), day("b", "2026-12-15", "60"), day("c", "2026-12-08", "60")] as unknown as typeof all;
+    mockData.goals = [{ week: 0, goal: 2 }];
+    try {
+      await renderThemed(<TrainingsScreen />);
+      const weeks = () => screen.getAllByTestId("history-week");
+      expect(weeks()[0]).toHaveTextContent("Ten tydzień2 z 2, cel zrobiony");
+      expect(weeks()[1]).toHaveTextContent("7–13 grudnia1 z 2");
+      expect(screen.getAllByTestId("workout-records")).toHaveLength(1);
+      expect(screen.getByTestId("workout-card-a")).toHaveTextContent(/1 rekord/);
+      await press("history-filters-toggle");
+      await press("history-period-month");
+      expect(weeks()[0]).toHaveTextContent("Ten tydzień");
+    } finally {
+      mockData.workouts = all;
+      mockData.goals = null;
+    }
   });
 
   it("the workout in progress is one line that goes back to it", async () => {

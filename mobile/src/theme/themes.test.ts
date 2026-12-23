@@ -16,10 +16,10 @@ describe("generated themes", () => {
     ).not.toThrow();
   });
 
-  it("contains the 7 classic PWA themes, then the 8 calm (ADR 082) and the 8 crazy ones (ADR 032)", () => {
-    expect(THEME_NAMES.slice(0, 7)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom"]);
+  it("contains the 8 classic PWA themes, then the 8 calm (ADR 082) and the 8 crazy ones (ADR 032)", () => {
+    expect(THEME_NAMES.slice(0, 8)).toEqual(["dark", "steel", "ember", "violet", "light", "sky", "blossom", "ember-light"]);
     const paired = ["kreda", "las", "piernik", "fiord", "grafit", "bursztyn", "granat", "talerze"];
-    expect(THEME_NAMES.slice(7)).toEqual(paired.flatMap((n) => [`${n}-dark`, `${n}-light`]));
+    expect(THEME_NAMES.slice(8)).toEqual(paired.flatMap((n) => [`${n}-dark`, `${n}-light`]));
     expect(Object.keys(themes).sort()).toEqual([...THEME_NAMES].sort());
   });
 
@@ -41,7 +41,7 @@ describe("generated themes", () => {
   });
 
   it("keeps the :root shape defaults in the classic themes", () => {
-    for (const name of THEME_NAMES.slice(0, 7)) {
+    for (const name of THEME_NAMES.slice(0, 8)) {
       const t = themes[name];
       expect(t.display).toEqual({ family: "Barlow", weight: 700, transform: "none" });
       expect(t.radii).toEqual({ sm: 8, md: 12, lg: 16, tile: 12 });
@@ -60,7 +60,7 @@ describe("generated themes", () => {
   });
 
   it("keeps the calm themes in DM Sans, flat and without bands (ADR 082)", () => {
-    for (const name of THEME_NAMES.slice(7, 15)) {
+    for (const name of THEME_NAMES.slice(8, 16)) {
       const t = themes[name];
       expect(t.display).toEqual(themes.dark.display);
       expect(t.button).toEqual(themes.dark.button);

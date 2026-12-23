@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import type { TextStyle } from "react-native";
+import { useColorScheme, type TextStyle } from "react-native";
 import {
   CUSTOM_THEME_STORAGE_KEY,
   customThemeColors,
   parseCustomTheme,
   type CustomThemeSettings,
 } from "@/domain/customTheme";
+import { FOLLOW_SYSTEM_STORAGE_KEY, themeInMode, type ThemeMode } from "@/domain/themeMode";
 import { THEME_NAMES, themes } from "./themes.generated";
 import { displayFontFamily, type DisplayWeight } from "./typography";
 import type { Theme, ThemeColors, ThemeName } from "./types";
@@ -25,6 +26,10 @@ interface ThemeContextValue {
   themeName: ThemeName;
   isDark: boolean;
   setTheme: (name: ThemeName) => void;
+  /** Whether the theme takes the variant of the phone's mode ("Jak telefon", ADR 092). */
+  followSystem: boolean;
+  /** Picks the dark or light variant of the current theme, or follows the phone. */
+  setMode: (mode: ThemeMode | "system") => void;
   /** Settings of the "Własny" theme (ADR 033), kept while another theme is active. */
   customTheme: CustomThemeSettings;
   /** Saves the "Własny" settings and switches to that theme. */
@@ -82,6 +87,14 @@ export function resolveTheme(stored: string | null): ThemeName {
   return (stored && REPLACED_THEMES[stored]) || DEFAULT_THEME;
 }
 
+function readFollow(storage: ThemeStorage): boolean {
+  try {
+    return storage.getItemSync(FOLLOW_SYSTEM_STORAGE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 function readStored(storage: ThemeStorage): ThemeName {
   try {
     return resolveTheme(storage.getItemSync(THEME_STORAGE_KEY));
@@ -114,13 +127,21 @@ export function ThemeProvider({
   storage: ThemeStorage;
   children: ReactNode;
 }) {
-  const [themeName, setThemeName] = useState<ThemeName>(() => readStored(storage));
+  // What the user picked; with `followSystem` the shown theme is its variant in the phone's mode.
+  const [picked, setPicked] = useState<ThemeName>(() => readStored(storage));
+  const [pickedCustom, setCustom] = useState<CustomThemeSettings>(() => readCustom(storage));
+  const [followSystem, setFollow] = useState(() => readFollow(storage));
+  const phone: ThemeMode = useColorScheme() === "light" ? "light" : "dark";
 
-  const [customTheme, setCustom] = useState<CustomThemeSettings>(() => readCustom(storage));
+  const themeName = followSystem ? (themeInMode(picked, phone) as ThemeName) : picked;
+  const customTheme = useMemo(
+    () => (followSystem ? { ...pickedCustom, mode: phone } : pickedCustom),
+    [followSystem, pickedCustom, phone],
+  );
 
   const setTheme = useCallback(
     (name: ThemeName) => {
-      setThemeName(name);
+      setPicked(name);
       save(storage, THEME_STORAGE_KEY, name);
     },
     [storage],
@@ -135,14 +156,25 @@ export function ThemeProvider({
     [storage, setTheme],
   );
 
+  const setMode = useCallback(
+    (mode: ThemeMode | "system") => {
+      setFollow(mode === "system");
+      save(storage, FOLLOW_SYSTEM_STORAGE_KEY, mode === "system" ? "1" : "0");
+      if (mode === "system") return;
+      if (themeName === "custom") setCustomTheme({ ...customTheme, mode });
+      else setTheme(themeInMode(themeName, mode) as ThemeName);
+    },
+    [storage, themeName, customTheme, setTheme, setCustomTheme],
+  );
+
   const value = useMemo<ThemeContextValue>(() => {
     const theme: Theme = themeName === "custom" ? customThemeFrom(customTheme) : themes[themeName];
     const display = (weight: DisplayWeight, title = false): TextStyle => ({
       fontFamily: displayFontFamily(theme.display, weight),
       ...(title && theme.display.transform !== "none" ? { textTransform: theme.display.transform } : null),
     });
-    return { theme, themeName, isDark: theme.isDark, setTheme, customTheme, setCustomTheme, display };
-  }, [themeName, setTheme, customTheme, setCustomTheme]);
+    return { theme, themeName, isDark: theme.isDark, setTheme, followSystem, setMode, customTheme, setCustomTheme, display };
+  }, [themeName, setTheme, followSystem, setMode, customTheme, setCustomTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }

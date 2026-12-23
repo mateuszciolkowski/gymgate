@@ -1,0 +1,255 @@
+{
+  "_doc": "themeInMode(id, mode): the dark or light variant of a theme (ADR 092); 'custom' keeps its id, its mode is one of its own settings.",
+  "cases": [
+    {
+      "id": "dark",
+      "mode": "dark",
+      "expected": "dark"
+    },
+    {
+      "id": "dark",
+      "mode": "light",
+      "expected": "light"
+    },
+    {
+      "id": "light",
+      "mode": "dark",
+      "expected": "dark"
+    },
+    {
+      "id": "light",
+      "mode": "light",
+      "expected": "light"
+    },
+    {
+      "id": "steel",
+      "mode": "dark",
+      "expected": "steel"
+    },
+    {
+      "id": "steel",
+      "mode": "light",
+      "expected": "sky"
+    },
+    {
+      "id": "sky",
+      "mode": "dark",
+      "expected": "steel"
+    },
+    {
+      "id": "sky",
+      "mode": "light",
+      "expected": "sky"
+    },
+    {
+      "id": "ember",
+      "mode": "dark",
+      "expected": "ember"
+    },
+    {
+      "id": "ember",
+      "mode": "light",
+      "expected": "ember-light"
+    },
+    {
+      "id": "ember-light",
+      "mode": "dark",
+      "expected": "ember"
+    },
+    {
+      "id": "ember-light",
+      "mode": "light",
+      "expected": "ember-light"
+    },
+    {
+      "id": "violet",
+      "mode": "dark",
+      "expected": "violet"
+    },
+    {
+      "id": "violet",
+      "mode": "light",
+      "expected": "blossom"
+    },
+    {
+      "id": "blossom",
+      "mode": "dark",
+      "expected": "violet"
+    },
+    {
+      "id": "blossom",
+      "mode": "light",
+      "expected": "blossom"
+    },
+    {
+      "id": "kreda-dark",
+      "mode": "dark",
+      "expected": "kreda-dark"
+    },
+    {
+      "id": "kreda-dark",
+      "mode": "light",
+      "expected": "kreda-light"
+    },
+    {
+      "id": "kreda-light",
+      "mode": "dark",
+      "expected": "kreda-dark"
+    },
+    {
+      "id": "kreda-light",
+      "mode": "light",
+      "expected": "kreda-light"
+    },
+    {
+      "id": "las-dark",
+      "mode": "dark",
+      "expected": "las-dark"
+    },
+    {
+      "id": "las-dark",
+      "mode": "light",
+      "expected": "las-light"
+    },
+    {
+      "id": "las-light",
+      "mode": "dark",
+      "expected": "las-dark"
+    },
+    {
+      "id": "las-light",
+      "mode": "light",
+      "expected": "las-light"
+    },
+    {
+      "id": "piernik-dark",
+      "mode": "dark",
+      "expected": "piernik-dark"
+    },
+    {
+      "id": "piernik-dark",
+      "mode": "light",
+      "expected": "piernik-light"
+    },
+    {
+      "id": "piernik-light",
+      "mode": "dark",
+      "expected": "piernik-dark"
+    },
+    {
+      "id": "piernik-light",
+      "mode": "light",
+      "expected": "piernik-light"
+    },
+    {
+      "id": "fiord-dark",
+      "mode": "dark",
+      "expected": "fiord-dark"
+    },
+    {
+      "id": "fiord-dark",
+      "mode": "light",
+      "expected": "fiord-light"
+    },
+    {
+      "id": "fiord-light",
+      "mode": "dark",
+      "expected": "fiord-dark"
+    },
+    {
+      "id": "fiord-light",
+      "mode": "light",
+      "expected": "fiord-light"
+    },
+    {
+      "id": "grafit-dark",
+      "mode": "dark",
+      "expected": "grafit-dark"
+    },
+    {
+      "id": "grafit-dark",
+      "mode": "light",
+      "expected": "grafit-light"
+    },
+    {
+      "id": "grafit-light",
+      "mode": "dark",
+      "expected": "grafit-dark"
+    },
+    {
+      "id": "grafit-light",
+      "mode": "light",
+      "expected": "grafit-light"
+    },
+    {
+      "id": "bursztyn-dark",
+      "mode": "dark",
+      "expected": "bursztyn-dark"
+    },
+    {
+      "id": "bursztyn-dark",
+      "mode": "light",
+      "expected": "bursztyn-light"
+    },
+    {
+      "id": "bursztyn-light",
+      "mode": "dark",
+      "expected": "bursztyn-dark"
+    },
+    {
+      "id": "bursztyn-light",
+      "mode": "light",
+      "expected": "bursztyn-light"
+    },
+    {
+      "id": "granat-dark",
+      "mode": "dark",
+      "expected": "granat-dark"
+    },
+    {
+      "id": "granat-dark",
+      "mode": "light",
+      "expected": "granat-light"
+    },
+    {
+      "id": "granat-light",
+      "mode": "dark",
+      "expected": "granat-dark"
+    },
+    {
+      "id": "granat-light",
+      "mode": "light",
+      "expected": "granat-light"
+    },
+    {
+      "id": "talerze-dark",
+      "mode": "dark",
+      "expected": "talerze-dark"
+    },
+    {
+      "id": "talerze-dark",
+      "mode": "light",
+      "expected": "talerze-light"
+    },
+    {
+      "id": "talerze-light",
+      "mode": "dark",
+      "expected": "talerze-dark"
+    },
+    {
+      "id": "talerze-light",
+      "mode": "light",
+      "expected": "talerze-light"
+    },
+    {
+      "id": "custom",
+      "mode": "dark",
+      "expected": "custom"
+    },
+    {
+      "id": "custom",
+      "mode": "light",
+      "expected": "custom"
+    }
+  ]
+}

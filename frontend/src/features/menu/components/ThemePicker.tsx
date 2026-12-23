@@ -1,136 +1,83 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useBackLayer } from "@/hooks/useBackLayer";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
-import { applyBand, customThemeVars, iconSetFor, loadCustomTheme, saveCustomTheme, themeClasses, type Theme } from "@/hooks/useTheme";
+import { isDarkTheme, loadCustomTheme, saveCustomTheme, switchMode, themeClasses, type Theme } from "@/hooks/useTheme";
 import { CUSTOM_ACCENTS, hexToHsv, hsvToHex, type CustomThemeSettings } from "@/utils/customTheme";
-import { CALM_THEMES, CRAZY_THEMES, THEMES, type PairedThemeOption, type ThemeOption } from "./themeOptions";
-import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import type { ThemeMode } from "@/utils/themeMode";
+import { RowChevron } from "@/components/icons";
 import { NavTabIcon } from "@/components/navigation/BottomNavigation";
+import { CALM_THEMES, CLASSIC_THEMES, CRAZY_THEMES, type ThemeFamily } from "./themeOptions";
 
-/** A tiny training screen. The theme class on the wrapper gives it that theme's own tokens. */
-function ThemePreview({ id, style }: { id: Theme; style?: CSSProperties }) {
-  // A theme with two variants also shows its shape: display font, radii, card border, shadow, band, texture (ADR 032, 082).
-  const shaped = id.includes("-");
+/** A piece of a workout in the theme in use: every tap below changes it at once. */
+function LivePreview() {
   return (
-    <div
-      ref={shaped ? (el) => { if (el) applyBand(el); } : undefined}
-      className={`${themeClasses(id)}${shaped ? " gg-texture" : ""} flex flex-col gap-1.5 p-2.5`}
-      style={{ ...style, background: "var(--gg-bg)" }}
-      aria-hidden="true"
-    >
-      {shaped ? (
-        <div className="font-barlow text-label leading-none" style={{ color: "var(--gg-text)", textTransform: "var(--gg-display-transform)" }}>
-          Trening 120
-        </div>
-      ) : (
-        <div className="h-1.5 w-1/2 rounded-full" style={{ background: "var(--gg-text)" }} />
-      )}
-      <div
-        className={`${shaped ? "gg-band " : ""}flex items-center justify-between rounded-lg p-2`}
-        style={{
-          background: "var(--gg-surface)",
-          border: "1px solid var(--gg-border)",
-          ...(shaped && { borderRadius: "var(--gg-radius-md)", borderWidth: "var(--gg-card-border-width)", boxShadow: "var(--gg-card-shadow)" }),
-        }}
-      >
-        <div className="h-1 w-2/5 rounded-full" style={{ background: "var(--gg-text-muted)" }} />
-        <div className="h-1.5 w-1/5 rounded-full" style={{ background: "var(--gg-a2)" }} />
+    <div data-testid="theme-preview" aria-hidden="true" className="gg-card gg-band gg-look-card p-4">
+      <div className="flex items-center gap-3">
+        <span className="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center" style={{ background: "var(--gg-surface2)", color: "var(--gg-a2)" }}>
+          <NavTabIcon index={2} size={22} />
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="block font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>Wyciskanie hantli leżąc</span>
+          <span className="block text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Klatka · 2 z 3 serii</span>
+        </span>
+        <span className="font-barlow font-bold text-[18px] num-tabular" style={{ color: "var(--gg-text)" }}>31:06</span>
       </div>
-      <div
-        className="h-4 rounded-md flex items-center justify-center"
-        style={{ background: "var(--gg-btn-bg)", ...(shaped && { borderRadius: "var(--gg-radius-md)" }) }}
-      >
-        <div className="h-1 w-1/3 rounded-full" style={{ background: "var(--gg-on-accent)" }} />
+      <div className="flex items-center gap-2 min-h-11 mt-1">
+        <svg className="shrink-0 mx-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-a2)" }}>
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+        <span className="flex-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Seria 1</span>
+        <span className="text-[12px] font-bold rounded-lg px-2 py-0.5" style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}>rekord</span>
+        <span className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-text)" }}>
+          28 <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg ×</span> 10
+        </span>
       </div>
-      {/* The theme's tab bar icons, the first one active. */}
-      <div data-testid="theme-preview-icons" className="flex justify-around pt-0.5">
-        {[0, 1, 2, 3].map((i) => (
-          <span key={i} className="flex" style={{ color: i === 0 ? "var(--gg-a2)" : "var(--gg-text-muted)" }}>
-            <NavTabIcon index={i} active={i === 0} size={16} set={iconSetFor(id)} />
-          </span>
-        ))}
+      <div className="gg-btn mt-1 h-11 flex items-center justify-center text-[15px] font-bold" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
+        Zapisz serię
       </div>
     </div>
   );
 }
 
-function ThemeCard({ option, active, onPick }: { option: ThemeOption; active: boolean; onPick: () => void }) {
+/** One theme as its background, a card and its accent; the theme class gives the tile that theme's own tokens. */
+function Swatch({ id, label, active, onPick }: { id: Theme; label: string; active: boolean; onPick: () => void }) {
   return (
     <button
-      onClick={onPick}
+      type="button"
+      data-testid={`theme-${id}`}
       aria-pressed={active}
-      className="p-0 text-left rounded-2xl overflow-hidden cursor-pointer transition-transform active:scale-[0.98]"
-      style={{
-        background: "var(--gg-surface2)",
-        border: "1px solid var(--gg-border-med)",
-        outline: active ? "2px solid var(--gg-a1)" : "none",
-        outlineOffset: 2,
-      }}
+      onClick={onPick}
+      className="min-w-0 p-0 flex flex-col items-center gap-1.5 bg-transparent border-none cursor-pointer transition-transform active:scale-[0.97]"
     >
-      <ThemePreview id={option.id} />
-      <div className="px-3 py-2.5">
-        <div className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>{option.label}</div>
-        <div className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{option.desc}</div>
-      </div>
+      <span className="block w-full rounded-[14px]" style={{ outline: active ? "2px solid var(--gg-a1)" : "none", outlineOffset: 2 }}>
+        <span
+          className={`${themeClasses(id)} w-full h-[58px] rounded-[14px] p-2 flex flex-col justify-between`}
+          style={{ background: "var(--gg-bg)", border: "1px solid var(--gg-border-strong)" }}
+        >
+          <span className="block w-full h-[17px] rounded-[5px]" style={{ background: "var(--gg-surface2)" }} />
+          <span className="flex items-center justify-between">
+            <span className="block w-3/5 h-[17px] rounded-[5px]" style={{ background: "var(--gg-a1)" }} />
+            {active && (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-text)" }}>
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            )}
+          </span>
+        </span>
+      </span>
+      <span className="max-w-full truncate text-[13px]" style={{ color: active ? "var(--gg-a2)" : "var(--gg-text)", fontWeight: active ? 700 : 500 }}>
+        {label}
+      </span>
     </button>
   );
 }
 
-const VARIANTS = [
-  { mode: "dark", label: "Ciemny" },
-  { mode: "light", label: "Jasny" },
+const MODES = [
+  { id: "dark", label: "Ciemny" },
+  { id: "light", label: "Jasny" },
+  { id: "system", label: "Jak telefon" },
 ] as const;
-
-/** A calm or crazy theme: the card picks the variant on its "Ciemny | Jasny" switch; the switch picks it at once. */
-function PairedThemeCard({ kind, option, theme, onPick }: { kind: "calm" | "crazy"; option: PairedThemeOption; theme: Theme; onPick: (t: Theme, close: boolean) => void }) {
-  const activeMode = theme.startsWith(`${option.base}-`) ? (theme.endsWith("-dark") ? "dark" : "light") : null;
-  const [mode, setMode] = useState<"dark" | "light">(activeMode ?? option.first);
-  const id = `${option.base}-${mode}` as Theme;
-  return (
-    <div
-      data-testid={`${kind}-theme-${option.base}`}
-      className="rounded-2xl overflow-hidden"
-      style={{
-        background: "var(--gg-surface2)",
-        border: "1px solid var(--gg-border-med)",
-        outline: activeMode ? "2px solid var(--gg-a1)" : "none",
-        outlineOffset: 2,
-      }}
-    >
-      <button
-        onClick={() => onPick(id, true)}
-        aria-pressed={activeMode !== null}
-        className="w-full p-0 text-left border-none bg-transparent cursor-pointer block transition-transform active:scale-[0.98]"
-      >
-        <ThemePreview id={id} />
-        <div className="px-3 pt-2.5">
-          <div className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>{option.label}</div>
-          <div className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{option.desc}</div>
-        </div>
-      </button>
-      <div role="group" aria-label={`${option.label}: wariant`} className="flex gap-1 m-3 mt-2 p-0.5 rounded-lg" style={{ background: "var(--gg-surface3)" }}>
-        {VARIANTS.map((v) => (
-          <button
-            key={v.mode}
-            aria-pressed={mode === v.mode}
-            onClick={() => {
-              setMode(v.mode);
-              onPick(`${option.base}-${v.mode}` as Theme, false);
-            }}
-            className="flex-1 min-h-8 text-label font-bold border-none cursor-pointer rounded-md"
-            style={
-              mode === v.mode
-                ? { background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }
-                : { background: "transparent", color: "var(--gg-text-sub)" }
-            }
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 type Hsv = { h: number; s: number; v: number };
 const HEX_INPUT = /^#?[0-9A-Fa-f]{6}$/;
@@ -191,18 +138,17 @@ const Handle = ({ left, top, color }: { left: string; top: string; color: string
   />
 );
 
-/** "Własny" (ADR 033): a preview in the derived colours and the editor; a colour applies and is stored at once
- * (while dragging the palette it shows live and is stored on release). */
-function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: boolean) => void }) {
+/** The editor of "Własny" (ADR 033); a colour applies and is stored at once (while dragging the palette it shows live and is stored on release). */
+function CustomThemeEditor({ onChanged }: { onChanged: () => void }) {
   const [settings, setSettings] = useState(loadCustomTheme);
   const [hsv, setHsv] = useState(() => toHsv(settings.accent, 0));
   const [hexText, setHexText] = useState(settings.accent);
-  const active = theme === "custom";
   const change = (patch: Partial<CustomThemeSettings>) => {
     const next = { ...settings, ...patch };
     setSettings(next);
-    saveCustomTheme(next);
-    onPick(false);
+    // The mode belongs to the switch above and may have changed since the editor opened.
+    saveCustomTheme({ ...next, mode: loadCustomTheme().mode });
+    onChanged();
   };
   /** A colour from the palette: shown at once, stored when `store` (release, tap or key). */
   const pickHsv = (next: Hsv, store: boolean) => {
@@ -227,31 +173,8 @@ function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: bool
     pickHsv({ h: (hsv.h + (d.h ?? 0) + 360) % 360, s: clamp01(hsv.s + (d.s ?? 0)), v: clamp01(hsv.v + (d.v ?? 0)) }, true);
   };
   return (
-    <div
-      data-testid="custom-theme"
-      className="rounded-2xl overflow-hidden"
-      style={{
-        background: "var(--gg-surface2)",
-        border: `1px solid ${active ? settings.accent : "var(--gg-border-med)"}`,
-        outline: active ? `2px solid ${settings.accent}` : "none",
-        outlineOffset: 2,
-      }}
-    >
-      <button
-        onClick={() => {
-          saveCustomTheme(settings);
-          onPick(true);
-        }}
-        aria-pressed={active}
-        className="w-full p-0 text-left border-none bg-transparent cursor-pointer block transition-transform active:scale-[0.98]"
-      >
-        <ThemePreview id="custom" style={customThemeVars(settings) as CSSProperties} />
-        <div className="px-3 pt-2.5">
-          <div className="text-[14px] font-bold" style={{ color: "var(--gg-text)" }}>Własny</div>
-          <div className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Twój kolor akcentu</div>
-        </div>
-      </button>
-      <div className="flex flex-col gap-3 p-3">
+    <div data-testid="custom-theme" className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3">
         <DragArea
           aria-label="Paleta kolorów"
           aria-valuetext={settings.accent}
@@ -325,28 +248,11 @@ function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: bool
           </div>
         </div>
       </div>
-      <div role="group" aria-label="Własny: wariant" className="flex gap-1 mx-3 p-0.5 rounded-lg" style={{ background: "var(--gg-surface3)" }}>
-        {VARIANTS.map((v) => (
-          <button
-            key={v.mode}
-            aria-pressed={settings.mode === v.mode}
-            onClick={() => change({ mode: v.mode })}
-            className="flex-1 min-h-8 text-label font-bold border-none cursor-pointer rounded-md"
-            style={
-              settings.mode === v.mode
-                ? { background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }
-                : { background: "transparent", color: "var(--gg-text-sub)" }
-            }
-          >
-            {v.label}
-          </button>
-        ))}
-      </div>
       <button
         role="switch"
         aria-checked={settings.tinted}
         onClick={() => change({ tinted: !settings.tinted })}
-        className="w-full flex items-center justify-between gap-3 px-3 py-3 border-none bg-transparent cursor-pointer text-left"
+        className="w-full flex items-center justify-between gap-3 min-h-11 py-2 border-none bg-transparent cursor-pointer text-left"
       >
         <span className="text-[13px] font-bold" style={{ color: "var(--gg-text)" }}>Tło w kolorze akcentu</span>
         <span
@@ -360,17 +266,40 @@ function CustomThemeCard({ theme, onPick }: { theme: Theme; onPick: (close: bool
   );
 }
 
-export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setTheme: (t: Theme) => void; onClose: () => void }) {
+interface ThemePickerProps {
+  theme: Theme;
+  setTheme: (t: Theme) => void;
+  followSystem: boolean;
+  setFollowSystem: (on: boolean) => void;
+  onClose: () => void;
+}
+
+/**
+ * "Wybierz motyw" (ADR 092): every theme on one screen under a live piece of a workout. "Ciemny | Jasny | Jak telefon"
+ * picks the variant for all of them; a tap applies at once and the window stays open. "Własny" opens its editor.
+ */
+export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, onClose }: ThemePickerProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  useDialogBehavior(panelRef, true, onClose);
-  // In a portal above the bottom bar, so the last themes are not hidden under it. The sheet fits the visible
-  // screen (dynamic viewport minus the safe areas); only its content scrolls, the header stays in reach.
+  const [editing, setEditing] = useState(false);
+  const back = () => setEditing(false);
+  useDialogBehavior(panelRef, true, editing ? back : onClose);
+  useBackLayer(editing, back, "dialog");
+  const mode: ThemeMode = isDarkTheme(theme) ? "dark" : "light";
+  const pickMode = (m: ThemeMode | "system") => {
+    setFollowSystem(m === "system");
+    if (m !== "system") setTheme(switchMode(theme, m));
+  };
+  const grid = (families: readonly ThemeFamily[]) => (
+    <div className="grid grid-cols-4 gap-3">
+      {families.map((f) => (
+        <Swatch key={f[mode].id} id={f[mode].id} label={f[mode].label} active={theme === f[mode].id} onPick={() => setTheme(f[mode].id)} />
+      ))}
+    </div>
+  );
+  // In a portal above the bottom bar. The window fits the visible screen (dynamic viewport minus the safe areas); only
+  // the themes scroll, the preview and the header stay in view.
   return createPortal(
-    <div
-      className="fixed inset-0 z-50 flex items-end"
-      onClick={onClose}
-      style={{ background: "rgba(0,0,0,0.65)", backdropFilter: "blur(4px)" }}
-    >
+    <div className="fixed inset-0 z-50" onClick={onClose} style={{ background: "var(--gg-bg)" }}>
       <div
         ref={panelRef}
         tabIndex={-1}
@@ -380,107 +309,83 @@ export function ThemePicker({ theme, setTheme, onClose }: { theme: Theme; setThe
         aria-labelledby="theme-sheet-title"
         className="outline-none w-full max-w-2xl mx-auto flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
-        style={{
-          background: "var(--gg-surface)",
-          borderRadius: "28px 28px 0 0",
-          border: "1px solid var(--gg-border-med)",
-          borderBottom: "none",
-          boxShadow: "0 -8px 40px rgba(0,0,0,0.5)",
-          maxHeight: "calc(100dvh - env(safe-area-inset-top, 0px) - 16px)",
-        }}
+        style={{ height: "100dvh", paddingTop: "calc(env(safe-area-inset-top, 0px) + 12px)" }}
       >
-        <div className="shrink-0 px-5 pt-3 pb-3" style={{ paddingLeft: "max(20px, env(safe-area-inset-left, 0px))", paddingRight: "max(12px, env(safe-area-inset-right, 0px))" }}>
-          <div className="mx-auto mb-3" style={{ width: 40, height: 4, borderRadius: 2, background: "var(--gg-surface3)" }} />
-          <div className="flex items-center justify-between gap-3">
-            <h3 id="theme-sheet-title" className="font-barlow font-extrabold" style={{ fontSize: 20, color: "var(--gg-text)" }}>
-              Wybierz motyw
-            </h3>
-            <button
-              onClick={onClose}
-              aria-label="Zamknij"
-              className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full border-none cursor-pointer"
-              style={{ background: "var(--gg-surface2)", color: "var(--gg-text-sub)" }}
-            >
-              <ThemedIcon id="close" size={18}>
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </ThemedIcon>
-            </button>
-          </div>
+        <div className="shrink-0 px-4 pb-3">
+          <LivePreview />
         </div>
         <div
-          data-testid="theme-sheet-scroll"
-          className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
-          style={{
-            overscrollBehavior: "contain",
-            padding: "4px 20px",
-            paddingLeft: "max(20px, env(safe-area-inset-left, 0px))",
-            paddingRight: "max(20px, env(safe-area-inset-right, 0px))",
-            paddingBottom: "max(28px, env(safe-area-inset-bottom, 0px))",
-          }}
+          className="min-h-0 flex-1 flex flex-col"
+          style={{ background: "var(--gg-surface)", borderRadius: "24px 24px 0 0", border: "1px solid var(--gg-border-med)", borderBottom: "none" }}
         >
-          <div className="mb-5">
-            <CustomThemeCard
-              theme={theme}
-              onPick={(close) => {
-                setTheme("custom");
-                if (close) onClose();
-              }}
-            />
+          <div className="shrink-0 px-5 pt-2 pb-2 flex items-center justify-between gap-2">
+            {editing && (
+              <button type="button" onClick={back} aria-label="Wróć do motywów" className="w-11 h-11 -ml-3 shrink-0 flex items-center justify-center bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+                <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+            )}
+            <h3 id="theme-sheet-title" className="m-0 flex-1 min-w-0 font-barlow font-extrabold truncate" style={{ fontSize: 20, color: "var(--gg-text)" }}>
+              {editing ? "Własny motyw" : "Wybierz motyw"}
+            </h3>
+            <button type="button" onClick={onClose} className="shrink-0 min-h-11 px-2 -mr-2 text-[16px] font-bold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-a2)" }}>
+              Gotowe
+            </button>
           </div>
-          <section className="mb-5">
-            <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Spokojne</h4>
-            <div className="grid grid-cols-2 gap-3">
-              {CALM_THEMES.map((c) => (
-                <PairedThemeCard
-                  kind="calm"
-                  key={c.base}
-                  option={c}
-                  theme={theme}
-                  onPick={(t, close) => {
-                    setTheme(t);
-                    if (close) onClose();
-                  }}
-                />
+          <div
+            data-testid="theme-sheet-scroll"
+            className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col gap-4 px-5 pt-1"
+            style={{ overscrollBehavior: "contain", paddingBottom: "max(20px, env(safe-area-inset-bottom, 0px))" }}
+          >
+            <div role="group" aria-label="Wariant motywu" className="gg-tabs gg-tabs-quiet flex shrink-0">
+              {MODES.map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={(followSystem ? "system" : mode) === m.id}
+                  onClick={() => pickMode(m.id)}
+                  className="gg-tab flex-1 min-h-11 px-1 text-[13px] font-bold cursor-pointer transition-all whitespace-nowrap"
+                >
+                  {m.label}
+                </button>
               ))}
             </div>
-          </section>
-          {[true, false].map((isDark) => (
-            <section key={String(isDark)} className="mb-5">
-              <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>{isDark ? "Ciemne" : "Jasne"}</h4>
-              <div className="grid grid-cols-2 gap-3">
-                {THEMES.filter((t) => t.isDark === isDark).map((t) => (
-                  <ThemeCard
-                    key={t.id}
-                    option={t}
-                    active={theme === t.id}
-                    onPick={() => {
-                      setTheme(t.id);
-                      onClose();
-                    }}
-                  />
-                ))}
-              </div>
-            </section>
-          ))}
-          <section>
-            <h4 className="text-[12px] font-bold mb-2.5" style={{ color: "var(--gg-text-sub)" }}>Crazy themes</h4>
-            <div className="grid grid-cols-2 gap-3">
-              {CRAZY_THEMES.map((c) => (
-                <PairedThemeCard
-                  kind="crazy"
-                  key={c.base}
-                  option={c}
-                  theme={theme}
-                  onPick={(t, close) => {
-                    setTheme(t);
-                    if (close) onClose();
+            {editing ? (
+              <CustomThemeEditor onChanged={() => setTheme("custom")} />
+            ) : (
+              <>
+                {grid(CLASSIC_THEMES)}
+                <section>
+                  <h4 className="m-0 mb-2 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>Spokojne</h4>
+                  {grid(CALM_THEMES)}
+                </section>
+                <section>
+                  <h4 className="m-0 mb-2 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>Crazy themes</h4>
+                  {grid(CRAZY_THEMES)}
+                </section>
+                <button
+                  type="button"
+                  data-testid="theme-custom"
+                  aria-pressed={theme === "custom"}
+                  onClick={() => {
+                    switchMode("custom", mode);
+                    setTheme("custom");
+                    setEditing(true);
                   }}
-                />
-              ))}
-            </div>
-          </section>
+                  className="gg-row shrink-0 w-full min-h-16 px-3.5 py-2 rounded-2xl flex items-center gap-3 text-left border-none cursor-pointer"
+                  style={{ background: "var(--gg-surface2)", outline: theme === "custom" ? "2px solid var(--gg-a1)" : undefined, outlineOffset: 2 }}
+                >
+                  <span className="w-9 h-9 shrink-0 rounded-full block" style={{ background: loadCustomTheme().accent, border: "1px solid var(--gg-border-strong)" }} />
+                  <span className="flex-1 min-w-0">
+                    <span className="block text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Własny</span>
+                    <span className="block text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Paleta, kod koloru, tło w kolorze akcentu</span>
+                  </span>
+                  <RowChevron />
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </div>
     </div>,

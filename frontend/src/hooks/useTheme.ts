@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CUSTOM_THEME_STORAGE_KEY, customThemeColors, parseCustomTheme, type CustomThemeSettings } from "@/utils/customTheme";
+import { FOLLOW_SYSTEM_STORAGE_KEY, themeInMode, type ThemeMode } from "@/utils/themeMode";
 
 /** "Crazy themes" (ADR 032): each also sets font and shape, and comes as `<base>-dark` and `<base>-light`. */
 export const CRAZY_THEMES = [
@@ -17,7 +18,7 @@ export const CALM_THEMES = [
   "fiord-dark", "fiord-light",
 ] as const;
 
-export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "custom", ...CALM_THEMES, ...CRAZY_THEMES] as const;
+export const VALID_THEMES = ["dark", "steel", "ember", "violet", "light", "sky", "blossom", "ember-light", "custom", ...CALM_THEMES, ...CRAZY_THEMES] as const;
 export type Theme = (typeof VALID_THEMES)[number];
 
 const DARK_THEMES = new Set<Theme>(["dark", "steel", "ember", "violet"]);
@@ -41,16 +42,6 @@ export function saveCustomTheme(s: CustomThemeSettings) {
 
 /** Icon sets of the calm and crazy themes (`--gg-icon-set`; drawings in `shared/icons/iconSets.json`, ThemedIcon). */
 export type IconSet = "default" | "pixel" | "sketch" | "solid" | "duotone" | "geometric";
-
-/** `--gg-icon-set` per theme base; index.css holds the same values (ThemedIcon.test keeps them in sync). */
-const SET_BY_BASE: Record<string, IconSet> = {
-  bursztyn: "pixel",
-  talerze: "solid",
-  granat: "duotone",
-  las: "solid",
-};
-/** The icon set of a theme, for previews of a theme that is not the current one. */
-export const iconSetFor = (theme: Theme): IconSet => (theme.includes("-") ? SET_BY_BASE[theme.split("-")[0]] : undefined) ?? "default";
 
 /** Classes for an element that carries a theme: the theme itself, plus `gg-crazy` that turns on its display font. */
 export const themeClasses = (t: Theme) => (isCrazyTheme(t) ? `${t} gg-crazy` : t);
@@ -81,9 +72,23 @@ export function resolveTheme(stored: string | null): Theme {
 }
 
 interface UseThemeReturn {
+  /** The theme shown now: with `followSystem` the variant of the phone's mode. */
   theme: Theme;
   setTheme: (t: Theme) => void;
   isDark: boolean;
+  /** "Jak telefon" (ADR 092): the dark or light variant follows the phone. */
+  followSystem: boolean;
+  setFollowSystem: (on: boolean) => void;
+}
+
+const DARK_QUERY = "(prefers-color-scheme: dark)";
+/** The phone's mode; dark where the browser does not say. */
+const systemMode = (): ThemeMode => (window.matchMedia?.(DARK_QUERY).matches === false ? "light" : "dark");
+
+/** The variant of a theme in a mode; for "Własny" the mode is saved in its settings. */
+export function switchMode(theme: Theme, mode: ThemeMode): Theme {
+  if (theme === "custom" && loadCustomTheme().mode !== mode) saveCustomTheme({ ...loadCustomTheme(), mode });
+  return themeInMode(theme, mode) as Theme;
 }
 
 /**
@@ -133,8 +138,10 @@ function applyThemeClass(theme: Theme) {
 }
 
 export function useTheme(): UseThemeReturn {
+  const [followSystem, setFollow] = useState(() => localStorage.getItem(FOLLOW_SYSTEM_STORAGE_KEY) === "1");
   const [theme, setThemeState] = useState<Theme>(() => {
-    const initial = resolveTheme(localStorage.getItem("theme"));
+    const stored = resolveTheme(localStorage.getItem("theme"));
+    const initial = followSystem ? switchMode(stored, systemMode()) : stored;
     applyThemeClass(initial);
     return initial;
   });
@@ -144,9 +151,26 @@ export function useTheme(): UseThemeReturn {
     applyThemeClass(theme);
   }, [theme]);
 
+  // The phone changes its mode while the app is open (sunset, the switch in its settings).
+  useEffect(() => {
+    if (!followSystem) return;
+    const query = window.matchMedia?.(DARK_QUERY);
+    const update = () => setThemeState((t) => switchMode(t, systemMode()));
+    query?.addEventListener?.("change", update);
+    return () => query?.removeEventListener?.("change", update);
+  }, [followSystem]);
+
+  const setFollowSystem = useCallback((on: boolean) => {
+    localStorage.setItem(FOLLOW_SYSTEM_STORAGE_KEY, on ? "1" : "0");
+    setFollow(on);
+    if (on) setThemeState((t) => switchMode(t, systemMode()));
+  }, []);
+
   return {
     theme,
     setTheme: setThemeState,
     isDark: isDarkTheme(theme),
+    followSystem,
+    setFollowSystem,
   };
 }

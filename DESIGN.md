@@ -2,22 +2,24 @@
 name: GymGate
 description: Dziennik treningu siłowego. Ciemny, spokojny, czytelny z odległości wyciągniętej ręki.
 colors:
-  bg: "#0A0E0D"
-  surface: "#141A18"
-  surface2: "#1C2522"
-  surface3: "#293531"
-  border: "rgba(255, 255, 255, 0.05)"
-  border-med: "rgba(255, 255, 255, 0.13)"
-  border-strong: "rgba(255, 255, 255, 0.22)"
-  text: "#F2F7F5"
-  text-sub: "#A9BFB7"
-  text-muted: "#82998F"
-  accent: "#14BF88"
-  accent-hover: "#0FA675"
-  accent-text: "#45DDA8"
-  on-accent: "#04140E"
+  bg: "#0C1512"
+  surface: "#16221D"
+  surface2: "#212F2A"
+  surface3: "#31413B"
+  border: "#26342F"
+  border-med: "rgba(255, 255, 255, 0.14)"
+  border-strong: "rgba(255, 255, 255, 0.24)"
+  text: "#F1F6F4"
+  text-sub: "#BDCBC5"
+  text-muted: "#9CAEA7"
+  accent: "#2AD394"
+  accent-hover: "#26BE85"
+  accent-text: "#77E4B2"
+  on-accent: "#01190E"
   active: "#F5A524"
-  error: "#F26464"
+  medal: "#F3C565"
+  medal-bg: "#413315"
+  error: "#FB817F"
 typography:
   display:
     fontFamily: "DM Sans, system-ui, sans-serif"
@@ -80,7 +82,7 @@ components:
 
 Ekran ogląda ktoś między seriami: telefon w jednej ręce, spocone palce, kilkadziesiąt sekund. Wygląd ma zniknąć za zadaniem. Każdy ekran aplikacji to tryb **Operate**: znane wzorce, spójność i mało stuknięć są ważniejsze niż efekt. Ambicja oznacza tu precyzję, nie ozdoby.
 
-Wartości wyżej to motyw domyślny, Szmaragd. Motywów jest 24: siedem klasycznych, „Własny” z palety użytkownika (ADR 033), cztery spokojne w wersji ciemnej i jasnej (ADR 082: kolor niosą powierzchnie, krój zostaje DM Sans) i cztery „crazy” w wersji ciemnej i jasnej (ADR 032, 042). Jedynym źródłem tokenów jest `frontend/src/index.css`; motywy aplikacji natywnej generuje z niego `npm run --prefix mobile gen:themes`.
+Wartości wyżej to motyw domyślny, Szmaragd. Motywów jest 25: osiem klasycznych (cztery pary ciemny i jasny, ADR 092), „Własny” z palety użytkownika (ADR 033), cztery spokojne w wersji ciemnej i jasnej (ADR 082: kolor niosą powierzchnie, krój zostaje DM Sans) i cztery „crazy” w wersji ciemnej i jasnej (ADR 032, 042). Jedynym źródłem tokenów jest `frontend/src/index.css`; motywy aplikacji natywnej generuje z niego `npm run --prefix mobile gen:themes`.
 
 **Key Characteristics:**
 - Dwa klienty, jeden wygląd: PWA (`frontend/`) i aplikacja natywna (`mobile/`).
@@ -90,10 +92,11 @@ Wartości wyżej to motyw domyślny, Szmaragd. Motywów jest 24: siedem klasyczn
 
 ## Colors
 
-Cztery stopnie prawie czarnej zieleni i jeden akcent.
+Cztery stopnie ciemnej zieleni i jeden akcent. Tło każdego motywu ma jego odcień, a karta wyraźnie się od tła odcina (ADR 092).
 
 - **Akcent** (`--gg-a1`, `--gg-btn-bg`): główna akcja, bieżący wybór, ukończony stan. Tekst w akcencie to `--gg-a2`.
 - **Aktywny** (`--gg-active-*`, bursztyn): coś trwa albo czeka, na przykład baner planu.
+- **Rekord** (`--gg-medal` na `--gg-medal-bg`): tylko rekordy (ADR 092).
 - **Błąd** (`--gg-error`): błędy i usuwanie, zawsze z tekstem.
 - **Dodane** (`--gg-success`): rzeczy dodane, zawsze z „+”. Tekst na `--gg-active-border` ma kolor `--gg-on-active`.
 - **Neutralne**: tło, karta, wiersz i pole, element wciśnięty (`--gg-bg`, `--gg-surface`, `--gg-surface2`, `--gg-surface3`).
@@ -105,9 +108,9 @@ Cztery stopnie prawie czarnej zieleni i jeden akcent.
 W motywach klasycznych wszystko jest w DM Sans. Klasa `font-barlow` daje inny krój tylko w motywach „crazy”; w klasycznych też jest to DM Sans i to jest zamierzony wygląd. Krój ozdobny ustawia motyw, nie komponent.
 
 - **Skala na ścieżce treningu:** 12 (opis), 14 (treść), 16 (wartość). Mniejszych rozmiarów tam nie ma (#200).
-- **Tytuł ekranu** 36, **tytuł okna** 20.
+- **Tytuł ekranu** 36, **tytuł okna** 20, wartości w panelu serii 36 (28 na niskim ekranie).
 - Ciężary, powtórzenia i czasy mają cyfry równej szerokości (`num-tabular`, `tabularNums`).
-- Pola w PWA mają na telefonie 16 px, bo inaczej iOS przybliża stronę (#199).
+- Pola w PWA mają na telefonie co najmniej 16 px, bo inaczej iOS przybliża stronę (#199).
 
 ## Layout
 
@@ -129,8 +132,9 @@ Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, 
 
 - **Button:** primary, secondary, danger, ghost. Wciśnięty zmniejsza się do 0,98, wyłączony ma 50% krycia, ładowanie pokazuje kółko z tekstem.
 - **Karta głównego wyboru** („Dziś: Trening B”): ramka w akcencie i jedyny wypełniony przycisk na ekranie (ADR 073, 076).
-- **Karta ćwiczenia i edytor serii:** własna klawiatura cyfr, szara podpowiedź ostatniego ciężaru, która nigdy sama się nie zapisuje (ADR 047, 076).
+- **Edytor serii:** jeden panel na dole ekranu z polami, −/+, cyframi i „Zapisz serię”; na liście wyróżniony wiersz z wartościami na bieżąco (ADR 094).
 - **Lista:** wiersze w jednej karcie z kreską między nimi, nie osobne karty; liczba po prawej, akcent tylko dla rekordu (ADR 078).
+- **Historia:** tygodnie w miesiącu, po prawej wynik celu, przy treningu liczba rekordów (ADR 093).
 - **Filtry:** jedno okno, wybór działa od razu, włączone filtry jako chipy nad listą (ADR 078).
 - **Szukanie:** `SearchField`, 48 px. Przełącznik widoków ekranu nie ma wypełnienia akcentem.
 - **Usuwanie:** od razu, z „Cofnij” przez 5 s, bez pytania; pyta tylko usunięcie całego treningu (ADR 023).

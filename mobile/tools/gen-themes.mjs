@@ -39,6 +39,7 @@ export const THEME_ORDER = [
   "light",
   "sky",
   "blossom",
+  "ember-light",
   ...CALM.flatMap((n) => [`${n}-dark`, `${n}-light`]),
   ...CRAZY.flatMap((n) => [`${n}-dark`, `${n}-light`]),
 ];
@@ -65,6 +66,8 @@ const COLOR_TOKENS = {
   tagText: "--gg-tag-text",
   recordBg: "--gg-record-bg",
   recordText: "--gg-record-text",
+  medal: "--gg-medal",
+  medalBg: "--gg-medal-bg",
   navBg: "--gg-nav-bg",
   activeBorder: "--gg-active-border",
   onActive: "--gg-on-active",
