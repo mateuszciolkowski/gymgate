@@ -1,5 +1,5 @@
 import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import type { ExerciseHistory } from "@/utils/progression";
 import { Button } from "@/components/ui";
@@ -45,6 +45,8 @@ interface WorkoutExerciseListProps {
   planRemaining?: { count: number; nextName?: string };
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
+  /** The next plan exercise, under the exercise with this key; a superset pair is not split (ADR 090). */
+  planBanner?: { after: string; node: ReactNode };
 }
 
 /** The exercise cards of the workout, or the empty state. */
@@ -76,15 +78,17 @@ export function WorkoutExerciseList({
   planRemaining,
   onAddNextFromPlan,
   onAddAllFromPlan,
+  planBanner,
 }: WorkoutExerciseListProps) {
   const visibleItems = withoutPendingSet(items, pendingSetDelete);
   const labels = supersetLabels(visibleItems);
   const order = supersetDisplayOrder(visibleItems);
   const isOpen = (index: number | undefined) => index !== undefined && expandedItemId === clientKey(visibleItems[index]!);
+  const bannerUnder = (index: number) => planBanner !== undefined && clientKey(visibleItems[index]!) === planBanner.after;
   // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in the
   // list, so opening one keeps its state (an unsaved note). A superset pair is a list of its own inside its frame.
   const joined = (a: number | undefined, b: number | undefined) =>
-    a !== undefined && b !== undefined && !isOpen(a) && !isOpen(b) && labels[a]?.[0] === labels[b]?.[0];
+    a !== undefined && b !== undefined && !isOpen(a) && !isOpen(b) && labels[a]?.[0] === labels[b]?.[0] && (!!labels[a] || !bannerUnder(a));
   const renderCard = (index: number, position: number) => {
     const item = visibleItems[index]!;
     const joinedAbove = joined(order[position - 1], index);
@@ -159,12 +163,13 @@ export function WorkoutExerciseList({
           )}
         </div>
       ) : (
-        order.map((index, position) => {
+        order.flatMap((index, position) => {
           const label = labels[index];
-          if (label?.endsWith("2")) return null; // drawn inside the frame of its first exercise
-          if (!label) return renderCard(index, position);
+          if (label?.endsWith("2")) return []; // drawn inside the frame of its first exercise
+          const banner = (under: boolean) => (under ? [<div key="plan-banner">{planBanner!.node}</div>] : []);
+          if (!label) return [renderCard(index, position), ...banner(bannerUnder(index))];
           const item = visibleItems[index]!;
-          return (
+          return [
             <SupersetFrame
               key={clientKey(item)}
               label={isPlanSuperset(planItems, item.supersetGroup) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}
@@ -174,8 +179,9 @@ export function WorkoutExerciseList({
                 {renderCard(index, position)}
                 {renderCard(order[position + 1]!, position + 1)}
               </div>
-            </SupersetFrame>
-          );
+            </SupersetFrame>,
+            ...banner(bannerUnder(index) || bannerUnder(order[position + 1]!)),
+          ];
         })
       )}
     </div>

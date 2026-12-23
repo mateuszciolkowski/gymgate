@@ -406,3 +406,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-127 (2026-12-23) „Zapisz serię” i komunikat o błędzie zawsze nad klawiaturą (#479).** Oba klienty: edytor przewija się ponownie, gdy urośnie o linijkę błędu. W PWA baner „Brak połączenia” nie pokazuje się w treningu, bo mówi to już etykieta w rogu; apka nie ma takiego banera.
 
 **D-128 (2026-12-23) Pytanie przed zakończeniem i powrót do treningu (#472, ADR 089).** Oba klienty: trening z planu, w którym coś zostało, pyta przed zakończeniem, a podsumowanie ma „Wróć do treningu”. PWA wysyła `PATCH` ze `status: DRAFT`, apka operację `workout.reopen`, więc serwer trzeba wydać przed nową wersją apki.
+
+**D-129 (2026-12-23) „Kolejne z planu” pod aktualnym ćwiczeniem (#474, ADR 090).** Właściciel wybrał z makiety; oba klienty tak samo. Baner stoi bez wyróżnienia pod ćwiczeniem, które się robi, a po ostatniej serii wraca na górę i ekran do niego przewija.

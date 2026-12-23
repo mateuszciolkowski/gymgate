@@ -5,15 +5,17 @@ interface PlanBannerProps {
   next: WorkoutPlanItem | null;
   onAdd: (exerciseId: string) => void;
   onSkip: (exerciseId: string) => void;
+  /** Under the exercise being done: no highlight, the list sets the gap (ADR 090). */
+  quiet?: boolean;
 }
 
-/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076). */
-export function PlanBanner({ next, onAdd, onSkip }: PlanBannerProps) {
+/** "Kolejne z planu" banner with "Pomiń", only while a plan exercise is missing (ADR 076, 090). */
+export function PlanBanner({ next, onAdd, onSkip, quiet = false }: PlanBannerProps) {
   return (
     <>
       {/* Plan banner — next exercise */}
       {next && (
-        <div className="gg-banner gg-look-banner mb-3 flex flex-col rounded-xl overflow-hidden">
+        <div data-testid="plan-banner" className={`gg-banner ${quiet ? "gg-look-panel" : "gg-look-banner mb-3"} flex flex-col rounded-xl overflow-hidden`}>
           <div className="flex">
           <button
             onClick={() => onAdd(next.exerciseId)}

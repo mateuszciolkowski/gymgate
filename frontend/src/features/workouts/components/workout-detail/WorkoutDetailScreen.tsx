@@ -3,6 +3,7 @@ import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
 import { WorkoutTopBar } from "./WorkoutTopBar";
+import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -24,7 +25,7 @@ import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
 import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 import { clientKey } from "@/types";
-import { doneCount, finishQuestion, nextOpenItem, progressParts } from "@/utils/nextExercise";
+import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "@/utils/nextExercise";
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { dismissRestOffer } from "./restTimerStore";
@@ -274,12 +275,16 @@ export function WorkoutDetailScreen({
       if (first) openItem(first);
     }
   }, [inProgress, keys, openItem]);
+  const hasNextFromPlan = nextFromPlan !== null;
+  const topRef = useRef<HTMLDivElement>(null);
   const handlePlannedSetsDone = useCallback(
     (key: string) => {
       const next = nextOpenItem(plannedRef.current, key);
       if (next) openItem(next);
+      // The next plan exercise is on top now (ADR 090).
+      else if (hasNextFromPlan) topRef.current?.scrollIntoView?.({ block: "start", behavior: "smooth" });
     },
-    [openItem],
+    [openItem, hasNextFromPlan],
   );
   useEffect(() => {
     const key = revealKey.current;
@@ -324,6 +329,12 @@ export function WorkoutDetailScreen({
     parts: [...progressParts(plannedItems), ...Array<number>(remainingFromPlanCount).fill(0)],
   };
 
+  // "Kolejne z planu": under the exercise being done, on top once all of them are (ADR 090). An empty workout has its own
+  // two buttons for the plan (ADR 083).
+  const bannerKey = isCompleted ? null : bannerAfter(plannedItems, expandedItemId);
+  const planBanner = (quiet: boolean) =>
+    activePlan && workout.items.length > 0 ? <PlanBanner next={nextFromPlan} onAdd={handleAddFromPlan} onSkip={handleSkipPlanExercise} quiet={quiet} /> : null;
+
   // Details and notes modals: a vanished workout sends the user back.
   const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {
     try {
@@ -354,7 +365,7 @@ export function WorkoutDetailScreen({
 
   return (
     <>
-      <div className="px-4 sm:px-5 pt-4 screen-enter">
+      <div ref={topRef} className="px-4 sm:px-5 pt-4 screen-enter">
         {isCompleted ? (
           <WorkoutTopBar
             workoutName={workout.workoutName}
@@ -380,11 +391,8 @@ export function WorkoutDetailScreen({
 
         <WorkoutOverview
           workout={workout}
-          hasPlan={!!activePlan}
-          nextFromPlan={nextFromPlan}
+          planBanner={bannerKey === null ? planBanner(false) : null}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
-          onAddFromPlan={handleAddFromPlan}
-          onSkipPlanExercise={handleSkipPlanExercise}
         />
 
         <WorkoutExerciseList
@@ -415,6 +423,7 @@ export function WorkoutDetailScreen({
           planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name } : undefined}
           onAddNextFromPlan={() => nextFromPlan && void startPlanOnce(() => handleAddFromPlan(nextFromPlan.exerciseId))}
           onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
+          planBanner={bannerKey !== null ? { after: bannerKey, node: planBanner(true) } : undefined}
         />
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={() => void handleCompleteWorkout()} />

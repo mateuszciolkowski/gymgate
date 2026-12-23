@@ -31,6 +31,14 @@ export function nextOpenItem(items: readonly PlannedItem[], after: string | null
 }
 
 /**
+ * The exercise the "Kolejne z planu" banner stands under (ADR 090): the open one while it has sets left, else the first
+ * unfinished one. Null puts the banner on top: every exercise of the workout is done, so the next one is what to do.
+ */
+export function bannerAfter(items: readonly PlannedItem[], open: string | null): string | null {
+  return items.find((i) => i.key === open && !isDone(i))?.key ?? nextOpenItem(items, null);
+}
+
+/**
  * What is still to do, asked about before "Zakończ trening" of a workout from a plan (ADR 089); null when nothing is.
  * `notAdded`: plan exercises neither in the workout nor skipped. An exercise with a set counts its missing sets.
  */
