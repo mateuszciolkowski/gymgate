@@ -73,8 +73,8 @@ first and sends its changes when it is online.
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
    is removed and the chosen one added (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA” with A1/A2 instead of the numbers. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual. While it is off, it is offered once per device after a set, in a bar that blocks nothing.
 3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
-   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) on digits shown at
-   the bottom of the screen instead of the phone keyboard (#262; in the PWA on touch screens). "+ Dodaj serię"
+   add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) in one panel at
+   the bottom of the screen with −/+, digits instead of the phone keyboard and "Zapisz serię" (#262, ADR 094; the digits in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. "Wpisz sam" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
@@ -335,8 +335,8 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
    „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane zostaje dodane (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
-   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je na cyfrach
-   na dole ekranu zamiast klawiatury telefonu (#262; w PWA na ekranach dotykowych). „+ Dodaj serię”
+   z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je w jednym panelu
+   na dole ekranu z −/+, cyframi zamiast klawiatury telefonu i „Zapisz serię” (#262, ADR 094; cyfry w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
    wartości otwiera edytor. „Wpisz sam” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). Bez znanego ciężaru pole jest puste, a zapis o niego prosi; 0 trzeba wpisać, poza dodatkowym obciążeniem w ćwiczeniu z masą ciała (ADR 091). „kg | lb” w edytorze przełącza maszynę
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg

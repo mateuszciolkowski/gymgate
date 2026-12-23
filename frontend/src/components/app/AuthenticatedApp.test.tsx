@@ -110,7 +110,7 @@ vi.mock("./StaleWorkoutDialog", () => ({
 
 function App({ tab }: { tab: TabType }) {
   const nav = useNavigation(tab);
-  return <AuthenticatedApp {...nav} theme={"dark" as never} setTheme={() => {}} />;
+  return <AuthenticatedApp {...nav} theme={"dark" as never} setTheme={() => {}} followSystem={false} setFollowSystem={() => {}} />;
 }
 
 const openEditFromStats = () => {

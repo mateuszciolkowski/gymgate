@@ -1,63 +1,127 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { Keyboard, Pressable, StyleSheet, View } from "react-native";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from "react";
+import { BackHandler, Keyboard, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
+import { pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 
-/** Height of the pad without the safe area (PWA SetEditor). */
-export const NUM_PAD_HEIGHT = 224;
+type EditorRef = RefObject<ComponentRef<typeof View> | null>;
 
-/** The set field the pad types into. */
-export interface PadTarget {
+/** The panel of one open set editor. */
+interface SetPanel {
+  node: ReactNode;
+  /** The edited row, kept visible above the panel. */
+  editor: EditorRef;
+  /** Android back. */
+  onCancel: () => void;
+}
+
+interface OpenPanel extends SetPanel {
+  id: string;
+  /** Path the editor was opened on: the screen below stays mounted in the stack, its panel must not show on another. */
+  screen: string;
+}
+
+/** Stable, so pushing a new panel does not render the editor again; null without a provider (the panel is drawn in place). */
+const PanelHostContext = createContext<((id: string, panel: SetPanel | null) => void) | null>(null);
+const ShownPanelContext = createContext<{ editor: EditorRef | null; height: number }>({ editor: null, height: 0 });
+
+export const usePanelHost = () => useContext(PanelHostContext);
+/** The edited row and the height of the panel over it; no editor when none is open on this screen. */
+export const useShownPanel = () => useContext(ShownPanelContext);
+
+/**
+ * Draws the panel of the open set editor at the bottom, above the whole app, so the bottom bar never covers it
+ * (ADR 094, #262). `screen` is the current path; with two editors open the last one is on top.
+ */
+export function NumPadProvider({ screen, children }: { screen: string; children: ReactNode }) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [panels, setPanels] = useState<OpenPanel[]>([]);
+  const [height, setHeight] = useState(0);
+  const path = useRef(screen);
+  useLayoutEffect(() => {
+    path.current = screen;
+  }, [screen]);
+  const host = useCallback((id: string, panel: SetPanel | null) => {
+    setPanels((open) => {
+      if (!panel) return open.filter((p) => p.id !== id);
+      const at = open.findIndex((p) => p.id === id);
+      return at < 0 ? [...open, { ...panel, id, screen: path.current }] : open.map((p, i) => (i === at ? { ...p, ...panel } : p));
+    });
+  }, []);
+  const shown = panels.filter((p) => p.screen === screen).at(-1);
+  const editor = shown?.editor ?? null;
+  const value = useMemo(() => ({ editor, height: editor ? height : 0 }), [editor, height]);
+
+  const onCancel = shown?.onCancel;
+  useEffect(() => {
+    if (!onCancel) return;
+    const back = BackHandler.addEventListener("hardwareBackPress", () => {
+      onCancel();
+      return true;
+    });
+    return () => back.remove();
+  }, [onCancel]);
+  // The screen below stays mounted in the stack, so the field has to let go of the focus itself.
+  useEffect(() => () => Keyboard.dismiss(), [screen]);
+
+  return (
+    <PanelHostContext.Provider value={host}>
+      <ShownPanelContext.Provider value={value}>
+        <View style={styles.root}>
+          {children}
+          {shown ? (
+            <View
+              key={shown.id}
+              testID="set-panel"
+              // A tap between the buttons stays here and does not reach the screen below.
+              onStartShouldSetResponder={() => true}
+              onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
+              style={[styles.panel, { maxHeight: windowHeight - insets.top, backgroundColor: c.surface, borderColor: c.borderMed }]}
+            >
+              <ScrollView
+                bounces={false}
+                keyboardShouldPersistTaps="always"
+                showsVerticalScrollIndicator={false}
+                style={styles.scroll}
+                contentContainerStyle={[styles.content, { paddingBottom: 12 + insets.bottom }]}
+              >
+                {shown.node}
+              </ScrollView>
+            </View>
+          ) : null}
+        </View>
+      </ShownPanelContext.Provider>
+    </PanelHostContext.Provider>
+  );
+}
+
+/** Windows this low get smaller keys and fields, so the edited row still shows above the panel. */
+export const useLowWindow = () => useWindowDimensions().height <= 700;
+
+interface NumPadProps {
   /** The weight takes a decimal comma, reps do not. */
   decimal: boolean;
   /** A digit, a comma, or an empty string for backspace. */
   onKey: (key: string) => void;
-  /** Kept visible above the pad. */
-  editor: RefObject<ComponentRef<typeof View> | null>;
 }
 
-interface NumPadState {
-  target: PadTarget | null;
-  show: (target: PadTarget | null) => void;
-}
-
-const NumPadContext = createContext<NumPadState>({ target: null, show: () => {} });
-
-export const useNumPad = () => useContext(NumPadContext);
-
-/**
- * Digits at the bottom of the screen in place of the system keyboard (#262, PWA NumPad). Drawn above the whole app, so
- * the bottom bar never covers them; `screen` is the current path; leaving it blurs the field, which closes the pad.
- */
-export function NumPadProvider({ screen, children }: { screen: string; children: ReactNode }) {
-  const [target, show] = useState<PadTarget | null>(null);
-  const value = useMemo(() => ({ target, show }), [target]);
-  // The screen below stays mounted in the stack, so the field has to let go of the focus itself.
-  useEffect(() => () => Keyboard.dismiss(), [screen]);
-  return (
-    <NumPadContext.Provider value={value}>
-      <View style={styles.root}>
-        {children}
-        {target ? <NumPad target={target} /> : null}
-      </View>
-    </NumPadContext.Provider>
-  );
-}
-
-function NumPad({ target }: { target: PadTarget }) {
+/** Digits of the set panel in place of the system keyboard (#262, PWA NumPad). */
+export function NumPad({ decimal, onKey }: NumPadProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const insets = useSafeAreaInsets();
+  const low = useLowWindow();
   const key = (label: string, value: string) => (
     <Pressable
       key={label}
       accessibilityRole="button"
       accessibilityLabel={label}
       testID={`num-pad-${value === "" ? "backspace" : value === "," ? "comma" : value}`}
-      onPress={() => target.onKey(value)}
-      style={({ pressed }) => [styles.key, { backgroundColor: c.surface3, opacity: pressed ? 0.6 : 1 }]}
+      onPress={() => onKey(value)}
+      style={({ pressed }) => [styles.key, low && styles.keyLow, { backgroundColor: c.surface2, opacity: pressed ? 0.6 : 1 }]}
     >
       {value === "" ? (
         <Icon name="backspace" color={c.text} />
@@ -68,21 +132,12 @@ function NumPad({ target }: { target: PadTarget }) {
   );
   const digit = (d: string) => key(d, d);
   return (
-    <View
-      testID="num-pad"
-      accessibilityLabel="Klawiatura numeryczna"
-      // A tap between the keys stays here and does not reach the screen below.
-      onStartShouldSetResponder={() => true}
-      style={[
-        styles.pad,
-        { height: NUM_PAD_HEIGHT + insets.bottom, paddingBottom: 12 + insets.bottom, backgroundColor: c.surface, borderTopColor: c.borderMed },
-      ]}
-    >
+    <View testID="num-pad" accessibilityLabel="Klawiatura numeryczna" style={styles.pad}>
       <View style={styles.row}>{["1", "2", "3"].map(digit)}</View>
       <View style={styles.row}>{["4", "5", "6"].map(digit)}</View>
       <View style={styles.row}>{["7", "8", "9"].map(digit)}</View>
       <View style={styles.row}>
-        {target.decimal ? key("Przecinek", ",") : <View style={styles.empty} />}
+        {decimal ? key("Przecinek", ",") : <View style={styles.empty} />}
         {digit("0")}
         {key("Usuń cyfrę", "")}
       </View>
@@ -92,9 +147,13 @@ function NumPad({ target }: { target: PadTarget }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  pad: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 50, borderTopWidth: 1, paddingHorizontal: 12, paddingTop: 12, gap: 8 },
-  row: { flex: 1, flexDirection: "row", gap: 8, width: "100%", maxWidth: 576, alignSelf: "center" },
-  key: { flex: 1, borderRadius: radius.md, alignItems: "center", justifyContent: "center" },
+  panel: { position: "absolute", left: 0, right: 0, bottom: 0, zIndex: 50, borderWidth: 1, borderBottomWidth: 0, borderTopLeftRadius: 24, borderTopRightRadius: 24, overflow: "hidden" },
+  scroll: { flexGrow: 0 },
+  content: { width: "100%", maxWidth: 576, alignSelf: "center", paddingHorizontal: 16, paddingTop: 8 },
+  pad: { gap: 7 },
+  row: { flexDirection: "row", gap: 7 },
+  key: { flex: 1, height: 52, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  keyLow: { height: 44 },
   empty: { flex: 1 },
-  text: { fontFamily: pwaBarlow[700], fontSize: 17 },
+  text: { fontFamily: pwaBarlow[700], fontSize: 22 },
 });

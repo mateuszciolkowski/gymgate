@@ -13,7 +13,9 @@ import {
 import type { Workout } from "@/domain/types";
 import { groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
-import { EMPTY_HISTORY_FILTER, filterHistory, historyMonths, historyOptions } from "@/domain/historyFilter";
+import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions } from "@/domain/historyFilter";
+import { recordsLabel, workoutRecords } from "@/domain/workoutSummary";
+import { goalHistory } from "@/features/settings/progressionStore";
 import { useDb } from "@/providers";
 import { HistoryFilters } from "./HistoryFilters";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
@@ -21,10 +23,23 @@ import { usePlansForNewWorkout, useTrainings } from "./queries";
 const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
 
 type Row =
-  | { key: string; label: string; count: number }
-  | { key: string; workout: Workout; day: number; weekday: string; first: boolean; last: boolean };
+  | { key: string; month: string; count: number }
+  | { key: string; week: string; result: string | null; goalDone: boolean; gap: boolean }
+  | { key: string; workout: Workout; day: number; weekday: string; records: number; first: boolean; last: boolean };
 
-/** One workout of a month's card; the first and the last row round its corners, so a long month still recycles its rows. */
+/** "Grudzień 2026 · 9 treningów" over the weeks of a month. */
+function MonthTitle({ month, count }: { month: string; count: number }) {
+  const { theme, display } = useTheme();
+  const c = theme.colors;
+  return (
+    <Text accessibilityRole="header" style={[styles.monthLabel, display(700, true), { color: c.text }]}>
+      {month}
+      <Text style={[styles.monthCount, tabularNums, { color: c.textMuted }]}>{` · ${count} ${workoutsWord(count)}`}</Text>
+    </Text>
+  );
+}
+
+/** One workout of a week's card; the first and the last row round its corners, so a long list still recycles its rows. */
 const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row, { workout: Workout }>; onPress: (id: string) => void }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -43,25 +58,33 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
         { backgroundColor: pressed ? c.surface2 : c.surface, borderColor: c.border },
       ]}
     >
-      <View style={styles.day}>
+      <View style={[styles.day, { backgroundColor: c.surface2 }]}>
         <Text style={[styles.dayNumber, tabularNums, display(700), { color: c.text }]}>{row.day}</Text>
-        <Text style={[styles.weekday, { color: c.textMuted }]}>{row.weekday}</Text>
+        <Text style={[styles.weekday, { color: c.textSub }]}>{row.weekday}</Text>
       </View>
       <View style={styles.workoutMain}>
-        <Text numberOfLines={1} style={[styles.workoutName, display(700, true), { color: c.text }]}>
-          {workout.workoutName || "Trening"}
-        </Text>
-        <Text numberOfLines={1} style={[styles.workoutMeta, tabularNums, { color: c.textMuted }]}>
-          {n} {exercisesWord(n)} · {sets} {setsWord(sets)}
+        <View style={styles.nameLine}>
+          <Text numberOfLines={1} style={[styles.workoutName, display(700, true), { color: c.text }]}>
+            {workout.workoutName || "Trening"}
+          </Text>
+          {row.records > 0 ? (
+            <View testID="workout-records" style={[styles.records, { backgroundColor: c.medalBg }]}>
+              <Icon name="medal" color={c.medal} />
+              <Text style={[styles.recordsText, tabularNums, { color: c.medal }]}>{recordsLabel(row.records)}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text style={[styles.workoutMeta, tabularNums, { color: c.textSub }]}>
+          {n} {exercisesWord(n)} · {sets} {setsWord(sets)}{duration ? ` · ${duration}` : ""}
         </Text>
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
         {workout.gymName ? (
-          <Text testID="workout-gym" accessibilityLabel={`Siłownia: ${workout.gymName}`} numberOfLines={1} style={[styles.workoutMeta, { color: c.textSub }]}>
-            {workout.gymName}
-          </Text>
+          <View testID="workout-gym" accessible accessibilityLabel={`Siłownia: ${workout.gymName}`} style={styles.gym}>
+            <Icon name="pin" color={c.textMuted} />
+            <Text numberOfLines={1} style={[styles.workoutMeta, styles.gymName, { color: c.textMuted }]}>{workout.gymName}</Text>
+          </View>
         ) : null}
       </View>
-      {duration ? <Text style={[styles.duration, tabularNums, { color: c.textSub }]}>{duration}</Text> : null}
       <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
     </Pressable>
   );
@@ -124,7 +147,7 @@ export function TrainingsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts } = useTrainings(useIsFocused());
+  const { workouts, goals } = useTrainings(useIsFocused());
   const [desc, setDesc] = useState(true);
   const [filter, setFilter] = useState(EMPTY_HISTORY_FILTER);
   const plans = usePlansForNewWorkout(useDb().userId);
@@ -141,14 +164,23 @@ export function TrainingsScreen() {
   }, [workouts, desc, filter]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
 
-  const rows = useMemo<Row[]>(
-    () =>
-      historyMonths(completed).flatMap((m): Row[] => [
-        { key: m.key, label: m.label, count: m.rows.length },
-        ...m.rows.map((r, i) => ({ key: r.workout.id, ...r, first: i === 0, last: i === m.rows.length - 1 })),
+  const records = useMemo(() => workoutRecords(workouts), [workouts]);
+  // A filtered list shows a part of each week, so the weeks have no goal result then.
+  const filtered = filterChips(filter, options).length > 0;
+  // The first month's title stands in the header, on the row with sorting and filters.
+  const { first, rows } = useMemo(() => {
+    const months = historyMonths(completed, new Date(), filtered ? null : { all: workouts, goals: goalHistory(goals) });
+    return {
+      first: months[0],
+      rows: months.flatMap((m, i): Row[] => [
+        ...(i > 0 ? [{ key: m.key, month: m.label, count: m.count }] : []),
+        ...m.weeks.flatMap((w, j): Row[] => [
+          { key: w.key, week: w.label, result: w.result, goalDone: w.goalDone, gap: j > 0 },
+          ...w.rows.map((r, k) => ({ key: r.workout.id, ...r, records: records.get(r.workout.id) ?? 0, first: k === 0, last: k === w.rows.length - 1 })),
+        ]),
       ]),
-    [completed],
-  );
+    };
+  }, [completed, workouts, goals, filtered, records]);
 
   const header = (
     <View>
@@ -161,11 +193,10 @@ export function TrainingsScreen() {
         </View>
       ) : null}
       {allCompleted > 0 ? (
-        <HistoryFilters filter={filter} onChange={setFilter} options={options} found={completed.length}>
+        <HistoryFilters filter={filter} onChange={setFilter} options={options} found={completed.length} title={first ? <MonthTitle month={first.label} count={first.count} /> : null}>
           {completed.length > 1 ? (
-            <Pressable accessibilityRole="button" testID="sort-toggle" onPress={() => setDesc((v) => !v)} style={styles.sort}>
-              <Text style={[styles.sortLabel, { color: c.textSub }]}>{desc ? "Od najnowszych" : "Od najstarszych"}</Text>
-              <Icon name="sortArrows" color={c.textSub} />
+            <Pressable accessibilityRole="button" accessibilityLabel={desc ? "Sortuj, teraz od najnowszych" : "Sortuj, teraz od najstarszych"} testID="sort-toggle" onPress={() => setDesc((v) => !v)} style={styles.sort}>
+              <Icon name={desc ? "sortDown" : "sortUp"} color={desc ? c.textSub : c.a2} />
             </Pressable>
           ) : null}
         </HistoryFilters>
@@ -182,14 +213,23 @@ export function TrainingsScreen() {
       }}
       data={rows}
       keyExtractor={(row) => row.key}
-      getItemType={(row) => ("workout" in row ? "workout" : "month")}
-      renderItem={({ item, index }) =>
+      getItemType={(row) => ("workout" in row ? "workout" : "week" in row ? "week" : "month")}
+      renderItem={({ item }) =>
         "workout" in item ? (
           <WorkoutRow row={item} onPress={open} />
+        ) : "week" in item ? (
+          <View testID="history-week" style={[styles.week, item.gap && styles.nextWeek]}>
+            <Text accessibilityRole="header" style={[styles.weekLabel, { color: c.textSub }]}>{item.week}</Text>
+            {item.result ? (
+              <View style={styles.result}>
+                {item.goalDone ? <Icon name="check" size={13} strokeWidth={3.2} color={c.a2} /> : null}
+                <Text style={[item.goalDone ? styles.goalDone : styles.goal, tabularNums, { color: item.goalDone ? c.a2 : c.textMuted }]}>{item.result}</Text>
+              </View>
+            ) : null}
+          </View>
         ) : (
-          <View style={[styles.month, index > 0 && styles.nextMonth]}>
-            <Text accessibilityRole="header" style={[styles.monthLabel, { color: c.textSub }]}>{item.label}</Text>
-            <Text style={[styles.monthCount, tabularNums, { color: c.textMuted }]}>{item.count} {workoutsWord(item.count)}</Text>
+          <View style={styles.month}>
+            <MonthTitle month={item.month} count={item.count} />
           </View>
         )
       }
@@ -221,20 +261,28 @@ export function TrainingsScreen() {
 
 const styles = StyleSheet.create({
   drafts: { marginBottom: 16, gap: 10 },
-  sort: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, paddingLeft: 8 },
-  sortLabel: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
-  month: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: 12, marginBottom: 8 },
-  nextMonth: { marginTop: 20 },
-  monthLabel: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19 },
-  monthCount: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19 },
-  workout: { minHeight: 62, paddingVertical: 10, paddingLeft: 8, paddingRight: 12, flexDirection: "row", alignItems: "center", gap: 12 },
-  day: { width: 44, alignItems: "center" },
+  sort: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  month: { marginTop: 24, marginBottom: 12 },
+  monthLabel: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 24 },
+  monthCount: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 24, textTransform: "none" },
+  week: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8, paddingHorizontal: 4 },
+  nextWeek: { marginTop: 16 },
+  weekLabel: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  result: { flexDirection: "row", alignItems: "center", gap: 4 },
+  goal: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19 },
+  goalDone: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19 },
+  workout: { minHeight: 68, paddingVertical: 10, paddingHorizontal: 12, flexDirection: "row", alignItems: "center", gap: 12 },
+  day: { width: 44, height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   dayNumber: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 22 },
   weekday: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
   workoutMain: { flex: 1, minWidth: 0 },
-  workoutName: { fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 21, letterSpacing: -0.15 },
+  nameLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  workoutName: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, letterSpacing: -0.15 },
+  records: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingLeft: 6, paddingRight: 8, paddingVertical: 2 },
+  recordsText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
   workoutMeta: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
-  duration: { flexShrink: 0, fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 18 },
+  gym: { flexDirection: "row", alignItems: "center", gap: 4 },
+  gymName: { flexShrink: 1 },
   cardCompact: { minHeight: 52, paddingVertical: 6, paddingLeft: 16, paddingRight: 10 },
   compactMain: { flex: 1, minWidth: 0, paddingRight: 12, flexDirection: "row", alignItems: "center", gap: 10 },
   compactName: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 21 },

@@ -27,7 +27,7 @@ export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają poł
 
 /** Settings tab (PWA MenuScreen, ADR 054): profile card; Preferencje, Konto, Twoje dane, Aplikacja; logout and account deletion (D4). */
 export function SettingsScreen() {
-  const { theme, themeName, display } = useTheme();
+  const { theme, themeName, followSystem, display } = useTheme();
   const c = theme.colors;
   const { state, logout, session } = useSession();
   const router = useRouter();
@@ -81,7 +81,7 @@ export function SettingsScreen() {
       <View style={styles.list}>
         <SettingsSection title="Preferencje">
           <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie, przerwa, cel tygodniowy, waga" onPress={() => router.push("/training-settings")} />
-          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}`} onPress={() => setThemeOpen(true)} />
+          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
         </SettingsSection>
         <SettingsSection title="Konto">
           {offline ? (

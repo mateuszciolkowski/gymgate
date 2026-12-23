@@ -3,90 +3,100 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, createEvent, fireEvent, render, screen, within } from "@testing-library/react";
 import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, hexToHsv, hsvToHex } from "@/utils/customTheme";
 import { ThemePicker } from "./ThemePicker";
-import { themeLabel } from "./themeOptions";
+import { VALID_THEMES, type Theme } from "@/hooks/useTheme";
+import { themeInMode } from "@/utils/themeMode";
+import { CALM_THEMES, CLASSIC_THEMES, CRAZY_THEMES, themeLabel } from "./themeOptions";
 
 afterEach(cleanup);
 
-const open = (theme = "dark" as const) => {
+const open = (theme: Theme = "dark", followSystem = false) => {
   const setTheme = vi.fn();
+  const setFollowSystem = vi.fn();
   const onClose = vi.fn();
-  render(<ThemePicker theme={theme} setTheme={setTheme} onClose={onClose} />);
-  return { setTheme, onClose };
+  render(<ThemePicker theme={theme} setTheme={setTheme} followSystem={followSystem} setFollowSystem={setFollowSystem} onClose={onClose} />);
+  return { setTheme, setFollowSystem, onClose };
 };
+const button = (name: string | RegExp) => screen.getByRole("button", { name });
+const swatches = () => screen.getAllByTestId(/^theme-[a-z]+(-dark|-light)?$/).filter((e) => e.hasAttribute("aria-pressed") && e.dataset.testid !== "theme-custom");
 
-describe("ThemePicker crazy themes (ADR 032)", () => {
-  it("shows the 'Crazy themes' section with nine cards in order", () => {
-    open();
-    expect(screen.getByText("Crazy themes")).toBeTruthy();
-    const cards = screen.getAllByTestId(/^crazy-theme-/).map((c) => c.dataset.testid);
-    expect(cards).toEqual(
-      ["grafit", "bursztyn", "granat", "talerze"].map((b) => `crazy-theme-${b}`),
-    );
+describe("ThemePicker (ADR 092)", () => {
+  afterEach(() => localStorage.clear());
+
+  it("shows every theme of the current mode on one screen, classic first, then calm and crazy", () => {
+    open("light");
+    expect(swatches().map((e) => e.textContent)).toEqual([
+      "Mięta", "Błękit", "Żar", "Róż", "Kreda", "Las", "Piernik", "Fiord", "Grafit", "Bursztyn", "Granat", "Talerze",
+    ]);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Spokojne", "Crazy themes"]);
+    expect(button("Mięta").getAttribute("aria-pressed")).toBe("true");
+    expect(swatches().filter((e) => e.getAttribute("aria-pressed") === "true")).toHaveLength(1);
   });
 
-  it("the card picks the variant on its switch (default: the theme's first) and closes", () => {
-    const { setTheme, onClose } = open();
-    fireEvent.click(within(screen.getByTestId("crazy-theme-bursztyn")).getByText("Bursztyn"));
-    expect(setTheme).toHaveBeenLastCalledWith("bursztyn-dark");
-    fireEvent.click(within(screen.getByTestId("crazy-theme-grafit")).getByText("Grafit"));
-    expect(setTheme).toHaveBeenLastCalledWith("grafit-dark");
-    expect(onClose).toHaveBeenCalledTimes(2);
+  it("offers both variants of every selectable theme", () => {
+    const ids = [...CLASSIC_THEMES, ...CALM_THEMES, ...CRAZY_THEMES].flatMap((f) => [f.dark.id, f.light.id]);
+    expect([...ids, "custom"].sort()).toEqual([...VALID_THEMES].sort());
+    for (const f of [...CLASSIC_THEMES, ...CALM_THEMES, ...CRAZY_THEMES]) expect(themeInMode(f.dark.id, "light")).toBe(f.light.id);
   });
 
-  it("the switch picks its variant at once and the card follows it", () => {
+  it("a tap applies the theme and leaves the window open; 'Gotowe' closes it", () => {
     const { setTheme, onClose } = open();
-    const card = screen.getByTestId("crazy-theme-talerze");
-    fireEvent.click(within(card).getByRole("button", { name: "Jasny" }));
-    expect(setTheme).toHaveBeenLastCalledWith("talerze-light");
+    fireEvent.click(button("Granat"));
+    expect(setTheme).toHaveBeenLastCalledWith("granat-dark");
     expect(onClose).not.toHaveBeenCalled();
-    expect(within(card).getByRole("button", { name: "Jasny" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(within(card).getByText("Talerze"));
-    expect(setTheme).toHaveBeenLastCalledWith("talerze-light");
-  });
-
-  it("outlines the active crazy theme and starts its switch on the active variant", () => {
-    render(<ThemePicker theme="talerze-light" setTheme={vi.fn()} onClose={vi.fn()} />);
-    const card = screen.getByTestId("crazy-theme-talerze");
-    expect(card.style.outline).toContain("var(--gg-a1)");
-    expect(within(card).getByRole("button", { name: "Jasny" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByTestId("crazy-theme-granat").style.outline).toBe("none");
-  });
-});
-
-describe("ThemePicker calm themes (ADR 082)", () => {
-  it("shows four cards; a card picks its dark variant, the switch the light one", () => {
-    const { setTheme, onClose } = open();
-    const cards = screen.getAllByTestId(/^calm-theme-/).map((c) => c.dataset.testid);
-    expect(cards).toEqual(["kreda", "las", "piernik", "fiord"].map((b) => `calm-theme-${b}`));
-    const las = screen.getByTestId("calm-theme-las");
-    fireEvent.click(within(las).getByRole("button", { name: "Jasny" }));
-    expect(setTheme).toHaveBeenLastCalledWith("las-light");
-    expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(within(screen.getByTestId("calm-theme-fiord")).getByText("Fiord"));
-    expect(setTheme).toHaveBeenLastCalledWith("fiord-dark");
+    fireEvent.click(button("Gotowe"));
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(themeLabel("piernik-light")).toBe("Piernik");
+  });
+
+  it("'Jasny' picks the light variant of the current theme and stops following the phone", () => {
+    const { setTheme, setFollowSystem } = open("ember", true);
+    expect(button("Jak telefon").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Ciemny").getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(button("Jasny"));
+    expect(setTheme).toHaveBeenLastCalledWith("ember-light");
+    expect(setFollowSystem).toHaveBeenLastCalledWith(false);
+  });
+
+  it("'Jak telefon' turns following on", () => {
+    const { setFollowSystem } = open();
+    fireEvent.click(button("Jak telefon"));
+    expect(setFollowSystem).toHaveBeenLastCalledWith(true);
+  });
+
+  it("the menu names a theme by its variant", () => {
+    expect(["dark", "light", "ember-light", "piernik-light", "custom"].map((t) => themeLabel(t as Theme))).toEqual(["Szmaragd", "Mięta", "Żar", "Piernik", "Własny"]);
   });
 });
 
 describe("ThemePicker custom theme (ADR 033)", () => {
   afterEach(() => localStorage.clear());
   const stored = () => JSON.parse(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)!);
+  const openEditor = (theme: Theme = "dark") => {
+    const spies = open(theme);
+    fireEvent.click(screen.getByTestId("theme-custom"));
+    spies.setTheme.mockClear();
+    return spies;
+  };
 
-  it("is the first item, above the dark, light and crazy themes, with the editor shown", () => {
-    open();
-    const headings = screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent);
-    expect(headings).toEqual(["Spokojne", "Ciemne", "Jasne", "Crazy themes"]);
-    const card = screen.getByTestId("custom-theme");
-    expect(card.compareDocumentPosition(screen.getByText("Spokojne")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    for (const a of CUSTOM_ACCENTS) expect(within(card).getByRole("button", { name: a.label })).toBeTruthy();
-    expect(within(card).getByRole("slider", { name: "Paleta kolorów" })).toBeTruthy();
-    expect(within(card).getByRole("slider", { name: "Odcień" })).toBeTruthy();
-    expect(within(card).getByRole("switch", { name: "Tło w kolorze akcentu" })).toBeTruthy();
+  it("'Własny' applies in the current mode and opens its editor; the arrow and Escape go back to the themes", () => {
+    const { setTheme, onClose } = open("sky");
+    fireEvent.click(screen.getByTestId("theme-custom"));
+    expect(setTheme).toHaveBeenLastCalledWith("custom");
+    expect(stored().mode).toBe("light");
+    const editor = within(screen.getByTestId("custom-theme"));
+    for (const a of CUSTOM_ACCENTS) expect(editor.getByRole("button", { name: a.label })).toBeTruthy();
+    expect(editor.getByRole("slider", { name: "Paleta kolorów" })).toBeTruthy();
+    expect(editor.getByRole("slider", { name: "Odcień" })).toBeTruthy();
+    fireEvent.click(button("Wróć do motywów"));
+    expect(screen.queryByTestId("custom-theme")).toBeNull();
+    fireEvent.click(screen.getByTestId("theme-custom"));
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByTestId("custom-theme")).toBeNull();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it("the hex field applies a valid hex in upper case and ignores an invalid one", () => {
-    const { setTheme } = open();
+    const { setTheme } = openEditor();
+    localStorage.clear();
     const field = screen.getByLabelText("Kod koloru") as HTMLInputElement;
     fireEvent.change(field, { target: { value: "#12ab3" } });
     expect(localStorage.getItem(CUSTOM_THEME_STORAGE_KEY)).toBeNull();
@@ -113,7 +123,7 @@ describe("ThemePicker custom theme (ADR 033)", () => {
   };
 
   it("a tap on the hue strip and on the palette stores the colour from hsvToHex", () => {
-    const { setTheme } = open(); // default accent #14BF88
+    const { setTheme } = openEditor(); // default accent #14BF88
     const { s, v } = hexToHsv("#14BF88");
     const strip = sized(screen.getByRole("slider", { name: "Odcień" }));
     tap(strip, 100, 50);
@@ -124,17 +134,17 @@ describe("ThemePicker custom theme (ADR 033)", () => {
     expect(stored().accent).toBe(hsvToHex(100 / 200 * 359.9, 0.75, 0.8));
   });
 
-  it("the sheet is bounded by the visible screen and its content scrolls", () => {
+  it("only the themes scroll; the preview and the header stay in view", () => {
     open();
-    const sheet = screen.getByTestId("theme-sheet");
-    expect(sheet.style.maxHeight).toContain("100dvh");
-    expect(sheet.style.maxHeight).toContain("safe-area-inset-top");
-    expect(screen.getByTestId("theme-sheet-scroll").className).toContain("overflow-y-auto");
-    expect(within(sheet).getByRole("button", { name: "Zamknij" })).toBeTruthy();
+    const scroll = screen.getByTestId("theme-sheet-scroll");
+    expect(screen.getByTestId("theme-sheet").style.height).toBe("100dvh");
+    expect(scroll.className).toContain("overflow-y-auto");
+    expect(scroll.contains(screen.getByTestId("theme-preview"))).toBe(false);
+    expect(scroll.contains(button("Gotowe"))).toBe(false);
   });
 
   it("a swatch stores the accent and selects the custom theme without closing", () => {
-    const { setTheme, onClose } = open();
+    const { setTheme, onClose } = openEditor();
     const swatch = within(screen.getByTestId("custom-theme")).getByRole("button", { name: "Fiolet" });
     fireEvent.click(swatch);
     expect(stored()).toMatchObject({ accent: "#8B5CF6" });
@@ -144,25 +154,15 @@ describe("ThemePicker custom theme (ADR 033)", () => {
     expect(document.documentElement.style.getPropertyValue("--gg-a1")).not.toBe("");
   });
 
-  it("the mode switch and the tinted toggle store their settings", () => {
-    const { setTheme } = open();
-    const card = screen.getByTestId("custom-theme");
-    fireEvent.click(within(card).getByRole("button", { name: "Jasny" }));
-    expect(stored()).toMatchObject({ mode: "light" });
-    const tinted = within(card).getByRole("switch", { name: "Tło w kolorze akcentu" });
+  it("the mode switch and the tinted toggle store their settings; a colour keeps the mode", () => {
+    openEditor("custom");
+    fireEvent.click(button("Jasny"));
+    expect(stored()).toMatchObject({ mode: "light", tinted: true });
+    const tinted = screen.getByRole("switch", { name: "Tło w kolorze akcentu" });
     expect(tinted.getAttribute("aria-checked")).toBe("true");
     fireEvent.click(tinted);
     expect(stored()).toMatchObject({ mode: "light", tinted: false });
-    expect(tinted.getAttribute("aria-checked")).toBe("false");
-    expect(setTheme).toHaveBeenCalledTimes(2);
-    expect(setTheme).toHaveBeenLastCalledWith("custom");
-  });
-
-  it("the preview picks the custom theme and closes; the menu calls it 'Własny'", () => {
-    const { setTheme, onClose } = open();
-    fireEvent.click(within(screen.getByTestId("custom-theme")).getByText("Twój kolor akcentu"));
-    expect(setTheme).toHaveBeenLastCalledWith("custom");
-    expect(onClose).toHaveBeenCalled();
-    expect(themeLabel("custom")).toBe("Własny");
+    fireEvent.click(button("Fiolet"));
+    expect(stored()).toEqual({ mode: "light", accent: "#8B5CF6", tinted: false });
   });
 });

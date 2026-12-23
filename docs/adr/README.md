@@ -98,8 +98,11 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 089 | [Finishing asks when something of the plan is left, and can be undone](089-finish-question-and-reopen.md) |
 | 090 | [The next plan exercise stands under the one being done](090-next-plan-exercise-under-the-current-one.md) (supersedes 083 in part) |
 | 091 | [An empty weight is asked for, not saved as 0 kg](091-empty-weight-is-asked-for.md) (supersedes 087 in part) |
+| 092 | [Every theme is a dark and light pair, picked on one screen with a live preview](092-theme-pairs-and-live-picker.md) (supersedes 033 in part) |
+| 093 | [Historia shows weeks with the goal result and records](093-history-by-weeks-with-goal-and-records.md) (supersedes 078 in part) |
+| 094 | [A set is typed in one panel at the bottom of the screen](094-set-entry-in-one-bottom-panel.md) (supersedes 080 in part) |
 
-Next free number: 092
+Next free number: 095
 
 ---
 
@@ -206,5 +209,8 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 089 | [Zakończenie pyta, gdy z planu coś zostało, i da się je cofnąć](089-finish-question-and-reopen.md) |
 | 090 | [Następne ćwiczenie z planu stoi pod tym, które się robi](090-next-plan-exercise-under-the-current-one.md) (częściowo zastępuje 083) |
 | 091 | [Pusty ciężar trzeba wpisać, nie zapisuje się jako 0 kg](091-empty-weight-is-asked-for.md) (częściowo zastępuje 087) |
+| 092 | [Każdy motyw to para ciemny i jasny, wybierana na jednym ekranie z podglądem](092-theme-pairs-and-live-picker.md) (częściowo zastępuje 033) |
+| 093 | [Historia pokazuje tygodnie z wynikiem celu i rekordy](093-history-by-weeks-with-goal-and-records.md) (częściowo zastępuje 078) |
+| 094 | [Serię wpisuje się w jednym panelu na dole ekranu](094-set-entry-in-one-bottom-panel.md) (częściowo zastępuje 080) |
 
-Następny wolny numer: 092
+Następny wolny numer: 095

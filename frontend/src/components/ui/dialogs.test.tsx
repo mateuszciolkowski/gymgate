@@ -12,7 +12,7 @@ const workout = { id: "w1", status: "DRAFT", createdAt: "2026-12-15T10:00:00.000
 const dialogs: [string, (onClose: () => void) => React.ReactElement][] = [
   ["Wybierz ćwiczenie", (onClose) => <ExerciseSelectionModal onClose={onClose} onSelectExercise={() => {}} existingExerciseIds={[]} />],
   ["Trening się skończył?", (onClose) => <StaleWorkoutDialog workout={workout} onDismiss={onClose} onComplete={() => {}} />],
-  ["Wybierz motyw", (onClose) => <ThemePicker theme="dark" setTheme={() => {}} onClose={onClose} />],
+  ["Wybierz motyw", (onClose) => <ThemePicker theme="dark" setTheme={() => {}} followSystem={false} setFollowSystem={() => {}} onClose={onClose} />],
 ];
 
 describe.each(dialogs)("dialog %s", (name, dialog) => {

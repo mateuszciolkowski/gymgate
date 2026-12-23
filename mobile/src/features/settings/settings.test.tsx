@@ -1,10 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
 import { Alert, Dimensions, Linking, StyleSheet, Text } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "@/domain/customTheme";
 import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
 import { PendingChangesError } from "@/session";
-import { ThemeProvider, useTheme } from "@/theme";
+import { FOLLOW_SYSTEM_STORAGE_KEY, themeInMode } from "@/domain/themeMode";
+import { THEME_NAMES, ThemeProvider, useTheme } from "@/theme";
 import { renderThemed } from "@/ui/testUtils";
 import { MuscleMapToggle } from "@/ui";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -15,7 +16,7 @@ import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightTracking, s
 import { subscribeToast } from "@/ui/toast";
 import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
-import { CALM_THEMES, CRAZY_THEMES, THEME_OPTIONS } from "./themeOptions";
+import { CALM_THEMES, CLASSIC_THEMES, CRAZY_THEMES } from "./themeOptions";
 
 const mockSession = {
   state: { status: "active", user: { id: "u1", firstName: "Jan", lastName: "Kowalski", email: "jan@x.pl" } },
@@ -208,18 +209,22 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("lists 4 dark and 3 light themes in two sections and marks the active one", async () => {
+  it("shows every theme of the current mode on one screen and marks the active one (ADR 092)", async () => {
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-theme"));
     expect(screen.getByText("Wybierz motyw")).toBeOnTheScreen();
-    expect(THEME_OPTIONS.filter((o) => o.isDark)).toHaveLength(4);
-    expect(THEME_OPTIONS.filter((o) => !o.isDark)).toHaveLength(3);
-    for (const t of THEME_OPTIONS) expect(screen.getByTestId(`theme-option-${t.id}`)).toBeOnTheScreen();
-    expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    expect(screen.getByTestId("theme-option-dark").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    const families = [...CLASSIC_THEMES, ...CALM_THEMES, ...CRAZY_THEMES];
+    expect(families.flatMap((f) => [f.dark.id, f.light.id]).sort()).toEqual([...THEME_NAMES].sort());
+    for (const f of families) {
+      expect(themeInMode(f.dark.id, "light")).toBe(f.light.id);
+      expect(screen.getByTestId(`theme-${f.dark.id}`)).toHaveTextContent(f.dark.label);
+      expect(screen.queryByTestId(`theme-${f.light.id}`)).toBeNull();
+    }
+    const selected = families.filter((f) => screen.getByTestId(`theme-${f.dark.id}`).props.accessibilityState.selected);
+    expect(selected.map((f) => f.dark.id)).toEqual(["dark"]);
   });
 
-  it("shows the 4 crazy themes below the classic ones; the switch picks a variant, the card picks and closes", async () => {
+  it("a tap applies at once and leaves the window open; 'Jasny' takes the light variant; 'Gotowe' closes", async () => {
     await renderThemed(
       <>
         <ThemeProbe />
@@ -227,23 +232,26 @@ describe("SettingsScreen", () => {
       </>,
     );
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    expect(screen.getByText("Crazy themes")).toBeOnTheScreen();
-    expect(CRAZY_THEMES.map((o) => o.label)).toEqual(["Grafit", "Bursztyn", "Granat", "Talerze"]);
-    for (const o of CRAZY_THEMES) expect(screen.getByTestId(`crazy-theme-${o.base}`)).toBeOnTheScreen();
-    // Every preview (Własny, 4 calm, 7 classic, 4 crazy) shows its theme's four nav icons.
-    const rows = screen.getAllByTestId("theme-preview-icons");
-    expect(rows).toHaveLength(1 + THEME_OPTIONS.length + CALM_THEMES.length + CRAZY_THEMES.length);
-    for (const row of rows) expect(row.children).toHaveLength(4);
-    // The switch applies its variant at once and keeps the sheet open.
-    await fireEvent.press(screen.getByTestId("crazy-theme-granat-light"));
+    await fireEvent.press(screen.getByTestId("theme-violet"));
+    expect(screen.getByText("violet")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-mode-light"));
+    expect(screen.getByText("blossom")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-granat-light"));
     expect(screen.getByText("granat-light")).toBeOnTheScreen();
     expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
-    expect(screen.getAllByTestId("theme-active")).toHaveLength(1);
-    // The card picks the variant on its switch (Talerze starts dark) and closes.
-    await fireEvent.press(screen.getByTestId("crazy-theme-pick-talerze"));
-    expect(screen.getByText("talerze-dark")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Talerze")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-done"));
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
+    expect(screen.getByText("Aktualny: Granat")).toBeOnTheScreen();
+  });
+
+  it("'Jak telefon' is stored and named in the settings row", async () => {
+    const { data } = await openWithStorage();
+    await fireEvent.press(screen.getByTestId("theme-mode-system"));
+    expect(data[FOLLOW_SYSTEM_STORAGE_KEY]).toBe("1");
+    expect(screen.getByText(/^Aktualny: .*, jak telefon$/)).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("theme-mode-dark"));
+    expect(data[FOLLOW_SYSTEM_STORAGE_KEY]).toBe("0");
+    expect(data.theme).toBe("dark");
   });
 
   function BgProbe() {
@@ -266,38 +274,34 @@ describe("SettingsScreen", () => {
     return { stored: () => parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY] ?? null), data };
   }
 
-  it("puts the Własny card first, above Spokojne, Ciemne, Jasne and Crazy themes", async () => {
-    await openWithStorage();
-    const texts = screen.getAllByText(/^(Własny|Spokojne|Ciemne|Jasne|Crazy themes)$/).map((n) => n.props.children);
-    expect(texts).toEqual(["Własny", "Spokojne", "Ciemne", "Jasne", "Crazy themes"]);
-  });
+  const openEditor = async () => {
+    const world = await openWithStorage();
+    await fireEvent.press(screen.getByTestId("theme-custom"));
+    return world;
+  };
 
-  it("a calm theme's switch stores its light variant (ADR 082)", async () => {
-    const { data } = await openWithStorage();
-    await fireEvent.press(screen.getByTestId("calm-theme-las-light"));
-    expect(data.theme).toBe("las-light");
-  });
-
-  it("keeps the sheet inside the screen: max height is the window minus the top inset and a gap", async () => {
+  it("keeps the preview and the header above the scrolling themes, under the status bar", async () => {
     await openWithStorage(47);
-    const style = StyleSheet.flatten(screen.getByTestId("theme-sheet").props.style);
-    expect(style.maxHeight).toBe(Dimensions.get("window").height - 47 - 16);
-    expect(style.flexShrink).toBe(1);
+    expect(StyleSheet.flatten(screen.getByTestId("theme-sheet").props.style).paddingTop).toBe(47 + 12);
+    const list = within(screen.getByTestId("theme-sheet-scroll"));
+    expect(list.queryByText("Gotowe")).toBeNull();
+    expect(list.queryByTestId("theme-preview", { includeHiddenElements: true })).toBeNull();
   });
 
   it("the hex field applies a valid colour and ignores an invalid one", async () => {
-    const { stored, data } = await openWithStorage();
+    const { stored, data } = await openEditor();
+    const before = data[CUSTOM_THEME_STORAGE_KEY];
     const field = screen.getByLabelText("Kod koloru");
     await fireEvent.changeText(field, "#12ab");
     await fireEvent.changeText(field, "#12abzz");
-    expect(data[CUSTOM_THEME_STORAGE_KEY]).toBeUndefined();
+    expect(data[CUSTOM_THEME_STORAGE_KEY]).toBe(before);
     await fireEvent.changeText(field, "12ab9f");
     expect(stored().accent).toBe("#12AB9F");
     expect(data.theme).toBe("custom");
   });
 
   it("a tap on the hue strip or the palette stores the colour computed with hsvToHex", async () => {
-    const { stored } = await openWithStorage();
+    const { stored } = await openEditor();
     const tap = async (label: string, w: number, h: number, x: number, y: number) => {
       const area = screen.getByLabelText(label);
       await fireEvent(area, "layout", { nativeEvent: { layout: { x: 0, y: 0, width: w, height: h } } });
@@ -313,45 +317,25 @@ describe("SettingsScreen", () => {
     expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
   });
 
-  it("shows the Własny card; the editor saves its settings and applies the custom theme (ADR 033)", async () => {
-    const { data } = await openWithStorage();
-    expect(screen.getByText("Własny")).toBeOnTheScreen();
-    expect(screen.getByTestId("custom-theme")).toBeOnTheScreen();
-    expect(screen.getAllByRole("radio")).toHaveLength(CUSTOM_ACCENTS.length);
-
-    // A swatch selects the custom theme and saves the settings; the sheet stays open.
-    await fireEvent.press(screen.getByLabelText("Fiolet"));
-    expect(screen.getByText("custom")).toBeOnTheScreen();
-    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).toEqual({ mode: "dark", accent: "#8B5CF6", tinted: true });
+  it("'Własny' applies in the current mode and opens its editor, which saves every change (ADR 033)", async () => {
+    const { data } = await openEditor();
+    const saved = () => parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY] ?? null);
     expect(data.theme).toBe("custom");
+    expect(screen.getAllByRole("radio")).toHaveLength(CUSTOM_ACCENTS.length);
+    await fireEvent.press(screen.getByLabelText("Fiolet"));
+    expect(saved()).toEqual({ mode: "dark", accent: "#8B5CF6", tinted: true });
     expect(screen.getByLabelText("Fiolet").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
-    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).bg);
-
-    await fireEvent.press(screen.getByTestId("custom-theme-light"));
-    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY]).mode).toBe("light");
+    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors(saved()).bg);
+    await fireEvent.press(screen.getByTestId("theme-mode-light"));
     await fireEvent.press(screen.getByTestId("custom-theme-tinted"));
-    expect(parseCustomTheme(data[CUSTOM_THEME_STORAGE_KEY])).toEqual({ mode: "light", accent: "#8B5CF6", tinted: false });
-    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors({ mode: "light", accent: "#8B5CF6", tinted: false }).bg);
-    expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
+    expect(saved()).toEqual({ mode: "light", accent: "#8B5CF6", tinted: false });
+    expect(screen.getByTestId("bg").props.children).toBe(customThemeColors(saved()).bg);
 
-    // The preview applies and closes; the settings row names the theme.
-    await fireEvent.press(screen.getByTestId("custom-theme-pick"));
-    expect(screen.queryByTestId("theme-sheet")).toBeNull();
+    await fireEvent.press(screen.getByTestId("custom-theme-back"));
+    expect(screen.queryByTestId("custom-theme")).toBeNull();
+    expect(screen.getByTestId("theme-custom").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    await fireEvent.press(screen.getByTestId("theme-done"));
     expect(screen.getByText("Aktualny: Własny")).toBeOnTheScreen();
-  });
-
-  it("applies the picked theme at once and closes the sheet", async () => {
-    await renderThemed(
-      <>
-        <ThemeProbe />
-        <SettingsScreen />
-      </>,
-    );
-    await fireEvent.press(screen.getByTestId("settings-theme"));
-    await fireEvent.press(screen.getByTestId("theme-option-blossom"));
-    expect(screen.getByText("blossom")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Róż")).toBeOnTheScreen();
-    expect(screen.queryByTestId("theme-sheet")).toBeNull();
   });
 
   it("asks before refreshing the cache and reports the result", async () => {

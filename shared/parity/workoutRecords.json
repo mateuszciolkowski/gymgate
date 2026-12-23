@@ -1,0 +1,219 @@
+{
+  "_doc": "workoutRecords(workouts): records per COMPLETED workout for the history list (ADR 093). An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordsLabel(n): the badge.",
+  "cases": [
+    {
+      "name": "nothing",
+      "workouts": [],
+      "expected": {}
+    },
+    {
+      "name": "heavier, then more reps at the same weight, are records; the same set and a lighter one are not; input order does not matter; the draft is ignored",
+      "workouts": [
+        {
+          "id": "w4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "row",
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 8
+                },
+                {
+                  "weight": "60",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "w3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-07T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 8
+                },
+                {
+                  "weight": "62.5",
+                  "repetitions": 3
+                }
+              ]
+            },
+            {
+              "exerciseId": "row",
+              "sets": [
+                {
+                  "weight": "45",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d",
+          "status": "DRAFT",
+          "workoutDate": "2026-12-08T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "200",
+                  "repetitions": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-04T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 6
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "w2": 1,
+        "w3": 1,
+        "w4": 1
+      }
+    },
+    {
+      "name": "one record per exercise, also when it is in the workout twice; bodyweight counts by reps; an exercise without sets is skipped",
+      "workouts": [
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "pull",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "pull",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 9
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "sets": [
+                {
+                  "weight": "105",
+                  "repetitions": 3
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "sets": [
+                {
+                  "weight": "110",
+                  "repetitions": 1
+                }
+              ]
+            },
+            {
+              "exerciseId": "curl",
+              "sets": []
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b": 2
+      }
+    }
+  ],
+  "labels": [
+    {
+      "n": 1,
+      "expected": "1 rekord"
+    },
+    {
+      "n": 2,
+      "expected": "2 rekordy"
+    },
+    {
+      "n": 5,
+      "expected": "5 rekordów"
+    },
+    {
+      "n": 12,
+      "expected": "12 rekordów"
+    },
+    {
+      "n": 22,
+      "expected": "22 rekordy"
+    }
+  ]
+}

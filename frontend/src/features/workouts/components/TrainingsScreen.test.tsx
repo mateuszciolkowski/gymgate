@@ -5,8 +5,9 @@ import fixture from "../../../../../shared/parity/historyFilter.json";
 import { KeptStateContext } from "@/hooks/useKeptState";
 import { TrainingsScreen } from "./TrainingsScreen";
 
-const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
+const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[], goals: null as { week: number; goal: number }[] | null }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { weeklyGoals: data.goals } }) }));
 
 /** Names of the listed completed workouts (the workout in progress is outside the months). */
 const cards = () => screen.queryAllByRole("region").flatMap((month) => within(month).getAllByText(/^(Push A|Nogi|Wolny)$/).map((el) => el.textContent));
@@ -58,7 +59,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     expect((panel().getByRole("button", { name: "Brak treningów" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(panel().getByRole("button", { name: "Zamknij" }));
     expect(screen.getByTestId("history-no-match")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Filtruj · 2" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Filtruj, ustawione: 2" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Bez planu" }));
     expect(cards()).toEqual(["Nogi"]);
     fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Przysiad" }));
@@ -74,7 +75,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     pick("Ćwiczenie", "Przysiad");
     first.unmount();
     list();
-    expect(screen.getByRole("button", { name: "Filtruj · 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Filtruj, ustawione: 1" })).toBeTruthy();
     expect(cards()).toEqual(["Nogi"]);
   });
 
@@ -105,14 +106,28 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     const open = vi.fn();
     render(<TrainingsScreen onSelectWorkout={open} />);
     const months = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
-    expect(months()).toEqual(["Grudzień 2026", "Listopad 2026", "Październik 2026", "Czerwiec 2026", "Grudzień 2025"]);
+    expect(months()).toEqual(["Grudzień 2026 · 1 trening", "Listopad 2026 · 1 trening", "Październik 2026 · 1 trening", "Czerwiec 2026 · 1 trening", "Grudzień 2025 · 1 trening"]);
     const row = within(screen.getByRole("region", { name: "Listopad 2026" })).getByRole("button");
     expect(row.textContent).toContain("10 wt");
     expect(row.textContent).toContain("1 ćwiczenie · 0 seriiSiłownia: Siłownia Osiedlowa");
     fireEvent.click(row);
     expect(open).toHaveBeenCalledWith("h2");
-    fireEvent.click(screen.getByRole("button", { name: "Od najnowszych" }));
-    expect(months()[0]).toBe("Grudzień 2025");
+    fireEvent.click(screen.getByRole("button", { name: "Sortuj, teraz od najnowszych" }));
+    expect(months()[0]).toBe("Grudzień 2025 · 1 trening");
+  });
+
+  it("a week shows its goal result and a workout its records; a filtered list has no results (ADR 093)", () => {
+    data.goals = [{ week: 0, goal: 2 }];
+    const day = (id: string, date: string, weight: string) => ({ ...workouts[0], id, workoutDate: `${date}T10:00:00.000Z`, items: [{ exerciseId: "bench", exercise: { name: "Ławka" }, sets: [{ weight, repetitions: 5 }] }] });
+    data.workouts = [day("a", "2026-12-18", "65"), day("b", "2026-12-15", "60"), day("c", "2026-12-08", "60")];
+    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    const weeks = () => screen.getAllByTestId("history-week").map((w) => within(w).getByRole("heading").parentElement!.textContent);
+    expect(weeks()).toEqual(["Ten tydzień2 z 2, cel zrobiony", "7–13 grudnia1 z 2"]);
+    expect(screen.getAllByTestId("workout-records").map((e) => e.textContent)).toEqual(["1 rekord"]);
+    openFilters();
+    fireEvent.click(panel().getByRole("button", { name: "Ten miesiąc" }));
+    expect(weeks()).toEqual(["Ten tydzień", "7–13 grudnia"]);
+    data.goals = null;
   });
 
   it("the workout in progress is one line that goes back to it", () => {

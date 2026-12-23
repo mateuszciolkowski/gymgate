@@ -46,10 +46,11 @@ describe("touch targets (#168)", () => {
   });
 
   it("set editors save with a large button; exercise-card icon buttons use .hit-44", () => {
-    // "Zapisz serię" / "Anuluj" are full Buttons of size lg, 52 px high (#206, at least 48).
+    // "Zapisz serię" is a full Button of size lg, 52 px high (#206, at least 48); "Anuluj" is a 44 px one in the panel's header (ADR 094).
     for (const f of ["SetEditor.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);
-      expect(src.match(/<Button [^>]*size="lg"/g)?.length, f).toBe(2);
+      expect(src.match(/<Button [^>]*size="lg"/g)?.length, f).toBe(1);
+      expect(src, f).toMatch(/aria-label=\{cancelLabel\}[^>]*className="[^"]*min-h-11/);
     }
     expect(srcOf("/components/ui/Button.tsx")).toContain("minHeight: 52");
     expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");

@@ -8,7 +8,7 @@ interface Props<T extends string> {
   onChange: (id: T) => void;
   /** Of the strip; an option gets `<testID>-<id>`. */
   testID: string;
-  /** A switch between two views of a screen: in the "pill" themes a darker well instead of the accent fill (ADR 078). */
+  /** A switch between two views of a screen: in the "pill" themes the third surface instead of the accent fill (ADR 078, 092). */
   quiet?: boolean;
 }
 
@@ -29,7 +29,7 @@ export function Segments<T extends string>({ options, value, onChange, testID, q
             ? { borderBottomWidth: 2, borderRadius: 0, borderColor: on ? c.a1 : "transparent" }
             : theme.tabs === "boxed"
               ? { borderWidth: 1, borderRadius: theme.radii.sm, borderColor: on ? c.a1 : c.borderMed, backgroundColor: on ? c.a1 : "transparent" }
-              : on && { backgroundColor: quiet ? c.bg : c.a1 };
+              : on && { backgroundColor: quiet ? c.surface3 : c.a1 };
         const color = theme.tabs === "underline" ? (on ? c.a2 : c.textSub) : on ? (quiet && theme.tabs === "pill" ? c.text : c.onAccent) : c.textMuted;
         return (
           <Pressable

@@ -335,7 +335,7 @@
   },
   "months": [
     {
-      "name": "newest first",
+      "name": "newest first; a goal of one is no goal: the week says how many",
       "order": [
         "h1",
         "h2",
@@ -343,105 +343,251 @@
         "h4",
         "h5"
       ],
-      "expected": [
+      "goals": [
         {
-          "key": "2026-12",
-          "label": "Grudzień 2026",
-          "rows": [
-            {
-              "id": "h1",
-              "day": 15,
-              "weekday": "wt"
-            }
-          ]
-        },
-        {
-          "key": "2026-11",
-          "label": "Listopad 2026",
-          "rows": [
-            {
-              "id": "h2",
-              "day": 10,
-              "weekday": "wt"
-            }
-          ]
-        },
-        {
-          "key": "2026-10",
-          "label": "Październik 2026",
-          "rows": [
-            {
-              "id": "h3",
-              "day": 1,
-              "weekday": "czw"
-            }
-          ]
-        },
-        {
-          "key": "2026-06",
-          "label": "Czerwiec 2026",
-          "rows": [
-            {
-              "id": "h4",
-              "day": 1,
-              "weekday": "pon"
-            }
-          ]
-        },
-        {
-          "key": "2025-12",
-          "label": "Grudzień 2025",
-          "rows": [
-            {
-              "id": "h5",
-              "day": 10,
-              "weekday": "śr"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "the local day decides: 23:30 UTC on 30 November is 1 December in Warsaw",
-      "workouts": [
-        {
-          "id": "a",
-          "workoutDate": "2026-12-05T10:00:00.000Z"
-        },
-        {
-          "id": "b",
-          "workoutDate": "2026-11-30T23:30:00.000Z"
-        },
-        {
-          "id": "c",
-          "workoutDate": "2026-11-29T10:00:00.000Z"
+          "week": 0,
+          "goal": 1
         }
       ],
       "expected": [
         {
           "key": "2026-12",
           "label": "Grudzień 2026",
-          "rows": [
+          "count": 1,
+          "weeks": [
             {
-              "id": "a",
-              "day": 5,
-              "weekday": "sob"
-            },
-            {
-              "id": "b",
-              "day": 1,
-              "weekday": "wt"
+              "key": "2026-12-2972",
+              "label": "Ten tydzień",
+              "result": "1 trening",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h1",
+                  "day": 15,
+                  "weekday": "wt"
+                }
+              ]
             }
           ]
         },
         {
           "key": "2026-11",
           "label": "Listopad 2026",
-          "rows": [
+          "count": 1,
+          "weeks": [
             {
-              "id": "c",
-              "day": 29,
-              "weekday": "nd"
+              "key": "2026-11-2967",
+              "label": "9–15 listopada",
+              "result": "1 trening",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h2",
+                  "day": 10,
+                  "weekday": "wt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "2026-10",
+          "label": "Październik 2026",
+          "count": 1,
+          "weeks": [
+            {
+              "key": "2026-10-2961",
+              "label": "28 września – 4 października",
+              "result": "1 trening",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h3",
+                  "day": 1,
+                  "weekday": "czw"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "2026-06",
+          "label": "Czerwiec 2026",
+          "count": 1,
+          "weeks": [
+            {
+              "key": "2026-06-2944",
+              "label": "1–7 czerwca",
+              "result": "1 trening",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h4",
+                  "day": 1,
+                  "weekday": "pon"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "2025-12",
+          "label": "Grudzień 2025",
+          "count": 1,
+          "weeks": [
+            {
+              "key": "2025-12-2919",
+              "label": "8–14 grudnia",
+              "result": "1 trening",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h5",
+                  "day": 10,
+                  "weekday": "śr"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a filtered list has no results",
+      "order": [
+        "h2"
+      ],
+      "goals": null,
+      "expected": [
+        {
+          "key": "2026-11",
+          "label": "Listopad 2026",
+          "count": 1,
+          "weeks": [
+            {
+              "key": "2026-11-2967",
+              "label": "9–15 listopada",
+              "result": null,
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "h2",
+                  "day": 10,
+                  "weekday": "wt"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the local day decides (23:30 UTC on 30 November is 1 December in Warsaw); a week across two months stands in both with its whole result; the goal is the one of that week; drafts do not count",
+      "workouts": [
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z"
+        },
+        {
+          "id": "b",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T23:30:00.000Z"
+        },
+        {
+          "id": "m",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T10:00:00.000Z"
+        },
+        {
+          "id": "c",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-29T10:00:00.000Z"
+        },
+        {
+          "id": "e",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-24T10:00:00.000Z"
+        }
+      ],
+      "drafts": [
+        {
+          "id": "x",
+          "status": "DRAFT",
+          "workoutDate": "2026-11-25T10:00:00.000Z"
+        }
+      ],
+      "goals": [
+        {
+          "week": 0,
+          "goal": 3
+        },
+        {
+          "week": 2970,
+          "goal": 2
+        }
+      ],
+      "expected": [
+        {
+          "key": "2026-12",
+          "label": "Grudzień 2026",
+          "count": 2,
+          "weeks": [
+            {
+              "key": "2026-12-2970",
+              "label": "30 listopada – 6 grudnia",
+              "result": "3 z 2, cel zrobiony",
+              "goalDone": true,
+              "rows": [
+                {
+                  "id": "a",
+                  "day": 5,
+                  "weekday": "sob"
+                },
+                {
+                  "id": "b",
+                  "day": 1,
+                  "weekday": "wt"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "2026-11",
+          "label": "Listopad 2026",
+          "count": 3,
+          "weeks": [
+            {
+              "key": "2026-11-2970",
+              "label": "30 listopada – 6 grudnia",
+              "result": "3 z 2, cel zrobiony",
+              "goalDone": true,
+              "rows": [
+                {
+                  "id": "m",
+                  "day": 30,
+                  "weekday": "pon"
+                }
+              ]
+            },
+            {
+              "key": "2026-11-2969",
+              "label": "23–29 listopada",
+              "result": "2 z 3",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "c",
+                  "day": 29,
+                  "weekday": "nd"
+                },
+                {
+                  "id": "e",
+                  "day": 24,
+                  "weekday": "wt"
+                }
+              ]
             }
           ]
         }
@@ -450,6 +596,12 @@
     {
       "name": "nothing",
       "workouts": [],
+      "goals": [
+        {
+          "week": 0,
+          "goal": 3
+        }
+      ],
       "expected": []
     }
   ],

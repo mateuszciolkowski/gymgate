@@ -3,7 +3,6 @@ import type { TabType, Workout } from "@/types";
 import { computeWorkoutElapsed } from "@/utils/workoutTimer";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
-import type { IconSet } from "@/hooks/useTheme";
 
 interface BottomNavigationProps {
   activeTab: TabType;
@@ -72,11 +71,11 @@ const navTabs: { id: TabType; iconId: IconId; label: string; icon: (active: bool
   },
 ];
 
-/** A tab's icon in the current theme's set, or in `set` (theme previews). */
-export function NavTabIcon({ index, active = false, size = 20, set }: { index: number; active?: boolean; size?: number; set?: IconSet }) {
+/** A tab's icon in the current theme's set. */
+export function NavTabIcon({ index, active = false, size = 20 }: { index: number; active?: boolean; size?: number }) {
   const tab = navTabs[index];
   return (
-    <ThemedIcon id={tab.iconId} size={size} set={set}>
+    <ThemedIcon id={tab.iconId} size={size}>
       {cloneElement(tab.icon(active) as ReactElement<SVGProps<SVGSVGElement>>, { width: size, height: size })}
     </ThemedIcon>
   );
