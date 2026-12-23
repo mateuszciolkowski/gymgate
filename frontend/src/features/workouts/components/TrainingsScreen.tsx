@@ -1,4 +1,5 @@
-import { memo, useMemo, useState } from "react";
+import { memo, useMemo } from "react";
+import { useKeptState } from "@/hooks/useKeptState";
 import { EmptyState } from "@/components/ui";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
@@ -126,8 +127,8 @@ export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
 }: TrainingsScreenProps) {
   const { workouts, plans, isLoading: loading } = useData();
-  const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
-  const [filter, setFilter] = useState(EMPTY_HISTORY_FILTER);
+  const [dateSort, setDateSort] = useKeptState<"desc" | "asc">("history.sort", "desc");
+  const [filter, setFilter] = useKeptState("history.filter", EMPTY_HISTORY_FILTER);
   const options = useMemo(() => historyOptions(workouts, Object.fromEntries(plans.map((p) => [p.id, p.name]))), [workouts, plans]);
 
   const sortFn = (a: Workout, b: Workout) => {

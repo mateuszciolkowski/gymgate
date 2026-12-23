@@ -848,3 +848,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DD2 Jedna krótka linijka pod każdym ustawieniem (zmienia BR1) — fixture `progression.json` (`settingDescriptions`), testy ekranu Trening w obu klientach
 - [~] DD3 Menu od lewej krawędzi na każdym ekranie PWA; apka jak w D-08 — `NavigationDrawer.test.tsx`; prawdziwy gest iPhone'a niesprawdzony
 - [x] DD4 Ikona GymGate w PWA (tylko PWA; apka ma ją od początku)
+
+## DE. Filtry po powrocie, zakładki ćwiczenia (D-124)
+
+- [x] DE1 Ćwiczenia, Historia i Plany zachowują filtry po powrocie z podrzędnego ekranu — `ExerciseList.test.tsx`, `TrainingsScreen.test.tsx`, `AuthenticatedApp.test.tsx` (PWA); apka trzyma zakładki w pamięci
+- [x] DE2 Stuknięta zakładka na ekranie ćwiczenia nie miga — `StatsExerciseDetailScreen.test.tsx` (PWA); apka zmienia zakładkę dopiero po zatrzymaniu przewijania

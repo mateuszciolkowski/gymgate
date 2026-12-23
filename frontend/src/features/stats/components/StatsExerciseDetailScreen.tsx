@@ -139,9 +139,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     ro.observe(el);
     return () => ro.disconnect();
   }, [tab]);
+  // The page a tapped tab is scrolling to: until it is reached (or a finger takes over) the pages passed on the way
+  // must not become the selected tab, or the highlight jumps back and forth.
+  const scrollingTo = useRef<number | null>(null);
+  const userScrolls = () => void (scrollingTo.current = null);
   const goTo = (i: number) => {
     setTab(i);
     const el = pagesRef.current;
+    if (el) scrollingTo.current = i;
     el?.scrollTo?.({ left: i * el.clientWidth, behavior: "smooth" });
   };
   const [metric, setMetric] = useState<StrengthMetric>("weight");
@@ -379,8 +384,16 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         data-testid="exercise-pages"
         onScroll={(e) => {
           const el = e.currentTarget;
-          if (el.clientWidth > 0) setTab(Math.round(el.scrollLeft / el.clientWidth));
+          if (el.clientWidth === 0) return;
+          const page = el.scrollLeft / el.clientWidth;
+          if (scrollingTo.current !== null) {
+            if (Math.abs(page - scrollingTo.current) < 0.02) scrollingTo.current = null;
+            return;
+          }
+          setTab(Math.round(page));
         }}
+        onTouchStart={userScrolls}
+        onWheel={userScrolls}
         className="flex items-start overflow-x-auto overflow-y-hidden scrollbar-hide"
         style={{ scrollSnapType: "x mandatory", height: pageHeight }}
       >

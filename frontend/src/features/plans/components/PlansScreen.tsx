@@ -1,4 +1,5 @@
 import { memo, useMemo, useRef, useState } from "react";
+import { useKeptState } from "@/hooks/useKeptState";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
@@ -123,14 +124,14 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
-  const [pickedTab, setPickedTab] = useState<PlanTab | null>(null);
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState<SortOption>("az");
+  const [pickedTab, setPickedTab] = useKeptState<PlanTab | null>("plans.tab", null);
+  const [search, setSearch] = useKeptState("plans.search", "");
+  const [sort, setSort] = useKeptState<SortOption>("plans.sort", "az");
   const [showSort, setShowSort] = useState(false);
   /** The plan opened beside the active one (ADR 081): undefined = nothing chosen yet, null = closed. */
-  const [pickedPlan, setPickedPlan] = useState<string | null | undefined>(undefined);
+  const [pickedPlan, setPickedPlan] = useKeptState<string | null | undefined>("plans.open", undefined);
   const topRef = useRef<HTMLDivElement>(null);
-  const [audience, setAudience] = useState<AudienceFilter>("all");
+  const [audience, setAudience] = useKeptState<AudienceFilter>("plans.audience", "all");
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
   const [copyFrom, setCopyFrom] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [newPlanOpen, setNewPlanOpen] = useState(false);
@@ -146,7 +147,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const userId = user?.id ?? "";
 
   const tabPlans = planTabs(plans, userId);
-  // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
+  // No tab picked yet: open on the first non-empty one (#123). A picked one is kept until logout.
   const activeTab = pickedTab ?? defaultPlanTab({ mine: tabPlans.mine.length, builtin: tabPlans.builtin.length });
 
   const tabs: { id: PlanTab; label: string }[] = [
@@ -314,6 +315,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         onClose={() => setNewPlanOpen(false)}
         onCreate={(name) => {
           setNewPlanOpen(false);
+          setPickedTab("mine");
           onCreatePlan(name);
         }}
       />

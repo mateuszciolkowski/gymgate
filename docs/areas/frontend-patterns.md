@@ -14,6 +14,8 @@ Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (no Red
 - **Temp IDs.** Offline-created entities get a `temp_*` id; `idMappingRef` / `SyncManager` remap them to real server IDs after a successful response.
 - **Refs mirror state.** Action callbacks read from `*Ref.current` (not state) to stay dependency-free and read values synchronously.
 - **SPA router without a library.** `useNavigation` + `useState<Screen>` (screens: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
+- **Filters of a tab use `useKeptState`, not `useState`.** Opening a sub-screen unmounts the tab screen, so plain state is gone after "Wróć". The values live in `AuthenticatedApp` until logout; the native app keeps its tabs mounted and needs nothing.
+- **A tap that starts a smooth scroll ignores `onScroll` until the target.** The first scroll events still report the old page; writing them back to state made the exercise tabs flicker (`StatsExerciseDetailScreen`).
 
 Add-exercise-to-workout flow:
 
@@ -100,6 +102,8 @@ Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (bez Re
 - **Tymczasowe ID.** Encje utworzone offline dostają id `temp_*`; `idMappingRef` / `SyncManager` mapują je na prawdziwe ID z serwera po udanej odpowiedzi.
 - **Refy odzwierciedlają stan.** Callbacki akcji czytają z `*Ref.current` (nie ze stanu), żeby nie mieć zależności i odczytywać wartości synchronicznie.
 - **Router SPA bez biblioteki.** `useNavigation` + `useState<Screen>` (ekrany: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
+- **Filtry zakładki używają `useKeptState`, a nie `useState`.** Otwarcie podrzędnego ekranu odmontowuje ekran zakładki, więc zwykły stan znika po „Wróć”. Wartości żyją w `AuthenticatedApp` do wylogowania; apka natywna trzyma zakładki zamontowane i nic takiego nie potrzebuje.
+- **Stuknięcie, które uruchamia płynne przewijanie, pomija `onScroll` aż do celu.** Pierwsze zdarzenia przewijania podają jeszcze starą stronę; zapisywanie ich do stanu powodowało miganie zakładek ćwiczenia (`StatsExerciseDetailScreen`).
 
 Przepływ dodawania ćwiczenia do treningu:
 
