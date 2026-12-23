@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import fixture from "../../../../../shared/parity/historyFilter.json";
+import { KeptStateContext } from "@/hooks/useKeptState";
 import { TrainingsScreen } from "./TrainingsScreen";
 
 const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
@@ -63,6 +64,18 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Przysiad" }));
     expect(cards()).toHaveLength(5);
     expect(screen.queryByRole("group", { name: "Ustawione filtry" })).toBeNull();
+  });
+
+  it("filters stay after a workout was open", () => {
+    const store = new Map<string, unknown>();
+    const list = () => render(<KeptStateContext.Provider value={store}><TrainingsScreen onSelectWorkout={vi.fn()} /></KeptStateContext.Provider>);
+    const first = list();
+    openFilters();
+    pick("Ćwiczenie", "Przysiad");
+    first.unmount();
+    list();
+    expect(screen.getByRole("button", { name: "Filtruj · 1" })).toBeTruthy();
+    expect(cards()).toEqual(["Nogi"]);
   });
 
   it("a list is a second step: the arrow and Escape go back to the filters, 'Dowolne' clears it", () => {

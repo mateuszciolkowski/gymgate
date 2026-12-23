@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { KeptStateContext } from "@/hooks/useKeptState";
 import { ExerciseList } from "./ExerciseList";
 
 const ex = (id: string, name: string, muscleGroups: string[], creator?: { id: string }) => ({ id, name, muscleGroups, photos: [], creator });
@@ -50,6 +51,24 @@ describe("ExerciseList filters", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Biceps" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(headings()).toEqual(["Uginanie"]);
+  });
+
+  it("the tab keeps its filters and search after an exercise was open; a picker starts clean", () => {
+    const store = new Map<string, unknown>();
+    const open = (mode: "manage" | "select") =>
+      render(<KeptStateContext.Provider value={store}><ExerciseList mode={mode} /></KeptStateContext.Provider>);
+    const first = open("manage");
+    fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "ugin" } });
+    first.unmount();
+    const again = open("manage");
+    expect(headings()).toEqual(["Uginanie"]);
+    expect(screen.getByRole("button", { name: "Moje własne" }).getAttribute("aria-pressed")).toBe("true");
+    expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("ugin");
+    again.unmount();
+    open("select");
+    expect(headings()).toHaveLength(5);
   });
 
   it("'Wykonywane' with 'Moje własne'; empty state when nothing done (#304)", () => {

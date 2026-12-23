@@ -101,6 +101,17 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Historia" }));
     expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
     expect(pages.scrollTo).toHaveBeenCalledWith({ left: 600, behavior: "smooth" });
+    // The smooth scroll passes the first pages on its way: the tapped tab stays selected, without a flicker.
+    for (const left of [4, 200, 450, 600]) {
+      pages.scrollLeft = left;
+      fireEvent.scroll(pages);
+      expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
+    }
+    // A finger that stops the scroll takes over at once.
+    fireEvent.click(screen.getByRole("tab", { name: "Osiągnięcia" }));
+    fireEvent.touchStart(pages);
+    fireEvent.scroll(pages);
+    expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
     // A swipe: the page under the scroll position becomes the selected tab.
     pages.scrollLeft = 300;
     fireEvent.scroll(pages);

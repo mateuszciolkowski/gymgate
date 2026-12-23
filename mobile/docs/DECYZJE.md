@@ -396,3 +396,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-122 (2026-12-22) Ikona GymGate w PWA.** Prośba właściciela, tylko PWA: ten sam znak co ikona apki zamiast tymczasowych dwóch kół, także na ekranie początkowym iPhone'a.
 
 **D-123 (2026-12-22) Znak GymGate zamiast pucharu na ekranach logowania.** Ciąg dalszy D-122, oba klienty: ten sam kształt co ikona apki, narysowany w kolorze motywu.
+
+**D-124 (2026-12-23) PWA pamięta filtry po powrocie z ćwiczenia, treningu i planu.** Zgłoszenie właściciela. Ćwiczenia, Historia i Plany trzymają filtry, wyszukiwanie i kolejność do wylogowania albo przeładowania strony, jak apka, która nie zamyka zakładek. Wybór ćwiczenia do treningu lub planu zawsze zaczyna się bez filtrów. W PWA stuknięta zakładka ćwiczenia („Trend”, „Historia”…) nie miga już w drodze do swojej strony; w apce tego błędu nie było.
