@@ -94,8 +94,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 085 | [Pounds on the machines the user picks, storage in kg](085-pounds-per-machine.md) |
 | 086 | [Statistics in one unit, kg or lb, and the list of machines in lb](086-one-unit-for-statistics.md) (partly supersedes 085) |
 | 087 | ["Wpisz sam" starts from the last values, rows count sets done](087-own-set-starts-from-last-values.md) (partly supersedes 076, 047 and 080) |
+| 088 | [The drop note is calm and names the weight to go back to](088-drop-note-is-calm.md) (supersedes 062 in part) |
 
-Next free number: 088
+Next free number: 089
 
 ---
 
@@ -198,5 +199,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 085 | [Funty na wybranych maszynach, zapis w kg](085-pounds-per-machine.md) |
 | 086 | [Statystyki w jednej jednostce, kg albo lb, i lista maszyn w lb](086-one-unit-for-statistics.md) (częściowo zastępuje 085) |
 | 087 | [„Wpisz sam” zaczyna od ostatnich wartości, wiersze liczą zrobione serie](087-own-set-starts-from-last-values.md) (częściowo zastępuje 076, 047 i 080) |
+| 088 | [Notatka o spadku jest spokojna i podaje ciężar, do którego wrócić](088-drop-note-is-calm.md) (częściowo zastępuje 062) |
 
-Następny wolny numer: 088
+Następny wolny numer: 089

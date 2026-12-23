@@ -142,8 +142,8 @@ export function HomeScreen() {
       <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Twoje osiągnięcia</Text>
       <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
       {dip ? (
-        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: `${c.error}1F`, borderColor: `${c.error}66` }]}>
-          <Text style={[styles.hintTitle, { color: c.error }]}>{dip.title}</Text>
+        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <Text style={[styles.hintTitle, { color: c.text }]}>{dip.title}</Text>
           <Text style={[styles.hintDetail, { color: c.textSub }]}>{dip.detail}</Text>
         </View>
       ) : null}

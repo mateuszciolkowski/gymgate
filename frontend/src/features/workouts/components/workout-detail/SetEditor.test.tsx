@@ -29,6 +29,23 @@ describe("number pad of the set editor (#262)", () => {
     expect(onConfirm).toHaveBeenCalledWith(72.5, 10);
   });
 
+  it("scrolls the editor above the open pad again when it grows, e.g. by the error line (#479)", () => {
+    setTouch(true);
+    let resized = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal("ResizeObserver", class { constructor(cb: () => void) { resized = cb; } observe() {} disconnect = disconnect; });
+    const reveal = vi.fn();
+    const had = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = reveal;
+    renderEditor();
+    expect(reveal).toHaveBeenCalledTimes(1);
+    resized();
+    expect(reveal).toHaveBeenCalledTimes(2);
+    fireEvent.blur(field("Ciężar (kg)"));
+    expect(disconnect).toHaveBeenCalled();
+    Element.prototype.scrollIntoView = had;
+  });
+
   it("hides when the field loses focus and gives the page its space back", () => {
     setTouch(true);
     renderEditor();

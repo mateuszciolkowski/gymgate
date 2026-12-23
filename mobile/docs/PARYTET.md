@@ -853,3 +853,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] DE1 Ćwiczenia, Historia i Plany zachowują filtry po powrocie z podrzędnego ekranu — `ExerciseList.test.tsx`, `TrainingsScreen.test.tsx`, `AuthenticatedApp.test.tsx` (PWA); apka trzyma zakładki w pamięci
 - [x] DE2 Stuknięta zakładka na ekranie ćwiczenia nie miga — `StatsExerciseDetailScreen.test.tsx` (PWA); apka zmienia zakładkę dopiero po zatrzymaniu przewijania
+
+## DF. Karta „Ostatnio słabiej” i edytor nad klawiaturą (ADR 088, D-125, D-126, D-127)
+
+- [~] DF1 „Ostatnio słabiej” w neutralnych kolorach, z ciężarem, do którego wrócić — fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DF2 Edytor serii z linijką błędu przewija się nad klawiaturę — `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
