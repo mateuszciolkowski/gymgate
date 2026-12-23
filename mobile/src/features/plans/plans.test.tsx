@@ -116,7 +116,8 @@ describe("PlansScreen", () => {
     const mine = listAllPlans(ctx.db).find((p) => p.name === "Mój plan");
     expect(mine).toMatchObject({ creatorUserId: ctx.userId, isPublic: false });
     expect(mine!.items.map((i) => i.exerciseId)).toEqual(["e1"]);
-    expect(screen.getByTestId(`plan-start-${mine!.id}`)).toBeOnTheScreen(); // "Moje" tab, the copy open
+    expect(getProfile(ctx.db)?.activePlanKey).toBe(mine!.id);
+    expect(screen.getByTestId("plan-start-today")).toBeOnTheScreen(); // "Moje" tab, the copy open as the active plan
     expect(screen.queryByTestId("plans-audience-all")).toBeNull();
   });
 
@@ -314,6 +315,13 @@ describe("plans with days (ADR 065)", () => {
     expect(mine.map((p) => [p.name, p.dayName, p.dayOrder]).sort()).toEqual([["Mój FBW - Trening A", "Trening A", 0], ["Mój FBW - Trening B", "Trening B", 1]]);
     expect(new Set(mine.map((p) => p.programId)).size).toBe(1);
     expect(screen.getByTestId(`program-${mine[0]!.programId}`)).toBeOnTheScreen(); // "Moje"
+    expect(getProfile(ctx.db)?.activePlanKey).toBe(mine[0]!.programId); // the first plan becomes the active one
+
+    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("plan-copy-fbw"));
+    await fireEvent.press(screen.getByTestId("plan-copy-submit"));
+    expect(listAllPlans(ctx.db).filter((p) => p.creatorUserId === ctx.userId)).toHaveLength(4);
+    expect(getProfile(ctx.db)?.activePlanKey).toBe(mine[0]!.programId); // an active plan stays active
   });
 
   it("the form has no plan-name field: a new day of a plan saves its plan, day name and the next order", async () => {

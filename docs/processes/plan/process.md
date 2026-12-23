@@ -62,7 +62,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    „Zacznij z tym planem”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
    when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
    private copy (of every day, for a plan with days) with the same exercises, order, alternatives and supersets; the user lands on
-   „Moje” with „Utworzono plan „…””. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
+   „Moje” with „Utworzono plan „…””. The copy becomes the active plan when none is. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
    to 50 different exercises in the order they will be done. Each exercise can get up to two
    alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
@@ -313,7 +313,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
    (wszystkich dni, gdy to plan z dniami)
    z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”
-   z „Utworzono plan „…””. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
+   z „Utworzono plan „…””. Kopia staje się aktywnym planem, gdy żadnego nie ma. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
    w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
    do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); wybór pokazuje najpierw inne
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia

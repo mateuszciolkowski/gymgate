@@ -66,6 +66,14 @@ describe("workout.service", () => {
     expect(workoutRepo.setActiveWorkout).not.toHaveBeenCalled();
   });
 
+  it("startTime: keeps the client's start, never in the future, and ignores a wrong clock", () => {
+    const now = new Date("2026-12-23T12:00:00Z");
+    expect(workoutService.startTime(undefined, now)).toBeUndefined();
+    expect(workoutService.startTime("2026-12-23T11:20:00Z", now)).toEqual(new Date("2026-12-23T11:20:00Z"));
+    expect(workoutService.startTime("2026-12-23T13:00:00Z", now)).toEqual(now);
+    expect(workoutService.startTime("2026-10-01T12:00:00Z", now)).toBeUndefined();
+  });
+
   it("createWorkout: a plan version the server does not have is clamped to the current one", async () => {
     vi.spyOn(PlanService.prototype, "getPlanById").mockResolvedValue({ id: "p1", currentVersion: 2 } as any);
     vi.mocked(workoutRepo.createWorkoutWithActiveGuard).mockResolvedValue({ workout: { id: "w" } as any, reused: false });

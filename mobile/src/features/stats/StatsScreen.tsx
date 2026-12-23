@@ -11,9 +11,12 @@ import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
-import { weightText } from "@/domain/weightUnit";
+import { weightText, type WeightUnit } from "@/domain/weightUnit";
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
+/** "60 kg", or "12 powt." for a set without load, where "0 kg" would say nothing (ADR 039). */
+const loadText = (weight: string, reps: number, unit: WeightUnit) => (Number(weight) > 0 ? weightText(weight, unit) : `${reps} powt.`);
+
 export function StatsScreen() {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -21,7 +24,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, stats, current, names, muscles, muscleSets } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, mostReps, current, names, muscles, muscleSets } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -38,13 +41,13 @@ export function StatsScreen() {
   const cards: Array<{ label: string; value: number; sub: string; icon: IconName; hi?: boolean }> =
     [
       {
-        label: "Miesiąc",
+        label: "Ostatni miesiąc",
         value: overview.workoutsLastMonth,
         sub: "treningów",
         icon: "statFlame",
         hi: true,
       },
-      { label: "Ten rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
+      { label: "Ostatni rok", value: overview.workoutsLastYear, sub: "treningów", icon: "statBars" },
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
     ];
 
@@ -141,7 +144,7 @@ export function StatsScreen() {
           {list.map((s) => {
             const cur = current.get(s.exerciseId);
             const hasData = !showCurrent || !!cur;
-            const weight = showCurrent ? (cur ? weightText(cur.weight, unit) : "—") : weightText(s.maxWeight, unit);
+            const weight = showCurrent ? (cur ? loadText(cur.weight, cur.reps, unit) : "—") : loadText(s.maxWeight, mostReps.get(s.exerciseId) ?? s.maxWeightReps, unit);
             return (
               <Pressable
                 key={s.exerciseId}

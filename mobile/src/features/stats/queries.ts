@@ -31,7 +31,10 @@ export function useStats(active = true) {
       }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const goals = goalHistory(getProfile(db)?.weeklyGoals);
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats: allExerciseStats(rows), current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()) };
+      const stats = allExerciseStats(rows);
+      // Exercises done without load: the record is the most reps in one set, not "0 kg" (ADR 039).
+      const mostReps = new Map(stats.filter((s) => !Number(s.maxWeight)).map((s) => [s.exerciseId, bodyweightRecord(rows, s.exerciseId)?.reps ?? s.maxWeightReps]));
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats, mostReps, current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()) };
     }, []),
     active,
   );

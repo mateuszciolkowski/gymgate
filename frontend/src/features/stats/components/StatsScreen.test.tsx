@@ -7,11 +7,12 @@ import { StatsScreen } from "./StatsScreen";
 let workouts: Array<{ id: string; status: string; workoutDate: string; createdAt: string; items: never[] }> = [];
 const w = (id: string, workoutDate: string, status = "COMPLETED") => ({ id, status, workoutDate, createdAt: workoutDate, items: [] });
 
+let stats: object[] = [];
 let weeklyGoals: GoalPeriod[] | null = null;
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { weeklyGoals } }) }));
 vi.mock("@/contexts/data", () => ({
   useStatsData: () => ({
-    stats: [],
+    stats,
     overview: { workoutsLastMonth: 4, workoutsLastYear: 20, totalSets: 100 },
     workouts,
   }),
@@ -110,5 +111,30 @@ describe("StatsScreen entry 'Ciężary na siłowniach' (#401)", () => {
     expect(list.compareDocumentPosition(entry) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(entry);
     expect(open).toHaveBeenCalled();
+  });
+});
+
+describe("StatsScreen records", () => {
+  afterEach(() => {
+    cleanup();
+    stats = [];
+  });
+
+  it("shows repetitions instead of 0 kg for an exercise without load; the tiles say what they count", () => {
+    const sets = (...reps: number[]) => reps.map((repetitions, i) => ({ setNumber: i + 1, weight: "0", repetitions }));
+    const done = (id: string, date: string, reps: number[]) => ({ ...w(id, date), items: [{ exerciseId: "pull", sets: sets(...reps) }] });
+    workouts = [done("b", at(12), [7, 6]), done("a", at(5), [8, 11])] as never;
+    stats = [
+      { id: "s1", exerciseId: "bench", maxWeight: "92.5", maxWeightReps: 5, exercise: { name: "Wyciskanie" } },
+      { id: "s2", exerciseId: "pull", maxWeight: "0", maxWeightReps: 8, exercise: { name: "Podciąganie" } },
+    ];
+    render(<StatsScreen onOpenExerciseDetails={() => {}} />);
+    const row = (name: string) => screen.getByText(name).closest("button")!.textContent;
+    expect(row("Wyciskanie")).toContain("92,5 kg");
+    expect(row("Podciąganie")).toContain("11 powt.");
+    fireEvent.click(screen.getByRole("button", { name: "Aktualne" }));
+    expect(row("Podciąganie")).toContain("7 powt.");
+    expect(screen.getByTestId("stat-card-Ostatni miesiąc")).toBeTruthy();
+    expect(screen.getByTestId("stat-card-Ostatni rok")).toBeTruthy();
   });
 });

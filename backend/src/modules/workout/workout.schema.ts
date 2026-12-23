@@ -28,6 +28,8 @@ const createWorkoutBody = z.object({
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
+  // When the workout really began: the PWA sends it for one started offline, else the timer restarts at the sync.
+  startedAt: z.string().datetime().optional(),
 });
 
 export const createWorkoutSchema = z.object({

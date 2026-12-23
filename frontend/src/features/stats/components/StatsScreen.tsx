@@ -6,7 +6,8 @@ import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { StreakButton } from "./StreakButton";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { useStatsUnit } from "@/utils/weightUnitStore";
-import { weightText } from "@/utils/weightUnit";
+import { weightText, type WeightUnit } from "@/utils/weightUnit";
+import { bodyweightRecord } from "@/utils/strengthMetrics";
 
 interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
@@ -32,6 +33,9 @@ function computeFirstSetWeightMap(workouts: Workout[]): Map<string, { weight: st
   return map;
 }
 
+/** "60 kg", or "12 powt." for a set without load, where "0 kg" would say nothing (ADR 039). */
+const loadText = (weight: string, reps: number, unit: WeightUnit) => (Number(weight) > 0 ? weightText(weight, unit) : `${reps} powt.`);
+
 export const StatsScreen = memo(function StatsScreen({
   onOpenExerciseDetails,
   onOpenGymWeights,
@@ -56,7 +60,7 @@ export const StatsScreen = memo(function StatsScreen({
 
   const statCards: Array<{ label: string; value: number; sublabel: string; icon: ReactNode; highlight?: boolean }> = [
     {
-      label: "Miesiąc",
+      label: "Ostatni miesiąc",
       value: overview?.workoutsLastMonth ?? 0,
       sublabel: "treningów",
       icon: (
@@ -67,7 +71,7 @@ export const StatsScreen = memo(function StatsScreen({
       highlight: true,
     },
     {
-      label: "Ten rok",
+      label: "Ostatni rok",
       value: overview?.workoutsLastYear ?? 0,
       sublabel: "treningów",
       icon: (
@@ -188,8 +192,8 @@ export const StatsScreen = memo(function StatsScreen({
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
             const displayWeight = showCurrent
-              ? (current ? weightText(current.weight, unit) : "—")
-              : weightText(entry.maxWeight, unit);
+              ? (current ? loadText(current.weight, current.reps, unit) : "—")
+              : loadText(entry.maxWeight, bodyweightRecord(workouts, entry.exerciseId)?.reps ?? entry.maxWeightReps, unit);
             const hasData = !showCurrent || !!current;
 
             return (

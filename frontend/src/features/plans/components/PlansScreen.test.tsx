@@ -402,6 +402,7 @@ describe("PlansScreen plans with days (ADR 065)", () => {
 
   it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
     data.duplicatePlan.mockClear();
+    auth.setActivePlanKey.mockClear();
     const builtin = { creatorUserId: null, audience: "FEMALE" };
     data.plans = [day("fb", "fk", "FBW Kobieta", "Trening B", 1, builtin), day("fa", "fk", "FBW Kobieta", "Trening A", 0, builtin), plan("own", "FBW Kobieta - Trening B")] as never;
     renderScreen();
@@ -418,6 +419,23 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect([idA, nameA, idB, nameB]).toEqual(["fa", "Mój FBW - Trening A", "fb", "Mój FBW - Trening B"]);
     expect(groupA).toEqual(groupB);
     expect(groupA.programName).toBe("Mój FBW");
+    // The first plan becomes the active one, so Start shows it.
+    await vi.waitFor(() => expect(auth.setActivePlanKey).toHaveBeenCalledExactlyOnceWith(groupA.programId));
+  });
+
+  it("a copied plan does not replace the active one", async () => {
+    data.duplicatePlan.mockClear();
+    auth.setActivePlanKey.mockClear();
+    auth.user = { ...auth.user, activePlanKey: "own" };
+    data.plans = [plan("f", "FBW", { creatorUserId: null }), plan("own", "Mój")] as never;
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Zacznij z tym planem" }));
+    fireEvent.click(screen.getByRole("button", { name: "Utwórz plan" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(data.duplicatePlan).toHaveBeenCalledOnce();
+    expect(auth.setActivePlanKey).not.toHaveBeenCalled();
+    auth.user = { ...auth.user, activePlanKey: null };
   });
 });
 
