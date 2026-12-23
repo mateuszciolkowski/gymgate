@@ -8,22 +8,26 @@ interface ConfirmModalProps {
   /** The question; null keeps the dialog closed. */
   message: string | null;
   confirmLabel: string;
+  /** "danger" (default) for what cannot be undone. */
+  confirmVariant?: "danger" | "primary";
+  /** "Anuluj" by default. */
+  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 }
 
-/** Question before a delete that cannot be undone (#201, ADR 023, PWA ConfirmModal). */
-export function ConfirmModal({ title, message, confirmLabel, onConfirm, onClose }: ConfirmModalProps) {
+/** Question before a delete that cannot be undone (#201, ADR 023) or another big step (PWA ConfirmModal). */
+export function ConfirmModal({ title, message, confirmLabel, confirmVariant = "danger", cancelLabel = "Anuluj", onConfirm, onClose }: ConfirmModalProps) {
   const { theme } = useTheme();
   return (
     <Modal isOpen={message !== null} onClose={onClose} title={title} maxWidth="sm">
       <Text style={[styles.message, { color: theme.colors.textSub }]}>{message}</Text>
       <View style={styles.buttons}>
-        <Button variant="danger" testID="confirm-yes" onPress={onConfirm}>
+        <Button variant={confirmVariant} testID="confirm-yes" onPress={onConfirm}>
           {confirmLabel}
         </Button>
         <Button variant="secondary" testID="confirm-no" onPress={onClose}>
-          Anuluj
+          {cancelLabel}
         </Button>
       </View>
     </Modal>

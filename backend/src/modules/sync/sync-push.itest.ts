@@ -149,6 +149,32 @@ describe("POST /api/sync/push", () => {
       expect(await prisma.exercisePendingNote.count()).toBe(0);
     });
 
+    it("workout.reopen: trening znów w trakcie i aktywny, statystyki bez niego; ponowne zakończenie je przywraca (ADR 089)", async () => {
+      const exercise = await createTestExercise(null);
+      const { id: workoutId, create } = workoutOps();
+      const itemId = uuid();
+      await pushOk(user, [
+        create,
+        op("item.add", { id: itemId, workoutId, exerciseId: exercise.id, orderInWorkout: 1 }),
+        op("set.add", { id: uuid(), itemId, setNumber: 1, weight: 50, repetitions: 5 }),
+        op("workout.complete", { id: workoutId, durationSeconds: 600 }, iso(-20)),
+      ]);
+      expect((await get(user, "/api/workouts/active")).body.data.activeWorkoutId).toBeNull();
+
+      const old = await pushOk(user, [op("workout.reopen", { id: workoutId }, iso(-600))]);
+      expect(old[0]!.status).toBe("superseded");
+
+      const reopened = await pushOk(user, [op("workout.reopen", { id: workoutId }, iso(-10))]);
+      expect(reopened[0]!.status).toBe("applied");
+      expect((await get(user, `/api/workouts/${workoutId}`)).body.data.status).toBe("DRAFT");
+      expect((await get(user, "/api/workouts/active")).body.data.activeWorkoutId).toBe(workoutId);
+      expect((await get(user, "/api/workouts/stats/all")).body.data).toHaveLength(0);
+
+      await pushOk(user, [op("workout.complete", { id: workoutId, durationSeconds: 900 }, iso(-5))]);
+      expect((await get(user, "/api/workouts/stats/all")).body.data[0]).toMatchObject({ maxWeight: "50", totalWorkouts: 1 });
+      expect((await get(user, "/api/workouts/active")).body.data.activeWorkoutId).toBeNull();
+    });
+
     it("edycja serii w zakończonym treningu przebudowuje statystyki, usunięcie treningu je czyści", async () => {
       const exercise = await createTestExercise(null);
       const { id: workoutId, create } = workoutOps();
@@ -620,6 +646,7 @@ describe("POST /api/sync/push", () => {
       const r = await pushOk(user, [
         op("workout.update", { id: theirs.id, workoutName: "hack" }),
         op("workout.complete", { id: theirs.id, durationSeconds: 1 }),
+        op("workout.reopen", { id: theirs.id }),
         op("workout.delete", { id: theirs.id }),
         op("workout.skipPlanExercise", { id: theirs.id, exerciseId: exercise.id }),
         op("item.add", { id: uuid(), workoutId: theirs.id, exerciseId: exercise.id, orderInWorkout: 2 }),
@@ -630,8 +657,8 @@ describe("POST /api/sync/push", () => {
         op("set.delete", { id: setId }),
         op("workout.create", { id: theirs.id, workoutDate: iso(), startedAt: iso(-1000) }),
       ]);
-      expect(statuses(r)).toEqual(Array(11).fill("rejected"));
-      expect(r.map((x) => x.code)).toEqual(Array(11).fill("forbidden"));
+      expect(statuses(r)).toEqual(Array(12).fill("rejected"));
+      expect(r.map((x) => x.code)).toEqual(Array(12).fill("forbidden"));
       expect(r.every((x) => x.current === null)).toBe(true);
       expect(await prisma.workoutSet.findUniqueOrThrow({ where: { id: setId } })).toEqual(snapshot);
       expect((await prisma.workout.findUniqueOrThrow({ where: { id: theirs.id } })).workoutName).toBe("Push A");

@@ -858,3 +858,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DF1 „Ostatnio słabiej” w neutralnych kolorach, z ciężarem, do którego wrócić — fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] DF2 Edytor serii z linijką błędu przewija się nad klawiaturę — `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DG. Pytanie przed zakończeniem i powrót do treningu (ADR 089, D-128)
+
+- [~] DG1 „Zakończyć trening?” z tym, co zostało z planu — fixture `nextExercise.json` (`finish`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DG2 „Wróć do treningu” w podsumowaniu, także offline — `useWorkoutCompletion.test.ts`, `DataContext.test.tsx` (PWA), `workoutFlow.test.tsx`, `repositories.test.ts` (apka), `sync-push.itest.ts` (serwer); apka na urządzeniu niesprawdzona

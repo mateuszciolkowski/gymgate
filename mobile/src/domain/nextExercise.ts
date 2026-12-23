@@ -1,4 +1,5 @@
 // Identical in the PWA (frontend/src/utils/nextExercise.ts); fixture shared/parity/nextExercise.json.
+import { exercisesWord, setsWord } from "./formatters";
 import { supersetDisplayOrder } from "./superset";
 
 export interface PlannedItem {
@@ -27,4 +28,15 @@ export function nextOpenItem(items: readonly PlannedItem[], after: string | null
   const order = supersetDisplayOrder(items).map((i) => items[i]!);
   const from = order.findIndex((i) => i.key === after) + 1;
   return [...order.slice(from), ...order.slice(0, from)].find((i) => i.key !== after && !isDone(i))?.key ?? null;
+}
+
+/**
+ * What is still to do, asked about before "Zakończ trening" of a workout from a plan (ADR 089); null when nothing is.
+ * `notAdded`: plan exercises neither in the workout nor skipped. An exercise with a set counts its missing sets.
+ */
+export function finishQuestion(items: readonly PlannedItem[], notAdded: number): string | null {
+  const exercises = notAdded + items.filter((i) => i.sets === 0 && !isDone(i)).length;
+  const sets = items.filter((i) => i.sets > 0).reduce((sum, i) => sum + Math.max(0, i.target - i.sets), 0);
+  const left = [exercises > 0 && `${exercises} ${exercisesWord(exercises)}`, sets > 0 && `${sets} ${setsWord(sets)}`].filter(Boolean);
+  return left.length > 0 ? `Do końca planu: ${left.join(" i ")}.` : null;
 }

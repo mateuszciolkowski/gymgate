@@ -13,11 +13,15 @@ interface Params {
   pendingSetDelete: PendingSetDelete | null;
   flushPendingSetDelete: () => void;
   completeWorkout: (durationSeconds?: number) => Promise<unknown>;
+  reopenWorkout: () => Promise<unknown>;
   deleteExercise: (itemId: string) => Promise<unknown>;
   onBack: () => void;
 }
 
-/** "Zakończ trening": the empty-exercises check (#202), completion and the summary; a vanished workout sends the user back. */
+/**
+ * "Zakończ trening": the empty-exercises check (#202) or the question about the rest of the plan (ADR 089), completion,
+ * the summary and the way back from it; a vanished workout sends the user back.
+ */
 export function useWorkoutCompletion({
   workout,
   workoutId,
@@ -26,12 +30,15 @@ export function useWorkoutCompletion({
   pendingSetDelete,
   flushPendingSetDelete,
   completeWorkout,
+  reopenWorkout,
   deleteExercise,
   onBack,
 }: Params) {
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const [emptyExercises, setEmptyExercises] = useState<{ id: string; name: string }[] | null>(null);
+  const [question, setQuestion] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
+  const [reopening, setReopening] = useState(false);
 
   const finishWorkout = async (items: Workout["items"]) => {
     try {
@@ -48,8 +55,14 @@ export function useWorkoutCompletion({
     }
   };
 
-  const handleCompleteWorkout = async () => {
+  /** `left`: what is still to do in the plan; asked first, unless the sheet with the empty exercises asks already. */
+  const handleCompleteWorkout = async (left: string | null = null) => {
+    setQuestion(null);
     if (!workout) return;
+    if (left && prepareCompletion(workout.items, pendingSetDelete, () => {}).ok) {
+      setQuestion(left);
+      return;
+    }
     // The set in its undo window counts as deleted: check and summarise the post-delete state, commit the delete first.
     const ready = prepareCompletion(workout.items, pendingSetDelete, flushPendingSetDelete);
     if (!ready.ok) {
@@ -83,8 +96,25 @@ export function useWorkoutCompletion({
     }
   };
 
+  const handleReopen = async () => {
+    setReopening(true);
+    try {
+      await reopenWorkout();
+      setSummary(null);
+    } catch (error) {
+      if (error instanceof WorkoutNotFoundError) onBack();
+      else showToast("Nie udało się wrócić do treningu");
+    } finally {
+      setReopening(false);
+    }
+  };
+
   return {
     summary,
+    question,
+    closeQuestion: () => setQuestion(null),
+    reopening,
+    handleReopen,
     emptyExercises,
     finishing,
     closeEmptyExercises: () => setEmptyExercises(null),

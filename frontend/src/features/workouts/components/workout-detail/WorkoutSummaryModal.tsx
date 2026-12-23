@@ -10,6 +10,9 @@ interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
   /** "Gotowe", the close button, Escape and a backdrop click all end here. */
   onClose: () => void;
+  /** "Wróć do treningu": the workout is in progress again (ADR 089). */
+  onReopen: () => void;
+  reopening?: boolean;
 }
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
@@ -28,7 +31,7 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 }
 
 /** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
-export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose }: WorkoutSummaryModalProps) {
+export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
   if (!summary) return null;
   const { totals } = summary;
   const cheer = summaryCheer(totals);
@@ -82,10 +85,14 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           </ul>
         </section>
 
-
-        <Button variant="primary" size="md" fullWidth onClick={onClose}>
-          Gotowe
-        </Button>
+        <div className="flex flex-col gap-2.5">
+          <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
+            Gotowe
+          </Button>
+          <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie..." onClick={onReopen}>
+            Wróć do treningu
+          </Button>
+        </div>
       </div>
     </Modal>
   );

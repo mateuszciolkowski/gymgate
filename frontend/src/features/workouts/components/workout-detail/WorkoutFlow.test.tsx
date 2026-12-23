@@ -22,6 +22,7 @@ const fake = vi.hoisted(() => {
     setItemsSuperset: vi.fn(),
     updatePlan: vi.fn(),
     createPlan: vi.fn(),
+    reopenWorkout: vi.fn(),
   };
 });
 
@@ -58,6 +59,7 @@ vi.mock("@/contexts/data", () => ({
       setItemsSuperset: fake.setItemsSuperset,
       updateWorkout: vi.fn(),
       completeWorkout: vi.fn(),
+      reopenWorkout: fake.reopenWorkout,
     };
   },
 }));
@@ -119,6 +121,42 @@ const key = (n: number) => String(fake.state.items[n]!.id);
 const saveSet = async () => {
   await act(async () => fireEvent.click(screen.getByTestId("set-choice-last")));
 };
+
+describe("finishing a workout from a plan (ADR 089)", () => {
+  const finish = async () => { await act(async () => fireEvent.click(screen.getByRole("button", { name: "Zakończ trening" }))); };
+
+  it("asks when something of the plan is left; the question does not finish", async () => {
+    seed({ bench: 3, fly: 1 }, "p1");
+    renderScreen();
+    await finish();
+    expect(screen.getByText("Do końca planu: 1 ćwiczenie i 2 serie.")).toBeTruthy();
+    expect(screen.queryByTestId("workout-summary")).toBeNull();
+    const buttons = screen.getAllByRole("button", { name: "Zakończ trening" });
+    await act(async () => fireEvent.click(buttons[buttons.length - 1]!));
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+  });
+
+  it("does not ask when all is done, nor without a plan", async () => {
+    seed({ bench: 3, fly: 3, squat: 3 }, "p1");
+    renderScreen();
+    await finish();
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+    cleanup();
+    seed({ bench: 1 });
+    renderScreen();
+    await finish();
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
+  });
+
+  it("'Wróć do treningu' in the summary reopens the workout", async () => {
+    seed({ bench: 1 });
+    renderScreen();
+    await finish();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wróć do treningu" })));
+    expect(fake.reopenWorkout).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("workout-summary")).toBeNull();
+  });
+});
 
 describe("a workout in progress leads from one exercise to the next (ADR 076)", () => {
   it("opens the first unfinished exercise and shows how many are done", () => {

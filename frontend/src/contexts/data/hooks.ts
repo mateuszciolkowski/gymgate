@@ -75,6 +75,7 @@ export function useWorkoutData(id: string) {
     updateSet,
     deleteSet,
     completeWorkout,
+    reopenWorkout,
     updateWorkout,
     refreshWorkout,
     isLoading,
@@ -105,6 +106,7 @@ export function useWorkoutData(id: string) {
       updateExerciseNotes: (itemId: string, notes: string) =>
         updateWorkoutItem(id, itemId, { notes }),
       completeWorkout: (durationSeconds?: number) => completeWorkout(id, durationSeconds),
+      reopenWorkout: () => reopenWorkout(id),
       updateWorkout: (data: Record<string, unknown>) => updateWorkout(id, data),
     }),
     [
@@ -118,6 +120,7 @@ export function useWorkoutData(id: string) {
       updateSet,
       deleteSet,
       completeWorkout,
+      reopenWorkout,
       updateWorkout,
       refreshWorkout,
     ],

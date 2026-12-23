@@ -6,6 +6,7 @@ diagrams:
   - stage-during
   - stage-finish
   - stage-after
+  - stage-reopen
 collection: workout.postman_collection.json
 statuses: backend/prisma/schema.prisma:WorkoutStatus
 code:
@@ -46,9 +47,10 @@ code:
 
 Pictures: [`overview`](diagrams/en/overview.svg) for the whole process, then one per big stage:
 [`stage-start`](diagrams/en/stage-start.svg), [`stage-during`](diagrams/en/stage-during.svg),
-[`stage-finish`](diagrams/en/stage-finish.svg), [`stage-after`](diagrams/en/stage-after.svg)
+[`stage-finish`](diagrams/en/stage-finish.svg), [`stage-after`](diagrams/en/stage-after.svg),
+[`stage-reopen`](diagrams/en/stage-reopen.svg)
 (Polish: the same names under [pl](diagrams/pl/overview.svg)). A workout has one of two
-statuses: **in progress** or **finished**. It only ever moves from in progress to finished.
+statuses: **in progress** or **finished**. It moves from in progress to finished, and back only with "Wróć do treningu" in the summary.
 Both clients do the same steps; the PWA talks to the server at once, the app saves on the phone
 first and sends its changes when it is online.
 
@@ -90,12 +92,13 @@ first and sends its changes when it is online.
    Removing that exercise from the workout in progress, or that workout, keeps the note for the next time.
 5. **Finishing.** Both clients refuse to finish a workout without exercises, or with an
    exercise that has no set. When only some exercises lack sets, a sheet „Ćwiczenia bez serii”
-   offers to delete them and finish at once. When the workout in progress has had no activity for over two
+   offers to delete them and finish at once. Otherwise, when something of the plan is left, the client asks first
+   and says what ("Do końca planu: 1 ćwiczenie i 2 serie.", ADR 089). When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (time, exercises with sets and best
    set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
-   goes back to where finishing used to go. The abandoned-workout dialog shows no summary.
+   goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
    place for a new workout. Only finished workouts count in the stats: while a workout is in
@@ -113,9 +116,9 @@ A workout (`Workout`, `status`: `DRAFT` or `COMPLETED`) holds exercises (`Workou
 their sets (`WorkoutSet`). The process is every way a workout is started, filled, finished,
 corrected and deleted, in both clients, and what the backend derives from it: the per-exercise
 stats (`ExerciseUserStats`), the note carry-over (`ExercisePendingNote`) and the pointer to the
-workout in progress (`User.activeWorkoutId`). The only status move is `DRAFT` → `COMPLETED`.
+workout in progress (`User.activeWorkoutId`). The status moves are `DRAFT` → `COMPLETED` and, from the summary, `COMPLETED` → `DRAFT`.
 
-Diagrams: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after` — the
+Diagrams: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after`, `stage-reopen` — the
 sources are `diagrams/<name>.diagram.toml`, the built `.bpmn` and `.svg` are in `diagrams/pl/`
 and `diagrams/en/` (see `../README.md`). Tests:
 [`e2e/workout.postman_collection.json`](e2e/workout.postman_collection.json).
@@ -145,6 +148,7 @@ missing one 404.
 | Correct a set | `PATCH /api/workouts/sets/{setId}` | `set.update` |
 | Delete a set | `DELETE /api/workouts/sets/{setId}` | `set.delete` |
 | Finish | `PATCH /api/workouts/{id}` with `status: COMPLETED` | `workout.complete` |
+| Go back to a finished workout | `PATCH /api/workouts/{id}` with `status: DRAFT` | `workout.reopen` |
 | Correct name, date, duration, notes | `PATCH /api/workouts/{id}` | `workout.update` |
 | Delete the workout | `DELETE /api/workouts/{id}` | `workout.delete` |
 
@@ -248,8 +252,10 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - Deleting a workout deletes its exercises and sets and recounts the stats of each of its
   exercises; a deleted workout answers `404 Trening nie znaleziony`. `workout.delete` and the
   other deletes of the app succeed when the record is already gone.
-- `PATCH /api/workouts/{id}` with `status: DRAFT` would reopen a finished workout and recount
-  its stats; neither client does it, and it is not drawn.
+- "Wróć do treningu" in the summary sends `status: DRAFT` (`workout.reopen` from the app): the
+  stats of its exercises are recounted without it and it becomes the workout in progress, also
+  when another one was. Notes already kept for next time stay. Its duration is counted anew when
+  it is finished again. A workout that is already in progress answers the app as `applied`.
 
 ## Side effects
 
@@ -302,9 +308,10 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 
 Rysunki: [`overview`](diagrams/pl/overview.svg) dla całego procesu, potem po jednym na duży etap:
 [`stage-start`](diagrams/pl/stage-start.svg), [`stage-during`](diagrams/pl/stage-during.svg),
-[`stage-finish`](diagrams/pl/stage-finish.svg), [`stage-after`](diagrams/pl/stage-after.svg)
+[`stage-finish`](diagrams/pl/stage-finish.svg), [`stage-after`](diagrams/pl/stage-after.svg),
+[`stage-reopen`](diagrams/pl/stage-reopen.svg)
 (po angielsku: te same nazwy w [en](diagrams/en/overview.svg)). Trening ma jeden z dwóch
-statusów: **w trakcie** albo **zakończony**. Przechodzi tylko z „w trakcie” do „zakończony”.
+statusów: **w trakcie** albo **zakończony**. Przechodzi z „w trakcie” do „zakończony”, a z powrotem tylko przez „Wróć do treningu” w podsumowaniu.
 Oba klienty robią te same kroki; PWA rozmawia z serwerem od razu, aplikacja zapisuje najpierw
 na telefonie i wysyła zmiany, gdy ma sieć.
 
@@ -345,12 +352,13 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    tam jeden raz. Usunięcie tego ćwiczenia z trwającego treningu albo całego treningu zostawia notatkę na następny raz.
 5. **Zakończenie.** Oba klienty nie pozwalają zakończyć treningu bez ćwiczeń ani z ćwiczeniem
    bez serii. Gdy tylko część ćwiczeń nie ma serii, okno „Ćwiczenia bez serii”
-   proponuje je usunąć i od razu zakończyć trening. Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
+   proponuje je usunąć i od razu zakończyć trening. W innym razie, gdy z planu coś zostało, klient najpierw pyta
+   i mówi co („Do końca planu: 1 ćwiczenie i 2 serie.”, ADR 089). Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (czas, ćwiczenia z seriami i najlepszą serią,
    sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
-   wcześniej prowadziło zakończenie. Okno porzuconego treningu nie pokazuje podsumowania.
+   wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
    trening. W statystykach liczą się tylko zakończone treningi: póki trening trwa, nic się tam
@@ -368,9 +376,9 @@ Trening (`Workout`, `status`: `DRAFT` albo `COMPLETED`) zawiera ćwiczenia (`Wor
 serie (`WorkoutSet`). Proces to każdy sposób, w jaki trening się zaczyna, wypełnia, kończy,
 poprawia i usuwa, w obu klientach, oraz to, co backend z niego wylicza: statystyki ćwiczeń
 (`ExerciseUserStats`), przenoszenie notatek (`ExercisePendingNote`) i wskaźnik trwającego
-treningu (`User.activeWorkoutId`). Jedyna zmiana statusu to `DRAFT` → `COMPLETED`.
+treningu (`User.activeWorkoutId`). Zmiany statusu to `DRAFT` → `COMPLETED` i, z podsumowania, `COMPLETED` → `DRAFT`.
 
-Diagramy: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after` — źródła to
+Diagramy: `overview`, `stage-start`, `stage-during`, `stage-finish`, `stage-after`, `stage-reopen` — źródła to
 `diagrams/<name>.diagram.toml`, zbudowane `.bpmn` i `.svg` są w `diagrams/pl/` i
 `diagrams/en/` (zobacz `../README.md`). Testy:
 [`e2e/workout.postman_collection.json`](e2e/workout.postman_collection.json).
@@ -400,6 +408,7 @@ brakujący 404.
 | Popraw serię | `PATCH /api/workouts/sets/{setId}` | `set.update` |
 | Usuń serię | `DELETE /api/workouts/sets/{setId}` | `set.delete` |
 | Zakończ | `PATCH /api/workouts/{id}` ze `status: COMPLETED` | `workout.complete` |
+| Wróć do zakończonego treningu | `PATCH /api/workouts/{id}` ze `status: DRAFT` | `workout.reopen` |
 | Popraw nazwę, datę, czas, notatki | `PATCH /api/workouts/{id}` | `workout.update` |
 | Usuń trening | `DELETE /api/workouts/{id}` | `workout.delete` |
 
@@ -502,8 +511,10 @@ brakujący 404.
 - Usunięcie treningu usuwa jego ćwiczenia i serie i przelicza statystyki każdego jego
   ćwiczenia; usunięty trening odpowiada `404 Trening nie znaleziony`. `workout.delete` i inne
   usunięcia aplikacji kończą się sukcesem, gdy rekordu już nie ma.
-- `PATCH /api/workouts/{id}` ze `status: DRAFT` otworzyłby zakończony trening na nowo i
-  przeliczył jego statystyki; żaden klient tego nie robi i nie jest to narysowane.
+- „Wróć do treningu” w podsumowaniu wysyła `status: DRAFT` (`workout.reopen` z aplikacji):
+  statystyki jego ćwiczeń są przeliczane bez niego, a on staje się trwającym treningiem, także
+  gdy trwał inny. Notatki odłożone na następny raz zostają. Czas trwania liczy się od nowa przy
+  ponownym zakończeniu. Trening, który już trwa, daje aplikacji wynik `applied`.
 
 ## Skutki uboczne
 

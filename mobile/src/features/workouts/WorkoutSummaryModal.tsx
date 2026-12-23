@@ -11,12 +11,14 @@ interface Props {
   summary: WorkoutSummary | null;
   /** "Gotowe", the close button, Android back and a backdrop tap all end here. */
   onClose: () => void;
+  /** "Wróć do treningu": the workout is in progress again (ADR 089). */
+  onReopen: () => void;
 }
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
 /** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal): praise (#225), time, reps and the exercises. Data comes from the local DB. */
-export function WorkoutSummaryModal({ summary, onClose }: Props) {
+export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   if (!summary) return null;
@@ -74,12 +76,16 @@ export function WorkoutSummaryModal({ summary, onClose }: Props) {
       <Button fullWidth testID="workout-summary-done" onPress={onClose}>
         Gotowe
       </Button>
+      <Button fullWidth variant="secondary" testID="workout-summary-reopen" style={styles.reopen} onPress={onReopen}>
+        Wróć do treningu
+      </Button>
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
   scroll: { maxHeight: 440, marginBottom: 14 },
+  reopen: { marginTop: 10 },
   cheer: { fontFamily: pwaBarlow[900], fontSize: 26, lineHeight: 30, marginBottom: 4 },
   content: { gap: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

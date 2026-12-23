@@ -23,7 +23,7 @@ import {
 import type { Ctx } from "@/db/types";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
 import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
-import { doneCount, nextOpenItem, progressParts } from "@/domain/nextExercise";
+import { doneCount, finishQuestion, nextOpenItem, progressParts } from "@/domain/nextExercise";
 import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction } from "@/providers";
@@ -90,7 +90,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const { height: windowHeight } = useWindowDimensions();
   const padTop = windowHeight - NUM_PAD_HEIGHT - insets.bottom;
   const items = workout ? withoutPendingSet([...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout), pendingDelete) : [];
-  const { summary, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
+  const { summary, question, closeQuestion, reopen, emptyExercises, closeEmptyExercises, finish, removeEmptyAndFinish } = useWorkoutCompletion({
     id,
     workout,
     items,
@@ -328,7 +328,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onAddAll={addAllFromPlan}
       />
       {isCompleted ? (
-        <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={finish} />
+        <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={() => finish()} />
       ) : null}
       <PlanChecklistModal
         isOpen={planOpen}
@@ -372,7 +372,16 @@ export function WorkoutScreen({ id }: { id: string }) {
         onConfirm={remove}
         onClose={() => setConfirmDelete(false)}
       />
-      <WorkoutSummaryModal summary={summary} onClose={goBack} />
+      <ConfirmModal
+        title="Zakończyć trening?"
+        message={question}
+        confirmLabel="Zakończ trening"
+        confirmVariant="primary"
+        cancelLabel="Wróć do treningu"
+        onConfirm={() => finish()}
+        onClose={closeQuestion}
+      />
+      <WorkoutSummaryModal summary={summary} onReopen={reopen} onClose={goBack} />
       <WorkoutNotesModal
         isOpen={notesOpen}
         initialNotes={workout.workoutNotes}
@@ -386,7 +395,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onSave={(patch) => act((ctx) => updateWorkout(ctx, id, patch))}
       />
     </KeyboardAwareScrollView>
-    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={finish} /> : null}
+    {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={() => finish(plan ? finishQuestion(planned, planRemainingCount) : null)} /> : null}
     {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );

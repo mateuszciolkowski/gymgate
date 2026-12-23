@@ -1150,6 +1150,37 @@ describe("DataContext.getWorkout id mapping", () => {
     expect(result.current.getWorkout("w1")?.id).toBe("w1");
     expect(result.current.getWorkout("temp_workout_unknown")).toBeUndefined();
   });
+
+  it("completes and reopens the synced workout by its temp id: status and the active pointer follow, no queue (ADR 089)", async () => {
+    await localStore.addIdMappings({ temp_workout_1: "w1" });
+    installServer(draftWorkout(), (u, method, init) =>
+      method === "PATCH" && u.endsWith("/api/workouts/w1") ? Promise.resolve(makeRes(200, { data: draftWorkout(JSON.parse(String(init?.body))) })) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.activeWorkoutId).toBe("w1"));
+
+    await act(() => result.current.completeWorkout("temp_workout_1", 60));
+    expect(result.current.getWorkout("w1")?.status).toBe("COMPLETED");
+    expect(result.current.activeWorkoutId).toBeNull();
+
+    await act(() => result.current.reopenWorkout("temp_workout_1"));
+    expect(result.current.getWorkout("w1")?.status).toBe("DRAFT");
+    expect(result.current.activeWorkoutId).toBe("w1");
+    expect(await localStore.getActiveWorkoutId()).toBe("w1");
+    expect(mockedSync.queueOperation).not.toHaveBeenCalled();
+  });
+
+  it("reopening offline is queued and shown at once (ADR 089)", async () => {
+    installServer(draftWorkout({ status: "COMPLETED" }), (u, method) =>
+      method === "PATCH" ? Promise.reject(new TypeError("Failed to fetch")) : u.endsWith("/active") ? Promise.resolve(makeRes(200, { data: { activeWorkoutId: null } })) : undefined,
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    await act(() => result.current.reopenWorkout("w1"));
+    expect(result.current.workouts[0]?.status).toBe("DRAFT");
+    expect(result.current.activeWorkoutId).toBe("w1");
+    expect(mockedSync.queueOperation).toHaveBeenCalledWith(expect.objectContaining({ method: "PATCH", endpoint: "/api/workouts/w1", data: { status: "DRAFT" } }));
+  });
 });
 
 describe("DataContext server refresh vs a rejected workout create", () => {

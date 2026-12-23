@@ -246,6 +246,7 @@ describe("workout.service", () => {
     expect(workoutRepo.getExerciseProgression).toHaveBeenCalledWith("u1", "e1");
     expect(workoutRepo.deleteExerciseStats).toHaveBeenCalledWith("u1", "e1");
     expect(workoutRepo.clearActiveWorkout).not.toHaveBeenCalled();
+    expect(workoutRepo.setActiveWorkout).toHaveBeenCalledWith("u1", "w1"); // in progress again (ADR 089)
   });
 
   it("deleteWorkout: deletes workout after ownership check", async () => {

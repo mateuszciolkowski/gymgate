@@ -21,13 +21,13 @@ const summary = computeWorkoutSummary(
 
 describe("WorkoutSummaryModal", () => {
   it("renders nothing without a summary", () => {
-    render(<WorkoutSummaryModal summary={null} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal summary={null} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("workout-summary")).toBeNull();
   });
 
   it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", () => {
     const onClose = vi.fn();
-    render(<WorkoutSummaryModal summary={summary} onClose={onClose} />);
+    render(<WorkoutSummaryModal summary={summary} onReopen={vi.fn()} onClose={onClose} />);
     expect(screen.getByTestId("summary-duration").textContent).toContain("1h 2min");
     expect(screen.getByTestId("summary-reps").textContent).toContain("9");
     expect(screen.queryByTestId("summary-sets")).toBeNull();
@@ -41,22 +41,22 @@ describe("WorkoutSummaryModal", () => {
   });
 
   it("praises a workout with sets and stays quiet without them (#225)", () => {
-    const { unmount } = render(<WorkoutSummaryModal summary={summary} onClose={vi.fn()} />);
+    const { unmount } = render(<WorkoutSummaryModal summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-cheer").textContent).toBe("Świetna sesja!");
     unmount();
-    render(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
   });
 
   it("marks a record and shows no volume change (#203)", () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
-    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-record-e1").textContent).toBe("Rekord");
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
   it("shows no record without history", () => {
-    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
