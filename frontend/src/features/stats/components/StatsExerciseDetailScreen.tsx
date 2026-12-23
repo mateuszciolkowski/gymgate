@@ -30,6 +30,9 @@ import { GymDropdown } from "./GymDropdown";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { localDayString } from "@/utils/workoutDates";
+import { saveStatsUnit, useStatsUnit } from "@/utils/weightUnitStore";
+import { pointsInUnit, weightText } from "@/utils/weightUnit";
+import { UnitSwitch } from "@/features/workouts/components/workout-detail/UnitSwitch";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -109,6 +112,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   onOpenBodyWeight,
 }: StatsExerciseDetailScreenProps) {
   const { stats } = useStatsData();
+  // One unit for every weight here (ADR 086); the calculations stay in kg.
+  const unit = useStatsUnit();
   const { workouts, exercises } = useData();
   const { user } = useAuth();
   const exercise = exercises.find((e) => e.id === exerciseId) ?? null;
@@ -134,9 +139,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     ro.observe(el);
     return () => ro.disconnect();
   }, [tab]);
+  // The page a tapped tab is scrolling to: until it is reached (or a finger takes over) the pages passed on the way
+  // must not become the selected tab, or the highlight jumps back and forth.
+  const scrollingTo = useRef<number | null>(null);
+  const userScrolls = () => void (scrollingTo.current = null);
   const goTo = (i: number) => {
     setTab(i);
     const el = pagesRef.current;
+    if (el) scrollingTo.current = i;
     el?.scrollTo?.({ left: i * el.clientWidth, behavior: "smooth" });
   };
   const [metric, setMetric] = useState<StrengthMetric>("weight");
@@ -176,8 +186,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         defaultGymId,
         step: loadWeightStep(),
         now: new Date().toISOString(),
+        unit,
       }),
-    [exerciseId, equipmentById, gymMachines, gymNames, defaultGymId],
+    [exerciseId, equipmentById, gymMachines, gymNames, defaultGymId, unit],
   );
 
   // Gym filter (#304): "Wszystkie" (null) or one gym; chart, records and history then use only the sessions there.
@@ -214,8 +225,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     const all = bodyKgOn ? sessionSeries(scoped, exerciseId, "weight") : raw;
     return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(all, now).daysSinceLast });
   }, [scoped, exerciseId, machines, bodyKgOn]);
-  const chartPoints = useMemo(() => filterByRange(allChartPoints, range.key, range.now), [allChartPoints, range]);
-  const chartUnknown = useMemo(() => filterByRange(trend.unknown, range.key, range.now), [trend, range]);
+  const chartPoints = useMemo(() => pointsInUnit(filterByRange(allChartPoints, range.key, range.now), unit), [allChartPoints, range, unit]);
+  const chartUnknown = useMemo(() => pointsInUnit(filterByRange(trend.unknown, range.key, range.now), unit), [trend, range, unit]);
   const e1rm = useMemo(() => bestE1RM(scoped, exerciseId, bodyKgOn), [scoped, exerciseId, bodyKgOn]);
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
@@ -235,17 +246,17 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
   const local = useMemo(() => localExerciseStats(scoped, exerciseId), [scoped, exerciseId]);
   const record = useMemo(() => (bodyweight ? bodyweightRecord(scoped, exerciseId) : null), [bodyweight, scoped, exerciseId]);
-  const recordText = !record ? "—" : record.weight > 0 ? `+${formatNumber(record.weight)} kg × ${record.reps}` : `${record.reps} powt.`;
+  const recordText = !record ? "—" : record.weight > 0 ? `+${weightText(record.weight, unit)} × ${record.reps}` : `${record.reps} powt.`;
   // The body weight behind the newest session's 1RM, for the "rough" note.
   const lastBody = bodyweight && sessions.length > 0 ? weightOn(log, localDayString(new Date(sessions[sessions.length - 1]!.workoutDate))) : null;
   const statCards = [
     bodyweight
       ? { label: "Rekord", value: recordText, highlight: true }
-      : { label: "Maks. ciężar", value: `${formatNumber(local?.maxWeight ?? 0)} kg`, highlight: true },
-    { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "—" : `${formatNumber(e1rm)} kg` },
+      : { label: "Maks. ciężar", value: weightText(local?.maxWeight ?? 0, unit), highlight: true },
+    { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "—" : weightText(e1rm, unit) },
     { label: "Powt. przy PR", value: String((bodyweight ? record?.reps : local?.maxWeightReps) ?? 0) },
     { label: "Sesje", value: String(local?.totalWorkouts ?? 0) },
-    { label: "Ostatnio", value: `${formatNumber(local?.lastWeight ?? 0)} kg × ${local?.lastReps ?? 0}`, wide: true },
+    { label: "Ostatnio", value: `${weightText(local?.lastWeight ?? 0, unit)} × ${local?.lastReps ?? 0}`, wide: true },
   ];
 
   const noHistory = (
@@ -373,8 +384,16 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         data-testid="exercise-pages"
         onScroll={(e) => {
           const el = e.currentTarget;
-          if (el.clientWidth > 0) setTab(Math.round(el.scrollLeft / el.clientWidth));
+          if (el.clientWidth === 0) return;
+          const page = el.scrollLeft / el.clientWidth;
+          if (scrollingTo.current !== null) {
+            if (Math.abs(page - scrollingTo.current) < 0.02) scrollingTo.current = null;
+            return;
+          }
+          setTab(Math.round(page));
         }}
+        onTouchStart={userScrolls}
+        onWheel={userScrolls}
         className="flex items-start overflow-x-auto overflow-y-hidden scrollbar-hide"
         style={{ scrollSnapType: "x mandatory", height: pageHeight }}
       >
@@ -439,22 +458,25 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
             {/* Chart */}
             <div className="mb-4">
-              <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
-                {METRICS.map((m) => (
-                  <button
-                    key={m.key}
-                    type="button"
-                    aria-pressed={metric === m.key}
-                    onClick={() => setMetric(m.key)}
-                    className="flex-1 px-2.5 py-1.5 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
-                    style={{
-                      background: metric === m.key ? "var(--gg-a1)" : "transparent",
-                      color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
-                    }}
-                  >
-                    {m.button}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2 mb-2">
+                <div className="flex flex-1 rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
+                  {METRICS.map((m) => (
+                    <button
+                      key={m.key}
+                      type="button"
+                      aria-pressed={metric === m.key}
+                      onClick={() => setMetric(m.key)}
+                      className="flex-1 px-2.5 py-1.5 text-label font-bold border-none cursor-pointer rounded-lg transition-all"
+                      style={{
+                        background: metric === m.key ? "var(--gg-a1)" : "transparent",
+                        color: metric === m.key ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
+                      }}
+                    >
+                      {m.button}
+                    </button>
+                  ))}
+                </div>
+                <UnitSwitch unit={unit} onChange={saveStatsUnit} label="Jednostka statystyk" />
               </div>
               <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
                 {CHART_RANGES.map((r) => (
@@ -478,7 +500,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 unknown={chartUnknown}
                 label={METRICS.find((m) => m.key === metric)!.label}
                 height={180}
-                ySuffix=" kg"
+                ySuffix={` ${unit}`}
                 emptyText={allChartPoints.length + trend.unknown.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
               />
               {trend.unknown.length > 0 && (

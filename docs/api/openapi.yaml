@@ -11,7 +11,7 @@ info:
 servers:
   - url: http://localhost:3000
     description: Local dev
-  - url: https://gymgate-api.up.railway.app
+  - url: https://gymgate-api.mateuszciolkowski.pl
     description: Production (Railway)
 
 security:

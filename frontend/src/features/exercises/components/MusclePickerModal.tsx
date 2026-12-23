@@ -35,7 +35,7 @@ export function MusclePickerModal({ isOpen, onClose, picked, onChange, title = "
   };
   return (
     <Modal isOpen={isOpen} onClose={close} title={title}>
-      <div className="flex flex-col gap-3 overflow-y-auto -mx-1 px-1" style={{ maxHeight: "calc(100dvh - 240px)" }}>
+      <div className="flex flex-col gap-3 overflow-y-auto -mx-1 px-1" style={{ maxHeight: "calc(100dvh - 240px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))" }}>
         <div className="flex flex-wrap gap-2">
           {BODY_PARTS.map((p) => {
             const muscles = musclesOfPart(p.value);

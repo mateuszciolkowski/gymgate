@@ -14,7 +14,7 @@ export function ChoiceModal<T extends string | number>({
 }: {
   title: string;
   subtitle: string;
-  options: Array<{ value: T; label: string }>;
+  options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   testIDPrefix: string;
   onSave: (value: T) => void;

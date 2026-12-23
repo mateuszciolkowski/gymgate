@@ -4,12 +4,13 @@ import type { getAllStats, ExerciseRow } from "@/db/repositories";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { exerciseResult } from "@/domain/exerciseResult";
 import { equipmentLabel } from "@/domain/muscles";
-import { formatNumber } from "@/domain/numberFormat";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { cardShape, groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { CardBand, Icon } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { EquipmentBadge } from "./EquipmentBadge";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { weightText } from "@/domain/weightUnit";
 
 type Stats = ReturnType<typeof getAllStats>[number];
 
@@ -78,7 +79,8 @@ export const ExerciseLine = memo(function ExerciseLine({
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const result = stats && exerciseResult(stats);
+  const unit = useStatsUnit();
+  const result = stats && exerciseResult(stats, unit);
   const about = [mainPartLabels(e).join(", "), e.equipment && equipmentLabel(e.equipment)].filter(Boolean).join(" · ");
   const record = result?.record ? (result.isRecord ? "to Twój rekord" : result.record) : null;
   return (
@@ -131,6 +133,7 @@ export const Card = memo(function Card({
   summary?: string;
   onSelect?: (id: string) => void;
 }) {
+  const unit = useStatsUnit();
   const { theme, display } = useTheme();
   const c = theme.colors;
   const body = (
@@ -172,14 +175,14 @@ export const Card = memo(function Card({
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Ostatnio:{" "}
             <Text style={[styles.statValue, { color: c.text }]}>
-              {formatNumber(stats.lastWeight)} kg × {stats.lastReps}
+              {weightText(stats.lastWeight, unit)} × {stats.lastReps}
             </Text>
           </Text>
           <View style={[styles.statDivider, { backgroundColor: c.border }]} />
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Rekord:{" "}
             <Text style={[styles.statValue, { color: c.a2 }]}>
-              {formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}
+              {weightText(stats.maxWeight, unit)} × {stats.maxWeightReps}
             </Text>
           </Text>
         </View>

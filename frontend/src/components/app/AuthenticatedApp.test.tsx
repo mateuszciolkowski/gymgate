@@ -5,7 +5,14 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { useNavigation } from "@/hooks/useNavigation";
 import type { TabType } from "@/types";
 import { setFormDirty } from "@/utils/leaveGuard";
+import { useKeptState } from "@/hooks/useKeptState";
 import { AuthenticatedApp } from "./AuthenticatedApp";
+
+/** A tab screen with a filter, for the exercises stub. */
+function Filter() {
+  const [on, setOn] = useKeptState("test.filter", false);
+  return <button aria-pressed={on} onClick={() => setOn(true)}>filter</button>;
+}
 
 // Screens are stubs: these tests cover only AuthenticatedApp's navigation and error wiring.
 type Props = Record<string, (...args: never[]) => unknown>;
@@ -69,7 +76,7 @@ vi.mock("@/features/workouts", () => ({
   TrainingsSwitch: () => null,
 }));
 vi.mock("@/features/exercises", () => ({
-  ExercisesScreen: stub("exercises"),
+  ExercisesScreen: stub("exercises", () => <Filter />),
   AddExerciseScreen: stub("add-exercise"),
   EditExerciseScreen: stub("edit-exercise"),
   exerciseDeleteImpact: () => ({ workouts: 0, plans: 0 }),
@@ -248,5 +255,18 @@ describe("the browser's back (ADR 077)", () => {
     await settle();
     await back();
     expect(main.scrollTop).toBe(900);
+  });
+
+  it("a tab screen has its filters back after a sub-screen; the next login does not", async () => {
+    await start("exercises");
+    fireEvent.click(screen.getByText("filter"));
+    act(() => void props.exercises.onOpenExercise("ex1" as never));
+    await settle();
+    expect(screen.queryByText("filter")).toBeNull();
+    await back();
+    expect(screen.getByText("filter").getAttribute("aria-pressed")).toBe("true");
+    cleanup();
+    await start("exercises");
+    expect(screen.getByText("filter").getAttribute("aria-pressed")).toBe("false");
   });
 });

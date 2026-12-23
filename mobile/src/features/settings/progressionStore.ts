@@ -45,10 +45,7 @@ export function saveExerciseSets(exerciseId: string, n: number | null): void {
   saveProgressionSettings({ ...settings, sets });
 }
 
-export const countedSetsLabel = (counted: ProgressionSettings["countedSets"]) =>
-  counted === "heaviest" ? "serie z największym ciężarem" : "wszystkie serie";
-
-export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.commonRange ? rangeLabel(s.commonRange) : "wg ćwiczenia"} · ${countedSetsLabel(s.countedSets)}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.commonRange ? rangeLabel(s.commonRange) : "wg ćwiczenia"}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {

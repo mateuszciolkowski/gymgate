@@ -92,8 +92,10 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 083 | [A workout from a plan starts with a choice: all at once or one by one](083-plan-workout-starts-with-a-choice.md) (partly supersedes 076) |
 | 084 | [The gym is always visible in the history](084-gym-visible-in-history.md) (partly supersedes 078 and 064) |
 | 085 | [Pounds on the machines the user picks, storage in kg](085-pounds-per-machine.md) |
+| 086 | [Statistics in one unit, kg or lb, and the list of machines in lb](086-one-unit-for-statistics.md) (partly supersedes 085) |
+| 087 | ["Wpisz sam" starts from the last values, rows count sets done](087-own-set-starts-from-last-values.md) (partly supersedes 076, 047 and 080) |
 
-Next free number: 086
+Next free number: 088
 
 ---
 
@@ -194,5 +196,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 083 | [Trening z planu zaczyna się od wyboru: wszystko naraz albo po kolei](083-plan-workout-starts-with-a-choice.md) (częściowo zastępuje 076) |
 | 084 | [Siłownia jest zawsze widoczna w historii](084-gym-visible-in-history.md) (częściowo zastępuje 078 i 064) |
 | 085 | [Funty na wybranych maszynach, zapis w kg](085-pounds-per-machine.md) |
+| 086 | [Statystyki w jednej jednostce, kg albo lb, i lista maszyn w lb](086-one-unit-for-statistics.md) (częściowo zastępuje 085) |
+| 087 | [„Wpisz sam” zaczyna od ostatnich wartości, wiersze liczą zrobione serie](087-own-set-starts-from-last-values.md) (częściowo zastępuje 076, 047 i 080) |
 
-Następny wolny numer: 086
+Następny wolny numer: 088

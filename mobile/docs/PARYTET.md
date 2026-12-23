@@ -45,7 +45,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [ ] B6 Dolny pasek: żadna zakładka nie jest aktywna na ekranie treningu
 - [~] B7 Dolny pasek: pływający, rozmyte tło, margines bezpieczny od dołu — widoczne w Maestro i na zrzutach, bez dokładnego porównania
 - [~] B8 Szuflada: otwarcie przyciskiem, zamknięcie przyciskiem i tłem — przycisk w Maestro; dotknięcie tła niesprawdzone
-- [~] B9 Szuflada: gest otwarcia od krawędzi (tylko apka, D-111) i zamknięcia przeciągnięciem, progi 35% / 30% — PWA: `NavigationDrawer.test.tsx`; apka: progi w teście jednostkowym; gest niesprawdzony na symulatorze
+- [~] B9 Szuflada: gest otwarcia od krawędzi (PWA na każdym ekranie, apka na zakładkach, D-121) i zamknięcia przeciągnięciem, progi 35% / 30% — PWA: `NavigationDrawer.test.tsx`; apka: progi w teście jednostkowym; gest niesprawdzony na symulatorze
 - [x] B10 Szuflada: profil z inicjałami, imieniem, nazwiskiem, e-mailem — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B11 Szuflada: pięć pozycji, wyróżnienie aktywnej, przejście i zamknięcie — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
 - [x] B12 Szuflada: „Wyloguj się”, „GymGate v1.0.0” — Maestro na symulatorze iOS (Etap 11, wg raportu agenta)
@@ -835,3 +835,21 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DB1 „kg | lb” w edytorze serii, zapamiętane na urządzeniu dla maszyny w danej siłowni; zapis zawsze w kg, w edytorze widać „W historii: 61,23 kg” — fixture `weightUnit.json`, `weightUnitUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] DB2 „Jak ostatnio”, „Sugerowane”, −/+ (5 lb przy skoku 2,5 kg), okno innej maszyny i „Dziś spróbuj” na Starcie w lb, zaokrąglone do skoku — testy jak DB1; w apce także Live Activity; na urządzeniu niesprawdzone
 - [~] DB3 Ciężar ok. 2,2 raza większy niż ostatnio: „Ta sama, ale to były funty (lb)” przelicza serię i zapamiętuje jednostkę — testy jak DB1
+
+## DC. Jednostki w ustawieniach, statystyki w kg albo lb (ADR 086, 087, D-118, D-119)
+
+- [~] DC1 Ustawienia → Trening → „Jednostki”: „Funty na maszynach” z każdą siłownią ćwiczenia i przełącznikiem „kg | lb” — fixture `unitPlaces.json`, `UnitsSection.test.tsx` (PWA), `unitsSection.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DC2 Statystyki, rekordy i wykresy w jednej jednostce, wybieranej w ustawieniach albo przy wykresie — `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DC3 „Wpisz sam” z wpisanymi ostatnimi wartościami (zmienia CV5) i „0 z 3 serii” na zwiniętym ćwiczeniu — fixture `readySet.json`, `workoutLine.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DD. Okna, opisy ustawień, menu od krawędzi (#466, #467, #468, D-120, D-121, D-122)
+
+- [~] DD1 Okno wyższe niż ekran przewija się pod tytułem — `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DD2 Jedna krótka linijka pod każdym ustawieniem (zmienia BR1) — fixture `progression.json` (`settingDescriptions`), testy ekranu Trening w obu klientach
+- [~] DD3 Menu od lewej krawędzi na każdym ekranie PWA; apka jak w D-08 — `NavigationDrawer.test.tsx`; prawdziwy gest iPhone'a niesprawdzony
+- [x] DD4 Ikona GymGate w PWA (tylko PWA; apka ma ją od początku)
+
+## DE. Filtry po powrocie, zakładki ćwiczenia (D-124)
+
+- [x] DE1 Ćwiczenia, Historia i Plany zachowują filtry po powrocie z podrzędnego ekranu — `ExerciseList.test.tsx`, `TrainingsScreen.test.tsx`, `AuthenticatedApp.test.tsx` (PWA); apka trzyma zakładki w pamięci
+- [x] DE2 Stuknięta zakładka na ekranie ćwiczenia nie miga — `StatsExerciseDetailScreen.test.tsx` (PWA); apka zmienia zakładkę dopiero po zatrzymaniu przewijania

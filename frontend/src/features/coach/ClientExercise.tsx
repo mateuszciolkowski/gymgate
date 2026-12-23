@@ -4,16 +4,17 @@ import { ScreenHeader } from "@/components/ui";
 import { SessionHistoryCard } from "@/features/stats/components/SessionHistoryCard";
 import { StatsProgressChart } from "@/features/stats/components/StatsProgressChart";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
-import { formatNumber } from "@/utils/numberFormat";
 import { bestE1RM, localExerciseStats, sessionSeries } from "@/utils/strengthMetrics";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
+import { useStatsUnit } from "@/utils/weightUnitStore";
+import { pointsInUnit, weightText } from "@/utils/weightUnit";
 
 type Metric = "weight" | "added" | "e1rm" | "reps";
-const LABELS: Record<Metric, { button: string; label: string; suffix: string }> = {
-  weight: { button: "Ciężar", label: "Ciężar podnoszony w czasie", suffix: " kg" },
-  added: { button: "Dołożony ciężar", label: "Dołożony ciężar w czasie", suffix: " kg" },
-  e1rm: { button: "1RM", label: "Szac. 1RM w czasie", suffix: " kg" },
-  reps: { button: "Powtórzenia", label: "Powtórzenia w czasie", suffix: " powt." },
+const LABELS: Record<Metric, { button: string; label: string }> = {
+  weight: { button: "Ciężar", label: "Ciężar podnoszony w czasie" },
+  added: { button: "Dołożony ciężar", label: "Dołożony ciężar w czasie" },
+  e1rm: { button: "1RM", label: "Szac. 1RM w czasie" },
+  reps: { button: "Powtórzenia", label: "Powtórzenia w czasie" },
 };
 const noGym = () => null; // the coach never gets the gyms
 
@@ -32,16 +33,20 @@ function Choice<T extends string>({ options, value, onChange }: { options: { key
 /** Records, chart and sessions of one exercise of a trainee; the same calculations as the user's own statistics. */
 export function ClientExercise({ exercise, workouts, onBack }: { exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
   const { id, name, bodyweight } = exercise;
+  const unit = useStatsUnit();
   const stats = localExerciseStats(workouts, id);
   const loaded = (stats?.maxWeight ?? 0) > 0;
   const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
-  const points = useMemo(() => filterByRange(all, range.key, range.now), [all, range]);
+  const points = useMemo(() => {
+    const shown = filterByRange(all, range.key, range.now);
+    return metric === "reps" ? shown : pointsInUnit(shown, unit);
+  }, [all, range, metric, unit]);
   const tiles = [
-    { label: "Rekord", value: recordText(workouts, exercise) },
-    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
+    { label: "Rekord", value: recordText(workouts, exercise, unit) },
+    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
     { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
   ];
 
@@ -58,7 +63,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
       </div>
       {metrics.length > 1 && <Choice options={metrics.map((key) => ({ key, label: LABELS[key].button }))} value={metric} onChange={setMetric} />}
       <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
-      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={LABELS[metric].suffix} emptyText="Brak sesji w wybranym okresie" />
+      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak sesji w wybranym okresie" />
       <p className="m-0 mt-2 mb-5 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.
       </p>

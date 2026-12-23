@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { parsePoundKeys, WEIGHT_UNITS_STORAGE_KEY, type WeightUnit } from "@/domain/weightUnit";
+import { parsePoundKeys, parseStatsUnit, STATS_UNIT_STORAGE_KEY, WEIGHT_UNITS_STORAGE_KEY, type WeightUnit } from "@/domain/weightUnit";
 import { loadDeviceValue, saveDeviceValue } from "./progressionStore";
 
 /** Which machines are measured in pounds (ADR 085), on the device like the weight step; everything else is in kg. */
@@ -21,3 +21,11 @@ export function saveWeightUnit(key: string, unit: WeightUnit): void {
 export const useWeightUnit = (key: string): WeightUnit => useSyncExternalStore(subscribe, () => loadWeightUnit(key));
 /** Any change of the units, for text built outside a card (Live Activity). */
 export const useWeightUnits = (): string | null => useSyncExternalStore(subscribe, () => loadDeviceValue(WEIGHT_UNITS_STORAGE_KEY));
+
+const loadStatsUnit = (): WeightUnit => parseStatsUnit(loadDeviceValue(STATS_UNIT_STORAGE_KEY));
+export function saveStatsUnit(unit: WeightUnit): void {
+  saveDeviceValue(STATS_UNIT_STORAGE_KEY, unit);
+  listeners.forEach((l) => l());
+}
+/** The unit of statistics and charts (ADR 086). */
+export const useStatsUnit = (): WeightUnit => useSyncExternalStore(subscribe, loadStatsUnit);

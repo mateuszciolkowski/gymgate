@@ -6,6 +6,7 @@ import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, l
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { SearchField } from "@/components/ui";
+import { useKeptState } from "@/hooks/useKeptState";
 import { ExerciseItem } from "./ExerciseItem";
 import { ExerciseRow } from "./ExerciseRow";
 import { MusclePickerModal } from "./MusclePickerModal";
@@ -30,11 +31,13 @@ export function ExerciseList({
   familyOf,
   exercises: given,
 }: ExerciseListProps) {
-  const [picked, setPicked] = useState<string[]>([]);
+  // The Ćwiczenia tab keeps its filters while an exercise is open; a picker always starts clean.
+  const keep = (name: string) => (mode === "manage" && !given ? `exercises.${name}` : null);
+  const [picked, setPicked] = useKeptState<string[]>(keep("muscles"), []);
   const [groupsOpen, setGroupsOpen] = useState(false);
-  const [showOnlyMyExercises, setShowOnlyMyExercises] = useState(false);
-  const [onlyDone, setOnlyDone] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [showOnlyMyExercises, setShowOnlyMyExercises] = useKeptState(keep("mine"), false);
+  const [onlyDone, setOnlyDone] = useKeptState(keep("done"), false);
+  const [searchQuery, setSearchQuery] = useKeptState(keep("search"), "");
 
   const data = useData();
   const allExercises = given ?? data.exercises;

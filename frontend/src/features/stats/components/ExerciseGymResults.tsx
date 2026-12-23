@@ -1,14 +1,14 @@
-import { formatNumber } from "@/utils/numberFormat";
 import { gymLabel, gymSetText, type GymSetupResult } from "@/utils/gymResults";
+import { useStatsUnit } from "@/utils/weightUnitStore";
 
 const day = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
-const text = (set: { weight: number; reps: number }) => gymSetText(set, formatNumber);
 
 /**
  * "Na siłowniach" (#351): per gym, and per machine where the exercise was done on a named one ("Wyciąg 1"), the last
  * set and the best set. Shown even with one gym. Ignores the gym filter: it is the breakdown the filter picks from.
  */
 export function ExerciseGymResults({ results, gymNames, machineNames }: { results: GymSetupResult[]; gymNames: Record<string, string>; machineNames: Record<string, string> }) {
+  const unit = useStatsUnit();
   if (results.length === 0) return null;
   return (
     <section data-testid="exercise-gym-results" aria-label="Na siłowniach" className="mb-4">
@@ -20,8 +20,8 @@ export function ExerciseGymResults({ results, gymNames, machineNames }: { result
               {gymLabel(r.gym, gymNames)}
               {r.machineId && machineNames[r.machineId] ? ` · ${machineNames[r.machineId]}` : ""}
             </p>
-            <p className="m-0">Ostatnio: <span className="font-bold" style={{ color: "var(--gg-text)" }}>{text(r.last)}</span> · {day(r.last.date)}</p>
-            <p className="m-0">Najlepsza seria: <span className="font-bold" style={{ color: "var(--gg-a2)" }}>{text(r.best)}</span> · {day(r.best.date)}</p>
+            <p className="m-0">Ostatnio: <span className="font-bold" style={{ color: "var(--gg-text)" }}>{gymSetText(r.last, unit)}</span> · {day(r.last.date)}</p>
+            <p className="m-0">Najlepsza seria: <span className="font-bold" style={{ color: "var(--gg-a2)" }}>{gymSetText(r.best, unit)}</span> · {day(r.best.date)}</p>
           </div>
         ))}
       </div>

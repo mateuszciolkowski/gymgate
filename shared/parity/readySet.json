@@ -37,7 +37,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "10"
       },
       "choices": {
@@ -64,7 +64,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "50",
         "reps": "8"
       },
       "choices": {
@@ -97,7 +97,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "62.5",
         "reps": "9"
       },
       "choices": {
@@ -146,7 +146,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "12"
       },
       "choices": {
@@ -200,7 +200,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "12"
       },
       "choices": {
@@ -263,7 +263,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "62.5",
         "reps": "8"
       },
       "choices": {
@@ -316,7 +316,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "9"
       },
       "choices": {
@@ -372,7 +372,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "12"
       },
       "choices": {
@@ -441,7 +441,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "9"
       },
       "choices": {
@@ -494,7 +494,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "60",
         "reps": "9"
       },
       "choices": {
@@ -525,7 +525,7 @@
         }
       },
       "editor": {
-        "weight": "",
+        "weight": "30",
         "reps": "10"
       },
       "choices": {
@@ -553,7 +553,7 @@
         }
       },
       "editor": {
-        "weight": "",
+        "weight": "25",
         "reps": "8"
       },
       "choices": {
@@ -590,7 +590,7 @@
         }
       },
       "editor": {
-        "weight": "",
+        "weight": "30",
         "reps": "10"
       },
       "choices": {
@@ -652,7 +652,7 @@
         }
       },
       "editor": {
-        "weight": "",
+        "weight": "20",
         "reps": "12"
       },
       "choices": {
@@ -711,7 +711,7 @@
         }
       },
       "editor": {
-        "weight": "",
+        "weight": "40",
         "reps": "10"
       },
       "choices": {
@@ -741,7 +741,7 @@
         "machine": null
       },
       "editor": {
-        "weight": "",
+        "weight": "0",
         "reps": "8"
       },
       "choices": {

@@ -34,6 +34,9 @@ import { HIT_SLOP_Y } from "@/ui/touch";
 import { exerciseRepRange, exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/features/settings/progressionStore";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
+import { saveStatsUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
+import { pointsInUnit, weightText, type WeightUnit } from "@/domain/weightUnit";
+import { UnitSwitch } from "@/features/workouts/UnitSwitch";
 
 const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
   { key: "weight", button: "Ciężar", label: "Ciężar podnoszony w czasie" },
@@ -53,8 +56,8 @@ const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
 /** Record set of a bodyweight exercise (ADR 039): "+10 kg × 8" with an added load, "8 powt." without. */
-export const bodyweightRecordText = (r: { weight: number; reps: number } | null): string =>
-  !r ? "—" : r.weight > 0 ? `+${formatNumber(r.weight)} kg × ${r.reps}` : `${r.reps} powt.`;
+const bodyweightRecordText = (r: { weight: number; reps: number } | null, unit: WeightUnit): string =>
+  !r ? "—" : r.weight > 0 ? `+${weightText(r.weight, unit)} × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
 function insightCards(i: ExerciseInsights) {
@@ -87,13 +90,15 @@ function insightCards(i: ExerciseInsights) {
 export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
+  // One unit for every weight here (ADR 086); the calculations stay in kg.
+  const unit = useStatsUnit();
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
   // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
   const [pickedGym, setPickedGym] = useState<string | null>(null);
   const { stat, exercise, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
-    useExerciseHistory(exerciseId, pickedGym);
+    useExerciseHistory(exerciseId, pickedGym, unit);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
@@ -106,12 +111,12 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     now: Date.now(),
   }));
   const chartPoints = useMemo(
-    () => filterByRange(trend[metric], range.key, range.now),
-    [trend, metric, range],
+    () => pointsInUnit(filterByRange(trend[metric], range.key, range.now), unit),
+    [trend, metric, range, unit],
   );
   const chartUnknown = useMemo(
-    () => filterByRange(unknown[metric], range.key, range.now),
-    [unknown, metric, range],
+    () => pointsInUnit(filterByRange(unknown[metric], range.key, range.now), unit),
+    [unknown, metric, range, unit],
   );
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
@@ -137,14 +142,14 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
   const cards = [
     bodyweight
-      ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record), hi: true }
-      : { label: "Maks. ciężar", value: `${formatNumber(stat?.maxWeight ?? 0)} kg`, hi: true },
-    { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : `${formatNumber(e1rm)} kg` },
+      ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record, unit), hi: true }
+      : { label: "Maks. ciężar", value: weightText(stat?.maxWeight ?? 0, unit), hi: true },
+    { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : weightText(e1rm, unit) },
     { label: "Powt. przy PR", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
     { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
     {
       label: "Ostatnio",
-      value: `${formatNumber(stat?.lastWeight ?? 0)} kg × ${stat?.lastReps ?? 0}`,
+      value: `${weightText(stat?.lastWeight ?? 0, unit)} × ${stat?.lastReps ?? 0}`,
       wide: true,
     },
   ];
@@ -216,28 +221,31 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
         </View>
 
         <View style={styles.chart}>
-          <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
-            {METRICS.map((m) => (
-              <Pressable
-                hitSlop={HIT_SLOP_Y}
-                key={m.key}
-                accessibilityRole="button"
-                accessibilityState={{ selected: metric === m.key }}
-                testID={`stats-metric-${m.key}`}
-                onPress={() => setMetric(m.key)}
-                style={[
-                  styles.sortBtn,
-                  styles.metricBtn,
-                  metric === m.key && { backgroundColor: c.a1 },
-                ]}
-              >
-                <Text
-                  style={[styles.sortText, { color: metric === m.key ? c.onAccent : c.textMuted }]}
+          <View style={styles.metricRow}>
+            <View style={[styles.sort, styles.metrics, { backgroundColor: c.surface2 }]}>
+              {METRICS.map((m) => (
+                <Pressable
+                  hitSlop={HIT_SLOP_Y}
+                  key={m.key}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: metric === m.key }}
+                  testID={`stats-metric-${m.key}`}
+                  onPress={() => setMetric(m.key)}
+                  style={[
+                    styles.sortBtn,
+                    styles.metricBtn,
+                    metric === m.key && { backgroundColor: c.a1 },
+                  ]}
                 >
-                  {m.button}
-                </Text>
-              </Pressable>
-            ))}
+                  <Text
+                    style={[styles.sortText, { color: metric === m.key ? c.onAccent : c.textMuted }]}
+                  >
+                    {m.button}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <UnitSwitch unit={unit} onChange={saveStatsUnit} label="Jednostka statystyk" testID="stats-unit" />
           </View>
           <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
             {CHART_RANGES.map((r) => (
@@ -267,6 +275,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             unknown={chartUnknown}
             label={METRICS.find((m) => m.key === metric)!.label}
             height={180}
+            ySuffix={` ${unit}`}
             emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
           />
           {unknown.weight.length > 0 ? (
@@ -582,6 +591,8 @@ const styles = StyleSheet.create({
   chart: { marginBottom: 16 },
   note: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 8 },
   metricSwitch: { marginBottom: 8 },
+  metricRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 8 },
+  metrics: { flex: 1 },
   metricBtn: { flex: 1, alignItems: "center", paddingVertical: 6 },
   sort: { flexDirection: "row", padding: 2, borderRadius: 8 },
   sortBtn: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },

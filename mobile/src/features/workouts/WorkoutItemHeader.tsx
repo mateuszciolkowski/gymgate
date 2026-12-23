@@ -18,7 +18,6 @@ import { ExercisePhotoButton } from "./ExercisePhotoButton";
 export function WorkoutItemHeader({
   item,
   number,
-  planned,
   isExpanded,
   canEdit,
   canSwap,
@@ -38,8 +37,6 @@ export function WorkoutItemHeader({
 }: {
   item: WorkoutItem;
   number: number;
-  /** The workout is in progress: an untouched exercise shows its planned sets. */
-  planned: boolean;
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
@@ -80,7 +77,7 @@ export function WorkoutItemHeader({
   const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
-  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, planned, unit });
+  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
   return (
     <>
       <View>

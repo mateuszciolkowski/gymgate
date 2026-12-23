@@ -12,8 +12,6 @@ interface WorkoutItemHeaderProps {
   exerciseNumber: number;
   /** Planned working sets (#304): "1 z 3 serii" under the name. */
   targetSets: number;
-  /** The workout is in progress: an untouched exercise shows its planned sets. */
-  planned: boolean;
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
@@ -58,7 +56,6 @@ export function WorkoutItemHeader({
   item,
   exerciseNumber,
   targetSets,
-  planned,
   isExpanded,
   canEdit,
   canSwap,
@@ -111,7 +108,7 @@ export function WorkoutItemHeader({
             </h3>
             <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
               {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}
-              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, planned, unit })}
+              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, unit })}
             </p>
           </div>
           {isExpanded && (

@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { formatNumber } from "@/domain/numberFormat";
 import { exerciseStats } from "@/domain/stats";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
 import type { Workout } from "@/domain/types";
@@ -11,12 +10,14 @@ import { pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { ScreenContainer, ScreenHeader, Segments } from "@/ui";
 import { Note, useCard } from "./parts";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { pointsInUnit, weightText } from "@/domain/weightUnit";
 
 const METRICS = {
-  weight: { id: "weight", label: "Ciężar", title: "Ciężar podnoszony w czasie", suffix: " kg" },
-  added: { id: "added", label: "Dołożony ciężar", title: "Dołożony ciężar w czasie", suffix: " kg" },
-  e1rm: { id: "e1rm", label: "1RM", title: "Szac. 1RM w czasie", suffix: " kg" },
-  reps: { id: "reps", label: "Powtórzenia", title: "Powtórzenia w czasie", suffix: " powt." },
+  weight: { id: "weight", label: "Ciężar", title: "Ciężar podnoszony w czasie" },
+  added: { id: "added", label: "Dołożony ciężar", title: "Dołożony ciężar w czasie" },
+  e1rm: { id: "e1rm", label: "1RM", title: "Szac. 1RM w czasie" },
+  reps: { id: "reps", label: "Powtórzenia", title: "Powtórzenia w czasie" },
 } as const;
 type Metric = keyof typeof METRICS;
 const RANGES = CHART_RANGES.map((r) => ({ id: r.key, label: r.label }));
@@ -28,16 +29,20 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
   const c = theme.colors;
   const card = useCard();
   const { id, name, bodyweight } = exercise;
+  const unit = useStatsUnit();
   const stats = useMemo(() => exerciseStats(workouts, id), [workouts, id]);
   const loaded = Number(stats?.maxWeight ?? 0) > 0;
   const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
-  const points = useMemo(() => filterByRange(all, range.key, range.now), [all, range]);
+  const points = useMemo(() => {
+    const shown = filterByRange(all, range.key, range.now);
+    return metric === "reps" ? shown : pointsInUnit(shown, unit);
+  }, [all, range, metric, unit]);
   const tiles = [
-    { label: "Rekord", value: recordText(workouts, exercise) },
-    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: `${formatNumber(bestE1RM(workouts, id))} kg` }]),
+    { label: "Rekord", value: recordText(workouts, exercise, unit) },
+    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
     { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
   ];
 
@@ -56,7 +61,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
         {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
         <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
       </View>
-      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={METRICS[metric].suffix} emptyText="Brak sesji w wybranym okresie" />
+      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak sesji w wybranym okresie" />
       <View style={styles.hint}>
         <Note>
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}

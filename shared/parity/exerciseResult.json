@@ -70,6 +70,21 @@
         "record": "rekord 10 kg",
         "isRecord": false
       }
+    },
+    {
+      "name": "shown in lb (ADR 086)",
+      "unit": "lb",
+      "stats": {
+        "lastWeight": "61.23",
+        "lastReps": 8,
+        "maxWeight": "100",
+        "maxWeightReps": 5
+      },
+      "expected": {
+        "last": "135 lb × 8",
+        "record": "rekord 220,5 lb",
+        "isRecord": false
+      }
     }
   ]
 }

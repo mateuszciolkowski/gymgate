@@ -1,16 +1,15 @@
 import { StyleSheet, Text, View } from "react-native";
 import { fmtListDate } from "@/domain/formatters";
 import { gymLabel, gymSetText, type GymSetupResult } from "@/domain/gymResults";
-import { formatNumber } from "@/domain/numberFormat";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-
-const text = (set: { weight: number; reps: number }) => gymSetText(set, formatNumber);
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * "Na siłowniach" (#351, PWA ExerciseGymResults): per gym, and per machine where the exercise was done on a named one
  * ("Wyciąg 1"), the last set and the best set. Shown even with one gym; ignores the gym filter.
  */
 export function ExerciseGymResults({ results, gymNames, machineNames }: { results: GymSetupResult[]; gymNames: Record<string, string>; machineNames: Record<string, string> }) {
+  const unit = useStatsUnit();
   const { theme, display } = useTheme();
   const c = theme.colors;
   if (results.length === 0) return null;
@@ -25,10 +24,10 @@ export function ExerciseGymResults({ results, gymNames, machineNames }: { result
               {r.machineId && machineNames[r.machineId] ? ` · ${machineNames[r.machineId]}` : ""}
             </Text>
             <Text style={[styles.line, { color: c.textSub }, tabularNums]}>
-              Ostatnio: <Text style={[styles.strong, { color: c.text }]}>{text(r.last)}</Text> · {fmtListDate(r.last.date)}
+              Ostatnio: <Text style={[styles.strong, { color: c.text }]}>{gymSetText(r.last, unit)}</Text> · {fmtListDate(r.last.date)}
             </Text>
             <Text style={[styles.line, { color: c.textSub }, tabularNums]}>
-              Najlepsza seria: <Text style={[styles.strong, { color: c.a2 }]}>{text(r.best)}</Text> · {fmtListDate(r.best.date)}
+              Najlepsza seria: <Text style={[styles.strong, { color: c.a2 }]}>{gymSetText(r.best, unit)}</Text> · {fmtListDate(r.best.date)}
             </Text>
           </View>
         ))}

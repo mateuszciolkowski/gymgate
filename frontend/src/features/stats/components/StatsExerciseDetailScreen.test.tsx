@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 
 const set = (weight: string, repetitions: number, setNumber: number) => ({ weight, repetitions, setNumber });
@@ -77,6 +77,19 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.queryByRole("button", { name: "Szczegóły" })).toBeNull();
   });
 
+  it("the switch at the chart shows tiles, chart and history in lb and back (ADR 086)", () => {
+    render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
+    const unit = within(screen.getByRole("group", { name: "Jednostka statystyk" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
+    fireEvent.click(unit.getByRole("button", { name: "Funty" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("132,3 lb");
+    expect(screen.getByRole("region", { name: "Osiągnięcia" }).textContent).toContain("Maks. ciężar220,5 lb");
+    expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("220,5 lb × 5");
+    expect(screen.getByRole("region", { name: "Trend" }).textContent).not.toContain(" kg");
+    fireEvent.click(unit.getByRole("button", { name: "Kilogramy" }));
+    expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
+  });
+
   it("tabs: 'Osiągnięcia' first; a tap selects a tab and scrolls to its page (#304)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const tabs = screen.getAllByRole("tab");
@@ -88,6 +101,17 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Historia" }));
     expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
     expect(pages.scrollTo).toHaveBeenCalledWith({ left: 600, behavior: "smooth" });
+    // The smooth scroll passes the first pages on its way: the tapped tab stays selected, without a flicker.
+    for (const left of [4, 200, 450, 600]) {
+      pages.scrollLeft = left;
+      fireEvent.scroll(pages);
+      expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
+    }
+    // A finger that stops the scroll takes over at once.
+    fireEvent.click(screen.getByRole("tab", { name: "Osiągnięcia" }));
+    fireEvent.touchStart(pages);
+    fireEvent.scroll(pages);
+    expect(screen.getByRole("tab", { name: "Historia" }).getAttribute("aria-selected")).toBe("true");
     // A swipe: the page under the scroll position becomes the selected tab.
     pages.scrollLeft = 300;
     fireEvent.scroll(pages);

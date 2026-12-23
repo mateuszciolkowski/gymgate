@@ -4,6 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import type { TabType, Screen, Workout, WorkoutPlan } from "@/types";
 import type { Exercise } from "@/types";
+import { KeptStateContext } from "@/hooks/useKeptState";
 import {
   computeWorkoutLastActivity,
   STALE_WORKOUT_MS,
@@ -107,6 +108,8 @@ export function AuthenticatedApp({
     isOnline,
   });
 
+  // Filters of the tab screens, which unmount under a sub-screen (useKeptState).
+  const [keptState] = useState(() => new Map<string, unknown>());
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);
   // The plan with days open in "Edytuj plan" (ADR 068); the plan form returns there instead of to Plany.
@@ -578,6 +581,7 @@ export function AuthenticatedApp({
   };
 
   return (
+    <KeptStateContext.Provider value={keptState}>
     <MainLayout
       topBanner={
         (
@@ -604,6 +608,7 @@ export function AuthenticatedApp({
       drawer={
         <NavigationDrawer
           isOpen={isDrawerOpen}
+          onOpen={() => setIsDrawerOpen(true)}
           onClose={() => setIsDrawerOpen(false)}
           activeTab={activeTab}
           onNavigate={changeTab}
@@ -647,5 +652,6 @@ export function AuthenticatedApp({
         />
       )}
     </MainLayout>
+    </KeptStateContext.Provider>
   );
 }

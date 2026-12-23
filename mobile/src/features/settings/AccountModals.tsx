@@ -60,7 +60,7 @@ function AccountForm({ title, subtitle, submitLabel, testID, validate, run, done
   };
 
   return (
-    <Modal isOpen onClose={() => !busy && onClose()} dirty={dirty && !done} onSave={saveOnLeave ? () => void submit(true) : undefined} title={title} subtitle={subtitle}>
+    <Modal scroll isOpen onClose={() => !busy && onClose()} dirty={dirty && !done} onSave={saveOnLeave ? () => void submit(true) : undefined} title={title} subtitle={subtitle}>
       {done ? (
         <View style={styles.form}>
           <Text testID={`${testID}-done`} style={[styles.text, { color: c.textSub }]}>

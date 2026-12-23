@@ -6,13 +6,11 @@ import type { Db } from "@/db/types";
 import { fmtListDate } from "@/domain/formatters";
 import { gymLabel, gymSetText, gymSetupResults, resultGyms } from "@/domain/gymResults";
 import { homeGymId, isMachineExercise } from "@/domain/machineRatio";
-import { formatNumber } from "@/domain/numberFormat";
 import { useDbQuery } from "@/providers";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, ScreenContainer, ScreenHeader } from "@/ui";
 import { GymChips } from "./GymChips";
-
-const text = (set: { weight: number; reps: number }) => gymSetText(set, formatNumber);
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * "Ciężary na siłowniach" (#335, PWA GymWeightsScreen), opened at the bottom of Ćwiczenia: pick a gym, see the exercises
@@ -20,6 +18,7 @@ const text = (set: { weight: number; reps: number }) => gymSetText(set, formatNu
  * only the local database, so it works offline.
  */
 export function GymWeightsScreen() {
+  const unit = useStatsUnit();
   const { theme, display } = useTheme();
   const c = theme.colors;
   const router = useRouter();
@@ -81,10 +80,10 @@ export function GymWeightsScreen() {
                   {r.machineId && data?.machineNames[r.machineId] ? ` · ${data.machineNames[r.machineId]}` : ""}
                 </Text>
                 <Text style={[styles.line, { color: c.textSub }, tabularNums]}>
-                  Ostatnio: <Text style={[styles.strong, { color: c.text }]}>{text(r.last)}</Text> · {fmtListDate(r.last.date)}
+                  Ostatnio: <Text style={[styles.strong, { color: c.text }]}>{gymSetText(r.last, unit)}</Text> · {fmtListDate(r.last.date)}
                 </Text>
                 <Text style={[styles.line, { color: c.textSub }, tabularNums]}>
-                  Najlepsza seria: <Text style={[styles.strong, { color: c.a2 }]}>{text(r.best)}</Text> · {fmtListDate(r.best.date)}
+                  Najlepsza seria: <Text style={[styles.strong, { color: c.a2 }]}>{gymSetText(r.best, unit)}</Text> · {fmtListDate(r.best.date)}
                 </Text>
               </Pressable>
             ))}

@@ -707,6 +707,20 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     return { ...w, home, club };
   }
 
+  it("the switch at the chart shows tiles, chart and history in lb (ADR 086)", async () => {
+    const kv = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k: string) => kv.get(k) ?? null, setItemSync: (k: string, v: string) => void kv.set(k, v) } as Parameters<typeof setProgressionStore>[0]);
+    const { ctx, home } = gymWorld();
+    at(ctx, "2026-03-01", BENCH, home.id, [[100, 5]]);
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.getAllByText("100 kg").length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByTestId("stats-unit-lb"));
+    expect(screen.getAllByText("220,5 lb").length).toBeGreaterThan(1);
+    expect(screen.getByTestId("stats-session")).toHaveTextContent(/220,5 lb × 5/);
+    expect(screen.queryByText(/ kg/)).toBeNull();
+    setProgressionStore(null);
+  });
+
   it("one gym: no filter, but 'Na siłowniach' lists it (#351)", async () => {
     const { ctx, home } = gymWorld();
     at(ctx, "2026-03-01", BENCH, home.id, [[100, 5]]);

@@ -24,6 +24,7 @@ import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
@@ -44,7 +45,8 @@ export function HomeScreen() {
   const [weighing, setWeighing] = useState(false);
   const today = localDayString(new Date());
   const tracking = loadWeightTracking(weights.length > 0);
-  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights }), [workouts, goals, weights]);
+  const unit = useStatsUnit();
+  const stats = useMemo(() => summaryStats(workouts, new Date(), { goals, bodyWeights: weights, unit }), [workouts, goals, weights, unit]);
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));

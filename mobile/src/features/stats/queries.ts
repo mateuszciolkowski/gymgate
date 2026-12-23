@@ -1,3 +1,4 @@
+import type { WeightUnit } from "@/domain/weightUnit";
 import { useCallback } from "react";
 import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
@@ -40,7 +41,7 @@ export function useStats(active = true) {
  * The exercise screen's data. `pickedGym` (null = "Wszystkie") narrows the chart, records and history to the sessions at
  * that gym (#304); the "Maszyny" tab and "Na siłowniach" always read every session.
  */
-export function useExerciseHistory(exerciseId: string, pickedGym: string | null = null) {
+export function useExerciseHistory(exerciseId: string, pickedGym: string | null = null, unit: WeightUnit = "kg") {
   return useDbQuery(
     useCallback(
       (db: Db) => {
@@ -75,6 +76,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
             defaultGymId: getProfile(db)?.defaultGymId ?? null,
             step: loadWeightStep(),
             now: new Date().toISOString(),
+            unit,
           });
         // The Trend converts within the picked gym; the "Maszyny" tab compares every machine.
         const machinesAll = machinesOf(allRows);
@@ -121,7 +123,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
             : null,
         };
       },
-      [exerciseId, pickedGym],
+      [exerciseId, pickedGym, unit],
     ),
   );
 }

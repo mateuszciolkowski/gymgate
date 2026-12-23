@@ -115,11 +115,11 @@ describe("SettingsScreen", () => {
       expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-rest-timer"));
       expect(loadRestEnabled()).toBe(true);
-      expect(screen.getByText("90 s, w trakcie zmienisz o ±15 s")).toBeOnTheScreen();
+      expect(screen.getByText("90 s")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-rest-seconds"));
       await fireEvent.press(screen.getByTestId("rest-seconds-180"));
       expect(loadRestSeconds()).toBe(180);
-      expect(screen.getByText("180 s, w trakcie zmienisz o ±15 s")).toBeOnTheScreen();
+      expect(screen.getByText("180 s")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-rest-timer"));
       expect(loadRestEnabled()).toBe(false);
       expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
@@ -146,7 +146,7 @@ describe("SettingsScreen", () => {
 
   it("the Trening screen groups its settings in sections (ADR 054); Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Domyślne"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Domyślne"]);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
@@ -169,15 +169,15 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("'Sugestie korzystają z wagi' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
+  it("'Licz moją wagę' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
     const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })], ["gymgate-weight-button", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByText(/do ciężaru wlicza się Twoja waga/)).toBeOnTheScreen();
+      expect(screen.getByText("Przy ćwiczeniach z masą ciała")).toBeOnTheScreen();
       expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
       await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
-      expect(screen.getByText(/liczy się tylko dodany ciężar/)).toBeOnTheScreen();
+      expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(false);
       const saved = JSON.parse(data.get("progression") as string);
       expect(saved).toEqual(expect.objectContaining({ enabled: true, useBodyWeight: false }));
       await fireEvent.press(screen.getByTestId("settings-suggestions"));
@@ -192,10 +192,10 @@ describe("SettingsScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByText("Mapa partii mięśni: mężczyzna")).toBeOnTheScreen();
+      expect(screen.getByText("Mężczyzna")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-body-gender"));
       await fireEvent.press(screen.getByTestId("body-gender-female"));
-      expect(screen.getByText("Mapa partii mięśni: kobieta")).toBeOnTheScreen();
+      expect(screen.getByText("Kobieta")).toBeOnTheScreen();
       expect(data.get("gymgate-body-gender")).toBe("female");
 
       await renderThemed(<MuscleMapToggle load={{ groups: [{ value: "CHEST", label: "Klatka piersiowa", sets: 3 }], parts: { chest: 3 } }} gender={loadBodyGender()} />);

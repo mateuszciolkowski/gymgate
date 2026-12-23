@@ -3,7 +3,7 @@
  * ("3 × 8 · 90 kg"), the heaviest set compared with the session before, and the gym (ADR 084).
  * Same module as `frontend/src/utils/sessionTimeline.ts`; fixture `shared/parity/sessionTimeline.json`.
  */
-import { formatNumber } from "./numberFormat";
+import { weightText, type WeightUnit } from "./weightUnit";
 import { localDayString } from "./workoutDates";
 
 interface TimelineWorkout {
@@ -34,10 +34,10 @@ export interface TimelineMonth {
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const SHORT = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
 
-const setText = (weight: number, reps: number) => (weight > 0 ? `${formatNumber(weight)} kg × ${reps}` : `${reps} powt.`);
+const setText = (weight: number, reps: number, unit: WeightUnit) => (weight > 0 ? `${weightText(weight, unit)} × ${reps}` : `${reps} powt.`);
 
 /** Sets in order, a run of identical ones folded: "3 × 8 · 90 kg", "2 × 10 powt.", "85 kg × 6". */
-export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>): string {
+export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>, unit: WeightUnit = "kg"): string {
   const runs: Array<{ weight: number; reps: number; n: number }> = [];
   for (const s of sets) {
     const last = runs.at(-1);
@@ -45,7 +45,7 @@ export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>):
     else runs.push({ ...s, n: 1 });
   }
   return runs
-    .map((r) => (r.n === 1 ? setText(r.weight, r.reps) : r.weight > 0 ? `${r.n} × ${r.reps} · ${formatNumber(r.weight)} kg` : `${r.n} × ${r.reps} powt.`))
+    .map((r) => (r.n === 1 ? setText(r.weight, r.reps, unit) : r.weight > 0 ? `${r.n} × ${r.reps} · ${weightText(r.weight, unit)}` : `${r.n} × ${r.reps} powt.`))
     .join(", ");
 }
 
@@ -56,7 +56,7 @@ export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>):
 export function sessionTimeline(
   workouts: readonly TimelineWorkout[],
   exerciseId: string,
-  { order, limit, gymOf, timeZone }: { order: "desc" | "asc"; limit: number; gymOf: (workoutId: string) => string | null; timeZone?: string },
+  { order, limit, gymOf, timeZone, unit = "kg" }: { order: "desc" | "asc"; limit: number; gymOf: (workoutId: string) => string | null; timeZone?: string; unit?: WeightUnit },
 ): { total: number; months: TimelineMonth[] } {
   const time = (iso: string) => Date.parse(iso);
   const all = workouts
@@ -75,7 +75,7 @@ export function sessionTimeline(
     return {
       workoutId: w.id,
       date: localDayString(new Date(w.workoutDate), timeZone),
-      sets: foldSets(sets),
+      sets: foldSets(sets, unit),
       change: before === undefined ? null : top > before ? ("up" as const) : top < before ? ("down" as const) : ("same" as const),
       gym: gymOf(w.id),
     };

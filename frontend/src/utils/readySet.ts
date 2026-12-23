@@ -70,10 +70,9 @@ export function setChoices(i: ReadySetInput): SetChoices {
   return { last, suggested: same ? null : suggested };
 }
 
-/** Values "Wpisz sam" opens the editor with: an empty weight and the reps from last time; 0 kg × 1 when nothing is known. */
+/** Values "Wpisz sam" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Dobiorę sam"; 0 kg × 1 when nothing is known. */
 export function editorValues(i: ReadySetInput): ReadyValues {
   const first = i.sets.length === 0;
   if (first && i.machine && (i.machine.decision === "self" || i.machine.decision === "pending")) return { weight: "", reps: String(firstReps(i)) };
-  const last = setChoices(i).last;
-  return last ? { weight: "", reps: last.reps } : { weight: "0", reps: "1" };
+  return setChoices(i).last ?? { weight: "0", reps: "1" };
 }

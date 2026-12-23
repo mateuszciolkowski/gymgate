@@ -6,6 +6,7 @@ import { plural, setsWord, workoutsWord } from "./plural";
 import { weightOn, weightTile, type BodyWeight } from "./bodyWeight";
 import { formatNumber } from "./numberFormat";
 import { estimate1RM } from "./strengthMetrics";
+import { fromKg, type WeightUnit } from "./weightUnit";
 import { localDayString } from "./workoutDates";
 import { goalOfWeek, localDayNumber, weekIndex, weeklyStreak, type GoalPeriod } from "./weeklyStreak";
 
@@ -110,6 +111,8 @@ export interface SummarySettings {
   timeZone?: string;
   /** The account's body weight log (ADR 038) for the "Waga" tile; none = an empty log. */
   bodyWeights?: readonly BodyWeight[];
+  /** Unit of the "Rekord" tile (ADR 086). */
+  unit?: WeightUnit;
 }
 
 const DAY_MS = 86_400_000;
@@ -132,7 +135,7 @@ function weightStat(log: BodyWeight[], today: string): SummaryStat {
 }
 
 /** Every option of the card, so the picker can preview them. `now` is passed in (deterministic tests). */
-export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZone, bodyWeights }: SummarySettings): Record<SummaryStatId, SummaryStat> {
+export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZone, bodyWeights, unit = "kg" }: SummarySettings): Record<SummaryStatId, SummaryStat> {
   const today = localDayNumber(now, timeZone);
   const { y, m } = yearMonth(today);
   const done = workouts
@@ -224,7 +227,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     lastRecord: lastRecord
       ? {
           label: "Rekord",
-          value: lastRecord.weight > 0 ? `${formatNumber(lastRecord.weight, 1)} kg × ${lastRecord.reps}` : `${lastRecord.reps} powt.`,
+          value: lastRecord.weight > 0 ? `${formatNumber(fromKg(lastRecord.weight, unit), 1)} ${unit} × ${lastRecord.reps}` : `${lastRecord.reps} powt.`,
           unit: `${nameOf(lastRecord.exerciseId)} · ${daysAgoWord(today - lastRecord.day)}`,
         }
       : { label: "Rekord", value: "–", unit: "jeszcze przed Tobą" },

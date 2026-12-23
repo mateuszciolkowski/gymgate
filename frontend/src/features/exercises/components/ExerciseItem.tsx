@@ -1,10 +1,11 @@
 import type { Exercise, ExerciseStats } from "@/types";
-import { formatNumber } from "@/utils/numberFormat";
 import { EquipmentBadge } from "./EquipmentBadge";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { OwnExerciseIcon } from "./OwnExerciseIcon";
 import { PartTags } from "./ExerciseMusclesInfo";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
+import { useStatsUnit } from "@/utils/weightUnitStore";
+import { weightText } from "@/utils/weightUnit";
 
 interface ExerciseItemProps {
   exercise: Exercise;
@@ -16,6 +17,7 @@ interface ExerciseItemProps {
 
 /** A card of the exercise picker; a tap picks it. The Ćwiczenia tab shows `ExerciseRow` (ADR 078). */
 export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseItemProps) {
+  const unit = useStatsUnit();
   return (
     <div
       role="button"
@@ -77,11 +79,11 @@ export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseIte
           className="gg-record gg-look-row flex items-center gap-3 rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]"
         >
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{formatNumber(stats.lastWeight)} kg × {stats.lastReps}</strong>
+            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{weightText(stats.lastWeight, unit)} × {stats.lastReps}</strong>
           </span>
           <div className="w-[1px] h-3" style={{ background: "var(--gg-border)" }} />
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{formatNumber(stats.maxWeight)} kg × {stats.maxWeightReps}</strong>
+            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{weightText(stats.maxWeight, unit)} × {stats.maxWeightReps}</strong>
           </span>
         </div>
       )}

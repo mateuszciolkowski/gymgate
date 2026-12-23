@@ -384,3 +384,17 @@ Format: numer, data, decyzja, powód, skutek.
 **D-116 (2026-12-22) Telefon w profilu musi wyglądać jak numer.** Oba klienty zapisywały dowolny tekst. Teraz pole przyjmuje 7–15 cyfr ze spacjami, myślnikami, nawiasami i „+” na początku (fixture `phone.json`) i dalej może zostać puste. Od siebie: serwer sprawdza tylko długość jak dotąd, bo starsze wersje apki mogą wysłać wcześniej zapisany tekst, a niezmieniony stary numer nie blokuje zapisu imienia.
 
 **D-117 (2026-12-22) Pytanie o nową wersję planu czeka, aż zamknie się menu (tylko apka).** iOS nie pokazuje okna otwartego w trakcie znikania poprzedniego, więc „Utwórz nową wersję” z „⋯” na Planach mogło nic nie zrobić. Reguła jest teraz w jednym miejscu (`useOpenAfterClose`), wspólnym z menu treningu i ćwiczenia. PWA nie ma tego ograniczenia.
+
+**D-118 (2026-12-22) Jednostki w ustawieniach, statystyki w kg albo lb.** Prośba właściciela, oba klienty tak samo (ADR 086). Od siebie: lista pokazuje tylko ćwiczenia, które gdzieś są w lb, za to ze wszystkimi ich siłowniami; jednostkę statystyk zmienia też przełącznik przy wykresie; historia treningów i waga ciała zostają w kg.
+
+**D-119 (2026-12-22) „Wpisz sam” z wpisanym ostatnim ciężarem i „0 z 3 serii” na zwiniętym ćwiczeniu.** Prośby właściciela, oba klienty tak samo (ADR 087). Od siebie: po „Dobiorę sam” na innej maszynie pole ciężaru dalej jest puste.
+
+**D-120 (2026-12-22) Krótkie opisy ustawień i okna, które się przewijają.** Prośby właściciela (#466, #467), oba klienty tak samo. Pod każdym ustawieniem jest jedna krótka linijka bez przykładów liczbowych (zmienia BR1), „Sugestie korzystają z wagi” to teraz „Licz moją wagę”. Okno wyższe niż ekran przewija się pod swoim tytułem; w PWA dotyczy to każdego okna, w apce formularzy, w których nie ma już własnej listy.
+
+**D-121 (2026-12-22) W PWA przeciągnięcie od lewej krawędzi otwiera menu na każdym ekranie.** Prośba właściciela (#468), zastępuje D-111. Strona blokuje przy tej krawędzi cofanie iPhone'a, więc wraca się strzałką na ekranie. W apce bez zmian (D-08): na ekranach podrzędnych lewa krawędź to systemowe cofanie, którego użytkownicy apki się spodziewają.
+
+**D-122 (2026-12-22) Ikona GymGate w PWA.** Prośba właściciela, tylko PWA: ten sam znak co ikona apki zamiast tymczasowych dwóch kół, także na ekranie początkowym iPhone'a.
+
+**D-123 (2026-12-22) Znak GymGate zamiast pucharu na ekranach logowania.** Ciąg dalszy D-122, oba klienty: ten sam kształt co ikona apki, narysowany w kolorze motywu.
+
+**D-124 (2026-12-23) PWA pamięta filtry po powrocie z ćwiczenia, treningu i planu.** Zgłoszenie właściciela. Ćwiczenia, Historia i Plany trzymają filtry, wyszukiwanie i kolejność do wylogowania albo przeładowania strony, jak apka, która nie zamyka zakładek. Wybór ćwiczenia do treningu lub planu zawsze zaczyna się bez filtrów. W PWA stuknięta zakładka ćwiczenia („Trend”, „Historia”…) nie miga już w drodze do swojej strony; w apce tego błędu nie było.

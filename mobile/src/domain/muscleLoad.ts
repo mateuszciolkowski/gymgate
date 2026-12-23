@@ -111,4 +111,4 @@ export const BODY_GENDERS: Array<{ value: BodyGender; label: string }> = [
 
 export const parseBodyGender = (raw: string | null): BodyGender => (raw === "female" ? "female" : "male");
 
-export const bodyGenderLabel = (gender: BodyGender): string => BODY_GENDERS.find((g) => g.value === gender)!.label.toLowerCase();
+export const bodyGenderLabel = (gender: BodyGender): string => BODY_GENDERS.find((g) => g.value === gender)!.label;

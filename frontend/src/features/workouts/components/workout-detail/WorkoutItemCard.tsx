@@ -238,7 +238,6 @@ export const WorkoutItemCard = memo(
       >
         <WorkoutItemHeader
           item={item}
-          planned={!isCompleted}
           exerciseNumber={exerciseNumber}
           targetSets={targetSets}
           isExpanded={isExpanded}
@@ -298,7 +297,7 @@ export const WorkoutItemCard = memo(
                     suggested={choices.suggested}
                     onPickLast={() => choices.last && addSetNow(choices.last)}
                     onPickSuggested={() => choices.suggested && addSetNow(choices.suggested)}
-                    onOwn={() => setDraftSet(editorValues(readyInput))}
+                    onOwn={() => setDraftSet(choices.last ?? editorValues(readyInput))}
                     unit={unit}
                   />
                 )}
@@ -309,7 +308,6 @@ export const WorkoutItemCard = memo(
                     defaultWeight={draftSet.weight}
                     defaultReps={draftSet.reps}
                     bodyweight={bodyweight}
-                    hint={draftSet.weight === "" ? choices.last : null}
                     unit={unit}
                     onUnitChange={changeUnit}
                     onConfirm={(w, r) => {

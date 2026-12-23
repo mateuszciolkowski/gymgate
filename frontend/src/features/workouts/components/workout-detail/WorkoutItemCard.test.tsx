@@ -200,7 +200,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 7, setNumber: 2 });
   });
 
-  it("the first set's 'Jak ostatnio' comes from the previous session; 'Wpisz sam' opens the editor with an empty weight", () => {
+  it("the first set's 'Jak ostatnio' comes from the previous session; 'Wpisz sam' opens the editor with the same values, saved as they are (ADR 087)", () => {
     const onAddSet = renderCard([]);
     fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
@@ -208,8 +208,10 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     fireEvent.click(screen.getByTestId("set-choice-own"));
     expect(onAddSet).not.toHaveBeenCalled();
     expect(screen.getByDisplayValue("12")).toBeTruthy();
-    expect(screen.queryByDisplayValue("60")).toBeNull();
+    expect(screen.getByDisplayValue("60")).toBeTruthy();
     expect(screen.queryByTestId("set-choices")).toBeNull();
+    fireEvent.click(screen.getByText("Zapisz serię"));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
   });
 
   it("with no known values 'Wpisz sam' opens the editor at 0 × 1 and saves nothing", () => {
@@ -357,7 +359,7 @@ describe("WorkoutItemCard photo button", () => {
     );
     const name = screen.getByRole("heading", { name: exercise.name });
     expect(name.className).not.toContain("truncate");
-    expect(name.parentElement?.parentElement?.textContent).toBe(`2${exercise.name}Nogi, Pośladki · 3 serie`);
+    expect(name.parentElement?.parentElement?.textContent).toBe(`2${exercise.name}Nogi, Pośladki · 0 z 3 serii`);
   });
 
   const set = (n: number) => ({ id: `s${n}`, itemId: "item-1", setNumber: n, weight: "60", repetitions: 8, createdAt: "", updatedAt: "" });

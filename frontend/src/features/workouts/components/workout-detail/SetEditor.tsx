@@ -4,7 +4,6 @@ import { Button } from "@/components/ui";
 import { parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
-import { formatNumber } from "@/utils/numberFormat";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
 import { StepField } from "./StepField";
@@ -22,8 +21,6 @@ interface SetEditorProps {
   cancelLabel?: string;
   /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
   bodyweight?: boolean;
-  /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
-  hint?: { weight: string; reps: string } | null;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
   /** "kg | lb" beside the title; without it there is no switch. */
@@ -41,7 +38,6 @@ export function SetEditor({
   defaultReps,
   cancelLabel = "Anuluj",
   bodyweight = false,
-  hint = null,
   unit = "kg",
   onUnitChange,
   onDelete,
@@ -67,7 +63,6 @@ export function SetEditor({
   const repsInput = useRef<HTMLInputElement>(null);
   // A touch screen gets our digits instead of the phone keyboard (#262); a mouse and a keyboard type as before.
   const [touch] = useState(() => window.matchMedia?.("(any-pointer: coarse)").matches ?? false);
-  const hintWeight = hint && Number(hint.weight) > 0 ? inUnit(hint.weight, unit) : null;
   const padOpen = touch && focused !== null;
 
   // Room under the content, so the last exercise can also scroll above the pad. It goes on the element that scrolls
@@ -117,11 +112,6 @@ export function SetEditor({
   });
 
   const handleConfirm = () => {
-    // The grey weight is only a hint: it is never saved unless the user picks it.
-    if (hintWeight && weight.trim() === "") {
-      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} ${unit} to wynik z ostatniego razu.`);
-      return;
-    }
     const parsed = parseSetInput(weight, reps);
     if (!parsed.ok) {
       setError(parsed.message);
@@ -168,7 +158,7 @@ export function SetEditor({
           <label htmlFor={weightId} className="block text-label font-semibold mb-1" style={{ color: "var(--gg-text-sub)" }}>
             {bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`}
           </label>
-          <StepField what="ciężar" unit={` ${unit}`} step={unitStep(loadWeightStep(), unit)} onStep={(d) => { setOrigin((o) => (o === "typed" ? o : "stepped")); setWeight((v) => String(stepWeight(v, d, hintWeight ?? "", unit))); setError(null); }}>
+          <StepField what="ciężar" unit={` ${unit}`} step={unitStep(loadWeightStep(), unit)} onStep={(d) => { setOrigin((o) => (o === "typed" ? o : "stepped")); setWeight((v) => String(stepWeight(v, d, "", unit))); setError(null); }}>
             <input
               id={weightId}
               ref={weightInput}
@@ -176,7 +166,7 @@ export function SetEditor({
               value={weight.replace(".", ",")}
               onKeyDown={handleKeyDown}
               autoFocus
-              placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
+              placeholder="0"
               className="flex-1 min-w-0 w-0 px-0.5 border-none font-barlow font-extrabold text-[18px] outline-none text-center num-tabular"
               style={{ background: "transparent", color: "var(--gg-text)" }}
             />
@@ -201,12 +191,6 @@ export function SetEditor({
           </StepField>
         </div>
       </div>
-
-      {hintWeight && (
-        <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>
-          Ostatnio: {formatNumber(hintWeight)} {unit} × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
-        </p>
-      )}
 
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
       <div className="flex gap-2">

@@ -3,7 +3,7 @@ import { Modal } from "@/components/ui";
 interface ChoiceModalProps<T extends string | number> {
   title: string;
   subtitle: string;
-  options: Array<{ value: T; label: string }>;
+  options: ReadonlyArray<{ value: T; label: string }>;
   value: T;
   onSave: (value: T) => void;
   onClose: () => void;

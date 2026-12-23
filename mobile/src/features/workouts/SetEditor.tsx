@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { formatNumber } from "@/domain/numberFormat";
 import { validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
@@ -25,8 +24,6 @@ interface SetEditorProps {
   testIDPrefix: string;
   /** Bodyweight exercise (ADR 039): the weight is the added load. */
   bodyweight?: boolean;
-  /** Last time's values, for a new set with an empty weight: shown in grey, and the −/+ buttons count from the weight (ADR 076). */
-  hint?: { weight: string; reps: string } | null;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
   /** "kg | lb" beside the title; without it there is no switch. */
@@ -44,7 +41,6 @@ export function SetEditor({
   initialReps,
   testIDPrefix,
   bodyweight = false,
-  hint = null,
   unit = "kg",
   onUnitChange,
   onDelete,
@@ -69,7 +65,6 @@ export function SetEditor({
   const [selected, setSelected] = useState(true);
   const root = useRef<ComponentRef<typeof View>>(null);
   const { show } = useNumPad();
-  const hintWeight = hint && Number(hint.weight) > 0 ? inUnit(hint.weight, unit) : null;
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
@@ -112,11 +107,6 @@ export function SetEditor({
   });
 
   const confirm = () => {
-    // The grey weight is only a hint: it is never saved unless the user picks it.
-    if (hintWeight && weight.trim() === "") {
-      setError(`Wpisz ciężar. Szare ${formatNumber(hintWeight)} ${unit} to wynik z ostatniego razu.`);
-      return;
-    }
     const w = parseWeight(weight);
     const r = reps.trim() === "" ? NaN : Number(reps);
     try {
@@ -160,7 +150,7 @@ export function SetEditor({
             focused={focused === "weight"}
             onStep={(d) => {
               setOrigin((o) => (o === "typed" ? o : "stepped"));
-              setWeight((v) => String(stepWeight(v, d, hintWeight ?? "", unit)));
+              setWeight((v) => String(stepWeight(v, d, "", unit)));
               setError(null);
             }}
           >
@@ -171,7 +161,7 @@ export function SetEditor({
               {...fieldProps("weight", weight.length)}
               value={weight.replace(".", ",")}
               keyboardType="decimal-pad"
-              placeholder={hintWeight ? formatNumber(hintWeight) : "0"}
+              placeholder="0"
               autoFocus
               placeholderTextColor={c.textMuted}
               selectionColor={c.a1}
@@ -206,11 +196,6 @@ export function SetEditor({
           </StepField>
         </View>
       </View>
-      {hintWeight ? (
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-hint`} style={[styles.hint, { color: c.textMuted }]}>
-          Ostatnio: {formatNumber(hintWeight)} {unit} × {hint!.reps}. Przyciski −/+ liczą od tego ciężaru.
-        </Text>
-      ) : null}
       {/* Full-width save in thumb reach, at least 48 px (#206). */}
       <View style={styles.actions}>
         <Button variant="secondary" size="lg" accessibilityLabel="Anuluj" testID={`${testIDPrefix}-cancel`} onPress={onCancel}>

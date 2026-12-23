@@ -35,8 +35,6 @@ export interface ItemCardProps {
   /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
-  /** The workout is in progress: an untouched exercise shows its planned sets. */
-  planned?: boolean;
   stats?: ExerciseStatsResult;
   lastSetsSummary?: string;
   previousSets?: PreviousSetData[];
@@ -85,7 +83,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   isExpanded,
   joinedAbove = false,
   joinedBelow = false,
-  planned = true,
   stats,
   lastSetsSummary,
   previousSets,
@@ -248,7 +245,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       <WorkoutItemHeader
         item={item}
         number={number}
-        planned={planned}
         isExpanded={isExpanded}
         canEdit={canEdit}
         canSwap={canSwap}
@@ -300,7 +296,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   suggested={choices.suggested}
                   onPickLast={() => choices.last && addSetNow(choices.last)}
                   onPickSuggested={() => choices.suggested && addSetNow(choices.suggested)}
-                  onOwn={() => setDraft(editorValues(readyInput))}
+                  onOwn={() => setDraft(choices.last ?? editorValues(readyInput))}
                   unit={unit}
                   ownTestID={`add-set-${number}`}
                 />
@@ -313,7 +309,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   initialReps={draft.reps}
                   testIDPrefix="draft"
                   bodyweight={bodyweight}
-                  hint={draft.weight === "" ? choices.last : null}
                   unit={unit}
                   onUnitChange={changeUnit}
                   onCancel={() => setDraft(null)}

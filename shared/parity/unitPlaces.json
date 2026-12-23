@@ -1,0 +1,243 @@
+{
+  "_doc": "ADR 086. unitPlaces({ keys, workouts, home, machines, gymNames, exerciseNames }): every exercise with a place in lb (`keys`), with all places it was done at in COMPLETED workouts with sets (a workout without a gym = home), so 'lb here, kg there' is seen at once. A machine is shared by its exercises. A key with no finished workout yet is still listed; one of a deleted machine or exercise is not.",
+  "base": {
+    "home": "home",
+    "machines": [
+      {
+        "id": "m1",
+        "gymId": "club",
+        "name": "Wyciąg 1"
+      }
+    ],
+    "gymNames": {
+      "home": "Dom",
+      "club": "Klub"
+    },
+    "exerciseNames": {
+      "row": "Wiosłowanie",
+      "press": "Ławka",
+      "curl": "Uginanie"
+    },
+    "workouts": [
+      {
+        "status": "COMPLETED",
+        "gymId": "club",
+        "items": [
+          {
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "sets": [
+              {},
+              {},
+              {}
+            ]
+          },
+          {
+            "exerciseId": "press",
+            "gymMachineId": null,
+            "sets": [
+              {},
+              {},
+              {}
+            ]
+          }
+        ]
+      },
+      {
+        "status": "COMPLETED",
+        "gymId": null,
+        "items": [
+          {
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "sets": [
+              {},
+              {}
+            ]
+          }
+        ]
+      },
+      {
+        "status": "COMPLETED",
+        "gymId": "club",
+        "items": [
+          {
+            "exerciseId": "row",
+            "gymMachineId": "m1",
+            "sets": [
+              {}
+            ]
+          },
+          {
+            "exerciseId": "curl",
+            "gymMachineId": "m1",
+            "sets": [
+              {},
+              {}
+            ]
+          },
+          {
+            "exerciseId": "curl",
+            "gymMachineId": "gone",
+            "sets": [
+              {}
+            ]
+          }
+        ]
+      },
+      {
+        "status": "COMPLETED",
+        "gymId": "other",
+        "items": [
+          {
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "sets": []
+          }
+        ]
+      },
+      {
+        "status": "DRAFT",
+        "gymId": "other",
+        "items": [
+          {
+            "exerciseId": "row",
+            "gymMachineId": null,
+            "sets": [
+              {},
+              {},
+              {}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "nothing in lb",
+      "keys": [],
+      "expected": []
+    },
+    {
+      "name": "lb at one gym: the other gyms are listed too",
+      "keys": [
+        "row@club"
+      ],
+      "expected": [
+        {
+          "title": "Wiosłowanie",
+          "places": [
+            {
+              "key": "row@home",
+              "label": "Dom"
+            },
+            {
+              "key": "row@club",
+              "label": "Klub"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a machine in lb: every exercise on it",
+      "keys": [
+        "m:m1"
+      ],
+      "expected": [
+        {
+          "title": "Uginanie",
+          "places": [
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ]
+        },
+        {
+          "title": "Wiosłowanie",
+          "places": [
+            {
+              "key": "row@home",
+              "label": "Dom"
+            },
+            {
+              "key": "row@club",
+              "label": "Klub"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "picked in a workout still in progress",
+      "keys": [
+        "press@home",
+        "curl@none"
+      ],
+      "expected": [
+        {
+          "title": "Ławka",
+          "places": [
+            {
+              "key": "press@home",
+              "label": "Dom"
+            },
+            {
+              "key": "press@club",
+              "label": "Klub"
+            }
+          ]
+        },
+        {
+          "title": "Uginanie",
+          "places": [
+            {
+              "key": "curl@none",
+              "label": "Bez siłowni"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "deleted machine and exercise",
+      "keys": [
+        "m:gone",
+        "x@home"
+      ],
+      "expected": []
+    },
+    {
+      "name": "a machine without a finished workout",
+      "workouts": [],
+      "keys": [
+        "m:m1"
+      ],
+      "expected": [
+        {
+          "title": "Wyciąg 1",
+          "places": [
+            {
+              "key": "m:m1",
+              "label": "Klub"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

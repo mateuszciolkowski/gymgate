@@ -143,7 +143,6 @@ export function WorkoutExerciseList({
                 // The gap differs inside a pair's frame.
                 <View key={item.id} style={joinedAbove && { marginTop: labels[i] ? -PAIR_GAP : -LIST_GAP }}>
                   <WorkoutItemCard
-                    planned={!isCompleted}
                     joinedAbove={joinedAbove}
                     joinedBelow={joined(i, order[p + 1])}
                     item={item}
