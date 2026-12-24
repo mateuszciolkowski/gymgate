@@ -9,7 +9,7 @@ export function WeeklyChartsCard({ muscles }: { muscles: MuscleFrequency[] }) {
   const maxSets = muscles[0]?.sets ?? 0;
   return (
     <View testID="weekly-charts" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
-      <Text style={[styles.title, styles.head, { color: c.text }]}>Partie w tygodniu</Text>
+      <Text style={[styles.title, styles.head, { color: c.text }]}>Partie z 4 tygodni</Text>
       {muscles.length === 0 ? (
         <Text style={[styles.empty, { color: c.textMuted }]}>Brak treningów w ostatnich {MUSCLE_WEEKS} tygodniach.</Text>
       ) : (

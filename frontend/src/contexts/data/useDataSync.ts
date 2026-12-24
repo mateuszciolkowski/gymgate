@@ -153,6 +153,13 @@ export function useDataSync(store: DataStore) {
 
         initialLoadDone.current = true;
 
+        // Nothing was ever fetched to this device: an empty app would say "0 treningów" to someone who has them (#504).
+        if (!syncTime && localWorkouts.length === 0 && navigator.onLine) {
+          await fetchOnce();
+          if (currentUserIdRef.current === userId) setIsLoading(false);
+          return;
+        }
+
         // Local data is enough to render. Refresh from the server in the
         // background so a weak connection never keeps the app on a spinner.
         setIsLoading(false);

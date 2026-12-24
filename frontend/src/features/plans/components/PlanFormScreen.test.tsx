@@ -270,7 +270,7 @@ describe("PlanFormScreen days of a plan (ADR 065, ADR 070)", () => {
     render(<PlanFormScreen initialDraft={{ ...draft, name: "góra" }} newDayOf={split} onBack={noop} onSaved={noop} />);
     fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Góra" } });
     fireEvent.click(screen.getByText("Zapisz dzień"));
-    expect(await screen.findByText("Masz już plan o tej nazwie")).toBeTruthy();
+    expect(await screen.findByText("Dwa dni mają tę samą nazwę")).toBeTruthy();
     expect(data.createPlan).not.toHaveBeenCalled();
   });
 

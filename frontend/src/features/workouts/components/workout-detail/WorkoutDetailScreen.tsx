@@ -242,6 +242,12 @@ export function WorkoutDetailScreen({
       .catch(failSuperset);
   };
 
+  // The chosen alternative opens like any exercise just added; without this the swap left every card closed.
+  const swapExercise = useCallback((itemId: string, exerciseId: string) => {
+    openAdded.current = true;
+    return handleSwapExercise(itemId, exerciseId);
+  }, [handleSwapExercise]);
+
   // The next exercise opens by itself (ADR 076): on entering the workout, after the planned sets, and one just added.
   const inProgress = !!workout && workout.status !== "COMPLETED";
   const plannedItems = useMemo(() => {
@@ -412,7 +418,7 @@ export function WorkoutDetailScreen({
           machineByItemId={machineByItemId}
           gymId={gymId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}
-          onSwapExercise={handleSwapExercise}
+          onSwapExercise={swapExercise}
           bodyKgToday={bodyKgToday}
           onToggleExpand={handleToggleExpand}
           onUpdateSet={handleUpdateSet}

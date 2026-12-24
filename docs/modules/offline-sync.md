@@ -70,7 +70,9 @@ syncNow()   (a pass already running → waits for it and returns)
   2. fetchFreshData()
      ├─ GET /api/workouts, /api/exercises, /api/workouts/stats/all,
      │   /api/workouts/stats/overview
-     └─ overwrite IndexedDB with fresh data
+     └─ overwrite IndexedDB with fresh data; workouts only when none of them changed on this
+        device since the request started and no workout write is on its way to the server
+        (`localStore.workoutsChangedSince`, #507)
 
   3. setLastSync(Date.now())
   4. notify listeners (DataContext refreshes state)

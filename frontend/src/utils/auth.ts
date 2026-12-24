@@ -1,3 +1,8 @@
+import { trackWorkoutRequest } from "./localStore";
+
+/** The account is a coach: the menu shows "Podopieczni". Ends with the session. */
+export const IS_COACH_KEY = "gymgate_is_coach";
+
 export function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem("gymgate_token");
   return {
@@ -30,6 +35,9 @@ export async function authFetch(url: string, options: RequestInit = {}) {
   }, FETCH_TIMEOUT_MS);
   options.signal?.addEventListener("abort", () => controller.abort(), { once: true });
 
+  const sendsWorkoutChange = (options.method ?? "GET") !== "GET" && url.includes("/api/workouts");
+  const requestOver = sendsWorkoutChange ? trackWorkoutRequest() : null;
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -45,6 +53,7 @@ export async function authFetch(url: string, options: RequestInit = {}) {
     if (timedOut) throw new RequestTimeoutError(url);
     throw error;
   } finally {
+    requestOver?.();
     window.clearTimeout(timer);
   }
 

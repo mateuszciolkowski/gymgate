@@ -17,6 +17,7 @@ vi.mock("./localStore", () => {
     putMany: vi.fn(),
     replaceAll: vi.fn(),
     getWorkoutWriteEpoch: vi.fn(() => 0),
+    workoutsChangedSince: vi.fn((before: number) => localStore.getWorkoutWriteEpoch() !== before),
     getWorkoutsWithFailedCreate: vi.fn(),
     getActiveWorkoutId: vi.fn(),
   };

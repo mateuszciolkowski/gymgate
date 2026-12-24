@@ -11,7 +11,7 @@ export function WeeklyChartsCard({ workouts, now }: { workouts: Workout[]; now?:
 
   return (
     <div data-testid="weekly-charts" className="gg-card gg-look-card p-4 mb-4">
-      <div className="gg-section-label text-[13px] font-bold tracking-tight mb-3" style={{ color: "var(--gg-text)" }}>Partie w tygodniu</div>
+      <div className="gg-section-label text-[13px] font-bold tracking-tight mb-3" style={{ color: "var(--gg-text)" }}>Partie z 4 tygodni</div>
       {muscles.length === 0 ? (
         <p className="m-0 py-4 text-[13px] text-center" style={muted}>Brak treningów w ostatnich {MUSCLE_WEEKS} tygodniach.</p>
       ) : (
