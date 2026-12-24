@@ -1,3 +1,5 @@
+import { createPortal } from "react-dom";
+
 interface UndoToastProps {
   message: string;
   onUndo: () => void;
@@ -5,7 +7,8 @@ interface UndoToastProps {
 
 /** Bottom toast with a "Cofnij" button, full width above the bottom navigation (#261). */
 export function UndoToast({ message, onUndo }: UndoToastProps) {
-  return (
+  // In the body: inside an animated screen `fixed` would mean the end of that screen, not of the phone.
+  return createPortal(
     <div
       role="status"
       data-testid="undo-toast"
@@ -26,6 +29,7 @@ export function UndoToast({ message, onUndo }: UndoToastProps) {
       >
         Cofnij
       </button>
-    </div>
+    </div>,
+    document.body,
   );
 }

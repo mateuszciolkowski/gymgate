@@ -82,6 +82,7 @@ npm run typecheck    # tsc -b
 npm run build        # tsc -b && vite build
 npm run lint         # eslint
 npm test             # vitest run
+npm run test:layout  # window layout in a real browser, needs the local stack
 ```
 
 - Offline architecture: `frontend/docs/OFFLINE.md` and `docs/modules/offline-sync.md`.
@@ -170,6 +171,7 @@ npm run typecheck    # tsc -b
 npm run build        # tsc -b && vite build
 npm run lint         # eslint
 npm test             # vitest run
+npm run test:layout  # window layout in a real browser, needs the local stack
 ```
 
 - Architektura offline: `frontend/docs/OFFLINE.md` i `docs/modules/offline-sync.md`.

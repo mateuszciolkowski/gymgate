@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { StaleWorkoutDialog } from "@/components/app/StaleWorkoutDialog";
 import { ThemePicker } from "@/features/menu/components/ThemePicker";
 import { ExerciseSelectionModal } from "@/features/exercises/components/ExerciseSelectionModal";
@@ -43,5 +45,40 @@ describe.each(dialogs)("dialog %s", (name, dialog) => {
     expect(onClose).toHaveBeenCalledTimes(1);
     rerender(ui(false));
     expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe("windows opened inside a screen cover the phone, not the content of that screen", () => {
+  afterEach(cleanup);
+
+  it("the exercise picker and the undo message hang in the body", () => {
+    const { container } = render(
+      <div className="screen-enter">
+        <ExerciseSelectionModal onClose={() => {}} onSelectExercise={() => {}} existingExerciseIds={[]} />
+        <UndoToast message="Usunięto dzień" onUndo={() => {}} />
+      </div>,
+    );
+    for (const id of ["exercise-picker", "undo-toast"]) {
+      const el = screen.getByTestId(id);
+      expect(container.contains(el)).toBe(false);
+      expect(el.className).toContain("fixed");
+    }
+  });
+
+  it("a tap inside the picker does not reach the screen behind it", () => {
+    const behind = vi.fn();
+    render(
+      <div onClick={behind}>
+        <ExerciseSelectionModal onClose={() => {}} onSelectExercise={() => {}} existingExerciseIds={[]} />
+      </div>,
+    );
+    fireEvent.click(screen.getByText("Przysiad"));
+    fireEvent.click(screen.getByTestId("exercise-picker"));
+    expect(behind).not.toHaveBeenCalled();
+  });
+
+  it("the entry animation of a screen leaves no transform behind", () => {
+    const rule = /\.screen-enter \{[^}]*\}/.exec(readFileSync("src/index.css", "utf8"))![0];
+    expect(rule).not.toMatch(/forwards|both/);
   });
 });

@@ -29,12 +29,22 @@ export const MainLayout = memo(function MainLayout({
 
   return (
     <div
-      className="flex items-center justify-center md:p-6 lg:p-10"
-      style={{ background: "var(--gg-bg)", overflow: "hidden", position: "fixed", inset: 0 }}
+      className="flex items-center justify-center desk:p-6"
+      style={{
+        background: "var(--gg-bg)",
+        overflow: "hidden",
+        position: "fixed",
+        inset: 0,
+        // A phone held sideways: the notch side.
+        paddingLeft: "env(safe-area-inset-left, 0px)",
+        paddingRight: "env(safe-area-inset-right, 0px)",
+      }}
     >
       <div
-        className="w-full h-[100dvh] md:h-[85vh] md:max-h-[900px] md:w-[430px] md:rounded-[52px] md:shadow-[0_40px_100px_rgba(0,0,0,0.65),0_0_0_10px_#181818,0_0_0_12px_#282828] relative overflow-hidden flex flex-col gg-texture"
-        style={{ backgroundColor: "var(--gg-bg)" }}
+        className="w-full h-[100dvh] desk:h-[85vh] desk:max-h-[900px] desk:w-[430px] desk:rounded-[52px] desk:shadow-[0_40px_100px_rgba(0,0,0,0.65),0_0_0_10px_#181818,0_0_0_12px_#282828] relative overflow-hidden flex flex-col gg-texture"
+        // `clip`, not only `hidden`: a hidden box still scrolls from focus() and scrollIntoView(), which pushed the whole
+        // app up. A browser without `clip` keeps the class.
+        style={{ backgroundColor: "var(--gg-bg)", overflow: "clip" }}
         onWheel={handleWheel}
       >
         {topBanner}

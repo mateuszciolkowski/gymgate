@@ -183,9 +183,12 @@ export const PlanFormScreen = memo(function PlanFormScreen({
             Wersje
           </Button>
         )}
-        <Button variant="ghost" className={ownVersions ? "" : "ml-auto"} onClick={onBack}>
-          Anuluj
-        </Button>
+        {/* Next to "Wersje" there is no room for it on a phone; the back arrow does the same. */}
+        {!ownVersions && (
+          <Button variant="ghost" className="ml-auto" onClick={onBack}>
+            Anuluj
+          </Button>
+        )}
       </div>
 
       {ownVersions && (
