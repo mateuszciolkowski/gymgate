@@ -43,7 +43,8 @@ export async function authFetch(url: string, options: RequestInit = {}) {
     response = await fetch(url, {
       ...options,
       signal: controller.signal,
-      cache: options.cache ?? "no-store",
+      // Always asks the server, but an unchanged answer (304) is not downloaded again (#473).
+      cache: options.cache ?? "no-cache",
       headers: {
         ...options.headers,
         ...(token && { Authorization: `Bearer ${token}` }),

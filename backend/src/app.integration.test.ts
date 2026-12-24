@@ -34,6 +34,7 @@ describe("app integration", () => {
       const res = await request(app).get("/");
       expect(res.status).toBe(200);
       expect(res.body).toMatchObject({ status: "ok" });
+      expect(res.headers["x-powered-by"]).toBeUndefined();
     });
 
     it("GET /health -> 200 z timestamp", async () => {
