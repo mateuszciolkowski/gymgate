@@ -61,6 +61,8 @@ let db: IDBDatabase | null = null;
 // server response does NOT overwrite that change. Bulk writes (putMany/clear)
 // come from refreshes themselves, so they don't bump the counter.
 let workoutWriteEpoch = 0;
+// Workout changes being sent to the server right now (authFetch): a server answer read meanwhile may lack them.
+let workoutWritesInFlight = 0;
 
 const openDB = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
@@ -185,9 +187,23 @@ export const localStore = {
     });
   },
 
-  /** Numer wersji lokalnych zmian treningów — patrz `workoutWriteEpoch`. */
+  /**
+   * Numer wersji lokalnych zmian treningów — patrz `workoutWriteEpoch`. NaN while a change is being sent: it equals
+   * nothing, itself included, so a refresh that overlaps the change always counts as stale (#507).
+   */
   getWorkoutWriteEpoch(): number {
-    return workoutWriteEpoch;
+    return workoutWritesInFlight > 0 ? NaN : workoutWriteEpoch;
+  },
+
+  /** Runs a request that changes a workout; a refresh begun before it ended must not overwrite local workouts. */
+  async trackWorkoutWrite<T>(send: () => Promise<T>): Promise<T> {
+    workoutWritesInFlight++;
+    try {
+      return await send();
+    } finally {
+      workoutWritesInFlight--;
+      workoutWriteEpoch++;
+    }
   },
 
   async put<T extends { id?: string }>(

@@ -655,31 +655,39 @@ class SyncManager {
           get("/api/workouts/stats/all"),
           get("/api/workouts/stats/overview"),
         ]);
+      // The bodies first: downloading the history takes seconds on a weak connection, and a set added meanwhile must be
+      // seen by the check below (#507).
+      const [workoutsData, activeData] = await Promise.all([
+        workoutsRes?.ok ? workoutsRes.json() : null,
+        activeRes?.ok ? activeRes.json() : null,
+      ]);
+      // Workouts whose create the server rejected exist only locally - a
+      // refresh must keep them (and keep one of them active).
+      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedCreate();
+      const localActiveId = await localStore.getActiveWorkoutId();
       if (this.stopped) return;
 
       // Dane treningów z serwera są przestarzałe, jeśli w trakcie zapytania
       // pojawiła się lokalna zmiana treningu albo nowa operacja w kolejce.
       // Nadpisanie ich w takiej sytuacji cofnęłoby zmianę użytkownika
       // (np. zakończony trening wracałby do DRAFT).
+      // The epoch is read last and the writes start in the same tick.
       const workoutDataIsStale =
-        localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
-        (await hasPendingWorkoutMutationsNow());
+        (await hasPendingWorkoutMutationsNow()) ||
+        localStore.getWorkoutWriteEpoch() !== workoutEpochBefore;
 
-      // Workouts whose create the server rejected exist only locally - a
-      // refresh must keep them (and keep one of them active).
-      const localOnlyWorkouts = workoutDataIsStale
-        ? []
-        : await localStore.getWorkoutsWithFailedCreate();
-
-      // Persist workouts
-      if (workoutsRes?.ok && !workoutDataIsStale) {
-        const data = await workoutsRes.json();
-        if (data.data) {
-          await localStore.replaceAll("workouts", [
-            ...localOnlyWorkouts,
-            ...data.data,
-          ]);
+      if (!workoutDataIsStale) {
+        const writes: Promise<void>[] = [];
+        if (workoutsData?.data) {
+          writes.push(localStore.replaceAll("workouts", [...localOnlyWorkouts, ...workoutsData.data]));
         }
+        if (activeData) {
+          const serverActiveId = activeData.data?.activeWorkoutId || null;
+          if (serverActiveId || !localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+            writes.push(localStore.setActiveWorkoutId(serverActiveId));
+          }
+        }
+        await Promise.all(writes);
       }
 
       // Persist exercises
@@ -687,19 +695,6 @@ class SyncManager {
         const data = await exercisesRes.json();
         if (data.data) {
           await localStore.replaceAll("exercises", data.data);
-        }
-      }
-
-      // Persist the active workout
-      if (activeRes?.ok && !workoutDataIsStale) {
-        const data = await activeRes.json();
-        const serverActiveId = data.data?.activeWorkoutId || null;
-        const localActiveId =
-          !serverActiveId && localOnlyWorkouts.length > 0
-            ? await localStore.getActiveWorkoutId()
-            : null;
-        if (!localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
-          await localStore.setActiveWorkoutId(serverActiveId);
         }
       }
 

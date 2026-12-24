@@ -1,3 +1,8 @@
+import { localStore } from "./localStore";
+
+/** Remembered answer "this account is a coach" (features/coach); it goes away with the session. */
+export const IS_COACH_KEY = "gymgate_is_coach";
+
 export function getAuthHeaders(): HeadersInit {
   const token = localStorage.getItem("gymgate_token");
   return {
@@ -19,7 +24,14 @@ export class RequestTimeoutError extends TypeError {
   }
 }
 
-export async function authFetch(url: string, options: RequestInit = {}) {
+const changesWorkout = (url: string, method = "GET") => method !== "GET" && /\/api\/workouts(\/|$)/.test(url);
+
+export function authFetch(url: string, options: RequestInit = {}): Promise<Response> {
+  const send = () => sendRequest(url, options);
+  return changesWorkout(url, options.method) ? localStore.trackWorkoutWrite(send) : send();
+}
+
+async function sendRequest(url: string, options: RequestInit) {
   const token = localStorage.getItem("gymgate_token");
 
   const controller = new AbortController();
@@ -50,6 +62,7 @@ export async function authFetch(url: string, options: RequestInit = {}) {
 
   if (token && (await isSessionRejected(response))) {
     localStorage.removeItem("gymgate_token");
+    localStorage.removeItem(IS_COACH_KEY);
     window.location.reload();
     throw new Error("Sesja wygasła. Zaloguj się ponownie.");
   }

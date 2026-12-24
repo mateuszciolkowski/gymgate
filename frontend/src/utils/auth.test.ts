@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authFetch, FETCH_TIMEOUT_MS, isSessionRejected, RequestTimeoutError } from "./auth";
+import { localStore } from "./localStore";
 
 describe("authFetch timeout", () => {
   beforeEach(() => {
@@ -33,6 +34,32 @@ describe("authFetch timeout", () => {
     vi.stubGlobal("fetch", async () => ({ ok: true, status: 200 }));
     const res = await authFetch("http://x/api/test");
     expect(res.status).toBe(200);
+  });
+});
+
+describe("authFetch marks a workout change being sent (#507)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a refresh begun before, during or right after the change counts as older than it", async () => {
+    let answer: (r: unknown) => void = () => {};
+    vi.stubGlobal("fetch", () => new Promise((resolve) => (answer = resolve)));
+    const before = localStore.getWorkoutWriteEpoch();
+    const sending = authFetch("http://x/api/workouts/items/i1/sets", { method: "POST" });
+    const during = localStore.getWorkoutWriteEpoch();
+    expect(localStore.getWorkoutWriteEpoch() === during).toBe(false);
+    answer({ ok: true, status: 201 });
+    await sending;
+    const after = localStore.getWorkoutWriteEpoch();
+    expect([before, during]).not.toContain(after);
+    expect(localStore.getWorkoutWriteEpoch()).toBe(after);
+  });
+
+  it("reading workouts or changing something else marks nothing", async () => {
+    vi.stubGlobal("fetch", async () => ({ ok: true, status: 200 }));
+    const before = localStore.getWorkoutWriteEpoch();
+    await authFetch("http://x/api/workouts");
+    await authFetch("http://x/api/plans", { method: "POST" });
+    expect(localStore.getWorkoutWriteEpoch()).toBe(before);
   });
 });
 

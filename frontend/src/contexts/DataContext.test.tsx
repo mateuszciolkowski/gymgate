@@ -393,6 +393,81 @@ describe("DataContext.refreshWorkout epoch guard", () => {
   });
 });
 
+// #507: a set just added disappeared when a refresh read the server's older answer over it.
+describe("a refresh never hides a set just added (#507)", () => {
+  const workout = {
+    id: "w1", userId: "u1", status: "DRAFT", workoutDate: "2026-12-24T10:00:00.000Z", workoutName: "W",
+    createdAt: "2026-12-24T10:00:00.000Z", updatedAt: "2026-12-24T10:00:00.000Z",
+    items: [{ id: "i1", workoutId: "w1", exerciseId: "e1", orderInWorkout: 1, createdAt: "", updatedAt: "", exercise: { id: "e1", name: "Squat", muscleGroups: [] }, sets: [] }],
+  };
+  /** The list answers with `list()` the second time; the first time it is the plain workout. */
+  const serve = (list: () => unknown, post: () => Promise<unknown> = async () => makeRes(201, { data: { id: "s-real" } })) => {
+    let reads = 0;
+    mockedFetch.mockImplementation(async (url: unknown, opts: unknown) => {
+      const u = String(url);
+      if ((opts as RequestInit | undefined)?.method === "POST") return post();
+      if (u.endsWith("/api/workouts/active")) return makeRes(200, { data: { activeWorkoutId: "w1" } });
+      if (u.endsWith("/api/workouts")) return reads++ === 0 ? makeRes(200, { data: [workout] }) : list();
+      return makeRes(200, { data: [] });
+    });
+  };
+
+  it("added while the answer is still downloading", async () => {
+    let finishBody: () => void = () => {};
+    const body = new Promise<void>((resolve) => (finishBody = resolve));
+    let reading = false;
+    // The headers are here, the history itself takes seconds on a weak connection.
+    serve(() => ({ ...makeRes(200), json: async () => { reading = true; await body; return { data: [workout] }; } }));
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    await act(async () => {
+      const refresh = result.current.refetchAll();
+      await waitFor(() => expect(reading).toBe(true));
+      await result.current.addSet("w1", "i1", { weight: 50, repetitions: 8, setNumber: 1 });
+      finishBody();
+      await refresh;
+    });
+
+    expect(result.current.workouts[0].items[0].sets).toHaveLength(1);
+    expect((await localStore.getAll<typeof workout>("workouts"))[0].items[0].sets).toHaveLength(1);
+  });
+
+  it("the refresh starts while the set is still being sent", async () => {
+    let finishPost: () => void = () => {};
+    const sent = new Promise<void>((resolve) => (finishPost = resolve));
+    serve(
+      () => makeRes(200, { data: [workout] }),
+      () => localStore.trackWorkoutWrite(async () => { await sent; return makeRes(201, { data: { id: "s-real" } }); }),
+    );
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    await act(async () => {
+      const adding = result.current.addSet("w1", "i1", { weight: 50, repetitions: 8, setNumber: 1 });
+      await waitFor(() => expect(mockedFetch.mock.calls.some(([, o]) => (o as RequestInit | undefined)?.method === "POST")).toBe(true));
+      await result.current.refetchAll();
+      finishPost();
+      await adding;
+    });
+
+    expect(result.current.workouts[0].items[0].sets).toHaveLength(1);
+  });
+
+  it("the screen still holds the temporary id of the exercise the server has just numbered", async () => {
+    serve(() => makeRes(200, { data: [workout] }));
+    await localStore.addIdMappings({ temp_item_1: "i1", temp_set_1: "s1" });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+
+    await act(async () => {
+      await result.current.addSet("w1", "temp_item_1", { weight: 50, repetitions: 8, setNumber: 1 });
+    });
+
+    expect(result.current.workouts[0].items[0].sets).toHaveLength(1);
+  });
+});
+
 describe("DataContext.skipPlanExercise rollback", () => {
   const workout = {
     id: "w1",

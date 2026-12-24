@@ -402,6 +402,8 @@ export const WorkoutItemCard = memo(
     if (prevProps.joinedAbove !== nextProps.joinedAbove || prevProps.joinedBelow !== nextProps.joinedBelow) return false;
     const pi = prevProps.item;
     const ni = nextProps.item;
+    // The server numbered the item: its buttons must use the new id (#507).
+    if (pi.id !== ni.id) return false;
     if (pi.exerciseId !== ni.exerciseId) return false;
     if (pi.exercise.name !== ni.exercise.name) return false;
     if ((pi.notes ?? null) !== (ni.notes ?? null)) return false;
@@ -410,7 +412,7 @@ export const WorkoutItemCard = memo(
     for (let i = 0; i < pi.sets.length; i++) {
       const ps = pi.sets[i];
       const ns = ni.sets[i];
-      if (ps.setNumber !== ns.setNumber) return false;
+      if (ps.id !== ns.id || ps.setNumber !== ns.setNumber) return false;
       if (ps.weight !== ns.weight) return false;
       if (ps.repetitions !== ns.repetitions) return false;
     }

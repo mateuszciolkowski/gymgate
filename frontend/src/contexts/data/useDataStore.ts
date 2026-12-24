@@ -92,16 +92,16 @@ export function useDataStore() {
   // changed object.
   const applyWorkoutUpdate = useCallback(
     (workoutId: string, update: (workout: Workout) => Workout): Workout | null => {
-      const current = workoutsRef.current.find((w) => w.id === workoutId);
+      // The open screen may still hold the temp id of a workout the server has just numbered.
+      const isThis = (w: Workout) => w.id === workoutId || w.id === getRealId(workoutId);
+      const current = workoutsRef.current.find(isThis);
       if (!current) return null;
       const updated = update(current);
-      workoutsRef.current = workoutsRef.current.map((w) =>
-        w.id === workoutId ? updated : w,
-      );
-      setWorkouts((prev) => prev.map((w) => (w.id === workoutId ? updated : w)));
+      workoutsRef.current = workoutsRef.current.map((w) => (isThis(w) ? updated : w));
+      setWorkouts((prev) => prev.map((w) => (isThis(w) ? updated : w)));
       return updated;
     },
-    [],
+    [getRealId],
   );
 
   const applyExerciseUpdate = useCallback(
@@ -301,8 +301,8 @@ export function useDataStore() {
           // z serwera są starsze — nadpisanie skasowałoby serie/ćwiczenia
           // czekające na wysłanie.
           if (
-            localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
-            (await hasPendingWorkoutMutationsNow(id))
+            (await hasPendingWorkoutMutationsNow(id)) ||
+            localStore.getWorkoutWriteEpoch() !== workoutEpochBefore
           ) {
             return;
           }
@@ -438,25 +438,38 @@ export function useDataStore() {
 
       const persistenceJobs: Array<Promise<void>> = [];
 
-      const workoutDataIsStale =
-        localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
-        (await hasPendingWorkoutMutationsNow());
-
+      // The bodies first: downloading the history takes seconds on a weak connection, and a set added meanwhile must be
+      // seen by the check below (#507).
+      const [workoutsData, activeData] = await Promise.all([
+        workoutsRes?.ok ? workoutsRes.json() : null,
+        activeRes?.ok ? activeRes.json() : null,
+      ]);
       // Workouts whose create the server rejected exist only locally - a
       // refresh must keep them (and keep one of them active).
-      const localOnlyWorkouts = workoutDataIsStale
-        ? []
-        : await localStore.getWorkoutsWithFailedCreate<Workout>();
+      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedCreate<Workout>();
+      const localActiveId = await localStore.getActiveWorkoutId();
 
-      if (workoutsRes?.ok && !workoutDataIsStale) {
-        const data = await workoutsRes.json();
-        const newWorkouts = [...localOnlyWorkouts, ...(data.data || [])];
+      // The epoch is read last and the state is set in the same tick.
+      const workoutDataIsStale =
+        (await hasPendingWorkoutMutationsNow()) ||
+        localStore.getWorkoutWriteEpoch() !== workoutEpochBefore;
+
+      if (workoutsData && !workoutDataIsStale) {
+        const newWorkouts = [...localOnlyWorkouts, ...(workoutsData.data || [])];
         setWorkouts(newWorkouts);
         persistenceJobs.push(
           (async () => {
             await localStore.replaceAll("workouts", newWorkouts);
           })(),
         );
+      }
+
+      if (activeData && !workoutDataIsStale) {
+        const id = activeData.data?.activeWorkoutId || null;
+        if (id || !localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+          setActiveWorkoutId(id);
+          persistenceJobs.push(localStore.setActiveWorkoutId(id));
+        }
       }
 
       if (exercisesRes?.ok) {
@@ -468,19 +481,6 @@ export function useDataStore() {
             await localStore.replaceAll("exercises", newExercises);
           })(),
         );
-      }
-
-      if (activeRes?.ok && !workoutDataIsStale) {
-        const data = await activeRes.json();
-        const id = data.data?.activeWorkoutId || null;
-        const localActiveId =
-          !id && localOnlyWorkouts.length > 0
-            ? await localStore.getActiveWorkoutId()
-            : null;
-        if (!localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
-          setActiveWorkoutId(id);
-          persistenceJobs.push(localStore.setActiveWorkoutId(id));
-        }
       }
 
       if (statsRes?.ok) {
