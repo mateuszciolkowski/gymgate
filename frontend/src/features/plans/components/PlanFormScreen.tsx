@@ -83,6 +83,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
   const validate = (): string | null =>
     (isDay && !name.trim() ? "Podaj nazwę dnia" : null) ??
+    (siblings.some((p) => p.name === fullName.trim()) ? "Dwa dni mają tę samą nazwę" : null) ??
     (isDay && ownPlans.some((p) => p.id !== editingPlan?.id && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null) ??
     planDraftError({ name: fullName, isPublic, isGlobal, items }, (id) => {
       const ex = exercises.find((e) => e.id === id);

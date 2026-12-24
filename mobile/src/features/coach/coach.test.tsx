@@ -1,3 +1,5 @@
+import { setIsCoach } from "./coachStore";
+import { setProgressionStore } from "@/features/settings/progressionStore";
 import { useState } from "react";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { renderThemed } from "@/ui/testUtils";
@@ -24,6 +26,8 @@ let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; noti
 beforeEach(() => {
   jest.clearAllMocks();
   me = { coach: null, isCoach: false, notices: [] };
+  const device = new Map<string, string>();
+  setProgressionStore({ getItemSync: (k) => device.get(k) ?? null, setItemSync: (k, v) => void device.set(k, v) });
   Object.assign(mockSync, { offline: false, state: { status: "idle", lastSuccessAt: "t1" } });
   mockApi.get.mockImplementation(async () => ({ data: structuredClone(me) }));
   mockApi.post.mockImplementation(async (path: string) => {
@@ -178,6 +182,13 @@ describe("„Trener zmienił Twój plan” on Start (ADR 079)", () => {
     await shell.unmount();
     await renderThemed(<Shell />);
     expect(await screen.findByText(TITLE)).toBeOnTheScreen();
+  });
+
+  it("a coach is known at the next start, before the server answers (#504)", async () => {
+    setIsCoach(true);
+    mockApi.get.mockImplementation(() => new Promise(() => undefined));
+    await renderThemed(<BecomeCoachRow />);
+    expect(screen.getByText("Podopieczni")).toBeOnTheScreen();
   });
 
   it("logging out forgets the coach's row and the card", async () => {

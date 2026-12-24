@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { authFetch, FETCH_TIMEOUT_MS, isSessionRejected, RequestTimeoutError } from "./auth";
+import { localStore } from "./localStore";
 
 describe("authFetch timeout", () => {
   beforeEach(() => {
@@ -33,6 +34,29 @@ describe("authFetch timeout", () => {
     vi.stubGlobal("fetch", async () => ({ ok: true, status: 200 }));
     const res = await authFetch("http://x/api/test");
     expect(res.status).toBe(200);
+  });
+});
+
+describe("a workout change on its way to the server (#507)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("makes server workouts read meanwhile stale, a plain read does not", async () => {
+    let answer = () => {};
+    vi.stubGlobal("fetch", () => new Promise((resolve) => { answer = () => resolve({ ok: true, status: 200 }); }));
+    const before = localStore.getWorkoutWriteEpoch();
+
+    const read = authFetch("http://x/api/workouts");
+    expect(localStore.workoutsChangedSince(before)).toBe(false);
+    answer();
+    await read;
+
+    const save = authFetch("http://x/api/workouts/items/i1/sets", { method: "POST" });
+    expect(localStore.workoutsChangedSince(before)).toBe(true);
+    answer();
+    await save;
+    // The read may come back after the save it did not see.
+    expect(localStore.workoutsChangedSince(before)).toBe(true);
+    expect(localStore.workoutsChangedSince(localStore.getWorkoutWriteEpoch())).toBe(false);
   });
 });
 

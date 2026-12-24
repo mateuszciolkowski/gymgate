@@ -71,7 +71,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    workout from the plan the exercise card then offers „Zamień na alternatywę” in its „⋯” menu. Each exercise row has a „⋯” menu with „⇄ Połącz w superserię” (pick any other unpaired exercise; the partner moves right after it) or „Rozłącz superserię”; the pair stands in a frame marked „⇄ SUPERSERIA” with „Rozłącz”, and is dragged as one block (ADR 051). Adding either of them to a workout from the plan adds both (#341, ADR 043). Under the exercises, „Partie
    mięśni” shows the body with the muscle groups the plan loads (#151). „+ Nowy plan” asks for the
    plan's name and opens „Edytuj plan” of the new, still empty plan (ADR 070); days are added only
-   there with „+ Dodaj dzień”, whose form edits one day („Nazwa dnia”, listed as "<plan> - <day>").
+   there with „+ Dodaj dzień”, whose form edits one day („Nazwa dnia”, listed as "<plan> - <day>"). Two days with one name are refused („Dwa dni mają tę samą nazwę”).
    Leaving a new plan without a day saves nothing. A day can be marked „Dodatkowy”: outside the
    rotation, never „Zalecany dziś”, last on Start.
    In a computer window (from 1024 px, PWA only, ADR 095) „+ Nowy plan” and „Edytuj plan” open the
@@ -327,7 +327,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    przycisk „Partie mięśni” pokazuje sylwetkę z partiami, które plan obciąża (#151). „+ Nowy plan”
    pyta o nazwę planu i otwiera „Edytuj plan” nowego, jeszcze pustego planu (ADR 070); dni dodaje się
    tylko tam przez „+ Dodaj dzień”, którego formularz edytuje jeden dzień („Nazwa dnia”, widnieje jako
-   „<plan> - <dzień>”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
+   „<plan> - <dzień>”). Dwóch dni o jednej nazwie nie da się zapisać („Dwa dni mają tę samą nazwę”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
    jako „Dodatkowy”: poza kolejką, nigdy „Zalecany dziś”, na Starcie na końcu.
    W oknie na komputerze (od 1024 px, tylko PWA, ADR 095) „+ Nowy plan” i „Edytuj plan” otwierają
    planer: wszystkie dni na jednym ekranie, a obok biblioteka ćwiczeń. „Zapisz” wysyła po jednym

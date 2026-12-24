@@ -33,7 +33,8 @@ import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/feat
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
-import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedCard, useCoachNotices } from "@/features/coach";
+import { LoadingData } from "./LoadingData";
+import { CoachInviteLink, CoachPanel, PlanChangedCard, useCoachNotices } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -82,7 +83,6 @@ export function AuthenticatedApp({
       if (tab === "clients") setClientsVisit((n) => n + 1);
       setActiveTab(tab);
     });
-  useEffect(() => forgetIsCoach, []);
   const { user: authUser, refreshUser, setActivePlanKey } = useAuth();
   const {
     createWorkout,
@@ -726,7 +726,7 @@ export function AuthenticatedApp({
         )
       }
     >
-      {renderScreen()}
+      {isLoading ? <LoadingData /> : renderScreen()}
       {leaveDialog}
 
       {isWorkoutFormOpen && (

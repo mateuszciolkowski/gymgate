@@ -19,6 +19,7 @@ const fake = vi.hoisted(() => {
     addExercise: vi.fn(),
     addExercises: vi.fn(),
     addSet: vi.fn(),
+    deleteExercise: vi.fn(),
     setItemsSuperset: vi.fn(),
     updatePlan: vi.fn(),
     createPlan: vi.fn(),
@@ -27,7 +28,7 @@ const fake = vi.hoisted(() => {
 });
 
 const planItem = (exerciseId: string, order: number, supersetGroup: string | null) => ({ id: `pi-${exerciseId}`, planId: "p1", exerciseId, orderInPlan: order, supersetGroup, alternativeExerciseIds: [], exercise: { id: exerciseId, name: fake.names[exerciseId], muscleGroups: [] } });
-const pushPlan = { id: "p1", name: "Push", creatorUserId: "1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [planItem("bench", 1, "gp"), planItem("fly", 2, "gp"), planItem("squat", 3, null)] };
+const pushPlan = { id: "p1", name: "Push", creatorUserId: "1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [{ ...planItem("bench", 1, "gp"), alternativeExerciseIds: ["press"] }, planItem("fly", 2, "gp"), planItem("squat", 3, null)] };
 const otherPlan = { ...pushPlan, id: "p2", name: "Nogi", items: [{ ...planItem("squat", 1, null), planId: "p2" }] };
 
 vi.mock("@/contexts/data", () => ({
@@ -54,7 +55,7 @@ vi.mock("@/contexts/data", () => ({
       addSet: fake.addSet,
       updateSet: vi.fn(),
       deleteSet: vi.fn(),
-      deleteExercise: vi.fn(),
+      deleteExercise: fake.deleteExercise,
       updateExerciseNotes: vi.fn(),
       setItemsSuperset: fake.setItemsSuperset,
       updateWorkout: vi.fn(),
@@ -87,6 +88,10 @@ beforeEach(() => {
   });
   fake.addSet.mockImplementation(async (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => {
     fake.state.items = fake.state.items.map((i) => (i.id === itemId ? { ...i, sets: [...(i.sets as unknown[]), { ...data, id: `s${data.setNumber}-${itemId}`, itemId, weight: String(data.weight), createdAt: "" }] } : i));
+    fake.emit();
+  });
+  fake.deleteExercise.mockImplementation(async (itemId: string) => {
+    fake.state.items = fake.state.items.filter((i) => i.id !== itemId);
     fake.emit();
   });
   localStorage.setItem("gymgate-rest-offered", "1");
@@ -177,6 +182,18 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     await saveSet();
     expect(open()).toEqual([key(0)]);
     expect(screen.getByTestId("workout-progress").textContent).toBe("3 z 3 ćwiczeń zrobione");
+  });
+
+  it("the alternative chosen with 'Zamień na alternatywę' opens", async () => {
+    seed({ bench: 0, squat: 0 }, "p1");
+    renderScreen();
+    expect(open()).toEqual([key(0)]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Więcej akcji" })[0]!);
+    fireEvent.click(screen.getByRole("button", { name: "Zamień na alternatywę" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Wyciskanie nad głowę" })));
+    const added = fake.state.items.find((i) => i.exerciseId === "press")!;
+    expect(fake.state.items.some((i) => i.exerciseId === "bench")).toBe(false);
+    expect(open()).toEqual([added.id]);
   });
 
   it("an exercise the user adds opens; one that comes with a sync does not", async () => {

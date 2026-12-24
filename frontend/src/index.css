@@ -1465,6 +1465,16 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   animation: screenEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+.gg-late {
+  animation: ggLate 0.2s ease-out 0.4s backwards;
+}
+
+@keyframes ggLate {
+  from {
+    opacity: 0;
+  }
+}
+
 @keyframes screenEnter {
   from {
     opacity: 0;

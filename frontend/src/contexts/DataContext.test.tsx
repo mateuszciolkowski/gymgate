@@ -54,7 +54,7 @@ vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 import { DataProvider, useData } from "./data";
 import { syncManager } from "../utils/syncManager";
 import { authFetch } from "../utils/auth";
-import { localStore } from "../utils/localStore";
+import { localStore, trackWorkoutRequest } from "../utils/localStore";
 
 const mockedFetch = authFetch as unknown as ReturnType<typeof vi.fn>;
 const mockedSync = syncManager as unknown as Record<string, ReturnType<typeof vi.fn>>;
@@ -810,9 +810,49 @@ const queuedOp = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
+describe("DataContext refresh while a set is on its way (#507)", () => {
+  it("keeps the set the server did not know yet", async () => {
+    installServer(draftWorkout({ id: "w1", userId: "u1" }));
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts.length).toBe(1));
+    const server = mockedFetch.getMockImplementation() as (url: unknown, opts: unknown) => unknown;
+    let saved = () => {};
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      if (!String(url).endsWith("/sets")) return server(url, opts);
+      const over = trackWorkoutRequest(); // authFetch does it; it is a mock here
+      return new Promise((resolve) => { saved = () => { over(); resolve(makeRes(201, { data: { id: "s1" } })); }; });
+    });
+    const itemId = result.current.workouts[0].items[0].id;
+    let adding: Promise<unknown> = Promise.resolve();
+    await act(async () => {
+      adding = result.current.addSet("w1", itemId, { weight: 50, repetitions: 8, setNumber: 1 });
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    const sets = () => result.current.workouts[0].items[0].sets.length;
+    const added = sets();
+    expect(added).toBeGreaterThan(0);
+
+    await act(async () => { await result.current.refetchAll(); });
+    expect(sets()).toBe(added);
+    await act(async () => { saved(); await adding; });
+    expect(sets()).toBe(added);
+  });
+});
+
 describe("DataContext start (#473)", () => {
+  it("shows nothing until the first data of the device came (#504)", async () => {
+    let answer = () => {};
+    mockedFetch.mockImplementation(() => new Promise((resolve) => { const prev = answer; answer = () => { prev(); resolve(makeRes(200, { data: [] })); }; }));
+    const { result } = renderHook(() => useData(), { wrapper });
+    await waitFor(() => expect(mockedFetch).toHaveBeenCalled());
+    expect(result.current.isLoading).toBe(true);
+    await act(async () => answer());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+  });
+
   it("fetches once, after the queue was sent, also when the profile is refreshed meanwhile", async () => {
     installServer(draftWorkout({ id: "w1", userId: "u1" }));
+    await localStore.setLastSync(1); // not the first start on this device
     let queueSent = () => {};
     mockedSync.start.mockImplementationOnce(() => new Promise<void>((resolve) => { queueSent = resolve; }));
     const workoutGets = () => mockedFetch.mock.calls.filter(([url]) => String(url).endsWith("/api/workouts")).length;

@@ -12,6 +12,7 @@ One file per mistake worth not repeating: `YYYY-MM-DD-kebab-title.md`, started f
 | 2026-12-22 | [A guard on creating the workout did not stop a double tap from adding its exercises twice](2026-12-22-double-tap-reuses-the-workout-not-its-exercises.md) |
 | 2026-12-22 | [A PWA gesture at the screen edge fights the system's back and gets no touchend](2026-12-22-pwa-edge-gesture-and-touchcancel.md) |
 | 2026-12-24 | [A PWA window inside a screen was as tall as the screen's content, not the phone](2026-12-24-pwa-window-as-tall-as-the-screen-content.md) |
+| 2026-12-24 | [In the PWA a saved set vanished and came back](2026-12-24-pwa-refresh-erased-a-set-still-being-sent.md) |
 
 ---
 
@@ -31,3 +32,4 @@ Jeden plik na błąd, którego nie warto powtarzać: `YYYY-MM-DD-kebab-title.md`
 | 2026-12-22 | [Blokada na tworzeniu treningu nie zatrzymała podwójnego dodania jego ćwiczeń](2026-12-22-double-tap-reuses-the-workout-not-its-exercises.md) |
 | 2026-12-22 | [Gest PWA przy krawędzi ekranu walczy z cofaniem systemu i nie dostaje touchend](2026-12-22-pwa-edge-gesture-and-touchcancel.md) |
 | 2026-12-24 | [Okno PWA wewnątrz ekranu miało wysokość treści ekranu, a nie telefonu](2026-12-24-pwa-window-as-tall-as-the-screen-content.md) |
+| 2026-12-24 | [W PWA zapisana seria znikała i wracała](2026-12-24-pwa-refresh-erased-a-set-still-being-sent.md) |

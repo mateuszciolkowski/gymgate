@@ -337,7 +337,7 @@ describe("plans with days (ADR 065)", () => {
     expect(screen.getByText("Podaj nazwę dnia")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("plan-name"), "Góra");
     await fireEvent.press(screen.getByTestId("plan-submit"));
-    expect(screen.getByText("Masz już plan o tej nazwie")).toBeOnTheScreen();
+    expect(screen.getByText("Dwa dni mają tę samą nazwę")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("plan-name"), " Dół ");
     expect(screen.getByText("Na liście: Split → Dół")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-submit"));
