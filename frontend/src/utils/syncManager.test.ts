@@ -399,6 +399,18 @@ describe("syncManager", () => {
     expect(mockedStore.replaceAll).toHaveBeenCalledWith("exercises", expect.anything());
   });
 
+  it("does NOT overwrite workouts when a set is added while the answer is still downloading (#507)", async () => {
+    mockedStore.getPendingSyncOperations.mockResolvedValue([]);
+    let epoch = 0;
+    mockedStore.getWorkoutWriteEpoch.mockImplementation(() => epoch);
+    mockedFetch.mockResolvedValue({ ...makeRes(200), json: async () => { epoch = 1; return { data: [{ id: "w1", status: "DRAFT" }] }; } });
+
+    await syncManager.syncNow();
+
+    expect(mockedStore.replaceAll).not.toHaveBeenCalledWith("workouts", expect.anything());
+    expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
+  });
+
   it("does not burn the retry budget on a transient 503 and stops the pass", async () => {
     mockedStore.getPendingSyncOperations.mockResolvedValue([
       baseOp({ id: "a", timestamp: 1 }),

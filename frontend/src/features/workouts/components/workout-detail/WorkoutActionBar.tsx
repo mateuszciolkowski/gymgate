@@ -26,7 +26,12 @@ function useFieldFocused() {
     const onOut = (e: FocusEvent) => setFocused(isField(e.relatedTarget));
     document.addEventListener("focusin", onIn);
     document.addEventListener("focusout", onOut);
+    // Safari sends no focusout when the focused field is taken off the page (the set editor closing after a save), and
+    // the bar stayed hidden until the workout was opened again (#509).
+    const removed = new MutationObserver(() => setFocused(isField(document.activeElement)));
+    removed.observe(document.body, { childList: true, subtree: true });
     return () => {
+      removed.disconnect();
       document.removeEventListener("focusin", onIn);
       document.removeEventListener("focusout", onOut);
     };
