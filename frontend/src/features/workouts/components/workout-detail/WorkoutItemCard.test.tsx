@@ -537,3 +537,21 @@ describe("WorkoutItemCard scrolls to a set added by a tap (#345)", () => {
     expect(scroll).not.toHaveBeenCalled();
   });
 });
+
+describe("WorkoutItemCard after the server numbers a new exercise (#507)", () => {
+  it("adds the next set under the new id, not the temporary one", () => {
+    const onAddSet = vi.fn();
+    const set = { itemId: "", setNumber: 1, weight: "50", repetitions: 8, createdAt: "", updatedAt: "" };
+    const card = (id: string, setId: string) => (
+      <WorkoutItemCard
+        item={makeItem({ id, clientId: "temp_item_1", sets: [{ ...set, id: setId, clientId: "temp_set_1" }] })}
+        exerciseNumber={1} isCompleted={false} isExpanded onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop}
+        onAddSet={onAddSet} onDeleteExercise={noop} onUpdateExerciseNotes={async () => {}}
+      />
+    );
+    const { rerender } = render(card("temp_item_1", "temp_set_1"));
+    rerender(card("item-real", "set-real"));
+    fireEvent.click(screen.getAllByRole("button", { name: /50 kg × 8/ }).at(-1)!);
+    expect(onAddSet).toHaveBeenCalledWith("item-real", expect.objectContaining({ weight: 50, repetitions: 8 }));
+  });
+});

@@ -59,6 +59,7 @@ export async function authFetch(url: string, options: RequestInit = {}) {
 
   if (token && (await isSessionRejected(response))) {
     localStorage.removeItem("gymgate_token");
+    localStorage.removeItem(IS_COACH_KEY);
     window.location.reload();
     throw new Error("Sesja wygasła. Zaloguj się ponownie.");
   }
