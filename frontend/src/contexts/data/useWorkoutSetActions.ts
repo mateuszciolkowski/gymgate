@@ -23,6 +23,9 @@ export function useWorkoutSetActions(store: DataStore) {
     refreshWorkout,
   } = store;
 
+  // A card may still hold the temp id of an item or set the server has just numbered (#507).
+  const same = useCallback((id: string, given: string) => id === given || id === getRealId(given), [getRealId]);
+
   const addSet = useCallback(
     async (
       workoutId: string,
@@ -35,7 +38,7 @@ export function useWorkoutSetActions(store: DataStore) {
         "COMPLETED";
       const exerciseId = workoutsRef.current
         .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => item.id === itemId)?.exerciseId;
+        ?.items.find((item) => same(item.id, itemId))?.exerciseId;
       // Temporary ID
       const tempSetId = `temp_set_${Date.now()}`;
 
@@ -43,7 +46,7 @@ export function useWorkoutSetActions(store: DataStore) {
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
         items: w.items.map((item) => {
-          if (item.id !== itemId) return item;
+          if (!same(item.id, itemId)) return item;
           return {
             ...item,
             sets: [
@@ -141,7 +144,7 @@ export function useWorkoutSetActions(store: DataStore) {
         const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
           ...w,
           items: w.items.map((item) => {
-            if (item.id !== itemId) return item;
+            if (!same(item.id, itemId)) return item;
             return {
               ...item,
               sets: item.sets.filter((s) => s.id !== tempSetId),
@@ -163,6 +166,7 @@ export function useWorkoutSetActions(store: DataStore) {
       queueSyncOperation,
       refreshStatsData,
       refreshWorkout,
+      same,
       workoutsRef,
     ],
   );
@@ -179,12 +183,12 @@ export function useWorkoutSetActions(store: DataStore) {
         "COMPLETED";
       const exerciseId = workoutsRef.current
         .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => item.sets.some((set) => set.id === setId))?.exerciseId;
+        ?.items.find((item) => item.sets.some((set) => same(set.id, setId)))?.exerciseId;
       // Find the original for rollback (from the ref, synchronously)
       const foundOriginalSet = workoutsRef.current
         .flatMap((w) => w.items)
         .flatMap((item) => item.sets)
-        .find((s) => s.id === setId);
+        .find((s) => same(s.id, setId));
       const originalSet = foundOriginalSet ? { ...foundOriginalSet } : null;
 
       // Optimistic update
@@ -193,7 +197,7 @@ export function useWorkoutSetActions(store: DataStore) {
         items: w.items.map((item) => ({
           ...item,
           sets: item.sets.map((s) =>
-            s.id === setId
+            same(s.id, setId)
               ? {
                   ...s,
                   weight:
@@ -276,7 +280,7 @@ export function useWorkoutSetActions(store: DataStore) {
             ...w,
             items: w.items.map((item) => ({
               ...item,
-              sets: item.sets.map((s) => (s.id === setId ? originalSet : s)),
+              sets: item.sets.map((s) => (same(s.id, setId) ? originalSet : s)),
             })),
           }));
           if (restoredWorkout) {
@@ -294,6 +298,7 @@ export function useWorkoutSetActions(store: DataStore) {
       queueSyncOperation,
       refreshStatsData,
       refreshWorkout,
+      same,
       workoutsRef,
     ],
   );
@@ -302,8 +307,8 @@ export function useWorkoutSetActions(store: DataStore) {
     async (workoutId: string, itemId: string, setId: string) => {
       const realWorkoutId = getRealId(workoutId);
       // Ids may already be the server ones (sync swapped them during the undo window, #146).
-      const isItem = (id: string) => id === itemId || id === getRealId(itemId);
-      const isSet = (id: string) => id === setId || id === getRealId(setId);
+      const isItem = (id: string) => same(id, itemId);
+      const isSet = (id: string) => same(id, setId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
         "COMPLETED";
@@ -389,7 +394,7 @@ export function useWorkoutSetActions(store: DataStore) {
           const restoredWorkout = applyWorkoutUpdate(workoutId, (w) => ({
             ...w,
             items: w.items.map((item) => {
-              if (item.id !== itemId) return item;
+              if (!isItem(item.id)) return item;
               return {
                 ...item,
                 sets: [...item.sets, originalSet].sort(
@@ -417,6 +422,7 @@ export function useWorkoutSetActions(store: DataStore) {
       queueSyncOperation,
       refreshStatsData,
       refreshWorkout,
+      same,
       workoutsRef,
     ],
   );

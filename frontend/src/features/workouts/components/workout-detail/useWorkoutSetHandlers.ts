@@ -22,7 +22,7 @@ interface Params {
 export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor }: Params) {
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number }) => {
-      const targetItem = workoutRef.current?.items.find((i) => i.id === itemId);
+      const targetItem = workoutRef.current?.items.find((i) => i.id === itemId || i.clientId === itemId);
       // Like the server: the highest number + 1, not the count, so a deleted middle set leaves no duplicate.
       const nextSetNumber = Math.max(0, ...(targetItem?.sets.map((s) => s.setNumber) ?? [])) + 1;
       try {

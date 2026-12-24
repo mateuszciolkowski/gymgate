@@ -27,6 +27,16 @@ describe("WorkoutActionBar (#206)", () => {
     expect(screen.getByTestId("workout-action-bar")).toBeTruthy();
   });
 
+  // Safari sends no focusout for a field that is removed, e.g. the set editor closing after "Zapisz serię".
+  it("comes back when the focused field is taken off the page (#509)", async () => {
+    const bar = <WorkoutActionBar isCompleted={false} isEditMode={false} onAddExercise={vi.fn()} onComplete={vi.fn()} />;
+    const { rerender } = render(<>{bar}<input aria-label="ciężar" /></>);
+    act(() => screen.getByLabelText("ciężar").focus());
+    expect(screen.queryByTestId("workout-action-bar")).toBeNull();
+    rerender(<>{bar}</>);
+    expect(await screen.findByTestId("workout-action-bar")).toBeTruthy();
+  });
+
   it("completed workout: only 'Dodaj ćwiczenie' in edit mode, no bar", () => {
     const { rerender } = render(<WorkoutActionBar isCompleted isEditMode={false} onAddExercise={vi.fn()} onComplete={vi.fn()} />);
     expect(screen.queryByText("Dodaj ćwiczenie")).toBeNull();

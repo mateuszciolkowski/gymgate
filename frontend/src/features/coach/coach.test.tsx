@@ -256,3 +256,21 @@ describe("„Trener zmienił Twój plan” on Start (ADR 079)", () => {
     expect(calls).toContain('POST /notices/seen {"ids":["n1"]}');
   });
 });
+
+describe("the menu remembers that this account is a coach (#504)", () => {
+  afterEach(() => localStorage.clear());
+
+  it("knows it at once after a restart, and forgets it at logout", async () => {
+    me.isCoach = true;
+    const first = await import("./coachApi");
+    await first.coachApi.me();
+    vi.resetModules();
+    const restarted = await import("./coachApi");
+    const { renderHook } = await import("@testing-library/react");
+    expect(renderHook(() => restarted.useIsCoach()).result.current).toBe(true);
+    localStorage.removeItem("gymgate_is_coach"); // logout (AuthContext)
+    vi.resetModules();
+    const nextAccount = await import("./coachApi");
+    expect(renderHook(() => nextAccount.useIsCoach()).result.current).toBe(false);
+  });
+});

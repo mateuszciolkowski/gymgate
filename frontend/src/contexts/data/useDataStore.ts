@@ -92,16 +92,16 @@ export function useDataStore() {
   // changed object.
   const applyWorkoutUpdate = useCallback(
     (workoutId: string, update: (workout: Workout) => Workout): Workout | null => {
-      const current = workoutsRef.current.find((w) => w.id === workoutId);
+      // The open screen may still hold the temp id of a workout the server has just numbered.
+      const isThis = (w: Workout) => w.id === workoutId || w.id === getRealId(workoutId);
+      const current = workoutsRef.current.find(isThis);
       if (!current) return null;
       const updated = update(current);
-      workoutsRef.current = workoutsRef.current.map((w) =>
-        w.id === workoutId ? updated : w,
-      );
-      setWorkouts((prev) => prev.map((w) => (w.id === workoutId ? updated : w)));
+      workoutsRef.current = workoutsRef.current.map((w) => (isThis(w) ? updated : w));
+      setWorkouts((prev) => prev.map((w) => (isThis(w) ? updated : w)));
       return updated;
     },
-    [],
+    [getRealId],
   );
 
   const applyExerciseUpdate = useCallback(
