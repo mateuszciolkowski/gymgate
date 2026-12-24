@@ -41,6 +41,7 @@ const parseAllowedOrigins = (): string[] => {
  */
 export const createApp = (): Express => {
   const app = express();
+  app.disable("x-powered-by");
   // Behind a single reverse proxy hop (Traefik on Coolify / Railway's edge) —
   // trust only the first X-Forwarded-For entry so express-rate-limit sees the
   // real client IP instead of the proxy's, without trusting spoofable chains.
