@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
-import { exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
+import { byUse, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, parseSetInput } from "./setValidation";
@@ -26,7 +26,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, recordsLabel, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
@@ -96,7 +96,7 @@ describe("shared parity fixtures", () => {
       const picked: string[] = c.muscles ?? [];
       const listed = (c.exercises as Ex[])
         .filter((ex) => exerciseHasMuscle(ex, picked) && exerciseMatchesQuery(ex, c.query))
-        .sort((a, b) => exerciseRank(a, c.query, picked) - exerciseRank(b, c.query, picked) || a.name.localeCompare(b.name, "pl"));
+        .sort((a, b) => exerciseRank(a, c.query, picked) - exerciseRank(b, c.query, picked) || byUse(new Map(Object.entries<number>(c.uses ?? {})))({ ...a, id: a.name }, { ...b, id: b.name }));
       expect([c.name, listed.map((ex) => ex.name)]).toEqual([c.name, c.expected]);
     }
   });
@@ -258,6 +258,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("workoutRecords");
     for (const c of f.cases) expect([c.name, Object.fromEntries(workoutRecords(c.workouts))]).toEqual([c.name, c.expected]);
     for (const c of f.labels) expect(recordsLabel(c.n)).toBe(c.expected);
+    for (const c of f.texts) expect(recordText({ exerciseId: "x", ...c }, c.bodyweight)).toBe(c.expected);
+    expect(recordNames(f.names.records, f.names.items)).toBe(f.names.expected);
   });
 
   it("previousSets", () => {

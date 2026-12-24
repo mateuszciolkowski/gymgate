@@ -17,6 +17,9 @@ export interface ItemMachine {
   usualRatio: boolean;
 }
 
+/** Like the server: the highest order + 1, not the count, so a removed exercise leaves no two in one place. */
+const nextOrder = (items: readonly WorkoutItem[]) => Math.max(0, ...items.map((i) => i.orderInWorkout)) + 1;
+
 /** A just added exercise as the UI shows it until the server answers; its order is set by the caller. */
 const optimisticItem = (workoutId: string, tempItemId: string, exercise: Exercise, machine: ItemMachine | undefined, supersetGroup?: string | null) => {
   const now = new Date().toISOString();
@@ -89,7 +92,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
   );
 
   const addExerciseToWorkout = useCallback(
-    async (workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup?: string | null) => {
+    async (workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup?: string | null, order?: number) => {
       const realWorkoutId = getRealId(workoutId);
       const shouldRefreshStats =
         workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
@@ -109,7 +112,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         ...w,
         items: [
           ...w.items,
-          { ...newItem, orderInWorkout: w.items.length + 1 } as WorkoutItem,
+          { ...newItem, orderInWorkout: order ?? nextOrder(w.items) } as WorkoutItem,
         ],
       }));
       if (updatedWorkout) {
@@ -121,6 +124,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         clientTempItemId: tempItemId,
         ...machine,
         ...(supersetGroup ? { supersetGroup } : {}),
+        ...(order ? { orderInWorkout: order } : {}),
       };
 
       const rollbackOptimisticItem = async () => {
@@ -152,7 +156,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           {
             method: "POST",
             headers: getAuthHeaders(),
-            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine, ...(supersetGroup ? { supersetGroup } : {}) }),
+            body: JSON.stringify({ exerciseId, clientId: tempItemId, ...machine, ...(supersetGroup ? { supersetGroup } : {}), ...(order ? { orderInWorkout: order } : {}) }),
           },
         );
         if (response.status === 404) {
@@ -244,7 +248,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         ...w,
         items: [
           ...w.items,
-          ...added.map((a, i) => ({ ...optimisticItem(workoutId, a.tempItemId, a.exercise, a.machine, a.supersetGroup), orderInWorkout: w.items.length + 1 + i }) as WorkoutItem),
+          ...added.map((a, i) => ({ ...optimisticItem(workoutId, a.tempItemId, a.exercise, a.machine, a.supersetGroup), orderInWorkout: nextOrder(w.items) + i }) as WorkoutItem),
         ],
       }));
       if (updatedWorkout) await localStore.put("workouts", updatedWorkout);

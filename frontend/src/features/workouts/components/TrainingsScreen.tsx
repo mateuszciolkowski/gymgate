@@ -9,7 +9,7 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { formatDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
-import { recordsLabel, workoutRecords } from "@/utils/workoutSummary";
+import { recordNames, recordsLabel, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions, type HistoryMonth } from "@/utils/historyFilter";
 import { HistoryFilters } from "./HistoryFilters";
 
@@ -32,7 +32,7 @@ const WorkoutRow = memo(function WorkoutRow({
   day: number;
   weekday: string;
   /** Exercises with a new best set in this workout. */
-  records: number;
+  records: readonly WorkoutRecord[] | undefined;
   divided: boolean;
   selected: boolean;
   onSelect: (id: string) => void;
@@ -58,19 +58,25 @@ const WorkoutRow = memo(function WorkoutRow({
           <span className="min-w-0 font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
             {workout.workoutName || "Trening"}
           </span>
-          {records > 0 && (
+          {records && (
             <span data-testid="workout-records" className="shrink-0 flex items-center gap-1 rounded-lg pl-1.5 pr-2 py-0.5 text-[12px] leading-4 font-bold num-tabular" style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}>
               <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="12" cy="9" r="6" />
                 <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
               </svg>
-              {recordsLabel(records)}
+              {recordsLabel(records.length)}
             </span>
           )}
         </span>
         <span className="block text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
           {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}{duration && ` · ${duration}`}
         </span>
+        {/* Which ones (#501); their results are in the workout. */}
+        {records && (
+          <span data-testid="workout-record-names" className="text-[13px] leading-[18px] line-clamp-2" style={{ color: "var(--gg-medal)" }}>
+            {recordNames(records, workout.items)}
+          </span>
+        )}
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
         {workout.gymName && (
           <span data-testid="workout-gym" className="flex items-center gap-1 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
@@ -279,7 +285,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                     </div>
                     <div className="gg-card gg-look-card overflow-hidden">
                       {w.rows.map(({ workout, day, weekday }, j) => (
-                        <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} records={records.get(workout.id) ?? 0} divided={j > 0} selected={workout.id === selectedId} onSelect={onSelectWorkout} />
+                        <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} records={records.get(workout.id)} divided={j > 0} selected={workout.id === selectedId} onSelect={onSelectWorkout} />
                       ))}
                     </div>
                   </div>

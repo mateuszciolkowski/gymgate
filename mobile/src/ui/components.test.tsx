@@ -104,6 +104,16 @@ describe("Switch", () => {
     expect(onChange).toHaveBeenCalledWith(true);
     expect(Haptics.impactAsync).toHaveBeenCalledWith("light");
   });
+  it("a tap on the text toggles once, unless disabled", async () => {
+    const onChange = jest.fn();
+    const view = await renderThemed(<Switch checked={false} onChange={onChange} label="Publiczny" description="Opis" />);
+    await fireEvent.press(screen.getByText("Opis"));
+    expect(onChange.mock.calls).toEqual([[true]]);
+    await view.unmount();
+    await renderThemed(<Switch checked disabled onChange={onChange} label="Publiczny" description="Opis" />);
+    await fireEvent.press(screen.getByText("Opis"));
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
   it("does not fire when disabled", async () => {
     const onChange = jest.fn();
     await renderThemed(<Switch checked disabled onChange={onChange} label="Publiczny" />);

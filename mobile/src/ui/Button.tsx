@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import { displayFontFamily, fonts, toBoxShadow, useTheme } from "@/theme";
+import { Icon } from "./icons";
 import { Spinner } from "./Spinner";
 
 export interface ButtonProps {
@@ -10,6 +11,8 @@ export interface ButtonProps {
   loadingText?: string;
   icon?: ReactNode;
   fullWidth?: boolean;
+  /** The button opens and closes something below it: a chevron after the label shows which. */
+  expanded?: boolean;
   /** Lines of text before it is cut; 2 for an exercise name. */
   lines?: number;
   disabled?: boolean;
@@ -37,6 +40,7 @@ export function Button({
   loadingText,
   icon,
   fullWidth = false,
+  expanded,
   lines = 1,
   disabled = false,
   onPress,
@@ -87,7 +91,7 @@ export function Button({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: inactive, busy: loading }}
+      accessibilityState={{ disabled: inactive, busy: loading, expanded }}
       testID={testID}
       disabled={inactive}
       onPress={onPress}
@@ -116,6 +120,11 @@ export function Button({
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
           <Text numberOfLines={lines} style={labelStyle}>{children}</Text>
+          {expanded === undefined ? null : (
+            <View style={expanded && styles.flipped}>
+              <Icon name="chevronDown" color={color} />
+            </View>
+          )}
         </>
       )}
     </Pressable>
@@ -125,5 +134,6 @@ export function Button({
 const styles = StyleSheet.create({
   base: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
   label: { flexShrink: 1, textAlign: "center", fontFamily: fonts.dmSans[700] },
+  flipped: { transform: [{ rotate: "180deg" }] },
   icon: { flexShrink: 0, flexDirection: "row", alignItems: "center" },
 });

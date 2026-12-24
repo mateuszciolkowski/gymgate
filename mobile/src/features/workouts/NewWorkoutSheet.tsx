@@ -101,7 +101,7 @@ export function NewWorkoutSheet() {
               <Button variant="secondary" testID="workout-submit" disabled={busy} onPress={() => start()} style={styles.flex}>
                 Pusty trening
               </Button>
-              <Button variant="secondary" testID="workout-options" onPress={() => setShowOptions((v) => !v)} style={styles.flex}>
+              <Button variant="secondary" testID="workout-options" expanded={showOptions} onPress={() => setShowOptions((v) => !v)} lines={2} style={[styles.flex, styles.options]}>
                 Data i siłownia
               </Button>
             </View>
@@ -221,6 +221,8 @@ const styles = StyleSheet.create({
   rows: { gap: 8 },
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   flex: { flex: 1 },
+  // Room for the label and the chevron on one line.
+  options: { paddingHorizontal: 8 },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
   rowDetail: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   rowArrow: { transform: [{ rotate: "-90deg" }] },

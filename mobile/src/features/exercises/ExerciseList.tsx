@@ -63,7 +63,7 @@ export function ExerciseList({
   const [onlyDone, setOnlyDone] = useState(false);
 
   const list = useMemo(() => {
-    const listed = filterExercises(all, { userId, query, muscles: picked, onlyMine, excludeIds });
+    const listed = filterExercises(all, { userId, query, muscles: picked, onlyMine, excludeIds, uses: new Map([...stats].map(([id, s]) => [id, s.totalWorkouts])) });
     const target = familyOf ? all.find((e) => e.id === familyOf) : undefined;
     const family = target?.familyId ? listed.filter((e) => e.familyId === target.familyId && e.id !== familyOf) : [];
     // Picking alternatives: exercises on the same main muscles come right after the other versions (#304).

@@ -1,3 +1,4 @@
+import { workoutRecords } from "@/utils/workoutSummary";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { ExerciseSelectionModal } from "@/features/exercises";
@@ -197,6 +198,7 @@ export function WorkoutDetailScreen({
     if (!loading && !workout) onBack();
   }, [loading, workout, onBack]);
 
+  const records = useMemo(() => (workout?.status === "COMPLETED" ? workoutRecords(workouts).get(workout.id) : undefined) ?? [], [workout?.status, workout?.id, workouts]);
   const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
@@ -400,6 +402,7 @@ export function WorkoutDetailScreen({
 
         <WorkoutOverview
           workout={workout}
+          records={records}
           planBanner={bannerKey === null ? planBanner(false) : null}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
         />

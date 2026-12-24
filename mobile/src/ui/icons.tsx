@@ -228,6 +228,7 @@ const defs = {
   /** Three shrinking lines of the plans "Sortuj" button. */
   sortDown: { size: 21, stroke: 2.2, round: true, nodes: [["path", { d: "M6 5v14M3 16l3 3 3-3M13 6h8M13 12h6M13 18h4" }]] },
   sortUp: { size: 21, stroke: 2.2, round: true, nodes: [["path", { d: "M6 19V5M3 8l3-3 3 3M13 6h4M13 12h6M13 18h8" }]] },
+  trendDown: { size: 18, stroke: 2.2, round: true, nodes: [["path", { d: "M3 7l6.5 6.5 4-4L21 17" }], ["path", { d: "M15 17h6v-6" }]] },
   medal: { size: 13, stroke: 2.2, round: true, nodes: [["circle", { cx: 12, cy: 9, r: 6 }], ["path", { d: "M8.5 14L7 22l5-3 5 3-1.5-8" }]] },
   pin: { size: 12, stroke: 2, round: true, nodes: [["path", { d: "M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" }], ["circle", { cx: 12, cy: 10, r: 2.5 }]] },
   sortLines: { size: 13, stroke: 2.5, round: true, nodes: [line(4, 6, 20, 6), line(8, 12, 16, 12), line(11, 18, 13, 18)] },

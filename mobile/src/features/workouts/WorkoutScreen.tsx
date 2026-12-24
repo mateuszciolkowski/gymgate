@@ -58,7 +58,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, plan, previous, history, stats, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
+  const { workout, records, plan, previous, history, stats, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
@@ -280,6 +280,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
       <WorkoutOverview
         workout={workout}
+        records={records}
         items={items}
         planBanner={bannerId === null ? planBanner(false) : null}
         onOpenNotes={() => setNotesOpen(true)}
