@@ -18,6 +18,8 @@ interface WorkoutExerciseListProps {
   isCompleted: boolean;
   isEditMode: boolean;
   expandedItemId: string | null;
+  /** Beside the history on a computer (ADR 095): every exercise shows its sets and `expandedItemId` is the one folded. */
+  allOpen?: boolean;
   allStats: ExerciseStats[];
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
@@ -56,6 +58,7 @@ export function WorkoutExerciseList({
   isCompleted,
   isEditMode,
   expandedItemId,
+  allOpen = false,
   allStats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
@@ -83,7 +86,7 @@ export function WorkoutExerciseList({
   const visibleItems = withoutPendingSet(items, pendingSetDelete);
   const labels = supersetLabels(visibleItems);
   const order = supersetDisplayOrder(visibleItems);
-  const isOpen = (index: number | undefined) => index !== undefined && expandedItemId === clientKey(visibleItems[index]!);
+  const isOpen = (index: number | undefined) => index !== undefined && (expandedItemId === clientKey(visibleItems[index]!)) !== allOpen;
   const bannerUnder = (index: number) => planBanner !== undefined && clientKey(visibleItems[index]!) === planBanner.after;
   // Closed exercises standing next to each other are rows of one card (ADR 080). Each stays an element of its own in the
   // list, so opening one keeps its state (an unsaved note). A superset pair is a list of its own inside its frame.
@@ -99,7 +102,8 @@ export function WorkoutExerciseList({
           exerciseNumber={position + 1}
           isCompleted={isCompleted}
           isEditMode={isCompleted && isEditMode}
-          isExpanded={expandedItemId === clientKey(item)}
+          isExpanded={(expandedItemId === clientKey(item)) !== allOpen}
+          highlight={!allOpen}
           stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
           lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
           lastExerciseNote={item.previousNote ?? undefined}

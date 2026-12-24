@@ -91,12 +91,15 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   if (isLoading) return null;
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-[1120px] wide:px-8 wide:pb-10">
       <h1 className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none mb-4" style={{ color: "var(--gg-text)" }}>
         Start
       </h1>
 
       {coachNews}
+
+      <div className="wide:grid wide:grid-cols-[1.15fr_1fr] wide:gap-8 wide:items-start">
+      <div>
 
       {draft ? (
         <section className="mb-6">
@@ -141,6 +144,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </>
       )}
 
+      </div>
+
+      <div>
       <section data-testid="achievements">
         <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
           Twoje osiągnięcia
@@ -194,6 +200,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           ))}
         </section>
       )}
+      </div>
+      </div>
     </div>
   );
 });

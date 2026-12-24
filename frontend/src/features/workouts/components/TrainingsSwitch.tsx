@@ -9,7 +9,7 @@ const VIEWS = [
  */
 export function TrainingsSwitch({ value, onChange }: { value: "trainings" | "stats"; onChange: (view: "trainings" | "stats") => void }) {
   return (
-    <div className="px-5 pt-4 max-w-2xl mx-auto">
+    <div className="px-5 pt-4 max-w-2xl mx-auto wide:hidden">
       <div role="tablist" aria-label="Historia" className="gg-tabs gg-tabs-quiet flex" data-testid="trainings-switch">
         {VIEWS.map((v) => (
           <button

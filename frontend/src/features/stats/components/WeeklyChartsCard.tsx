@@ -18,7 +18,7 @@ export function WeeklyChartsCard({ workouts, now }: { workouts: Workout[]; now?:
         <ul className="list-none m-0 p-0 flex flex-col gap-2">
           {muscles.map((m) => (
             <li key={m.value} className="flex items-center gap-2 text-[12px]">
-              <span className="w-28 shrink-0 truncate" style={{ color: "var(--gg-text)" }}>{m.label}</span>
+              <span className="w-28 wide:w-40 shrink-0 truncate" style={{ color: "var(--gg-text)" }}>{m.label}</span>
               <div className="flex-1 h-2 rounded-full" style={{ background: "var(--gg-surface2)" }}>
                 <div className="h-full rounded-full" style={{ width: `${(m.sets / maxSets) * 100}%`, background: "var(--gg-a2)" }} />
               </div>

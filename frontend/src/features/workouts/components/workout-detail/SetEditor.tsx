@@ -78,7 +78,7 @@ export function SetEditor({
   // Room under the content, so the row can also scroll above the panel. It goes on the element that scrolls
   // (MainLayout's <main>); the body does not scroll, so padding it gave no room (#345).
   useEffect(() => {
-    const scroller = row.current?.closest("main") ?? document.body;
+    const scroller = row.current?.closest<HTMLElement>("[data-scroller], main") ?? document.body;
     if (openPanels++ === 0) {
       const { paddingBottom, scrollPaddingBottom } = scroller.style;
       giveRoomBack = () => Object.assign(scroller.style, { paddingBottom, scrollPaddingBottom });

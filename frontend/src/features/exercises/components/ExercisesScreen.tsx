@@ -14,7 +14,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
   onOpenExercise,
 }: ExercisesScreenProps) {
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-3xl wide:px-8 wide:pb-10">
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div>

@@ -19,6 +19,7 @@ code:
   - frontend/src/features/plans/components/PlanEditScreen.tsx
   - frontend/src/features/plans/components/PlanCard.tsx
   - frontend/src/features/plans/components/PlanFormScreen.tsx
+  - frontend/src/features/plans/components/PlanWorkspace.tsx
   - frontend/src/features/plans/components/PlanVersionsModal.tsx
   - mobile/src/db/repositories/plans.ts
   - mobile/src/features/plans/PlansScreen.tsx
@@ -73,6 +74,10 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    there with „+ Dodaj dzień”, whose form edits one day („Nazwa dnia”, listed as "<plan> - <day>").
    Leaving a new plan without a day saves nothing. A day can be marked „Dodatkowy”: outside the
    rotation, never „Zalecany dziś”, last on Start.
+   In a computer window (from 1024 px, PWA only, ADR 095) „+ Nowy plan” and „Edytuj plan” open the
+   planner instead: all days on one screen with the exercise library beside them. „Zapisz” sends one
+   `PUT` per changed day and one `POST` per new day, in that order; a repeated save after an error
+   sends only what is left. Rules and errors are the same as in the form.
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
@@ -324,6 +329,10 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    tylko tam przez „+ Dodaj dzień”, którego formularz edytuje jeden dzień („Nazwa dnia”, widnieje jako
    „<plan> - <dzień>”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
    jako „Dodatkowy”: poza kolejką, nigdy „Zalecany dziś”, na Starcie na końcu.
+   W oknie na komputerze (od 1024 px, tylko PWA, ADR 095) „+ Nowy plan” i „Edytuj plan” otwierają
+   planer: wszystkie dni na jednym ekranie, a obok biblioteka ćwiczeń. „Zapisz” wysyła po jednym
+   `PUT` na zmieniony dzień i po jednym `POST` na nowy dzień, w tej kolejności; ponowny zapis po
+   błędzie wysyła tylko to, co zostało. Reguły i błędy są takie same jak w formularzu.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
    (#403); zapis własnego planu z formularza robi go prywatnym.

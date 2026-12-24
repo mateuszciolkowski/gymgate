@@ -14,6 +14,8 @@ import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, histor
 import { HistoryFilters } from "./HistoryFilters";
 
 interface TrainingsScreenProps {
+  /** The workout open beside the list on a computer (ADR 095). */
+  selectedId?: string | null;
   onSelectWorkout: (workoutId: string) => void;
 }
 
@@ -23,6 +25,7 @@ const WorkoutRow = memo(function WorkoutRow({
   weekday,
   records,
   divided,
+  selected,
   onSelect,
 }: {
   workout: Workout;
@@ -31,6 +34,7 @@ const WorkoutRow = memo(function WorkoutRow({
   /** Exercises with a new best set in this workout. */
   records: number;
   divided: boolean;
+  selected: boolean;
   onSelect: (id: string) => void;
 }) {
   const exercisesCount = workout.items.length;
@@ -40,9 +44,10 @@ const WorkoutRow = memo(function WorkoutRow({
   return (
     <button
       type="button"
+      aria-current={selected || undefined}
       onClick={() => onSelect(workout.id)}
-      className="gg-row w-full py-2.5 px-3 flex items-center gap-3 text-left bg-transparent border-none cursor-pointer"
-      style={{ minHeight: 68, borderTop: divided ? "1px solid var(--gg-border)" : undefined }}
+      className="gg-row w-full py-2.5 px-3 flex items-center gap-3 text-left border-none cursor-pointer"
+      style={{ minHeight: 68, background: selected ? "var(--gg-surface3)" : "transparent", borderTop: divided ? "1px solid var(--gg-border)" : undefined }}
     >
       <span className="w-11 h-12 shrink-0 rounded-xl flex flex-col items-center justify-center num-tabular" style={{ background: "var(--gg-surface2)" }}>
         <span className="font-barlow font-bold text-[18px] leading-[22px]" style={{ color: "var(--gg-text)" }}>{day}</span>{" "}
@@ -149,6 +154,7 @@ export function DraftWorkoutCard({ workout, onClick, compact = false }: { workou
 
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
+  selectedId,
 }: TrainingsScreenProps) {
   const { workouts, plans, isLoading: loading } = useData();
   const [dateSort, setDateSort] = useKeptState<"desc" | "asc">("history.sort", "desc");
@@ -195,9 +201,9 @@ export const TrainingsScreen = memo(function TrainingsScreen({
   }
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:pb-10">
       {/* No visible title: the "Treningi | Statystyki" switch above names the screen (owner, 20.12.2026). */}
-      <h1 className="sr-only">Historia</h1>
+      <h1 className="gg-screen-title sr-only wide:not-sr-only wide:!mb-4 font-barlow font-extrabold text-[30px] tracking-tight leading-none" style={{ color: "var(--gg-text)" }}>Historia</h1>
 
       {draftWorkouts.length > 0 && (
         <div className="mb-4 flex flex-col gap-2.5">
@@ -273,7 +279,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                     </div>
                     <div className="gg-card gg-look-card overflow-hidden">
                       {w.rows.map(({ workout, day, weekday }, j) => (
-                        <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} records={records.get(workout.id) ?? 0} divided={j > 0} onSelect={onSelectWorkout} />
+                        <WorkoutRow key={workout.id} workout={workout} day={day} weekday={weekday} records={records.get(workout.id) ?? 0} divided={j > 0} selected={workout.id === selectedId} onSelect={onSelectWorkout} />
                       ))}
                     </div>
                   </div>

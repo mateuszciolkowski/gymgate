@@ -7,12 +7,12 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
  * Sits in the top strip of every screen; the error and offline banners stay as they are. On the main screens the
  * strip also holds the ☰ button that opens the drawer (#141).
  */
-export function SyncStatusChip({ pending, online, onOpenMenu }: { pending: number; online: boolean; onOpenMenu?: () => void }) {
+export function SyncStatusChip({ pending, online, onOpenMenu, className = "justify-end px-4 py-1" }: { pending: number; online: boolean; onOpenMenu?: () => void; className?: string }) {
   const status = syncStatus(pending, online);
   const synced = status.kind === "synced";
   const color = synced ? "var(--gg-text-muted)" : "var(--gg-active-border)";
   return (
-    <div className="flex items-center justify-end px-4 py-1" style={{ background: "var(--gg-bg)" }}>
+    <div className={`flex items-center ${className}`} style={{ background: "var(--gg-bg)" }}>
       {onOpenMenu && (
         <IconButton label="Otwórz menu" variant="ghost" onClick={onOpenMenu} className="mr-auto" style={{ color: "var(--gg-text)" }}>
           <ThemedIcon id="menu" size={20}>
