@@ -1,5 +1,5 @@
 {
-  "description": "summaryCheer(totals): the praise line on top of the workout summary (#225). null when the workout has no sets; otherwise SUMMARY_CHEERS[(sets + reps) % 8], so a workout always shows the same line in both clients.",
+  "description": "summaryCheer(totals): the praise line on top of the workout summary (#225). null when the workout has no sets; otherwise SUMMARY_CHEERS[(sets + reps) % 8], so a workout always shows the same line in both clients; with a plan (its planResult) under half done it is 'Krótszy trening też się liczy!' (#475). plan: planResult(plan, items) -> { done, total } or null, and its planResultText.",
   "cases": [
     { "name": "no sets, no praise", "totals": { "sets": 0, "reps": 0 }, "expected": null },
     { "name": "index 0", "totals": { "sets": 1, "reps": 7 }, "expected": "Super robota!" },
@@ -10,6 +10,21 @@
     { "name": "index 5", "totals": { "sets": 3, "reps": 2 }, "expected": "Forma rośnie!" },
     { "name": "index 6", "totals": { "sets": 3, "reps": 3 }, "expected": "Brawo, to był dobry trening!" },
     { "name": "index 7", "totals": { "sets": 3, "reps": 4 }, "expected": "Kolejny krok do celu!" },
-    { "name": "wraps around", "totals": { "sets": 9, "reps": 90 }, "expected": "Świetna sesja!" }
+    { "name": "wraps around", "totals": { "sets": 9, "reps": 90 }, "expected": "Świetna sesja!" },
+    { "name": "1 of 7 from the plan", "totals": { "sets": 1, "reps": 2 }, "plan": { "done": 1, "total": 7 }, "expected": "Krótszy trening też się liczy!" },
+    { "name": "half of the plan", "totals": { "sets": 1, "reps": 2 }, "plan": { "done": 3, "total": 6 }, "expected": "Świetna sesja!" },
+    { "name": "no sets, a plan", "totals": { "sets": 0, "reps": 0 }, "plan": { "done": 0, "total": 7 }, "expected": null }
+  ],
+  "plan": [
+    { "name": "no plan", "plan": null, "items": [{ "exerciseId": "a", "sets": [1] }], "expected": null, "text": null },
+    { "name": "a plan without exercises", "plan": { "items": [] }, "items": [{ "exerciseId": "a", "sets": [1] }], "expected": null, "text": null },
+    {
+      "name": "an alternative counts; no sets, or an exercise outside the plan, does not",
+      "plan": { "items": [{ "exerciseId": "a" }, { "exerciseId": "b", "alternativeExerciseIds": ["b2"] }, { "exerciseId": "c", "alternativeExerciseIds": null }] },
+      "items": [{ "exerciseId": "a", "sets": [1, 2] }, { "exerciseId": "b2", "sets": [1] }, { "exerciseId": "c", "sets": [] }, { "exerciseId": "x", "sets": [1] }],
+      "expected": { "done": 2, "total": 3 },
+      "text": "2 z 3 ćwiczeń z planu"
+    },
+    { "name": "one exercise", "plan": { "items": [{ "exerciseId": "a" }] }, "items": [{ "exerciseId": "a", "sets": [1] }], "expected": { "done": 1, "total": 1 }, "text": "1 z 1 ćwiczenia z planu" }
   ]
 }

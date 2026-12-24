@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { fmtDate, fmtDuration } from "@/domain/formatters";
+import { fmtDuration } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { recordText, type WorkoutRecord } from "@/domain/workoutSummary";
 import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
@@ -12,7 +12,7 @@ interface Props {
   onOpenNotes: () => void;
 }
 
-/** Completed workout header: duration, date, gym, records (#501) and notes (PWA WorkoutSummaryCard). */
+/** Completed workout header: duration, gym, records (#501) and notes (PWA WorkoutSummaryCard). */
 export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -32,12 +32,6 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
           <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Czas treningu</Text>
           <Text style={[styles.summaryDuration, tabularNums, { color: c.a2 }]}>
             {workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}
-          </Text>
-        </View>
-        <View style={styles.summaryRow}>
-          <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Data i godzina</Text>
-          <Text style={[styles.summaryValue, tabularNums, { color: c.text }]}>
-            {fmtDate(workout.workoutDate)}
           </Text>
         </View>
         {workout.gymName ? (
@@ -80,7 +74,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: 8,
   },
   summaryLabel: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
   summaryDuration: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
