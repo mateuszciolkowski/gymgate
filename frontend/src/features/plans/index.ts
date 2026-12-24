@@ -1,7 +1,9 @@
-export { PlansScreen } from "./components/PlansScreen";
-export { PlanEditScreen } from "./components/PlanEditScreen";
-export { PlanFormScreen } from "./components/PlanFormScreen";
+import { lazyScreen } from "@/utils/lazyScreen";
+
+export const PlansScreen = lazyScreen(() => import("./components/PlansScreen").then((m) => m.PlansScreen));
+export const PlanEditScreen = lazyScreen(() => import("./components/PlanEditScreen").then((m) => m.PlanEditScreen));
+export const PlanFormScreen = lazyScreen(() => import("./components/PlanFormScreen").then((m) => m.PlanFormScreen));
 export * from "./planDraft";
 export { startWorkoutFromPlan } from "./startFromPlan";
 export { planVersionLabel, workoutPlanVersionOf } from "./planVersion";
-export { PlanWorkspace } from "./components/PlanWorkspace";
+export const PlanWorkspace = lazyScreen(() => import("./components/PlanWorkspace").then((m) => m.PlanWorkspace));

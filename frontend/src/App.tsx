@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigation, useTheme } from "./hooks";
 import { useBackLayer } from "./hooks/useBackLayer";
 import { useAuth } from "./contexts/AuthContext";
-import { AuthenticatedApp } from "./components/app/AuthenticatedApp";
+import { lazyScreen } from "./utils/lazyScreen";
 import {
   ConfirmEmailScreen,
   ForgotPasswordScreen,
@@ -10,6 +10,11 @@ import {
   RegisterScreen,
   ResetPasswordScreen,
 } from "./features/auth";
+
+const loadApp = () => import("./components/app/AuthenticatedApp").then((m) => m.AuthenticatedApp);
+/** Apart from the login screens (#477); with a saved session it starts loading at once. */
+const AuthenticatedApp = lazyScreen(loadApp);
+if (localStorage.getItem("gymgate_token")) void loadApp().catch(() => undefined);
 
 // Pages opened from links in e-mails. They are shown whether or not a user is
 // logged in here: the native app's users open them in a browser too.
