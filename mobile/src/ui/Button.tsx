@@ -10,6 +10,8 @@ export interface ButtonProps {
   loadingText?: string;
   icon?: ReactNode;
   fullWidth?: boolean;
+  /** Lines of text before it is cut; 2 for an exercise name. */
+  lines?: number;
   disabled?: boolean;
   onPress?: () => void;
   accessibilityLabel?: string;
@@ -35,6 +37,7 @@ export function Button({
   loadingText,
   icon,
   fullWidth = false,
+  lines = 1,
   disabled = false,
   onPress,
   accessibilityLabel,
@@ -107,12 +110,12 @@ export function Button({
       {loading ? (
         <>
           <Spinner color={color} />
-          <Text numberOfLines={1} style={labelStyle}>{loadingText ?? children}</Text>
+          <Text numberOfLines={lines} style={labelStyle}>{loadingText ?? children}</Text>
         </>
       ) : (
         <>
           {icon ? <View style={styles.icon}>{icon}</View> : null}
-          <Text numberOfLines={1} style={labelStyle}>{children}</Text>
+          <Text numberOfLines={lines} style={labelStyle}>{children}</Text>
         </>
       )}
     </Pressable>
@@ -121,6 +124,6 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-  label: { fontFamily: fonts.dmSans[700] },
+  label: { flexShrink: 1, textAlign: "center", fontFamily: fonts.dmSans[700] },
   icon: { flexShrink: 0, flexDirection: "row", alignItems: "center" },
 });

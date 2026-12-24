@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import type { Exercise } from "@/types";
 import { Button, IconButton } from "@/components/ui";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
@@ -60,17 +61,19 @@ export function ExerciseSelectionModal({
   const panelRef = useRef<HTMLDivElement>(null);
   useDialogBehavior(panelRef, true, handleClose);
 
-  return (
+  // In the body, like Modal: inside the screen it took the height of the whole plan form, not of the phone.
+  return createPortal(
     <div
-      className="absolute inset-0 z-[70] flex items-end justify-center overflow-hidden"
-      onClick={handleClose}
+      data-testid="exercise-picker"
+      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden"
+      onClick={(e) => { e.stopPropagation(); handleClose(); }}
       style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
       role="presentation"
     >
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="outline-none w-full flex flex-col overflow-hidden"
+        className="outline-none w-full max-w-2xl flex flex-col overflow-hidden"
         style={{
           height: "90%",
           background: "var(--gg-surface)",
@@ -123,7 +126,11 @@ export function ExerciseSelectionModal({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-hide">
+        <div
+          data-testid="exercise-picker-list"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-y-contain scrollbar-hide"
+          style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+        >
           <ExerciseList
             mode="select"
             onSelectExercise={handleSelect}
@@ -133,6 +140,7 @@ export function ExerciseSelectionModal({
           />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

@@ -180,8 +180,9 @@ export function SetEditor({
         paddingBottom: "calc(12px + env(safe-area-inset-bottom, 0px))",
       }}
     >
-      <div className="mx-auto max-w-xl px-4 pt-2 flex flex-col gap-2.5">
-        <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 min-h-11">
+      {/* On a phone held sideways the digits stand next to the fields: one column would be taller than the screen. */}
+      <div className="mx-auto max-w-xl px-4 pt-2 flex flex-col gap-2.5 low:max-w-3xl low:grid low:grid-cols-2 low:gap-x-6 low:content-start">
+        <div className="low:col-span-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2 min-h-11">
           <button type="button" aria-label={cancelLabel} onClick={onCancel} className="justify-self-start min-h-11 px-1 text-[15px] font-semibold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
             Anuluj
           </button>
@@ -245,7 +246,11 @@ export function SetEditor({
           </p>
         )}
 
-        {touch && <NumPad decimal={active === "weight"} onKey={press} onBackspace={() => press("")} />}
+        {touch && (
+          <div className="low:col-start-2 low:row-start-2 low:row-span-4">
+            <NumPad decimal={active === "weight"} onKey={press} onBackspace={() => press("")} />
+          </div>
+        )}
 
         {/* Full width in thumb reach (#206). */}
         <Button variant="primary" size="lg" fullWidth onClick={handleConfirm}>

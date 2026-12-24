@@ -187,6 +187,7 @@
   border: 1px solid var(--bz-ink);
   background: var(--gg-record-bg);
 }
+:is(.bursztyn-dark, .bursztyn-light) span.gg-record { padding-inline: 6px; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-empty {
   border-radius: 4px;
   border: 1px dashed var(--bz-frame) !important;
@@ -250,6 +251,8 @@
 /* Bottom bar: an amber rule on top. */
 :is(.bursztyn-dark, .bursztyn-light) .gg-nav-shell { border-top: 2px solid var(--bz-ink); }
 :is(.bursztyn-dark, .bursztyn-light) .gg-tab { font-family: 'Chakra Petch', sans-serif; text-transform: uppercase; letter-spacing: 0.06em; }
+/* Four tabs in a phone's width: "OSIĄGNIĘCIA" did not fit. */
+:is(.bursztyn-dark, .bursztyn-light) .gg-tab.truncate { flex: 1 1 auto; letter-spacing: 0; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-action-bar { border-radius: 6px; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -267,7 +270,7 @@
 .bursztyn-light { --gg-btn-tracking: 0.03em; }
 
 /* Chakra Petch is wide: button labels stay on one line; the action bar uses a slightly smaller size. */
-:is(.bursztyn-dark, .bursztyn-light) .gg-btn { white-space: nowrap; }
+:is(.bursztyn-dark, .bursztyn-light) .gg-btn:not(.w-full) { white-space: nowrap; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-action-bar .gg-btn { font-size: 13px; letter-spacing: 0.02em; }
 :is(.bursztyn-dark, .bursztyn-light) .gg-banner .gg-chip { white-space: nowrap; letter-spacing: 0.02em; }
 

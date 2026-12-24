@@ -90,7 +90,7 @@ export function Modal({
             )}
             <div className="min-w-0 flex-1">
               {typeof title === "string" ? (
-                <h3 id={titleId} className="gg-modal-title font-barlow font-bold text-[20px] m-0 truncate" style={{ color: "var(--gg-text)" }}>
+                <h3 id={titleId} className="gg-modal-title font-barlow font-bold text-[20px] leading-tight m-0 line-clamp-2" style={{ color: "var(--gg-text)" }}>
                   {title}
                 </h3>
               ) : (

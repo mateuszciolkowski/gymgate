@@ -1457,8 +1457,12 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 }
 
 /* ─── SCREEN SLIDE ANIMATION ─────────────────────────────── */
+/* No `forwards`: a transform kept after the animation makes every `fixed` child cover the screen's content instead of the
+   phone. `position` and `isolation` keep the rest of what that transform did (absolute children, own stacking). */
 .screen-enter {
-  animation: screenEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  position: relative;
+  isolation: isolate;
+  animation: screenEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes screenEnter {
@@ -1529,3 +1533,8 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   height: max(100%, 44px);
   transform: translate(-50%, -50%);
 }
+
+/* A phone held sideways. */
+@custom-variant low (@media (max-height: 480px));
+/* A computer or a tablet. A phone held sideways is wide as well, but low: it keeps the phone layout. */
+@custom-variant desk (@media (min-width: 768px) and (min-height: 600px));

@@ -120,7 +120,7 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
               )}
               <View style={styles.flex}>
                 <Text
-                  numberOfLines={1}
+                  numberOfLines={2}
                   style={[styles.rowName, display(700, true), { color: c.text }]}
                 >
                   {item.name}
@@ -178,8 +178,9 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
                   accessibilityRole="button"
                   testID={`plan-alt-add-${item.exerciseId}`}
                   onPress={() => onAddAlternative(item.exerciseId)}
+                  style={styles.altAddBox}
                 >
-                  <Text style={[styles.altAdd, { color: c.a2 }]}>+ Alternatywa</Text>
+                  <Text style={[styles.altAdd, { color: c.textMuted }]}>+ Alternatywa</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -224,6 +225,7 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
               <Button
                 key={items[n]!.exerciseId}
                 fullWidth
+                lines={2}
                 size="lg"
                 variant="secondary"
                 testID={`plan-superset-pick-${items[n]!.exerciseId}`}
@@ -318,7 +320,9 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   altName: { flexShrink: 1, fontFamily: fonts.dmSans[500], fontSize: 12 },
-  altAdd: { fontFamily: fonts.dmSans[700], fontSize: 12 },
+  // Quiet, on the right: an alternative is an extra, and this stands on every row.
+  altAddBox: { marginLeft: "auto" },
+  altAdd: { fontFamily: fonts.dmSans[500], fontSize: 12 },
   row: {
     height: 62,
     flexDirection: "row",

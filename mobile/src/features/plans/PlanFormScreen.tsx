@@ -190,9 +190,12 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
               Wersje
             </Button>
           ) : null}
-          <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
-            Anuluj
-          </Button>
+          {/* Next to "Wersje" there is no room for it on a phone; the back arrow does the same. */}
+          {ownVersions ? null : (
+            <Button variant="ghost" testID="plan-form-cancel" onPress={back}>
+              Anuluj
+            </Button>
+          )}
         </View>
 
         {ownVersions ? (
