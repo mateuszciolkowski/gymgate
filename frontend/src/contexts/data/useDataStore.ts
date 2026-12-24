@@ -300,10 +300,7 @@ export function useDataStore() {
           // w kolejce czeka niezsynchronizowana zmiana tego treningu, dane
           // z serwera są starsze — nadpisanie skasowałoby serie/ćwiczenia
           // czekające na wysłanie.
-          if (
-            localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
-            (await hasPendingWorkoutMutationsNow(id))
-          ) {
+          if ((await hasPendingWorkoutMutationsNow(id)) || localStore.workoutsChangedSince(workoutEpochBefore)) {
             return;
           }
           setWorkouts((prev) => prev.map((w) => (w.id === id ? result.data : w)));
@@ -438,18 +435,17 @@ export function useDataStore() {
 
       const persistenceJobs: Array<Promise<void>> = [];
 
-      const workoutDataIsStale =
-        localStore.getWorkoutWriteEpoch() !== workoutEpochBefore ||
-        (await hasPendingWorkoutMutationsNow());
-
       // Workouts whose create the server rejected exist only locally - a
       // refresh must keep them (and keep one of them active).
-      const localOnlyWorkouts = workoutDataIsStale
-        ? []
-        : await localStore.getWorkoutsWithFailedCreate<Workout>();
+      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedCreate<Workout>();
+      const data = workoutsRes?.ok ? await workoutsRes.json() : null;
+      const activeData = activeRes?.ok ? await activeRes.json() : null;
+      const localActiveId = localOnlyWorkouts.length > 0 ? await localStore.getActiveWorkoutId() : null;
+      const hasPending = await hasPendingWorkoutMutationsNow();
+      // Last, with no await before the state is set: a set added while the answers were being read must not be lost.
+      const workoutDataIsStale = hasPending || localStore.workoutsChangedSince(workoutEpochBefore);
 
-      if (workoutsRes?.ok && !workoutDataIsStale) {
-        const data = await workoutsRes.json();
+      if (data && !workoutDataIsStale) {
         const newWorkouts = [...localOnlyWorkouts, ...(data.data || [])];
         setWorkouts(newWorkouts);
         persistenceJobs.push(
@@ -457,6 +453,14 @@ export function useDataStore() {
             await localStore.replaceAll("workouts", newWorkouts);
           })(),
         );
+      }
+
+      if (activeData && !workoutDataIsStale) {
+        const id = activeData.data?.activeWorkoutId || null;
+        if (id || !localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+          setActiveWorkoutId(id);
+          persistenceJobs.push(localStore.setActiveWorkoutId(id));
+        }
       }
 
       if (exercisesRes?.ok) {
@@ -468,19 +472,6 @@ export function useDataStore() {
             await localStore.replaceAll("exercises", newExercises);
           })(),
         );
-      }
-
-      if (activeRes?.ok && !workoutDataIsStale) {
-        const data = await activeRes.json();
-        const id = data.data?.activeWorkoutId || null;
-        const localActiveId =
-          !id && localOnlyWorkouts.length > 0
-            ? await localStore.getActiveWorkoutId()
-            : null;
-        if (!localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
-          setActiveWorkoutId(id);
-          persistenceJobs.push(localStore.setActiveWorkoutId(id));
-        }
       }
 
       if (statsRes?.ok) {

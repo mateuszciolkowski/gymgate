@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
-import { FETCH_TIMEOUT_MS, isSessionRejected } from "@/utils/auth";
+import { FETCH_TIMEOUT_MS, IS_COACH_KEY, isSessionRejected } from "@/utils/auth";
 import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
 import { applyBodyWeight, parseBodyWeights, type BodyWeight } from "@/utils/bodyWeight";
@@ -127,6 +127,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             cachedUser = JSON.parse(cachedUserRaw) as User;
           } catch {
             localStorage.removeItem(USER_KEY);
+            localStorage.removeItem(IS_COACH_KEY);
           }
         }
 
@@ -173,6 +174,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             // flaky gateway must NOT drop the session.
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(USER_KEY);
+            localStorage.removeItem(IS_COACH_KEY);
             setToken(null);
             setUser(null);
           } else if (cachedUser) {
@@ -239,6 +241,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
+    localStorage.removeItem(IS_COACH_KEY);
     clearStartPlan();
     // Stop the sync and await the wipe before the session ends, so an
     // in-flight sync cannot write this account's data back afterwards.

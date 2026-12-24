@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { API_BASE } from "@/config/api";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
+import { IS_COACH_KEY } from "@/utils/auth";
 
 /** Coach and trainee (ADR 074); contract: backend/src/modules/coach/API.md. Online only. */
 
@@ -74,22 +75,21 @@ export interface PublishBody {
   activate: boolean;
 }
 
-// Whether "Podopieczni" shows in the menu: the last answer of the server.
-let isCoach = false;
+// Whether "Podopieczni" shows in the menu: the last answer of the server, kept on the device so the menu does not grow
+// under the finger after every start (#504). Logout removes it (AuthContext).
 const listeners = new Set<() => void>();
 function setIsCoach(value: boolean) {
-  isCoach = value;
+  if (value) localStorage.setItem(IS_COACH_KEY, "1");
+  else localStorage.removeItem(IS_COACH_KEY);
   listeners.forEach((l) => l());
 }
-/** Logout: the next account is not a coach until the server says so. */
-export const forgetIsCoach = () => setIsCoach(false);
 export const useIsCoach = (): boolean =>
   useSyncExternalStore(
     (l) => {
       listeners.add(l);
       return () => void listeners.delete(l);
     },
-    () => isCoach,
+    () => localStorage.getItem(IS_COACH_KEY) === "1",
   );
 
 const URL = `${API_BASE}/api/coach`;

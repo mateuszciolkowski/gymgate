@@ -62,6 +62,20 @@ let db: IDBDatabase | null = null;
 // come from refreshes themselves, so they don't bump the counter.
 let workoutWriteEpoch = 0;
 
+// Workout changes on their way to the server right now. A read answered in the meantime does not know them yet, and
+// they are neither in the queue nor a new local write, so a just added set disappeared until the next sync (#507).
+let workoutRequestsInFlight = 0;
+
+/** Marks a workout change as being sent; call the returned function when the request is over, however it ended. */
+export const trackWorkoutRequest = (): (() => void) => {
+  workoutRequestsInFlight++;
+  return () => {
+    workoutRequestsInFlight--;
+    // A read that started while the change was on its way may return after it.
+    workoutWriteEpoch++;
+  };
+};
+
 const openDB = (): Promise<IDBDatabase> => {
   return new Promise((resolve, reject) => {
     if (db) {
@@ -188,6 +202,11 @@ export const localStore = {
   /** Numer wersji lokalnych zmian treningów — patrz `workoutWriteEpoch`. */
   getWorkoutWriteEpoch(): number {
     return workoutWriteEpoch;
+  },
+
+  /** Whether server workouts read since `epochBefore` may lack a local change: written meanwhile or still being sent. */
+  workoutsChangedSince(epochBefore: number): boolean {
+    return workoutRequestsInFlight > 0 || workoutWriteEpoch !== epochBefore;
   },
 
   async put<T extends { id?: string }>(
