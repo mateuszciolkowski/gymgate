@@ -34,7 +34,7 @@ describe("AbandonedWorkoutDialog", () => {
     const { db, id } = workoutIdleFor(3 * 3600_000 + 5 * 60_000);
     await renderThemed(<AbandonedWorkoutDialog workout={getWorkout(db, id)!} />);
     expect(screen.getByText("Trening się skończył?")).toBeOnTheScreen();
-    expect(screen.getByText("Ostatnia aktywność 3h 5min temu")).toBeOnTheScreen();
+    expect(screen.getByText("Ostatnia aktywność 3 h 5 min temu")).toBeOnTheScreen();
     expect(screen.getByText("Porzucony")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("abandoned-finish"));
     const done = getWorkout(db, id)!;

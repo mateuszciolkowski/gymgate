@@ -55,6 +55,7 @@ describe("ExerciseFormScreen (create)", () => {
     await renderThemed(<ExerciseFormScreen />);
     // Nothing filled in: nothing to save yet (#330).
     expect(screen.getByTestId("exercise-submit")).toBeDisabled();
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     await pickIn("secondary", ["muscle-GLUTES"]);
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Nazwa ćwiczenia jest wymagana")).toBeOnTheScreen();
@@ -75,11 +76,20 @@ describe("ExerciseFormScreen (create)", () => {
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  ");
     expect(screen.getByTestId("exercise-submit")).toBeDisabled();
   });
+  it("a new exercise shows the name, main muscles and equipment; the rest waits under 'Więcej' (#483)", async () => {
+    await renderThemed(<ExerciseFormScreen />);
+    for (const id of ["exercise-name", "exercise-main-add", "exercise-equipment-CABLE"]) expect(screen.getByTestId(id)).toBeOnTheScreen();
+    for (const id of ["exercise-secondary-add", "exercise-compound-hint", "exercise-description"]) expect(screen.queryByTestId(id)).toBeNull();
+    await fireEvent.press(screen.getByTestId("exercise-more"));
+    for (const id of ["exercise-secondary-add", "exercise-compound-hint", "exercise-description"]) expect(screen.getByTestId(id)).toBeOnTheScreen();
+    expect(screen.queryByTestId("exercise-more")).toBeNull();
+  });
   it("creates with trimmed fields, queues exercise.create and goes back", async () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  Przysiad  ");
     await pickMuscles("muscle-QUADS");
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     await fireEvent.changeText(screen.getByTestId("exercise-description"), "  opis ");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     const [row] = listExercises(db);
@@ -91,6 +101,7 @@ describe("ExerciseFormScreen (create)", () => {
     const { db } = world();
     await renderThemed(<ExerciseFormScreen />);
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Martwy ciąg");
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     await pickIn("secondary", ["muscle-LATS", "part-GLUTES", "muscle-SOLEUS"]);
     await pickMuscles("muscle-LATS");
     expect(screen.getByTestId("exercise-main-remove-LATS")).toHaveTextContent("Najszerszy grzbietu");
@@ -120,6 +131,7 @@ describe("ExerciseFormScreen (create)", () => {
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Wznosy");
     await fireEvent.press(screen.getByTestId("exercise-equipment-CABLE"));
     await pickMuscles("muscle-UPPER_CHEST");
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     await pickIn("secondary", ["muscle-SIDE_DELTS"]);
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(outboxOps(db)[0]).toMatchObject({
@@ -170,11 +182,13 @@ describe("ExerciseFormScreen (create)", () => {
   it("global switch is hidden for regular users", async () => {
     world(false);
     await renderThemed(<ExerciseFormScreen />);
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     expect(screen.queryByText("Globalne ćwiczenie")).toBeNull();
   });
   it("global switch is shown to admins and creates a built-in exercise", async () => {
     const { db } = world(true);
     await renderThemed(<ExerciseFormScreen />);
+    await fireEvent.press(screen.getByTestId("exercise-more"));
     await fireEvent.press(screen.getByRole("switch"));
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "Globalne");
     await pickMuscles("muscle-ABS");

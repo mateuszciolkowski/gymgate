@@ -39,7 +39,8 @@ export const ExercisesScreen = memo(function ExercisesScreen({
             </ThemedIcon>
           }
         >
-          Nowe
+          {/* The narrowest phones have no room for both words beside the title. */}
+          <span>Nowe<span className="max-[359px]:hidden"> ćwiczenie</span></span>
         </Button>
       </div>
 

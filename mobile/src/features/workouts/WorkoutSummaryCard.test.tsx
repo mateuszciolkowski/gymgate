@@ -9,6 +9,8 @@ const workout = { id: "w", status: "COMPLETED", workoutDate: "2026-12-20T10:00:0
 it("lists the records of a finished workout with their results, and nothing without one (#501)", async () => {
   const view = await renderThemed(<WorkoutSummaryCard workout={workout} records={[{ exerciseId: "a", weight: 62.5, reps: 3 }, { exerciseId: "b", weight: 5, reps: 8 }]} onOpenNotes={jest.fn()} />);
   expect(screen.getByTestId("summary-records")).toHaveTextContent("Nowe rekordyŁawka62,5 kg × 3Podciąganie+5 kg × 8");
+  // The date is in the header of the screen, so it is not repeated here (#475).
+  expect(screen.queryByText(/2026/)).toBeNull();
   await view.unmount();
   await renderThemed(<WorkoutSummaryCard workout={workout} records={[]} onOpenNotes={jest.fn()} />);
   expect(screen.queryByTestId("summary-records")).toBeNull();

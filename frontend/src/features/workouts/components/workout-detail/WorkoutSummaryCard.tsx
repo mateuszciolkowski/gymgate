@@ -1,6 +1,6 @@
 import type { Workout } from "@/types";
 import { recordText, type WorkoutRecord } from "@/utils/workoutSummary";
-import { fmtDate, fmtDuration } from "./formatters";
+import { fmtDuration } from "@/utils/formatDuration";
 
 interface WorkoutSummaryCardProps {
   workout: Workout;
@@ -8,7 +8,7 @@ interface WorkoutSummaryCardProps {
   onOpenNotes: () => void;
 }
 
-/** Completed workout header: duration, date, gym, records (#501) and notes. */
+/** Completed workout header: duration, gym, records (#501) and notes. */
 export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSummaryCardProps) {
   return (
     <div
@@ -19,13 +19,9 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSum
         boxShadow: "var(--gg-shadow)",
       }}
     >
-      <div className="flex justify-between items-center mb-2 num-tabular">
+      <div className="flex justify-between items-center num-tabular">
         <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Czas treningu</span>
-        <span className="text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>{fmtDuration(workout.durationSeconds)}</span>
-      </div>
-      <div className="flex justify-between items-center mb-2 num-tabular">
-        <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Data i godzina</span>
-        <span className="text-[13px] font-semibold" style={{ color: "var(--gg-text)" }}>{fmtDate(workout.workoutDate)}</span>
+        <span className="text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>{workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}</span>
       </div>
       {workout.gymName && (
         <div className="flex justify-between items-center mt-2">

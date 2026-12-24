@@ -1,9 +1,9 @@
 import { ScrollView, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration, setsWord } from "@/domain/formatters";
-import { summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
+import { planResultText, summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
 import { loadBodyGender } from "@/features/settings/progressionStore";
-import { fonts, pwaBarlow, typeScale, useTheme } from "@/theme";
+import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, Modal, MuscleMapToggle } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 
@@ -23,7 +23,7 @@ export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
   const c = theme.colors;
   if (!summary) return null;
   const { totals } = summary;
-  const cheer = summaryCheer(totals);
+  const cheer = summaryCheer(totals, summary.plan);
   const stats: Array<[string, string, string]> = [
     ["summary-duration", "Czas", fmtDuration(summary.durationSeconds)],
     ["summary-reps", "Powtórzenia", String(totals.reps)],
@@ -36,6 +36,11 @@ export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
         {cheer ? (
           <Text testID="summary-cheer" style={[styles.cheer, display(900), { color: c.a1 }]}>
             {cheer}
+          </Text>
+        ) : null}
+        {summary.plan ? (
+          <Text testID="summary-plan" style={[styles.plan, tabularNums, { color: c.textSub }]}>
+            {planResultText(summary.plan)}
           </Text>
         ) : null}
         <View style={styles.grid}>
@@ -87,6 +92,7 @@ const styles = StyleSheet.create({
   scroll: { maxHeight: 440, marginBottom: 14 },
   reopen: { marginTop: 10 },
   cheer: { fontFamily: pwaBarlow[900], fontSize: 26, lineHeight: 30, marginBottom: 4 },
+  plan: { fontFamily: fonts.dmSans[600], fontSize: 15, lineHeight: 20, marginTop: -4, marginBottom: 4 },
   content: { gap: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stat: { flexGrow: 1, flexBasis: "45%", borderRadius: 12, padding: 12 },

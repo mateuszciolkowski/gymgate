@@ -95,6 +95,7 @@ export function WorkoutScreen({ id }: { id: string }) {
     id,
     workout,
     items,
+    plan,
     pendingDelete,
     flushPendingSetDelete,
     leavingRef: leaving,

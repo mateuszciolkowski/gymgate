@@ -436,7 +436,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
         <aside aria-label="Biblioteka ćwiczeń" className="gg-card gg-look-card hidden wide:flex flex-col overflow-hidden sticky top-[76px] wide:col-start-2 wide:row-start-1 wide:row-span-3 min-[1200px]:!col-start-3 min-[1200px]:!row-span-1" style={{ height: "calc(100dvh - 92px)" }}>
           <div className="px-5 pt-4 flex items-center justify-between gap-3">
             <h2 className="m-0 font-barlow font-bold text-[16px]" style={{ color: "var(--gg-text)" }}>Biblioteka ćwiczeń</h2>
-            <Button variant="ghost" size="sm" className="whitespace-nowrap -mr-4" onClick={() => setCreating(true)}>+ Nowe</Button>
+            <Button variant="ghost" size="sm" className="whitespace-nowrap -mr-4" onClick={() => setCreating(true)}>+ Nowe ćwiczenie</Button>
           </div>
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain gg-scroll" data-testid="plan-library">
             {current.draft.items.length >= MAX_PLAN_EXERCISES ? (

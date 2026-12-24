@@ -28,7 +28,7 @@ describe("WorkoutSummaryModal", () => {
   it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", () => {
     const onClose = vi.fn();
     render(<WorkoutSummaryModal summary={summary} onReopen={vi.fn()} onClose={onClose} />);
-    expect(screen.getByTestId("summary-duration").textContent).toContain("1h 2min");
+    expect(screen.getByTestId("summary-duration").textContent).toContain("1 h 2 min");
     expect(screen.getByTestId("summary-reps").textContent).toContain("9");
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
@@ -36,6 +36,7 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByText(/730/)).toBeNull();
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeTruthy();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
+    expect(screen.queryByTestId("summary-plan")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
@@ -46,6 +47,12 @@ describe("WorkoutSummaryModal", () => {
     unmount();
     render(<WorkoutSummaryModal summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
+  });
+
+  it("says how much of the plan was done and does not overpraise a short workout (#475)", () => {
+    render(<WorkoutSummaryModal summary={{ ...summary, plan: { done: 1, total: 7 } }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByTestId("summary-plan").textContent).toBe("1 z 7 ćwiczeń z planu");
+    expect(screen.getByTestId("summary-cheer").textContent).toBe("Krótszy trening też się liczy!");
   });
 
   it("marks a record and shows no volume change (#203)", () => {

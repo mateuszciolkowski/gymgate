@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
-import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
-import { fmtDuration } from "./formatters";
+import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
+import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
 import { setsWord } from "@/utils/plural";
 
@@ -34,7 +34,7 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
   if (!summary) return null;
   const { totals } = summary;
-  const cheer = summaryCheer(totals);
+  const cheer = summaryCheer(totals, summary.plan);
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
       <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
@@ -45,6 +45,11 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             data-testid="summary-cheer"
           >
             {cheer}
+          </p>
+        )}
+        {summary.plan && (
+          <p className="text-[15px] font-semibold m-0 -mt-3 num-tabular" style={{ color: "var(--gg-text-sub)" }} data-testid="summary-plan">
+            {planResultText(summary.plan)}
           </p>
         )}
         <div className="grid grid-cols-2 gap-2">

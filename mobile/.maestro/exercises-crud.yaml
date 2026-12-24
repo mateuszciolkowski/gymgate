@@ -21,6 +21,8 @@ appId: com.gymgate.app
 - assertVisible: "Nazwa ćwiczenia jest wymagana"
 # description first (the multiline keyboard cannot be hidden by Maestro), the single-line name last: Enter dismisses its keyboard
 - tapOn:
+    id: "exercise-more"
+- tapOn:
     id: "exercise-description"
 - inputText: "Opis testowy"
 - tapOn:

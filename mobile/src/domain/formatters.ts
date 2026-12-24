@@ -1,13 +1,18 @@
-export function fmtTimer(s: number) {
-  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+/** "1 h 15 min", "45 min", "1 h"; the same text for every duration in both clients (#478, `shared/parity/duration.json`). */
+export function fmtDuration(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return `${m} min`;
+  return m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
-export function fmtDuration(seconds: number | null | undefined): string {
-  if (!seconds) return "Brak danych";
+/** Clock of a running workout: "05:09", from an hour on "1:14:23". */
+export function fmtTimer(seconds: number): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
   const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  if (h > 0) return `${h}h ${m}min`;
-  return `${m} min`;
+  const rest = `${pad(Math.floor((seconds % 3600) / 60))}:${pad(seconds % 60)}`;
+  return h > 0 ? `${h}:${rest}` : rest;
 }
 
 export function fmtDate(date: string) {
@@ -25,14 +30,6 @@ export function fmtDate(date: string) {
 /** Trainings list card date ("12 lis 2026"). */
 export function fmtListDate(date: string): string {
   return new Date(date).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
-}
-
-/** Trainings list duration pill ("1h 5m", "42 min"); empty when unknown. D-25 keeps both PWA formats. */
-export function fmtListDuration(seconds: number | null | undefined): string {
-  if (!seconds) return "";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : `${m} min`;
 }
 
 /** Polish plural (D-17): 1 -> one, 2-4 (except 12-14) -> few, else many. */

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { Button } from "@/components/ui";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
 import type { Workout } from "@/types";
+import { fmtDuration } from "@/utils/formatDuration";
 import { computeWorkoutLastActivity } from "@/utils/workoutTimer";
 
 interface StaleWorkoutDialogProps {
@@ -16,12 +17,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
   useDialogBehavior(panelRef, true, onDismiss);
 
   const lastActivity = computeWorkoutLastActivity(workout);
-  const diffMs = Date.now() - lastActivity;
-  const hoursAgo = Math.floor(diffMs / (60 * 60 * 1000));
-  const minutesAgo = Math.floor((diffMs % (60 * 60 * 1000)) / (60 * 1000));
-  const timeLabel = hoursAgo > 0
-    ? `${hoursAgo}h ${minutesAgo}min`
-    : `${minutesAgo} min`;
+  const timeLabel = fmtDuration((Date.now() - lastActivity) / 1000);
 
   return (
     <div

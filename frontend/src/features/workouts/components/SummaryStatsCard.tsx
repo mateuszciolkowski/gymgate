@@ -69,7 +69,7 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
               <span className={`text-label font-bold block truncate ${id === "bodyWeight" ? "px-5" : ""}`} style={{ color: muted }}>
                 {stats[id].label}
               </span>
-              <strong className="gg-stat-value font-extrabold text-[16px] block truncate" style={{ color: "var(--gg-text)" }}>
+              <strong className="gg-stat-value font-extrabold text-[clamp(13px,4.1vw,16px)] block truncate" style={{ color: "var(--gg-text)" }}>
                 {stats[id].value}
               </strong>
               <span className={`text-label block truncate ${due ? "font-bold" : ""}`} style={{ color: muted }}>

@@ -305,7 +305,7 @@ describe("Edycja planu podopiecznego", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Wczytaj aktualny plan" }));
     await waitFor(() => expect((screen.getByLabelText("Nazwa planu") as HTMLInputElement).value).toBe("FBW"));
     expect(sendButton().disabled).toBe(true);
-    expect(Object.keys(localStorage)).toEqual([]);
+    await waitFor(() => expect(Object.keys(localStorage)).toEqual([])); // an effect drops it, just after the new plan is drawn
   });
 
   it.each([
@@ -449,7 +449,7 @@ describe("Postępy podopiecznego", () => {
     expect(screen.getByRole("button", { name: /Podciąganie/ }).textContent).toContain("12 powt.");
     const newest = screen.getByText("Trening 2").closest("details")!;
     expect(newest.textContent).toContain("2 × 8 · 90 kg");
-    expect(newest.textContent).toContain("1h 0m");
+    expect(newest.textContent).toContain("1 h");
   });
 
   it("an exercise opens its records, chart and sessions, and goes back", async () => {

@@ -10,6 +10,7 @@ import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, REC
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, validateSet } from "./validation";
+import { fmtDuration, fmtTimer } from "./formatters";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
@@ -28,7 +29,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, planResult, planResultText, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
@@ -206,7 +207,11 @@ describe("shared parity fixtures", () => {
   });
 
   it("summaryCheer", () => {
-    for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("summaryCheer").cases) expect([c.name, summaryCheer(c.totals, c.plan)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("summaryCheer").plan) {
+      const result = planResult(c.plan, c.items);
+      expect([c.name, result, result && planResultText(result)]).toEqual([c.name, c.expected, c.text]);
+    }
   });
 
   it("gymSearch", () => {
@@ -372,6 +377,12 @@ describe("shared parity fixtures", () => {
   });
   it("formDirty", () => {
     for (const c of fixture("formDirty").cases) expect([c.name, isFormDirty(c.initial, c.current)]).toEqual([c.name, c.expected]);
+  });
+
+  it("duration", () => {
+    const f = fixture("duration");
+    for (const c of f.duration) expect([c.seconds, fmtDuration(c.seconds)]).toEqual([c.seconds, c.expected]);
+    for (const c of f.clock) expect([c.seconds, fmtTimer(c.seconds)]).toEqual([c.seconds, c.expected]);
   });
 
   it("numberFormat", () => {

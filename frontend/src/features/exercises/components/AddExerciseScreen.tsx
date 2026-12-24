@@ -124,37 +124,38 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
           secondary={secondary}
           onSecondary={setSecondary}
           disabled={isSubmitting}
-        />
+          short
+        >
+          <FormField label="Opis" optional className="mb-0">
+            <textarea
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              rows={3}
+              placeholder="Dodaj opis ćwiczenia..."
+              disabled={isSubmitting}
+              style={{ ...fieldStyle, resize: "none" }}
+            />
+          </FormField>
 
-        <FormField label="Opis" optional className="mb-0">
-          <textarea
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-            rows={3}
-            placeholder="Dodaj opis ćwiczenia..."
-            disabled={isSubmitting}
-            style={{ ...fieldStyle, resize: "none" }}
-          />
-        </FormField>
-
-        {isAdmin && (
-          <Switch
-            checked={isGlobal}
-            onChange={setIsGlobal}
-            disabled={isSubmitting}
-            variant="admin"
-            badge="ADMIN"
-            label="Globalne ćwiczenie"
-            description="Widoczne dla wszystkich użytkowników aplikacji"
-            icon={
-              <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={isGlobal ? "var(--gg-a2)" : "var(--gg-text-muted)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="12" cy="12" r="10"/>
-                <line x1="2" y1="12" x2="22" y2="12"/>
-                <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
-              </svg>
-            }
-          />
-        )}
+          {isAdmin && (
+            <Switch
+              checked={isGlobal}
+              onChange={setIsGlobal}
+              disabled={isSubmitting}
+              variant="admin"
+              badge="ADMIN"
+              label="Globalne ćwiczenie"
+              description="Widoczne dla wszystkich użytkowników aplikacji"
+              icon={
+                <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={isGlobal ? "var(--gg-a2)" : "var(--gg-text-muted)"} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="2" y1="12" x2="22" y2="12"/>
+                  <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/>
+                </svg>
+              }
+            />
+          )}
+        </ExerciseMuscleFields>
 
         {error && (
           <div

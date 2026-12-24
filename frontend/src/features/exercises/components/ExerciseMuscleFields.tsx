@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { FilterChip } from "@/components/ui";
+import { useState, type ReactNode } from "react";
+import { Button, FilterChip } from "@/components/ui";
 import { EQUIPMENT, muscleLabel, toLegacy } from "@/utils/muscles";
 import { exerciseRepRange } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
@@ -16,6 +16,10 @@ interface ExerciseMuscleFieldsProps {
   secondary: string[];
   onSecondary: (secondary: string[]) => void;
   disabled?: boolean;
+  /** Start with only the main muscles and the equipment; the rest waits under "Więcej" (#483). */
+  short?: boolean;
+  /** More of the form's fields that belong under "Więcej". */
+  children?: ReactNode;
 }
 
 const Label = ({ children }: { children: string }) => (
@@ -72,8 +76,9 @@ function MuscleBlock({ label, muscles, onChange, onAdd, disabled }: MuscleBlockP
   );
 }
 
-/** "Sprzęt", "Rodzaj ruchu" and the main / helper muscles, shared by the add and edit forms (ADR 029, ADR 030). */
-export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompound, main, onMain, secondary, onSecondary, disabled }: ExerciseMuscleFieldsProps) {
+/** The main muscles and "Sprzęt", then the helper muscles and "Rodzaj ruchu", shared by the add and edit forms (ADR 029, ADR 030). */
+export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompound, main, onMain, secondary, onSecondary, disabled, short = false, children }: ExerciseMuscleFieldsProps) {
+  const [more, setMore] = useState(!short);
   const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
   const options = [...EQUIPMENT, { value: null, label: "Nie podano" }];
   const range = exerciseRepRange({ id: "", muscleGroups: toLegacy([...main, ...secondary]), compound, equipment }, loadProgressionSettings());
@@ -85,6 +90,7 @@ export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompo
 
   return (
     <>
+      <MuscleBlock label="Główne mięśnie" muscles={main} onChange={setMain} onAdd={() => setPicking("main")} disabled={disabled} />
       <div role="group" aria-label="Sprzęt">
         <Label>Sprzęt</Label>
         <div className="flex flex-wrap gap-2">
@@ -94,37 +100,45 @@ export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompo
         </div>
       </div>
 
-      <div role="group" aria-label="Rodzaj ruchu">
-        <Label>Rodzaj ruchu</Label>
-        <div className="flex gap-1 p-1 rounded-[12px]" style={{ background: "var(--gg-surface2)" }}>
-          {KINDS.map((k) => {
-            const on = compound === k.value;
-            return (
-              <button
-                key={k.label}
-                type="button"
-                aria-pressed={on}
-                disabled={disabled}
-                onClick={() => onCompound(k.value)}
-                className="flex-1 min-h-9 rounded-[10px] text-[13px] font-semibold cursor-pointer border-none"
-                style={{
-                  background: on ? "var(--gg-surface)" : "transparent",
-                  color: on ? "var(--gg-text)" : "var(--gg-text-muted)",
-                  boxShadow: on ? "var(--gg-shadow)" : "none",
-                }}
-              >
-                {k.label}
-              </button>
-            );
-          })}
-        </div>
-        <p data-testid="exercise-kind-hint" className="mt-1.5 m-0 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-          Domyślny zakres: {range.repMin}–{range.repMax}
-        </p>
-      </div>
+      {more ? (
+        <>
+          <MuscleBlock label="Pomocnicze mięśnie" muscles={secondary} onChange={onSecondary} onAdd={() => setPicking("secondary")} disabled={disabled} />
 
-      <MuscleBlock label="Główne mięśnie" muscles={main} onChange={setMain} onAdd={() => setPicking("main")} disabled={disabled} />
-      <MuscleBlock label="Pomocnicze mięśnie" muscles={secondary} onChange={onSecondary} onAdd={() => setPicking("secondary")} disabled={disabled} />
+          <div role="group" aria-label="Rodzaj ruchu">
+            <Label>Rodzaj ruchu</Label>
+            <div className="flex gap-1 p-1 rounded-[12px]" style={{ background: "var(--gg-surface2)" }}>
+              {KINDS.map((k) => {
+                const on = compound === k.value;
+                return (
+                  <button
+                    key={k.label}
+                    type="button"
+                    aria-pressed={on}
+                    disabled={disabled}
+                    onClick={() => onCompound(k.value)}
+                    className="flex-1 min-h-9 rounded-[10px] text-[13px] font-semibold cursor-pointer border-none"
+                    style={{
+                      background: on ? "var(--gg-surface)" : "transparent",
+                      color: on ? "var(--gg-text)" : "var(--gg-text-muted)",
+                      boxShadow: on ? "var(--gg-shadow)" : "none",
+                    }}
+                  >
+                    {k.label}
+                  </button>
+                );
+              })}
+            </div>
+            <p data-testid="exercise-kind-hint" className="mt-1.5 m-0 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+              Domyślny zakres: {range.repMin}–{range.repMax}
+            </p>
+          </div>
+          {children}
+        </>
+      ) : (
+        <Button type="button" variant="ghost" className="self-start -ml-4" aria-expanded={false} onClick={() => setMore(true)}>
+          Więcej
+        </Button>
+      )}
 
       <MusclePickerModal
         isOpen={picking !== null}
