@@ -628,7 +628,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BU. Wykresy tygodniowe w Statystykach (18 grudnia)
 
-- [~] BU1 Statystyki: karta „Partie w tygodniu” (bez wykresu tonażu: wcześniejsza „Objętość tygodniowa” usunięta, patrz BX) (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
+- [~] BU1 Statystyki: karta „Partie z 4 tygodni” (bez wykresu tonażu: wcześniejsza „Objętość tygodniowa” usunięta, patrz BX) (serie na główną partię z ostatnich 4 tygodni); bez treningów komunikat zamiast wykresu — fixture `weeklyCharts.json`, testy statystyk w obu klientach, Chrome, symulator iOS
 
 ## BV. Formularze: nieaktywny zapis bez zmian i pytanie przed porzuceniem danych (#330)
 
@@ -643,7 +643,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## BX. Brak „ile kg podniosłem” w aplikacji
 
-- [x] BX1 Łączny tonaż/objętość w kg (suma ciężar × powtórzenia) nie jest nigdzie pokazywany w obu klientach: usunięty wykres „Objętość tygodniowa” (karta zostaje jako „Partie w tygodniu”, 4 tygodnie), kafelek „Objętość” podsumowania Treningów (stary wybór kafelka w pamięci urządzenia wraca do domyślnych), kg i „+N% objętości vs ostatnio” przy ćwiczeniu w oknie „Trening zakończony” (znaczek „Rekord” zostaje, liczony z najcięższej serii); z kodu klientów zniknęły `weeklyVolume`, `formatTonnage`, metryka `volume` sesji ćwiczenia i `totalVolume` przeglądu — fixtures `weeklyCharts.json`, `summaryStats.json`, `workoutSummary.json`, `strengthMetrics.json`, testy w obu klientach.
+- [x] BX1 Łączny tonaż/objętość w kg (suma ciężar × powtórzenia) nie jest nigdzie pokazywany w obu klientach: usunięty wykres „Objętość tygodniowa” (karta zostaje jako „Partie z 4 tygodni”, 4 tygodnie), kafelek „Objętość” podsumowania Treningów (stary wybór kafelka w pamięci urządzenia wraca do domyślnych), kg i „+N% objętości vs ostatnio” przy ćwiczeniu w oknie „Trening zakończony” (znaczek „Rekord” zostaje, liczony z najcięższej serii); z kodu klientów zniknęły `weeklyVolume`, `formatTonnage`, metryka `volume` sesji ćwiczenia i `totalVolume` przeglądu — fixtures `weeklyCharts.json`, `summaryStats.json`, `workoutSummary.json`, `strengthMetrics.json`, testy w obu klientach.
 
 ## BY. Wyniki per siłownia (#304, #335, #351)
 

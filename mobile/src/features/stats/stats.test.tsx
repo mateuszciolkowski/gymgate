@@ -685,7 +685,7 @@ describe("StatsScreen weekly charts (#343)", () => {
     day(ctx, ago(1), BENCH, [[60, 8], [60, 8]]);
     day(ctx, ago(20), BENCH, [[60, 8]]);
     await renderThemed(<StatsScreen />);
-    expect(screen.getByText("Partie w tygodniu")).toBeOnTheScreen();
+    expect(screen.getByText("Partie z 4 tygodni")).toBeOnTheScreen();
     expect(screen.queryByText("Objętość tygodniowa")).toBeNull();
     const row = within(screen.getAllByTestId("muscle-row")[0]!);
     expect(row.getByText("Klatka piersiowa")).toBeOnTheScreen();
