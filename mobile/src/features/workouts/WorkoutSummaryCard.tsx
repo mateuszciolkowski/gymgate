@@ -31,7 +31,7 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
         <View style={styles.summaryRow}>
           <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Czas treningu</Text>
           <Text style={[styles.summaryDuration, tabularNums, { color: c.a2 }]}>
-            {fmtDuration(workout.durationSeconds)}
+            {workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}
           </Text>
         </View>
         <View style={styles.summaryRow}>

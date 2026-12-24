@@ -69,7 +69,7 @@ export function SummaryStatsCard({ stats, tracking, weightDue, onAddWeight }: Pr
               <Text numberOfLines={1} style={[styles.label, weight && styles.labelBeside, { color: muted }]}>
                 {stats[id].label}
               </Text>
-              <Text numberOfLines={1} style={[styles.value, tabularNums, { color: c.text }]}>
+              <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={[styles.value, tabularNums, { color: c.text }]}>
                 {stats[id].value}
               </Text>
               <Text numberOfLines={1} style={[styles.unit, due && styles.unitDue, { color: muted }]}>

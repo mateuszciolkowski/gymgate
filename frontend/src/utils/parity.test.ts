@@ -8,6 +8,7 @@ import { byUse, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExerc
 import { planCompletion } from "./completionPlan";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, parseSetInput } from "./setValidation";
+import { fmtDuration, fmtTimer } from "./formatDuration";
 import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
@@ -360,6 +361,12 @@ describe("shared parity fixtures", () => {
   });
   it("formDirty", () => {
     for (const c of fixture("formDirty").cases) expect([c.name, isFormDirty(c.initial, c.current)]).toEqual([c.name, c.expected]);
+  });
+
+  it("duration", () => {
+    const f = fixture("duration");
+    for (const c of f.duration) expect([c.seconds, fmtDuration(c.seconds)]).toEqual([c.seconds, c.expected]);
+    for (const c of f.clock) expect([c.seconds, fmtTimer(c.seconds)]).toEqual([c.seconds, c.expected]);
   });
 
   it("numberFormat", () => {

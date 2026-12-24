@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { durationBetween, fmtTotal, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
+import { fmtDuration } from "@/domain/formatters";
+import { durationBetween, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, FormField, Modal, showToast, useFormDirty } from "@/ui";
@@ -95,7 +96,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
               </View>
             </View>
             <Text testID="edit-total" style={[styles.total, tabularNums, { color: c.a2 }]}>
-              Czas całkowity: {fmtTotal(total)}
+              Czas całkowity: {fmtDuration(total)}
             </Text>
           </View>
         ) : null}

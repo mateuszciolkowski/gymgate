@@ -1,5 +1,6 @@
 import { cloneElement, memo, useCallback, useEffect, useState, type ReactElement, type SVGProps } from "react";
 import type { TabType, Workout } from "@/types";
+import { fmtTimer } from "@/utils/formatDuration";
 import { computeWorkoutElapsed } from "@/utils/workoutTimer";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
@@ -86,12 +87,6 @@ const labelClass = "text-label leading-[14px] font-medium whitespace-nowrap";
 const centerButtonClass =
   "flex flex-col items-center justify-end shrink-0 w-14 h-[60px] -mt-4 pb-1 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95";
 
-function formatElapsed(seconds: number): string {
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
 /** The same time as on the workout's screen: an abandoned workout stops at its last activity. */
 function WorkoutTimerPill({ onClick, workout }: { onClick: () => void; workout: Workout }) {
   const [now, setNow] = useState(() => Date.now());
@@ -117,7 +112,7 @@ function WorkoutTimerPill({ onClick, workout }: { onClick: () => void; workout: 
           boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
         }}
       >
-        {formatElapsed(elapsed)}
+        {fmtTimer(elapsed)}
       </span>
       <span className={labelClass} style={{ color: "var(--gg-a2)" }}>Wróć</span>
     </button>

@@ -220,7 +220,7 @@ function FilterPill({ active, pressed, hasPopup, onClick, children }: FilterPill
       aria-pressed={pressed}
       aria-haspopup={hasPopup ? "dialog" : undefined}
       onClick={onClick}
-      className="gg-chip hit-44 py-2 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
+      className="gg-chip min-h-11 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
       style={{
         background: active ? "var(--gg-surface)" : "var(--gg-surface2)",
         color: active ? "var(--gg-a2)" : "var(--gg-text-sub)",

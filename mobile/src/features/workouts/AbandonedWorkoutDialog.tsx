@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Modal, StyleSheet, Text, View } from "react-native";
 import { completeWorkout, getWorkout } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
-import { abandonedDurationSeconds, computeWorkoutLastActivity, fmtAgo, STALE_WORKOUT_MS } from "@/domain/workoutTimer";
+import { fmtDuration } from "@/domain/formatters";
+import { abandonedDurationSeconds, computeWorkoutLastActivity, STALE_WORKOUT_MS } from "@/domain/workoutTimer";
 import { useAction, useDb } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { fonts, useTheme } from "@/theme";
@@ -50,7 +51,7 @@ export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
             </View>
             <View style={styles.titles}>
               <Text style={[styles.title, { color: c.text }]}>Trening się skończył?</Text>
-              <Text style={[styles.sub, { color: c.textMuted }]}>Ostatnia aktywność {fmtAgo(shown?.agoMs ?? 0)} temu</Text>
+              <Text style={[styles.sub, { color: c.textMuted }]}>Ostatnia aktywność {fmtDuration((shown?.agoMs ?? 0) / 1000)} temu</Text>
             </View>
           </View>
           {shown?.name ? <Text style={[styles.name, { color: c.textSub }]}>{shown.name}</Text> : null}

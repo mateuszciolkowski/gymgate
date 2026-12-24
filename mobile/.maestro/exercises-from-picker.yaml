@@ -42,6 +42,8 @@ appId: com.gymgate.app
 - assertVisible: "Dodaj ćwiczenie do swojej bazy"
 # description first (multiline keyboard stays up), the single-line name last so Enter dismisses the keyboard
 - tapOn:
+    id: "exercise-more"
+- tapOn:
     id: "exercise-description"
 - inputText: "Opis"
 - tapOn:

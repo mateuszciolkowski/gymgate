@@ -32,7 +32,7 @@ describe("SummaryStatsCard", () => {
     const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
     for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
     expect(done.disabled).toBe(true);
-    expect(option("Czas w tym miesiącu").textContent).toContain("1h 0m");
+    expect(option("Czas w tym miesiącu").textContent).toContain("1 h");
     fireEvent.click(option("Ostatni trening"));
     fireEvent.click(option("Czas w tym miesiącu"));
     fireEvent.click(option("Treningi w tym roku"));

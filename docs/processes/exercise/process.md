@@ -81,9 +81,9 @@ exercises, which only their author sees.
    z wagi sprzed N dni"; its "Rekord" is the heaviest added load, more reps on a tie ("+10 kg × 8", "12 powt.") (ADR 039).
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
-3. **Adding.** If it is missing, the user adds their own: a name, the equipment if they want, the kind
-   ("Wielostawowe", "Izolowane" or "Automatycznie", ADR 030), at least one main muscle ("Główne mięśnie") and any
-   secondary ones ("Pomocnicze mięśnie"), each picked under its body part (ADR 017, ADR 029, ADR 034), a description if they want. Only an administrator can add a global
+3. **Adding.** If it is missing, the user adds their own: a name, at least one main muscle ("Główne mięśnie")
+   and the equipment if they want. Under "Więcej" wait any secondary muscles ("Pomocnicze mięśnie"), the kind
+   ("Wielostawowe", "Izolowane" or "Automatycznie", ADR 030) and a description. Muscles are picked under their body part (ADR 017, ADR 029, ADR 034). Only an administrator can add a global
    exercise.
 4. **Editing.** "Edytuj" on the exercise screen (shown to the author, and to an administrator) opens
    the form. The author can change the name, the equipment, the kind, the muscles (and which are main) and
@@ -273,9 +273,9 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).
-3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, sprzęt jeśli chce, rodzaj
-   („Wielostawowe”, „Izolowane” albo „Automatycznie”, ADR 030), co najmniej jeden mięsień główny („Główne mięśnie”)
-   i dowolne pomocnicze („Pomocnicze mięśnie”), każdy wybrany pod swoją partią (ADR 017, ADR 029, ADR 034), opis jeśli chce. Ćwiczenie globalne może dodać tylko administrator.
+3. **Dodanie.** Jeśli go brakuje, użytkownik dodaje własne: nazwę, co najmniej jeden mięsień główny („Główne mięśnie”)
+   i sprzęt, jeśli chce. Pod „Więcej” czekają mięśnie pomocnicze („Pomocnicze mięśnie”), rodzaj
+   („Wielostawowe”, „Izolowane” albo „Automatycznie”, ADR 030) i opis. Mięśnie wybiera się pod ich partią (ADR 017, ADR 029, ADR 034). Ćwiczenie globalne może dodać tylko administrator.
 4. **Poprawka.** „Edytuj” na ekranie ćwiczenia (widzi je autor i administrator) otwiera
    formularz. Autor może zmienić nazwę, sprzęt, rodzaj, mięśnie (i które są główne) oraz opis swojego
    ćwiczenia. Ćwiczenie

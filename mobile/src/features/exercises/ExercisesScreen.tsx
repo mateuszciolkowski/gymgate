@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button, Icon } from "@/ui";
 import { pwaBarlow, useTheme } from "@/theme";
@@ -11,6 +11,8 @@ export function ExercisesScreen() {
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  // The narrowest phones have no room for both words beside the title (PWA ExercisesScreen).
+  const { width } = useWindowDimensions();
 
   return (
     <ExerciseList
@@ -29,7 +31,7 @@ export function ExercisesScreen() {
             icon={<Icon name="plusLines" size={15} strokeWidth={2.5} color={c.text} />}
             onPress={() => router.push("/exercise-new")}
           >
-            Nowe
+            {width < 360 ? "Nowe" : "Nowe ćwiczenie"}
           </Button>
         </View>
       }

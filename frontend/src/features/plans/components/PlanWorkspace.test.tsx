@@ -112,7 +112,7 @@ describe("PlanWorkspace (ADR 095)", () => {
   it("keeps the unsaved plan while a new exercise is made", () => {
     open();
     fireEvent.click(screen.getByText("Dodaj wspięcia"));
-    fireEvent.click(screen.getByText("+ Nowe"));
+    fireEvent.click(screen.getByText("+ Nowe ćwiczenie"));
     fireEvent.click(screen.getByText("Wróć do planu"));
     expect(rows()).toBe(2);
   });

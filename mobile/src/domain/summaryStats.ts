@@ -2,7 +2,7 @@
  * Stats of the summary card on the Treningi screen; the user picks 3 of them. Mirrors
  * `frontend/src/utils/summaryStats.ts` (only the plural import differs); fixture `shared/parity/summaryStats.json`.
  */
-import { plural, setsWord, workoutsWord } from "./formatters";
+import { fmtDuration, plural, setsWord, workoutsWord } from "./formatters";
 import { weightOn, weightTile, type BodyWeight } from "./bodyWeight";
 import { formatNumber } from "./numberFormat";
 import { estimate1RM } from "./strengthMetrics";
@@ -149,8 +149,8 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   const workoutCount = thisYear.length;
   const sets = thisYear.reduce((n, d) => n + d.w.items.reduce((k, i) => k + i.sets.length, 0), 0);
-  const minutes = Math.floor(thisMonth.reduce((n, w) => n + (w.durationSeconds ?? 0), 0) / 60);
-  const hours = Math.floor(minutes / 60);
+  // Whole hours from 10 h on: the minutes no longer matter in a month and would not fit the tile.
+  const seconds = thisMonth.reduce((n, w) => n + (w.durationSeconds ?? 0), 0);
 
   const { streak, currentWeekCount } = weeklyStreak(workouts, now, timeZone, goals ?? []);
   const goal = goals ? goalOfWeek(goals, weekIndex(today)) : null;
@@ -208,7 +208,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     weekStreak: { label: "Seria", value: String(streak), unit: "tyg." },
     workoutsThisYear: { label: "Ten rok", value: String(workoutCount), unit: workoutsWord(workoutCount) },
     setsThisYear: { label: "Serie", value: String(sets), unit: `${setsWord(sets)} · ten rok` },
-    timeThisMonth: { label: "Czas", value: hours > 0 ? `${hours}h ${minutes % 60}m` : `${minutes}m`, unit: "ten mies." },
+    timeThisMonth: { label: "Czas", value: fmtDuration(seconds < 36_000 ? seconds : seconds - (seconds % 3600)), unit: "ten mies." },
     lastWorkout:
       daysAgo === null
         ? { label: "Ostatnio", value: "–", unit: "" }

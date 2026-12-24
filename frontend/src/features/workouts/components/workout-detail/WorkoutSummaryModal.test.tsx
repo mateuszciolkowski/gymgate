@@ -28,7 +28,7 @@ describe("WorkoutSummaryModal", () => {
   it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", () => {
     const onClose = vi.fn();
     render(<WorkoutSummaryModal summary={summary} onReopen={vi.fn()} onClose={onClose} />);
-    expect(screen.getByTestId("summary-duration").textContent).toContain("1h 2min");
+    expect(screen.getByTestId("summary-duration").textContent).toContain("1 h 2 min");
     expect(screen.getByTestId("summary-reps").textContent).toContain("9");
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();

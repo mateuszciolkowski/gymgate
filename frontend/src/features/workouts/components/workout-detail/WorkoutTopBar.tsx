@@ -81,7 +81,7 @@ export function WorkoutTopBar({
           )}
         </IconButton>
 
-        <IconButton label="Usuń trening" title="Usuń trening" onClick={onDelete} style={{ color: "var(--gg-text-muted)" }}>
+        <IconButton label="Usuń trening" title="Usuń trening" onClick={onDelete} className="ml-2.5" style={{ color: "var(--gg-error)" }}>
           <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="3 6 5 6 21 6"/>
             <path d="M19 6l-1 14H6L5 6M10 11v6M14 11v6M9 6V4h6v2"/>

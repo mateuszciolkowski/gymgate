@@ -201,36 +201,37 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
         onSecondary={setSecondary}
         onEquipment={setEquipment}
         onCompound={setCompound}
-      />
-
-      <FormField label="Opis" optional>
-        <TextField
-          testID="exercise-description"
-          value={description}
-          onChangeText={setDescription}
-          placeholder="Dodaj opis ćwiczenia..."
-          autoCorrect={false}
-          editable={!busy}
-          multiline
-          textAlignVertical="top"
-          style={[styles.field, styles.textarea]}
-        />
-      </FormField>
-
-      {isAdmin && !editing ? (
-        <View style={styles.switch}>
-          <Switch
-            checked={isGlobal}
-            onChange={setIsGlobal}
-            disabled={busy}
-            variant="admin"
-            badge="ADMIN"
-            label="Globalne ćwiczenie"
-            description="Widoczne dla wszystkich użytkowników aplikacji"
-            icon={<Icon name="globe" color={isGlobal ? c.a2 : c.textMuted} />}
+        short={!editing}
+      >
+        <FormField label="Opis" optional>
+          <TextField
+            testID="exercise-description"
+            value={description}
+            onChangeText={setDescription}
+            placeholder="Dodaj opis ćwiczenia..."
+            autoCorrect={false}
+            editable={!busy}
+            multiline
+            textAlignVertical="top"
+            style={[styles.field, styles.textarea]}
           />
-        </View>
-      ) : null}
+        </FormField>
+
+        {isAdmin && !editing ? (
+          <View style={styles.switch}>
+            <Switch
+              checked={isGlobal}
+              onChange={setIsGlobal}
+              disabled={busy}
+              variant="admin"
+              badge="ADMIN"
+              label="Globalne ćwiczenie"
+              description="Widoczne dla wszystkich użytkowników aplikacji"
+              icon={<Icon name="globe" color={isGlobal ? c.a2 : c.textMuted} />}
+            />
+          </View>
+        ) : null}
+      </ExerciseMusclesFields>
 
       {error ? (
         <View style={[styles.error, { borderColor: "rgba(239,68,68,0.25)" }]}>
