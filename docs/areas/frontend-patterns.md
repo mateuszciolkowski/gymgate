@@ -34,6 +34,8 @@ Workout plans:
 
 ## Fragile spots
 
+- `authFetch` uses `cache: "no-cache"` (#473): the server is always asked, but an unchanged answer (304) is not downloaded again. `no-store` would download everything every 2 minutes.
+- A new outside address (map, images, API) must be added to the `Content-Security-Policy-Report-Only` header in `frontend/vercel.json` (#484); violations show in the browser console.
 - A screen that is not on the way to a workout is exported from its feature's `index.ts` through `lazyScreen` (`src/utils/lazyScreen.tsx`, #477), so it is a file of its own. Import it from the feature, never from its component file, or it returns to the start bundle.
 - **Plan CRUD is online-only:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` throw immediately offline. `skipPlanExercise` and the plan suggestion work fully offline.
 - **Known lint debt:** the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) are set to `warn` in `eslint.config.js` because existing code (setState in effects, refs mirrored during render) trips them. CI fails on lint errors only.
@@ -124,6 +126,8 @@ Plany treningowe:
 
 ## Wrażliwe miejsca
 
+- `authFetch` używa `cache: "no-cache"` (#473): serwer jest pytany zawsze, ale niezmieniona odpowiedź (304) nie jest pobierana ponownie. `no-store` pobierałoby wszystko co 2 minuty.
+- Nowy adres zewnętrzny (mapa, zdjęcia, API) trzeba dopisać do nagłówka `Content-Security-Policy-Report-Only` w `frontend/vercel.json` (#484); naruszenia widać w konsoli przeglądarki.
 - Ekran, który nie leży na drodze do treningu, jest eksportowany z `index.ts` swojej funkcji przez `lazyScreen` (`src/utils/lazyScreen.tsx`, #477), więc ma osobny plik. Importuj go z funkcji, nigdy z pliku komponentu, bo wróci do paczki startowej.
 - **CRUD planów działa tylko online:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` offline od razu rzucają błąd. `skipPlanExercise` i podpowiedź z planu działają w pełni offline.
 - **Znany dług lintowania:** reguły React Compiler (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) są ustawione na `warn` w `eslint.config.js`, bo istniejący kod (setState w efektach, refy odzwierciedlane podczas renderowania) je narusza. CI kończy się niepowodzeniem tylko przy błędach lintowania.

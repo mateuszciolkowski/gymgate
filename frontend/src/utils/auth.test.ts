@@ -35,6 +35,13 @@ describe("authFetch timeout", () => {
     const res = await authFetch("http://x/api/test");
     expect(res.status).toBe(200);
   });
+
+  it("asks the server every time, but lets it answer \"not changed\" (#473)", async () => {
+    const fetchMock = vi.fn(async () => ({ ok: true, status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    await authFetch("http://x/api/test");
+    expect(fetchMock).toHaveBeenCalledWith("http://x/api/test", expect.objectContaining({ cache: "no-cache" }));
+  });
 });
 
 describe("a workout change on its way to the server (#507)", () => {

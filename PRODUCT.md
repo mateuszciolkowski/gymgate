@@ -30,7 +30,7 @@ Aplikacja wyróżnia się architekturą **offline-first** z optymistycznymi aktu
 - **Zarządzanie ćwiczeniami i seriami:** Dodawanie ćwiczeń do sesji, kolejkowanie, edycja ciężaru (Decimal) i liczby powtórzeń per seria, notatki bieżące i historyczne.
 - **Plany treningowe:** Tworzenie i realizacja planów własnych; gotowe plany (dla mężczyzn, kobiet, uniseks) to szablony, z których użytkownik tworzy własną kopię (ADR 058), dynamiczne podpowiedzi kolejnych ćwiczeń z planu w aktywnej sesji oraz możliwość ich pomijania (`skip`).
 - **Synchronizacja i offline:** Klient IndexedDB, generowanie tymczasowych identyfikatorów (`temp_*`) i ich remapowanie po zatwierdzeniu przez API, buforowanie mutacji w kolejce offline.
-- **Autentykacja:** Rejestracja i logowanie oparte na JWT w ciasteczku `httpOnly`.
+- **Autentykacja:** Rejestracja i logowanie oparte na JWT w nagłówku `Authorization` (ADR 002); PWA trzyma token w `localStorage`, apka w bezpiecznym magazynie telefonu.
 
 ## Brand Commitments
 
