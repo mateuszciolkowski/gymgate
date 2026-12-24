@@ -105,7 +105,8 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const save = (): boolean => {
     Keyboard.dismiss();
     const creators = new Map(exercises.map((e) => [e.id, e.creatorUserId]));
-    const nameTaken = program && ownPlans.some((p) => p.id !== editId && p.name === fullName.trim()) ? "Masz już plan o tej nazwie" : null;
+    const sameName = program ? ownPlans.find((p) => p.id !== editId && p.name === fullName.trim()) : undefined;
+    const nameTaken = sameName ? (sameName.programId === program?.programId ? "Dwa dni mają tę samą nazwę" : "Masz już plan o tej nazwie") : null;
     const invalid =
       (program && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? nameTaken ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
     if (invalid) {
