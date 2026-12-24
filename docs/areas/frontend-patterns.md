@@ -34,6 +34,7 @@ Workout plans:
 
 ## Fragile spots
 
+- A screen that is not on the way to a workout is exported from its feature's `index.ts` through `lazyScreen` (`src/utils/lazyScreen.tsx`, #477), so it is a file of its own. Import it from the feature, never from its component file, or it returns to the start bundle.
 - **Plan CRUD is online-only:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` throw immediately offline. `skipPlanExercise` and the plan suggestion work fully offline.
 - **Known lint debt:** the React Compiler rules (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) are set to `warn` in `eslint.config.js` because existing code (setState in effects, refs mirrored during render) trips them. CI fails on lint errors only.
 - Add new global state only inside `contexts/data`; keep feature UI in `features/`, shared UI in `components/`.
@@ -123,6 +124,7 @@ Plany treningowe:
 
 ## Wrażliwe miejsca
 
+- Ekran, który nie leży na drodze do treningu, jest eksportowany z `index.ts` swojej funkcji przez `lazyScreen` (`src/utils/lazyScreen.tsx`, #477), więc ma osobny plik. Importuj go z funkcji, nigdy z pliku komponentu, bo wróci do paczki startowej.
 - **CRUD planów działa tylko online:** `createPlan`, `updatePlan`, `deletePlan`, `duplicatePlan` offline od razu rzucają błąd. `skipPlanExercise` i podpowiedź z planu działają w pełni offline.
 - **Znany dług lintowania:** reguły React Compiler (`react-hooks/set-state-in-effect`, `refs`, `purity`, `immutability`, `preserve-manual-memoization`) są ustawione na `warn` w `eslint.config.js`, bo istniejący kod (setState w efektach, refy odzwierciedlane podczas renderowania) je narusza. CI kończy się niepowodzeniem tylko przy błędach lintowania.
 - Nowy stan globalny dodawaj wyłącznie w `contexts/data`; UI poszczególnych funkcji trzymaj w `features/`, a współdzielone UI w `components/`.

@@ -40,6 +40,7 @@ import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { useWide } from "@/hooks/useWide";
 import { useViewScroll } from "@/hooks/useViewScroll";
+import { preloadScreens } from "@/utils/lazyScreen";
 import { PLAN_GONE } from "@/utils/planGone";
 import { showToast } from "@/utils/toast";
 import { ToastHost } from "./ToastHost";
@@ -344,6 +345,13 @@ export function AuthenticatedApp({
       showToast(startError(error));
     }
   };
+
+  // The other screens come once the first one has its data (#477).
+  useEffect(() => {
+    if (isLoading) return;
+    const timer = window.setTimeout(() => void preloadScreens(), 3000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const renderTrainingsScreen = () => (
     <TrainingsScreen
