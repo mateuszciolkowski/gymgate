@@ -109,6 +109,7 @@ export function WorkoutDetailScreen({
       workoutId,
       elapsed,
       workouts,
+      plan: activePlan,
       pendingSetDelete,
       flushPendingSetDelete,
       completeWorkout,

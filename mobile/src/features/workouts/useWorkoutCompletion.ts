@@ -1,8 +1,8 @@
 import { useState, type RefObject } from "react";
 import { completeWorkout, deleteItem, listWorkouts, reopenWorkout } from "@/db/repositories";
-import type { Workout, WorkoutItem } from "@/domain/types";
+import type { Workout, WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
-import { computeWorkoutSummary, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
+import { computeWorkoutSummary, planResult, summaryRecords, type WorkoutSummary } from "@/domain/workoutSummary";
 import { useAction, useDb } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { showToast, successHaptic } from "@/ui";
@@ -13,6 +13,8 @@ interface Params {
   workout: Workout | null;
   /** The visible items (sorted, without the one waiting for "Cofnij"). */
   items: WorkoutItem[];
+  /** The plan the workout was started from. */
+  plan: Pick<WorkoutPlan, "items"> | null;
   pendingDelete: PendingDelete | null;
   flushPendingSetDelete: () => void;
   /** Set once the screen is about to leave, so the "workout vanished" effect does not redirect. */
@@ -23,7 +25,7 @@ interface Params {
  * "Zakończ trening": the empty-exercises check (#202) or the question about the rest of the plan (ADR 089), completion,
  * the summary and the way back from it (PWA useWorkoutCompletion).
  */
-export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushPendingSetDelete, leavingRef }: Params) {
+export function useWorkoutCompletion({ id, workout, items, plan, pendingDelete, flushPendingSetDelete, leavingRef }: Params) {
   const act = useAction();
   const { db } = useDb();
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
@@ -37,6 +39,7 @@ export function useWorkoutCompletion({ id, workout, items, pendingDelete, flushP
       const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
       const finished = computeWorkoutSummary(summaryItems, elapsed);
       finished.comparisons = summaryRecords(finished.exercises, listWorkouts(db, { status: "COMPLETED" }), id);
+      finished.plan = planResult(plan, summaryItems);
       act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();
       // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.

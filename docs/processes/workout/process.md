@@ -96,7 +96,7 @@ first and sends its changes when it is online.
    and says what ("Do końca planu: 1 ćwiczenie i 2 serie.", ADR 089). When the workout in progress has had no activity for over two
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
-   a normal finish both clients show a summary (time, exercises with sets and best
+   a normal finish both clients show a summary (for a workout from a plan "1 z 7 ćwiczeń z planu", time, exercises with sets and best
    set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
@@ -358,7 +358,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    i mówi co („Do końca planu: 1 ćwiczenie i 2 serie.”, ADR 089). Gdy trwający trening nie ma żadnej aktywności od ponad dwóch godzin, klient pyta,
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
-   klienty pokazują podsumowanie (czas, ćwiczenia z seriami i najlepszą serią,
+   klienty pokazują podsumowanie (przy treningu z planu „1 z 7 ćwiczeń z planu”, czas, ćwiczenia z seriami i najlepszą serią,
    sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia

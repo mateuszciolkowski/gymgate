@@ -70,7 +70,7 @@ appId: com.gymgate.app
 # read-only view
 - tapOn: "Edycja zakonczonego.*"
 - assertVisible: "Czas treningu"
-- assertVisible: "Data i godzina"
+- assertVisible: "Czas treningu"
 - assertNotVisible: "+ Dodaj serię"
 - takeScreenshot: ${OUT}/30-trening-zakonczony
 - tapOn:

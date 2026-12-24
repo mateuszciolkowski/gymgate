@@ -1,5 +1,6 @@
 import { formatNumber } from "./numberFormat";
 import { plural } from "./formatters";
+import { isPlanItemAdded } from "./planNext";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
@@ -29,6 +30,8 @@ export interface WorkoutSummary {
   /** Sets per muscle for the body map (#147). */
   muscles: MuscleLoad;
   totals: { exercises: number; sets: number; reps: number };
+  /** Set by the screen for a workout from a plan. */
+  plan?: PlanResult | null;
   /** Records per exercise id, set by the screen from history (summaryRecords). */
   comparisons?: Record<string, ExerciseComparison>;
 }
@@ -75,9 +78,31 @@ export const SUMMARY_CHEERS = [
   "Kolejny krok do celu!",
 ] as const;
 
-/** Praise line for a finished workout, or null when it has no sets. Picked from the totals so it is stable across renders and clients. */
-export function summaryCheer(totals: { sets: number; reps: number }): string | null {
+export interface PlanResult {
+  done: number;
+  total: number;
+}
+
+/** Exercises of the plan with at least one set; an alternative counts for its exercise (#295). Null without a plan (#475). */
+export function planResult(
+  plan: { items: ReadonlyArray<{ exerciseId: string; alternativeExerciseIds?: readonly string[] | null }> } | null | undefined,
+  items: ReadonlyArray<{ exerciseId: string; sets: readonly unknown[] }>,
+): PlanResult | null {
+  if (!plan || plan.items.length === 0) return null;
+  const trained = new Set(items.filter((i) => i.sets.length > 0).map((i) => i.exerciseId));
+  return { done: plan.items.filter((i) => isPlanItemAdded(i, trained)).length, total: plan.items.length };
+}
+
+/** "1 z 7 ćwiczeń z planu". */
+export const planResultText = ({ done, total }: PlanResult): string => `${done} z ${total} ${total === 1 ? "ćwiczenia" : "ćwiczeń"} z planu`;
+
+/**
+ * Praise line for a finished workout, or null when it has no sets. Picked from the totals so it is stable across renders
+ * and clients. Under half of the plan big praise would sound false, so it says what is true without blaming (#475).
+ */
+export function summaryCheer(totals: { sets: number; reps: number }, plan: PlanResult | null = null): string | null {
   if (totals.sets === 0) return null;
+  if (plan && plan.done * 2 < plan.total) return "Krótszy trening też się liczy!";
   return SUMMARY_CHEERS[(totals.sets + totals.reps) % SUMMARY_CHEERS.length] ?? null;
 }
 

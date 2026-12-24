@@ -13,6 +13,8 @@ it("lists the records of a finished workout with their results, and nothing with
   const { rerender } = render(<WorkoutSummaryCard workout={workout} records={[{ exerciseId: "a", weight: 62.5, reps: 3 }, { exerciseId: "b", weight: 5, reps: 8 }]} onOpenNotes={vi.fn()} />);
   expect(screen.getByRole("heading").textContent).toBe("Nowe rekordy");
   expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Ławka62,5 kg × 3", "Podciąganie+5 kg × 8"]);
+  // The date is in the header of the screen, so it is not repeated here (#475).
+  expect(screen.queryByText(/2026/)).toBeNull();
   rerender(<WorkoutSummaryCard workout={workout} records={[]} onOpenNotes={vi.fn()} />);
   expect(screen.queryByTestId("summary-records")).toBeNull();
 });
