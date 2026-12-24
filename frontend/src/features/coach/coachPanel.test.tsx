@@ -305,7 +305,7 @@ describe("Edycja planu podopiecznego", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Wczytaj aktualny plan" }));
     await waitFor(() => expect((screen.getByLabelText("Nazwa planu") as HTMLInputElement).value).toBe("FBW"));
     expect(sendButton().disabled).toBe(true);
-    expect(Object.keys(localStorage)).toEqual([]);
+    await waitFor(() => expect(Object.keys(localStorage)).toEqual([])); // an effect drops it, just after the new plan is drawn
   });
 
   it.each([

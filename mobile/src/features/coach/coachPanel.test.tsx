@@ -384,7 +384,7 @@ describe("Edycja planu podopiecznego", () => {
     await fireEvent.press(await screen.findByTestId("client-conflict-load"));
     await waitFor(() => expect(planName()).toBe("FBW"));
     expect(canSend()).toBe(false);
-    expect([...mockStore.keys()]).toEqual([]);
+    await waitFor(() => expect([...mockStore.keys()]).toEqual([])); // an effect drops it, just after the new plan is drawn
   });
 
   it("„Wczytaj aktualny plan” never drops the draft of a plan deleted meanwhile", async () => {
