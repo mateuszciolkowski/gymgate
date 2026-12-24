@@ -11,7 +11,7 @@ interface SupersetFrameProps {
 
 /** The shared frame of a superset pair (#341): accent border, light tint, a pill on the top edge on each side. */
 export function SupersetFrame({ label, onUnlink, testId, children }: SupersetFrameProps) {
-  const pill = "absolute text-label font-bold px-2.5 py-0.5 rounded-full border-none leading-tight tracking-wide";
+  const pillLook = "text-label font-bold px-2.5 py-0.5 rounded-full border-none leading-tight tracking-wide";
   return (
     <div
       data-testid={testId}
@@ -23,18 +23,21 @@ export function SupersetFrame({ label, onUnlink, testId, children }: SupersetFra
         padding: "14px 8px 0",
       }}
     >
-      <span className={pill} style={{ top: -10, left: 14, background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}>
+      <span className={`absolute ${pillLook}`} style={{ top: -10, left: 14, background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}>
         {label}
       </span>
       {onUnlink && (
-        <button
-          type="button"
-          onClick={onUnlink}
-          className={`${pill} cursor-pointer`}
-          style={{ top: -10, right: 14, background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
-        >
-          Rozłącz
-        </button>
+        // The wrapper is positioned, not the button: `.hit-44` makes the button position: relative.
+        <span className="absolute flex" style={{ top: -10, right: 14 }}>
+          <button
+            type="button"
+            onClick={onUnlink}
+            className={`${pillLook} hit-44 cursor-pointer`}
+            style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}
+          >
+            Rozłącz
+          </button>
+        </span>
       )}
       {children}
     </div>

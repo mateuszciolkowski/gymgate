@@ -99,7 +99,7 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <p
-            className="font-barlow font-bold text-[15px] truncate m-0 leading-tight min-w-0"
+            className="font-barlow font-bold text-[15px] line-clamp-2 m-0 leading-tight min-w-0"
             style={{ color: "var(--gg-text)" }}
           >
             {item.name}
@@ -115,19 +115,25 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
             </span>
           )}
         </div>
-        {parts.length > 0 && (
-          <p className="text-label m-0 mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
+        <div className="flex items-center justify-between gap-3 mt-0.5 min-h-5">
+          <p className="text-label m-0 min-w-0 truncate" style={{ color: "var(--gg-text-muted)" }}>
             {parts.map(bodyPartLabel).join(", ")}
           </p>
-        )}
+          {/* Quiet on purpose: an alternative is an extra, and this stands on every row. */}
+          {alternatives.length < MAX_PLAN_ALTERNATIVES && (
+            <button
+              type="button"
+              onClick={onAddAlternative}
+              className="hit-44 shrink-0 border-none bg-transparent cursor-pointer p-0 text-label font-medium"
+              style={{ color: "var(--gg-text-muted)" }}
+            >
+              + Alternatywa
+            </button>
+          )}
+        </div>
         {/* Alternatives (#295): swappable in a workout when the machine is taken; one row each, "lub <name>". */}
-        {(alternatives.length > 0 || alternatives.length < MAX_PLAN_ALTERNATIVES) && (
-          <div className="mt-2 pt-2 flex flex-col gap-1" style={{ borderTop: "1px dashed var(--gg-border)" }}>
-            {alternatives.length > 0 && (
-              <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
-                Alternatywy ({alternatives.length}/{MAX_PLAN_ALTERNATIVES})
-              </span>
-            )}
+        {alternatives.length > 0 && (
+          <div className="mt-2 flex flex-col gap-1">
             {alternatives.map((alt) => (
               <div
                 key={alt.id}
@@ -137,8 +143,9 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
                 <span className="text-label font-bold" style={{ color: "var(--gg-a2)" }}>lub</span>
                 <span className="flex-1 min-w-0 truncate text-label font-semibold" style={{ color: "var(--gg-text-sub)" }}>{alt.name}</span>
                 <button
+                  type="button"
                   onClick={() => onRemoveAlternative(alt.id)}
-                  className="border-none bg-transparent cursor-pointer px-2 py-1 text-[15px] leading-none"
+                  className="hit-44 border-none bg-transparent cursor-pointer px-2 py-1 text-[15px] leading-none"
                   style={{ color: "var(--gg-text-muted)" }}
                   aria-label={`Usuń alternatywę ${alt.name}`}
                 >
@@ -146,15 +153,6 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
                 </button>
               </div>
             ))}
-            {alternatives.length < MAX_PLAN_ALTERNATIVES && (
-              <button
-                onClick={onAddAlternative}
-                className="self-start border-none bg-transparent cursor-pointer py-1 px-0 text-label font-bold"
-                style={{ color: "var(--gg-a2)" }}
-              >
-                + Dodaj alternatywę
-              </button>
-            )}
           </div>
         )}
       </div>

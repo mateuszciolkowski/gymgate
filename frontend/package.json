@@ -9,7 +9,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:layout": "node e2e/layout.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
