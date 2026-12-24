@@ -43,7 +43,7 @@ export function GymWeightsScreen({ onBack, onOpenExercise }: { onBack: () => voi
   );
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-4xl wide:px-8 wide:pb-10">
       <ScreenHeader title="Ciężary na siłowniach" onBack={onBack} />
       {gym === null ? (
         <div className="gg-empty rounded-2xl p-6 text-center" style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}>

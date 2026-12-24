@@ -14,16 +14,18 @@ interface ExerciseRowProps {
   /** Not the first row of its card. */
   divided: boolean;
   onSelect?: (exerciseId: string) => void;
+  /** The library beside a plan (ADR 095): a click adds the exercise, `note` takes the place of the result. */
+  adds?: { note?: string };
 }
 
 /**
  * One line of the Ćwiczenia tab (ADR 078): photo, name, body part and equipment, the last result and the record. The
  * name is the button and covers the row; the photo lies over it with a button of its own.
  */
-export function ExerciseRow({ exercise, stats, divided, onSelect }: ExerciseRowProps) {
+export function ExerciseRow({ exercise, stats, divided, onSelect, adds }: ExerciseRowProps) {
   const id = useId();
   const unit = useStatsUnit();
-  const result = stats && exerciseResult(stats, unit);
+  const result = !adds && stats && exerciseResult(stats, unit);
   const about = [mainParts(exercise).map(bodyPartLabel).join(", "), exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).join(" · ");
 
   return (
@@ -41,6 +43,7 @@ export function ExerciseRow({ exercise, stats, divided, onSelect }: ExerciseRowP
         <h3 className="m-0 font-barlow font-bold text-[15px] leading-5" style={{ color: "var(--gg-text)" }}>
           <button
             type="button"
+            aria-label={adds && `Dodaj: ${exercise.name}`}
             aria-describedby={`${id}-about ${id}-result`}
             onClick={() => onSelect?.(exercise.id)}
             className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer line-clamp-2"
@@ -51,7 +54,13 @@ export function ExerciseRow({ exercise, stats, divided, onSelect }: ExerciseRowP
           </button>
         </h3>
         <p id={`${id}-about`} className="m-0 text-[13px] leading-[18px] truncate" style={{ color: "var(--gg-text-muted)" }}>{about}</p>
+        {adds?.note && <p id={`${id}-result`} className="m-0 text-[13px] leading-[18px] truncate num-tabular" style={{ color: "var(--gg-text-sub)" }}>{adds.note}</p>}
       </div>
+      {adds && (
+        <svg className="gg-icon shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      )}
       {result && (
         <div id={`${id}-result`} className="shrink-0 text-right num-tabular whitespace-nowrap">
           <p className="m-0 text-[15px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>{result.last}</p>

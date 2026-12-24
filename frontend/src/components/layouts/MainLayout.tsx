@@ -6,6 +6,10 @@ interface MainLayoutProps {
   bottomBar?: ReactNode;
   topBanner?: ReactNode;
   drawer?: ReactNode;
+  /** Computer (ADR 095): the menu that stands beside the content in place of the drawer and the tab bar. */
+  sidebar?: ReactNode;
+  /** A bar floats over the end of the content, which then keeps room for it. */
+  floatingBar?: boolean;
 }
 
 const LINE_HEIGHT_PX = 16;
@@ -15,6 +19,8 @@ export const MainLayout = memo(function MainLayout({
   bottomBar,
   topBanner,
   drawer,
+  sidebar,
+  floatingBar = true,
 }: MainLayoutProps) {
   const mainRef = useRef<HTMLElement>(null);
 
@@ -27,9 +33,11 @@ export const MainLayout = memo(function MainLayout({
     main.scrollBy({ top: e.deltaY * scale });
   }, []);
 
+  const room = floatingBar ? BOTTOM_BAR_SPACE : 0;
+
   return (
     <div
-      className="flex items-center justify-center desk:p-6"
+      className="flex"
       style={{
         background: "var(--gg-bg)",
         overflow: "hidden",
@@ -40,8 +48,9 @@ export const MainLayout = memo(function MainLayout({
         paddingRight: "env(safe-area-inset-right, 0px)",
       }}
     >
+      {sidebar}
       <div
-        className="w-full h-[100dvh] desk:h-[85vh] desk:max-h-[900px] desk:w-[430px] desk:rounded-[52px] desk:shadow-[0_40px_100px_rgba(0,0,0,0.65),0_0_0_10px_#181818,0_0_0_12px_#282828] relative overflow-hidden flex flex-col gg-texture"
+        className="flex-1 min-w-0 h-[100dvh] relative overflow-hidden flex flex-col gg-texture"
         // `clip`, not only `hidden`: a hidden box still scrolls from focus() and scrollIntoView(), which pushed the whole
         // app up. A browser without `clip` keeps the class.
         style={{ backgroundColor: "var(--gg-bg)", overflow: "clip" }}
@@ -50,8 +59,8 @@ export const MainLayout = memo(function MainLayout({
         {topBanner}
         <main
           ref={mainRef}
-          className="flex-1 overflow-y-auto scrollbar-hide"
-          style={{ overscrollBehavior: "none", paddingBottom: BOTTOM_BAR_SPACE, scrollPaddingBottom: BOTTOM_BAR_SPACE }}
+          className={`flex-1 overflow-y-auto ${sidebar ? "gg-scroll" : "scrollbar-hide"}`}
+          style={{ overscrollBehavior: "none", paddingBottom: room, scrollPaddingBottom: room }}
         >
           {children}
         </main>

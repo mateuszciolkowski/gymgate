@@ -97,7 +97,7 @@ export const StatsScreen = memo(function StatsScreen({
   ];
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-[1240px] wide:px-8 wide:pb-10">
       {/* Header */}
       <div className="mb-6">
         <h1
@@ -108,15 +108,17 @@ export const StatsScreen = memo(function StatsScreen({
         </h1>
       </div>
 
+      {/* On a computer the four numbers stand in one row (ADR 095). */}
+      <div className="wide:grid wide:grid-cols-[1.6fr_1fr_1fr_1fr] wide:gap-4 wide:mb-6 wide:[&>*]:mb-0">
       <StreakButton workouts={workouts} />
 
       {/* Stats grid */}
-      <div className="grid grid-cols-2 gap-2.5 mb-6">
+      <div className="grid grid-cols-2 gap-2.5 mb-6 wide:contents">
         {statCards.map((card, i) => (
           <div
             key={i}
             data-testid={`stat-card-${card.label}`}
-            className="gg-card gg-stat gg-look-card p-3.5 last:col-span-2"
+            className="gg-card gg-stat gg-look-card p-3.5 last:col-span-2 wide:last:col-span-1"
           >
             <div className="flex justify-between items-center mb-1.5">
               <span
@@ -148,9 +150,16 @@ export const StatsScreen = memo(function StatsScreen({
         ))}
       </div>
 
+      </div>
+
+      <div className="wide:grid wide:grid-cols-2 wide:gap-6 wide:items-start">
+      <div>
       <WeeklyChartsCard workouts={workouts} />
 
       <MusclesCard workouts={workouts} />
+      </div>
+
+      <div>
 
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">
@@ -204,7 +213,7 @@ export const StatsScreen = memo(function StatsScreen({
                 style={{ opacity: hasData ? 1 : 0.5 }}
               >
                 <span
-                  className="text-[14px] font-semibold flex-1 truncate pr-3"
+                  className="text-[14px] font-semibold flex-1 truncate wide:whitespace-normal pr-3"
                   style={{ color: "var(--gg-text)" }}
                 >
                   {entry.exercise?.name ?? "Ćwiczenie"}
@@ -247,6 +256,8 @@ export const StatsScreen = memo(function StatsScreen({
           <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
         </button>
       )}
+      </div>
+      </div>
     </div>
   );
 });

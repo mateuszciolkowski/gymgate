@@ -189,6 +189,8 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
         ) : (
           <div className="flex-1 min-w-0 flex items-center py-2.5 pl-4 pr-2" style={{ minHeight: 68 }}>{title}</div>
         )}
+        {/* A computer is where plans are made (ADR 095), so editing is one click there, not a menu. */}
+        {mine && isOpen && <Button variant="secondary" size="sm" className="max-[1023px]:hidden mr-1" onClick={() => (programId ? onEditProgram(programId) : onEditPlan(first))}>Edytuj</Button>}
         {mine && isOpen && <PlanMenu title={group.name} actions={ownActions} onNewVersion={programId ? undefined : () => onNewVersion(first)} />}
       </div>
 

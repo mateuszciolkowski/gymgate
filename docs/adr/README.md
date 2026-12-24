@@ -101,8 +101,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 092 | [Every theme is a dark and light pair, picked on one screen with a live preview](092-theme-pairs-and-live-picker.md) (supersedes 033 in part) |
 | 093 | [Historia shows weeks with the goal result and records](093-history-by-weeks-with-goal-and-records.md) (supersedes 078 in part) |
 | 094 | [A set is typed in one panel at the bottom of the screen](094-set-entry-in-one-bottom-panel.md) (supersedes 080 in part) |
+| 095 | [On a computer the PWA has its own layout, with a three-column planner](095-computer-layout-of-the-pwa.md) |
 
-Next free number: 095
+Next free number: 096
 
 ---
 
@@ -212,5 +213,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 092 | [Każdy motyw to para ciemny i jasny, wybierana na jednym ekranie z podglądem](092-theme-pairs-and-live-picker.md) (częściowo zastępuje 033) |
 | 093 | [Historia pokazuje tygodnie z wynikiem celu i rekordy](093-history-by-weeks-with-goal-and-records.md) (częściowo zastępuje 078) |
 | 094 | [Serię wpisuje się w jednym panelu na dole ekranu](094-set-entry-in-one-bottom-panel.md) (częściowo zastępuje 080) |
+| 095 | [Na komputerze PWA ma własny układ, z planerem w trzech kolumnach](095-computer-layout-of-the-pwa.md) |
 
-Następny wolny numer: 095
+Następny wolny numer: 096

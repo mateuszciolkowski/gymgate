@@ -65,7 +65,7 @@ export function ExerciseSelectionModal({
   return createPortal(
     <div
       data-testid="exercise-picker"
-      className="fixed inset-0 z-50 flex items-end justify-center overflow-hidden"
+      className="fixed inset-0 z-50 flex items-end wide:items-center justify-center overflow-hidden"
       onClick={(e) => { e.stopPropagation(); handleClose(); }}
       style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
       role="presentation"
@@ -73,11 +73,9 @@ export function ExerciseSelectionModal({
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="outline-none w-full max-w-2xl flex flex-col overflow-hidden"
+        className="outline-none w-full max-w-2xl flex flex-col overflow-hidden h-[90%] wide:h-[min(86%,900px)] rounded-t-3xl wide:rounded-3xl"
         style={{
-          height: "90%",
           background: "var(--gg-surface)",
-          borderRadius: "24px 24px 0 0",
           border: "1.5px solid var(--gg-border-med)",
           boxShadow: "0 -8px 40px rgba(0,0,0,0.6)",
         }}
@@ -91,7 +89,7 @@ export function ExerciseSelectionModal({
           style={{ borderBottom: "1px solid var(--gg-border)" }}
         >
           <div
-            className="mx-auto mb-4"
+            className="mx-auto mb-4 wide:hidden"
             style={{ width: 40, height: 4, borderRadius: 2, background: "var(--gg-surface3)" }}
           />
           <div className="flex items-center justify-between mb-3">

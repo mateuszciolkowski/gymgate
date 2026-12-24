@@ -87,6 +87,34 @@ export function supersetGroupsPayload(items: PlanExerciseItem[]): Record<string,
   return Object.fromEntries(items.flatMap((i, n) => (groups[n] ? [[i.exerciseId, groups[n]]] : [])));
 }
 
+/** The fields of the plan save, without those of a day; "Dla kogo" is ADR 060. */
+export function planPayload(draft: Omit<PlanDraft, "name" | "programName">, name: string, isAdmin: boolean, isKnown: (exerciseId: string) => boolean) {
+  return {
+    name: name.trim(),
+    shortName: draft.shortName.trim() || null,
+    exerciseIds: draft.items.map((i) => i.exerciseId),
+    alternatives: alternativesPayload(draft.items, isKnown),
+    supersetGroups: supersetGroupsPayload(draft.items),
+    isPublic: draft.isGlobal ? true : draft.isPublic,
+    isGlobal: isAdmin ? draft.isGlobal : undefined,
+    audience: draft.audience,
+  };
+}
+
+/** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
+export function formValues(d: Pick<PlanDraft, "programName" | "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
+  return {
+    programName: d.programName?.trim() ?? "",
+    name: d.name,
+    shortName: d.shortName,
+    isPublic: d.isPublic,
+    isGlobal: d.isGlobal,
+    audience: d.audience,
+    items: d.items.map((i) => ({ id: i.exerciseId, alternatives: i.alternativeExerciseIds ?? [] })),
+    supersets: supersetGroupsPayload(d.items),
+  };
+}
+
 /** Drops the pairs a reorder or a removal split: only neighbours stay paired (#341). */
 export function normalizePlanItems(items: PlanExerciseItem[]): PlanExerciseItem[] {
   const groups = normalizeSupersets(items.map((i) => i.supersetGroup ?? null));

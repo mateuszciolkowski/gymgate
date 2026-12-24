@@ -266,7 +266,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   );
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-4xl wide:px-8 wide:pb-10">
       {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <IconButton label="Wróć" onClick={onBack} title="Wróć">
