@@ -61,6 +61,11 @@ export function Switch({
   }));
   const knobStyle = useAnimatedStyle(() => ({ transform: [{ translateX: progress.value * 20 }] }));
 
+  const toggle = () => {
+    tapHaptic();
+    onChange(!checked);
+  };
+
   const track = (
     <Pressable
       accessibilityRole="switch"
@@ -68,10 +73,7 @@ export function Switch({
       accessibilityLabel={label}
       testID={testID}
       disabled={disabled}
-      onPress={() => {
-        tapHaptic();
-        onChange(!checked);
-      }}
+      onPress={toggle}
       style={{ opacity: disabled ? 0.5 : 1 }}
     >
       <Animated.View style={[styles.track, trackStyle]}>
@@ -83,7 +85,11 @@ export function Switch({
   if (!label && !description) return track;
 
   return (
-    <View
+    // The whole row takes the tap; screen readers have the switch itself.
+    <Pressable
+      accessible={false}
+      disabled={disabled}
+      onPress={toggle}
       style={[
         styles.container,
         {
@@ -118,7 +124,7 @@ export function Switch({
         </View>
       </View>
       {track}
-    </View>
+    </Pressable>
   );
 }
 

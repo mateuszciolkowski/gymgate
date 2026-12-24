@@ -28,7 +28,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, recordsLabel, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
@@ -102,7 +102,7 @@ describe("shared parity fixtures", () => {
     }
     for (const c of fixture("exerciseSearch").ranking) {
       const all = c.exercises.map((ex: object, i: number) => ({ ...ex, id: String(i) }));
-      const listed = filterExercises(all, { userId: "u", query: c.query, muscles: c.muscles });
+      const listed = filterExercises(all, { userId: "u", query: c.query, muscles: c.muscles, uses: new Map(all.map((ex: { id: string; name: string }) => [ex.id, c.uses?.[ex.name] ?? 0])) });
       expect([c.name, listed.map((ex: { name: string }) => ex.name)]).toEqual([c.name, c.expected]);
     }
   });
@@ -270,6 +270,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("workoutRecords");
     for (const c of f.cases) expect([c.name, Object.fromEntries(workoutRecords(c.workouts))]).toEqual([c.name, c.expected]);
     for (const c of f.labels) expect(recordsLabel(c.n)).toBe(c.expected);
+    for (const c of f.texts) expect(recordText({ exerciseId: "x", ...c }, c.bodyweight)).toBe(c.expected);
+    expect(recordNames(f.names.records, f.names.items)).toBe(f.names.expected);
   });
 
   it("previousSets", () => {

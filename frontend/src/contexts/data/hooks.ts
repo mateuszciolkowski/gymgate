@@ -87,8 +87,8 @@ export function useWorkoutData(id: string) {
   const memoizedFunctions = useMemo(
     () => ({
       refetch: () => refreshWorkout(id),
-      addExercise: (data: { exerciseId: string; supersetGroup?: string | null }) =>
-        addExerciseToWorkout(id, data.exerciseId, undefined, data.supersetGroup),
+      addExercise: (data: { exerciseId: string; supersetGroup?: string | null; order?: number }) =>
+        addExerciseToWorkout(id, data.exerciseId, undefined, data.supersetGroup, data.order),
       addExercises: (entries: Array<{ exerciseId: string; supersetGroup?: string | null }>) => addExercisesToWorkout(id, entries),
       setItemsSuperset: (changes: Array<{ itemId: string; supersetGroup: string | null }>) =>
         setItemsSuperset(id, changes),

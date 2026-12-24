@@ -137,13 +137,13 @@ describe("rest timer in a superset (#341)", () => {
     expect(rest.startRest).toHaveBeenCalledTimes(2);
   });
 
-  it("a swap carries the plan's superset group to the new exercise", async () => {
+  it("a swap carries the plan's superset group and the old place to the new exercise", async () => {
     const addExercise = vi.fn(() => Promise.resolve());
     const result = handlers([mk("i1", 1)], { addExercise, entriesFor: (id) => (id === "alt" ? [{ exerciseId: "alt", supersetGroup: "g9" }] : [{ exerciseId: id }]) });
     await act(() => result.current.handleSwapExercise("i1", "alt"));
-    expect(addExercise).toHaveBeenCalledExactlyOnceWith({ exerciseId: "alt", supersetGroup: "g9" });
+    expect(addExercise).toHaveBeenCalledExactlyOnceWith({ exerciseId: "alt", supersetGroup: "g9", order: 1 });
     addExercise.mockClear();
     await act(() => result.current.handleSwapExercise("i1", "other"));
-    expect(addExercise).toHaveBeenCalledExactlyOnceWith({ exerciseId: "other" });
+    expect(addExercise).toHaveBeenCalledExactlyOnceWith({ exerciseId: "other", order: 1 });
   });
 });

@@ -4,7 +4,7 @@ import { weightText, type WeightUnit } from "@/utils/weightUnit";
 interface SetChoiceRowProps {
   /** The set about to be added: "Seria 3". */
   setNumber: number;
-  /** "Jak ostatnio"; null when nothing is known. */
+  /** "Jak ostatnio", from the second set "Poprzednia seria" (#499); null when nothing is known. */
   last: ReadyValues | null;
   /** "Sugerowane"; null unless the assistant proposes something different from `last`. */
   suggested: ReadyValues | null;
@@ -28,7 +28,7 @@ export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSug
       className="flex-1 min-w-0 min-h-[60px] rounded-xl px-1 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-[0.98]"
       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
     >
-      <span className="text-[14px] font-bold">{label}</span>
+      <span className="text-[14px] leading-[18px] font-bold">{label}</span>
       {sub && (
         <span className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
           {sub}
@@ -42,7 +42,7 @@ export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSug
         Seria {setNumber}
       </h4>
       <div data-testid="set-choices" className="flex gap-2 w-full">
-        {last && button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast)}
+        {last && button("set-choice-last", setNumber > 1 ? "Poprzednia seria" : "Jak ostatnio", values(last, unit), onPickLast)}
         {suggested && button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested)}
         {button("set-choice-own", "Wpisz sam", `${unit} × powt.`, onOwn)}
       </div>

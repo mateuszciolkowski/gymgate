@@ -124,6 +124,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     const weeks = () => screen.getAllByTestId("history-week").map((w) => within(w).getByRole("heading").parentElement!.textContent);
     expect(weeks()).toEqual(["Ten tydzień2 z 2, cel zrobiony", "7–13 grudnia1 z 2"]);
     expect(screen.getAllByTestId("workout-records").map((e) => e.textContent)).toEqual(["1 rekord"]);
+    expect(screen.getAllByTestId("workout-record-names").map((e) => e.textContent)).toEqual(["Ławka"]);
     openFilters();
     fireEvent.click(panel().getByRole("button", { name: "Ten miesiąc" }));
     expect(weeks()).toEqual(["Ten tydzień", "7–13 grudnia"]);

@@ -1,5 +1,5 @@
 {
-  "_doc": "workoutRecords(workouts): records per COMPLETED workout for the history list (ADR 093). An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordsLabel(n): the badge.",
+  "_doc": "workoutRecords(workouts): the records of each COMPLETED workout (ADR 093, #501), in workout order: exercise and the best set. An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordsLabel(n): the badge. recordText(record, bodyweight): the result. recordNames(records, items): the exercises' names.",
   "cases": [
     {
       "name": "nothing",
@@ -117,9 +117,27 @@
         }
       ],
       "expected": {
-        "w2": 1,
-        "w3": 1,
-        "w4": 1
+        "w2": [
+          {
+            "exerciseId": "bench",
+            "weight": 60,
+            "reps": 6
+          }
+        ],
+        "w3": [
+          {
+            "exerciseId": "bench",
+            "weight": 62.5,
+            "reps": 3
+          }
+        ],
+        "w4": [
+          {
+            "exerciseId": "row",
+            "weight": 50,
+            "reps": 10
+          }
+        ]
       }
     },
     {
@@ -190,7 +208,18 @@
         }
       ],
       "expected": {
-        "b": 2
+        "b": [
+          {
+            "exerciseId": "pull",
+            "weight": 0,
+            "reps": 9
+          },
+          {
+            "exerciseId": "squat",
+            "weight": 110,
+            "reps": 1
+          }
+        ]
       }
     }
   ],
@@ -215,5 +244,65 @@
       "n": 22,
       "expected": "22 rekordy"
     }
-  ]
+  ],
+  "texts": [
+    {
+      "weight": 62.5,
+      "reps": 3,
+      "bodyweight": false,
+      "expected": "62,5 kg × 3"
+    },
+    {
+      "weight": 10,
+      "reps": 8,
+      "bodyweight": true,
+      "expected": "+10 kg × 8"
+    },
+    {
+      "weight": 0,
+      "reps": 12,
+      "bodyweight": true,
+      "expected": "12 powt."
+    },
+    {
+      "weight": 0,
+      "reps": 12,
+      "bodyweight": false,
+      "expected": "12 powt."
+    }
+  ],
+  "names": {
+    "records": [
+      {
+        "exerciseId": "b",
+        "weight": 1,
+        "reps": 1
+      },
+      {
+        "exerciseId": "gone",
+        "weight": 1,
+        "reps": 1
+      },
+      {
+        "exerciseId": "a",
+        "weight": 1,
+        "reps": 1
+      }
+    ],
+    "items": [
+      {
+        "exerciseId": "a",
+        "exercise": {
+          "name": "Przysiad"
+        }
+      },
+      {
+        "exerciseId": "b",
+        "exercise": {
+          "name": "Wyciskanie"
+        }
+      }
+    ],
+    "expected": "Wyciskanie, Przysiad"
+  }
 }

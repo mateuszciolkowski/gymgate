@@ -251,18 +251,18 @@ describe("items, sets and pending notes", () => {
     expectWireValid(db);
   });
 
-  it("swapItem replaces an item without sets in one transaction: item.delete then item.add at the end (#295)", () => {
+  it("swapItem replaces an item without sets in one transaction: item.delete then item.add in its place (#295)", () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx, {});
     const first = addItem(ctx, w.id, EX_A);
     addItem(ctx, w.id, EX_PRIVATE);
     const before = outboxOps(db).length;
     const swapped = swapItem(ctx, first.id, EX_B);
-    expect(getWorkout(db, w.id)?.items.map((i) => [i.exerciseId, i.orderInWorkout])).toEqual([[EX_PRIVATE, 2], [EX_B, 3]]);
+    expect(getWorkout(db, w.id)?.items.map((i) => [i.exerciseId, i.orderInWorkout])).toEqual([[EX_B, 1], [EX_PRIVATE, 2]]);
     const ops = outboxOps(db).slice(before);
     expect(ops).toMatchObject([
       { type: "item.delete", id: first.id },
-      { type: "item.add", id: swapped.id, workoutId: w.id, exerciseId: EX_B },
+      { type: "item.add", id: swapped.id, workoutId: w.id, exerciseId: EX_B, orderInWorkout: 1 },
     ]);
     expect(ops[0]?.at).toBe(ops[1]?.at);
     addSet(ctx, swapped.id, { weight: 1, repetitions: 1 });
@@ -749,8 +749,8 @@ describe("timestamps", () => {
       addExerciseWithPair(ctx, w.id, EX_C);
       expect(groups(db, w.id)).toEqual([[EX_C, G], [EX_B, G]]);
       const item = getWorkout(db, w.id)!.items[0]!;
-      swapItem(ctx, item.id, EX_A); // back to the plan exercise: pairs with the partner still there
-      expect(groups(db, w.id)).toEqual([[EX_B, G], [EX_A, G]]);
+      swapItem(ctx, item.id, EX_A); // back to the plan exercise: pairs with the partner still there, in its old place
+      expect(groups(db, w.id)).toEqual([[EX_A, G], [EX_B, G]]);
       const free = createWorkout(ctx, {});
       addExerciseWithPair(ctx, free.id, EX_A);
       expect(groups(db, free.id)).toEqual([[EX_A, null]]);

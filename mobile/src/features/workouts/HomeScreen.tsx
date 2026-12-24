@@ -17,7 +17,7 @@ import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/f
 import { loadWeightUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, PulseDot, showToast, useBarClearance } from "@/ui";
+import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { openOrStartFromPlan } from "./startFromPlan";
 import { StarterPlanCard } from "./StarterPlanCard";
@@ -142,9 +142,14 @@ export function HomeScreen() {
       <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Twoje osiągnięcia</Text>
       <SummaryStatsCard stats={stats} tracking={tracking} weightDue={!weights.some((e) => e.date === today)} onAddWeight={() => setWeighing(true)} />
       {dip ? (
-        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.hintTitle, { color: c.text }]}>{dip.title}</Text>
-          <Text style={[styles.hintDetail, { color: c.textSub }]}>{dip.detail}</Text>
+        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: c.surface2, borderColor: c.borderStrong }]}>
+          <View style={styles.dipIcon}>
+            <Icon name="trendDown" color={c.text} />
+          </View>
+          <View style={styles.flex}>
+            <Text style={[styles.hintTitle, styles.dipTitle, { color: c.text }]}>{dip.title}</Text>
+            <Text style={[styles.hintDetail, styles.dipDetail, { color: c.text }]}>{dip.detail}</Text>
+          </View>
         </View>
       ) : null}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
@@ -199,7 +204,10 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
-  dip: { marginTop: -8, marginBottom: 20 },
+  dip: { flexDirection: "row", gap: 12, marginTop: -8, marginBottom: 20 },
+  dipIcon: { paddingTop: 2 },
+  dipTitle: { fontFamily: fonts.dmSans[700] },
+  dipDetail: { fontSize: 13, lineHeight: 20 },
   hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   hintDetail: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
 });

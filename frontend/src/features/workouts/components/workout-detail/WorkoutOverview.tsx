@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import type { Workout } from "@/types";
+import type { WorkoutRecord } from "@/utils/workoutSummary";
 import { WorkoutMuscleMap } from "@/components/muscles/MuscleMap";
 import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 
 interface WorkoutOverviewProps {
   workout: Workout;
+  /** Records set in this workout, once it is finished (#501). */
+  records: readonly WorkoutRecord[];
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
   planBanner: ReactNode;
   onOpenNotes: () => void;
@@ -13,13 +16,14 @@ interface WorkoutOverviewProps {
 /** Under the top bar: the notes and a missing plan exercise while in progress; summary card and muscle map once finished. */
 export function WorkoutOverview({
   workout,
+  records,
   planBanner,
   onOpenNotes,
 }: WorkoutOverviewProps) {
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} onOpenNotes={onOpenNotes} />
+        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={workout.items} />
       </>

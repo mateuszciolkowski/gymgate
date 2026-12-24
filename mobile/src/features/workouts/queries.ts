@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { completedStatsKey, getActiveWorkout, getProfile, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
+import { workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { computePreviousSets } from "@/domain/previousSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { exerciseHistory } from "@/domain/progression";
@@ -77,7 +78,9 @@ export function useWorkoutScreen(id: string) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, exerciseKey, machineKey, workoutDate]);
-  return { ...data, stats, previous, history, machineViews, gymId };
+  // Only for a finished workout, again after each edit of it (#501).
+  const records = useMemo((): readonly WorkoutRecord[] => (w?.status === "COMPLETED" ? workoutRecords(listWorkouts(db)).get(id) : undefined) ?? [], [db, id, w]);
+  return { ...data, records, stats, previous, history, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {

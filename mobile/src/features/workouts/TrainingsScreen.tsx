@@ -14,7 +14,7 @@ import type { Workout } from "@/domain/types";
 import { groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions } from "@/domain/historyFilter";
-import { recordsLabel, workoutRecords } from "@/domain/workoutSummary";
+import { recordNames, recordsLabel, workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { goalHistory } from "@/features/settings/progressionStore";
 import { useDb } from "@/providers";
 import { HistoryFilters } from "./HistoryFilters";
@@ -25,7 +25,7 @@ const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0
 type Row =
   | { key: string; month: string; count: number }
   | { key: string; week: string; result: string | null; goalDone: boolean; gap: boolean }
-  | { key: string; workout: Workout; day: number; weekday: string; records: number; first: boolean; last: boolean };
+  | { key: string; workout: Workout; day: number; weekday: string; records: readonly WorkoutRecord[] | undefined; first: boolean; last: boolean };
 
 /** "Grudzień 2026 · 9 treningów" over the weeks of a month. */
 function MonthTitle({ month, count }: { month: string; count: number }) {
@@ -67,16 +67,22 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
           <Text numberOfLines={1} style={[styles.workoutName, display(700, true), { color: c.text }]}>
             {workout.workoutName || "Trening"}
           </Text>
-          {row.records > 0 ? (
+          {row.records ? (
             <View testID="workout-records" style={[styles.records, { backgroundColor: c.medalBg }]}>
               <Icon name="medal" color={c.medal} />
-              <Text style={[styles.recordsText, tabularNums, { color: c.medal }]}>{recordsLabel(row.records)}</Text>
+              <Text style={[styles.recordsText, tabularNums, { color: c.medal }]}>{recordsLabel(row.records.length)}</Text>
             </View>
           ) : null}
         </View>
         <Text style={[styles.workoutMeta, tabularNums, { color: c.textSub }]}>
           {n} {exercisesWord(n)} · {sets} {setsWord(sets)}{duration ? ` · ${duration}` : ""}
         </Text>
+        {/* Which ones (#501); their results are in the workout. */}
+        {row.records ? (
+          <Text testID="workout-record-names" numberOfLines={2} style={[styles.workoutMeta, { color: c.medal }]}>
+            {recordNames(row.records, workout.items)}
+          </Text>
+        ) : null}
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
         {workout.gymName ? (
           <View testID="workout-gym" accessible accessibilityLabel={`Siłownia: ${workout.gymName}`} style={styles.gym}>
@@ -176,7 +182,7 @@ export function TrainingsScreen() {
         ...(i > 0 ? [{ key: m.key, month: m.label, count: m.count }] : []),
         ...m.weeks.flatMap((w, j): Row[] => [
           { key: w.key, week: w.label, result: w.result, goalDone: w.goalDone, gap: j > 0 },
-          ...w.rows.map((r, k) => ({ key: r.workout.id, ...r, records: records.get(r.workout.id) ?? 0, first: k === 0, last: k === w.rows.length - 1 })),
+          ...w.rows.map((r, k) => ({ key: r.workout.id, ...r, records: records.get(r.workout.id), first: k === 0, last: k === w.rows.length - 1 })),
         ]),
       ]),
     };

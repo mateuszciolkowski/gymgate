@@ -881,3 +881,11 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DJ2 Wybór motywu na jednym ekranie z podglądem, „Ciemny | Jasny | Jak telefon”, „Własny” w osobnym kroku (zmienia L2, AB18) — fixture `themeMode.json`, `ThemePicker.test.tsx`, `useTheme.custom.test.ts` (PWA), `settings.test.tsx`, `ThemeProvider.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] DJ3 Historia: tygodnie w miesiącu z wynikiem celu, liczba rekordów przy treningu (zmienia CW2) — fixture `historyFilter.json` (`months`), `workoutRecords.json`, `TrainingsScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] DJ4 Serię wpisuje się w jednym panelu na dole, na liście wiersz z wartościami na bieżąco (zmienia AN1, AX2, CX3) — `SetEditor.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DK. Wygoda ze zgłoszeń właściciela (ADR 096, D-138)
+
+- [~] DK1 „Zamień na alternatywę” zostawia ćwiczenie na jego miejscu — `DataContext.test.tsx`, `WorkoutSuperset.test.tsx` (PWA), `repositories.test.ts` (apka); apka na urządzeniu niesprawdzona
+- [~] DK2 Przełącznik działa po dotknięciu całego wiersza — `touchTargets.test.tsx` (PWA), `components.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] DK3 Skróty i angielskie nazwy w wyszukiwarce, najczęściej robione wyżej (zmienia BF1) — fixture `exerciseSearch.json` w obu runnerach; apka na urządzeniu niesprawdzona
+- [~] DK4 Rekordy z nazwami w Historii i z wynikami w ukończonym treningu — fixture `workoutRecords.json`, `TrainingsScreen.test.tsx`, `WorkoutSummaryCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DK5 „Poprzednia seria” od drugiej serii, strzałka przy „Data i siłownia”, wyraźniejsze „Ostatnio słabiej” — `WorkoutItemCard.test.tsx`, `HomeScreen.test.tsx`; apka na urządzeniu niesprawdzona

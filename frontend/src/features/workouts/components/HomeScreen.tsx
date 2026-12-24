@@ -158,15 +158,14 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           onAddWeight={() => setWeighing(true)}
         />
         {dip && (
-          <div
-            data-testid="dip-note"
-            className="gg-card px-4 py-3 -mt-2 mb-5"
-          >
-            <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
-              {dip.title}
-            </div>
-            <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
-              {dip.detail}
+          <div data-testid="dip-note" className="flex items-start gap-3 rounded-2xl px-4 py-3.5 mb-5 -mt-2" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-strong)", color: "var(--gg-text)" }}>
+            <svg className="gg-icon shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M3 7l6.5 6.5 4-4L21 17" />
+              <path d="M15 17h6v-6" />
+            </svg>
+            <div className="min-w-0">
+              <div className="text-[14px] font-bold">{dip.title}</div>
+              <div className="text-[13px] leading-5 mt-0.5">{dip.detail}</div>
             </div>
           </div>
         )}

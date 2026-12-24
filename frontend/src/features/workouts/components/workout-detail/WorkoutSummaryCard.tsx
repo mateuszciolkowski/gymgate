@@ -1,13 +1,15 @@
 import type { Workout } from "@/types";
+import { recordText, type WorkoutRecord } from "@/utils/workoutSummary";
 import { fmtDate, fmtDuration } from "./formatters";
 
 interface WorkoutSummaryCardProps {
   workout: Workout;
+  records: readonly WorkoutRecord[];
   onOpenNotes: () => void;
 }
 
-/** Completed workout header: duration, date, gym and notes. */
-export function WorkoutSummaryCard({ workout, onOpenNotes }: WorkoutSummaryCardProps) {
+/** Completed workout header: duration, date, gym, records (#501) and notes. */
+export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSummaryCardProps) {
   return (
     <div
       className="mb-4 rounded-2xl p-4 sm:p-5"
@@ -29,6 +31,22 @@ export function WorkoutSummaryCard({ workout, onOpenNotes }: WorkoutSummaryCardP
         <div className="flex justify-between items-center mt-2">
           <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Siłownia</span>
           <span className="text-[13px] font-semibold" style={{ color: "var(--gg-text)" }}>{workout.gymName}</span>
+        </div>
+      )}
+      {records.length > 0 && (
+        <div data-testid="summary-records" className="mt-3 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
+          <h3 className="m-0 mb-1 text-label font-bold" style={{ color: "var(--gg-medal)" }}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</h3>
+          <ul className="m-0 p-0 list-none flex flex-col gap-1">
+            {records.map((r) => {
+              const exercise = workout.items.find((i) => i.exerciseId === r.exerciseId)?.exercise;
+              return (
+                <li key={r.exerciseId} className="flex justify-between items-baseline gap-3">
+                  <span className="min-w-0 text-[13px]" style={{ color: "var(--gg-text)" }}>{exercise?.name}</span>
+                  <span className="shrink-0 text-[13px] font-bold num-tabular" style={{ color: "var(--gg-text)" }}>{recordText(r, exercise?.equipment === "BODYWEIGHT")}</span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
       {workout.workoutNotes && (

@@ -1,3 +1,4 @@
+import { aliasMatch } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
 import { formatNumber } from "./numberFormat";
@@ -21,26 +22,30 @@ export function exerciseHasMuscle(ex: SearchableExercise, picked: readonly strin
 }
 
 /**
- * Search-box match of an exercise: name, detailed muscle enum value or Polish label, or its body part's label (D-18, ADR 029).
+ * Search-box match of an exercise: name, another name of it (#497), detailed muscle enum value or Polish label, or its body part's label (D-18, ADR 029).
  * Same as `filterExercises` in the app (`mobile/src/domain/exerciseFilter.ts`); fixture `shared/parity/exerciseSearch.json`.
  */
 export function exerciseMatchesQuery(ex: SearchableExercise, query: string): boolean {
   const q = query.trim();
   if (!q) return true;
-  return fuzzyMatch(ex.name, q) || exerciseMuscles(ex).some((m) => muscleMatches(m, q));
+  return fuzzyMatch(ex.name, q) || aliasMatch(ex.name, q) || exerciseMuscles(ex).some((m) => muscleMatches(m, q));
 }
 
 /**
- * Lowest first: the name holds the query's words, then a primary group (or the name with a typo), then a secondary
- * group; the group filter adds one for a secondary match; the list sorts by it before A-Z. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
+ * Lowest first: the name (or another name of it) holds the query's words, then a primary group (or the name with a typo), then a secondary
+ * group; the group filter adds one for a secondary match; the list sorts by it before `byUse`. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
  */
 export function exerciseRank(ex: SearchableExercise, query: string, picked: readonly string[] = []): number {
   const primary = exercisePrimaryMuscles(ex);
   const q = query.trim();
-  const byQuery = q && !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(ex.name, q) ? 1 : 0;
+  const byQuery = q && aliasMatch(ex.name, q) ? 0 : q && !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(ex.name, q) ? 1 : 0;
   const byMuscle = picked.length > 0 && !primary.some((m) => picked.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }
+
+/** Exercises done most often first, then A-Z (#505); `uses` = finished workouts with the exercise. Fixture `exerciseSearch.json` (ranking). */
+export const byUse = (uses: ReadonlyMap<string, number> | undefined) => (a: { id: string; name: string }, b: { id: string; name: string }): number =>
+  (uses?.get(b.id) ?? 0) - (uses?.get(a.id) ?? 0) || a.name.localeCompare(b.name, "pl");
 
 export const RECENT_LIMIT = 8;
 
