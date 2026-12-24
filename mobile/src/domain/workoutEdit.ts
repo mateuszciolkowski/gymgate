@@ -21,13 +21,5 @@ export function initialTimes(createdAt: string | undefined, durationSeconds: num
   return { start: hhmm(created), end };
 }
 
-/** "Czas całkowity" value: "{h}h {m}m", "{m} min", "0 min". */
-export function fmtTotal(seconds: number): string {
-  if (!seconds) return "0 min";
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : `${m} min`;
-}
-
 /** Moving the workout to another day keeps the stored instant when the day is unchanged (shared fixture `workoutDates.json`). */
 export { movedWorkoutDate } from "./workoutDates";

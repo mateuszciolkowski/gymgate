@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-na
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   exercisesWord,
-  fmtListDuration,
+  fmtDuration,
   loggedSetsWord,
   setsWord,
   workoutsWord,
@@ -44,7 +44,7 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
   const { theme, display } = useTheme();
   const c = theme.colors;
   const { workout, first, last } = row;
-  const duration = fmtListDuration(workout.durationSeconds);
+  const duration = workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "";
   const n = workout.items.length;
   const sets = setsOf(workout);
   return (

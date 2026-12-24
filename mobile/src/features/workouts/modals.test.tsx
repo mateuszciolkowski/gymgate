@@ -65,7 +65,7 @@ describe("WorkoutEditModal", () => {
     expect(screen.getByText("Zakończony trening")).toBeOnTheScreen();
     expect(screen.getByText("09:30")).toBeOnTheScreen();
     expect(screen.getByText("10:35")).toBeOnTheScreen();
-    expect(screen.getByTestId("edit-total").props.children.join("")).toBe("Czas całkowity: 1h 5m");
+    expect(screen.getByTestId("edit-total").props.children.join("")).toBe("Czas całkowity: 1 h 5 min");
     await fireEvent.changeText(screen.getByTestId("edit-name"), "Klatka B");
     await fireEvent.press(screen.getByTestId("edit-save"));
     expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka B", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate, durationSeconds: 3900 });

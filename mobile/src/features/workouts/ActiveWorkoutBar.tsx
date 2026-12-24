@@ -72,9 +72,12 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
           <Button variant="secondary" size="lg" fullWidth testID="workout-edit" onPress={() => openAfterClose(onOpenDetails)}>
             Edytuj szczegóły treningu
           </Button>
-          <Button variant="danger" size="lg" fullWidth testID="workout-delete" onPress={() => openAfterClose(onDelete)}>
-            Usuń trening
-          </Button>
+          {/* Apart from the everyday actions, so it is not tapped by mistake (#481). */}
+          <View style={[styles.menuDanger, { borderTopColor: c.border }]}>
+            <Button variant="danger" size="lg" fullWidth testID="workout-delete" onPress={() => openAfterClose(onDelete)}>
+              Usuń trening
+            </Button>
+          </View>
         </View>
       </Modal>
     </View>
@@ -97,4 +100,5 @@ const styles = StyleSheet.create({
   track: { flex: 1, height: 4, borderRadius: 2, overflow: "hidden" },
   fill: { height: 4, borderRadius: 2 },
   menu: { gap: 10 },
+  menuDanger: { marginTop: 12, paddingTop: 20, borderTopWidth: 1 },
 });

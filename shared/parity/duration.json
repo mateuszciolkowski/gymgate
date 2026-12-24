@@ -1,0 +1,22 @@
+{
+  "_doc": "One way to write time in both clients (#478). duration: fmtDuration(seconds) -> 'X h Y min', without the part that is zero, whole minutes rounded down, '0 min' under a minute. clock: fmtTimer(seconds) of a running workout -> 'MM:SS', from an hour on 'H:MM:SS'.",
+  "duration": [
+    { "seconds": 0, "expected": "0 min" },
+    { "seconds": 59, "expected": "0 min" },
+    { "seconds": 60, "expected": "1 min" },
+    { "seconds": 2520, "expected": "42 min" },
+    { "seconds": 3599, "expected": "59 min" },
+    { "seconds": 3600, "expected": "1 h" },
+    { "seconds": 3900, "expected": "1 h 5 min" },
+    { "seconds": 4500, "expected": "1 h 15 min" },
+    { "seconds": 90061, "expected": "25 h 1 min" }
+  ],
+  "clock": [
+    { "seconds": 0, "expected": "00:00" },
+    { "seconds": 65, "expected": "01:05" },
+    { "seconds": 3599, "expected": "59:59" },
+    { "seconds": 3600, "expected": "1:00:00" },
+    { "seconds": 4463, "expected": "1:14:23" },
+    { "seconds": 36005, "expected": "10:00:05" }
+  ]
+}

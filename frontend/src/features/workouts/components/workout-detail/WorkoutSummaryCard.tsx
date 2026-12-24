@@ -1,6 +1,7 @@
 import type { Workout } from "@/types";
 import { recordText, type WorkoutRecord } from "@/utils/workoutSummary";
-import { fmtDate, fmtDuration } from "./formatters";
+import { fmtDuration } from "@/utils/formatDuration";
+import { fmtDate } from "./formatters";
 
 interface WorkoutSummaryCardProps {
   workout: Workout;
@@ -21,7 +22,7 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSum
     >
       <div className="flex justify-between items-center mb-2 num-tabular">
         <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Czas treningu</span>
-        <span className="text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>{fmtDuration(workout.durationSeconds)}</span>
+        <span className="text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>{workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}</span>
       </div>
       <div className="flex justify-between items-center mb-2 num-tabular">
         <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Data i godzina</span>

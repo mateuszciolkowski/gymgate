@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { EQUIPMENT, muscleLabel, toLegacy } from "@/domain/muscles";
 import { exerciseRepRange } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
-import { FilterChip, FormField, Icon } from "@/ui";
+import { Button, FilterChip, FormField, Icon } from "@/ui";
 import { MusclePickerModal } from "./MusclePickerModal";
 
 const KINDS: Array<{ value: boolean | null; label: string; id: string }> = [
@@ -13,7 +13,7 @@ const KINDS: Array<{ value: boolean | null; label: string; id: string }> = [
   { value: null, label: "Automatycznie", id: "auto" },
 ];
 
-/** "Sprzęt" chips, "Rodzaj ruchu" and the "Główne" / "Pomocnicze" muscle blocks of the exercise form (ADR 029/030, #304). */
+/** The "Główne" muscles and "Sprzęt" chips, then the "Pomocnicze" muscles and "Rodzaj ruchu" of the exercise form (ADR 029/030, #304). */
 export function ExerciseMusclesFields({
   main,
   secondary,
@@ -24,6 +24,8 @@ export function ExerciseMusclesFields({
   onSecondary,
   onEquipment,
   onCompound,
+  short = false,
+  children,
 }: {
   main: string[];
   secondary: string[];
@@ -34,7 +36,12 @@ export function ExerciseMusclesFields({
   onSecondary: (muscles: string[]) => void;
   onEquipment: (equipment: string | null) => void;
   onCompound: (compound: boolean | null) => void;
+  /** Start with only the main muscles and the equipment; the rest waits under "Więcej" (#483). */
+  short?: boolean;
+  /** More of the form's fields that belong under "Więcej". */
+  children?: ReactNode;
 }) {
+  const [more, setMore] = useState(!short);
   const { theme } = useTheme();
   const c = theme.colors;
   const [picking, setPicking] = useState<"main" | "secondary" | null>(null);
@@ -81,6 +88,7 @@ export function ExerciseMusclesFields({
 
   return (
     <>
+      {block("main", "Główne mięśnie", main, onMain)}
       <FormField label="Sprzęt">
         <View style={styles.chips}>
           {[...EQUIPMENT, { value: null, label: "Nie podano" }].map((e) => (
@@ -95,32 +103,39 @@ export function ExerciseMusclesFields({
         </View>
       </FormField>
 
-      <FormField label="Rodzaj ruchu">
-        <View accessibilityRole="radiogroup" style={[styles.segment, { backgroundColor: c.surface2 }]}>
-          {KINDS.map((k) => {
-            const on = compound === k.value;
-            return (
-              <Pressable
-                key={k.id}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                testID={`exercise-compound-${k.id}`}
-                disabled={disabled}
-                onPress={() => onCompound(k.value)}
-                style={[styles.option, on && { backgroundColor: c.surface, boxShadow: toBoxShadow(theme.shadow) }]}
-              >
-                <Text style={[styles.optionText, { color: on ? c.text : c.textMuted }]}>{k.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <Text testID="exercise-compound-hint" style={[styles.hint, { color: c.textMuted }]}>
-          Domyślny zakres: {range.repMin}–{range.repMax}
-        </Text>
-      </FormField>
-
-      {block("main", "Główne mięśnie", main, onMain)}
-      {block("secondary", "Pomocnicze mięśnie", secondary, onSecondary)}
+      {more ? (
+        <>
+          {block("secondary", "Pomocnicze mięśnie", secondary, onSecondary)}
+          <FormField label="Rodzaj ruchu">
+            <View accessibilityRole="radiogroup" style={[styles.segment, { backgroundColor: c.surface2 }]}>
+              {KINDS.map((k) => {
+                const on = compound === k.value;
+                return (
+                  <Pressable
+                    key={k.id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: on }}
+                    testID={`exercise-compound-${k.id}`}
+                    disabled={disabled}
+                    onPress={() => onCompound(k.value)}
+                    style={[styles.option, on && { backgroundColor: c.surface, boxShadow: toBoxShadow(theme.shadow) }]}
+                  >
+                    <Text style={[styles.optionText, { color: on ? c.text : c.textMuted }]}>{k.label}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Text testID="exercise-compound-hint" style={[styles.hint, { color: c.textMuted }]}>
+              Domyślny zakres: {range.repMin}–{range.repMax}
+            </Text>
+          </FormField>
+          {children}
+        </>
+      ) : (
+        <Button variant="ghost" testID="exercise-more" onPress={() => setMore(true)} style={styles.more}>
+          Więcej
+        </Button>
+      )}
       <MusclePickerModal
         isOpen={picking !== null}
         title={picking === "main" ? "Główne mięśnie" : "Pomocnicze mięśnie"}
@@ -145,6 +160,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     borderWidth: 1,
   },
+  more: { alignSelf: "flex-start", marginBottom: 8 },
   add: { borderStyle: "dashed" },
   chipText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
   segment: { flexDirection: "row", gap: 4, padding: 4, borderRadius: 12 },

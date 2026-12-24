@@ -6,7 +6,7 @@ import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
 import { RowChevron } from "@/components/icons";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-import { formatDuration } from "@/utils/formatDuration";
+import { fmtDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
 import { recordNames, recordsLabel, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
@@ -39,7 +39,7 @@ const WorkoutRow = memo(function WorkoutRow({
 }) {
   const exercisesCount = workout.items.length;
   const setsCount = workout.items.reduce((s, i) => s + i.sets.length, 0);
-  const duration = formatDuration(workout.durationSeconds);
+  const duration = workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "";
 
   return (
     <button

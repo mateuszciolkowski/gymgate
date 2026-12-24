@@ -72,8 +72,9 @@ export function WorkoutTopBar({
           label="Usuń trening"
           testID="workout-delete"
           onPress={onDelete}
+          style={styles.delete}
         >
-          <Icon name="bin" color={c.textMuted} />
+          <Icon name="bin" color={c.error} />
         </IconButton>
       </View>
     </View>
@@ -93,4 +94,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 28, letterSpacing: -0.5 },
   date: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
   topRight: { flexDirection: "row", alignItems: "center", gap: 6 },
+  // Apart from the everyday actions (#481).
+  delete: { marginLeft: 10 },
 });

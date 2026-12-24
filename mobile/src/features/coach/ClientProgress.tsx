@@ -1,7 +1,7 @@
 import { usePreventRemove } from "expo-router";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { fmtListDate, fmtListDuration, workoutsWord } from "@/domain/formatters";
+import { fmtListDate, fmtDuration, workoutsWord } from "@/domain/formatters";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { foldSets } from "@/domain/sessionTimeline";
 import type { Workout } from "@/domain/types";
@@ -124,7 +124,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
                     <View key={w.id} style={card}>
                       <Pressable accessibilityRole="button" accessibilityState={{ expanded: isOpen }} testID={`client-workout-${w.id}`} onPress={() => toggle(w.id)}>
                         <Text style={[styles.record, { color: c.text }]}>{w.workoutName || "Trening"}</Text>
-                        <Note>{[fmtListDate(w.workoutDate), fmtListDuration(w.durationSeconds)].filter(Boolean).join(" · ")}</Note>
+                        <Note>{[fmtListDate(w.workoutDate), w.durationSeconds && fmtDuration(w.durationSeconds)].filter(Boolean).join(" · ")}</Note>
                       </Pressable>
                       {isOpen
                         ? w.items.map((item) => (

@@ -2,7 +2,7 @@ import { useState } from "react";
 import type { Workout } from "@/types";
 import { Button, IconButton, Modal } from "@/components/ui";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-import { fmtTimer } from "./formatters";
+import { fmtTimer } from "@/utils/formatDuration";
 
 interface ActiveWorkoutBarProps {
   workout: Workout;
@@ -77,9 +77,12 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           <Button variant="secondary" size="lg" fullWidth onClick={run(onOpenDetails)}>
             Edytuj szczegóły treningu
           </Button>
-          <Button variant="danger" size="lg" fullWidth onClick={run(onDelete)}>
-            Usuń trening
-          </Button>
+          {/* Apart from the everyday actions, so it is not tapped by mistake (#481). */}
+          <div className="mt-3 pt-5" style={{ borderTop: "1px solid var(--gg-border)" }}>
+            <Button variant="danger" size="lg" fullWidth onClick={run(onDelete)}>
+              Usuń trening
+            </Button>
+          </div>
         </div>
       </Modal>
     </div>

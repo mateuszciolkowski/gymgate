@@ -27,7 +27,7 @@ describe("WorkoutSummaryModal", () => {
   it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", async () => {
     const onClose = jest.fn();
     await renderThemed(<WorkoutSummaryModal summary={summary} onReopen={jest.fn()} onClose={onClose} />);
-    expect(screen.getByText("1h 2min")).toBeOnTheScreen();
+    expect(screen.getByText("1 h 2 min")).toBeOnTheScreen();
     expect(screen.getByTestId("summary-reps")).toHaveTextContent("Powtórzenia9");
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();

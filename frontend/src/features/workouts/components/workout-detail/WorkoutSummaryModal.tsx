@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Modal, Button } from "@/components/ui";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
-import { fmtDuration } from "./formatters";
+import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
 import { setsWord } from "@/utils/plural";
 

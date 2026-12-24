@@ -449,7 +449,7 @@ describe("Postępy podopiecznego", () => {
     expect(screen.getByRole("button", { name: /Podciąganie/ }).textContent).toContain("12 powt.");
     const newest = screen.getByText("Trening 2").closest("details")!;
     expect(newest.textContent).toContain("2 × 8 · 90 kg");
-    expect(newest.textContent).toContain("1h 0m");
+    expect(newest.textContent).toContain("1 h");
   });
 
   it("an exercise opens its records, chart and sessions, and goes back", async () => {
