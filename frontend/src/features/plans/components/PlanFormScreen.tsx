@@ -9,10 +9,10 @@ import { Switch, Button, FilterChip, FormField, IconButton, TextField } from "@/
 import { AUDIENCE_FILTERS } from "@/utils/planTabs";
 import { dayRowName, programVersion, versionBumps } from "@/utils/planDays";
 import {
-  alternativesPayload,
   draftFromPlan,
+  formValues,
   planDraftError,
-  supersetGroupsPayload,
+  planPayload,
   type PlanDraft,
   type PlanExerciseItem,
 } from "../planDraft";
@@ -21,20 +21,6 @@ import { PlanVersionsModal } from "./PlanVersionsModal";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-
-/** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
-function formValues(d: Pick<PlanDraft, "programName" | "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
-  return {
-    programName: d.programName?.trim() ?? "",
-    name: d.name,
-    shortName: d.shortName,
-    isPublic: d.isPublic,
-    isGlobal: d.isGlobal,
-    audience: d.audience,
-    items: d.items.map((i) => ({ id: i.exerciseId, alternatives: i.alternativeExerciseIds ?? [] })),
-    supersets: supersetGroupsPayload(d.items),
-  };
-}
 
 interface PlanFormScreenProps {
   editingPlan?: WorkoutPlan | null;
@@ -117,14 +103,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       const days = dayOf ? { programId: dayOf.programId, programName: dayOf.programName, dayName: name.trim(), dayOrder } : {};
       const payload = {
         ...days,
-        name: fullName.trim(),
-        shortName: shortName.trim() || null,
-        exerciseIds: items.map((i) => i.exerciseId),
-        alternatives: alternativesPayload(items, (id) => exercises.some((e) => e.id === id)),
-        supersetGroups: supersetGroupsPayload(items),
-        isPublic: isGlobal ? true : isPublic,
-        isGlobal: isAdmin ? isGlobal : undefined,
-        audience, // "Dla kogo" (ADR 060)
+        ...planPayload({ shortName, isPublic, isGlobal, audience, items }, fullName, isAdmin, (id) => exercises.some((e) => e.id === id)),
       };
 
       let saved: { id: string; currentVersion?: number | null };
@@ -160,7 +139,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
   return (
     <>
-      <div className="px-5 pt-5 screen-enter">
+      <div className="px-5 pt-5 screen-enter max-w-2xl mx-auto">
       {/* Header */}
       <div className="flex items-center gap-3 mb-6">
         <IconButton label="Wróć" size={38} onClick={onBack}>

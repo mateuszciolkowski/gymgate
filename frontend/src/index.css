@@ -1536,5 +1536,18 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 
 /* A phone held sideways. */
 @custom-variant low (@media (max-height: 480px));
-/* A computer or a tablet. A phone held sideways is wide as well, but low: it keeps the phone layout. */
-@custom-variant desk (@media (min-width: 768px) and (min-height: 600px));
+/* A computer (ADR 095, same width as WIDE_QUERY in hooks/useWide.ts). A phone held sideways is narrower. */
+@custom-variant wide (@media (min-width: 1024px));
+
+/* With a mouse: rows and quiet controls answer the pointer, and the areas that scroll show it. */
+@media (min-width: 1024px) and (hover: hover) {
+  .gg-row:hover, .gg-side-item:hover { background: color-mix(in srgb, var(--gg-surface2) 60%, transparent) !important; }
+  .gg-side-item[aria-current="page"]:hover { background: var(--gg-surface2) !important; }
+  .gg-scroll { scrollbar-width: thin; scrollbar-color: var(--gg-surface3) transparent; }
+}
+
+/* A monitor is read from further away than a phone: the small sizes go up by one step. */
+@media (min-width: 1024px) {
+  .text-label, .text-\[12px\] { font-size: 13px; }
+  .text-\[13px\] { font-size: 14px; }
+}

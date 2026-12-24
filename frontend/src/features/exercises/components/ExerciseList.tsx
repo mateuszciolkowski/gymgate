@@ -22,6 +22,8 @@ interface ExerciseListProps {
   familyOf?: string;
   /** Show exactly this list (another person's exercises, ADR 074), without the signed-in user's own ones, stats and history. */
   exercises?: Exercise[];
+  /** The library beside a plan on a computer (ADR 095): rows that add, with the muscle filter also set from outside. */
+  library?: { muscles: string[]; onMuscles: (muscles: string[]) => void; note: (exerciseId: string) => string | undefined };
 }
 
 export function ExerciseList({
@@ -30,10 +32,13 @@ export function ExerciseList({
   excludeExerciseIds = [],
   familyOf,
   exercises: given,
+  library,
 }: ExerciseListProps) {
   // The Ćwiczenia tab keeps its filters while an exercise is open; a picker always starts clean.
   const keep = (name: string) => (mode === "manage" && !given ? `exercises.${name}` : null);
-  const [picked, setPicked] = useKeptState<string[]>(keep("muscles"), []);
+  const [ownPicked, setOwnPicked] = useKeptState<string[]>(keep("muscles"), []);
+  const picked = library?.muscles ?? ownPicked;
+  const setPicked = library?.onMuscles ?? setOwnPicked;
   const [groupsOpen, setGroupsOpen] = useState(false);
   const [showOnlyMyExercises, setShowOnlyMyExercises] = useKeptState(keep("mine"), false);
   const [onlyDone, setOnlyDone] = useKeptState(keep("done"), false);
@@ -145,7 +150,7 @@ export function ExerciseList({
       <MusclePickerModal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} picked={picked} onChange={setPicked} />
 
       {/* List */}
-      <div className="px-5 py-4 pb-28 flex flex-col gap-2.5 max-w-2xl mx-auto w-full">
+      <div className={`px-5 py-4 flex flex-col gap-2.5 mx-auto w-full ${library ? "pb-4" : mode === "manage" ? "pb-28 max-w-2xl wide:max-w-3xl" : "pb-28 max-w-2xl"}`}>
         {loading ? (
           <div className="flex flex-col items-center gap-2 py-12">
             <div
@@ -166,7 +171,13 @@ export function ExerciseList({
           sections.map((section) => (
             <Fragment key={section.label ?? ""}>
               {section.label && <SectionLabel>{section.label}</SectionLabel>}
-              {mode === "manage" ? (
+              {library ? (
+                <div className="-mx-3">
+                  {section.items.map(({ exercise }, i) => (
+                    <ExerciseRow key={exercise.id} exercise={exercise} divided={i > 0} onSelect={onSelectExercise} adds={{ note: library.note(exercise.id) }} />
+                  ))}
+                </div>
+              ) : mode === "manage" ? (
                 <div className="gg-card gg-look-card overflow-hidden mb-2">
                   {section.items.map(({ exercise }, i) => (
                     <ExerciseRow key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />

@@ -31,6 +31,8 @@ interface WorkoutItemCardProps {
   isCompleted: boolean;
   isEditMode?: boolean;
   isExpanded: boolean;
+  /** The frame of the open card; off when every card is open. */
+  highlight?: boolean;
   /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
@@ -77,6 +79,7 @@ export const WorkoutItemCard = memo(
     isCompleted,
     isEditMode,
     isExpanded,
+    highlight = true,
     stats,
     joinedAbove = false,
     joinedBelow = false,
@@ -234,7 +237,7 @@ export const WorkoutItemCard = memo(
     const card = (
       <div
         data-item-key={clientKey(item)}
-        className={["overflow-hidden gg-card gg-look-card transition-all", isExpanded && "gg-card-active gg-item-open", joinedAbove ? "gg-joined-above" : "gg-band", joinedBelow && "gg-joined-below"].filter(Boolean).join(" ")}
+        className={["overflow-hidden gg-card gg-look-card transition-all", isExpanded && highlight && "gg-card-active gg-item-open", joinedAbove ? "gg-joined-above" : "gg-band", joinedBelow && "gg-joined-below"].filter(Boolean).join(" ")}
       >
         <WorkoutItemHeader
           item={item}

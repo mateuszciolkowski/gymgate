@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   DndContext,
   closestCenter,
@@ -50,6 +50,15 @@ interface SortableExerciseRowProps {
   dragProps: DragProps;
   /** Opens the row's "⋯" menu (superset link / unlink). */
   onOpenMenu: () => void;
+  extra?: PlanRowExtra;
+}
+
+/** What the computer planner adds to a row (ADR 095). */
+export interface PlanRowExtra {
+  /** After the body parts, e.g. the last result. */
+  note?: string;
+  /** Before "⋯", e.g. the planned sets and reps. */
+  action?: ReactNode;
 }
 
 type DragProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners">;
@@ -61,7 +70,7 @@ function SortableBlock({ id, children }: { id: string; children: (dragProps: Dra
   return <div ref={setNodeRef} style={style}>{children({ attributes, listeners })}</div>;
 }
 
-function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel, dragProps, onOpenMenu }: SortableExerciseRowProps) {
+function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel, dragProps, onOpenMenu, extra }: SortableExerciseRowProps) {
   const { attributes, listeners } = dragProps;
 
   const style: React.CSSProperties = {
@@ -116,8 +125,8 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
           )}
         </div>
         <div className="flex items-center justify-between gap-3 mt-0.5 min-h-5">
-          <p className="text-label m-0 min-w-0 truncate" style={{ color: "var(--gg-text-muted)" }}>
-            {parts.map(bodyPartLabel).join(", ")}
+          <p className={`${extra ? "text-[13px] num-tabular" : "text-label"} m-0 min-w-0 truncate`} style={{ color: extra ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
+            {[parts.map(bodyPartLabel).join(", "), extra?.note].filter(Boolean).join(" · ")}
           </p>
           {/* Quiet on purpose: an alternative is an extra, and this stands on every row. */}
           {alternatives.length < MAX_PLAN_ALTERNATIVES && (
@@ -157,6 +166,8 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
         )}
       </div>
 
+      {extra?.action}
+
       {/* More options: superset link / unlink (ADR 051) */}
       <IconButton label="Więcej opcji" data-testid={`plan-row-more-${item.exerciseId}`} variant="ghost" size={32} onClick={onOpenMenu} style={{ color: "var(--gg-text-muted)" }}>
         <svg className="gg-icon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -184,10 +195,13 @@ interface PlanItemsEditorProps {
   /** Another person's plan (ADR 074): the picker offers exactly `exercises`, without the signed-in user's own ones and history. */
   foreign?: boolean;
   onCreateNewExercise?: () => void;
+  rowExtra?: (exerciseId: string) => PlanRowExtra;
+  /** Shown on a computer in place of "Dodaj ćwiczenie": the exercise library stands beside the list (ADR 095). */
+  libraryHint?: ReactNode;
 }
 
 /** The exercises of one plan day: order, alternatives and supersets. Used by the plan form and the coach's editor. */
-export function PlanItemsEditor({ items, onChange, exercises, foreign = false, onCreateNewExercise }: PlanItemsEditorProps) {
+export function PlanItemsEditor({ items, onChange, exercises, foreign = false, onCreateNewExercise, rowExtra, libraryHint }: PlanItemsEditorProps) {
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   /** The plan exercise whose alternative is being picked; null = picker closed. */
   const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
@@ -289,6 +303,7 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
                             supersetLabel={labels[index] ?? null}
                             dragProps={dragProps}
                             onOpenMenu={() => setMenuFor(item.exerciseId)}
+                            extra={rowExtra?.(item.exerciseId)}
                           />
                         );
                       });
@@ -307,10 +322,15 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
           </DndContext>
         )}
 
+        {libraryHint && (
+          <p className="hidden wide:block m-0 py-3.5 px-4 text-center text-[13px] rounded-[12px]" style={{ border: "1.5px dashed var(--gg-border-med)", color: "var(--gg-text-muted)" }}>
+            {libraryHint}
+          </p>
+        )}
         {items.length < MAX_PLAN_EXERCISES && (
           <button
             onClick={() => setShowExerciseModal(true)}
-            className="w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[12px] border-none cursor-pointer"
+            className={`${libraryHint ? "wide:hidden " : ""}w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[12px] border-none cursor-pointer`}
             style={{
               padding: "13px 0",
               background: "transparent",

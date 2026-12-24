@@ -54,8 +54,9 @@ vi.mock("@/contexts/data", () => ({ useData: () => data }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false } }) }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/components", () => ({
-  MainLayout: ({ children, bottomBar, topBanner }: { children: ReactNode; bottomBar: ReactNode; topBanner: ReactNode }) => (
+  MainLayout: ({ children, bottomBar, topBanner, sidebar }: { children: ReactNode; bottomBar: ReactNode; topBanner: ReactNode; sidebar: ReactNode }) => (
     <>
+      {sidebar}
       {topBanner}
       <main>{children}</main>
       {bottomBar}
@@ -63,6 +64,7 @@ vi.mock("@/components", () => ({
   ),
   BottomNavigation: ({ activeTab }: { activeTab: string }) => <nav data-testid="tabs">{activeTab}</nav>,
   NavigationDrawer: () => null,
+  SideNavigation: ({ onNavigate }: { onNavigate: (tab: string) => void }) => <aside data-testid="side"><button onClick={() => onNavigate("trainings")}>side history</button><button onClick={() => onNavigate("plans")}>side plans</button></aside>,
 }));
 vi.mock("@/features/workouts", () => ({
   HomeScreen: stub("home", (p) => p.coachNews as unknown as ReactNode),
@@ -89,7 +91,7 @@ vi.mock("@/features/stats", () => ({
     <button onClick={() => p.onEdit({ id: "ex1", name: "Przysiad" } as never)}>edit</button>
   )),
 }));
-vi.mock("@/features/plans", () => ({ PlansScreen: stub("plans"), PlanFormScreen: stub("plan-form"), appendExercise: vi.fn(), startWorkoutFromPlan: vi.fn() }));
+vi.mock("@/features/plans", () => ({ PlansScreen: stub("plans"), PlanFormScreen: stub("plan-form"), PlanEditScreen: stub("plan-edit"), PlanWorkspace: stub("plan-workspace"), appendExercise: vi.fn(), startWorkoutFromPlan: vi.fn() }));
 vi.mock("@/features/menu", () => ({ MenuScreen: stub("menu"), AccountScreen: stub("account"), TrainingSettingsScreen: stub("training-settings") }));
 vi.mock("@/features/feedback", () => ({ useFeedbackQueue: () => {} }));
 vi.mock("@/features/coach", () => ({
@@ -123,6 +125,51 @@ const openEditFromStats = () => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+});
+
+describe("AuthenticatedApp on a computer (ADR 095)", () => {
+  let resize: (wide: boolean) => void = () => {};
+  const desktop = () => {
+    const q = { matches: true, addEventListener: (_: string, f: () => void) => void (resize = (w) => { q.matches = w; f(); }), removeEventListener: () => {} };
+    vi.stubGlobal("matchMedia", () => q);
+  };
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("has the side menu instead of the tab bar, and Historia shows the chosen workout beside the list", () => {
+    desktop();
+    render(<App tab="trainings" />);
+    expect(screen.getByTestId("side")).toBeTruthy();
+    expect(screen.queryByTestId("tabs")).toBeNull();
+    fireEvent.click(screen.getByText("open done"));
+    expect(screen.getByTestId("trainings")).toBeTruthy();
+    expect(props["workout-detail"].workoutId).toBe("w2");
+    expect(props["workout-detail"].embedded).toBe(true);
+  });
+
+  it("opens the workout in progress on its own screen", () => {
+    desktop();
+    render(<App tab="trainings" />);
+    fireEvent.click(screen.getByText("open active"));
+    expect(screen.queryByTestId("trainings")).toBeNull();
+    expect(props["workout-detail"].workoutId).toBe("w1");
+  });
+
+  it("a plan opened in the planner stays there when the window gets narrow", () => {
+    desktop();
+    render(<App tab="plans" />);
+    act(() => void props.plans.onEditProgram("p1" as never));
+    expect(props["plan-workspace"].target).toEqual({ programId: "p1" });
+    act(() => resize(false));
+    expect(screen.getByTestId("plan-workspace")).toBeTruthy();
+    expect(screen.getByTestId("tabs")).toBeTruthy();
+  });
+
+  it("a phone keeps its own plan screens", () => {
+    render(<App tab="plans" />);
+    act(() => void props.plans.onEditProgram("p1" as never));
+    expect(screen.getByTestId("plan-edit")).toBeTruthy();
+    expect(screen.queryByTestId("side")).toBeNull();
+  });
 });
 
 describe("AuthenticatedApp", () => {

@@ -48,8 +48,8 @@ export function MuscleMap({ load, full, hint = "Serie na partię; poboczna liczy
 }
 
 /** A full-width "Partie mięśni" button that shows `children` (a body map) under it (#147). */
-export function MusclesToggle({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+export function MusclesToggle({ children, initiallyOpen = false }: { children: ReactNode; initiallyOpen?: boolean }) {
+  const [open, setOpen] = useState(initiallyOpen);
   return (
     <div className="mb-4">
       <button

@@ -420,3 +420,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-134 (2026-12-23) Nowe kolory motywów i ich wybór, Historia tygodniami, serię wpisuje się w panelu na dole (ADR 092, 093, 094).** Właściciel zatwierdził makiety tych trzech rzeczy; układ ekranów Start i Trening zostaje. Oba klienty tak samo. Jedyna różnica: bez ekranu dotykowego PWA nie pokazuje w panelu cyfr.
 
 **D-135 (2026-12-24) „+ Alternatywa” w planie jest mała i po prawej, nazwa ćwiczenia ma dwie linie.** Właściciel poprosił o cichszy przycisk. W PWA stoi w wierszu z partią mięśni, w apce w linii alternatyw pod wierszem. Przy okazji: „Edytuj plan” z „Wersje” nie ma „Anuluj” (nie mieściło się, robi to samo co strzałka). Oba klienty. Tylko PWA miała błąd okna „Wybierz ćwiczenie” (rosło razem z planem); apka otwiera je jako osobny ekran.
+
+**D-136 (2026-12-24) Układ na komputer jest tylko w PWA (#482, ADR 095).** Właściciel wybrał z makiet: stałe menu, historia z treningiem obok i planer z biblioteką ćwiczeń, seriami na partię i czasem dnia. Od 1024 px szerokości; na telefonie PWA i apka bez zmian. Apka działa na telefonie, więc nie ma tu odpowiednika.

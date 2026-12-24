@@ -35,6 +35,8 @@ import { SupersetDialog } from "./SupersetDialog";
 interface WorkoutDetailScreenProps {
   workoutId: string;
   onBack: () => void;
+  /** Beside the history on a computer (ADR 095): no "Wróć". */
+  embedded?: boolean;
   onCreateNewExercise?: () => void;
   pendingExerciseId?: string | null;
   onExerciseAdded?: () => void;
@@ -43,6 +45,7 @@ interface WorkoutDetailScreenProps {
 export function WorkoutDetailScreen({
   workoutId,
   onBack,
+  embedded = false,
   onCreateNewExercise,
   pendingExerciseId,
   onExerciseAdded,
@@ -289,11 +292,11 @@ export function WorkoutDetailScreen({
   useEffect(() => {
     const key = revealKey.current;
     revealKey.current = null;
-    if (!key || key !== expandedItemId) return;
+    if (embedded || !key || key !== expandedItemId) return;
     Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
       .find((el) => el.dataset.itemKey === key)
       ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
-  }, [expandedItemId]);
+  }, [expandedItemId, embedded]);
   useEffect(() => dismissRestOffer, []);
 
   const handleToggleExpand = useCallback((itemId: string) => {
@@ -365,13 +368,13 @@ export function WorkoutDetailScreen({
 
   return (
     <>
-      <div ref={topRef} className="px-4 sm:px-5 pt-4 screen-enter">
+      <div ref={topRef} className={`px-4 sm:px-5 pt-4 screen-enter max-w-3xl ${embedded ? "wide:px-7 wide:pt-6" : "mx-auto"}`}>
         {isCompleted ? (
           <WorkoutTopBar
             workoutName={workout.workoutName}
             workoutDate={workout.workoutDate}
             isEditMode={isEditMode}
-            onBack={onBack}
+            onBack={embedded ? undefined : onBack}
             onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
             onToggleEditMode={() => setIsEditMode((v) => !v)}
             onDelete={() => setConfirmDelete(true)}
@@ -401,6 +404,7 @@ export function WorkoutDetailScreen({
           isCompleted={isCompleted}
           isEditMode={isEditMode}
           expandedItemId={expandedItemId}
+          allOpen={embedded}
           allStats={allStats}
           latestSetsByExerciseId={latestSetsByExerciseId}
           previousSetsByExerciseId={previousSetsByExerciseId}

@@ -114,7 +114,7 @@ W motywach klasycznych wszystko jest w DM Sans. Klasa `font-barlow` daje inny kr
 
 ## Layout
 
-Jedna kolumna na telefon, od 360 px szerokości. Margines ekranu 20 px. Główna akcja jest w zasięgu kciuka: dolny pasek albo pełna szerokość karty. Elementy przyklejone do dołu uwzględniają `safe-area`.
+Jedna kolumna na telefon, od 360 px szerokości. Komputer (od 1024 px, tylko PWA, ADR 095) ma menu po lewej i części ekranu obok siebie; lista ćwiczeń zostaje w jednej kolumnie, a tekst 12 i 13 px rośnie o 1 px. Margines ekranu 20 px. Główna akcja jest w zasięgu kciuka: dolny pasek albo pełna szerokość karty. Elementy przyklejone do dołu uwzględniają `safe-area`.
 
 **The 44 Rule.** Każdy element do dotknięcia ma pole co najmniej 44×44 (#168). Mniejszy wygląd dostaje `hit-44`, a pola sąsiadów na siebie nie nachodzą.
 

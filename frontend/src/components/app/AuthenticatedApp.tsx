@@ -13,6 +13,7 @@ import {
   MainLayout,
   BottomNavigation,
   NavigationDrawer,
+  SideNavigation,
 } from "@/components";
 import {
   HomeScreen,
@@ -29,13 +30,14 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { PlansScreen, PlanEditScreen, PlanFormScreen, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { CoachInviteLink, CoachPanel, forgetIsCoach, PlanChangedCard, useCoachNotices } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
+import { useWide } from "@/hooks/useWide";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import { PLAN_GONE } from "@/utils/planGone";
 import { showToast } from "@/utils/toast";
@@ -116,6 +118,11 @@ export function AuthenticatedApp({
   const [keptState] = useState(() => new Map<string, unknown>());
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [editingPlan, setEditingPlan] = useState<WorkoutPlan | null>(null);
+  const wide = useWide();
+  // The three-column planner (ADR 095), chosen when a plan is opened: narrowing the window must not drop its changes.
+  const [planner, setPlanner] = useState(false);
+  // The workout shown beside the history on a computer; null = the newest.
+  const [historyPick, setHistoryPick] = useState<string | null>(null);
   // The plan with days open in "Edytuj plan" (ADR 068); the plan form returns there instead of to Plany.
   const [editingProgramId, setEditingProgramId] = useState<string | null>(null);
   // A new plan still without days (ADR 070): its name, until its first day is saved.
@@ -347,6 +354,43 @@ export function AuthenticatedApp({
     />
   );
 
+  /** Historia on a computer (ADR 095): the list and the chosen workout side by side, each scrolling on its own. */
+  const renderHistory = () => {
+    const chosen = historyPick ? getWorkout(historyPick) : undefined;
+    const shown = chosen ?? workouts.filter((w) => w.status === "COMPLETED").sort((a, b) => b.workoutDate.localeCompare(a.workoutDate))[0];
+    return (
+      <div className="grid grid-cols-[minmax(340px,440px)_minmax(0,1fr)] h-full">
+        <div className="min-h-0 overflow-y-auto gg-scroll" style={{ borderRight: "1px solid var(--gg-border)" }}>
+          <TrainingsScreen
+            selectedId={shown?.id}
+            onSelectWorkout={(id) => {
+              if (getWorkout(id)?.status === "COMPLETED") return setHistoryPick(id);
+              setSelectedWorkoutId(id);
+              setScreen("workout-detail");
+            }}
+          />
+        </div>
+        <div data-scroller className="min-h-0 overflow-y-auto gg-scroll pb-8">
+          {shown && (
+            <WorkoutDetailScreen
+              key={shown.id}
+              embedded
+              workoutId={shown.id}
+              onBack={() => setHistoryPick(null)}
+              onCreateNewExercise={() => {
+                setSelectedWorkoutId(shown.id);
+                setAddExerciseOrigin("workout-detail");
+                setScreen("add-exercise");
+              }}
+              pendingExerciseId={null}
+              onExerciseAdded={() => undefined}
+            />
+          )}
+        </div>
+      </div>
+    );
+  };
+
   const renderScreen = () => {
     if (screen === "workout-detail") {
       // getWorkout resolves a temp id through the id mapping: once an
@@ -451,6 +495,24 @@ export function AuthenticatedApp({
       return <BodyWeightScreen onBack={goBack} />;
     }
 
+    if (planner && ((screen === "plan-edit" && editingProgramId) || (screen === "plan-form" && editingPlan))) {
+      return (
+        <PlanWorkspace
+          target={screen === "plan-edit" ? { programId: editingProgramId! } : { planId: editingPlan!.id }}
+          draftName={draftProgramName}
+          onBack={goBack}
+          onCreated={() => setDraftProgramName(null)}
+          onOpenWorkout={(workoutId) =>
+            requestLeave(() => {
+              closePlanEdit();
+              setEditingPlan(null);
+              setSelectedWorkoutId(workoutId);
+              setScreen("workout-detail");
+            })}
+        />
+      );
+    }
+
     if (screen === "plan-edit" && editingProgramId) {
       return (
         <PlanEditScreen
@@ -518,6 +580,7 @@ export function AuthenticatedApp({
         );
       // Historia and Statystyki are two views of the Treningi tab (ADR 057).
       case "trainings":
+        if (wide) return renderHistory();
         return (
           <>
             <TrainingsSwitch value="trainings" onChange={changeTab} />
@@ -550,17 +613,20 @@ export function AuthenticatedApp({
             onStartWorkout={handleStartFromPlan}
             onCreatePlan={(name) => {
               // "+ Nowy plan" (ADR 070): "Edytuj plan" of a new plan without days; nothing is saved until its first day.
+              setPlanner(wide);
               setEditingProgramId(crypto.randomUUID());
               setDraftProgramName(name);
               setScreen("plan-edit");
             }}
             onEditPlan={(plan) => {
+              setPlanner(wide);
               setPlanDraft(null);
               setEditingPlan(plan);
               setEditingProgramId(null);
               setScreen("plan-form");
             }}
             onEditProgram={(programId) => {
+              setPlanner(wide);
               setEditingProgramId(programId);
               setDraftProgramName(null);
               setScreen("plan-edit");
@@ -586,6 +652,22 @@ export function AuthenticatedApp({
     }
   };
 
+  // The open active workout has its own bottom bar with its actions instead of the tabs (#206).
+  // Compared by the resolved workout: a workout started offline keeps its temp id here after sync swaps in the
+  // server id, and the tabs would then stack on top of the action bar.
+  const inActiveWorkout =
+    screen === "workout-detail" && !!activeWorkoutId && !!selectedWorkoutId &&
+    (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId);
+
+  const syncChip = (
+    <SyncStatusChip
+      pending={pendingSyncCount}
+      online={isOnline}
+      className={wide ? "justify-center min-[1400px]:justify-start min-[1400px]:px-3 py-1" : undefined}
+      onOpenMenu={!wide && MAIN_SCREENS.includes(screen) ? () => setIsDrawerOpen(true) : undefined}
+    />
+  );
+
   return (
     <KeptStateContext.Provider value={keptState}>
     <MainLayout
@@ -596,11 +678,7 @@ export function AuthenticatedApp({
             {/* In a workout the chip says it already, and the number pad needs the room (#479). */}
             {!isOnline && screen !== "workout-detail" && <ConnectionStatusBanner />}
             <UpdateBanner />
-            <SyncStatusChip
-              pending={pendingSyncCount}
-              online={isOnline}
-              onOpenMenu={MAIN_SCREENS.includes(screen) ? () => setIsDrawerOpen(true) : undefined}
-            />
+            {!wide && syncChip}
             {failedSyncOperations.length > 0 && (
               <SyncFailureBanner
                 operations={failedSyncOperations}
@@ -612,8 +690,21 @@ export function AuthenticatedApp({
           </>
         )
       }
+      sidebar={
+        wide && (
+          <SideNavigation
+            activeTab={activeTab}
+            onNavigate={changeTab}
+            onTrain={handleAddWorkoutClick}
+            activeWorkout={activeWorkout}
+            status={syncChip}
+            synced={isOnline && pendingSyncCount === 0}
+          />
+        )
+      }
+      floatingBar={!wide || inActiveWorkout}
       drawer={
-        <NavigationDrawer
+        !wide && <NavigationDrawer
           isOpen={isDrawerOpen}
           onOpen={() => setIsDrawerOpen(true)}
           onClose={() => setIsDrawerOpen(false)}
@@ -624,11 +715,7 @@ export function AuthenticatedApp({
         />
       }
       bottomBar={
-        // The open active workout has its own bottom bar with its actions instead of the tabs (#206).
-        // Compared by the resolved workout: a workout started offline keeps its temp id here after sync swaps in the
-        // server id, and the tabs would then stack on top of the action bar.
-        screen === "workout-detail" && !!activeWorkoutId && !!selectedWorkoutId &&
-        (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId) ? null : (
+        wide || inActiveWorkout ? null : (
         <BottomNavigation
           activeTab={activeTab}
           onTabChange={changeTab}

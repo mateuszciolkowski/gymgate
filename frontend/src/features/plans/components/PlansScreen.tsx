@@ -194,7 +194,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   return (
     <>
-    <div className="px-5 pt-5 screen-enter">
+    <div className="px-5 pt-5 screen-enter max-w-2xl mx-auto wide:max-w-[1000px] wide:px-8">
       {/* Header */}
       <div ref={topRef} className="mb-4 flex items-center justify-between gap-3">
         <h1
