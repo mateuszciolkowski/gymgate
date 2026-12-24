@@ -72,13 +72,14 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   // Bin or swipe: no question, the toast offers "Cofnij" instead (ADR 023).
   const handleDeleteExercise = useCallback((itemId: string) => handleDeleteSet(itemId, null), [handleDeleteSet]);
 
-  // "Zamień" (#295): the item goes, the chosen exercise is added at the end; both optimistic and queued offline.
+  // "Zamień" (#295): the chosen exercise takes the place of the item; both optimistic and queued offline.
   const handleSwapExercise = useCallback(
     async (itemId: string, exerciseId: string) => {
       try {
         const others = (workoutRef.current?.items ?? []).filter((i) => i.id !== itemId).map((i) => i.exerciseId);
+        const order = workoutRef.current?.items.find((i) => i.id === itemId)?.orderInWorkout;
         const entries = entriesFor?.(exerciseId, others) ?? [{ exerciseId }];
-        const addAll = async () => { for (const entry of entries) await addExercise(entry.supersetGroup ? entry : { exerciseId: entry.exerciseId }); };
+        const addAll = async () => { for (const [i, entry] of entries.entries()) await addExercise({ exerciseId: entry.exerciseId, ...(entry.supersetGroup ? { supersetGroup: entry.supersetGroup } : {}), ...(i === 0 && order ? { order } : {}) }); };
         await Promise.all([deleteExercise(itemId), addAll()]);
       } catch (error) {
         if (error instanceof WorkoutNotFoundError) {

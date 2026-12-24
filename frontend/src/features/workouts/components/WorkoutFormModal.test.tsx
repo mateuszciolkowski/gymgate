@@ -51,7 +51,10 @@ describe("WorkoutFormModal", () => {
   it("00:30 Polish time: today is the default day and is sent with the current local time (issue #189)", async () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    const options = screen.getByRole("button", { name: "Data i siłownia" });
+    expect([options.getAttribute("aria-expanded"), options.querySelector("svg")!.getAttribute("class")]).toEqual(["false", expect.not.stringContaining("rotate-180")]);
     fireEvent.click(screen.getByText("Data i siłownia"));
+    expect([options.getAttribute("aria-expanded"), options.querySelector("svg")!.getAttribute("class")]).toEqual(["true", expect.stringContaining("rotate-180")]);
     const input = document.getElementById("workout-date-input") as HTMLInputElement;
     expect(input.value).toBe("2026-07-15");
     expect(input.max).toBe("2026-07-15");

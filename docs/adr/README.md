@@ -102,8 +102,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 093 | [Historia shows weeks with the goal result and records](093-history-by-weeks-with-goal-and-records.md) (supersedes 078 in part) |
 | 094 | [A set is typed in one panel at the bottom of the screen](094-set-entry-in-one-bottom-panel.md) (supersedes 080 in part) |
 | 095 | [On a computer the PWA has its own layout, with a three-column planner](095-computer-layout-of-the-pwa.md) |
+| 096 | [The drop note stands out, and the second set says "Poprzednia seria"](096-weaker-note-is-visible-and-second-set-is-named.md) (supersedes 088 and 047 in part) |
 
-Next free number: 096
+Next free number: 097
 
 ---
 
@@ -214,5 +215,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 093 | [Historia pokazuje tygodnie z wynikiem celu i rekordy](093-history-by-weeks-with-goal-and-records.md) (częściowo zastępuje 078) |
 | 094 | [Serię wpisuje się w jednym panelu na dole ekranu](094-set-entry-in-one-bottom-panel.md) (częściowo zastępuje 080) |
 | 095 | [Na komputerze PWA ma własny układ, z planerem w trzech kolumnach](095-computer-layout-of-the-pwa.md) |
+| 096 | [Notatka o spadku jest widoczna, a druga seria mówi „Poprzednia seria”](096-weaker-note-is-visible-and-second-set-is-named.md) (częściowo zastępuje 088 i 047) |
 
-Następny wolny numer: 096
+Następny wolny numer: 097

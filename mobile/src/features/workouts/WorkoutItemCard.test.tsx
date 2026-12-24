@@ -77,7 +77,7 @@ describe("WorkoutItemCard", () => {
     const mk = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" });
     const p = props();
     const { unmount } = await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1)] }} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Jak ostatnio62,5 kg × 7");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Poprzednia seria62,5 kg × 7");
     await unmount();
     await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1), mk(2), mk(3)] }} />);
     expect(screen.queryByTestId("set-choices")).toBeNull();
@@ -273,7 +273,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await unmount();
     enable({ sets: { e1: 4 } });
     await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history, item: { ...item, sets: logged(4) } })} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Jak ostatnio60 kg × 10");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Poprzednia seria60 kg × 10");
   });
 
   it("header shows progress towards the planned sets and marks it done (#304)", async () => {

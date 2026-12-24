@@ -1,5 +1,5 @@
 {
-  "_comment": "Exercise search box: the query matches the name, a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, A-Z, but those whose name holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
+  "_comment": "Exercise search box: the query matches the name, another name of the exercise (aliases, #497: 'rdl', 'ohp', English names), a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, the most done first (uses: finished workouts per name, #505), then A-Z, but those whose name (or another name) holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
   "cases": [
     {
       "name": "Podciąganie",
@@ -95,6 +95,78 @@
         "HAMSTRINGS"
       ],
       "query": "tyl uda",
+      "expected": true
+    },
+    {
+      "name": "Martwy ciąg rumuński",
+      "muscleGroups": [
+        "HAMSTRINGS"
+      ],
+      "query": "rdl",
+      "expected": true
+    },
+    {
+      "name": "Martwy ciąg rumuński",
+      "muscleGroups": [
+        "HAMSTRINGS"
+      ],
+      "query": "Romanian deadlift",
+      "expected": true
+    },
+    {
+      "name": "Martwy ciąg klasyczny",
+      "muscleGroups": [
+        "LOWER_BACK"
+      ],
+      "query": "deadlift",
+      "expected": true
+    },
+    {
+      "name": "Wyciskanie sztangi nad głowę",
+      "muscleGroups": [
+        "SHOULDERS"
+      ],
+      "query": "ohp",
+      "expected": true
+    },
+    {
+      "name": "Wyciskanie hantli na ławce skośnej",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "incline hantle",
+      "expected": false
+    },
+    {
+      "name": "Wyciskanie hantli na ławce skośnej",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "incline hantli",
+      "expected": true
+    },
+    {
+      "name": "Moje wiosłowanie hantlem",
+      "muscleGroups": [
+        "BACK"
+      ],
+      "query": "dumbbell row",
+      "expected": true
+    },
+    {
+      "name": "Uginanie nóg leżąc",
+      "muscleGroups": [
+        "HAMSTRINGS"
+      ],
+      "query": "biceps",
+      "expected": false
+    },
+    {
+      "name": "Rozpiętki na maszynie",
+      "muscleGroups": [
+        "CHEST"
+      ],
+      "query": "butterfly",
       "expected": true
     }
   ],
@@ -305,6 +377,138 @@
       "expected": [
         "Wiosłowanie sztangą",
         "Prostowanie nóg"
+      ]
+    },
+    {
+      "name": "another name counts as the name: before one that only looks like it",
+      "query": "rdl",
+      "exercises": [
+        {
+          "name": "Hantle ardl",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Aaa rdel",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Martwy ciąg rumuński",
+          "muscleGroups": [
+            "HAMSTRINGS"
+          ],
+          "primaryMuscleGroups": [
+            "HAMSTRINGS"
+          ]
+        }
+      ],
+      "expected": [
+        "Hantle ardl",
+        "Martwy ciąg rumuński",
+        "Aaa rdel"
+      ]
+    },
+    {
+      "name": "the most done first, then A-Z; what was asked for still beats how often",
+      "query": "wyciskanie",
+      "uses": {
+        "Wyciskanie sztangi": 12,
+        "Wyciskanie hantli": 3,
+        "Wyciskenie gumą": 50
+      },
+      "exercises": [
+        {
+          "name": "Wyciskanie gilotynowe",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Wyciskanie hantli",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Wyciskenie gumą",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Wyciskanie sztangi",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Wyciskanie Arnolda",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        }
+      ],
+      "expected": [
+        "Wyciskanie sztangi",
+        "Wyciskanie hantli",
+        "Wyciskanie Arnolda",
+        "Wyciskanie gilotynowe",
+        "Wyciskenie gumą"
+      ]
+    },
+    {
+      "name": "without a query the most done come first too",
+      "query": "",
+      "uses": {
+        "Plank": 2
+      },
+      "exercises": [
+        {
+          "name": "Brzuszki",
+          "muscleGroups": [
+            "ABS"
+          ],
+          "primaryMuscleGroups": [
+            "ABS"
+          ]
+        },
+        {
+          "name": "Plank",
+          "muscleGroups": [
+            "ABS"
+          ],
+          "primaryMuscleGroups": [
+            "ABS"
+          ]
+        }
+      ],
+      "expected": [
+        "Plank",
+        "Brzuszki"
       ]
     }
   ]

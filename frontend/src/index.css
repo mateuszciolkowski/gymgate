@@ -1486,6 +1486,14 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   }
 }
 
+/* ─── SET PANEL ─────────────────────────────────────────── */
+/* The value picked for typing over is marked in the theme's accent, not the system blue (#503). */
+.gg-set-input { caret-color: var(--gg-a1); }
+.gg-set-input::selection {
+  background: color-mix(in srgb, var(--gg-a1) 38%, transparent);
+  color: var(--gg-text);
+}
+
 /* ─── MOBILE TOUCH OPTIMIZATIONS ────────────────────────── */
 @media (max-width: 768px) {
   button, a, input:where(:not([type="checkbox"])), select, textarea {

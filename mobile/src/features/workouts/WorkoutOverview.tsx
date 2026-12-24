@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import type { Workout, WorkoutItem } from "@/domain/types";
+import type { WorkoutRecord } from "@/domain/workoutSummary";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { useTheme } from "@/theme";
 import { WorkoutMuscleMap } from "@/ui";
@@ -11,11 +12,14 @@ import { WorkoutSummaryCard } from "./WorkoutSummaryCard";
 /** Under the top bar: the notes and a missing plan exercise while in progress; summary card and muscle map once finished (PWA WorkoutOverview). */
 export function WorkoutOverview({
   workout,
+  records,
   items,
   planBanner,
   onOpenNotes,
 }: {
   workout: Workout;
+  /** Records set in this workout, once it is finished (#501). */
+  records: readonly WorkoutRecord[];
   /** The visible items, for the muscle map. */
   items: WorkoutItem[];
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
@@ -26,7 +30,7 @@ export function WorkoutOverview({
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} onOpenNotes={onOpenNotes} />
+        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={items} gender={loadBodyGender()} />
       </>

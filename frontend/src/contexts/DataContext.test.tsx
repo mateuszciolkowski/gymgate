@@ -515,6 +515,31 @@ describe("DataContext.addExerciseToWorkout", () => {
     expect(sentBody).toEqual({ exerciseId: "e1", clientId: expect.stringMatching(/^temp_item_/) });
   });
 
+  it("a given place is shown at once and sent; without one the exercise goes after the highest place (#295)", async () => {
+    const two = [{ ...exercise, id: "e2", name: "Bench" }, { ...exercise, id: "e3", name: "Row" }];
+    const item = (id: string, e: typeof exercise, orderInWorkout: number) => ({ id, workoutId: "w1", exerciseId: e.id, orderInWorkout, notes: null, previousNote: null, exercise: e, sets: [] });
+    const full = { ...workout, items: [item("i2", two[0]!, 2), item("i3", two[1]!, 3)] };
+    let n = 0;
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      const u = String(url);
+      if ((opts as RequestInit | undefined)?.method === "POST") return Promise.resolve(makeRes(201, { data: { id: `real-${++n}`, sets: [] } }));
+      if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
+      if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: full }));
+      if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [full] }));
+      if (u.includes("/api/exercises")) return Promise.resolve(makeRes(200, { data: [exercise, ...two] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.workouts[0]?.items).toHaveLength(2));
+    await act(async () => {
+      await result.current.addExerciseToWorkout("w1", "e1", undefined, null, 1);
+      await result.current.addExerciseToWorkout("w1", "e1");
+    });
+    const bodies = mockedFetch.mock.calls.filter(([url, opts]) => String(url).endsWith("/api/workouts/w1/exercises") && (opts as RequestInit | undefined)?.method === "POST").map(([, opts]) => JSON.parse((opts as RequestInit).body as string).orderInWorkout);
+    expect(bodies).toEqual([1, undefined]);
+    expect(result.current.workouts[0]!.items.map((i) => i.orderInWorkout)).toEqual([2, 3, 1, 4]);
+  });
+
   it("addExercisesToWorkout adds all at once, in order, and queues each with its own client id (ADR 076)", async () => {
     const second = { ...exercise, id: "e2", name: "Bench" };
     mockedFetch.mockImplementation((url: unknown) => {

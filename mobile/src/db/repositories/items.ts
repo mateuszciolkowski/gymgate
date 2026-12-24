@@ -47,7 +47,7 @@ export function addItem(ctx: Ctx, workoutId: string, exerciseId: string, machine
 }
 
 /** Without `machine` the item starts on the machine last used for the exercise at this gym (every create path). */
-function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup: string | null = null): ItemRow {
+function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, given?: ItemMachine, supersetGroup: string | null = null, order?: number): ItemRow {
   requireWorkout(tx, workoutId);
   if (!tx.select({ id: exercises.id }).from(exercises).where(eq(exercises.id, exerciseId)).get()) {
     throw new NotFoundLocalError("Nie znaleziono ćwiczenia");
@@ -63,7 +63,7 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
     id: ctx.newId(),
     workoutId,
     exerciseId,
-    orderInWorkout: maxOrder + 1,
+    orderInWorkout: order ?? maxOrder + 1,
     notes: null,
     previousNote: takePendingNote(tx, exerciseId),
     gymMachineId: machine?.gymMachineId ?? null,
@@ -86,7 +86,7 @@ function insertItem(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId:
 
 /**
  * "Zamień" (#295): an exercise without sets becomes another choice of its plan slot. One transaction: `item.delete`
- * of the current item, then `item.add` of the chosen exercise at the end of the workout.
+ * of the current item, then `item.add` of the chosen exercise in its place.
  */
 export function swapItem(ctx: Ctx, itemId: string, exerciseId: string): ItemRow {
   return act(ctx, (tx, at) => {
@@ -103,7 +103,7 @@ export function swapItem(ctx: Ctx, itemId: string, exerciseId: string): ItemRow 
     deleteItemRows(tx, itemId);
     emit(ctx, tx, at, "item.delete", "item", itemId, { id: itemId });
     // The alternative takes the plan slot's pairing; the partner is added when it is not in the workout (#341).
-    return addWithPair(ctx, tx, at, item.workoutId, exerciseId, false)[0]!;
+    return addWithPair(ctx, tx, at, item.workoutId, exerciseId, false, item.orderInWorkout)[0]!;
   });
 }
 
@@ -195,11 +195,11 @@ export function addExercisesWithPairs(ctx: Ctx, workoutId: string, exerciseIds: 
   return act(ctx, (tx, at) => exerciseIds.flatMap((id) => addWithPair(ctx, tx, at, workoutId, id, true)));
 }
 
-function addWithPair(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, skipPresent: boolean): ItemRow[] {
+function addWithPair(ctx: Ctx, tx: Db, at: string, workoutId: string, exerciseId: string, skipPresent: boolean, order?: number): ItemRow[] {
   const present = tx.select({ id: workoutItems.exerciseId }).from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).all().map((r) => r.id);
   if (skipPresent && present.includes(exerciseId)) return [];
-  return exercisesToAdd(workoutPlanItems(tx, workoutId), exerciseId, present).map((e) =>
-    insertItem(ctx, tx, at, workoutId, e.exerciseId, undefined, e.supersetGroup),
+  return exercisesToAdd(workoutPlanItems(tx, workoutId), exerciseId, present).map((e, i) =>
+    insertItem(ctx, tx, at, workoutId, e.exerciseId, undefined, e.supersetGroup, i === 0 ? order : undefined),
   );
 }
 

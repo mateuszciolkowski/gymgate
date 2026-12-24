@@ -268,6 +268,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.getByText(/^75 kg, wcześniej 80 kg\..*wrócić do 80 kg\.$/)).toBeOnTheScreen();
     const color = (text: string | RegExp) => StyleSheet.flatten(screen.getByText(text).props.style).color;
     expect(color("Ostatnio słabiej: Wyciskanie leżąc")).toBe(themes.dark.colors.text); // not an error of the app (ADR 088)
+    expect(screen.getByTestId("dip-note")).toHaveStyle({ backgroundColor: themes.dark.colors.surface2 }); // stands out from the cards (#511, ADR 096)
     await first.unmount();
     mockData.workouts = fixture.dip[2].workouts as never;
     await renderThemed(<HomeScreen />);

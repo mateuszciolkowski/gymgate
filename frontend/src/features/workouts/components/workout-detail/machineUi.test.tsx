@@ -314,7 +314,7 @@ describe("machine UI in the workout (#304)", () => {
     const second = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Dobiorę sam"));
     second.rerender(card({ ...withStats, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() }));
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio30 kg × 9");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Poprzednia seria30 kg × 9");
   });
 
   it("'Przełożenie jak zwykle' stores it on the item; only offered when it makes sense", () => {

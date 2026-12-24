@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Modal } from "./Modal";
 import { Switch } from "./Switch";
 import { BottomNavigation } from "@/components/navigation/BottomNavigation";
@@ -19,6 +19,18 @@ describe("touch targets (#168)", () => {
       .filter(([f, src]) => !/\.test\.tsx$/.test(f) && /minHeight:\s*0\b/.test(src))
       .map(([f]) => f);
     expect(offenders).toEqual([]);
+  });
+
+  it("a Switch toggles once from its text and once from the switch itself, never when disabled", () => {
+    const onChange = vi.fn();
+    const { rerender } = render(<Switch checked={false} onChange={onChange} label="Publiczny" description="Opis" />);
+    fireEvent.click(screen.getByText("Opis"));
+    expect(onChange.mock.calls).toEqual([[true]]);
+    fireEvent.click(screen.getByRole("switch"));
+    expect(onChange).toHaveBeenCalledTimes(2);
+    rerender(<Switch checked={false} disabled onChange={onChange} label="Publiczny" description="Opis" />);
+    fireEvent.click(screen.getByText("Opis"));
+    expect(onChange).toHaveBeenCalledTimes(2);
   });
 
   it("Modal close button and Switch keep a 44px hit area", () => {

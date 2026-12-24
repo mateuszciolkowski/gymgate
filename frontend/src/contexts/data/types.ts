@@ -77,6 +77,8 @@ export interface DataContextType {
     machine?: ItemMachine,
     /** Superset group of the plan pair the exercise belongs to (#341). */
     supersetGroup?: string | null,
+    /** Its place in the workout; the end when left out. */
+    order?: number,
   ) => Promise<void>;
   /** Several exercises at once, in order, each with its superset group (ADR 076). */
   addExercisesToWorkout: (

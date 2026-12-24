@@ -2,7 +2,7 @@ import { Fragment, useState, useMemo, type ReactNode } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
-import { doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
+import { byUse, doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { SearchField } from "@/components/ui";
@@ -52,6 +52,7 @@ export function ExerciseList({
   const { user } = useAuth();
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
   const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
+  const uses = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.totalWorkouts])), [allStats]);
 
   const exercises = useMemo(() => allExercises.filter((ex) => exerciseHasMuscle(ex, picked)), [allExercises, picked]);
 
@@ -72,12 +73,12 @@ export function ExerciseList({
       list = list.filter((ex) => String(ex.creator?.id) === String(user.id));
     }
 
-    // Primary-group matches first, then secondary-only ones; A-Z inside.
+    // Primary-group matches first, then secondary-only ones; the most done first inside (#505), then A-Z.
     const rank = new Map(list.map((ex) => [ex, exerciseRank(ex, searchQuery, picked)]));
-    list.sort((a, b) => rank.get(a)! - rank.get(b)! || a.name.localeCompare(b.name, "pl"));
+    list.sort((a, b) => rank.get(a)! - rank.get(b)! || byUse(uses)(a, b));
     // "Wykonywane": only done exercises, last done first (#304).
     return onlyDone ? doneExercises(list, lastUsed) : list;
-  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, given, mode, picked, onlyDone, lastUsed]);
+  }, [exercises, excludeExerciseIds, searchQuery, showOnlyMyExercises, user, given, mode, picked, onlyDone, lastUsed, uses]);
 
   // For an alternative: other versions, then exercises on the same main muscles, each within the current results.
   const { versions, similar } = useMemo(() => {

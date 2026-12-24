@@ -48,7 +48,10 @@ export const Switch = memo(function Switch({
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
+      onClick={(e) => {
+        e.stopPropagation(); // the row around it toggles too
+        onChange(!checked);
+      }}
       className="hit-44 relative flex-shrink-0 rounded-full border-none cursor-pointer transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
       style={{
         width: 48,
@@ -75,8 +78,10 @@ export const Switch = memo(function Switch({
   }
 
   return (
+    // The whole row takes the tap; the keyboard and screen readers have the button.
     <div
-      className={`flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
+      onClick={disabled ? undefined : () => onChange(!checked)}
+      className={`${disabled ? "" : "cursor-pointer "}flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
       style={{
         background: getContainerBg(),
         border: getContainerBorder(),

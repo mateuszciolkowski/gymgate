@@ -113,6 +113,8 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
       expect(weeks()[1]).toHaveTextContent("7–13 grudnia1 z 2");
       expect(screen.getAllByTestId("workout-records")).toHaveLength(1);
       expect(screen.getByTestId("workout-card-a")).toHaveTextContent(/1 rekord/);
+      expect(screen.getAllByTestId("workout-record-names")).toHaveLength(1);
+      expect(screen.getByTestId("workout-record-names")).toHaveTextContent(all[0]!.items[0]!.exercise.name);
       await press("history-filters-toggle");
       await press("history-period-month");
       expect(weeks()[0]).toHaveTextContent("Ten tydzień");
