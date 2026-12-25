@@ -140,6 +140,10 @@ localStore    – IndexedDB wrapper (stores: workouts, exercises, stats, plans, 
 
 Navigation is based on a custom `useNavigation` hook and `useState<Screen>` – no React Router. Screens: `trainings`, `workout-detail`, `exercises`, `add-exercise`, `edit-exercise`, `stats`, `stats-exercise-detail`, `menu`.
 
+## Landing page (`landing/`)
+
+A static page in Polish that presents GymGate: `index.html`, `style.css` and `page.js`, with no build step and no dependency. Screens in `landing/media/` are the real app with made-up data. It is not deployed anywhere yet; to look at it, serve the folder with any static server that supports byte ranges (the film needs them).
+
 ## Native App Architecture
 
 The native app (`mobile/`, Expo + React Native) is the second production client on the same backend, database and accounts as the PWA. Rules for working on two clients: [`areas/two-clients.md`](./areas/two-clients.md).
