@@ -224,6 +224,22 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
+  it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", async () => {
+    mockData.workouts = [...mockData.workouts, { ...doneOn("x", "2026-12-20T08:00:00.000Z"), workoutPlanId: null }];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/^Dziś.*Trening zrobiony.*Następnym razem: Ręce$/);
+    expect(screen.queryByTestId("home-active-plan")).toBeNull();
+    expect(screen.queryByText("Rozpocznij trening")).toBeNull();
+  });
+
+  it("after a finished workout today without an active plan the quick start waits too (#526)", async () => {
+    mockData.workouts = [doneOn("fav", "2026-12-20T08:00:00.000Z")];
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/Trening zrobiony$/);
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+  });
+
   it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never today's day", async () => {
     // Ręce is extra and first in day order: Góra, Dół, then Ręce; after Dół the rotation wraps to Góra.
     mockData.plans = [{ ...day("d3", "Ręce", 0), dayOptional: true }, day("d1", "Góra", 1), day("d2", "Dół", 2)];

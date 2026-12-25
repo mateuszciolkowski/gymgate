@@ -4,6 +4,7 @@ import { planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/utils/planDays";
+import { trainedToday } from "@/utils/workoutDates";
 import { isFavoriteGroup, programLastDone } from "@/utils/planShelf";
 import { AUDIENCE_LABEL } from "@/utils/planTabs";
 import { exercisesWord } from "@/utils/plural";
@@ -236,7 +237,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
                   {!mine ? (
                     canEdit && <PlanMenu title={d.name} actions={rowActions(d)} onNewVersion={() => onNewVersion(d)} />
                   ) : d === today ? (
-                    programId && <span className="px-2 text-[13px] font-bold shrink-0" style={{ color: "var(--gg-a2)" }}>Dziś</span>
+                    programId && <span className="px-2 text-[13px] font-bold shrink-0" style={{ color: "var(--gg-a2)" }}>{trainedToday(workouts) ? "Następny" : "Dziś"}</span>
                   ) : (
                     <button
                       type="button"

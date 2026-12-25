@@ -11,7 +11,7 @@ import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTrackin
 import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
-import { planLabel } from "@/utils/workoutDates";
+import { planLabel, trainedToday } from "@/utils/workoutDates";
 import { StarterPlanCard } from "./StarterPlanCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
@@ -58,7 +58,8 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
- * workout in progress, today's day of the active plan (ADR 067), the starter plan or the favourite plans; then the
+ * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
+ * starter plan or the favourite plans; then the
  * achievements with today's weight and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  */
 export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans, coachNews }: HomeScreenProps) {
@@ -110,6 +111,18 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
             </span>
           </div>
           <DraftWorkoutCard workout={draft} onClick={() => onSelectWorkout(draft.id)} />
+        </section>
+      ) : trainedToday(workouts) ? (
+        <section className="gg-card gg-look-card p-4 mb-6" data-testid="done-today">
+          <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>Dziś</div>
+          <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>
+            Trening zrobiony
+          </h2>
+          {active && nextPlan && (
+            <p className="text-[13px] m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>
+              Następnym razem: {dayTitle(nextPlan)}
+            </p>
+          )}
         </section>
       ) : active ? (
         <section className="mb-6" data-testid="active-plan">
