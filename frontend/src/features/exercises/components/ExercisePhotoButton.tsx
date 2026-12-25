@@ -54,8 +54,9 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, s
       </button>
 
       {createPortal(
-        <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title={exerciseName} maxWidth="md">
-          <div className="flex flex-col gap-3">
+        <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title={exerciseName} maxWidth={sorted.length > 1 ? "wide" : "md"}>
+          {/* One under another on a phone, side by side where there is room. */}
+          <div className="grid gap-3 md:grid-flow-col md:auto-cols-fr md:gap-4">
             {sorted.map((photo) => (
               <div key={photo.id}>
                 {photos.length > 1 && (
