@@ -128,7 +128,7 @@ document.querySelectorAll('.story').forEach(story => {
 })
 
 // The row of phones first stands still with a whole phone in view, then moves sideways with the scroll; the long screen scrolls when its phone is in the middle.
-{
+if ($('.tour')) {
   const tour = $('.tour'), track = $('.track', tour)
   track.querySelectorAll('.glass').forEach(g => g.insertAdjacentHTML('beforeend', BAR))
   const move = () => {
@@ -144,31 +144,35 @@ document.querySelectorAll('.story').forEach(story => {
 }
 
 // Deadlift: scrolling lifts the bar, lockout brings the record.
-const lift = $('.lift'), ctx = $('#lift').getContext('2d'), N = 32, frames = []
-let drawn = -1
-function draw() {
-  const box = lift.getBoundingClientRect()
-  const k = calm ? 1 : Math.min(1, Math.max(0, -box.top / (box.height - innerHeight) / 0.72))
-  const f = Math.round(k * (N - 1))
-  lift.classList.toggle('up', k >= 0.97)
-  if (f === drawn || !frames[f]?.complete || !frames[f].naturalWidth) return
-  drawn = f
-  ctx.clearRect(0, 0, 900, 975)
-  ctx.drawImage(frames[f], 0, 0)
-}
-new IntersectionObserver(([e], o) => {
-  if (!e.isIntersecting) return
-  o.disconnect()
-  for (let i = 0; i < N; i++) {
-    frames[i] = new Image()
-    frames[i].onload = draw
-    frames[i].src = `media/lift/${String(i).padStart(2, '0')}.webp`
+if ($('.lift')) {
+  const lift = $('.lift'), ctx = $('#lift').getContext('2d'), N = 32, frames = []
+  let drawn = -1
+  function draw() {
+    const box = lift.getBoundingClientRect()
+    const k = calm ? 1 : Math.min(1, Math.max(0, -box.top / (box.height - innerHeight) / 0.72))
+    const f = Math.round(k * (N - 1))
+    lift.classList.toggle('up', k >= 0.97)
+    if (f === drawn || !frames[f]?.complete || !frames[f].naturalWidth) return
+    drawn = f
+    ctx.clearRect(0, 0, 900, 975)
+    ctx.drawImage(frames[f], 0, 0)
   }
-}, { rootMargin: '150% 0px' }).observe(lift)
-addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true })
-addEventListener('resize', draw)
+  new IntersectionObserver(([e], o) => {
+    if (!e.isIntersecting) return
+    o.disconnect()
+    for (let i = 0; i < N; i++) {
+      frames[i] = new Image()
+      frames[i].onload = draw
+      frames[i].src = `media/lift/${String(i).padStart(2, '0')}.webp`
+    }
+  }, { rootMargin: '150% 0px' }).observe(lift)
+  addEventListener('scroll', () => requestAnimationFrame(draw), { passive: true })
+  addEventListener('resize', draw)
+}
 
-const film = $('#film'), video = $('video', film)
-document.querySelectorAll('[data-film]').forEach(b => { b.onclick = () => { film.showModal(); video.play().catch(() => {}) } })
-film.onclose = () => video.pause()
-film.onclick = e => { if (e.target === film) film.close() }
+if ($('#film')) {
+  const film = $('#film'), video = $('video', film)
+  document.querySelectorAll('[data-film]').forEach(b => { b.onclick = () => { film.showModal(); video.play().catch(() => {}) } })
+  film.onclose = () => video.pause()
+  film.onclick = e => { if (e.target === film) film.close() }
+}

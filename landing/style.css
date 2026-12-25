@@ -25,12 +25,12 @@ section,.nav,footer{padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 .btn.small{min-height:44px;padding:0 20px;font-size:16px;background:var(--panel);color:var(--white)}.btn.small:hover{background:var(--line)}
 
 .story{position:relative;display:grid;grid-template-columns:1.1fr .9fr;column-gap:clamp(24px,5vw,80px);padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
-.beat{grid-column:1;min-height:165svh;padding:0}
+.beat{grid-column:1;min-height:125svh;padding:0}
 .hold{position:sticky;top:31svh;padding-bottom:20px}
 .hold p{margin-top:26px;font-size:clamp(1.15rem,1.6vw,1.35rem);color:var(--soft);max-width:38ch}
 .js .hold{opacity:.18;transition:opacity .4s}.js .beat.on .hold{opacity:1}
 .beat.hero{min-height:calc(100svh - 68px);display:flex;flex-direction:column;justify-content:center}
-#historia{min-height:230svh}
+#historia{min-height:170svh}
 .stage{grid-column:2;grid-row:1/span 9;position:sticky;top:68px;height:calc(100svh - 68px);overflow:hidden;margin-inline:-40px;background:radial-gradient(58% 46% at 50% 50%,#26282a 0,#0a0a0b 100%)}
 .still{display:block;width:min(74vw,320px);margin-top:28px;border-radius:42px}
 .js .still{display:none}html:not(.js) .stage{display:none}html:not(.js) .beat{min-height:0!important;padding-block:40px}html:not(.js) .hold{position:static}html:not(.js) .track{padding-inline:20px}
@@ -61,7 +61,7 @@ section,.nav,footer{padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 
 /* The real web app in a browser window: text over it, both pinned. The trainee's phone comes in front at the end. */
 .coach{grid-template-columns:minmax(0,1fr);padding-top:clamp(40px,5vw,80px)}
-.coach .beat{min-height:150svh}.coach #podglad{min-height:210svh}.coach #wyslane{min-height:230svh}
+.coach .beat{min-height:125svh}.coach #podglad{min-height:180svh}.coach #wyslane{min-height:230svh}
 .pin{grid-column:1;grid-row:1/span 9;position:sticky;top:68px;height:calc(100svh - 68px);display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(16px,3svh,32px);padding-block:clamp(10px,2.4svh,28px) clamp(14px,3svh,32px)}
 .caps{grid-area:1/1;display:grid}
 .caps .hold{grid-area:1/1;position:static;padding:0;display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,5vw,80px);align-items:end;opacity:0;transition:opacity .3s}.caps .hold.on{opacity:1}
@@ -78,7 +78,15 @@ section,.nav,footer{padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 .win .finger::before{border:0;border-radius:0;background:#fff;clip-path:polygon(12% 0,12% 82%,34% 63%,49% 97%,64% 90%,49% 57%,78% 57%);filter:none}
 .coach .stage .iph{--iw:calc(min(86cqh,680px)/2.0615);left:auto;right:max(0px,calc((100cqw - (100cqh - 38px)*1.6)/2 - 40px));top:auto;bottom:0}
 
-.tour{height:520vh;padding:0;background:var(--paper);color:var(--ink)}
+.trainer{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(28px,5vw,80px);align-items:center;padding-block:clamp(70px,9vw,130px);overflow:hidden}
+.trainer h2{font-size:clamp(2.1rem,4vw,3.6rem)}.trainer p{margin:24px 0 34px;font-size:clamp(1.1rem,1.5vw,1.3rem);color:var(--soft)}
+.shot{border-radius:16px;overflow:hidden;background:#232327;box-shadow:0 0 0 1px #3b3b41,0 40px 90px -30px #000;margin-right:calc(max(var(--pad),calc((100vw - 1280px)/2))*-.5)}
+.intro{display:grid;grid-template-columns:1.25fr .75fr;gap:clamp(24px,5vw,80px);align-items:end;padding-block:clamp(60px,9vw,130px) clamp(20px,3vw,40px)}
+.intro h1{font-size:clamp(2.7rem,6vw,5.2rem)}.intro .lead{margin-top:0}
+.nav a[aria-current]{color:var(--white)}
+.more.solo{align-items:start;padding-block:clamp(80px,10vw,140px)}.more.solo>div{padding:0}.more.solo dl{margin:0}
+
+.tour{height:400vh;padding:0;background:var(--paper);color:var(--ink)}
 .tour-pin{position:sticky;top:0;height:100svh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5svh,56px);padding-top:68px}
 .tour h2{font-size:clamp(2.1rem,4.4vw,3.7rem);max-width:30ch;margin-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 .track{display:flex;gap:clamp(40px,8vw,130px);width:max-content;padding-inline:max(var(--pad),calc((100vw - 1280px)/2));will-change:transform}
@@ -86,7 +94,7 @@ section,.nav,footer{padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 .track .iph{--iw:calc(min(100svh - 270px,62svh,660px)/2.0615)}
 .track figcaption{width:min(300px,60vw)}.track h3{font-size:clamp(1.6rem,2.500vw,2.3rem);letter-spacing:-.03em}.track p{margin-top:14px;color:var(--ink-soft);font-size:1.15rem}
 html:not(.js) .tour,.calm .tour{height:auto;padding-block:80px}html:not(.js) .tour-pin,.calm .tour-pin{position:static;height:auto;overflow-x:auto}
-.lift{background:var(--black);color:var(--white);height:300vh;padding:0}
+.lift{background:var(--black);color:var(--white);height:220vh;padding:0}
 .lift-pin{background:radial-gradient(44% 50% at 50% 64%,#17493a 0,#0a0a0b 100%);position:sticky;top:0;height:100svh;overflow:hidden;display:grid;justify-items:center;grid-template-rows:auto 1fr;padding-top:96px}
 .lift h2{text-align:center}
 .lift h2{position:relative;z-index:1}
@@ -97,7 +105,7 @@ html:not(.js) .tour,.calm .tour{height:auto;padding-block:80px}html:not(.js) .to
 .lift-note{position:absolute;left:max(var(--pad),calc(50% - 600px));top:50svh;max-width:21ch;font-size:1.25rem;font-weight:500;color:var(--soft);opacity:0;transition:opacity .5s .15s}
 .lift.up .lift-note{opacity:1}
 
-.more{background:var(--paper);color:var(--ink);display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,6vw,90px);align-items:end;padding-top:clamp(90px,11vw,150px)}
+.more{position:relative;background:var(--paper);color:var(--ink);display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,6vw,90px);align-items:end;padding-top:clamp(90px,11vw,150px)}
 .girl{width:100%;max-width:440px;height:auto;margin:0 auto 40px}
 .more>div{padding-bottom:clamp(80px,10vw,140px)}
 .more dl{margin-top:48px}
@@ -128,7 +136,7 @@ dialog svg{width:24px}
   body{font-size:17px}
   .nav{gap:12px;justify-content:space-between}.nav nav{display:none}
   .story{display:block}
-  .beat{min-height:135svh}.beat.hero{min-height:0;padding:36px 0 56px}#historia{min-height:190svh}.hold{top:61svh}
+  .beat{min-height:112svh}.beat.hero{min-height:0;padding:36px 0 56px}#historia{min-height:155svh}.hold{top:61svh}
   .cta .btn{flex:1 1 auto}
   .stage{top:60px;height:50svh;margin-inline:calc(var(--pad)*-1);z-index:2;box-shadow:0 26px 26px -10px #0a0a0b}
   .stage .iph{--iw:calc(min(47svh,560px)/2.0615*var(--z))}
@@ -136,14 +144,14 @@ dialog svg{width:24px}
   .pin .stage{margin-inline:calc(var(--pad)*-1);height:auto;box-shadow:none}
   .win{width:calc(100cqw - 20px)}.win-top{height:32px}.view{aspect-ratio:auto;height:min(100cqh - 32px,(100cqw - 20px)*1.3125)}.win .finger{width:3.4%}
   .coach .stage .iph{--iw:calc(min(94cqh,150cqw)/2.0615);right:50%;margin-right:calc(var(--iw)/-2)}
-  .tour{height:560vh}.track{gap:12vw}.track figure{flex-direction:column;align-items:flex-start;width:78vw}.track figcaption{width:auto}
+  .tour{height:430vh}.track{gap:12vw}.track figure{flex-direction:column;align-items:flex-start;width:78vw}.track figcaption{width:auto}
   .tour-pin{gap:22px}.tour h2{font-size:1.9rem}.track .iph{--iw:calc(min(48svh,520px)/2.0615);margin-inline:auto}.track h3{font-size:1.45rem}.track p{margin-top:6px;font-size:1.05rem}
-  .lift{height:260vh}.lift-pin{padding-top:92px}
+  .lift{height:210vh}.lift-pin{padding-top:92px}
   .lift canvas{height:auto;width:min(108vw,56svh);bottom:10svh}
   .badge{right:auto;left:50%;top:max(21.5svh,180px);width:max-content;margin-left:-106px;padding:10px 24px 12px}
   .badge b{font-size:1.7rem}
   .lift-note{left:var(--pad);right:var(--pad);top:auto;bottom:4svh;max-width:none;text-align:center;font-size:1.05rem}
-  .more,.faq{grid-template-columns:1fr}
+  .more,.faq,.trainer,.intro{grid-template-columns:1fr}.intro{padding-top:36px}.shot{margin-right:0}
   .girl{width:min(70vw,300px);margin:0 auto 30px;order:2}.more>div{padding-bottom:20px}
   .more dl div{grid-template-columns:1fr;gap:4px}
 }
