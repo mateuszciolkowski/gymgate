@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { WorkoutFormModal } from "./WorkoutFormModal";
 
 const state = vi.hoisted(() => ({ activePlanKey: null as string | null, workouts: [] as unknown[], days: [] as unknown[] }));
