@@ -17,3 +17,6 @@ __pycache__/
 .impeccable/*
 !.impeccable/config.json
 !.impeccable/design.json
+
+# Full-size export of the promo film; the page uses landing/media/film.mp4
+landing/gymgate-reklama.mp4

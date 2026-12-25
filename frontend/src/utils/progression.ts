@@ -1,5 +1,4 @@
 import type { SetupKey } from "./machineRatio";
-import { formatNumber } from "./numberFormat";
 import { primaryMuscles } from "./primaryMuscles";
 
 /**
@@ -47,7 +46,7 @@ export interface SuggestedSet {
   reps: number;
 }
 
-interface LoggedSet {
+export interface LoggedSet {
   setNumber: number;
   weight: string;
   repetitions: number;
@@ -301,25 +300,6 @@ export function suggestedSet(advice: ProgressionAdvice, last: LoggedSet[], setNu
   const allAtTop = Number(advice.weight) <= 0 || working.every((s) => s.repetitions >= settings.repMax);
   const reps = allAtTop ? base.repetitions + 1 : Math.max(base.repetitions, Math.min(base.repetitions + 1, settings.repMax));
   return { weight: formatWeight(Number(base.weight)), reps };
-}
-
-/** Polish title and reason of the advice. */
-export function adviceText(advice: ProgressionAdvice, weeklySets: number | null): { title: string; text: string } {
-  const kg = `${formatNumber(advice.weight)} kg`;
-  if (advice.kind === "weight") {
-    return {
-      title: "Dołóż ciężar",
-      text: `Zrób ${advice.sets} × ${kg} × ${advice.reps} powt. Ostatnio każda seria doszła do góry zakresu.`,
-    };
-  }
-  if (advice.kind === "set") {
-    return {
-      title: "Dołóż 1 serię",
-      text: `Wynik stoi od trzech treningów. Zrób ${advice.sets} ${advice.sets >= 5 ? "serii" : "serie"} zamiast ${advice.sets - 1}. Serie na tę partię w tygodniu: ${formatNumber(weeklySets ?? 0)}, cel to ok. ${WEEKLY_SETS_TARGET}.`,
-    };
-  }
-  const stay = Number(advice.weight) > 0 ? `Zostań przy ${kg} i zrób` : "Zrób";
-  return { title: "Dołóż 1 powtórzenie", text: `Ostatnie dwa treningi dały podobny wynik. ${stay} o 1 powtórzenie więcej.` };
 }
 
 export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";

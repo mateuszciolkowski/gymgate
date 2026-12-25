@@ -279,7 +279,7 @@ describe("machine UI in the workout (#304)", () => {
   it("from the second set on 'Jak ostatnio' is back after 'Dobiorę sam'", async () => {
     flags.set("machineDecision:i1", "self");
     await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() })} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Poprzednia seria30 kg × 9");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("30 kg × 9");
   });
 
   it("'Przełożenie jak zwykle' stores it on the item and closes the dialog; hidden when it makes no sense", async () => {

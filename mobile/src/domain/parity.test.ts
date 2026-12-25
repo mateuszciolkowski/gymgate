@@ -25,6 +25,7 @@ import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { editorValues, setChoices } from "./readySet";
+import { progressTip } from "./progressTip";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, progressionSettingDescription, suggestedSet } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
@@ -321,6 +322,10 @@ describe("shared parity fixtures", () => {
       expect([c.name, setChoices(c.input)]).toEqual([c.name, c.choices]);
       expect([c.name, editorValues(c.input)]).toEqual([c.name, c.editor]);
     }
+  });
+
+  it("progressTip", () => {
+    for (const c of fixture("progressTip").cases) expect([c.name, progressTip(c.input)]).toEqual([c.name, c.expected]);
   });
 
   it("progression", () => {

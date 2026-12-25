@@ -442,7 +442,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## AI. Znacznik stanu synchronizacji (#211)
 
-- [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony
+- [~] AI1 Mały znacznik na górze każdego ekranu: „Zsynchronizowano”, „N zmian czeka” (1 zmiana czeka / 2–4 zmiany czekają / 5+ zmian czeka) albo „Offline” (z liczbą zmian, jeśli jakieś czekają); czytnik ekranu ogłasza zmianę (`role="status"` + `aria-live="polite"` w PWA, `accessibilityLiveRegion="polite"` w apce); banery błędów i offline zostają — wspólny tekst `syncStatus` z fixture `shared/parity/syncStatus.json`; PWA `components/app/SyncStatusChip.tsx` (liczba z kolejki IndexedDB w `DataContext.pendingSyncCount`), apka `features/sync/SyncStatusChip.tsx` w `StatusFrame` (liczba z outboxu, `state.pending`); testy `SyncStatusChip.test.tsx` w obu klientach; wygląd na urządzeniu niesprawdzony W menu PWA na komputerze „Zsynchronizowano” się nie pokazuje: znacznik stoi tam tylko, gdy zmiany czekają albo nie ma internetu.
 
 ## AJ. Ustawienia treningowe w osobnym ekranie
 
@@ -896,3 +896,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DL2 „Usuń trening” osobno i w kolorze ostrzeżenia — PWA przeklikana w WebKit i Chromium; apka na urządzeniu niesprawdzona
 - [~] DL3 Nowe ćwiczenie: nazwa, główne mięśnie, sprzęt, reszta pod „Więcej” — `AddExerciseScreen.test.tsx` (PWA), `exercises.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] DL4 „1 z 7 ćwiczeń z planu” i pochwała dopasowana do wyniku, data ukończonego treningu raz (D-140) — fixture `summaryCheer.json`, `WorkoutSummaryModal.test.tsx`, `WorkoutSummaryCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DM. Podpowiedź na karcie ćwiczenia (ADR 097)
+
+- [~] DM1 Przed pierwszą serią ramka mówi, co dziś dołożyć i dlaczego; po serii z propozycji jedna linijka z liczbami; po „Jak ostatnio” ramki nie ma — `progressTip`, fixture `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DM2 Od drugiej serii pierwszy przycisk pokazuje same liczby, bez „Poprzednia seria” (zmienia DK5) — `WorkoutItemCard.test.tsx`, `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
