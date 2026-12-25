@@ -142,7 +142,7 @@ Navigation is based on a custom `useNavigation` hook and `useState<Screen>` – 
 
 ## Landing page (`landing/`)
 
-A static page in Polish that presents GymGate: `index.html`, `trener.html` (for coaches), `style.css` and `page.js`, with no build step and no dependency. Screens in `landing/media/` are the real app with made-up data. It is not deployed anywhere yet; to look at it, serve the folder with any static server that supports byte ranges (the film needs them).
+A static page in Polish that presents GymGate: `index.html`, `trener.html` (for coaches), `style.css` and `page.js`, with no build step and no dependency. Screens in `landing/media/` are the real app with made-up data. It is live at https://gymgate.mateuszciolkowski.pl (Coolify app `gymgate-landing`, static, redeployed after a merge to `main`); to look at it, serve the folder with any static server that supports byte ranges (the film needs them).
 
 ## Native App Architecture
 
