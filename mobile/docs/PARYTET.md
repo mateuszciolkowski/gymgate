@@ -900,3 +900,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DM. Podpowiedź na karcie ćwiczenia (ADR 097)
 
 - [~] DM1 Przed pierwszą serią ramka mówi, co dziś dołożyć i dlaczego; po serii z propozycji jedna linijka z liczbami; po „Jak ostatnio” ramki nie ma — `progressTip`, fixture `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+- [~] DM2 Od drugiej serii pierwszy przycisk pokazuje same liczby, bez „Poprzednia seria” (zmienia DK5) — `WorkoutItemCard.test.tsx`, `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

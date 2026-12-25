@@ -19,7 +19,7 @@ export function SetChoiceRow({
 }: {
   /** The set about to be added: "Seria 3". */
   setNumber: number;
-  /** "Jak ostatnio", from the second set "Poprzednia seria" (#499). */
+  /** "Jak ostatnio", from the second set only the values of the previous one (ADR 097). */
   last: ReadyValues | null;
   suggested: ReadyValues | null;
   onPickLast: () => void;
@@ -37,11 +37,11 @@ export function SetChoiceRow({
       key={testID}
       testID={testID}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${sub}`}
+      accessibilityLabel={sub ? `${label}, ${sub}` : `Zapisz ${label}`}
       onPress={onPress}
       style={[styles.button, { backgroundColor: c.surface2, borderColor: c.borderMed }]}
     >
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, { color: c.text }]}>{label}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, tabularNums, { color: c.text }]}>{label}</Text>
       {sub ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.sub, tabularNums, { color: c.textSub }]}>{sub}</Text> : null}
     </Pressable>
   );
@@ -49,7 +49,7 @@ export function SetChoiceRow({
     <View style={styles.root}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
       <View testID="set-choices" style={styles.row}>
-        {last ? button("set-choice-last", setNumber > 1 ? "Poprzednia seria" : "Jak ostatnio", values(last, unit), onPickLast) : null}
+        {last ? (setNumber > 1 ? button("set-choice-last", values(last, unit), null, onPickLast) : button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast)) : null}
         {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested) : null}
         {button(ownTestID, "Wpisz sam", `${unit} × powt.`, onOwn)}
       </View>

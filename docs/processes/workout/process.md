@@ -216,7 +216,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
   last session on that machine the client asks once per item "Zmieniłeś maszynę?".
 - The exercise card in a running workout shows the choice before the next set (#333, ADR 047):
-  "Jak ostatnio" ("Poprzednia seria" from the second set, ADR 096), "Sugerowane" (only when the progression assistant proposes something different)
+  "Jak ostatnio" (from the second set only the values of the previous one, ADR 097), "Sugerowane" (only when the progression assistant proposes something different)
   and "Wpisz sam"; the first two save in one tap, nothing is pre-selected (client-side only,
   `setChoices`, fixture `shared/parity/readySet.json`). Above the choices the assistant says what
   to add today and why before the first set, and one short line after a set done as suggested
@@ -480,7 +480,7 @@ brakujący 404.
   treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 047):
-  „Jak ostatnio” (od drugiej serii „Poprzednia seria”, ADR 096), „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
+  „Jak ostatnio” (od drugiej serii same liczby z poprzedniej, ADR 097), „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
   sam”; pierwsze dwa zapisują jednym dotknięciem, nic nie jest zaznaczone (tylko po stronie
   klienta, `setChoices`, fixture `shared/parity/readySet.json`). Nad wyborami asystent mówi przed
   pierwszą serią, co dziś dołożyć i dlaczego, a po serii zrobionej jak w propozycji pokazuje jedną
