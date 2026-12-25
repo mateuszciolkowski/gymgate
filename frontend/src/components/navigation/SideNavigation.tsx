@@ -2,6 +2,7 @@ import { memo, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/IconButton";
+import { BrandMark } from "@/components/icons/BrandMark";
 import { useLogout } from "@/hooks/useLogout";
 import { FeedbackModal } from "@/features/feedback";
 import { coachApi, useIsCoach } from "@/features/coach/coachApi";
@@ -15,7 +16,7 @@ interface SideNavigationProps {
   /** Starts a workout, or opens the one in progress. */
   onTrain: () => void;
   activeWorkout?: Workout | null;
-  /** The sync chip, which has no strip of its own here; the narrow menu shows it only when there is something to say. */
+  /** The sync chip, which has no strip of its own here; shown only when changes wait or there is no internet. */
   status?: ReactNode;
   synced?: boolean;
 }
@@ -60,7 +61,10 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
 
   return (
     <aside className="w-[92px] min-[1400px]:w-[232px] shrink-0 h-[100dvh] flex flex-col px-2 min-[1400px]:px-3.5 pt-6 pb-4 overflow-y-auto scrollbar-hide" style={{ background: "var(--gg-bg)", borderRight: "1px solid var(--gg-border)" }}>
-      <div className="px-1 min-[1400px]:px-3 pb-5 text-center min-[1400px]:text-left font-barlow font-extrabold text-[16px] min-[1400px]:text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>GymGate</div>
+      <div className="px-1 min-[1400px]:px-3 pb-5 flex flex-col min-[1400px]:flex-row items-center gap-1 min-[1400px]:gap-2.5 font-barlow font-extrabold text-[16px] min-[1400px]:text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>
+        <BrandMark size={28} />
+        GymGate
+      </div>
       <TrainButton workout={activeWorkout} onClick={onTrain} />
       <nav aria-label="Nawigacja główna" className="mt-4 flex flex-col gap-0.5">
         {items.map((item) => {
@@ -82,9 +86,14 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
       </nav>
       <div className="flex-1 min-h-6" />
       <button type="button" onClick={() => setFeedbackOpen(true)} className={row} style={{ background: "transparent", color: "var(--gg-text-muted)" }}>
+        <span className="flex shrink-0">
+          <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+          </svg>
+        </span>
         Zgłoś uwagę
       </button>
-      <div className={synced ? "max-[1399px]:hidden" : ""}>{status}</div>
+      {!synced && status}
       <div className="mt-3 pt-3 flex items-center justify-center gap-1" style={{ borderTop: "1px solid var(--gg-border)" }}>
         <div className="flex-1 min-w-0 px-2 max-[1399px]:hidden">
           <p className="m-0 text-[14px] font-semibold truncate" style={{ color: "var(--gg-text)" }}>{user ? `${user.firstName} ${user.lastName}` : ""}</p>

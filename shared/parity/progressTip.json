@@ -1,0 +1,862 @@
+{
+  "cases": [
+    {
+      "name": "assistant off: no box",
+      "input": {
+        "advice": null,
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "before the first set: more weight",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś 140\u00a0kg.",
+        "text": "Ostatnio 135\u00a0kg weszło w każdej serii. Spróbuj 140\u00a0kg\u00a0×\u00a05."
+      }
+    },
+    {
+      "name": "no suggestion on the button (unanswered machine dialog): no box",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": null,
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "suggested set done, two left",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "140",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "140\u00a0kg\u00a0×\u00a05 weszło. Jeszcze dwie takie.",
+        "text": null
+      }
+    },
+    {
+      "name": "suggested sets done, one left",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "140",
+            "repetitions": 5
+          },
+          {
+            "setNumber": 2,
+            "weight": "140",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dobrze idzie. Ostatnia seria: 140\u00a0kg\u00a0×\u00a05.",
+        "text": null
+      }
+    },
+    {
+      "name": "all planned sets done: no box",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "140",
+            "repetitions": 5
+          },
+          {
+            "setNumber": 2,
+            "weight": "140",
+            "repetitions": 5
+          },
+          {
+            "setNumber": 3,
+            "weight": "140",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "better than suggested counts too",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "142.5",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "142,5\u00a0kg\u00a0×\u00a05 weszło. Jeszcze dwie takie.",
+        "text": null
+      }
+    },
+    {
+      "name": "as last time from the start: no box",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "as last time, then as suggested: the box is back",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "140",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dobrze idzie. Ostatnia seria: 140\u00a0kg\u00a0×\u00a05.",
+        "text": null
+      }
+    },
+    {
+      "name": "suggested, then too heavy",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "140",
+            "repetitions": 5
+          },
+          {
+            "setNumber": 2,
+            "weight": "140",
+            "repetitions": 3
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś ciężej? Zostań przy 135\u00a0kg.",
+        "text": null
+      }
+    },
+    {
+      "name": "five sets left",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "140",
+          "reps": 5,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "135",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "135",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 5,
+          "repMax": 6,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "140",
+            "repetitions": 5
+          }
+        ],
+        "suggested": {
+          "weight": "140",
+          "reps": "5"
+        },
+        "limit": 6,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "140\u00a0kg\u00a0×\u00a05 weszło. Jeszcze 5 takich.",
+        "text": null
+      }
+    },
+    {
+      "name": "before the first set: one more rep",
+      "input": {
+        "advice": {
+          "kind": "reps",
+          "weight": "45",
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "45",
+          "reps": "7"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś o jedno więcej.",
+        "text": "Dwa ostatnie treningi wyszły podobnie. Zamiast 45\u00a0kg\u00a0×\u00a06 spróbuj 45\u00a0kg\u00a0×\u00a07."
+      }
+    },
+    {
+      "name": "one more rep done",
+      "input": {
+        "advice": {
+          "kind": "reps",
+          "weight": "45",
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 7
+          }
+        ],
+        "suggested": {
+          "weight": "45",
+          "reps": "7"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "45\u00a0kg\u00a0×\u00a07 weszło. Jeszcze dwie takie.",
+        "text": null
+      }
+    },
+    {
+      "name": "one more rep not reached: no box",
+      "input": {
+        "advice": {
+          "kind": "reps",
+          "weight": "45",
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 7
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "suggested": {
+          "weight": "45",
+          "reps": "7"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "one more rep without a load",
+      "input": {
+        "advice": {
+          "kind": "reps",
+          "weight": "0",
+          "sets": 2
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "0",
+            "repetitions": 8
+          },
+          {
+            "setNumber": 2,
+            "weight": "0",
+            "repetitions": 8
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "0",
+          "reps": "9"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś o jedno więcej.",
+        "text": "Dwa ostatnie treningi wyszły podobnie. Zamiast 8\u00a0powtórzeń spróbuj 9\u00a0powtórzeń."
+      }
+    },
+    {
+      "name": "first added load",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "2.5",
+          "reps": 6,
+          "sets": 2
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "0",
+            "repetitions": 8
+          },
+          {
+            "setNumber": 2,
+            "weight": "0",
+            "repetitions": 8
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "2.5",
+          "reps": "6"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś 2,5\u00a0kg.",
+        "text": "Ostatnio każda seria weszła bez obciążenia. Spróbuj 2,5\u00a0kg\u00a0×\u00a06."
+      }
+    },
+    {
+      "name": "one more set, before the first",
+      "input": {
+        "advice": {
+          "kind": "set",
+          "weight": "45",
+          "sets": 4
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": null,
+        "limit": 4,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "title": "Dziś o serię więcej.",
+        "text": "Wynik stoi od trzech treningów. Zrób 4 serie zamiast 3."
+      }
+    },
+    {
+      "name": "one more set: silent afterwards",
+      "input": {
+        "advice": {
+          "kind": "set",
+          "weight": "45",
+          "sets": 4
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "45",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 3,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 6,
+          "repMax": 8,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "45",
+            "repetitions": 6
+          }
+        ],
+        "suggested": null,
+        "limit": 4,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    }
+  ]
+}

@@ -77,7 +77,7 @@ describe("WorkoutItemCard", () => {
     const mk = (n: number) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight: "62.5", repetitions: 7, createdAt: "", updatedAt: "" });
     const p = props();
     const { unmount } = await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1)] }} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Poprzednia seria62,5 kg × 7");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("62,5 kg × 7");
     await unmount();
     await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1), mk(2), mk(3)] }} />);
     expect(screen.queryByTestId("set-choices")).toBeNull();
@@ -212,6 +212,19 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     for (const id of ["set-choice-last", "set-choice-suggested", "add-set-1"]) expect(screen.getByTestId(id).children).toHaveLength(2);
   });
 
+  it("the assistant's box: long before the first set, short after a suggested one, gone after 'Jak ostatnio' (ADR 097)", async () => {
+    enable();
+    const logged = (weight: string, repetitions: number) => ({ ...props(after(twelves, twelves)), item: { ...item, sets: [{ id: "tip1", itemId: "i1", setNumber: 1, weight, repetitions, createdAt: "", updatedAt: "" }] } });
+    const first = await renderThemed(<WorkoutItemCard {...props(after(twelves, twelves))} />);
+    expect(screen.getByTestId("progress-tip")).toHaveTextContent("Dziś 62,5 kg.Ostatnio 60 kg weszło w każdej serii. Spróbuj 62,5 kg × 8.");
+    await first.unmount();
+    const second = await renderThemed(<WorkoutItemCard {...logged("62.5", 8)} />);
+    expect(screen.getByTestId("progress-tip")).toHaveTextContent("62,5 kg × 8 weszło. Jeszcze dwie takie.");
+    await second.unmount();
+    await renderThemed(<WorkoutItemCard {...logged("60", 12)} />);
+    expect(screen.queryByTestId("progress-tip")).toBeNull();
+  });
+
   it("'Sugerowane' saves the suggestion in one tap (#167)", async () => {
     enable();
     const p = props(after(twelves, twelves));
@@ -273,7 +286,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     await unmount();
     enable({ sets: { e1: 4 } });
     await renderThemed(<WorkoutItemCard {...props({ previousSets: fours, history, item: { ...item, sets: logged(4) } })} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Poprzednia seria60 kg × 10");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("60 kg × 10");
   });
 
   it("header shows progress towards the planned sets and marks it done (#304)", async () => {

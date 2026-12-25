@@ -222,6 +222,23 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).not.toHaveBeenCalled();
   });
 
+  it("the assistant's box: long before the first set, short after a suggested one, gone after 'Jak ostatnio' (ADR 097)", () => {
+    const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
+    enable();
+    renderCard([]);
+    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("Dziś 62,5 kg.Ostatnio 60 kg weszło w każdej serii. Spróbuj 62,5 kg × 8.");
+    cleanup();
+    renderCard([set("62.5", 8)]);
+    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("62,5 kg × 8 weszło. Jeszcze dwie takie.");
+    cleanup();
+    renderCard([set("60", 12)]);
+    expect(screen.queryByTestId("progress-tip")).toBeNull();
+    cleanup();
+    localStorage.clear();
+    renderCard([]);
+    expect(screen.queryByTestId("progress-tip")).toBeNull();
+  });
+
   it("'Sugerowane' saves the assistant's values in one tap", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     const onAddSet = renderCard([]);
