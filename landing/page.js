@@ -15,9 +15,24 @@ const ease = x => x * x * (3 - 2 * x)
 const mix = (a, b, t) => a + (b - a) * t
 const px = v => Math.round(v * devicePixelRatio) / devicePixelRatio
 const small = matchMedia('(max-width:820px)')
+
+// Browser bars (also in Messenger, Instagram...) hide while scrolling and change the window height. On touch screens
+// the page keeps the height it started with, so nothing moves under the finger; only turning the phone (or being at the very top) measures again.
+let viewH = innerHeight, viewW = innerWidth, turned = 0
+const touch = matchMedia('(pointer:coarse)').matches
+const measure = () => {
+  if (innerWidth !== viewW) { viewW = innerWidth; turned = Date.now() }
+  else if (touch && scrollY > 1 && Date.now() - turned > 600) return
+  viewH = innerHeight
+  document.documentElement.classList.toggle('low', viewH <= 720)
+  if (touch) document.documentElement.style.setProperty('--vh', viewH / 100 + 'px')
+}
+measure()
+addEventListener('resize', measure)
 const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d }
 const BAR = '<b class="isl"></b><div class="bar"><span>9:41</span><svg viewBox="0 0 76 14" fill="currentColor"><path d="M0 9.500h3.500V13H0zM5.500 7H9v6H5.500zM11 4h3.500v9H11zM16.500 1H20v12h-3.500z"/><path d="M34.500 13l2.600-3.100a4 4 0 0 0-5.200 0zM29.600 7.200l1.500 1.800a5.300 5.300 0 0 1 6.800 0l1.500-1.800a7.700 7.700 0 0 0-9.800 0zM27 4.100l1.500 1.800a9.400 9.400 0 0 1 12 0L42 4.100a11.700 11.700 0 0 0-15 0z"/><rect x="48.600" y="1.600" width="22" height="11" rx="3.400" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="50.300" y="3.300" width="18.600" height="7.600" rx="2"/><path d="M72.200 5.200v3.800a2 2 0 0 0 0-3.800z" opacity=".5"/></svg></div>'
-const pic = name => { const i = new Image(); i.alt = ''; i.decoding = 'sync'; i.src = `media/${name}.webp`; return i }
+// Phones get the computer screens at 2400 px instead of 3600 (-m): the same sharpness there, less than half the memory.
+const pic = name => { const i = new Image(); i.alt = ''; i.decoding = 'sync'; i.src = `media/${name}${small.matches && /^[kc]-(?!bok)/.test(name) ? '-m' : ''}.webp`; return i }
 const phone = () => el('iph', `<div class="glass"><div class="app"></div>${BAR}</div>`)
 
 function chart({ v, y, c }, box) {
@@ -85,7 +100,7 @@ document.querySelectorAll('.story').forEach(story => {
   }
 
   function frame() {
-    const vh = innerHeight, box = story.getBoundingClientRect()
+    const vh = viewH, box = story.getBoundingClientRect()
     if (box.bottom < -vh || box.top > 2 * vh) { busy = false; return }
     const read = vh * (small.matches && !web ? .77 : .5)
     const mid = beats.map(b => { const r = b.el.getBoundingClientRect(); return r.top + r.height / 2 })
@@ -116,10 +131,13 @@ document.querySelectorAll('.story').forEach(story => {
       q.el.classList.toggle('on', j === on)
       q.cap?.classList.toggle('on', j === on)
       q.sc.style.visibility = j === i || next ? 'visible' : 'hidden'
-      if (j !== i && !next) return
+      // On touch screens the change always finishes by itself: a finger often stops half way and would leave two screens mixed.
+      const shown = j === i ? 1 : !next ? 0 : touch ? +(m >= .5) : m
+      q.sc.classList.toggle('swap', touch && next)
       // A new screen slides over the old one, like in the app; another state of the same screen just appears.
-      q.sc.style.transform = next && q.push ? `translateX(${((1 - m) * 100).toFixed(2)}%)` : ''
-      q.sc.style.opacity = next && !q.push ? m : 1
+      q.sc.style.transform = q.push && shown < 1 ? `translateX(${((1 - shown) * 100).toFixed(2)}%)` : ''
+      q.sc.style.opacity = q.push ? 1 : shown
+      if (j !== i && !next) return
       q.sc.classList.toggle('done', !!q.tap && own >= q.at)
       q.draw?.(calm ? 1 : ease(clamp((own + .3) / .42)))
       if (q.long) { const p = q.sc.firstChild; p.style.transform = `translateY(${px(-(calm ? 0 : clamp((own + .33) / .66)) * Math.max(0, p.offsetHeight - screen.offsetHeight))}px)` }
@@ -155,8 +173,8 @@ if ($('.tour')) {
   track.querySelectorAll('.glass').forEach(g => g.insertAdjacentHTML('beforeend', BAR))
   const move = () => {
     const r = tour.getBoundingClientRect()
-    if (r.bottom < 0 || r.top > innerHeight) return
-    track.style.transform = `translateX(${px(-clamp((-r.top / (r.height - innerHeight) - .14) / .78) * (track.offsetWidth - innerWidth))}px)`
+    if (r.bottom < 0 || r.top > viewH) return
+    track.style.transform = `translateX(${px(-clamp((-r.top / (r.height - viewH) - .14) / .78) * (track.offsetWidth - innerWidth))}px)`
     track.querySelectorAll('.app').forEach(app => {
       const p = app.firstElementChild, b = app.getBoundingClientRect(), k = clamp(1 - (b.left + b.width / 2) / innerWidth)
       p.style.transform = `translateY(${px(-ease(clamp((k - .15) / .55)) * Math.max(0, p.offsetHeight - app.offsetHeight))}px)`
@@ -171,7 +189,7 @@ if ($('.lift')) {
   let drawn = -1
   function draw() {
     const box = lift.getBoundingClientRect()
-    const k = calm ? 1 : Math.min(1, Math.max(0, -box.top / (box.height - innerHeight) / 0.72))
+    const k = calm ? 1 : Math.min(1, Math.max(0, -box.top / (box.height - viewH) / 0.72))
     const f = Math.round(k * (N - 1))
     lift.classList.toggle('up', k >= 0.97)
     if (f === drawn || !frames[f]?.complete || !frames[f].naturalWidth) return
