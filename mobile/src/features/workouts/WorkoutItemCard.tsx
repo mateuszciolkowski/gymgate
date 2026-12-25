@@ -8,6 +8,8 @@ import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTra
 import { saveWeightUnit, useWeightUnit } from "@/features/settings/weightUnitStore";
 import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitKey, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { SetChoiceRow } from "./SetChoiceRow";
+import { ProgressTipBox } from "./ProgressTipBox";
+import { progressTip } from "@/domain/progressTip";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
@@ -191,6 +193,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const targetSets = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
   const showChoices = canEdit && item.sets.length < readyLimit;
+  const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: item.sets, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
   const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
   const decide = (d: Exclude<MachineDecision, "pending">) => {
     saveDeviceValue(`machineDecision:${item.id}`, d);
@@ -267,6 +270,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
       {isExpanded ? (
         <View style={styles.body}>
+          {tip ? <ProgressTipBox tip={tip} /> : null}
           {item.sets.length > 0 || showChoices || draft ? (
             <View>
               {item.sets.map((s, i) => (

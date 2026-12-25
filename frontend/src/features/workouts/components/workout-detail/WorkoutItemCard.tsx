@@ -4,8 +4,10 @@ import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SetChoiceRow } from "./SetChoiceRow";
+import { ProgressTipBox } from "./ProgressTipBox";
 import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
+import { progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/utils/progression";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
@@ -188,6 +190,7 @@ export const WorkoutItemCard = memo(
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
     const showChoices = canEdit && item.sets.length < readyLimit;
+    const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: item.sets, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
     const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
@@ -265,6 +268,7 @@ export const WorkoutItemCard = memo(
 
         {isExpanded && (
           <div className="px-3.5 pb-4">
+            {tip && <ProgressTipBox tip={tip} />}
             {(item.sets.length > 0 || showChoices || draftSet) && (
               <div ref={listRef} className="gg-sets flex flex-col">
                 {item.sets.map((set, i) => {

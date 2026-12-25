@@ -218,7 +218,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - The exercise card in a running workout shows the choice before the next set (#333, ADR 047):
   "Jak ostatnio" ("Poprzednia seria" from the second set, ADR 096), "Sugerowane" (only when the progression assistant proposes something different)
   and "Wpisz sam"; the first two save in one tap, nothing is pre-selected (client-side only,
-  `setChoices`, fixture `shared/parity/readySet.json`). For a machine item with a weight hint the
+  `setChoices`, fixture `shared/parity/readySet.json`). Above the choices the assistant says what
+  to add today and why before the first set, and one short line after a set done as suggested
+  (ADR 097, `progressTip`, fixture `shared/parity/progressTip.json`). For a machine item with a weight hint the
   client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
   (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
   changes.
@@ -480,7 +482,9 @@ brakujący 404.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 047):
   „Jak ostatnio” (od drugiej serii „Poprzednia seria”, ADR 096), „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
   sam”; pierwsze dwa zapisują jednym dotknięciem, nic nie jest zaznaczone (tylko po stronie
-  klienta, `setChoices`, fixture `shared/parity/readySet.json`). Przy pozycji maszynowej z
+  klienta, `setChoices`, fixture `shared/parity/readySet.json`). Nad wyborami asystent mówi przed
+  pierwszą serią, co dziś dołożyć i dlaczego, a po serii zrobionej jak w propozycji pokazuje jedną
+  krótką linijkę (ADR 097, `progressTip`, fixture `shared/parity/progressTip.json`). Przy pozycji maszynowej z
   podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
   ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
   na serwerze się nie zmienia.

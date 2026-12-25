@@ -896,3 +896,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DL2 „Usuń trening” osobno i w kolorze ostrzeżenia — PWA przeklikana w WebKit i Chromium; apka na urządzeniu niesprawdzona
 - [~] DL3 Nowe ćwiczenie: nazwa, główne mięśnie, sprzęt, reszta pod „Więcej” — `AddExerciseScreen.test.tsx` (PWA), `exercises.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] DL4 „1 z 7 ćwiczeń z planu” i pochwała dopasowana do wyniku, data ukończonego treningu raz (D-140) — fixture `summaryCheer.json`, `WorkoutSummaryModal.test.tsx`, `WorkoutSummaryCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DM. Podpowiedź na karcie ćwiczenia (ADR 097)
+
+- [~] DM1 Przed pierwszą serią ramka mówi, co dziś dołożyć i dlaczego; po serii z propozycji jedna linijka z liczbami; po „Jak ostatnio” ramki nie ma — `progressTip`, fixture `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
