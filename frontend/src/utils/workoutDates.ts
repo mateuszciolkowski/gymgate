@@ -50,6 +50,12 @@ export function parseDay(value: string): Date {
   return new Date(y, m - 1, d);
 }
 
+/** A finished workout has today's local date, whatever plan it was: nothing more is offered today (#526, ADR 098). */
+export function trainedToday(workouts: readonly { status: string; workoutDate: string }[], now: Date = new Date(), timeZone?: string): boolean {
+  const today = localDayString(now, timeZone);
+  return workouts.some((w) => w.status === "COMPLETED" && localDayString(new Date(w.workoutDate), timeZone) === today);
+}
+
 /** The chosen day at the current hour and minute of `now`, as an ISO instant (new workout). */
 export function workoutDateIso(day: Date, now: Date = new Date(), timeZone?: string): string {
   const t = partsOf(now, timeZone);

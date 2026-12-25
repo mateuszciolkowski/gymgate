@@ -353,6 +353,12 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect(card.queryByRole("button", { name: "Zacznij trening: Dół" })).toBeNull();
     fireEvent.click(card.getByRole("button", { name: "Rozpocznij Dół" }));
     expect(onStartWorkout).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
+    cleanup();
+    // After a workout today the next day is no longer called today's (#526, ADR 098).
+    data.workouts = [{ status: "COMPLETED", workoutPlanId: "a", workoutDate: new Date().toISOString() }] as never;
+    renderScreen();
+    expect(within(screen.getByTestId("program-g")).getByText("Następny")).toBeTruthy();
+    expect(screen.queryByText("Dziś")).toBeNull();
     auth.user.activePlanKey = null;
     data.workouts = [] as never;
   });

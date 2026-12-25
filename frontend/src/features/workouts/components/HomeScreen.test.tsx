@@ -234,6 +234,26 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
   });
 
+  it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", () => {
+    const now = new Date().toISOString();
+    data.workouts = [{ ...done("x", now), workoutPlanId: null }, ...data.workouts];
+    auth.activePlanKey = "g";
+    renderHome();
+    expect(screen.getByTestId("done-today").textContent).toBe("DziśTrening zrobionyNastępnym razem: Nogi");
+    expect(screen.queryByTestId("active-plan")).toBeNull();
+    expect(screen.queryByText("Rozpocznij trening")).toBeNull();
+    cleanup();
+    auth.activePlanKey = null;
+    renderHome();
+    expect(screen.getByTestId("done-today").textContent).toBe("DziśTrening zrobiony");
+    expect(screen.queryByTestId("quick-start")).toBeNull();
+    cleanup();
+    data.workouts = [{ ...done("a", now), id: "draft", status: "DRAFT" }, ...data.workouts];
+    renderHome();
+    expect(screen.queryByTestId("done-today")).toBeNull();
+    expect(screen.getByText("Trening w toku")).toBeTruthy();
+  });
+
   it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never today's day", () => {
     auth.activePlanKey = "g";
     data.plans = [day("x", "Ekstra", 0, { dayOptional: true }), day("a", "Push", 1), day("b", "Pull", 2)];

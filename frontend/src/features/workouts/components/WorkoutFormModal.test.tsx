@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { WorkoutFormModal } from "./WorkoutFormModal";
 
 const state = vi.hoisted(() => ({ activePlanKey: null as string | null, workouts: [] as unknown[], days: [] as unknown[] }));
@@ -39,11 +39,15 @@ describe("WorkoutFormModal: the active plan (ADR 073)", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
     const rows = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(within(screen.getByTestId("today-plan")).getByText("Dół")).toBeTruthy();
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśDół/);
     expect(rows.slice(-7)).toEqual(["Rozpocznij trening", "Góra0 ćw.", "RęceDodatkowy0 ćw.", "Pusty trening", "Data i siłownia", "★PushPush dzień0 ćw.", "Pozostałe plany (1)"]);
     fireEvent.click(screen.getByText("Rozpocznij trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "b", workoutName: "Split - Dół" });
+    cleanup();
+    state.workouts = [{ status: "COMPLETED", workoutPlanId: "a", workoutDate: "2026-07-14T22:10:00.000Z" }]; // today in Poland
+    render(<WorkoutFormModal onClose={vi.fn()} onSubmit={onSubmit} />);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^NastępnyDół/); // ADR 098
   });
 });
 

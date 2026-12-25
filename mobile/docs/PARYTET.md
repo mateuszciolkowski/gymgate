@@ -901,3 +901,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DM1 Przed pierwszą serią ramka mówi, co dziś dołożyć i dlaczego; po serii z propozycji jedna linijka z liczbami; po „Jak ostatnio” ramki nie ma — `progressTip`, fixture `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
 - [~] DM2 Od drugiej serii pierwszy przycisk pokazuje same liczby, bez „Poprzednia seria” (zmienia DK5) — `WorkoutItemCard.test.tsx`, `machineUi.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DN. Start po dzisiejszym treningu (ADR 098)
+
+- [~] DN1 Po ukończonym dziś treningu, z planu albo nie, Start pokazuje „Trening zrobiony” i następny dzień planu, bez przycisku startu; w „Nowy trening” i na karcie planu „Następny” zamiast „Dziś” — `trainedToday`, fixture `workoutDates.json`, `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona

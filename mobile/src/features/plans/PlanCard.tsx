@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { bodyPartLabel } from "@/domain/muscles";
 import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/domain/planDays";
+import { trainedToday } from "@/domain/workoutDates";
 import { AUDIENCE_LABEL, exerciseCountLabel, planMuscles } from "@/domain/planList";
 import { isFavoriteGroup, programLastDone } from "@/domain/planShelf";
 import { supersetLabels } from "@/domain/superset";
@@ -242,7 +243,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
                   {!mine ? (
                     canEdit ? <PlanMenu id={d.id} title={d.name} actions={rowActions(d)} onNewVersion={() => onNewVersion(d)} /> : null
                   ) : d === today ? (
-                    programId ? <Text style={[styles.today, { color: c.a2 }]}>Dziś</Text> : null
+                    programId ? <Text style={[styles.today, { color: c.a2 }]}>{trainedToday(workouts) ? "Następny" : "Dziś"}</Text> : null
                   ) : (
                     <Pressable
                       accessibilityRole="button"
