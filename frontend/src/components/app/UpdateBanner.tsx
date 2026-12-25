@@ -3,6 +3,7 @@ import { applyPwaUpdate, subscribePwaUpdate } from "@/utils/pwaUpdate";
 
 export function UpdateBanner() {
   const [needRefresh, setNeedRefresh] = useState(false);
+  const [installing, setInstalling] = useState(false);
 
   useEffect(() => subscribePwaUpdate(setNeedRefresh), []);
 
@@ -21,11 +22,15 @@ export function UpdateBanner() {
       </p>
       <button
         type="button"
-        onClick={() => void applyPwaUpdate()}
-        className="hit-44 text-label font-bold underline"
+        disabled={installing}
+        onClick={() => {
+          setInstalling(true);
+          void applyPwaUpdate();
+        }}
+        className="hit-44 text-label font-bold underline cursor-pointer disabled:cursor-default"
         style={{ color: "var(--gg-active-border)" }}
       >
-        Odśwież
+        {installing ? "Odświeżanie…" : "Odśwież"}
       </button>
     </div>
   );

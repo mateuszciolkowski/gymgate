@@ -11,7 +11,8 @@ export interface ModalProps {
   title?: ReactNode;
   subtitle?: string;
   children: ReactNode;
-  maxWidth?: "sm" | "md" | "lg" | "xl";
+  /** "wide": as "md" on a phone, room for things side by side on a wider screen. */
+  maxWidth?: "sm" | "md" | "lg" | "xl" | "wide";
   showCloseButton?: boolean;
   /** Unsaved input: a backdrop click or Escape asks before closing (#291). The close button and the dialog's own buttons do not. */
   dirty?: boolean;
@@ -53,6 +54,7 @@ export function Modal({
     md: "max-w-md",
     lg: "max-w-lg",
     xl: "max-w-xl",
+    wide: "max-w-md md:max-w-4xl",
   }[maxWidth];
 
   // In the body: inside an animated screen `fixed` would cover only that screen, not the bars around it.

@@ -15,6 +15,7 @@ type Listener = (needRefresh: boolean) => void;
 export type PwaUpdateCheck = "update" | "latest" | "offline" | "unsupported";
 
 export const UPDATE_INTERVAL_MS = 30 * 60 * 1000;
+export const ACTIVATION_TIMEOUT_MS = 4000;
 
 let needRefresh = false;
 let applyUpdate: ((reloadPage?: boolean) => Promise<void>) | null = null;
@@ -76,6 +77,23 @@ export const subscribePwaUpdate = (cb: Listener): (() => void) => {
   };
 };
 
-export const applyPwaUpdate = async (): Promise<void> => {
+/** Resolves when the worker took over, or after ACTIVATION_TIMEOUT_MS when the browser does not say so. */
+const activated = (worker: ServiceWorker): Promise<void> =>
+  new Promise((resolve) => {
+    setTimeout(resolve, ACTIVATION_TIMEOUT_MS);
+    worker.addEventListener("statechange", () => {
+      if (worker.state === "activated") resolve();
+    });
+  });
+
+/**
+ * Installs the waiting version and reloads. The library reloads only a page that a worker already controlled when it
+ * loaded, so after a first visit or a hard reload "Odśwież" did nothing: the reload is ours.
+ */
+export const applyPwaUpdate = async (reload = () => window.location.reload()): Promise<void> => {
+  const waiting = registration?.waiting;
+  const ready = waiting ? activated(waiting) : undefined;
   await applyUpdate?.(true);
+  await ready;
+  reload();
 };
