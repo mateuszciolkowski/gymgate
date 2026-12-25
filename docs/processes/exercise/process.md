@@ -97,6 +97,7 @@ exercises, which only their author sees.
 6. **Photos.** Some exercises have photos of the movement (start, middle, end). A photo button
    on the exercise shows them in that order; on a workout's exercise card it is a labelled
    "Pokaż zdjęcie" button under the muscle groups. Users do not add photos in either client.
+   They stand one under another; in the PWA from 768 px of width they stand side by side.
    Photos of the exercises in favourite plans and in the active workout are downloaded ahead
    of time, so they also show offline (#143).
 
@@ -291,6 +292,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Pokaż zdjęcie” z napisem, pod partiami mięśni. Użytkownicy nie dodają zdjęć w żadnym kliencie.
    Zdjęcia ćwiczeń z ulubionych planów i z aktywnego treningu są pobierane z wyprzedzeniem,
    więc widać je także offline (#143).
+   Zdjęcia stoją jedno pod drugim; w PWA od 768 px szerokości obok siebie.
 
 Aplikacja robi kroki 3–5 od razu na telefonie, także offline; zmiana trafia na serwer przy
 najbliższej synchronizacji, a drugi klient widzi ją przy następnym wczytaniu.

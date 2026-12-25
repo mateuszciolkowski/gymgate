@@ -2,11 +2,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type Options = { onNeedRefresh: () => void; onRegisteredSW: (url: string, reg: ServiceWorkerRegistration | undefined) => void };
-const { sw } = vi.hoisted(() => ({ sw: { options: null as Options | null } }));
+const { sw } = vi.hoisted(() => ({ sw: { options: null as Options | null, apply: vi.fn(async () => undefined) } }));
 vi.mock("virtual:pwa-register", () => ({
   registerSW: (options: Options) => {
     sw.options = options;
-    return vi.fn();
+    return sw.apply;
   },
 }));
 
@@ -130,5 +130,47 @@ describe("checkForPwaUpdate", () => {
     expect(listener).toHaveBeenLastCalledWith(true);
     await expect(checkForPwaUpdate()).resolves.toBe("update");
     expect(reg.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("applyPwaUpdate", () => {
+  /** A worker that waits; `activate` is what the browser does after SKIP_WAITING. */
+  const waitingWorker = () => {
+    const worker = Object.assign(new EventTarget(), { state: "installed" as ServiceWorkerState });
+    const activate = () => {
+      worker.state = "activated";
+      worker.dispatchEvent(new Event("statechange"));
+    };
+    return { worker, activate };
+  };
+
+  it("reloads once the new worker is active, also when no worker controlled the page (first visit, hard reload)", async () => {
+    const { worker, activate } = waitingWorker();
+    const { applyPwaUpdate } = await load({ waiting: worker, update: vi.fn() });
+    const reload = vi.fn();
+    const done = applyPwaUpdate(reload);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(sw.apply).toHaveBeenCalled();
+    expect(reload).not.toHaveBeenCalled();
+    activate();
+    await done;
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads at once when nothing is waiting any more (another tab installed it)", async () => {
+    const { applyPwaUpdate } = await load({ waiting: null, update: vi.fn() });
+    const reload = vi.fn();
+    await applyPwaUpdate(reload);
+    expect(reload).toHaveBeenCalledTimes(1);
+  });
+
+  it("reloads after a few seconds when the worker never reports back", async () => {
+    const { worker } = waitingWorker();
+    const { applyPwaUpdate, ACTIVATION_TIMEOUT_MS } = await load({ waiting: worker, update: vi.fn() });
+    const reload = vi.fn();
+    const done = applyPwaUpdate(reload);
+    await vi.advanceTimersByTimeAsync(ACTIVATION_TIMEOUT_MS);
+    await done;
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 });
