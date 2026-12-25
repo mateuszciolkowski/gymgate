@@ -18,7 +18,7 @@
   <nav aria-label="Główna">
     <a href="#seria">Jak działa</a>
     <a href="#postep">Postęp</a>
-    <a href="#trener">Dla trenera</a>
+    <a href="trener.html">Dla trenera</a>
     <a href="#pytania">Pytania</a>
   </nav>
   <a class="btn small" href="https://gymgate.vercel.app/">Otwórz GymGate</a>
@@ -113,29 +113,14 @@
   </section>
 </div>
 
-<div class="story coach" id="trener">
-  <div class="stage" aria-hidden="true"></div>
-  <section class="beat" id="podopieczni" data-cam="1.25 .58 .2" data-small="2.1 .58 .1" data-scr="c-lista c-plan" data-tap="836 131">
-    <div class="hold"><h2>Masz trenera? A&nbsp;może to Ty trenujesz innych?</h2>
-    <p>Łączycie konta jednym kodem. Trener widzi na liście, kto ćwiczył wczoraj, a&nbsp;kto od tygodnia milczy.</p></div>
-    <img class="still" src="media/c-lista.webp" alt="Lista podopiecznych z datą ostatniego treningu i aktywnym planem" width="3600" height="2250" loading="lazy">
-  </section>
-  <section class="beat" id="podglad" data-cam="1.25 .58 .2" data-small="2.1 .58 .1" data-scr="c-postepy" data-long>
-    <div class="hold"><h2>„I&nbsp;jak poszło?” Już wiesz</h2>
-    <p>Treningi z&nbsp;ośmiu tygodni, partie, rekordy i&nbsp;każda seria. Przewiń, to ekran trenera w&nbsp;przeglądarce.</p></div>
-    <img class="still" src="media/c-postepy.webp" alt="Postępy podopiecznej: treningi w tygodniu, partie mięśni, rekordy i historia" width="3600" height="6750" loading="lazy">
-  </section>
-  <section class="beat" id="zmiana" data-cam="1.12 .58 .2" data-small="2.1 .58 .7" data-scr="c-wybor c-dzien2" data-tap="999 733">
-    <div class="hold"><h2>Zmieniasz plan, zanim zapyta</h2>
-    <p>Jedno ćwiczenie wypada, drugie wchodzi. Nic się nie wysyła, dopóki nie skończysz.</p></div>
-    <img class="still" src="media/c-dzien2.webp" alt="Edycja dnia planu na komputerze" width="3600" height="2250" loading="lazy">
-  </section>
-  <section class="beat" id="wyslane" data-cam="1.35 .5 .5" data-small="2.1 .5 .5" data-scr="c-podsumowanie" data-tap="720 541" data-phone="a-klient a-zmiana">
-    <div class="hold"><h2>Klik. I&nbsp;jest u&nbsp;Wiktorii</h2>
-    <p>Na telefonie czeka karta: co doszło, co wypadło i&nbsp;od której wersji. Zero zrzutów ekranu na czacie.</p></div>
-    <img class="still" src="media/a-zmiana.webp" alt="Karta na telefonie: trener zmienił Twój plan, wersja 4" width="1170" height="2391" loading="lazy">
-  </section>
-</div>
+<section class="trainer" id="trener">
+  <div>
+    <h2>Masz trenera? A&nbsp;może to Ty jesteś trenerem?</h2>
+    <p>Łączycie konta jednym kodem. Trener widzi treningi i&nbsp;zmienia plan, a&nbsp;Ty masz go od razu na telefonie.</p>
+    <a class="btn" href="trener.html">Zobacz GymGate dla trenera</a>
+  </div>
+  <div class="shot"><div class="win-top"><b></b><b></b><b></b><span>GymGate</span></div><img src="media/c-lista.webp" alt="Lista podopiecznych z datą ostatniego treningu" width="3600" height="2250" loading="lazy"></div>
+</section>
 
 <section class="more">
   <img class="girl" src="media/przysiad.webp" alt="" width="839" height="1082" loading="lazy">
@@ -159,7 +144,6 @@
     <details><summary>Co, jeśli na siłowni nie ma internetu?</summary><p>Zapisujesz serie normalnie. Zostają na telefonie i&nbsp;wysyłają się same, gdy wróci zasięg. Internet jest potrzebny do zakładania i&nbsp;edycji planów.</p></details>
     <details><summary>Nie mam planu. Od czego zacząć?</summary><p>Weź gotowy plan albo zacznij pusty trening i&nbsp;dodawaj ćwiczenia po drodze. Plan ułożysz później.</p></details>
     <details><summary>Skąd biorą się podpowiedzi?</summary><p>Z ostatnich treningów danego ćwiczenia, najwyżej trzech. Gdy stoisz w&nbsp;miejscu, GymGate proponuje powtórzenie albo serię więcej, a&nbsp;gdy wyrabiasz cały zakres powtórzeń, większy ciężar. Podpowiedzi włączysz w&nbsp;ustawieniach.</p></details>
-    <details><summary>Co widzi mój trener?</summary><p>Twoje plany, zakończone treningi i&nbsp;rekordy. Nie widzi wagi ciała, notatek, siłowni ani treningu, który właśnie trwa. Współpracę możesz zakończyć w&nbsp;każdej chwili, a&nbsp;plany zostają u&nbsp;Ciebie.</p></details>
     <details><summary>Zmieniam telefon. Co z&nbsp;historią?</summary><p>Logujesz się na nowym i&nbsp;wszystko tam jest. Historia należy do konta, a&nbsp;nie do telefonu.</p></details>
     <details><summary>Czy mogę zabrać albo usunąć swoje dane?</summary><p>Tak. W&nbsp;ustawieniach pobierzesz plik CSV ze wszystkimi treningami, seria po serii, a&nbsp;konto usuniesz tam sam.</p></details>
   </div>
@@ -175,7 +159,7 @@
 </section>
 </main>
 
-<footer><span>GymGate</span><a href="https://gymgate.vercel.app/regulamin">Regulamin</a><a href="https://gymgate.vercel.app/polityka-prywatnosci">Polityka prywatności</a></footer>
+<footer><span>GymGate</span><a href="trener.html">Dla trenera</a><a href="https://gymgate.vercel.app/regulamin">Regulamin</a><a href="https://gymgate.vercel.app/polityka-prywatnosci">Polityka prywatności</a></footer>
 
 <dialog id="film" aria-label="Wideo o GymGate">
   <video src="media/film.mp4" poster="media/film-poster.webp" controls playsinline preload="none"></video>
