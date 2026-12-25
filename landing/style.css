@@ -39,7 +39,7 @@ section,.nav,footer{padding-inline:max(var(--pad),calc((100vw - 1280px)/2))}
 .btn.ghost{gap:12px;background:none;border:2px solid #55555b;color:var(--white);font-family:inherit;cursor:pointer;padding:0 28px 0 24px}.btn.ghost svg{width:22px}
 .btn.ghost:hover{background:var(--white);border-color:var(--white);color:var(--ink)}
 
-/* iPhone drawn in CSS: every size comes from --iw. It is laid out at its largest zoom (--z) and only ever scaled down, so it stays sharp. */
+/* iPhone drawn in CSS: every size comes from --iw. While the camera moves it is scaled down from its largest zoom (--z); at rest page.js gives it its real size, so it stays sharp. */
 .iph{--iw:300px;position:relative;isolation:isolate;flex:none;width:var(--iw);aspect-ratio:716/1476;padding:calc(var(--iw)*.032);border-radius:calc(var(--iw)*.17);background:linear-gradient(118deg,#b9b8b4,#55555a 14%,#8d8c8a 34%,#39393d 62%,#77767a 82%,#4a4a4e);box-shadow:0 calc(var(--iw)*.1) calc(var(--iw)*.2) calc(var(--iw)*-.05) rgba(0,0,0,.8)}
 .iph::after{content:"";position:absolute;inset:0 calc(var(--iw)*-.008);z-index:-1;--b:linear-gradient(#7b7a7d,#3a3a3e);background:var(--b) 0 17%/calc(var(--iw)*.03) 4.4% no-repeat,var(--b) 0 26.6%/calc(var(--iw)*.03) 7.8% no-repeat,var(--b) 0 37.6%/calc(var(--iw)*.03) 7.8% no-repeat,var(--b) 100% 32%/calc(var(--iw)*.03) 12% no-repeat;border-radius:2px}
 .glass{--u:calc(var(--iw)*.936/390);position:relative;height:100%;overflow:hidden;border-radius:calc(var(--iw)*.138);background:#0c1512;box-shadow:0 0 0 calc(var(--iw)*.022) #050506}

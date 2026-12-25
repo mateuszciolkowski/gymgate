@@ -13,6 +13,7 @@ const LINES = {
 const clamp = v => Math.min(1, Math.max(0, v))
 const ease = x => x * x * (3 - 2 * x)
 const mix = (a, b, t) => a + (b - a) * t
+const px = v => Math.round(v * devicePixelRatio) / devicePixelRatio
 const small = matchMedia('(max-width:820px)')
 const el = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d }
 const BAR = '<b class="isl"></b><div class="bar"><span>9:41</span><svg viewBox="0 0 76 14" fill="currentColor"><path d="M0 9.500h3.500V13H0zM5.500 7H9v6H5.500zM11 4h3.500v9H11zM16.500 1H20v12h-3.500z"/><path d="M34.500 13l2.600-3.100a4 4 0 0 0-5.200 0zM29.600 7.200l1.500 1.800a5.300 5.300 0 0 1 6.800 0l1.500-1.800a7.700 7.700 0 0 0-9.800 0zM27 4.100l1.500 1.800a9.400 9.400 0 0 1 12 0L42 4.100a11.700 11.700 0 0 0-15 0z"/><rect x="48.600" y="1.600" width="22" height="11" rx="3.400" fill="none" stroke="currentColor" stroke-opacity=".5"/><rect x="50.300" y="3.300" width="18.600" height="7.600" rx="2"/><path d="M72.200 5.200v3.800a2 2 0 0 0 0-3.800z" opacity=".5"/></svg></div>'
@@ -66,7 +67,22 @@ document.querySelectorAll('.story').forEach(story => {
   screen.append(finger)
   const Z = Math.max(...beats.map(b => b.z))
   stage.style.setProperty('--z', Z)
-  let cam = null, busy = false, hit = false
+  let cam = null, busy = false, hit = false, base = [0, 0], still = null
+
+  // Scaling a finished layer blurs the text, so a camera at rest gets its real size instead of a scale, on whole pixels.
+  function rest(s) {
+    if (s === still) return
+    still = s
+    if (web) device.style.width = s ? px(base[0] * s) + 'px' : ''
+    else if (s) device.style.setProperty('--iw', px(base[0] * s * .936) / .936 + 'px')
+    else device.style.removeProperty('--iw')
+    screen.style.setProperty('--sw', screen.offsetWidth + 'px')
+  }
+  function snap(node, box, move) {
+    node.style.transform = move(0, 0)
+    const r = box.getBoundingClientRect(), x = px(r.left) - r.left, y = px(r.top) - r.top
+    if (Math.abs(x) + Math.abs(y) > .01) node.style.transform = move(x, y)
+  }
 
   function frame() {
     const vh = innerHeight, box = story.getBoundingClientRect()
@@ -80,12 +96,19 @@ document.querySelectorAll('.story').forEach(story => {
     const m = calm ? Math.round(k) : ease(clamp((k - .4) / .24)), a = beats[i], b = beats[i + 1] || beats[i]
     const goal = [mix(a.z, b.z, m), mix(a.x, b.x, m), mix(a.y, b.y, m)]
     cam = cam && !calm ? cam.map((c, j) => mix(c, goal[j], .2)) : goal
+    busy = goal.some((g, j) => Math.abs(g - cam[j]) > .0006)
+    if (!busy) cam = goal
+    const s = cam[0] / Z, scale = busy ? ` scale(${s.toFixed(4)})` : ''
+    rest(busy ? 0 : s)
     if (web) {
       // Keep the window filled: the focus never shows what is outside the screen.
-      const v = device.parentElement, s = cam[0] / Z, w = device.offsetWidth * s, h = device.offsetHeight * s
+      const v = device.parentElement, w = base[0] * s, h = base[1] * s
       const x = Math.min(0, Math.max(v.clientWidth - w, v.clientWidth / 2 - cam[1] * w)), y = Math.min(0, Math.max(v.clientHeight - h, v.clientHeight / 2 - cam[2] * h))
-      device.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(4)})`
-    } else device.style.transform = `translate(-50%,-50%) translateY(${((.5 - cam[2]) * device.offsetHeight * cam[0] / Z).toFixed(1)}px) scale(${(cam[0] / Z).toFixed(4)})`
+      snap(device, device, (dx, dy) => `translate(${x + dx}px,${y + dy}px)${scale}`)
+    } else {
+      const y = (.5 - cam[2]) * base[1] * s
+      snap(device, screen, (dx, dy) => `translate(-50%,-50%) translate(${dx}px,${y + dy}px)${scale}`)
+    }
 
     const on = m >= .5 ? i + 1 : i
     beats.forEach((q, j) => {
@@ -99,11 +122,11 @@ document.querySelectorAll('.story').forEach(story => {
       q.sc.style.opacity = next && !q.push ? m : 1
       q.sc.classList.toggle('done', !!q.tap && own >= q.at)
       q.draw?.(calm ? 1 : ease(clamp((own + .3) / .42)))
-      if (q.long) { const p = q.sc.firstChild; p.style.transform = `translateY(${-(calm ? 0 : clamp((own + .33) / .66)) * Math.max(0, p.offsetHeight - screen.offsetHeight)}px)` }
+      if (q.long) { const p = q.sc.firstChild; p.style.transform = `translateY(${px(-(calm ? 0 : clamp((own + .33) / .66)) * Math.max(0, p.offsetHeight - screen.offsetHeight))}px)` }
     })
     if (guest) {
       const g = beats.findIndex(b => b.guest), go = (read - mid[g]) / beats[g].el.offsetHeight, up = ease(clamp((go - .02) / .14))
-      guest.style.transform = `translateY(${((1 - up) * 130).toFixed(2)}%)`
+      snap(guest, $('.app', guest), (dx, dy) => `translate(${dx}px,${(1 - up) * 1.3 * guest.offsetHeight + dy}px)`)
       guest.style.visibility = $('.sc', guest).style.visibility = up ? 'visible' : 'hidden'
       $('.sc', guest).classList.toggle('done', go > .24)
     }
@@ -116,11 +139,10 @@ document.querySelectorAll('.story').forEach(story => {
       const now = own > -.03 && own < .12
       if (now !== hit) finger.classList.toggle('hit', hit = now)
     } else finger.style.opacity = 0
-    busy = goal.some((g, j) => Math.abs(g - cam[j]) > .0006)
     if (busy) requestAnimationFrame(frame)
   }
   const wake = () => { if (!busy) { busy = true; requestAnimationFrame(frame) } }
-  const size = () => { screen.style.setProperty('--sw', screen.offsetWidth + 'px'); wake() }
+  const size = () => { rest(0); base = [device.offsetWidth, device.offsetHeight]; screen.style.setProperty('--sw', screen.offsetWidth + 'px'); wake() }
   addEventListener('scroll', wake, { passive: true })
   addEventListener('resize', size)
   addEventListener('load', size)
@@ -134,10 +156,10 @@ if ($('.tour')) {
   const move = () => {
     const r = tour.getBoundingClientRect()
     if (r.bottom < 0 || r.top > innerHeight) return
-    track.style.transform = `translateX(${(-clamp((-r.top / (r.height - innerHeight) - .14) / .78) * (track.offsetWidth - innerWidth)).toFixed(1)}px)`
+    track.style.transform = `translateX(${px(-clamp((-r.top / (r.height - innerHeight) - .14) / .78) * (track.offsetWidth - innerWidth))}px)`
     track.querySelectorAll('.app').forEach(app => {
       const p = app.firstElementChild, b = app.getBoundingClientRect(), k = clamp(1 - (b.left + b.width / 2) / innerWidth)
-      p.style.transform = `translateY(${-(ease(clamp((k - .15) / .55)) * Math.max(0, p.offsetHeight - app.offsetHeight)).toFixed(1)}px)`
+      p.style.transform = `translateY(${px(-ease(clamp((k - .15) / .55)) * Math.max(0, p.offsetHeight - app.offsetHeight))}px)`
     })
   }
   if (!calm) { addEventListener('scroll', () => requestAnimationFrame(move), { passive: true }); addEventListener('resize', move); addEventListener('load', move); move() }
