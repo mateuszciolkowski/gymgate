@@ -10,7 +10,7 @@ import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { summaryStats } from "@/domain/summaryStats";
 import type { WorkoutPlan } from "@/domain/types";
-import { localDayString, planLabel } from "@/domain/workoutDates";
+import { localDayString, planLabel, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
@@ -28,7 +28,7 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, today's day of the active plan with one button, or without one the favourite plans; then the summary card
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the favourite plans; then the summary card
  * and up to two quiet hints from the user's own data. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
@@ -113,6 +113,12 @@ export function HomeScreen() {
           </View>
           <ActiveCard workout={draft} onPress={open} />
         </View>
+      ) : trainedToday(workouts) ? (
+        <View testID="done-today" style={[styles.section, styles.done, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <Text style={[styles.label, { color: c.textSub }]}>Dziś</Text>
+          <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
+          {active && nextPlan ? <Text style={[styles.doneNext, { color: c.textMuted }]}>Następnym razem: {dayTitle(nextPlan)}</Text> : null}
+        </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">
           <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
@@ -191,6 +197,9 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   activeHint: { marginBottom: 24 },
+  done: { borderRadius: 16, borderWidth: 1, padding: 16 },
+  doneTitle: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },
+  doneNext: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginTop: 4 },
   planMain: { flex: 1, minWidth: 0 },
   planName: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22 },
   planMeta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

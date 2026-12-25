@@ -5,6 +5,7 @@ import { bodyPartLabel } from "@/domain/muscles";
 import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/domain/planDays";
 import { planMuscles } from "@/domain/planList";
 import type { Workout, WorkoutPlan } from "@/domain/types";
+import { trainedToday } from "@/domain/workoutDates";
 import { cardShape, fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, Icon } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
@@ -39,7 +40,7 @@ export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onS
       {today ? (
         <View testID="today-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.a1 }]}>
           <View>
-            <Text style={[styles.label, { color: c.a1 }]}>Dziś</Text>
+            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(workouts) ? "Następny" : "Dziś"}</Text>
             <Text numberOfLines={2} style={[styles.title, display(800, true), { color: c.text }]}>
               {dayTitle(today)}
             </Text>

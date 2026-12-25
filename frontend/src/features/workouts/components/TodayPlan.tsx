@@ -5,6 +5,7 @@ import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/utils/planDays";
 import { exercisesWord } from "@/utils/plural";
+import { trainedToday } from "@/utils/workoutDates";
 
 interface TodayPlanProps {
   /** The active plan (ADR 067). */
@@ -35,7 +36,7 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
       {today && (
         <div className="gg-card gg-look-card p-4 flex flex-col gap-3" data-testid="today-plan" style={{ borderColor: "var(--gg-a1)" }}>
           <div className="min-w-0">
-            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>Dziś</div>
+            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(workouts) ? "Następny" : "Dziś"}</div>
             <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0 line-clamp-2" style={{ color: "var(--gg-text)" }}>
               {dayTitle(today)}
             </h2>
