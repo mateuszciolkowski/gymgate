@@ -53,19 +53,19 @@ export function TrainingSettingsScreen() {
             testID="settings-suggestions"
             checked={progression.enabled}
             onChange={(enabled) => updateProgression({ enabled })}
-            label="Sugestie progresu"
+            label="Podpowiedzi ciężaru"
             description={progressionSettingDescription("enabled", progression)}
             icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
           />
           {progression.enabled ? (
-            <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Ustawienia sugestii" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
+            <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Zasady podpowiedzi" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
           ) : null}
           {progression.enabled && weightTracking ? (
             <Switch
               testID="settings-suggestions-body-weight"
               checked={progression.useBodyWeight}
               onChange={(useBodyWeight) => updateProgression({ useBodyWeight })}
-              label="Licz moją wagę"
+              label="Doliczaj moją wagę"
               description={progressionSettingDescription("useBodyWeight", progression)}
               icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
             />
@@ -80,8 +80,8 @@ export function TrainingSettingsScreen() {
               saveRestEnabled(on);
               setRestEnabled(on);
             }}
-            label="Timer przerwy"
-            description="Rusza sam po zapisaniu serii"
+            label="Odliczanie przerwy"
+            description="Rusza samo po zapisaniu serii"
             icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
           />
           {restEnabled ? (
@@ -98,27 +98,27 @@ export function TrainingSettingsScreen() {
               saveWeightTracking(on);
               setWeightTracking(on);
             }}
-            label="Śledzenie wagi"
+            label="Zapisywanie wagi"
             description="Kafelek z wagą na Starcie"
             icon={<Icon name="scale" color={weightTracking ? c.a1 : c.textMuted} />}
           />
           {weightTracking ? (
-            <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Dziennik wagi" desc="Wpisy i wykres" onPress={() => router.push("/weight")} />
+            <Row testID="settings-weight" icon={<Icon name="scale" color={c.textSub} />} label="Twoja waga" desc="Wpisy i wykres" onPress={() => router.push("/weight")} />
           ) : null}
         </SettingsSection>
 
         <UnitsSection />
 
-        <SettingsSection title="Domyślne">
+        <SettingsSection title="Pozostałe">
           <Row
             testID="settings-default-gym"
             icon={<Icon name="dumbbell" color={c.textSub} />}
-            label="Siłownia domyślna"
-            desc={defaultGym?.name ?? "Brak"}
+            label="Domyślna siłownia"
+            desc={defaultGym?.name ?? "Nie wybrano"}
             onPress={() => setChoice("gym")}
           />
-          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Krok ciężaru" desc={`${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
-          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka" desc={bodyGenderLabel(bodyGender)} onPress={() => setChoice("body")} />
+          <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Przyciski − i +" desc={`Zmieniają ciężar o ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
+          <Row testID="settings-body-gender" icon={<Icon name="user" color={c.textSub} />} label="Sylwetka na mapie mięśni" desc={bodyGenderLabel(bodyGender)} onPress={() => setChoice("body")} />
         </SettingsSection>
       </View>
 
@@ -149,7 +149,7 @@ export function TrainingSettingsScreen() {
         />
       ) : null}
       {choice === "gym" ? (
-        <Modal isOpen onClose={() => setChoice(null)} title="Siłownia domyślna" subtitle="Dla nowych treningów">
+        <Modal isOpen onClose={() => setChoice(null)} title="Domyślna siłownia" subtitle="Dla nowych treningów">
           <GymPicker
             value={{ gymId: defaultGym?.id ?? null, gymName: defaultGym?.name ?? "" }}
             onPick={(gym) => {
@@ -161,8 +161,8 @@ export function TrainingSettingsScreen() {
       ) : null}
       {choice === "step" ? (
         <ChoiceModal
-          title="Krok ciężaru"
-          subtitle="O ile zmieniają ciężar przyciski − i +"
+          title="Przyciski − i +"
+          subtitle="O ile zmieniają ciężar"
           options={WEIGHT_STEPS.map((s) => ({ value: s, label: `${formatNumber(s)} kg` }))}
           value={weightStep}
           testIDPrefix="weight-step"

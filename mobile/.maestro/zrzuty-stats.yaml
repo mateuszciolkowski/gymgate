@@ -15,7 +15,7 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/50-statystyki
 - tapOn:
     id: "stats-mode-current"
-- assertVisible: "Aktualne obciążenia"
+- assertVisible: "Obecne ciężary"
 - takeScreenshot: ${OUT}/51-statystyki-aktualne
 - tapOn:
     id: "stats-mode-records"
@@ -23,6 +23,6 @@ appId: com.gymgate.app
 - assertVisible: "Historia ćwiczenia"
 - takeScreenshot: ${OUT}/52-statystyki-cwiczenie
 - scrollUntilVisible:
-    element: "Ostatnie sesje"
+    element: "Ostatnie treningi"
 - scroll
 - takeScreenshot: ${OUT}/53-statystyki-cwiczenie-sesje

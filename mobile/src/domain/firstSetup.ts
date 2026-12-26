@@ -4,7 +4,7 @@
  * both are checked by `shared/parity/firstSetup.json`.
  */
 export const SETUP_QUESTIONS = [
-  { id: "goal", title: "Ile treningów w tygodniu chcesz robić?", hint: "Z tego liczymy Twoją serię tygodni.", options: [
+  { id: "goal", title: "Ile treningów w tygodniu chcesz robić?", hint: "Policzymy, ile tygodni z rzędu Ci się udało.", options: [
     { value: "1", label: "1 trening" },
     { value: "2", label: "2 treningi" },
     { value: "3", label: "3 treningi" },

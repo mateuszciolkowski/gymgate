@@ -103,10 +103,10 @@ export function WorkoutExerciseList({
     <View style={styles.list}>
       {items.length === 0 ? (
         <View style={[styles.none, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
+          <Text style={[styles.noneTitle, { color: c.text }]}>Ten trening jest jeszcze pusty</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
-              <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak chcesz iść przez plan?</Text>
+              <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak dodać ćwiczenia z planu?</Text>
               <View {...tourTarget("add")} style={styles.noneActions}>
                 {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
@@ -117,14 +117,14 @@ export function WorkoutExerciseList({
                   Po kolei
                 </Button>
                 {planRemaining.nextName ? (
-                  <Text style={[styles.noneHint, { color: c.textMuted }]}>Po kolei zaczyna od: {planRemaining.nextName}</Text>
+                  <Text style={[styles.noneHint, { color: c.textMuted }]}>Pierwsze: {planRemaining.nextName}</Text>
                 ) : null}
               </View>
             </>
           ) : null}
           {!isCompleted && !(planRemaining && planRemaining.count > 0) ? (
             <Text style={[styles.noneHint, { color: c.textMuted }]}>
-              Kliknij „Dodaj ćwiczenie” na dole ekranu
+              Dotknij „Dodaj ćwiczenie” na dole ekranu
             </Text>
           ) : null}
         </View>

@@ -10,7 +10,7 @@ export function exerciseDeleteImpact(
 
 /** Confirm text plus what the cascade takes with it; same text as the app's ExerciseFormScreen deleteMessage (D-10). */
 export function deleteMessage(name: string, impact: { workouts: number; plans: number }): string {
-  const base = `Czy na pewno chcesz usunąć ćwiczenie "${name}"?`;
+  const base = `Usunąć ćwiczenie „${name}”?`;
   if (impact.workouts + impact.plans === 0) return base;
   return `${base}\n\nZniknie też z historii: treningi: ${impact.workouts}, plany: ${impact.plans}.`;
 }

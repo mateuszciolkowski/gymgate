@@ -251,7 +251,7 @@ export function useDataSync(store: DataStore) {
     const unsubscribeWorkoutNotFound = syncManager.onWorkoutNotFound(
       async (workoutId: string) => {
         console.warn(
-          `[DataProvider] Workout ${workoutId} not found on server, purging local state...`,
+          `[DataProvider] Workout ${workoutId} not found on server, purging local state…`,
         );
         await purgeLocalWorkout(workoutId);
       },
@@ -298,7 +298,7 @@ export function useDataSync(store: DataStore) {
     // Offline the refetch cannot run, so clearing would only destroy data.
     if (!navigator.onLine) {
       throw new CacheResetRefusedError(
-        "Brak połączenia z internetem. Pamięć podręczną można odświeżyć tylko online — dane na urządzeniu pozostały bez zmian.",
+        "Brak internetu. Dane na urządzeniu zostały bez zmian.",
       );
     }
 

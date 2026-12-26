@@ -16,12 +16,12 @@ appId: com.gymgate.app
     id: "settings-theme"
 - tapOn:
     id: "theme-option-light"
-- assertVisible: ".*Aktualny: Mięta.*"
+- assertVisible: ".*Mięta.*"
 - takeScreenshot: ${OUT}/80-ustawienia
 - tapOn:
     id: "settings-theme"
-- assertVisible: "Wybierz motyw"
+- assertVisible: "Spokojne"
 - takeScreenshot: ${OUT}/81-wybor-motywu
 - tapOn:
     id: "theme-option-dark"
-- assertVisible: ".*Aktualny: Szmaragd.*"
+- assertVisible: ".*Szmaragd.*"

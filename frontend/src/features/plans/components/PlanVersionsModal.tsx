@@ -100,7 +100,7 @@ export function PlanVersionsModal({ planId, onClose, onOpenWorkout }: PlanVersio
   const detail = view.kind === "detail" ? versions?.find((v) => v.version === view.version) : undefined;
   const summary = detail ? summaries.find((s) => s.version === detail.version) : undefined;
   const title = view.kind === "changes" ? "Historia zmian" : detail ? `Wersja ${detail.version}` : "Wersje planu";
-  const subtitle = view.kind === "changes" ? "Co zmieniło się między wersjami" : detail ? undefined : "Dotknij wersji, by zobaczyć szczegóły";
+  const subtitle = view.kind === "changes" ? "Co zmieniło się między wersjami" : detail ? undefined : "Dotknij wersji, żeby zobaczyć szczegóły";
 
   const changesOf = (ver: WorkoutPlanVersion) => {
     const older = (versions ?? []).filter((v) => v.version < ver.version).sort((x, y) => y.version - x.version)[0];
@@ -111,7 +111,7 @@ export function PlanVersionsModal({ planId, onClose, onOpenWorkout }: PlanVersio
     <Modal isOpen onClose={onClose} title={title} subtitle={subtitle}>
       <div className="max-h-[65vh] overflow-y-auto -mx-1 px-1">
         {error && <p className="text-[13px] m-0" style={{ color: "var(--gg-error)" }}>{error}</p>}
-        {!error && !versions && <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>Ładowanie…</p>}
+        {!error && !versions && <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie…</p>}
 
         {versions && view.kind === "list" && (
           <>

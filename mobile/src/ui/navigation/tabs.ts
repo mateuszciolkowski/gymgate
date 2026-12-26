@@ -18,9 +18,9 @@ export const BAR_TABS: readonly { id: TabId; label: string; icon: IconName }[] =
 
 export const DRAWER_ITEMS: readonly { id: TabId; label: string; icon: IconName }[] = [
   { id: "home", label: "Start", icon: "home" },
-  { id: "trainings", label: "Historia treningów", icon: "calendar" },
+  { id: "trainings", label: "Historia", icon: "calendar" },
   { id: "exercises", label: "Ćwiczenia", icon: "workouts" },
   { id: "stats", label: "Statystyki", icon: "stats" },
-  { id: "plans", label: "Plany treningowe", icon: "plans" },
+  { id: "plans", label: "Plany", icon: "plans" },
   { id: "settings", label: "Ustawienia", icon: "settings" },
 ];

@@ -50,7 +50,7 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSum
           onClick={() => onOpenNotes()}
           className="mt-3 pt-3 border-t cursor-pointer"
           style={{ borderColor: "var(--gg-border)" }}
-          title="Kliknij, aby edytować notatki"
+          title="Edytuj notatki"
         >
           <span className="text-label font-bold block mb-1" style={{ color: "var(--gg-text-muted)" }}>Notatki</span>
           <p className="text-[13px] m-0 whitespace-pre-wrap leading-relaxed" style={{ color: "var(--gg-text)" }}>{workout.workoutNotes}</p>

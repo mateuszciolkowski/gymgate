@@ -8,7 +8,7 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 /** Sessions per page; "Pokaż więcej" adds another page. */
 const SESSIONS_PAGE = 12;
 
-/** "Ostatnie sesje" of one exercise as a month timeline (ADR 064, PWA SessionHistoryCard); own statistics and the coach's view of a trainee. */
+/** "Ostatnie treningi" of one exercise as a month timeline (ADR 064, PWA SessionHistoryCard); own statistics and the coach's view of a trainee. */
 export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Parameters<typeof sessionTimeline>[0]; exerciseId: string; gymOf: (workoutId: string) => string | null }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -24,7 +24,7 @@ export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Paramete
       ]}
     >
       <View style={[styles.tableHead, { borderBottomColor: c.border }]}>
-        <Text style={[styles.tableTitle, { color: c.textMuted }]}>Ostatnie sesje</Text>
+        <Text style={[styles.tableTitle, { color: c.textMuted }]}>Ostatnie treningi</Text>
         <View style={[styles.sort, { backgroundColor: c.surface2 }]}>
           {(["desc", "asc"] as const).map((dir) => (
             <Pressable

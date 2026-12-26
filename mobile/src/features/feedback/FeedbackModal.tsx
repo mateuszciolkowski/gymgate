@@ -123,7 +123,7 @@ export function FeedbackModal({
             <Button variant="secondary" onPress={onClose} disabled={busy} testID="feedback-cancel" style={styles.flex}>
               Anuluj
             </Button>
-            <Button onPress={() => void submit()} loading={busy} disabled={!isDirty} loadingText="Wysyłanie..." testID="feedback-submit" style={styles.flex}>
+            <Button onPress={() => void submit()} loading={busy} disabled={!isDirty} loadingText="Wysyłanie…" testID="feedback-submit" style={styles.flex}>
               Wyślij
             </Button>
           </View>

@@ -276,11 +276,11 @@ describe("the rest timer is offered once per device (ADR 076)", () => {
     expect(localStorage.getItem("gymgate-rest-timer")).toBeNull();
   });
 
-  it("'Włącz timer' turns it on and starts counting", async () => {
+  it("'Włącz' turns it on and starts counting", async () => {
     seed({ bench: 1 });
     renderScreen();
     await saveSet();
-    fireEvent.click(screen.getByText("Włącz timer"));
+    fireEvent.click(screen.getByText("Włącz"));
     expect(localStorage.getItem("gymgate-rest-timer")).toBe("1");
     expect(screen.getByRole("timer")).toBeTruthy();
     expect(screen.queryByTestId("rest-offer")).toBeNull();

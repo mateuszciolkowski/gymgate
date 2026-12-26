@@ -36,7 +36,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
       isOpen={isOpen}
       onClose={onClose}
       title={plan ? planLabel(plan) : "Plan"}
-      subtitle={`Plan ${done}/${rows.length} · kliknij, aby dodać`}
+      subtitle={`Plan ${done}/${rows.length} · dotknij, żeby dodać`}
       maxWidth="md"
     >
       <div className="flex flex-col gap-2 max-h-[420px] overflow-y-auto">

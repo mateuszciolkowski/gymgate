@@ -131,7 +131,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       onSaved();
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Błąd zapisu planu");
+      setError(err instanceof Error ? err.message : "Nie udało się zapisać planu");
       return false;
     } finally {
       setSaving(false);
@@ -198,7 +198,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Name field */}
       <FormField
         label={isDay ? "Nazwa dnia" : "Nazwa planu"}
-        hint={isDay ? undefined : "Po niej rozpoznasz plan na liście planów"}
+        hint={isDay ? undefined : "Tak znajdziesz plan na liście"}
       >
         <TextField
           value={name}
@@ -213,7 +213,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       <FormField
         label="Skrót"
         optional
-        hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
+        hint="Tak nazwiemy trening z tego planu"
       >
         <TextField
           value={shortName}
@@ -263,7 +263,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
           onClick={handleSave}
           loading={saving}
           disabled={!isDirty}
-          loadingText="Zapisywanie..."
+          loadingText="Zapisywanie…"
           size="lg"
           variant="primary"
           fullWidth

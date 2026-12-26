@@ -7,7 +7,7 @@ export type TabStepId = (typeof TAB_STEPS)[number];
 export type TourStepId = (typeof ALL_STEPS)[number];
 /** The tutorials of "Samouczek" in Ustawienia, each run on its own, also by someone who has finished workouts. */
 export const TOUR_TOPICS = [
-  { id: "app", label: "Poznaj aplikację", desc: "Co jest na której zakładce" },
+  { id: "app", label: "Poznaj aplikację", desc: "Co gdzie znajdziesz" },
   { id: "plans", label: "Plany", desc: "Gotowy plan albo własny" },
   { id: "workout", label: "Pierwszy trening", desc: "Od startu do zapisanej serii" },
 ] as const;

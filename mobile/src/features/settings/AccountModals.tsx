@@ -9,10 +9,10 @@ import type { Session } from "@/session";
 import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, PasswordField, TextField, useFormDirty } from "@/ui";
 
-export const PASSWORD_CHANGED_TEXT = "Hasło zostało zmienione. Pozostałe urządzenia zostały wylogowane.";
+export const PASSWORD_CHANGED_TEXT = "Hasło zmienione. Na innych urządzeniach zaloguj się ponownie.";
 export const PROFILE_SAVED_TEXT = "Zapisano zmiany.";
 export const emailChangeSentText = (email: string): string =>
-  `Wysłaliśmy link potwierdzający na adres ${email}. Adres zmieni się po jego otwarciu (link jest ważny 24 godziny).`;
+  `Wysłaliśmy link na ${email}. Otwórz go w ciągu 24 godzin, a adres się zmieni.`;
 
 interface FormProps {
   title: string;
@@ -82,7 +82,7 @@ function AccountForm({ title, subtitle, submitLabel, testID, validate, run, done
             <Button variant="secondary" onPress={onClose} disabled={busy} testID={`${testID}-cancel`} style={styles.flex}>
               Anuluj
             </Button>
-            <Button onPress={() => void submit()} loading={busy} disabled={!dirty} loadingText="Zapisywanie..." testID={`${testID}-submit`} style={styles.flex}>
+            <Button onPress={() => void submit()} loading={busy} disabled={!dirty} loadingText="Zapisywanie…" testID={`${testID}-submit`} style={styles.flex}>
               {submitLabel}
             </Button>
           </View>

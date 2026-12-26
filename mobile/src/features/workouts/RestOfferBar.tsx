@@ -23,7 +23,7 @@ export function RestOfferBar({ workoutId }: { workoutId: string }) {
           Nie, dzięki
         </Button>
         <Button testID="rest-offer-yes" onPress={() => acceptRestOffer()} style={styles.flex}>
-          Włącz timer
+          Włącz
         </Button>
       </View>
     </View>

@@ -72,7 +72,7 @@ export function parseSummaryStats(raw: string | null): SummaryStatId[] {
   return DEFAULT_SUMMARY_STATS;
 }
 
-/** "Śledzenie wagi" on the device (ADR 053): "1" on, "0" off; never set, on only when the account already has a logged weight. */
+/** "Zapisywanie wagi" on the device (ADR 053): "1" on, "0" off; never set, on only when the account already has a logged weight. */
 export const WEIGHT_TRACKING_STORAGE_KEY = "gymgate-weight-button";
 export const parseWeightTracking = (raw: string | null, hasLog: boolean): boolean => raw === "1" || (raw !== "0" && hasLog);
 

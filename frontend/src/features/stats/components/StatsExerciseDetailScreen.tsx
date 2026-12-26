@@ -83,7 +83,7 @@ function insightCards(i: ExerciseInsights) {
     {
       id: "since-record",
       label: "Od rekordu",
-      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
+      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "trening", "treningi", "treningów")}`,
     },
     { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
     { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast), wide: true },
@@ -231,7 +231,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
-  // "Ostatnie sesje" as a month timeline (ADR 064), the gym on each session (ADR 084).
+  // "Ostatnie treningi" as a month timeline (ADR 064), the gym on each session (ADR 084).
   const gymOf = useCallback(
     (id: string) => {
       const w = scoped.find((x) => x.id === id);
@@ -254,8 +254,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       ? { label: "Rekord", value: recordText, highlight: true }
       : { label: "Maks. ciężar", value: weightText(local?.maxWeight ?? 0, unit), highlight: true },
     { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "—" : weightText(e1rm, unit) },
-    { label: "Powt. przy PR", value: String((bodyweight ? record?.reps : local?.maxWeightReps) ?? 0) },
-    { label: "Sesje", value: String(local?.totalWorkouts ?? 0) },
+    { label: "Powt. w rekordzie", value: String((bodyweight ? record?.reps : local?.maxWeightReps) ?? 0) },
+    { label: "Treningi", value: String(local?.totalWorkouts ?? 0) },
     { label: "Ostatnio", value: `${weightText(local?.lastWeight ?? 0, unit)} × ${local?.lastReps ?? 0}`, wide: true },
   ];
 
@@ -501,7 +501,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 label={METRICS.find((m) => m.key === metric)!.label}
                 height={180}
                 ySuffix={` ${unit}`}
-                emptyText={allChartPoints.length + trend.unknown.length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+                emptyText={allChartPoints.length + trend.unknown.length > 0 ? "Brak treningów w tym okresie" : undefined}
               />
               {trend.unknown.length > 0 && (
                 <p data-testid="trend-unknown" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>

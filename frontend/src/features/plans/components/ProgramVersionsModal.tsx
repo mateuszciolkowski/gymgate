@@ -51,7 +51,7 @@ export function ProgramVersionsModal({ days, onClose }: { days: WorkoutPlan[]; o
   const versions = histories ? programVersionHistory(days.map((d) => ({ id: d.id, title: dayTitle(d) })), histories) : null;
 
   return (
-    <Modal isOpen onClose={onClose} title="Wersje planu" subtitle="Dotknij wersji, by zobaczyć ćwiczenia dni">
+    <Modal isOpen onClose={onClose} title="Wersje planu" subtitle="Dotknij wersji, żeby zobaczyć ćwiczenia">
       <div className="max-h-[65vh] overflow-y-auto -mx-1 px-1">
         {!versions && <Status error={error} />}
         {versions?.map((v) => (

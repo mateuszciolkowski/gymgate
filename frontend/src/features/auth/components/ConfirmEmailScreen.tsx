@@ -39,7 +39,7 @@ export function ConfirmEmailScreen() {
 
   return (
     <AuthLayout subtitle="Zmiana adresu e-mail">
-      {state.status === "loading" && <AuthMessage>Potwierdzanie adresu e-mail...</AuthMessage>}
+      {state.status === "loading" && <AuthMessage>Potwierdzanie adresu e-mail…</AuthMessage>}
       {state.status === "done" && (
         <AuthMessage>
           Adres e-mail został zmieniony na <strong>{state.email}</strong>. Od teraz loguj się

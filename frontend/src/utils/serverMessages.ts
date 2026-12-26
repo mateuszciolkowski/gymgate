@@ -7,7 +7,7 @@
 const MESSAGES: [string, string][] = [
   ["Unauthorized: You can only edit your own exercises", "Możesz edytować tylko własne ćwiczenia"],
   ["Unauthorized: You can only delete your own exercises", "Możesz usuwać tylko własne ćwiczenia"],
-  ["Cannot generate unique name for plan copy — please rename manually", "Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie"],
+  ["Cannot generate unique name for plan copy — please rename manually", "Masz już plan o tej nazwie. Wpisz inną."],
   ["Plan was modified at the same time elsewhere, please retry", "Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie"],
   ["Cannot make plan public: contains private exercises", "Nie można udostępnić planu: zawiera prywatne ćwiczenia"],
   ["You can only view history of your own plans", "Możesz przeglądać historię tylko własnych planów"],

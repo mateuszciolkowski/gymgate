@@ -70,7 +70,7 @@ function insightCards(i: ExerciseInsights) {
       value:
         i.sessionsSinceRecord === null
           ? "—"
-          : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "sesja", "sesje", "sesji")}`,
+          : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "trening", "treningi", "treningów")}`,
     },
     { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
     {
@@ -145,8 +145,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record, unit), hi: true }
       : { label: "Maks. ciężar", value: weightText(stat?.maxWeight ?? 0, unit), hi: true },
     { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : weightText(e1rm, unit) },
-    { label: "Powt. przy PR", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
-    { label: "Sesje", value: String(stat?.totalWorkouts ?? 0) },
+    { label: "Powt. w rekordzie", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
+    { label: "Treningi", value: String(stat?.totalWorkouts ?? 0) },
     {
       label: "Ostatnio",
       value: `${weightText(stat?.lastWeight ?? 0, unit)} × ${stat?.lastReps ?? 0}`,
@@ -276,7 +276,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             label={METRICS.find((m) => m.key === metric)!.label}
             height={180}
             ySuffix={` ${unit}`}
-            emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak sesji w wybranym okresie" : undefined}
+            emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak treningów w tym okresie" : undefined}
           />
           {unknown.weight.length > 0 ? (
             <Text testID="trend-unknown" style={[styles.note, { color: c.textMuted }]}>

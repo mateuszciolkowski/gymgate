@@ -34,11 +34,11 @@ describe("MenuScreen (#208)", () => {
     const confirmSpy = vi.spyOn(window, "confirm");
     data.resetLocalCache.mockResolvedValueOnce(undefined);
     renderMenu();
-    fireEvent.click(screen.getByText("Odśwież dane lokalne"));
+    fireEvent.click(screen.getByText("Pobierz dane od nowa"));
     expect(confirmSpy).not.toHaveBeenCalled();
-    expect(screen.getByRole("dialog").textContent).toContain("Pobrać świeże dane z serwera");
-    fireEvent.click(screen.getByRole("button", { name: "Odśwież" }));
-    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Pomyślnie zsynchronizowano dane z serwerem."));
+    expect(screen.getByRole("dialog").textContent).toContain("Pobierzemy Twoje treningi i plany z serwera");
+    fireEvent.click(screen.getByRole("button", { name: "Pobierz" }));
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("Dane są aktualne."));
     expect(data.resetLocalCache).toHaveBeenCalledOnce();
   });
 
@@ -51,7 +51,7 @@ describe("MenuScreen (#208)", () => {
 
   it("cancelling the dialog refreshes nothing", () => {
     renderMenu();
-    fireEvent.click(screen.getByText("Odśwież dane lokalne"));
+    fireEvent.click(screen.getByText("Pobierz dane od nowa"));
     fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(data.resetLocalCache).not.toHaveBeenCalled();
@@ -60,11 +60,11 @@ describe("MenuScreen (#208)", () => {
   it("a failed refresh offers „Ponów”, which runs it again", async () => {
     data.resetLocalCache.mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce(undefined);
     renderMenu();
-    fireEvent.click(screen.getByText("Odśwież dane lokalne"));
-    fireEvent.click(screen.getByRole("button", { name: "Odśwież" }));
+    fireEvent.click(screen.getByText("Pobierz dane od nowa"));
+    fireEvent.click(screen.getByRole("button", { name: "Pobierz" }));
     await waitFor(() => expect(showRetryToast).toHaveBeenCalledOnce());
     const [message, retry] = vi.mocked(showRetryToast).mock.calls[0];
-    expect(message).toBe("Nie udało się zresetować lokalnych danych.");
+    expect(message).toBe("Nie udało się pobrać danych. Spróbuj ponownie.");
     await act(async () => retry());
     expect(data.resetLocalCache).toHaveBeenCalledTimes(2);
   });
@@ -116,16 +116,16 @@ describe("MenuScreen: Aplikacja", () => {
 describe("MenuScreen: sections (ADR 054)", () => {
   it("groups preferences, the user's data and the app; no lone Konto row", () => {
     renderMenu();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Preferencje", "Twoje dane", "Samouczek", "Aplikacja"]);
-    expect(within(screen.getByRole("region", { name: "Preferencje" })).getByText("Trening")).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Twoje dane" })).getByText("Odśwież dane lokalne")).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Trening i wygląd", "Twoje dane", "Samouczek", "Aplikacja"]);
+    expect(within(screen.getByRole("region", { name: "Trening i wygląd" })).getByText("Trening")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Twoje dane" })).getByText("Pobierz dane od nowa")).toBeTruthy();
     expect(screen.queryByText("Waga")).toBeNull();
   });
 
   it("the profile card opens the account", () => {
     const onOpenAccount = vi.fn();
     render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onRunTour={vi.fn()} />);
-    fireEvent.click(screen.getByText("Konto: profil, hasło, e-mail"));
+    fireEvent.click(screen.getByText("Profil, hasło, e-mail"));
     expect(onOpenAccount).toHaveBeenCalledOnce();
   });
 });

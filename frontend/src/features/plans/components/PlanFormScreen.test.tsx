@@ -211,9 +211,9 @@ describe("PlanFormScreen plan versions (ADR 046)", () => {
 describe("PlanFormScreen audience (ADR 060)", () => {
   afterEach(cleanup);
 
-  it("every user picks 'Dla kogo' (Uniseks by default) and it is sent with the plan", async () => {
+  it("every user picks 'Dla kogo' (Dla każdego by default) and it is sent with the plan", async () => {
     render(<PlanFormScreen initialDraft={draft} onBack={noop} onSaved={noop} />);
-    expect(screen.getByRole("button", { name: "Uniseks" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Dla każdego" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
     fireEvent.click(screen.getByText("Zapisz plan"));
     await waitFor(() => expect(data.createPlan).toHaveBeenCalled());

@@ -76,13 +76,13 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(options.map((o) => o.textContent)).toEqual(["Wszystkie siłownie", "Dom", "Fitness Klub"]);
     expect(screen.getByTestId("gym-filter-all").getAttribute("aria-selected")).toBe("true");
     expect(tile("Maks. ciężar")).toBe("110 kg");
-    expect(tile("Sesje")).toBe("3");
+    expect(tile("Treningi")).toBe("3");
     expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("110 kg × 3");
     fireEvent.click(screen.getByTestId("gym-filter-g2"));
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(button.textContent).toContain("Fitness Klub");
     expect(tile("Maks. ciężar")).toBe("60 kg");
-    expect(tile("Sesje")).toBe("1");
+    expect(tile("Treningi")).toBe("1");
     expect(tile("Ostatnio")).toBe("60 kg × 10");
     const history = screen.getByRole("region", { name: "Historia" });
     expect(history.textContent).toContain("60 kg × 10");
@@ -91,10 +91,10 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(screen.getByTestId("gym-filter-g2").getAttribute("aria-selected")).toBe("true");
     fireEvent.click(screen.getByTestId("gym-filter-g1"));
     expect(tile("Maks. ciężar")).toBe("110 kg");
-    expect(tile("Sesje")).toBe("2");
+    expect(tile("Treningi")).toBe("2");
     fireEvent.click(button);
     fireEvent.click(screen.getByTestId("gym-filter-all"));
-    expect(tile("Sesje")).toBe("3");
+    expect(tile("Treningi")).toBe("3");
     expect(button.textContent).toContain("Wszystkie");
     expect(button.getAttribute("aria-label")).toBe("Siłownia: Wszystkie siłownie");
     // #381: same row as the section tabs, with a chevron showing it opens downward
@@ -138,11 +138,11 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(screen.getByTestId("gym-result-g:g2").textContent).toContain("Fitness KlubOstatnio: 20 kg × 12");
     fireEvent.click(screen.getByTestId("gym-filter"));
     fireEvent.click(screen.getByTestId("gym-filter-g2"));
-    expect(tile("Sesje")).toBe("1");
+    expect(tile("Treningi")).toBe("1");
     expect(tile("Maks. ciężar")).toBe("20 kg");
     fireEvent.click(screen.getByTestId("gym-filter"));
     fireEvent.click(screen.getByTestId("gym-filter-g1"));
-    expect(tile("Sesje")).toBe("3");
+    expect(tile("Treningi")).toBe("3");
     expect(tile("Maks. ciężar")).toBe("45 kg");
     // The "Maszyny" tab still compares every machine.
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toContain("Maszyny");

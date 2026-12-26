@@ -46,7 +46,7 @@ export function saveExerciseSets(exerciseId: string, n: number | null): void {
   saveProgressionSettings({ ...settings, sets });
 }
 
-export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.commonRange ? rangeLabel(s.commonRange) : "wg ćwiczenia"}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres powtórzeń: ${s.commonRange ? rangeLabel(s.commonRange) : "auto"}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {
@@ -98,7 +98,7 @@ export function saveSummaryStats(ids: SummaryStatId[]): void {
   store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
 
-/** "Śledzenie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(store?.getItemSync(WEIGHT_TRACKING_STORAGE_KEY) ?? null, hasLog);
 
 export function saveWeightTracking(on: boolean): void {

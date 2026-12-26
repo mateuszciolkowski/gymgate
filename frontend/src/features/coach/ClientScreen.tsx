@@ -85,7 +85,7 @@ export function ClientScreen({ client, requestLeave, onBack }: Props) {
       <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">
         <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
         {tabs}
-        <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Ładowanie...</p>
+        <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie…</p>
       </div>
     );
   }

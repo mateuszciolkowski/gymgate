@@ -54,7 +54,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
       <>
         <View>
           {title("Nie masz jeszcze planu")}
-          {sub(available ? "Odpowiedz na kilka krótkich pytań, a dopasujemy plan do Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu.")}
+          {sub(available ? "Kilka pytań i dobierzemy plan dla Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu.")}
         </View>
         {available ? (
           <View {...tourTarget("plan")}>

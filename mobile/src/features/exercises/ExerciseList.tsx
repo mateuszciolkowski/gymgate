@@ -110,7 +110,7 @@ export function ExerciseList({
     <View>
       {header}
       <View style={[styles.section, { borderBottomColor: c.border }]}>
-        <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia..." />
+        <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia…" />
       </View>
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}

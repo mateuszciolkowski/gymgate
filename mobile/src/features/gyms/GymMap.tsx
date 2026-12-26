@@ -73,7 +73,7 @@ export function GymMap({ gyms, position, onPick }: Props) {
   };
 
   if (failed || !style) {
-    return <Text style={[styles.message, { color: c.textMuted }]}>{failed ? "Nie udało się wczytać mapy. Wyszukiwarka działa dalej." : "Ładowanie mapy…"}</Text>;
+    return <Text style={[styles.message, { color: c.textMuted }]}>{failed ? "Nie udało się wczytać mapy. Wyszukiwarka działa dalej." : "Wczytywanie mapy…"}</Text>;
   }
   return (
     <View testID="gym-map" accessibilityLabel="Mapa siłowni" style={{ height: Math.min(height * 0.6, 520) }}>

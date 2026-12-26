@@ -8,7 +8,7 @@ import { serverErrorText } from "@/utils/serverMessages";
 import type { PlanAudience, WorkoutPlan, WorkoutPlanVersion } from "@/types";
 import type { DataStore } from "./useDataStore";
 
-const OFFLINE_MESSAGE = "Brak połączenia z serwerem — spróbuj ponownie gdy będziesz online.";
+const OFFLINE_MESSAGE = "Brak internetu. Spróbuj, gdy wrócisz online.";
 
 /** Workout plan actions - online-only (no offline queue). */
 export function usePlanActions(store: DataStore) {
@@ -26,7 +26,7 @@ export function usePlanActions(store: DataStore) {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(serverErrorText(err, "Błąd tworzenia planu"));
+        throw new Error(serverErrorText(err, "Nie udało się utworzyć planu"));
       }
 
       const result = await response.json();
@@ -52,7 +52,7 @@ export function usePlanActions(store: DataStore) {
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
-        throw new Error(serverErrorText(err, "Błąd aktualizacji planu"));
+        throw new Error(serverErrorText(err, "Nie udało się zapisać planu"));
       }
 
       const result = await response.json();
@@ -73,7 +73,7 @@ export function usePlanActions(store: DataStore) {
         method: "DELETE",
       });
 
-      if (!response.ok) throw new Error("Błąd usuwania planu");
+      if (!response.ok) throw new Error("Nie udało się usunąć planu");
 
       setPlans((prev) => prev.filter((p) => p.id !== id));
       await localStore.delete("plans", id);
@@ -100,7 +100,7 @@ export function usePlanActions(store: DataStore) {
           throw new Error(PLAN_GONE);
         }
         const err = await response.json().catch(() => ({}));
-        throw new Error(serverErrorText(err, "Błąd duplikacji planu"));
+        throw new Error(serverErrorText(err, "Nie udało się skopiować planu"));
       }
 
       const result = await response.json();
@@ -123,7 +123,7 @@ export function usePlanActions(store: DataStore) {
         headers: getAuthHeaders(),
       });
 
-      if (!response.ok) throw new Error("Błąd dodawania do ulubionych");
+      if (!response.ok) throw new Error("Nie udało się dodać do ulubionych");
 
       setPlans((prev) => prev.map((p) => (p.id === id ? { ...p, isFavorite: true } : p)));
       const updated = plansRef.current.find((p) => p.id === id);
@@ -140,7 +140,7 @@ export function usePlanActions(store: DataStore) {
         method: "DELETE",
       });
 
-      if (!response.ok && response.status !== 204) throw new Error("Błąd usuwania z ulubionych");
+      if (!response.ok && response.status !== 204) throw new Error("Nie udało się usunąć z ulubionych");
 
       setPlans((prev) => prev.map((p) => (p.id === id ? { ...p, isFavorite: false } : p)));
       const updated = plansRef.current.find((p) => p.id === id);

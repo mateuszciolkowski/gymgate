@@ -26,17 +26,17 @@ export function LoginScreen({ onSubmit, onSwitchToRegister, onForgotPassword }: 
     try {
       await onSubmit(email.trim(), password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Błąd logowania");
+      setError(err instanceof Error ? err.message : "Nie udało się zalogować");
       setLoading(false);
     }
   };
 
   return (
-    <AuthLayout subtitle="Zaloguj się do swojego konta" logoGap={32}>
+    <AuthLayout subtitle="Zaloguj się" logoGap={32}>
       {error ? <ErrorBanner message={error} /> : null}
       <View style={{ gap: 14 }}>
         <AuthField
-          label="Email"
+          label="E-mail"
           testID="login-email"
           value={email}
           onChangeText={setEmail}
@@ -63,7 +63,7 @@ export function LoginScreen({ onSubmit, onSwitchToRegister, onForgotPassword }: 
           onSubmitEditing={() => void submit()}
         />
         <ForgotLink onPress={onForgotPassword} />
-        <SubmitButton testID="login-submit" label={loading ? "Logowanie..." : "Zaloguj się"} loading={loading} onPress={() => void submit()} />
+        <SubmitButton testID="login-submit" label={loading ? "Logowanie…" : "Zaloguj się"} loading={loading} onPress={() => void submit()} />
       </View>
       <SwitchFooter testID="login-to-register" text="Nie masz konta?" link="Zarejestruj się" onPress={onSwitchToRegister} />
     </AuthLayout>

@@ -451,7 +451,7 @@ export function WorkoutDetailScreen({
 
       <ConfirmModal
         title="Usunąć trening?"
-        message={confirmDelete ? "Zniknie razem z ćwiczeniami i seriami. Tej operacji nie można cofnąć." : null}
+        message={confirmDelete ? "Zniknie razem z ćwiczeniami i seriami. Tego nie da się cofnąć." : null}
         confirmLabel="Usuń"
         onConfirm={() => void handleDeleteWorkout()}
         onClose={() => setConfirmDelete(false)}

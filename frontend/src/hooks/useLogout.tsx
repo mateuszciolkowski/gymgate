@@ -3,7 +3,7 @@ import { ConfirmModal } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 
 export const unsyncedLogoutText = (pending: number) =>
-  `Masz niezsynchronizowane zmiany (${pending}). Wylogowanie usunie je bezpowrotnie z tego urządzenia. Wylogować mimo to?`;
+  `Masz niewysłane zmiany (${pending}). Jeśli się wylogujesz, przepadną.`;
 
 /** Logout that asks about unsynced changes in the app's ConfirmModal instead of `window.confirm` (#208). Render `dialog`. */
 export function useLogout() {
@@ -16,7 +16,7 @@ export function useLogout() {
   const confirmUnsynced = (pending: number) => new Promise<boolean>((answer) => setAsk({ pending, answer }));
   const dialog = (
     <ConfirmModal
-      title="Niezsynchronizowane zmiany"
+      title="Niewysłane zmiany"
       message={ask ? unsyncedLogoutText(ask.pending) : null}
       confirmLabel="Wyloguj"
       onConfirm={() => reply(true)}

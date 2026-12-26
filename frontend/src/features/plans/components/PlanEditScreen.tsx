@@ -264,7 +264,7 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
         <Button variant="secondary" fullWidth onClick={addDay}>+ Dodaj dzień</Button>
         {!isDraft && (
           <div className="mt-8 flex flex-col gap-3">
-            <Button type="submit" form="plan-name-form" size="lg" fullWidth loading={savingName} loadingText="Zapisywanie..." disabled={!isDirty}>
+            <Button type="submit" form="plan-name-form" size="lg" fullWidth loading={savingName} loadingText="Zapisywanie…" disabled={!isDirty}>
               Zapisz zmiany
             </Button>
             <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>

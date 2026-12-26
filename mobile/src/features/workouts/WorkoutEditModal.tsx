@@ -70,7 +70,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 
   const input = [styles.input, { backgroundColor: c.surface2, borderColor: c.borderMed, color: c.text }];
   return (
-    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} onSave={save} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Aktywny trening"}>
+    <Modal isOpen={isOpen} onClose={onClose} dirty={isDirty} onSave={save} title="Szczegóły treningu" subtitle={completed ? "Zakończony trening" : "Trening w toku"}>
       <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.scroll}>
         <FormField label="Nazwa treningu">
           <TextInput testID="edit-name" value={form.name} onChangeText={(name) => setForm((f) => ({ ...f, name }))} placeholder="Nazwa treningu" placeholderTextColor={c.textMuted} selectionColor={c.a1} style={input} />
@@ -84,7 +84,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 
         {completed ? (
           <View style={[styles.times, { borderTopColor: c.border }]}>
-            <Text style={[styles.sectionLabel, { color: c.textMuted }]}>Czas trwania sesji</Text>
+            <Text style={[styles.sectionLabel, { color: c.textMuted }]}>Czas treningu</Text>
             <View style={styles.timeRow}>
               <View style={styles.timeCol}>
                 <Text style={[styles.timeLabel, { color: c.textMuted }]}>Rozpoczęcie</Text>

@@ -110,7 +110,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
           machineNames: Object.fromEntries(gymMachineList.map((m) => [m.id, m.name])),
           gymResults: gymSetupResults(allRows, home, machineGym, (id) => isMachineExercise(equipment.get(id))).filter((r) => r.exerciseId === exerciseId),
           summaries: setSummaries(rows, exerciseId),
-          // "Ostatnie sesje" timeline (ADR 064): the rows and each session's gym name.
+          // "Ostatnie treningi" timeline (ADR 064): the rows and each session's gym name.
           rows,
           sessionGyms: Object.fromEntries(
             rows.flatMap((w) => {

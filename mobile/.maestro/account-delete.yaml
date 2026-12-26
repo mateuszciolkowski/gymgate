@@ -36,7 +36,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "delete-confirm"
 - extendedWaitUntil:
-    visible: "Zaloguj się do swojego konta"
+    visible: "Zaloguj się"
     timeout: 30000
 - runFlow:
     file: lib/login.yaml

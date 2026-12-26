@@ -78,9 +78,9 @@ first and sends its changes when it is online.
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. "Wpisz inny wynik" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
-   set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Sugestie progresu" switched on, the exercise also says when
+   set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Podpowiedzi ciężaru" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
-   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Licz moją wagę" on the
+   weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Doliczaj moją wagę" on the
    advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
    a small "Partie mięśni" button that opens a body map with the sets per muscle group; the workout
    in progress does not show it (D-58). The body
@@ -214,7 +214,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   and with the `usualRatio`, of the newest item of that exercise at the workout's gym (a workout
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
   the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
-  last session on that machine the client asks once per item "Zmieniłeś maszynę?".
+  last session on that machine the client asks once per item "To inna maszyna?".
 - The exercise card in a running workout shows the choice before the next set (ADR 101):
   "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
   more it is (only when the progression assistant proposes more; "Lżej" after a suggested weight
@@ -336,7 +336,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    ćwiczenie trening zapamiętuje. Gdy trening ma już ćwiczenie, następne nazywa baner „Kolejne z planu”, pod ćwiczeniem, które robisz, a na górze, gdy wszystkie są zrobione (ADR 090); pasek postępu liczy cały plan. „Dodaj wszystkie” (tylko gdy trening jest pusty) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
    pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
-   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane wchodzi na jego miejsce i się otwiera (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Timer przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.
+   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane wchodzi na jego miejsce i się otwiera (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”, ze znacznikami A1/A2 zamiast numerów. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Odliczanie przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.
 3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je w jednym panelu
    na dole ekranu z −/+, cyframi zamiast klawiatury telefonu i „Zapisz serię” (#262, ADR 094; cyfry w PWA na ekranach dotykowych). „+ Dodaj serię”
@@ -345,7 +345,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg
    (ADR 085); Ustawienia → Trening → „Jednostki” pokazują maszyny w lb i wybierają jednostkę statystyk (ADR 086). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
-   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Licz moją wagę”
+   ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Doliczaj moją wagę”
    rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening
    ma mały przycisk „Partie mięśni”, który otwiera sylwetkę z liczbą serii na partię; trwający
    trening go nie pokazuje (D-58). Sylwetkę
@@ -479,7 +479,7 @@ brakujący 404.
   z `usualRatio`, najnowszej pozycji tego ćwiczenia na siłowni treningu (trening bez siłowni
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
   treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
-  ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
+  ostatnia sesja na tej maszynie klient pyta raz na pozycję „To inna maszyna?”.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
   „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile
   więcej (tylko gdy asystent progresji proponuje więcej; „Lżej”, gdy sugerowany ciężar okazał się

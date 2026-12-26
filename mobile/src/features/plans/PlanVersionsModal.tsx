@@ -67,7 +67,7 @@ export function PlanVersionsModal({ planId, onClose }: { planId: string; onClose
   const detail: PlanVersionView | undefined = view.kind === "detail" ? versions?.find((v) => v.version === view.version) : undefined;
   const summary = detail ? summaries.find((s) => s.version === detail.version) : undefined;
   const title = view.kind === "changes" ? "Historia zmian" : detail ? `Wersja ${detail.version}` : "Wersje planu";
-  const subtitle = view.kind === "changes" ? "Co zmieniło się między wersjami" : detail ? undefined : "Dotknij wersji, by zobaczyć szczegóły";
+  const subtitle = view.kind === "changes" ? "Co zmieniło się między wersjami" : detail ? undefined : "Dotknij wersji, żeby zobaczyć szczegóły";
   const cardStyle = { backgroundColor: c.surface2, borderColor: c.border };
 
   const changesOf = (ver: PlanVersionView) => {
@@ -85,7 +85,7 @@ export function PlanVersionsModal({ planId, onClose }: { planId: string; onClose
     <Modal isOpen onClose={onClose} title={title} {...(subtitle ? { subtitle } : {})}>
       <ScrollView style={styles.scroll} testID="plan-history">
         {error ? <Text style={[styles.note, { color: c.error }]}>{error}</Text> : null}
-        {!error && !versions ? <Text style={[styles.note, { color: c.textMuted }]}>Ładowanie…</Text> : null}
+        {!error && !versions ? <Text style={[styles.note, { color: c.textMuted }]}>Wczytywanie…</Text> : null}
         {history?.cached ? (
           <Text testID="plan-history-offline" style={[styles.note, { color: c.textMuted, marginBottom: 10 }]}>
             {HISTORY_OFFLINE_TEXT}

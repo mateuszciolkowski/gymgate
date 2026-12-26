@@ -276,7 +276,7 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     expect(screen.getAllByRole("button", { name: "Zacznij z tym planem" })).toHaveLength(1); // one open plan, one green button
     fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
     expect(planNames()).toEqual(["FBW Kobieta - Trening A", "Rozciąganie"]);
-    fireEvent.click(screen.getByRole("button", { name: "Uniseks" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dla każdego" }));
     expect(planNames()).toEqual(["Rozciąganie"]);
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie" }));
     expect(planNames()).toHaveLength(3);

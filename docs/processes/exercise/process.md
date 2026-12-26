@@ -56,7 +56,7 @@ exercises, which only their author sees.
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
    Statystyki): a top card with the photo, the name, the equipment badge, the kind and the rep
-   range (default by equipment, ADR 030, or the common one from "Ustawienia sugestii", ADR 072, or the user's own, marked "Własny zakres"; "Zmień"), the
+   range (default by equipment, ADR 030, or the common one from "Zasady podpowiedzi", ADR 072, or the user's own, marked "Własny zakres"; "Zmień"), the
    main ("Główne") and secondary ("Pomocnicze") muscles and the description; below it tabs swiped
    sideways: "Osiągnięcia" (the tiles), "Trend" (trend and chart), "Historia" (last sessions),
    counted from the workouts on the device, so they show offline too (never done shows

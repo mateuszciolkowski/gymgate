@@ -47,7 +47,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
   const tiles = [
     { label: "Rekord", value: recordText(workouts, exercise, unit) },
     ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
-    { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
+    { label: "Treningi", value: String(stats?.totalWorkouts ?? 0) },
   ];
 
   return (
@@ -63,7 +63,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
       </div>
       {metrics.length > 1 && <Choice options={metrics.map((key) => ({ key, label: LABELS[key].button }))} value={metric} onChange={setMetric} />}
       <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
-      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak sesji w wybranym okresie" />
+      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       <p className="m-0 mt-2 mb-5 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.
       </p>

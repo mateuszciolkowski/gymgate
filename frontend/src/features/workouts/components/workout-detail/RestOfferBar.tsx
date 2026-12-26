@@ -27,7 +27,7 @@ export function RestOfferBar({ workoutId }: { workoutId: string }) {
           Nie, dzięki
         </Button>
         <Button className="flex-1 min-w-0" onClick={() => acceptRestOffer()}>
-          Włącz timer
+          Włącz
         </Button>
       </div>
     </div>

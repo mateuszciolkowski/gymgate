@@ -48,7 +48,7 @@ export function ForgotPasswordScreen({ onSubmit, onBackToLogin }: ForgotPassword
       {sent ? <InfoBanner message={FORGOT_SENT_TEXT} /> : null}
       <View style={{ gap: 14 }}>
         <AuthField
-          label="Email"
+          label="E-mail"
           testID="forgot-email"
           value={email}
           onChangeText={setEmail}
@@ -62,7 +62,7 @@ export function ForgotPasswordScreen({ onSubmit, onBackToLogin }: ForgotPassword
           textContentType="emailAddress"
           onSubmitEditing={() => void submit()}
         />
-        <SubmitButton testID="forgot-submit" label={loading ? "Wysyłanie..." : "Wyślij link"} loading={loading} onPress={() => void submit()} />
+        <SubmitButton testID="forgot-submit" label={loading ? "Wysyłanie…" : "Wyślij link"} loading={loading} onPress={() => void submit()} />
       </View>
       <SwitchFooter testID="forgot-to-login" text="Pamiętasz hasło?" link="Zaloguj się" onPress={onBackToLogin} />
     </AuthLayout>

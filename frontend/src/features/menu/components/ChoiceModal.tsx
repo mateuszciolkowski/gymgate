@@ -9,7 +9,7 @@ interface ChoiceModalProps<T extends string | number> {
   onClose: () => void;
 }
 
-/** A settings value picked from a row of options: "Cel tygodniowy" (#222), "Krok ciężaru" (#207), "Sylwetka" (#147). */
+/** A settings value picked from a row of options: "Cel tygodniowy" (#222), "Przyciski − i +" (#207), "Sylwetka" (#147). */
 export function ChoiceModal<T extends string | number>({ title, subtitle, options, value, onSave, onClose }: ChoiceModalProps<T>) {
   return (
     <Modal isOpen onClose={onClose} title={title} subtitle={subtitle} maxWidth="md">

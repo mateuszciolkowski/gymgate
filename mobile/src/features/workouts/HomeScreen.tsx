@@ -73,7 +73,7 @@ export function HomeScreen() {
     try {
       open(act((ctx) => openOrStartFromPlan(ctx, plan)).id);
     } catch {
-      showToast("Błąd tworzenia treningu");
+      showToast("Nie udało się utworzyć treningu");
     }
   };
   // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.

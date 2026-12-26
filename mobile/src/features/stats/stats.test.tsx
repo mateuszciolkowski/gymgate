@@ -133,7 +133,7 @@ describe("StatsScreen streak tile", () => {
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("1")).toBeOnTheScreen();
     expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
-    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening w tym tygodniu, żeby utrzymać serię")).toBeOnTheScreen();
   });
 
   it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", async () => {
@@ -150,7 +150,7 @@ describe("StatsScreen streak tile", () => {
       await renderThemed(<StatsScreen />);
       const tile = screen.getByTestId("stat-card-Seria");
       expect(within(tile).getByText("1")).toBeOnTheScreen();
-      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeOnTheScreen();
     } finally {
       setProgressionStore(null);
     }
@@ -165,7 +165,7 @@ describe("StatsScreen streak tile", () => {
     await renderThemed(<StatsScreen />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("2")).toBeOnTheScreen();
-    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeOnTheScreen();
     await fireEvent.press(tile);
     expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
     expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
@@ -177,7 +177,7 @@ describe("StatsScreen streak tile", () => {
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("0")).toBeOnTheScreen();
     expect(within(tile).getByText("tygodni z rzędu")).toBeOnTheScreen();
-    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening, żeby zacząć serię")).toBeOnTheScreen();
   });
 });
 
@@ -197,7 +197,7 @@ describe("StatsScreen", () => {
     expect(
       screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy."),
     ).toBeOnTheScreen();
-    expect(screen.getByText("Rekordy osobiste (PR)")).toBeOnTheScreen();
+    expect(screen.getByText("Twoje rekordy")).toBeOnTheScreen();
     expect(screen.getByText("wykonanych serii")).toBeOnTheScreen();
   });
   it("shows repetitions instead of 0 kg for an exercise without load; the tiles say what they count", async () => {
@@ -228,7 +228,7 @@ describe("StatsScreen", () => {
     const rows = screen.getAllByTestId(/^stat-row-/);
     expect(rows[0]).toHaveProp("testID", `stat-row-${SQUAT}`);
     await fireEvent.press(screen.getByTestId("stats-mode-current"));
-    expect(screen.getByText("Aktualne obciążenia")).toBeOnTheScreen();
+    expect(screen.getByText("Obecne ciężary")).toBeOnTheScreen();
     expect(screen.getByText("50 kg")).toBeOnTheScreen(); // first set of the newest bench workout
     expect(screen.queryByText("92,5 kg")).toBeNull();
     await fireEvent.press(screen.getByTestId(`stat-row-${BENCH}`));
@@ -256,7 +256,7 @@ describe("StatsExerciseScreen", () => {
     await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
     expect(screen.getByText("Wyciskanie")).toBeOnTheScreen();
     expect(screen.getAllByText("72,5 kg").length).toBeGreaterThan(0); // tile (+ chart value)
-    expect(screen.getByText("Powt. przy PR")).toBeOnTheScreen();
+    expect(screen.getByText("Powt. w rekordzie")).toBeOnTheScreen();
     // "Ostatnio" tile + the last and the best set in "Na siłowniach" (#351)
     expect(screen.getAllByText("72,5 kg × 5")).toHaveLength(3);
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("72,5 kg");
@@ -364,7 +364,7 @@ describe("StatsExerciseScreen", () => {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
       expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.—");
       expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.—");
-      expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 sesja");
+      expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 trening");
       expect(screen.getByTestId("insight-per-week")).toHaveTextContent("Częstość0,5× / tydz.");
       expect(screen.getByTestId("insight-last")).toHaveTextContent("Ostatni raz7 dni temu");
     } finally {
@@ -517,7 +517,7 @@ describe("StatsExerciseScreen", () => {
       jest.setSystemTime(new Date("2026-06-01T12:00:00.000Z"));
       await fireEvent.press(screen.getByTestId("stats-range-3M"));
       await fireEvent.press(screen.getByTestId("stats-range-1M"));
-      expect(screen.getByText("Brak sesji w wybranym okresie")).toBeOnTheScreen();
+      expect(screen.getByText("Brak treningów w tym okresie")).toBeOnTheScreen();
     } finally {
       jest.useRealTimers();
     }
@@ -616,7 +616,7 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(gateCard.getByText("30 kg na Standardowa · Dom ≈ 15 kg tutaj")).toBeOnTheScreen();
     expect(within(page.getByTestId(`machine-card-m:${narrow.id}`)).queryByText(/tutaj/)).toBeNull();
     expect(within(page.getByTestId(`machine-card-g:${gym.id}`)).queryByText(/względem/)).toBeNull();
-    expect(page.getByText(/Apka uczy się przełożenia z Twoich treningów/)).toBeOnTheScreen();
+    expect(page.getByText(/Przełożenie liczymy z Twoich treningów/)).toBeOnTheScreen();
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
@@ -632,7 +632,7 @@ describe("StatsExerciseScreen machines (#304)", () => {
     const unknownLine = screen.getByTestId("chart-scrub-unknown").children[0] as unknown as { props: { content: string } };
     expect(unknownLine.props.content).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
-    expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 sesji");
+    expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu6 treningów");
   });
 });
 

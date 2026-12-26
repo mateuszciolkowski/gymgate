@@ -14,7 +14,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "settings-refresh"
 - tapOn: "OK"
-- assertVisible: "Pomyślnie zsynchronizowano dane z serwerem."
+- assertVisible: "Dane są aktualne."
 - takeScreenshot: ${OUT}/92-odswiez-cache-ok
 - tapOn: "OK"
 - tapOn:

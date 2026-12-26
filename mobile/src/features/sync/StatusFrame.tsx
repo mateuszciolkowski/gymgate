@@ -13,7 +13,7 @@ import { Icon } from "@/ui/icons";
 import { IconButton } from "@/ui/IconButton";
 import { NavContext } from "@/ui/navigation/NavContext";
 
-export const OFFLINE_TEXT = "Brak połączenia z internetem — pracujesz offline";
+export const OFFLINE_TEXT = "Brak internetu. Zmiany wyślemy później.";
 export const REAUTH_TEXT = "Sesja wygasła. Zaloguj się ponownie, aby wysłać zmiany; aplikacja działa dalej na danych z telefonu.";
 
 /**

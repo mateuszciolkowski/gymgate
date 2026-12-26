@@ -20,7 +20,7 @@ function Describe({ text }: { text: string }) {
   return <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{text}</p>;
 }
 
-/** "Ustawienia sugestii": the rep range, which sets count and the extra set (ADR 020). */
+/** "Zasady podpowiedzi": the rep range, which sets count and the extra set (ADR 020). */
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [extraSets, setExtraSets] = useState(initial.extraSets);
@@ -51,7 +51,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       onClose={onClose}
       dirty={isDirty}
       onSave={() => submit()}
-      title="Ustawienia sugestii" subtitle="Dołożysz, gdy dwa razy z rzędu trafisz w górę zakresu" maxWidth="md">
+      title="Zasady podpowiedzi" subtitle="Dokładasz, gdy dwa razy z rzędu zrobisz maksimum powtórzeń" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
@@ -81,7 +81,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
-            Liczone serie
+            Które serie liczyć
           </span>
           <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
             {COUNTED.map((o) => (
@@ -106,7 +106,7 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
-            Domyślna liczba serii
+            Ile serii
           </span>
           <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
             {setChoices.map((n) => (

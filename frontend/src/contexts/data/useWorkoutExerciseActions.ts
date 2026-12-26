@@ -167,7 +167,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
           await refreshWorkout(realWorkoutId);
           return;
         }
-        if (!response.ok) throw new Error("Błąd dodawania ćwiczenia");
+        if (!response.ok) throw new Error("Nie udało się dodać ćwiczenia");
         const result = await response.json();
 
         if (result.data) {
@@ -317,7 +317,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
             return;
           }
           if (!response.ok) {
-            throw new Error("Błąd usuwania ćwiczenia z treningu");
+            throw new Error("Nie udało się usunąć ćwiczenia z treningu");
           }
         } catch (error) {
           if (error instanceof WorkoutNotFoundError) {
@@ -433,7 +433,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         }
 
         if (!response.ok) {
-          throw new Error("Błąd aktualizacji notatek ćwiczenia");
+          throw new Error("Nie udało się zapisać notatki");
         }
       } catch (error) {
         if (error instanceof WorkoutNotFoundError) {

@@ -134,7 +134,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       setCurrentPassword("");
       setNewPassword("");
       setRepeatPassword("");
-      return "Hasło zostało zmienione. Pozostałe urządzenia zostały wylogowane.";
+      return "Hasło zmienione. Na innych urządzeniach zaloguj się ponownie.";
     });
   };
 
@@ -146,7 +146,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       await refreshUser();
       setEmailPassword("");
       setNewEmail("");
-      return `Wysłaliśmy link potwierdzający na adres ${address}. Adres zmieni się po jego otwarciu (link jest ważny 24 godziny).`;
+      return `Wysłaliśmy link na ${address}. Otwórz go w ciągu 24 godzin, a adres się zmieni.`;
     });
   };
 
@@ -173,7 +173,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
           className="rounded-xl text-[13px] mb-4"
           style={{ padding: "12px 14px", background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
         >
-          Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.
+          Brak internetu. Konto zmienisz po połączeniu.
         </p>
       )}
 
@@ -208,7 +208,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
 
       <Section title="Twoje dane">
         <p className="text-[13px] m-0 mb-3" style={{ color: "var(--gg-text-muted)" }}>
-          Plik JSON ze wszystkimi danymi konta: profil, ćwiczenia, treningi, plany i statystyki.
+          Wszystko, co masz na koncie, w jednym pliku (JSON).
         </p>
         <Button
           variant="secondary"
@@ -218,7 +218,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
           onClick={() =>
             void exportData.run(async () => {
               await downloadAccountExport();
-              return "Plik z danymi został pobrany.";
+              return "Pobrano plik z danymi.";
             })
           }
         >
@@ -237,9 +237,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
       <Section title="Usuwanie konta">
         <form onSubmit={removeAccount}>
           <p className="text-[13px] m-0 mb-3" style={{ color: "var(--gg-error)" }}>
-            Usunięcie konta jest nieodwracalne. Trwale usuniemy wszystkie Twoje dane: profil,
-            treningi, własne ćwiczenia, plany i statystyki, także zmiany niezsynchronizowane
-            na tym urządzeniu.
+            Usuniemy na zawsze Twój profil, treningi, własne ćwiczenia, plany i statystyki. Tego nie da się cofnąć.
           </p>
           <Field label="Hasło" type="password" autoComplete="current-password" value={deletePassword} onChange={(e) => setDeletePassword(e.target.value)} required />
           <Button type="submit" variant="danger" fullWidth disabled={!isOnline} loading={removal.loading}>Usuń konto</Button>
@@ -249,7 +247,7 @@ export function AccountScreen({ onBack }: { onBack: () => void }) {
 
       <ConfirmModal
         title="Usunąć konto?"
-        message={askDelete ? "Na pewno usunąć konto i wszystkie dane? Tej operacji nie można cofnąć." : null}
+        message={askDelete ? "Wszystkie Twoje dane znikną na zawsze. Tego nie da się cofnąć." : null}
         confirmLabel="Usuń konto"
         onConfirm={confirmRemoveAccount}
         onClose={() => setAskDelete(false)}

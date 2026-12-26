@@ -15,10 +15,10 @@ export function DownloadScreen() {
     logoutWithPrompt(logout, chooseLogout).catch(() => showRetryToast("Nie udało się wylogować", () => void onLogout()));
   return (
     <View style={[styles.root, { backgroundColor: c.bg }]}>
-      <LoadingBlock text="Pobieranie danych..." />
+      <LoadingBlock text="Pobieranie danych…" />
       <View style={styles.bottom}>
         <Text style={[styles.hint, { color: failed ? c.error : c.textMuted }]}>
-          {failed ? "Nie udało się pobrać danych. Ponawiam próbę..." : "To zajmie chwilę przy pierwszym logowaniu."}
+          {failed ? "Nie udało się pobrać danych. Ponawiam próbę…" : "To zajmie chwilę przy pierwszym logowaniu."}
         </Text>
         {failed ? (
           <View style={styles.actions}>

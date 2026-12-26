@@ -43,7 +43,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
   const tiles = [
     { label: "Rekord", value: recordText(workouts, exercise, unit) },
     ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
-    { label: "Sesje", value: String(stats?.totalWorkouts ?? 0) },
+    { label: "Treningi", value: String(stats?.totalWorkouts ?? 0) },
   ];
 
   return (
@@ -61,7 +61,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
         {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
         <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
       </View>
-      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak sesji w wybranym okresie" />
+      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       <View style={styles.hint}>
         <Note>
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}

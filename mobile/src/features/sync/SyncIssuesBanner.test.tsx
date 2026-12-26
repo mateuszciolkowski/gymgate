@@ -33,7 +33,7 @@ describe("SyncIssuesBanner", () => {
   it("lists '{akcja} {obiekt}' and the grouped deleted-elsewhere notice", async () => {
     const db = rejectedWorld();
     await renderThemed(<SyncIssuesBanner issues={listOpenIssues(db)} online onHide={jest.fn()} />);
-    expect(screen.getByText("Nie udało się zsynchronizować zmian:")).toBeOnTheScreen();
+    expect(screen.getByText("Nie udało się wysłać:")).toBeOnTheScreen();
     expect(screen.getByText("· Zapisanie treningu")).toBeOnTheScreen();
     expect(screen.getByText("· Trening został usunięty na innym urządzeniu; 1 niewysłana zmiana pominięto")).toBeOnTheScreen();
   });

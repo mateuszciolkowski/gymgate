@@ -13,8 +13,8 @@ describe("authErrorMessage", () => {
     expect(authErrorMessage(new HttpError(401, "Nieprawidłowy email lub hasło", {}), "f")).toBe("Nieprawidłowy email lub hasło");
     expect(authErrorMessage(new HttpError(429, "Zbyt wiele prób. Spróbuj ponownie później.", {}), "f")).toBe("Zbyt wiele prób. Spróbuj ponownie później.");
     expect(authErrorMessage(new HttpError(429, "HTTP 429", {}), "f")).toBe(RATE_LIMIT_TEXT);
-    expect(authErrorMessage(new HttpError(500, "HTTP 500", {}), "Błąd logowania")).toBe("Błąd logowania");
-    expect(authErrorMessage(new Error("boom"), "Błąd logowania")).toBe("Błąd logowania");
+    expect(authErrorMessage(new HttpError(500, "HTTP 500", {}), "Nie udało się zalogować")).toBe("Nie udało się zalogować");
+    expect(authErrorMessage(new Error("boom"), "Nie udało się zalogować")).toBe("Nie udało się zalogować");
   });
 });
 

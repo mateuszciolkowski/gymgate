@@ -95,10 +95,10 @@ describe("exercises of a workout (ADR 080)", () => {
     fireEvent.click(screen.getByText("Ćwiczenie b"));
     fireEvent.click(screen.getByLabelText("Więcej akcji"));
     fireEvent.click(screen.getByText("Dodaj notatkę"));
-    fireEvent.change(screen.getByPlaceholderText("Wpisz notatkę..."), { target: { value: "wąsko" } });
+    fireEvent.change(screen.getByPlaceholderText("Wpisz notatkę…"), { target: { value: "wąsko" } });
     fireEvent.click(screen.getByText("Ćwiczenie a"));
     fireEvent.click(screen.getByText("Ćwiczenie b"));
-    expect((screen.getByPlaceholderText("Wpisz notatkę...") as HTMLTextAreaElement).value).toBe("wąsko");
+    expect((screen.getByPlaceholderText("Wpisz notatkę…") as HTMLTextAreaElement).value).toBe("wąsko");
   });
 
   it("names the next set and marks a saved one as done; the whole row edits it", () => {
@@ -123,7 +123,7 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     const onAll = vi.fn();
     const onNext = vi.fn();
     render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
-    expect(screen.getByText("Po kolei zaczyna od: Przysiad")).toBeTruthy();
+    expect(screen.getByText("Pierwsze: Przysiad")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Dodaj wszystkie (6)" }));
     fireEvent.click(screen.getByRole("button", { name: "Po kolei" }));
     expect(onAll).toHaveBeenCalledTimes(1);
@@ -137,6 +137,6 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
 
   it("falls back to the hint without a plan", () => {
     render(<WorkoutExerciseList {...base} items={[]} />);
-    expect(screen.getByText("Kliknij „Dodaj ćwiczenie” na dole ekranu")).toBeTruthy();
+    expect(screen.getByText("Dotknij „Dodaj ćwiczenie” na dole ekranu")).toBeTruthy();
   });
 });

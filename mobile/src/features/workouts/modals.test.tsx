@@ -51,7 +51,7 @@ describe("WorkoutEditModal", () => {
   it("active workout: fields only, can clear name and gym (D-23)", async () => {
     const onSave = jest.fn();
     await renderThemed(<WorkoutEditModal isOpen workout={workout()} onClose={jest.fn()} onSave={onSave} />);
-    expect(screen.getByText("Aktywny trening")).toBeOnTheScreen();
+    expect(screen.getByText("Trening w toku")).toBeOnTheScreen();
     expect(screen.queryByTestId("edit-start")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("edit-name"), "  ");
     await fireEvent.press(screen.getByTestId("edit-gym"));
@@ -103,7 +103,7 @@ describe("PlanChecklistModal", () => {
     const onAdd = jest.fn();
     const onClose = jest.fn();
     await renderThemed(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={[]} onClose={onClose} onAdd={onAdd} />);
-    expect(screen.getByText("Plan 1/3 · stuknij, aby dodać")).toBeOnTheScreen();
+    expect(screen.getByText("Plan 1/3 · dotknij, żeby dodać")).toBeOnTheScreen();
     expect(screen.getByText("Dodane")).toBeOnTheScreen();
     expect(screen.getByText("Następne")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-item-1"));
