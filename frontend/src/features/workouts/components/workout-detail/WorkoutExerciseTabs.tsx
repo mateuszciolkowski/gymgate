@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { clientKey, type WorkoutItem } from "@/types";
 import { progressParts, type PlannedItem } from "@/utils/nextExercise";
+import { useRestOffer, useRestTimer } from "./restTimerStore";
 import { supersetDisplayOrder, supersetLabels } from "@/utils/superset";
 
 interface WorkoutExerciseTabsProps {
@@ -46,7 +47,7 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
     if (el) row.current!.scrollTo?.({ left: el.offsetLeft - (row.current!.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   }, [currentTab, tabs.length]);
   return (
-    <nav ref={row} aria-label="Ćwiczenia w treningu" className="scrollbar-hide relative -mx-4 sm:-mx-5 px-4 sm:px-5 mb-3 flex sm:flex-wrap gap-2 overflow-x-auto">
+    <nav ref={row} aria-label="Ćwiczenia w treningu" className="scrollbar-hide relative -mx-4 sm:-mx-5 px-4 sm:px-5 py-1 -mt-1 mb-2 flex sm:flex-wrap gap-2 overflow-x-auto">
       {tabs.map((t) => (
         <button
           key={t.key}
@@ -72,11 +73,17 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
   );
 }
 
+/** Room under the buttons for what floats above the action bar: the rest countdown, or the offer to turn it on. */
+const REST_ROOM = 60;
+const REST_OFFER_ROOM = 160;
+
 /**
  * Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). Each keeps its
  * half, so "Następne" never moves; it stands out once the exercise on the screen is done.
  */
 export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsProps) {
+  const resting = useRestTimer();
+  const offered = useRestOffer();
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
   if (at < 0 || tabs.length < 2) return null;
@@ -109,7 +116,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
     );
   };
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2">
+    <div className="mt-3 grid grid-cols-2 gap-2" style={{ marginBottom: resting ? REST_ROOM : offered ? REST_OFFER_ROOM : 0 }}>
       {step(false)}
       {step(true)}
     </div>

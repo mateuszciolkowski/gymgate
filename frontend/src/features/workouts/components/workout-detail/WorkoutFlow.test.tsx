@@ -187,7 +187,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     seed({ bench: 3, squat: 1, curl: 0 });
     renderScreen();
     expect(open()).toEqual([key(1)]);
-    expect(screen.getByTestId("workout-progress").textContent).toBe("1 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress").textContent).toBe("Zrobione: 1 z 3");
     expect(screen.getAllByTestId("workout-progress-part")).toHaveLength(3);
   });
 
@@ -200,7 +200,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(open()).toEqual([key(0)]);
     await saveSet();
     expect(open()).toEqual([key(0)]);
-    expect(screen.getByTestId("workout-progress").textContent).toBe("3 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress").textContent).toBe("Zrobione: 3 z 3");
   });
 
   it("one exercise is on the screen; the tabs switch it (ADR 109)", () => {

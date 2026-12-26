@@ -354,7 +354,7 @@ export function WorkoutDetailScreen({
   // two buttons for the plan (ADR 083).
   const bannerKey = isCompleted ? null : bannerAfter(plannedItems, openKey);
   const planBanner = (quiet: boolean) =>
-    activePlan && workout.items.length > 0 ? <PlanBanner next={nextFromPlan} onAdd={handleAddFromPlan} onSkip={handleSkipPlanExercise} quiet={quiet} /> : null;
+    activePlan && nextFromPlan && workout.items.length > 0 ? <PlanBanner next={nextFromPlan} onAdd={handleAddFromPlan} onSkip={handleSkipPlanExercise} quiet={quiet} /> : null;
 
   // Details and notes modals: a vanished workout sends the user back.
   const saveWorkout = async (data: Parameters<typeof updateWorkout>[0]) => {
@@ -449,7 +449,7 @@ export function WorkoutDetailScreen({
           planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name } : undefined}
           onAddNextFromPlan={() => nextFromPlan && void startPlanOnce(() => handleAddFromPlan(nextFromPlan.exerciseId))}
           onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
-          planBanner={bannerKey !== null ? { after: bannerKey, node: planBanner(true) } : undefined}
+          planBanner={bannerKey !== null && nextFromPlan ? { after: bannerKey, node: planBanner(true) } : undefined}
         />
         {paged && <WorkoutExerciseSteps items={visibleItems} planned={plannedItems} current={openKey} onSelect={openItem} />}
         {isCompleted && (

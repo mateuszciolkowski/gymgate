@@ -43,6 +43,7 @@ import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import type { ViewHandle } from "./WorkoutItemCard";
+import { ExercisePage } from "./ExercisePage";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
@@ -294,64 +295,66 @@ export function WorkoutScreen({ id }: { id: string }) {
         onOpenNotes={() => setNotesOpen(true)}
       />
 
-      <WorkoutExerciseList
-        items={items}
-        isCompleted={isCompleted}
-        canEdit={canEdit}
-        expanded={openId}
-        paged={inProgress}
-        stats={stats}
-        latestSetsByExerciseId={previous.latestSetsByExerciseId}
-        previousSetsByExerciseId={previous.previousSetsByExerciseId}
-        historyByExerciseId={history}
-        bodyKg={bodyKg}
-        gymId={gymId}
-        machineByItemId={machineViews}
-        swapPlan={isCompleted ? null : plan}
-        onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
-        onToggle={(itemId) => {
-          setExpanded((cur) => (cur === itemId && !inProgress ? null : itemId));
-        }}
-        onRevealRow={revealRow}
-        onExpanded={onExpanded}
-        onPlannedSetsDone={
-          isCompleted
-            ? undefined
-            : (itemId) => {
-                const nextItem = nextOpenItem(planned, itemId);
-                if (nextItem) openItem(nextItem);
-                // The next plan exercise is on top now (ADR 090).
-                else if (next) scroll.current?.scrollTo({ y: 0, animated: true });
-              }
-        }
-        onLinkSuperset={setPairingId}
-        plan={plan}
-        onUnlink={(itemId) => guardWrite(() => act((ctx) => unlinkItemSuperset(ctx, itemId)))}
-        onAddSet={(itemId, data) =>
-          guardWrite(() => {
-            act((ctx) => addSet(ctx, itemId, data));
-            tapHaptic();
-            // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).
-            if (startsRestAfterSet(items, items.findIndex((i) => i.id === itemId))) startRest(id);
-          })
-        }
-        onUpdateSet={(setId, data) =>
-          guardWrite(() => {
-            act((ctx) => updateSet(ctx, setId, data));
-            tapHaptic();
-          })
-        }
-        onDeleteSet={(setId) => {
-          dismissRestOffer(); // its card would cover "Cofnij"
-          requestDelete({ id: setId });
-        }}
-        onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
-        onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
-        planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
-        onAddNext={addNextFromPlan}
-        onAddAll={addAllFromPlan}
-        planBanner={bannerId !== null ? { after: bannerId, node: planBanner(true) } : undefined}
-      />
+      <ExercisePage screen={shownScreen}>
+        <WorkoutExerciseList
+          items={items}
+          isCompleted={isCompleted}
+          canEdit={canEdit}
+          expanded={openId}
+          paged={inProgress}
+          stats={stats}
+          latestSetsByExerciseId={previous.latestSetsByExerciseId}
+          previousSetsByExerciseId={previous.previousSetsByExerciseId}
+          historyByExerciseId={history}
+          bodyKg={bodyKg}
+          gymId={gymId}
+          machineByItemId={machineViews}
+          swapPlan={isCompleted ? null : plan}
+          onSwap={(itemId, exerciseId) => guardWrite(() => act((ctx) => swapItem(ctx, itemId, exerciseId)))}
+          onToggle={(itemId) => {
+            setExpanded((cur) => (cur === itemId && !inProgress ? null : itemId));
+          }}
+          onRevealRow={revealRow}
+          onExpanded={onExpanded}
+          onPlannedSetsDone={
+            isCompleted
+              ? undefined
+              : (itemId) => {
+                  const nextItem = nextOpenItem(planned, itemId);
+                  if (nextItem) openItem(nextItem);
+                  // The next plan exercise is on top now (ADR 090).
+                  else if (next) scroll.current?.scrollTo({ y: 0, animated: true });
+                }
+          }
+          onLinkSuperset={setPairingId}
+          plan={plan}
+          onUnlink={(itemId) => guardWrite(() => act((ctx) => unlinkItemSuperset(ctx, itemId)))}
+          onAddSet={(itemId, data) =>
+            guardWrite(() => {
+              act((ctx) => addSet(ctx, itemId, data));
+              tapHaptic();
+              // A saved set starts the rest countdown (#339), except after the first exercise of a superset pair (#341).
+              if (startsRestAfterSet(items, items.findIndex((i) => i.id === itemId))) startRest(id);
+            })
+          }
+          onUpdateSet={(setId, data) =>
+            guardWrite(() => {
+              act((ctx) => updateSet(ctx, setId, data));
+              tapHaptic();
+            })
+          }
+          onDeleteSet={(setId) => {
+            dismissRestOffer(); // its card would cover "Cofnij"
+            requestDelete({ id: setId });
+          }}
+          onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
+          onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
+          planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
+          onAddNext={addNextFromPlan}
+          onAddAll={addAllFromPlan}
+          planBanner={bannerId !== null && nextName !== null ? { after: bannerId, node: planBanner(true) } : undefined}
+        />
+      </ExercisePage>
       {inProgress ? <WorkoutExerciseSteps items={items} planned={planned} current={openId} onSelect={openItem} /> : null}
       {isCompleted ? (
         <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={() => finish()} />

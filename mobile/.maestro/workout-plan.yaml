@@ -28,7 +28,7 @@ appId: com.gymgate.app
     id: "plan-option-7e2e0000-0000-4000-8000-000000000001"
 - assertVisible:
     id: "workout-timer"
-- assertVisible: "0 z 2 ćwiczeń zrobione"
+- assertVisible: "Zrobione: 0 z 2"
 - assertVisible: "Po kolei"
 - tapOn:
     id: "plan-empty-add-all"

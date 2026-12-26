@@ -6,6 +6,7 @@ import type { WorkoutItem } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { useRestOffer, useRestTimer } from "./restTimerStore";
 
 interface Props {
   /** The visible exercises, sorted by `orderInWorkout`. */
@@ -84,11 +85,17 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: Props) {
   );
 }
 
+/** Room under the buttons for what floats above the action bar: the rest countdown, or the offer to turn it on. */
+const REST_ROOM = 60;
+const REST_OFFER_ROOM = 160;
+
 /**
  * Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). Each keeps its
  * half, so "Następne" never moves; it stands out once the exercise on the screen is done.
  */
 export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
+  const resting = useRestTimer();
+  const offered = useRestOffer();
   const c = useTheme().theme.colors;
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
@@ -128,7 +135,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
     );
   };
   return (
-    <View style={styles.steps}>
+    <View testID="workout-steps" style={[styles.steps, { marginBottom: resting ? REST_ROOM : offered ? REST_OFFER_ROOM : 0 }]}>
       {step(false)}
       {step(true)}
     </View>

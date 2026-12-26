@@ -13,7 +13,7 @@ export interface PlannedItem {
 
 const isDone = (i: PlannedItem): boolean => i.sets >= i.target;
 
-/** Exercises with all planned sets: "3 z 8 ćwiczeń zrobione". */
+/** Exercises with all planned sets: "Zrobione: 3 z 8". */
 export const doneCount = (items: readonly PlannedItem[]): number => items.filter(isDone).length;
 
 /** How full each exercise's part of the progress bar is, 0 to 1, in display order (ADR 080). */

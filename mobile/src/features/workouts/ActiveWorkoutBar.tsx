@@ -39,7 +39,7 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
           </Text>
           {total > 0 ? (
             <Text testID="workout-progress" numberOfLines={1} style={[styles.progress, tabularNums, { color: c.textMuted }]}>
-              {done} z {total} {total === 1 ? "ćwiczenia" : "ćwiczeń"} zrobione
+              Zrobione: {done} z {total}
             </Text>
           ) : null}
         </View>

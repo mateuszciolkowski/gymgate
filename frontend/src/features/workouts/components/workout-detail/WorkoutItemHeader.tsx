@@ -37,6 +37,8 @@ interface WorkoutItemHeaderProps {
   info?: { last?: string; record?: string };
   /** "A1", "B2", … when in a superset pair (#341): replaces the #n marker. */
   supersetLabel?: string | null;
+  /** The tab above has the number too (ADR 109): a narrow phone gives its place to the name. */
+  numberOnTab?: boolean;
   /** "⇄ Połącz w superserię" in the menu (opens the choice dialog); undefined hides the entry. */
   onOpenSuperset?: () => void;
   /** "Rozłącz superserię" in the menu; undefined hides the entry. */
@@ -74,6 +76,7 @@ export function WorkoutItemHeader({
   onEditNote,
   info,
   supersetLabel,
+  numberOnTab = false,
   onOpenSuperset,
   onUnlinkSuperset,
   unit,
@@ -91,7 +94,7 @@ export function WorkoutItemHeader({
         <div className="flex items-center gap-3">
           <span
             data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
-            className={`gg-index gg-look-fill gg-marker num-tabular${isExpanded ? " gg-marker-open" : done ? " gg-marker-done" : ""}`}
+            className={`gg-index gg-look-fill gg-marker num-tabular${numberOnTab ? " gg-marker-on-tab" : ""}${isExpanded ? " gg-marker-open" : done ? " gg-marker-done" : ""}`}
           >
             {supersetLabel ?? (done && !isExpanded ? CHECK : exerciseNumber)}
           </span>

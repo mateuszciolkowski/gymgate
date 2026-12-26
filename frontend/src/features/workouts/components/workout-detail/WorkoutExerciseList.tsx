@@ -101,7 +101,7 @@ export function WorkoutExerciseList({
     const item = visibleItems[index]!;
     const joinedAbove = joined(order[position - 1], index);
     return (
-      <div key={clientKey(item)} hidden={!labels[index] && offScreen(index)} className={joinedAbove ? "-mt-3" : undefined}>
+      <div key={clientKey(item)} hidden={!labels[index] && offScreen(index)} className={paged && !labels[index] ? "gg-exercise-page" : joinedAbove ? "-mt-3" : undefined}>
         <WorkoutItemCard
           item={item}
           exerciseNumber={position + 1}
@@ -180,7 +180,7 @@ export function WorkoutExerciseList({
           if (!label) return [renderCard(index, position), ...banner(bannerUnder(index))];
           const item = visibleItems[index]!;
           return [
-            <div key={clientKey(item)} hidden={offScreen(index, order[position + 1]!)}>
+            <div key={clientKey(item)} hidden={offScreen(index, order[position + 1]!)} className={paged ? "gg-exercise-page" : undefined}>
             <SupersetFrame
               label={isPlanSuperset(planItems, item.supersetGroup) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}
               testId={`workout-superset-frame-${item.id}`}

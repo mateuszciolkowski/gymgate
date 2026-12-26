@@ -43,7 +43,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           </h1>
           {total > 0 && (
             <p data-testid="workout-progress" className="text-[12px] m-0 num-tabular truncate" style={{ color: "var(--gg-text-muted)" }}>
-              {done} z {total} {total === 1 ? "ćwiczenia" : "ćwiczeń"} zrobione
+              Zrobione: {done} z {total}
             </p>
           )}
         </div>
