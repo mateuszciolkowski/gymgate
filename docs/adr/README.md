@@ -113,8 +113,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 104 | [A finished workout is shared as a picture made on the device](104-share-a-workout-as-a-picture.md) |
 | 105 | [The user's own photo of a machine, per exercise and gym](105-own-photo-of-a-machine.md) |
 | 106 | [Settings Say What They Do, in Plain Words](106-settings-in-plain-words.md) (partly supersedes 054) |
+| 107 | [The Admin Panel Lives in the PWA and Starts With Looking Only](107-admin-panel-inside-the-pwa.md) |
 
-Next free number: 107
+Next free number: 108
 
 ---
 
@@ -236,5 +237,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 104 | [Zakończony trening udostępnia się jako obrazek zrobiony na urządzeniu](104-share-a-workout-as-a-picture.md) |
 | 105 | [Własne zdjęcie maszyny, osobno dla ćwiczenia i siłowni](105-own-photo-of-a-machine.md) |
 | 106 | [Ustawienia mówią prostymi słowami, co robią](106-settings-in-plain-words.md) (częściowo zastępuje 054) |
+| 107 | [Panel admina jest w PWA i na początek tylko pokazuje](107-admin-panel-inside-the-pwa.md) |
 
-Następny wolny numer: 107
+Następny wolny numer: 108

@@ -8,6 +8,7 @@ export type Screen =
   | "plan-form"
   | "plan-edit"
   | "account"
+  | "admin"
   | "training-settings"
   | "body-weight"
   | "gym-weights";
