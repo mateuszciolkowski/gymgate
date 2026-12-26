@@ -49,7 +49,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
     e?.preventDefault()
 
     if (!name.trim()) {
-      setError('Nazwa ćwiczenia jest wymagana')
+      setError('Wpisz nazwę ćwiczenia')
       return false
     }
 
@@ -72,7 +72,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
       onBack()
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Błąd podczas dodawania ćwiczenia')
+      setError(err instanceof Error ? err.message : 'Nie udało się dodać ćwiczenia')
       return false
     } finally {
       setIsSubmitting(false)
@@ -98,7 +98,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
             Nowe ćwiczenie
           </h2>
           <p className="text-[12px] mt-0.5 m-0" style={{ color: "var(--gg-text-muted)" }}>
-            Dodaj ćwiczenie do swojej bazy
+            Dodaj własne ćwiczenie
           </p>
         </div>
       </div>
@@ -131,7 +131,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
               value={description}
               onChange={e => setDescription(e.target.value)}
               rows={3}
-              placeholder="Dodaj opis ćwiczenia..."
+              placeholder="Np. jak ustawić ławkę"
               disabled={isSubmitting}
               style={{ ...fieldStyle, resize: "none" }}
             />
@@ -173,7 +173,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
             variant="primary"
             loading={isSubmitting}
             disabled={!isDirty}
-            loadingText="Dodawanie..."
+            loadingText="Dodawanie…"
             fullWidth
           >
             Dodaj ćwiczenie

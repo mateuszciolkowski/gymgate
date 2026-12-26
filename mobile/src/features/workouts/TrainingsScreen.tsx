@@ -122,7 +122,7 @@ export function ActiveCard({ workout, onPress, compact = false }: { workout: Wor
         <View style={styles.compactMain}>
           <PulseDot color="#fbbf24" />
           <Text numberOfLines={1} style={[styles.compactName, display(700, true), { color: c.text }]}>
-            {workout.workoutName || "Aktywny trening"}
+            {workout.workoutName || "Trening"}
           </Text>
           <Text numberOfLines={1} style={[styles.compactMeta, { color: c.textSub }, tabularNums]}>
             {width < 390 ? "w toku" : `w toku, ${setsOf(workout)} ${setsWord(setsOf(workout))}`}
@@ -131,7 +131,7 @@ export function ActiveCard({ workout, onPress, compact = false }: { workout: Wor
       ) : (
         <View style={styles.cardMain}>
           <Text numberOfLines={1} style={[styles.activeName, display(700, true), { color: c.text }]}>
-            {workout.workoutName || "Aktywny trening"}
+            {workout.workoutName || "Trening"}
           </Text>
           <Text style={[styles.activeMeta, { color: c.textSub }, tabularNums]}>
             {n} {exercisesWord(n)} · {setsOf(workout)} {loggedSetsWord(setsOf(workout))}

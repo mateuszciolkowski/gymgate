@@ -29,7 +29,7 @@ describe("PlanChecklistModal", () => {
     const onAdd = vi.fn();
     const onClose = vi.fn();
     render(<PlanChecklistModal isOpen plan={plan} addedExerciseIds={["a"]} skippedExerciseIds={[]} onClose={onClose} onAdd={onAdd} />);
-    expect(screen.getByText("Plan 1/3 · kliknij, aby dodać")).toBeTruthy();
+    expect(screen.getByText("Plan 1/3 · dotknij, żeby dodać")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wyciskanie, Dodane" }));
     expect(onAdd).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Dipy" }));

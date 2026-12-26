@@ -210,10 +210,10 @@ describe("machine UI in the workout (#304)", () => {
   it("'Te same ciężary co na zwykłej maszynie' explains what checked and unchecked mean (#386)", async () => {
     const { unmount } = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ canUsual: true, usualRatio: false })} />);
     expect(screen.getByTestId("machine-usual")).toHaveTextContent("Te same ciężary co na zwykłej maszynie");
-    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/własną historię.*przelicznik/);
+    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/osobną historię.*Przełożenie/);
     await unmount();
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView({ canUsual: true, usualRatio: true })} />);
-    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/1:1.*tej samej historii i trendu/);
+    expect(screen.getByTestId("machine-usual-hint")).toHaveTextContent(/liczymy razem/);
   });
 
   it("without a gym the sheet says how to add a machine instead of hiding it", async () => {
@@ -225,7 +225,7 @@ describe("machine UI in the workout (#304)", () => {
   it("asks before deleting a machine", async () => {
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} itemId="i1" view={baseView()} />);
     await fireEvent.press(screen.getByTestId("machine-delete-gate"));
-    expect(screen.getByText("Usunąć maszynę „Brama szeroka”? Treningi na niej wrócą do standardowej.")).toBeOnTheScreen();
+    expect(screen.getByText("Usunąć maszynę „Brama szeroka”? Treningi na niej przejdą na zwykłą.")).toBeOnTheScreen();
   });
 
   const sure = () => baseView({ setup: "m:gate", gymMachineId: "gate", canUsual: true, hint: { kind: "sure", weight: 72.5 }, referenceWeight: 40, referenceLabel: "Brama wąska · Dom" });
@@ -240,7 +240,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("item-machine-convert-1")).toHaveTextContent(/tyle co 40 kg \(Brama wąska · Dom\)/);
     expect(screen.getByTestId("item-machine-usual-1")).toHaveTextContent(/^Przełożenie jak zwykle/);
     expect(screen.getByTestId("item-machine-usual-1")).toHaveTextContent(/zostaw 40 kg/);
-    expect(screen.getByTestId("item-machine-self-1")).toHaveTextContent("Dobiorę sam");
+    expect(screen.getByTestId("item-machine-self-1")).toHaveTextContent("Wpiszę inny ciężar");
   });
 
   it("'Przelicz' makes the converted weight the 'Powtórz' values; it is not asked again for the item, but is for a re-added one (#333)", async () => {
@@ -258,7 +258,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByText(dialogTitle)).toBeOnTheScreen();
   });
 
-  it("'Dobiorę sam' and closing: only 'Wpisz wynik' on the first set, the editor has the reps and an empty weight (#333)", async () => {
+  it("'Wpiszę inny ciężar' and closing: only 'Wpisz wynik' on the first set, the editor has the reps and an empty weight (#333)", async () => {
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
     await fireEvent.press(screen.getByTestId("item-machine-self-1"));
     expect(screen.queryByText(dialogTitle)).toBeNull();
@@ -276,7 +276,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
   });
 
-  it("from the second set on 'Powtórz' is back after 'Dobiorę sam'", async () => {
+  it("from the second set on 'Powtórz' is back after 'Wpiszę inny ciężar'", async () => {
     flags.set("machineDecision:i1", "self");
     await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() })} />);
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz30 kg × 9");
@@ -295,7 +295,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByTestId("item-machine-usual-1")).toBeNull();
   });
 
-  it("a rough hint converts to its low end; an unknown one offers only 'jak zwykle' and 'Dobiorę sam'", async () => {
+  it("a rough hint converts to its low end; an unknown one offers only 'jak zwykle' and 'Wpiszę inny ciężar'", async () => {
     const rough = baseView({ setup: "m:gate", canUsual: true, hint: { kind: "rough", min: 20, max: 25 }, referenceWeight: 40, referenceLabel: "Brama wąska · Dom" });
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: rough })} />);
     await fireEvent.press(screen.getByText("Przelicz: ok. 20–25 kg"));
@@ -309,7 +309,7 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText(dialogTitle)).toBeNull();
   });
 
-  it("a far heavier saved set asks 'Zmieniłeś maszynę?' once per item", async () => {
+  it("a far heavier saved set asks 'To inna maszyna?' once per item", async () => {
     const p = card({ machine: baseView({ lastBest: 50 }) });
     // Saved sets arrive as new props, as after a database write.
     function Harness() {
@@ -322,14 +322,14 @@ describe("machine UI in the workout (#304)", () => {
       );
     }
     await renderThemed(<Harness />);
-    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
     await fireEvent.press(screen.getByTestId("save-set"));
-    expect(screen.getByText("Zmieniłeś maszynę?")).toBeOnTheScreen();
+    expect(screen.getByText("To inna maszyna?")).toBeOnTheScreen();
     expect(screen.getByText("Ciężar mocno inny niż ostatnio")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Nie, ta sama"));
-    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
     await fireEvent.press(screen.getByTestId("save-set"));
-    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
   });
 
   /** Shows the item with each list of sets in turn; "next-sets" moves on, as database writes would. */
@@ -352,16 +352,16 @@ describe("machine UI in the workout (#304)", () => {
     await renderSteps(50, [heavy, [heavy[0]!], heavy]);
     await fireEvent.press(screen.getByTestId("next-sets"));
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
   });
 
   it("far lighter asks only after the second light set", async () => {
     const light = set(30);
     await renderSteps(100, [[], [light], [light, { ...light, id: "s2" }]]);
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.queryByText("Zmieniłeś maszynę?")).toBeNull();
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.getByText("Zmieniłeś maszynę?")).toBeOnTheScreen();
+    expect(screen.getByText("To inna maszyna?")).toBeOnTheScreen();
   });
 
   const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;

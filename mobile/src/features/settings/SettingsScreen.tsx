@@ -25,7 +25,7 @@ export const versionText = (): string => {
   return build ? `Wersja ${version} (build ${build})` : `Wersja ${version}`;
 };
 
-export const ACCOUNT_OFFLINE = "Jesteś offline. Zmiany na koncie wymagają połączenia z internetem.";
+export const ACCOUNT_OFFLINE = "Brak internetu. Konto zmienisz po połączeniu.";
 
 /** Settings tab (PWA MenuScreen, ADR 054): profile card; Preferencje, Konto, Twoje dane, Aplikacja; logout and account deletion (D4). */
 export function SettingsScreen() {
@@ -82,9 +82,9 @@ export function SettingsScreen() {
 
       {/* Preferences, the account, the user's data, the app (ADR 054) */}
       <View style={styles.list}>
-        <SettingsSection title="Preferencje">
-          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Sugestie, przerwa, cel tygodniowy, waga" onPress={() => router.push("/training-settings")} />
-          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Motyw kolorystyczny" desc={`Aktualny: ${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
+        <SettingsSection title="Trening i wygląd">
+          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel, waga" onPress={() => router.push("/training-settings")} />
+          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
         </SettingsSection>
         <SettingsSection title="Konto">
           {offline ? (
@@ -95,13 +95,13 @@ export function SettingsScreen() {
           <Row testID="settings-profile" disabled={offline} icon={<Icon name="user" color={c.textSub} />} label="Profil" desc="Imię, nazwisko, telefon" onPress={() => setAccount("profile")} />
           <Row testID="settings-password" disabled={offline} icon={<Icon name="edit" color={c.textSub} />} label="Zmiana hasła" desc="Wyloguje pozostałe urządzenia" onPress={() => setAccount("password")} />
           <Row testID="settings-email" disabled={offline} icon={<Icon name="pencil" color={c.textSub} />} label="Zmiana adresu e-mail" desc="Potwierdzisz go linkiem z wiadomości" onPress={() => setAccount("email")} />
-          <Row testID="settings-export" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz moje dane" desc="W wersji przeglądarkowej: Ustawienia → Konto" onPress={() => openUrl(WEB_URL)} />
+          <Row testID="settings-export" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz moje dane" desc="Otworzy stronę GymGate" onPress={() => openUrl(WEB_URL)} />
         </SettingsSection>
         <SettingsSection title="Twoje dane">
           <CoachRow />
           <BecomeCoachRow />
-          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Plik do Excela" onPress={() => void exportCsv()} />
-          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Pobierz wszystko od nowa" onPress={() => void refresh()} />
+          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz treningi" desc="Plik do Excela" onPress={() => void exportCsv()} />
+          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Pobierz dane od nowa" desc="Gdy coś się nie zgadza" onPress={() => void refresh()} />
         </SettingsSection>
         <SettingsSection title="Samouczek">
           {TOUR_TOPICS.map((t) => (
@@ -118,8 +118,6 @@ export function SettingsScreen() {
         </View>
         <Row testID="settings-delete" danger chevron={false} icon={<Icon name="trash" size={18} strokeWidth={2} color={c.error} />} label="Usuń konto" onPress={() => setDeleteOpen(true)} />
       </View>
-
-      <Text style={[styles.footer, { color: c.textMuted }]}>GymGate v{Constants.expoConfig?.version ?? "1.0.0"}</Text>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
       {account === "profile" && user ? <EditProfileModal user={user} session={session} onClose={closeAccount} /> : null}
@@ -149,5 +147,4 @@ const styles = StyleSheet.create({
   list: { gap: 10 },
   gap: { marginTop: 8 },
   note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  footer: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 32 },
 });

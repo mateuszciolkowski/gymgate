@@ -2398,7 +2398,7 @@
         "countedSets": "heaviest",
         "commonRange": null
       },
-      "expected": "Podpowiada, kiedy dołożyć ciężar"
+      "expected": "Kiedy dołożyć i ile"
     },
     {
       "name": "body weight",
@@ -2407,7 +2407,7 @@
         "countedSets": "heaviest",
         "commonRange": null
       },
-      "expected": "Przy ćwiczeniach z masą ciała"
+      "expected": "Na przykład przy podciąganiu"
     },
     {
       "name": "heaviest sets",
@@ -2434,7 +2434,7 @@
         "countedSets": "heaviest",
         "commonRange": null
       },
-      "expected": "Przy ćwiczeniu możesz ustawić inaczej"
+      "expected": "Zmienisz to też przy ćwiczeniu"
     },
     {
       "name": "extra set",
@@ -2452,7 +2452,7 @@
         "countedSets": "heaviest",
         "commonRange": null
       },
-      "expected": "Dobrany do sprzętu, najczęściej 6–8 albo 8–12"
+      "expected": "Dobrany do sprzętu, zwykle 6–8 albo 8–12"
     },
     {
       "name": "one common range",
@@ -2464,7 +2464,7 @@
           "repMax": 15
         }
       },
-      "expected": "Ten sam dla każdego ćwiczenia bez własnego zakresu"
+      "expected": "Jeden dla wszystkich ćwiczeń bez własnego zakresu"
     }
   ]
 }

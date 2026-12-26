@@ -208,7 +208,7 @@ export function currentFirstSets(workouts: StatsWorkoutRow[]): Map<string, { wei
   return map;
 }
 
-/** "Ostatnie sesje" text per workout: every set as "62.5 kg × 8", ordered by set number. */
+/** "Ostatnie treningi" text per workout: every set as "62.5 kg × 8", ordered by set number. */
 export function setSummaries(workouts: StatsWorkoutRow[], exerciseId: string): Map<string, string> {
   const map = new Map<string, string>();
   for (const w of workouts) {

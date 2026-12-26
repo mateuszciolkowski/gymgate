@@ -279,7 +279,7 @@ pull brings the server's state back.
 ## Open questions and findings
 
 - The PWA reads `err.message` from an error answer, but the API sends `error`: the user sees only
-  "Błąd tworzenia planu" / "Błąd aktualizacji planu" / "Błąd duplikacji planu", never the reason
+  "Nie udało się utworzyć planu" / "Nie udało się zapisać planu" / "Nie udało się skopiować planu", never the reason
   (taken name, private exercise). The app shows its own local message.
 - The PWA form sends `isGlobal` on every save by an admin, and the server forces a plan public
   whenever `isGlobal` is sent on `PUT`: an admin who edits a private own plan in the PWA makes it
@@ -537,7 +537,7 @@ przywraca stan serwera.
 ## Otwarte pytania i ustalenia
 
 - PWA czyta `err.message` z odpowiedzi błędu, a API wysyła `error`: użytkownik widzi tylko
-  „Błąd tworzenia planu” / „Błąd aktualizacji planu” / „Błąd duplikacji planu”, nigdy powodu
+  „Nie udało się utworzyć planu” / „Nie udało się zapisać planu” / „Nie udało się skopiować planu”, nigdy powodu
   (zajęta nazwa, prywatne ćwiczenie). Aplikacja pokazuje własny komunikat lokalny.
 - Formularz PWA wysyła `isGlobal` przy każdym zapisie admina, a serwer robi plan publicznym za
   każdym razem, gdy `isGlobal` przyjdzie w `PUT`: admin, który edytuje w PWA własny prywatny

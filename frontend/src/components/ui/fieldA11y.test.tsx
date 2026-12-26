@@ -43,11 +43,11 @@ describe("form field accessibility (#204)", () => {
 
   it("login and register labels are linked to their inputs", () => {
     render(<LoginScreen onLogin={vi.fn()} onSwitchToRegister={vi.fn()} onForgotPassword={vi.fn()} />);
-    expect(screen.getByLabelText("Email")).toBeTruthy();
+    expect(screen.getByLabelText("E-mail")).toBeTruthy();
     expect(screen.getByLabelText("Hasło")).toBeTruthy();
     cleanup();
     render(<RegisterScreen onRegister={vi.fn()} onSwitchToLogin={vi.fn()} />);
-    for (const label of ["Imię", "Email", "Hasło"]) {
+    for (const label of ["Imię", "E-mail", "Hasło"]) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
   });
@@ -56,7 +56,7 @@ describe("form field accessibility (#204)", () => {
 describe("auth fields (#205)", () => {
   it("login uses the same autocomplete tokens as the app", () => {
     render(<LoginScreen onLogin={vi.fn()} onSwitchToRegister={vi.fn()} onForgotPassword={vi.fn()} />);
-    const email = screen.getByLabelText("Email");
+    const email = screen.getByLabelText("E-mail");
     expect(email.getAttribute("autocomplete")).toBe("email");
     expect(email.getAttribute("autocapitalize")).toBe("none");
     expect(email.getAttribute("spellcheck")).toBe("false");
@@ -70,7 +70,7 @@ describe("auth fields (#205)", () => {
     render(<RegisterScreen onRegister={vi.fn()} onSwitchToLogin={vi.fn()} />);
     const token = (label: string) => screen.getByLabelText(label).getAttribute("autocomplete");
     expect(token("Imię")).toBe("given-name");
-    expect(token("Email")).toBe("email");
+    expect(token("E-mail")).toBe("email");
     expect(token("Hasło")).toBe("new-password");
   });
 

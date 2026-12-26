@@ -465,7 +465,7 @@ describe("Edycja planu podopiecznego", () => {
     await rename("Siła");
     plansAnswer = () => new Promise(() => undefined);
     await sendIt();
-    expect(await screen.findByText("Ładowanie...")).toBeOnTheScreen();
+    expect(await screen.findByText("Wczytywanie…")).toBeOnTheScreen();
     expect(screen.queryByTestId("client-edit-fbw")).toBeNull();
   });
 });

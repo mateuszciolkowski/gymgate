@@ -152,7 +152,7 @@
     { "name": "neither: unchanged", "ids": ["lastWorkout", "timeThisMonth", "setsThisYear"], "expected": ["lastWorkout", "timeThisMonth", "setsThisYear"] },
     { "name": "Waga already chosen: unchanged", "ids": ["workoutsThisYear", "bodyWeight", "setsThisYear"], "expected": ["workoutsThisYear", "bodyWeight", "setsThisYear"] }
   ],
-  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Śledzenie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking. ADR 061: without tracking 'bodyWeight' is an ordinary optional pick (kept where chosen, never used to fill a gap).",
+  "_trackingDoc": "ADR 053: parseWeightTracking(raw, hasLog) reads the 'Zapisywanie wagi' switch ('1' on, '0' off, unset = hasLog). cardStats(chosen, tracking) drops 'bodyWeight' from the pick, keeps pickedStatsCount (2 with tracking, else 3) of the rest, fills gaps in SUMMARY_STAT_IDS order, and appends 'bodyWeight' when tracking. ADR 061: without tracking 'bodyWeight' is an ordinary optional pick (kept where chosen, never used to fill a gap).",
   "tracking": [
     { "raw": "1", "hasLog": false, "expected": true },
     { "raw": "0", "hasLog": true, "expected": false },

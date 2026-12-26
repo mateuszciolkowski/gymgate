@@ -76,7 +76,7 @@ describe("body weight", () => {
     setBodyWeight(mockWorld.ctx, "2026-10-01", 82);
     setBodyWeight(mockWorld.ctx, "2026-11-01", 81.5);
     await renderThemed(<WeightScreen />);
-    expect(screen.getByText("Ostatni wpis 47 dni temu — wyniki liczone z wagi mogą być niedokładne.")).toBeOnTheScreen();
+    expect(screen.getByText("Ostatni wpis 47 dni temu. Wyniki liczone z wagi mogą być niedokładne.")).toBeOnTheScreen();
     expect(screen.getAllByText(/^\d\d\.\d\d\.\d{4} — /).map((t) => t.props.children)).toEqual(["01.11.2026 — 81,5 kg", "01.10.2026 — 82 kg"]);
 
     await fireEvent.press(screen.getByTestId("weight-delete-2026-11-01"));

@@ -10,7 +10,7 @@ import { loadWeightStep } from "@/features/settings/progressionStore";
 
 /**
  * "Inna maszyna niż ostatnio" (#333, PWA MachineDialog): asked once per item, right after an exercise with a weight
- * hint was added. Replaces the inline hint box (#304); closing the dialog counts as "Dobiorę sam".
+ * hint was added. Replaces the inline hint box (#304); closing the dialog counts as "Wpiszę inny ciężar".
  */
 export function MachineDialog({
   number,
@@ -62,7 +62,7 @@ export function MachineDialog({
           </Button>
         ) : null}
         <Button fullWidth size="lg" variant="secondary" testID={`item-machine-self-${number}`} onPress={() => onDecide("self")}>
-          Dobiorę sam
+          Wpiszę inny ciężar
         </Button>
       </View>
     </Modal>

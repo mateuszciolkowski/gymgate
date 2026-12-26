@@ -7,7 +7,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 export function ErrorScreen({
   retry,
   title = "Coś poszło nie tak",
-  message = "Wystąpił nieoczekiwany błąd. Twoje dane są zapisane na urządzeniu.",
+  message = "Twoje dane są bezpieczne na telefonie.",
 }: {
   error?: Error;
   retry: () => unknown;

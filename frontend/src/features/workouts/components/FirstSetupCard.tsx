@@ -89,7 +89,7 @@ export function FirstSetupCard({ onDone }: { onDone: () => void }) {
           <div>
             {title("Plan jest gotowy")}
             <p className="text-[14px] m-0 mt-1" style={{ color: "var(--gg-text-sub)" }}>
-              Zostały ustawienia treningu. Zmienisz je zawsze w Ustawieniach.
+              Jeszcze kilka ustawień. Zmienisz je, kiedy chcesz.
             </p>
           </div>
           <div className="flex flex-col gap-2">

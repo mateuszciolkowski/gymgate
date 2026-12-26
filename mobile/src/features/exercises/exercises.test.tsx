@@ -58,7 +58,7 @@ describe("ExerciseFormScreen (create)", () => {
     await fireEvent.press(screen.getByTestId("exercise-more"));
     await pickIn("secondary", ["muscle-GLUTES"]);
     await fireEvent.press(screen.getByTestId("exercise-submit"));
-    expect(screen.getByText("Nazwa ćwiczenia jest wymagana")).toBeOnTheScreen();
+    expect(screen.getByText("Wpisz nazwę ćwiczenia")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("exercise-name"), "  Przysiad  ");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(screen.getByText("Wybierz co najmniej jeden główny mięsień")).toBeOnTheScreen();
@@ -473,7 +473,7 @@ describe("muscle filter", () => {
 
 describe("deleteMessage", () => {
   it("is the PWA text, plus the impact when there is any (D-10)", () => {
-    expect(deleteMessage("X", { workouts: 0, plans: 0 })).toBe('Czy na pewno chcesz usunąć ćwiczenie "X"?');
+    expect(deleteMessage("X", { workouts: 0, plans: 0 })).toBe("Usunąć ćwiczenie „X”?");
     expect(deleteMessage("X", { workouts: 2, plans: 1 })).toContain("treningi: 2, plany: 1");
   });
 });

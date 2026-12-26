@@ -392,7 +392,7 @@ export function useDataStore() {
       const response = await authFetch(
         `${API_BASE}/api/workouts/stats/progression/${exerciseId}?metric=${metric}`,
       );
-      if (!response.ok) throw new Error("Błąd ładowania progresu ćwiczenia");
+      if (!response.ok) throw new Error("Nie udało się wczytać postępów");
 
       const payload = await response.json();
       const progression: ExerciseProgression = payload.data;

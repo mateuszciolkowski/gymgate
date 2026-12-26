@@ -32,7 +32,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
       return;
     }
     if (!termsAccepted) {
-      setError("Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności");
+      setError("Zaakceptuj Regulamin i Politykę prywatności");
       return;
     }
 
@@ -45,7 +45,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
         termsVersion: TERMS_VERSION,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Błąd rejestracji");
+      setError(err instanceof Error ? err.message : "Nie udało się założyć konta");
       setLoading(false);
     }
   };
@@ -71,7 +71,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
             GymGate
           </h1>
           <p className="text-[13px] mt-1.5" style={{ color: "var(--gg-text-muted)" }}>
-            Stwórz nowe konto
+            Załóż konto
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <AuthField label="Imię" type="text" autoComplete="given-name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={loading} placeholder="Jan" />
-          <AuthField label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} placeholder="twoj@email.com" />
+          <AuthField label="E-mail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required disabled={loading} placeholder="twoj@email.com" />
           <AuthField label="Hasło" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={MIN_PASSWORD_LENGTH} disabled={loading} placeholder={PASSWORD_PLACEHOLDER} />
 
           <label className="flex items-center gap-2.5 min-h-11 text-[13px] leading-[19.5px] cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
@@ -120,7 +120,7 @@ export function RegisterScreen({ onRegister, onSwitchToLogin }: RegisterScreenPr
             </span>
           </label>
 
-          <AuthSubmit disabled={loading}>{loading ? "Tworzenie konta..." : "Zarejestruj się"}</AuthSubmit>
+          <AuthSubmit disabled={loading}>{loading ? "Tworzenie konta…" : "Zarejestruj się"}</AuthSubmit>
         </form>
 
         <p className="text-center text-[13px] mt-6" style={{ color: "var(--gg-text-muted)" }}>

@@ -13,7 +13,7 @@ export interface PlanHistory {
   cached: boolean;
 }
 
-export const HISTORY_OFFLINE_TEXT = "Brak połączenia — historia sprzed ostatniej synchronizacji. Niewysłane zmiany pojawią się tu po wysłaniu.";
+export const HISTORY_OFFLINE_TEXT = "Brak internetu. Najnowsze zmiany pojawią się tu po wysłaniu.";
 export const HISTORY_UNAVAILABLE_TEXT = "Historia planu jest niedostępna bez połączenia z internetem";
 
 const keyOf = (userId: string, planId: string) => `planHistory:${userId}:${planId}`;

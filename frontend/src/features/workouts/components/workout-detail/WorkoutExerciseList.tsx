@@ -138,7 +138,7 @@ export function WorkoutExerciseList({
           style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border)" }}
         >
           <p className="text-[15px] font-bold mb-1" style={{ color: "var(--gg-text)" }}>
-            Brak ćwiczeń w tej sesji
+            Ten trening jest jeszcze pusty
           </p>
           {!isCompleted && planRemaining && planRemaining.count > 0 && (
             <>
@@ -162,7 +162,7 @@ export function WorkoutExerciseList({
           )}
           {!isCompleted && !(planRemaining && planRemaining.count > 0) && (
             <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-              Kliknij „Dodaj ćwiczenie” na dole ekranu
+              Dotknij „Dodaj ćwiczenie” na dole ekranu
             </p>
           )}
         </div>

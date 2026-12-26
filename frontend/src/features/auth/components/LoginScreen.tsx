@@ -21,7 +21,7 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
     try {
       await onLogin(email, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Błąd logowania");
+      setError(err instanceof Error ? err.message : "Nie udało się zalogować");
       setLoading(false);
     }
   };
@@ -47,7 +47,7 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
             GymGate
           </h1>
           <p className="text-[13px] mt-1.5" style={{ color: "var(--gg-text-muted)" }}>
-            Zaloguj się do swojego konta
+            Zaloguj się
           </p>
         </div>
 
@@ -57,7 +57,7 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           <AuthField
-            label="Email"
+            label="E-mail"
             type="email"
             autoComplete="email"
             value={email}
@@ -78,7 +78,7 @@ export function LoginScreen({ onLogin, onSwitchToRegister, onForgotPassword }: L
             placeholder="••••••••"
           />
 
-          <AuthSubmit disabled={loading}>{loading ? "Logowanie..." : "Zaloguj się"}</AuthSubmit>
+          <AuthSubmit disabled={loading}>{loading ? "Logowanie…" : "Zaloguj się"}</AuthSubmit>
         </form>
 
         <p className="text-center text-[13px] mt-4">

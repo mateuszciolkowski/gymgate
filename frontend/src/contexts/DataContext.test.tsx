@@ -386,7 +386,7 @@ describe("DataContext.refreshWorkout epoch guard", () => {
     });
 
     const w = result.current.workouts.find((x) => x.id === "w1");
-    // Przestarzały payload serwera nie może nadpisać stanu lokalnego...
+    // Przestarzały payload serwera nie może nadpisać stanu lokalnego…
     expect(w?.workoutName).not.toBe("SERVER-STALE");
     // ...ani skasować optymistycznie dodanej serii.
     expect(w?.items[0].sets.length).toBe(1);
@@ -496,7 +496,7 @@ describe("DataContext.skipPlanExercise rollback", () => {
       const init = opts as RequestInit | undefined;
       if (u.endsWith("/skip-plan-exercise") && init?.method === "POST") {
         const body = JSON.parse(init.body as string);
-        // Pierwsze pominięcie wisi i ostatecznie failuje...
+        // Pierwsze pominięcie wisi i ostatecznie failuje…
         if (body.exerciseId === "e1") return firstSkip;
         // ...drugie w tym czasie kończy się sukcesem.
         return Promise.resolve(makeRes(200, { data: {} }));
@@ -1056,7 +1056,7 @@ describe("DataContext.resetLocalCache (must not destroy unsynced work)", () => {
     try {
       await act(async () => {
         await expect(result.current.resetLocalCache()).rejects.toThrow(
-          /Brak połączenia z internetem/,
+          /Brak internetu/,
         );
       });
     } finally {
@@ -1384,7 +1384,7 @@ describe("DataContext shows the server's own rejection reason (#191)", () => {
     mockedFetch.mockImplementation((_url: unknown, opts: unknown) =>
       Promise.resolve((opts as RequestInit | undefined)?.method === "PATCH" ? makeRes(500, null) : makeRes(200, { data: [] })),
     );
-    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Błąd aktualizacji ćwiczenia");
+    await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Nie udało się zapisać ćwiczenia");
   });
 
   it("updateWorkout throws the first validation detail", async () => {

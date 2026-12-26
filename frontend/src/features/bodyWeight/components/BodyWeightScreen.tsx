@@ -38,7 +38,7 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
           {latest?.stale && (
             <div data-testid="body-weight-stale" className="rounded-2xl p-4 flex flex-col gap-3" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)" }}>
               <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-                Ostatni wpis {latest.gapDays} dni temu — wyniki liczone z wagi mogą być niedokładne.
+                Ostatni wpis {latest.gapDays} dni temu. Wyniki liczone z wagi mogą być niedokładne.
               </p>
               {addButton}
             </div>

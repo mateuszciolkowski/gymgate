@@ -40,7 +40,7 @@ describe("usePlanActions.createPlanVersion (ADR 046)", () => {
   it("needs a connection", async () => {
     const online = vi.spyOn(navigator, "onLine", "get").mockReturnValue(false);
     const { result } = renderHook(() => usePlanActions(store()));
-    await expect(result.current.createPlanVersion("p1")).rejects.toThrow(/Brak połączenia/);
+    await expect(result.current.createPlanVersion("p1")).rejects.toThrow(/Brak internetu/);
     expect(m.authFetch).not.toHaveBeenCalled();
     online.mockRestore();
   });

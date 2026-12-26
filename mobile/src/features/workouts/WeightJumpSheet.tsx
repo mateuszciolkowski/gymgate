@@ -8,7 +8,7 @@ import type { ItemMachineView } from "@/domain/machineSetups";
 import { AddMachine, MachineRow } from "./MachineSheet";
 
 /**
- * "Zmieniłeś maszynę?" after a set far off the last session on this machine (#304). The setup whose factor explains
+ * "To inna maszyna?" after a set far off the last session on this machine (#304). The setup whose factor explains
  * `currentValue` (best estimated 1RM of the item so far) goes first as "pasuje"; picking one moves the whole item.
  * `onPounds`: about 2.2 times more than last time, so the number was probably in pounds (ADR 085).
  */
@@ -24,7 +24,7 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, currentValue, o
   };
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
-      <Text style={[styles.text, { color: theme.colors.textSub }]}>Zmieniłeś maszynę?</Text>
+      <Text style={[styles.text, { color: theme.colors.textSub }]}>To inna maszyna?</Text>
       <View style={styles.list}>
         {onPounds ? <MachineRow label="Ta sama, ale to były funty (lb)" testID="jump-pounds" onPress={() => { onPounds(); onClose(); }} /> : null}
         <MachineRow label="Nie, ta sama" testID="jump-same" onPress={onClose} />

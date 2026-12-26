@@ -31,7 +31,7 @@ describe("BodyWeightScreen", () => {
   it("old last entry: the stale note; entries newest first; a dot on each entry only", () => {
     auth.bodyWeights = [{ date: "2026-10-01", kg: 82 }, { date: "2026-11-01", kg: 80.4 }];
     const { container } = render(<BodyWeightScreen onBack={vi.fn()} />);
-    expect(screen.getByTestId("body-weight-stale").textContent).toContain("Ostatni wpis 47 dni temu — wyniki liczone z wagi mogą być niedokładne.");
+    expect(screen.getByTestId("body-weight-stale").textContent).toContain("Ostatni wpis 47 dni temu. Wyniki liczone z wagi mogą być niedokładne.");
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01.11.2026 — 80,4 kg", "01.10.2026 — 82 kg"]);
     expect(container.querySelectorAll("circle")).toHaveLength(2);
   });

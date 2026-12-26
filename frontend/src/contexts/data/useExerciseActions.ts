@@ -39,7 +39,7 @@ export function useExerciseActions(store: DataStore) {
 
         if (!response.ok) {
           const err = await response.json().catch(() => ({}));
-          throw new Error(serverErrorText(err, "Błąd tworzenia ćwiczenia"));
+          throw new Error(serverErrorText(err, "Nie udało się dodać ćwiczenia"));
         }
 
         const result = await response.json();
@@ -120,7 +120,7 @@ export function useExerciseActions(store: DataStore) {
 
         if (!response.ok) {
           const err = await response.json().catch(() => ({}));
-          throw new Error(serverErrorText(err, "Błąd aktualizacji ćwiczenia"));
+          throw new Error(serverErrorText(err, "Nie udało się zapisać ćwiczenia"));
         }
 
         const result = await response.json();
@@ -166,7 +166,7 @@ export function useExerciseActions(store: DataStore) {
           if (!response.ok) {
             // e.g. 409 when other users' workouts or plans use it: the server's Polish text reaches the toast.
             const err = await response.json().catch(() => ({}));
-            throw new Error(serverErrorText(err, "Błąd usuwania ćwiczenia"));
+            throw new Error(serverErrorText(err, "Nie udało się usunąć ćwiczenia"));
           }
         } catch (error) {
           if (!isOfflineError(error)) throw error;

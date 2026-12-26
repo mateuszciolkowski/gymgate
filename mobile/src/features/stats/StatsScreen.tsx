@@ -105,7 +105,7 @@ export function StatsScreen() {
 
       <View style={styles.toggleRow}>
         <Text style={[styles.toggleTitle, { color: c.text }]}>
-          {showCurrent ? "Aktualne obciążenia" : "Rekordy osobiste (PR)"}
+          {showCurrent ? "Obecne ciężary" : "Twoje rekordy"}
         </Text>
         <View style={[styles.toggle, { backgroundColor: c.surface2, borderColor: c.border }]}>
           {([false, true] as const).map((cur) => (

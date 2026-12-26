@@ -520,6 +520,6 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
   });
   it("keeps the hint without a plan", async () => {
     await renderThemed(list({}));
-    expect(screen.getByText("Kliknij „Dodaj ćwiczenie” na dole ekranu")).toBeOnTheScreen();
+    expect(screen.getByText("Dotknij „Dodaj ćwiczenie” na dole ekranu")).toBeOnTheScreen();
   });
 });

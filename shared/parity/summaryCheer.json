@@ -5,14 +5,14 @@
     { "name": "index 0", "totals": { "sets": 1, "reps": 7 }, "expected": "Super robota!" },
     { "name": "index 1", "totals": { "sets": 1, "reps": 0 }, "expected": "Mocny trening!" },
     { "name": "index 2", "totals": { "sets": 2, "reps": 0 }, "expected": "Tak trzymaj!" },
-    { "name": "index 3", "totals": { "sets": 1, "reps": 2 }, "expected": "Świetna sesja!" },
+    { "name": "index 3", "totals": { "sets": 1, "reps": 2 }, "expected": "Świetny trening!" },
     { "name": "index 4", "totals": { "sets": 2, "reps": 2 }, "expected": "Robota zrobiona!" },
     { "name": "index 5", "totals": { "sets": 3, "reps": 2 }, "expected": "Forma rośnie!" },
     { "name": "index 6", "totals": { "sets": 3, "reps": 3 }, "expected": "Brawo, to był dobry trening!" },
     { "name": "index 7", "totals": { "sets": 3, "reps": 4 }, "expected": "Kolejny krok do celu!" },
-    { "name": "wraps around", "totals": { "sets": 9, "reps": 90 }, "expected": "Świetna sesja!" },
+    { "name": "wraps around", "totals": { "sets": 9, "reps": 90 }, "expected": "Świetny trening!" },
     { "name": "1 of 7 from the plan", "totals": { "sets": 1, "reps": 2 }, "plan": { "done": 1, "total": 7 }, "expected": "Krótszy trening też się liczy!" },
-    { "name": "half of the plan", "totals": { "sets": 1, "reps": 2 }, "plan": { "done": 3, "total": 6 }, "expected": "Świetna sesja!" },
+    { "name": "half of the plan", "totals": { "sets": 1, "reps": 2 }, "plan": { "done": 3, "total": 6 }, "expected": "Świetny trening!" },
     { "name": "no sets, a plan", "totals": { "sets": 0, "reps": 0 }, "plan": { "done": 0, "total": 7 }, "expected": null }
   ],
   "plan": [

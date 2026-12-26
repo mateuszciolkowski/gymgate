@@ -17,7 +17,7 @@ const TOUR_ICON = (
   <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>
 );
 
-const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
+const REFRESH_CONFIRM = "Pobierzemy Twoje treningi i plany z serwera jeszcze raz. Nic nie zginie.";
 const VERSION_TEXT = `Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`;
 const CHECK_MESSAGES: Record<Exclude<PwaUpdateCheck, "update">, string> = {
   latest: "Masz najnowszą wersję",
@@ -63,11 +63,11 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
   const refreshLocalData = async () => {
     try {
       await resetLocalCache();
-      showToast("Pomyślnie zsynchronizowano dane z serwerem.");
+      showToast("Dane są aktualne.");
     } catch (error) {
       // resetLocalCache refuses (offline / unsynced changes) with a user-facing message; anything else may pass on retry.
       if (error instanceof CacheResetRefusedError) showToast(error.message);
-      else showRetryToast("Nie udało się zresetować lokalnych danych.", () => void refreshLocalData());
+      else showRetryToast("Nie udało się pobrać danych. Spróbuj ponownie.", () => void refreshLocalData());
     }
   };
 
@@ -112,7 +112,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
               {user.email}
             </div>
             <div className="text-label mt-1" style={{ color: "var(--gg-a1)" }}>
-              Konto: profil, hasło, e-mail
+              Profil, hasło, e-mail
             </div>
           </div>
           <svg className="gg-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -123,17 +123,17 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
 
       {/* Settings (ADR 054): preferences, the user's data, the app; the account opens from the profile card */}
       <div className="flex flex-col gap-2.5">
-        <SettingsSection title="Preferencje">
+        <SettingsSection title="Trening i wygląd">
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>}
             label="Trening"
-            desc="Sugestie, przerwa, cel tygodniowy, waga"
+            desc="Podpowiedzi, przerwa, cel, waga"
             onClick={onOpenTraining}
           />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>}
-            label="Motyw kolorystyczny"
-            desc={`Aktualny: ${themeLabel(theme)}${followSystem ? ", jak telefon" : ""}`}
+            label="Wygląd"
+            desc={`${themeLabel(theme)}${followSystem ? ", jak telefon" : ""}`}
             onClick={() => setShowThemePicker(true)}
           />
         </SettingsSection>
@@ -143,14 +143,14 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
           <BecomeCoachRow onOpen={onOpenClients} />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
-            label="Eksportuj treningi (CSV)"
+            label="Pobierz treningi"
             desc="Plik do Excela"
             onClick={() => downloadWorkoutsCsv(workouts)}
           />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.13-3.36L23 10M1 14l5.36 4.36A9 9 0 0020.49 15"/></svg>}
-            label="Odśwież dane lokalne"
-            desc="Pobierz wszystko od nowa"
+            label="Pobierz dane od nowa"
+            desc="Gdy coś się nie zgadza"
             onClick={() => setAskRefresh(true)}
           />
         </SettingsSection>
@@ -165,7 +165,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
             label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
-            desc={updateReady ? "Dostępna nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
+            desc={updateReady ? "Jest nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
             onClick={onUpdateRow}
           />
         </SettingsSection>
@@ -194,16 +194,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
         </button>
       </div>
 
-      <div className="mt-8 text-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-        GymGate v{__APP_VERSION__}
-      </div>
-
       {showThemePicker && (
         <ThemePicker theme={theme} setTheme={setTheme} followSystem={followSystem} setFollowSystem={setFollowSystem} onClose={() => setShowThemePicker(false)} />
       )}
 
       <ConfirmModal
-        title="Odśwież dane lokalne"
+        title="Pobierz dane od nowa"
         message={askRefresh ? REFRESH_CONFIRM : null}
         confirmLabel="Odśwież"
         onConfirm={() => {

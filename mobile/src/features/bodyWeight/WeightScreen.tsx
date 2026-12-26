@@ -45,7 +45,7 @@ export function WeightScreen() {
             <Text style={[styles.noteText, { color: c.textSub }]}>
               {log.length === 0
                 ? "Nie masz jeszcze wpisów wagi."
-                : `Ostatni wpis ${latest!.gapDays} dni temu — wyniki liczone z wagi mogą być niedokładne.`}
+                : `Ostatni wpis ${latest!.gapDays} dni temu. Wyniki liczone z wagi mogą być niedokładne.`}
             </Text>
             {addButton}
           </View>

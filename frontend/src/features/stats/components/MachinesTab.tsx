@@ -45,7 +45,7 @@ export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typ
         </div>
       ))}
       <p className="m-0 px-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-        Apka uczy się przełożenia z Twoich treningów: porównuje wyniki z tego samego okresu i bierze środkową wartość, więc jeden słabszy dzień nic nie psuje.
+        Przełożenie liczymy z Twoich treningów. Jeden słabszy dzień nic nie zmienia.
       </p>
     </div>
   );

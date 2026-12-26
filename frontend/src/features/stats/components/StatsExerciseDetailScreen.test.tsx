@@ -116,7 +116,7 @@ describe("StatsExerciseDetailScreen", () => {
     pages.scrollLeft = 300;
     fireEvent.scroll(pages);
     expect(screen.getByRole("tab", { name: "Trend" }).getAttribute("aria-selected")).toBe("true");
-    expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("Ostatnie sesje");
+    expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("Ostatnie treningi");
   });
 
   it("'Wersje': visible versions of the family, then alternatives on the same main muscles; each opens (#304)", () => {
@@ -203,8 +203,8 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const tile = (label: string) => screen.getByText(label).nextElementSibling?.textContent;
     expect(tile("Maks. ciężar")).toBe("100 kg");
-    expect(tile("Powt. przy PR")).toBe("5");
-    expect(tile("Sesje")).toBe("2");
+    expect(tile("Powt. w rekordzie")).toBe("5");
+    expect(tile("Treningi")).toBe("2");
     expect(tile("Ostatnio")).toBe("60 kg × 12");
   });
 
@@ -226,7 +226,7 @@ describe("StatsExerciseDetailScreen", () => {
     }
   });
 
-  it("Ostatnie sesje: a timeline by month, identical sets folded, the gym on each session (ADR 064, 084)", () => {
+  it("Ostatnie treningi: a timeline by month, identical sets folded, the gym on each session (ADR 064, 084)", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getAllByTestId("session-month").length).toBeGreaterThan(0);
     expect(screen.queryAllByTestId("session-gym")).toHaveLength(0);
@@ -265,7 +265,7 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     expect(screen.getByTestId("insight-change4w").textContent).toContain("—");
     expect(screen.getByTestId("insight-change12w").textContent).toContain("—");
-    expect(screen.getByTestId("insight-since-record").textContent).toContain("1 sesja");
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("1 trening");
     expect(screen.getByTestId("insight-per-week").textContent).toContain("0,5× / tydz.");
     expect(screen.getByTestId("insight-last").textContent).toContain("7 dni temu");
     vi.useRealTimers();
@@ -294,7 +294,7 @@ describe("StatsExerciseDetailScreen", () => {
       vi.setSystemTime(new Date("2026-06-01T12:00:00.000Z"));
       fireEvent.click(screen.getByRole("button", { name: "3M" }));
       fireEvent.click(screen.getByRole("button", { name: "1M" }));
-      expect(screen.getByText("Brak sesji w wybranym okresie")).toBeTruthy();
+      expect(screen.getByText("Brak treningów w tym okresie")).toBeTruthy();
     });
 
     it("opens an enlarged chart with point values on tap", () => {
@@ -405,7 +405,7 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     );
     expect(screen.getByTestId("machine-card-m:narrow").textContent).not.toContain("tutaj");
     expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");
-    expect(page.textContent).toContain("Apka uczy się przełożenia z Twoich treningów");
+    expect(page.textContent).toContain("Przełożenie liczymy z Twoich treningów");
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
@@ -421,7 +421,7 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     expect(screen.getByTestId("chart-scrub-readout").textContent).toBe("1 sty 2026 · 30 kg");
     expect(screen.getByTestId("chart-scrub-unknown").textContent).toBe("Brama wąska · Dom · przelicznik nieznany");
     // Tiles follow the converted line: the record is the first standard session, not the unknown machine's.
-    expect(screen.getByTestId("insight-since-record").textContent).toContain("6 sesji");
+    expect(screen.getByTestId("insight-since-record").textContent).toContain("6 treningów");
   });
 });
 

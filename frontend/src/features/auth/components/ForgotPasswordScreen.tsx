@@ -38,7 +38,7 @@ export function ForgotPasswordScreen({ onBackToLogin }: { onBackToLogin: () => v
               Podaj adres e-mail swojego konta. Wyślemy na niego link do ustawienia nowego hasła.
             </p>
             <AuthField
-              label="Email"
+              label="E-mail"
               type="email"
               autoComplete="email"
               value={email}
@@ -47,7 +47,7 @@ export function ForgotPasswordScreen({ onBackToLogin }: { onBackToLogin: () => v
               disabled={loading}
               placeholder="twoj@email.com"
             />
-            <AuthSubmit disabled={loading}>{loading ? "Wysyłanie..." : "Wyślij link"}</AuthSubmit>
+            <AuthSubmit disabled={loading}>{loading ? "Wysyłanie…" : "Wyślij link"}</AuthSubmit>
           </form>
         </>
       )}

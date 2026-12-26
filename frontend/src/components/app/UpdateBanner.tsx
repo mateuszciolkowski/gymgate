@@ -18,7 +18,7 @@ export function UpdateBanner() {
       }}
     >
       <p className="text-label font-semibold" style={{ color: "var(--gg-active-border)" }}>
-        Dostępna nowa wersja aplikacji
+        Jest nowa wersja aplikacji
       </p>
       <button
         type="button"

@@ -34,7 +34,7 @@ export function Note({ children, tone = "textMuted" }: { children: ReactNode; to
 
 /** Before the first answer: loading, or the reason there is none and another try. */
 export function LoadState({ error, onRetry }: { error: string; onRetry: () => void }) {
-  if (!error) return <Note>Ładowanie...</Note>;
+  if (!error) return <Note>Wczytywanie…</Note>;
   return (
     <View accessibilityLiveRegion="polite">
       <EmptyState title={error} />

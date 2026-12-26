@@ -344,7 +344,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
                 fullWidth
                 disabled={!changed}
                 loading={busy}
-                loadingText="Wysyłanie..."
+                loadingText="Wysyłanie…"
                 onPress={() => {
                   const fix = draftError(draft, known);
                   setError(fix);
@@ -383,7 +383,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
       {/* After "Wyślij i wyjdź" no window covers the editor, and a change made now would be in neither the send nor the draft. */}
       {busy && !dialog ? (
         <View testID="client-sending" accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
-          <LoadingBlock text="Wysyłanie..." />
+          <LoadingBlock text="Wysyłanie…" />
         </View>
       ) : null}
 
@@ -426,7 +426,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
             </ScrollView>
             <View style={[styles.buttons, styles.below]}>
               {draft.planKey === null || draft.planKey !== activePlanKey ? <Switch testID="client-activate" checked={activate} onChange={setActivate} label="Ustaw jako aktywny plan" /> : null}
-              <Button testID="client-send-confirm" fullWidth loading={busy} loadingText="Wysyłanie..." onPress={() => void send(draft)}>
+              <Button testID="client-send-confirm" fullWidth loading={busy} loadingText="Wysyłanie…" onPress={() => void send(draft)}>
                 Wyślij
               </Button>
             </View>

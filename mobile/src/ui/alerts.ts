@@ -81,7 +81,7 @@ export function chooseLogout(pending: number): Promise<"keep" | "discard" | null
   return new Promise((resolve) => {
     Alert.alert(
       "Niewysłane zmiany",
-      `Masz niewysłane zmiany (${pending}). Zachowaj dane na urządzeniu, aby wysłać je po ponownym zalogowaniu, albo porzuć je i wyloguj się.`,
+      `Masz niewysłane zmiany (${pending}). Zachowaj je na telefonie i wyślij po zalogowaniu albo porzuć.`,
       [
         { text: "Anuluj", style: "cancel", onPress: () => resolve(null) },
         { text: "Zachowaj dane", onPress: () => resolve("keep") },

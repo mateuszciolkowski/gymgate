@@ -146,7 +146,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
       return true;
     } catch (e) {
       setBusy(false);
-      setError(e instanceof ValidationError ? e.message : "Błąd zapisu planu");
+      setError(e instanceof ValidationError ? e.message : "Nie udało się zapisać planu");
       return false;
     }
   };
@@ -221,7 +221,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
 
         <FormField
           label={program ? "Nazwa dnia" : "Nazwa planu"}
-          hint={program ? `Na liście: ${program.programName} → ${draft.name.trim() || "…"}` : "Po niej rozpoznasz plan na liście planów"}
+          hint={program ? `Na liście: ${program.programName} → ${draft.name.trim() || "…"}` : "Tak znajdziesz plan na liście"}
         >
           <TextField
             testID="plan-name"
@@ -236,7 +236,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         <FormField
           label="Skrót"
           optional
-          hint="Tak nazwie się trening z tego planu. Bez skrótu: pełna nazwa"
+          hint="Tak nazwiemy trening z tego planu"
         >
           <TextField
             testID="plan-short-name"
@@ -290,7 +290,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
           fullWidth
           loading={busy}
           disabled={!isDirty}
-          loadingText="Zapisywanie..."
+          loadingText="Zapisywanie…"
           onPress={submit}
           style={styles.submit}
         >

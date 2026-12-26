@@ -126,7 +126,7 @@ export function PlansScreen() {
         const w = act((ctx) => openOrStartFromPlan(ctx, p));
         router.navigate({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
-        showToast("Błąd tworzenia treningu");
+        showToast("Nie udało się utworzyć treningu");
       }
     },
     [act, activeId, router],

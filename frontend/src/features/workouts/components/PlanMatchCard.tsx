@@ -69,7 +69,7 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
         <div>
           {title("Nie masz jeszcze planu")}
           <p className="text-[14px] m-0 mt-1" style={{ color: "var(--gg-text-sub)" }}>
-            {available ? "Odpowiedz na kilka krótkich pytań, a dopasujemy plan do Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu."}
+            {available ? "Kilka pytań i dobierzemy plan dla Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu."}
           </p>
         </div>
         {available && (

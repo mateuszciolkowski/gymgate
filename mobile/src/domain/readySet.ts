@@ -70,7 +70,7 @@ export function setChoices(i: ReadySetInput): SetChoices {
   return { last, suggested: same ? null : suggested };
 }
 
-/** Values "Wpisz inny wynik" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Dobiorę sam" and when nothing is known (ADR 091). */
+/** Values "Wpisz inny wynik" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Wpiszę inny ciężar" and when nothing is known (ADR 091). */
 export function editorValues(i: ReadySetInput): ReadyValues {
   const first = i.sets.length === 0;
   if (first && i.machine && (i.machine.decision === "self" || i.machine.decision === "pending")) return { weight: "", reps: String(firstReps(i)) };

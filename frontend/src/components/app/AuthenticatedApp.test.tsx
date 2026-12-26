@@ -236,7 +236,7 @@ describe("AuthenticatedApp", () => {
   });
 
   it("the abandoned-workout dialog comes back when completing fails, so it can be retried", async () => {
-    data.completeWorkout.mockRejectedValue(new Error("Błąd aktualizacji treningu"));
+    data.completeWorkout.mockRejectedValue(new Error("Nie udało się zapisać treningu"));
     render(<App tab="trainings" />);
     await act(async () => {
       fireEvent.click(screen.getByText("Zakończ trening"));

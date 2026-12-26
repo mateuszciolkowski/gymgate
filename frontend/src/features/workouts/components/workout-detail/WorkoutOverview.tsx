@@ -36,7 +36,7 @@ export function WorkoutOverview({
         <div
           onClick={() => onOpenNotes()}
           className="gg-banner gg-look-panel mb-3 rounded-xl p-3.5 cursor-pointer transition-colors"
-          title="Kliknij, aby edytować notatki do sesji"
+          title="Edytuj notatki do treningu"
         >
           <span className="text-label font-bold block mb-1" style={{ color: "var(--gg-text-muted)" }}>
             Notatki do treningu

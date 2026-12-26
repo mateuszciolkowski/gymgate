@@ -98,7 +98,7 @@ export function saveSummaryStats(ids: SummaryStatId[]): void {
   store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
 }
 
-/** "Śledzenie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(store?.getItemSync(WEIGHT_TRACKING_STORAGE_KEY) ?? null, hasLog);
 
 export function saveWeightTracking(on: boolean): void {

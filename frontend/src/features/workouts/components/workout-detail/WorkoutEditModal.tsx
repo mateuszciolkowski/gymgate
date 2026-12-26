@@ -165,7 +165,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       dirty={!saving && dirty}
       onSave={() => void handleSave()}
       title="Szczegóły treningu"
-      subtitle={isCompleted ? "Zakończony trening" : "Aktywny trening"}
+      subtitle={isCompleted ? "Zakończony trening" : "Trening w toku"}
       maxWidth="md"
     >
       <form onSubmit={handleSave} className="flex flex-col gap-3.5">
@@ -197,7 +197,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         {isCompleted && (
           <div className="pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
             <label className="block text-label font-bold mb-2" style={{ color: "var(--gg-text-muted)" }}>
-              Czas trwania sesji
+              Czas treningu
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-w-0">
               <div className="min-w-0">
@@ -243,7 +243,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
             size="md"
             loading={saving}
             disabled={!dirty}
-            loadingText="Zapisywanie..."
+            loadingText="Zapisywanie…"
             fullWidth
           >
             Zapisz zmiany

@@ -40,7 +40,7 @@ export function WorkoutNotesModal({ isOpen, initialNotes, onClose, onSave }: Pro
         testID="workout-notes-input"
         value={notes}
         onChangeText={setNotes}
-        placeholder="Wpisz uwagi ogólne do tego treningu..."
+        placeholder="Jak poszło?"
         placeholderTextColor={c.textMuted}
         selectionColor={c.a1}
         multiline

@@ -126,7 +126,7 @@ export function ExerciseList({
     <div className="flex flex-col">
       {/* Search */}
       <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia..." />
+        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia…" />
       </div>
 
       {/* Filters */}
@@ -158,7 +158,7 @@ export function ExerciseList({
               className="w-8 h-8 rounded-full border-2 border-t-transparent animate-spin"
               style={{ borderColor: "var(--gg-a1)", borderTopColor: "transparent" }}
             />
-            <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>Ładowanie ćwiczeń...</p>
+            <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie ćwiczeń…</p>
           </div>
         ) : filtered.length === 0 ? (
           <div className="gg-empty text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>

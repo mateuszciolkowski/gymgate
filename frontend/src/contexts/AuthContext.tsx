@@ -220,7 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { token, user } = await postAuth(
       "/auth/register",
       data,
-      "Błąd rejestracji",
+      "Nie udało się założyć konta",
     );
 
     // Auto-login after successful registration

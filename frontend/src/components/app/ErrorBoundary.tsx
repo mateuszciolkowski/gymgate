@@ -32,8 +32,7 @@ export class ErrorBoundary extends Component<
       >
         <h1 className="font-barlow font-extrabold text-[24px]">Coś poszło nie tak</h1>
         <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>
-          Wystąpił nieoczekiwany błąd aplikacji. Twoje dane zapisane na
-          urządzeniu są bezpieczne — odśwież aplikację, aby kontynuować.
+          Twoje dane są bezpieczne. Odśwież aplikację.
         </p>
         <Button type="button" onClick={() => window.location.reload()}>
           Odśwież aplikację

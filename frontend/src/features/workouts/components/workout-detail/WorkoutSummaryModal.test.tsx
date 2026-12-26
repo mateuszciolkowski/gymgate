@@ -57,7 +57,7 @@ describe("WorkoutSummaryModal", () => {
 
   it("praises a workout with sets and stays quiet without them (#225)", () => {
     const { unmount } = render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.getByTestId("summary-cheer").textContent).toBe("Świetna sesja!");
+    expect(screen.getByTestId("summary-cheer").textContent).toBe("Świetny trening!");
     unmount();
     render(<WorkoutSummaryModal workout={workout} summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();

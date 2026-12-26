@@ -55,7 +55,7 @@ describe("progression settings (#125)", () => {
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("progression-range-exercise").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-range-8–12"));
-    expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent("Ten sam dla każdego ćwiczenia bez własnego zakresu");
+    expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent("Jeden dla wszystkich ćwiczeń bez własnego zakresu");
     await fireEvent.press(screen.getByTestId("progression-save"));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
   });
@@ -72,8 +72,8 @@ describe("progression settings (#125)", () => {
   it("modal saves the default number of sets; a stored count outside the chips shows selected (#304)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, defaultSets: 7 }} onSave={onSave} onClose={jest.fn()} />);
-    expect(screen.getByText("Domyślna liczba serii")).toBeOnTheScreen();
-    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent("Przy ćwiczeniu możesz ustawić inaczej");
+    expect(screen.getByText("Ile serii")).toBeOnTheScreen();
+    expect(screen.getByTestId("progression-desc-defaultSets")).toHaveTextContent("Zmienisz to też przy ćwiczeniu");
     expect(screen.getByTestId("progression-sets-7").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("progression-sets-4"));
     await fireEvent.press(screen.getByTestId("progression-save"));

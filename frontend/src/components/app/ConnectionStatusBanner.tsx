@@ -12,7 +12,7 @@ export function ConnectionStatusBanner() {
         style={{ background: "var(--gg-active-border)" }}
       />
       <p className="text-label font-semibold" style={{ color: "var(--gg-active-border)" }}>
-        Brak połączenia z internetem — pracujesz offline
+        Brak internetu. Zmiany wyślemy później.
       </p>
     </div>
   );

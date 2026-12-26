@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Modal } from "@/ui";
 
-/** A settings value picked from a row of options (PWA ChoiceModal): "Cel tygodniowy" (#222), "Krok ciężaru" (#207), "Sylwetka" (#147). */
+/** A settings value picked from a row of options (PWA ChoiceModal): "Cel tygodniowy" (#222), "Przyciski − i +" (#207), "Sylwetka" (#147). */
 export function ChoiceModal<T extends string | number>({
   title,
   subtitle,

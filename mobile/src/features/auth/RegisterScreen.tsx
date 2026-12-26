@@ -44,17 +44,17 @@ export function RegisterScreen({ onSubmit, onSwitchToLogin }: RegisterScreenProp
         termsVersion: TERMS_VERSION,
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Błąd rejestracji");
+      setError(err instanceof Error ? err.message : "Nie udało się założyć konta");
       setLoading(false);
     }
   };
 
   return (
-    <AuthLayout subtitle="Stwórz nowe konto" logoGap={28}>
+    <AuthLayout subtitle="Załóż konto" logoGap={28}>
       {error ? <ErrorBanner message={error} /> : null}
       <View style={{ gap: 12 }}>
         <AuthField label="Imię" testID="register-firstName" value={v.firstName} onChangeText={set("firstName")} error={errors.firstName} editable={!loading} placeholder="Jan" autoComplete="given-name" />
-        <AuthField label="Email" testID="register-email" value={v.email} onChangeText={set("email")} error={errors.email} editable={!loading} placeholder="twoj@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
+        <AuthField label="E-mail" testID="register-email" value={v.email} onChangeText={set("email")} error={errors.email} editable={!loading} placeholder="twoj@email.com" keyboardType="email-address" autoCapitalize="none" autoCorrect={false} autoComplete="email" />
         <AuthField label="Hasło" testID="register-password" value={v.password} onChangeText={set("password")} error={errors.password} editable={!loading} placeholder={PASSWORD_PLACEHOLDER} secureTextEntry autoComplete="new-password" onSubmitEditing={() => void submit()} />
         <TermsCheckbox
           checked={accepted}
@@ -65,7 +65,7 @@ export function RegisterScreen({ onSubmit, onSwitchToLogin }: RegisterScreenProp
             setTermsError(undefined);
           }}
         />
-        <SubmitButton testID="register-submit" label={loading ? "Tworzenie konta..." : "Zarejestruj się"} loading={loading} onPress={() => void submit()} />
+        <SubmitButton testID="register-submit" label={loading ? "Tworzenie konta…" : "Zarejestruj się"} loading={loading} onPress={() => void submit()} />
       </View>
       <SwitchFooter testID="register-to-login" text="Masz już konto?" link="Zaloguj się" onPress={onSwitchToLogin} />
     </AuthLayout>

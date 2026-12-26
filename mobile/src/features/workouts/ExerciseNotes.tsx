@@ -34,7 +34,7 @@ export function ExerciseNotes({
           testID={`item-notes-input-${number}`}
           value={value}
           onChangeText={onChangeValue}
-          placeholder="Wpisz notatkę..."
+          placeholder="Wpisz notatkę…"
           placeholderTextColor={c.textMuted}
           selectionColor={c.a1}
           multiline

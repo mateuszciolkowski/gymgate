@@ -104,7 +104,7 @@ export function saveDeviceValue(key: string, value: string): void {
   localStorage.setItem(key, value);
 }
 
-/** "Śledzenie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(localStorage.getItem(WEIGHT_TRACKING_STORAGE_KEY), hasLog);
 
 export function saveWeightTracking(on: boolean): void {

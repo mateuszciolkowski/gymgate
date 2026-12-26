@@ -43,7 +43,7 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
   return (
     <View testID="issues-banner" style={[styles.row, { backgroundColor: c.activeBg, borderBottomColor: c.activeBorder }]}>
       <Pressable accessibilityRole="button" testID="issues-details" onPress={showDetails} style={styles.main}>
-        <Text style={[styles.head, { color: c.activeBorder }]}>Nie udało się zsynchronizować zmian:</Text>
+        <Text style={[styles.head, { color: c.activeBorder }]}>Nie udało się wysłać:</Text>
         {lines.map((l) => (
           <Text key={l} style={[styles.line, { color: c.textSub }]}>
             · {l}

@@ -69,7 +69,7 @@ export function NewWorkoutSheet() {
       const w = act((ctx) => (plan ? startFromPlan(ctx, plan, data) : createWorkout(ctx, data)));
       router.replace({ pathname: "/workout/[id]", params: { id: w.id } });
     } catch {
-      showToast("Błąd tworzenia treningu");
+      showToast("Nie udało się utworzyć treningu");
       setBusy(false);
     }
   };

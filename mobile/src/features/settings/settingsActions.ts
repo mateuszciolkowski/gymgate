@@ -4,9 +4,9 @@ import type { Db } from "@/db/types";
 import { listWorkouts } from "@/db/repositories";
 import { csvFileName, workoutsCsv } from "@/domain/workoutsCsv";
 
-export const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
-export const REFRESH_OK = "Pomyślnie zsynchronizowano dane z serwerem.";
-export const REFRESH_FAILED = "Nie udało się zresetować lokalnych danych.";
+export const REFRESH_CONFIRM = "Pobierzemy Twoje treningi i plany z serwera jeszcze raz. Nic nie zginie.";
+export const REFRESH_OK = "Dane są aktualne.";
+export const REFRESH_FAILED = "Nie udało się pobrać danych. Spróbuj ponownie.";
 export const DELETE_OFFLINE = "Usunięcie konta wymaga połączenia z internetem. Połącz się z siecią i spróbuj ponownie.";
 export const DELETE_WRONG_PASSWORD = "Nieprawidłowe hasło";
 export const DELETE_REAUTH = "Sesja wygasła. Zaloguj się ponownie, aby usunąć konto.";
@@ -36,7 +36,7 @@ export function deleteAccountError(error: unknown): string {
 }
 
 /**
- * "Eksportuj treningi (CSV)" (#210): the finished workouts from the phone's database, offered through the system
+ * "Pobierz treningi" (#210): the finished workouts from the phone's database, offered through the system
  * share sheet as text (works offline). ponytail: text, not a file; sharing a .csv file needs expo-file-system and
  * expo-sharing in a new native build.
  */

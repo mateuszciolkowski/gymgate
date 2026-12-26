@@ -190,7 +190,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   height = 200,
   ySuffix = "",
   latestFormatter,
-  emptyText = "Wykres pojawi się po zrealizowaniu sesji treningowych",
+  emptyText = "Wykres pojawi się po pierwszych treningach",
 }: StatsProgressChartProps) {
   const [expanded, setExpanded] = useState(false);
 

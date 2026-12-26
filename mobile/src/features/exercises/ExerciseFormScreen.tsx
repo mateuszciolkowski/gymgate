@@ -36,7 +36,7 @@ interface Props {
 
 /** PWA confirm text plus what the cascade takes with it (D-10). */
 export function deleteMessage(name: string, impact: { workouts: number; plans: number }): string {
-  const base = `Czy na pewno chcesz usunąć ćwiczenie "${name}"?`;
+  const base = `Usunąć ćwiczenie „${name}”?`;
   if (impact.workouts + impact.plans === 0) return base;
   return `${base}\n\nZniknie też z historii: treningi: ${impact.workouts}, plany: ${impact.plans}.`;
 }
@@ -82,7 +82,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
       act((ctx) => deleteExercise(ctx, editId!));
       router.dismissTo("/exercises");
     } catch {
-      showToast("Błąd podczas usuwania ćwiczenia");
+      showToast("Nie udało się usunąć ćwiczenia");
     }
   };
 
@@ -109,7 +109,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
       equipment,
       compound,
     };
-    if (!name.trim()) return fail(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Nazwa ćwiczenia jest wymagana");
+    if (!name.trim()) return fail(editing ? "Wypełnij nazwę i wybierz przynajmniej jedną grupę mięśniową" : "Wpisz nazwę ćwiczenia");
     if (main.length === 0) return fail("Wybierz co najmniej jeden główny mięsień");
     setBusy(true);
     setError(null);
@@ -144,8 +144,8 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
         e instanceof ValidationError
           ? e.message
           : editing
-            ? "Błąd aktualizacji ćwiczenia"
-            : "Błąd podczas dodawania ćwiczenia",
+            ? "Nie udało się zapisać ćwiczenia"
+            : "Nie udało się dodać ćwiczenia",
       );
     }
   };
@@ -174,7 +174,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
             {editing ? "Edytuj ćwiczenie" : "Nowe ćwiczenie"}
           </Text>
           <Text style={[styles.subtitle, { color: c.textMuted }]}>
-            {editing ? existing?.name : "Dodaj ćwiczenie do swojej bazy"}
+            {editing ? existing?.name : "Dodaj własne ćwiczenie"}
           </Text>
         </View>
       </View>
@@ -208,7 +208,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
             testID="exercise-description"
             value={description}
             onChangeText={setDescription}
-            placeholder="Dodaj opis ćwiczenia..."
+            placeholder="Np. jak ustawić ławkę"
             autoCorrect={false}
             editable={!busy}
             multiline
@@ -247,7 +247,7 @@ export function ExerciseFormScreen({ editId, workoutId, planKey, alternativeFor,
         fullWidth
         loading={busy}
         disabled={!isDirty}
-        loadingText={editing ? "Zapisywanie..." : "Dodawanie..."}
+        loadingText={editing ? "Zapisywanie…" : "Dodawanie…"}
         onPress={submit}
         style={styles.submit}
       >

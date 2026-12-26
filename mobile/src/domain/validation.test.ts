@@ -23,7 +23,7 @@ describe("validateSet", () => {
 describe("completionError", () => {
   const ex = (name: string, sets: number) => ({ exercise: { name }, sets: Array.from({ length: sets }) });
   it("needs an exercise and a set in every exercise", () => {
-    expect(completionError({ items: [] })).toBe("Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.");
+    expect(completionError({ items: [] })).toBe("Dodaj ćwiczenie, żeby zakończyć trening.");
     expect(completionError({ items: [ex("A", 1), ex("B", 0)] })).toBe('Ćwiczenie "B" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.');
     expect(completionError({ items: [ex("A", 1)] })).toBeNull();
   });
@@ -32,7 +32,7 @@ describe("completionError", () => {
 describe("exercise / plan validation", () => {
   it("exercise fields", () => {
     expect(() => validateExercise({ name: "A", muscleGroups: ["CHEST"] }, "create")).not.toThrow();
-    expect(() => validateExercise({ name: "", muscleGroups: ["CHEST"] }, "create")).toThrow("Nazwa ćwiczenia jest wymagana");
+    expect(() => validateExercise({ name: "", muscleGroups: ["CHEST"] }, "create")).toThrow("Wpisz nazwę ćwiczenia");
     expect(() => validateExercise({ name: "a".repeat(201), muscleGroups: ["CHEST"] }, "create")).toThrow(ValidationError);
     expect(() => validateExercise({ name: "A", muscleGroups: ["LEGS"] }, "create")).toThrow("Nieprawidłowa grupa mięśniowa");
     expect(() => validateExercise({ description: "only" } as never, "update")).not.toThrow();

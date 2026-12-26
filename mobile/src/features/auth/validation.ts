@@ -25,7 +25,7 @@ export interface RegisterValues {
   password: string;
 }
 
-export const TERMS_REQUIRED = "Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności";
+export const TERMS_REQUIRED = "Zaakceptuj Regulamin i Politykę prywatności";
 
 export const emailError = (v: string) => (!v.trim() ? REQUIRED : EMAIL.test(v.trim()) ? undefined : INVALID_EMAIL);
 /** Login only needs a password; accounts made under the old 6 character rule keep working. */

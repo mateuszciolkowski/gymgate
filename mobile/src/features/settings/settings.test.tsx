@@ -70,20 +70,19 @@ describe("SettingsScreen", () => {
     mockSync.state = { pending: 0 };
   });
 
-  it("shows header, profile card, rows and version footer", async () => {
+  it("shows header, profile card, and rows", async () => {
     await renderThemed(<SettingsScreen />);
     expect(screen.getByText("Ustawienia")).toBeOnTheScreen();
     expect(screen.getByText("JK")).toBeOnTheScreen();
     expect(screen.getByText("Jan Kowalski")).toBeOnTheScreen();
     expect(screen.getByText("jan@x.pl")).toBeOnTheScreen();
-    expect(screen.getByText("Aktualny: Szmaragd")).toBeOnTheScreen();
+    expect(screen.getByText("Szmaragd")).toBeOnTheScreen();
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
-    expect(screen.getByText(/^GymGate v\d+\.\d+\.\d+$/)).toBeOnTheScreen();
   });
 
   it("groups preferences, the account, the user's data and the app (ADR 054)", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Preferencje", "Konto", "Twoje dane", "Samouczek", "Aplikacja"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Trening i wygląd", "Konto", "Twoje dane", "Samouczek", "Aplikacja"]);
     expect(screen.queryByTestId("settings-weight")).toBeNull();
   });
 
@@ -102,7 +101,7 @@ describe("SettingsScreen", () => {
     expect(screen.getByRole("header", { name: "Aplikacja" })).toBeOnTheScreen();
     expect(screen.getByRole("header", { name: "Twoje dane" })).toBeOnTheScreen();
     expect(screen.getByTestId("settings-version")).toHaveTextContent(/Wersja aplikacji\s*Wersja \d+\.\d+\.\d+/);
-    expect(screen.getByTestId("settings-refresh")).toHaveTextContent(/Odśwież dane lokalne/);
+    expect(screen.getByTestId("settings-refresh")).toHaveTextContent(/Pobierz dane od nowa/);
     expect(screen.queryByText("Sprawdź aktualizację")).toBeNull();
     expect(versionText()).toMatch(/^Wersja \d+\.\d+\.\d+( \(build \S+\))?$/);
   });
@@ -139,7 +138,7 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("Śledzenie wagi is off by default; on, it is remembered and the Dziennik wagi row opens the weight screen (ADR 053)", async () => {
+  it("Zapisywanie wagi is off by default; on, it is remembered and the Twoja waga row opens the weight screen (ADR 053)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
@@ -157,7 +156,7 @@ describe("SettingsScreen", () => {
 
   it("the Trening screen groups its settings in sections (ADR 054); Wróć goes back", async () => {
     await renderThemed(<TrainingSettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Domyślne"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Pozostałe"]);
     expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
     expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
@@ -180,12 +179,12 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("'Licz moją wagę' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
+  it("'Doliczaj moją wagę' shows with suggestions on, is on by default and saves useBodyWeight (ADR 039)", async () => {
     const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })], ["gymgate-weight-button", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<TrainingSettingsScreen />);
-      expect(screen.getByText("Przy ćwiczeniach z masą ciała")).toBeOnTheScreen();
+      expect(screen.getByText("Na przykład przy podciąganiu")).toBeOnTheScreen();
       expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
       await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
       expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(false);
@@ -251,14 +250,14 @@ describe("SettingsScreen", () => {
     expect(screen.getByTestId("theme-sheet")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("theme-done"));
     expect(screen.queryByTestId("theme-sheet")).toBeNull();
-    expect(screen.getByText("Aktualny: Granat")).toBeOnTheScreen();
+    expect(screen.getByText("Granat")).toBeOnTheScreen();
   });
 
   it("'Jak telefon' is stored and named in the settings row", async () => {
     const { data } = await openWithStorage();
     await fireEvent.press(screen.getByTestId("theme-mode-system"));
     expect(data[FOLLOW_SYSTEM_STORAGE_KEY]).toBe("1");
-    expect(screen.getByText(/^Aktualny: .*, jak telefon$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^.*, jak telefon$/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("theme-mode-dark"));
     expect(data[FOLLOW_SYSTEM_STORAGE_KEY]).toBe("0");
     expect(data.theme).toBe("dark");
@@ -345,7 +344,7 @@ describe("SettingsScreen", () => {
     expect(screen.queryByTestId("custom-theme")).toBeNull();
     expect(screen.getByTestId("theme-custom").props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     await fireEvent.press(screen.getByTestId("theme-done"));
-    expect(screen.getByText("Aktualny: Własny")).toBeOnTheScreen();
+    expect(screen.getByText("Własny")).toBeOnTheScreen();
   });
 
   it("asks before refreshing the cache and reports the result", async () => {

@@ -103,7 +103,7 @@ export function WorkoutExerciseList({
     <View style={styles.list}>
       {items.length === 0 ? (
         <View style={[styles.none, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.noneTitle, { color: c.text }]}>Brak ćwiczeń w tej sesji</Text>
+          <Text style={[styles.noneTitle, { color: c.text }]}>Ten trening jest jeszcze pusty</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
               <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak chcesz iść przez plan?</Text>
@@ -124,7 +124,7 @@ export function WorkoutExerciseList({
           ) : null}
           {!isCompleted && !(planRemaining && planRemaining.count > 0) ? (
             <Text style={[styles.noneHint, { color: c.textMuted }]}>
-              Kliknij „Dodaj ćwiczenie” na dole ekranu
+              Dotknij „Dodaj ćwiczenie” na dole ekranu
             </Text>
           ) : null}
         </View>

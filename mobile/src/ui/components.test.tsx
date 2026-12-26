@@ -56,11 +56,11 @@ describe("Button", () => {
   it("is inert while loading and shows loadingText", async () => {
     const onPress = jest.fn();
     await renderThemed(
-      <Button loading loadingText="Zapisywanie..." onPress={onPress}>
+      <Button loading loadingText="Zapisywanie…" onPress={onPress}>
         Zapisz
       </Button>,
     );
-    expect(screen.getByText("Zapisywanie...")).toBeOnTheScreen();
+    expect(screen.getByText("Zapisywanie…")).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole("button"));
     expect(onPress).not.toHaveBeenCalled();
   });

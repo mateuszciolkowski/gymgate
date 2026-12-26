@@ -103,7 +103,7 @@ describe("workout actions", () => {
   it("completeWorkout enforces the completion rule, completes, clears the pointer and queues workout.complete", () => {
     const { db, ctx } = world();
     const w = createWorkout(ctx, {});
-    expect(() => completeWorkout(ctx, w.id, 100)).toThrow("Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.");
+    expect(() => completeWorkout(ctx, w.id, 100)).toThrow("Dodaj ćwiczenie, żeby zakończyć trening.");
     const item = addItem(ctx, w.id, EX_A);
     expect(() => completeWorkout(ctx, w.id, 100)).toThrow('Ćwiczenie "Bench" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.');
     addSet(ctx, item.id, { weight: 60, repetitions: 5 });
@@ -380,7 +380,7 @@ describe("exercises", () => {
 
   it("create / update / delete with ops, permissions and validation", () => {
     const { db, ctx } = world();
-    expect(() => createExercise(ctx, { name: " ", muscleGroups: ["CHEST"] })).toThrow("Nazwa ćwiczenia jest wymagana");
+    expect(() => createExercise(ctx, { name: " ", muscleGroups: ["CHEST"] })).toThrow("Wpisz nazwę ćwiczenia");
     expect(() => createExercise(ctx, { name: "X", muscleGroups: [] })).toThrow("Wybierz przynajmniej jedną grupę mięśniową");
     expect(() => createExercise(ctx, { name: "X", muscleGroups: ["CHEST"], isGlobal: true })).toThrow("Brak uprawnień do tworzenia globalnych ćwiczeń");
     const e = createExercise(ctx, { name: " Row ", muscleGroups: ["BACK"], description: "d" });
