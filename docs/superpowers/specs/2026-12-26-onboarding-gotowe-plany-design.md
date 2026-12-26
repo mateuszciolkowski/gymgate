@@ -104,7 +104,8 @@ Zastępuje kartę „Zacznij z gotowego planu” w obu klientach. Pokazuje się 
 2. Pytania, po jednym na ekranie, z „Wstecz” i „Pomiń” (bez „Pomiń” przy pierwszym):
    - Plan damski czy męski?
    - Jak długo trenujesz? Dopiero zaczynam, Mam już doświadczenie
-   - Ile dni w tygodniu chcesz trenować? 2–3, 4, 5–6 (tylko z doświadczeniem, bo początkującym i tak nie zmienia planu)
+   > Zmiana 2026-12-26: dni i priorytet dostaje każdy, a mężczyźni wybierają też mięśnie albo siłę. Aktualna reguła: `shared/parity/planMatch.json`, ADR 100.
+   - Ile dni w tygodniu chcesz trenować? 2–3, 4, 5–6
    - Na czym Ci najbardziej zależy? Całe ciało, Pośladki (tylko przy planie damskim)
 3. „Proponuję Ci ten plan”: nazwa, liczba dni, jedno zdanie dlaczego, lista dni z ćwiczeniami. Pod spodem drugi pasujący plan.
 4. „Wybieram ten plan” zapisuje cały plan jako własny i ustawia go jako aktywny. Treningu nie zaczyna: Start pokazuje wtedy pierwszy dzień z „Zacznij”.

@@ -139,7 +139,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </section>
       ) : ownPlans.length === 0 || choosing ? (
         <div className="mb-6">
-          <PlanMatchCard plans={plans} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} />
+          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} />
         </div>
       ) : (
         <>

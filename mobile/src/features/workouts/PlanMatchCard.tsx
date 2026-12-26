@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { dayTitle } from "@/domain/planDays";
-import { aboutPlan, offeredPlans, PLAN_QUESTIONS, planQuestions, type PlanAnswers } from "@/domain/planMatch";
+import { mainPartLabels } from "@/domain/exerciseFilter";
+import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, planOptions, type PlanAnswers } from "@/domain/planMatch";
 import type { WorkoutPlan } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, tourTarget } from "@/ui";
+import { Button, Icon, tourTarget } from "@/ui";
+import { Segments } from "@/ui/Segments";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { useExercises } from "./queries";
 
 interface Props {
   plans: WorkoutPlan[];
@@ -23,13 +27,17 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
   /** -1 = the invitation, then the questions, then the proposal. */
   const [step, setStep] = useState(-1);
   const [second, setSecond] = useState(false);
+  /** The day of the proposed plan on the screen. */
+  const [dayIndex, setDayIndex] = useState(0);
+  // For the photos of the proposed plan; a plan row only has names.
+  const exercises = useExercises(step >= PLAN_QUESTION_ORDER.length);
 
   const go = (to: number) => {
     setSecond(false);
+    setDayIndex(0);
     setStep(to);
   };
-  const questions = planQuestions(answers);
-  const question = step >= 0 ? questions[step] : undefined;
+  const question = step >= 0 ? PLAN_QUESTION_ORDER[step] : undefined;
   const available = plans.some((p) => p.creatorUserId === null && p.programName && aboutPlan(p.programName));
 
   const title = (text: string) => (
@@ -67,12 +75,14 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
       </>
     );
   } else if (question) {
-    const { title: text, options } = PLAN_QUESTIONS[question];
     content = (
       <>
-        {title(text)}
+        <View>
+          <Text style={[styles.label, tabularNums, { color: c.textSub }]}>{`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}</Text>
+          {title(PLAN_QUESTIONS[question].title)}
+        </View>
         <View style={styles.options}>
-          {options.map((o) => {
+          {planOptions(question, answers).map((o) => {
             const picked = answers[question] === o.value;
             return (
               <Pressable
@@ -81,7 +91,8 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
                 accessibilityState={{ selected: picked }}
                 testID={`plan-match-${o.value}`}
                 onPress={() => {
-                  setAnswers({ ...answers, [question]: o.value });
+                  // The focus answers differ between the two versions, so another version starts that one over.
+                  setAnswers({ ...answers, ...(question === "who" && o.value !== answers.who && { focus: undefined }), [question]: o.value });
                   go(step + 1);
                 }}
                 style={({ pressed }) => [styles.option, { backgroundColor: pressed || picked ? c.surface3 : c.surface2, borderColor: picked ? c.textMuted : c.border }]}
@@ -115,6 +126,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
     const shown = offered[second ? 1 : 0] ?? offered[0];
     const other = offered.find((g) => g !== shown);
     const about = shown && aboutPlan(shown.name);
+    const day = shown?.days[dayIndex];
     content = (
       <>
         {shown ? (
@@ -132,16 +144,32 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
             <Button size="lg" fullWidth testID="plan-match-choose" onPress={() => onChoose(shown.days[0]!)}>
               Wybieram ten plan
             </Button>
-            <View testID="plan-match-days">
-              {shown.days.map((day, i) => (
-                <View key={day.id} style={[styles.day, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
-                  <Text style={[styles.dayTitle, { color: c.text }]}>{dayTitle(day)}</Text>
-                  <Text style={[styles.dayItems, { color: c.textSub }]}>{day.items.map((item) => item.exercise.name).join(", ")}</Text>
-                </View>
-              ))}
+            <View>
+              <Segments quiet testID="plan-match-day" options={shown.days.map((d, i) => ({ id: String(i), label: dayTitle(d) }))} value={String(dayIndex)} onChange={(i) => setDayIndex(Number(i))} />
+              {day?.items.map((item, i) => {
+                const exercise = exercises.find((e) => e.id === item.exerciseId);
+                return (
+                  <View key={item.id} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                    {exercise?.photos?.length ? (
+                      <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
+                    ) : (
+                      <View style={[styles.noPhoto, { backgroundColor: c.surface2 }]}>
+                        <Icon name="dumbbell" size={20} color={c.textMuted} />
+                      </View>
+                    )}
+                    <View style={styles.itemText}>
+                      <Text style={[styles.itemName, { color: c.text }]}>{item.exercise.name}</Text>
+                      <Text style={[styles.itemParts, { color: c.textSub }]}>{mainPartLabels(exercise ?? item.exercise).join(", ")}</Text>
+                    </View>
+                  </View>
+                );
+              })}
             </View>
             {other ? (
-              <Button variant="secondary" fullWidth testID="plan-match-other" onPress={() => setSecond(!second)}>
+              <Button variant="secondary" fullWidth testID="plan-match-other" onPress={() => {
+                  setSecond(!second);
+                  setDayIndex(0);
+                }}>
                 {`Zobacz też: ${other.name}`}
               </Button>
             ) : null}
@@ -153,7 +181,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
           </View>
         )}
         <View style={styles.nav}>
-          <Button variant="ghost" testID="plan-match-back" onPress={() => go(questions.length - 1)}>
+          <Button variant="ghost" testID="plan-match-back" onPress={() => go(PLAN_QUESTION_ORDER.length - 1)}>
             Wstecz
           </Button>
           <Button variant="ghost" testID="plan-match-all" onPress={onOpenPlans}>
@@ -182,7 +210,9 @@ const styles = StyleSheet.create({
   options: { gap: 8 },
   option: { minHeight: 52, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
   optionText: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
-  day: { paddingVertical: 10 },
-  dayTitle: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
-  dayItems: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 20 },
+  item: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10 },
+  noPhoto: { width: 44, height: 44, borderRadius: 11, alignItems: "center", justifyContent: "center" },
+  itemText: { flex: 1, minWidth: 0 },
+  itemName: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 20 },
+  itemParts: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
 });

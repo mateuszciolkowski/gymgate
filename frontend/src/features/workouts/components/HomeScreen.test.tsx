@@ -198,7 +198,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 describe("HomeScreen: a new user (ADR 100)", () => {
   const builtIn = { ...plan("b1", "FBW Mężczyzna - Trening A", false), creatorUserId: null, programId: "fbw", programName: "FBW Mężczyzna", dayName: "Trening A", dayOrder: 0 };
   const own = { ...builtIn, id: "o1", creatorUserId: "u1", programId: "own" };
-  const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
+  const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "2–3 dni", "Całe ciało po równo", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
   beforeEach(() => {
     localStorage.clear();
     data.workouts = [];

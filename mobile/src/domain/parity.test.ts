@@ -37,7 +37,7 @@ import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
-import { aboutPlan, matchPlans, offeredPlans, planQuestions } from "./planMatch";
+import { aboutPlan, matchPlans, offeredPlans, planOptions } from "./planMatch";
 import { bubbleTop, isLastStep, parseTourSeen, tourCount, tourStep } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
@@ -264,7 +264,7 @@ describe("shared parity fixtures", () => {
 
   it("planMatch (ADR 100)", () => {
     const f = fixture("planMatch");
-    for (const c of f.questions) expect([c.name, planQuestions(c.answers)]).toEqual([c.name, c.expected]);
+    for (const c of f.options) expect([c.name, planOptions(c.question as Parameters<typeof planOptions>[0], c.answers).map((o) => o.value)]).toEqual([c.name, c.expected]);
     for (const c of f.cases) {
       expect([c.name, matchPlans(c.answers)]).toEqual([c.name, c.expected]);
       for (const name of c.expected) expect([name, aboutPlan(name)]).toEqual([name, { week: expect.any(String), why: expect.any(String) }]);
