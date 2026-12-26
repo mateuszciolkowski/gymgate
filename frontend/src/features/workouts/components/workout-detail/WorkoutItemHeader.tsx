@@ -19,7 +19,8 @@ interface WorkoutItemHeaderProps {
   canSwap: boolean;
   /** The carry-over note from the previous session. */
   noteToDisplay?: string | null;
-  onToggle: () => void;
+  /** Missing for the exercise that is a screen of its own (ADR 109): there is nothing to close. */
+  onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
   /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
@@ -36,6 +37,8 @@ interface WorkoutItemHeaderProps {
   info?: { last?: string; record?: string };
   /** "A1", "B2", … when in a superset pair (#341): replaces the #n marker. */
   supersetLabel?: string | null;
+  /** A screen of its own (ADR 109). "alone": its tab has the number too, so a narrow phone gives its place to the name. */
+  onTab?: "alone" | "pair";
   /** "⇄ Połącz w superserię" in the menu (opens the choice dialog); undefined hides the entry. */
   onOpenSuperset?: () => void;
   /** "Rozłącz superserię" in the menu; undefined hides the entry. */
@@ -73,6 +76,7 @@ export function WorkoutItemHeader({
   onEditNote,
   info,
   supersetLabel,
+  onTab,
   onOpenSuperset,
   onUnlinkSuperset,
   unit,
@@ -90,24 +94,26 @@ export function WorkoutItemHeader({
         <div className="flex items-center gap-3">
           <span
             data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
-            className={`gg-index gg-look-fill gg-marker num-tabular${isExpanded ? " gg-marker-open" : done ? " gg-marker-done" : ""}`}
+            className={`gg-index gg-look-fill gg-marker num-tabular${onTab === "alone" ? " gg-marker-on-tab" : ""}${done && (onTab || !isExpanded) ? " gg-marker-done" : isExpanded ? " gg-marker-open" : ""}`}
           >
-            {supersetLabel ?? (done && !isExpanded ? CHECK : exerciseNumber)}
+            {supersetLabel ?? (done && (onTab || !isExpanded) ? CHECK : exerciseNumber)}
           </span>
           <div className="flex-1 min-w-0">
             <h3
               className={`m-0 font-barlow break-words ${isExpanded ? "font-bold text-[17px]" : "font-semibold text-[15px]"} leading-snug`}
               style={{ color: done && !isExpanded ? "var(--gg-text-sub)" : "var(--gg-text)" }}
             >
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                onClick={onToggle}
-                className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
-                style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
-              >
-                {item.exercise.name}
-              </button>
+              {onToggle ? (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={onToggle}
+                  className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
+                  style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
+                >
+                  {item.exercise.name}
+                </button>
+              ) : item.exercise.name}
             </h3>
             <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
               {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}

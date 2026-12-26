@@ -31,6 +31,8 @@ interface Props {
   isCompleted: boolean;
   canEdit: boolean;
   expanded: string | null;
+  /** A workout in progress (ADR 109): only `expanded` is on the screen, with the other one of its superset pair. */
+  paged?: boolean;
   stats: Map<string, ExerciseStatsResult>;
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
@@ -70,6 +72,7 @@ export function WorkoutExerciseList({
   isCompleted,
   canEdit,
   expanded,
+  paged = false,
   stats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
@@ -137,6 +140,8 @@ export function WorkoutExerciseList({
           // the list, so opening one keeps its state (an unsaved note). A superset pair joins only inside its frame.
           const joined = (a: number | undefined, b: number | undefined) =>
             a !== undefined && b !== undefined && expanded !== items[a]!.id && expanded !== items[b]!.id && labels[a]?.[0] === labels[b]?.[0] && (!!labels[a] || items[a]!.id !== planBanner?.after);
+          // The others stay mounted, out of sight, so switching keeps an unsaved note.
+          const offScreen = (...group: number[]) => (paged && !group.some((i) => items[i]!.id === expanded) ? OFF_SCREEN : null);
           for (let pos = 0; pos < order.length; pos++) {
             const index = order[pos]!;
             const card = (i: number, p: number) => {
@@ -144,7 +149,7 @@ export function WorkoutExerciseList({
               const joinedAbove = joined(order[p - 1], i);
               return (
                 // The gap differs inside a pair's frame.
-                <View key={item.id} style={joinedAbove && { marginTop: labels[i] ? -PAIR_GAP : -LIST_GAP }}>
+                <View key={item.id} {...(!labels[i] && offScreen(i))} style={!labels[i] && offScreen(i) ? styles.offScreen : joinedAbove && { marginTop: labels[i] ? -PAIR_GAP : -LIST_GAP }}>
                   <WorkoutItemCard
                     joinedAbove={joinedAbove}
                     joinedBelow={joined(i, order[p + 1])}
@@ -152,6 +157,7 @@ export function WorkoutExerciseList({
                     number={p + 1}
                     canEdit={canEdit}
                     isExpanded={expanded === item.id}
+                    paged={paged}
                     stats={stats.get(item.exerciseId)}
                     lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
                     previousSets={previousSetsByExerciseId.get(item.exerciseId)}
@@ -181,10 +187,12 @@ export function WorkoutExerciseList({
               const second = order[pos + 1]!;
               const group = items[index]!.supersetGroup;
               cards.push(
-                <SupersetFrame key={`pair-${group}`} testID={`superset-frame-${group}`} pill={isPlanSuperset(plan?.items, group) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}>
+                <View key={`pair-${group}`} {...offScreen(index, second)} style={offScreen(index, second) && styles.offScreen}>
+                <SupersetFrame testID={`superset-frame-${group}`} pill={isPlanSuperset(plan?.items, group) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}>
                   {card(index, pos)}
                   {card(second, pos + 1)}
-                </SupersetFrame>,
+                </SupersetFrame>
+                </View>,
               );
               pos++;
               if (items[second]!.id === planBanner?.after) cards.push(<View key="plan-banner">{planBanner.node}</View>);
@@ -201,9 +209,12 @@ export function WorkoutExerciseList({
 }
 
 const LIST_GAP = 12;
+/** Not reachable by touch or a screen reader; no height, so a window opened from the card still shows. */
+const OFF_SCREEN = { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" } as const;
 
 const styles = StyleSheet.create({
   list: { gap: LIST_GAP },
+  offScreen: { position: "absolute", width: "100%", height: 0, overflow: "hidden", opacity: 0 },
   none: {
     alignItems: "center",
     paddingVertical: 48,

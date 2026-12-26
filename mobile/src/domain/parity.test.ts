@@ -32,7 +32,7 @@ import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, planResult, planResultText, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
-import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "./nextExercise";
+import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
@@ -465,6 +465,10 @@ describe("shared parity fixtures", () => {
     }
     for (const c of fixture("nextExercise").finish) expect([c.name, finishQuestion(c.items, c.notAdded)]).toEqual([c.name, c.expected]);
     for (const c of fixture("nextExercise").banner) expect([c.name, bannerAfter(c.items, c.open)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("nextExercise").current) {
+      const current = currentItem(c.items, c.open);
+      expect([c.name, current, screenOf(c.items, current)]).toEqual([c.name, c.expected, c.screen]);
+    }
   });
 
   it("weightUnit", () => {

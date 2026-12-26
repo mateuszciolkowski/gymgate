@@ -5,6 +5,7 @@ import { setProgressionStore } from "@/features/settings/progressionStore";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
+import { dismissRest, startRest } from "./restTimerStore";
 import { startFromPlan } from "./startFromPlan";
 import { WorkoutScreen } from "./WorkoutScreen";
 
@@ -123,7 +124,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     const { workout } = started();
     await renderThemed(<WorkoutScreen id={workout.id} />);
     expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]);
-    expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("Zrobione: 0 z 3");
     expect(screen.queryByTestId("plan-add-next")).toBeNull();
   });
 
@@ -132,7 +133,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     log(1, 3);
     await renderThemed(<WorkoutScreen id={workout.id} />);
     expect([1, 2, 3].map(isOpen)).toEqual([false, true, false]);
-    expect(screen.getByTestId("workout-progress")).toHaveTextContent("1 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("Zrobione: 1 z 3");
   });
 
   it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {
@@ -140,15 +141,43 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     log(1, 2);
     log(3, 3);
     await renderThemed(<WorkoutScreen id={workout.id} />);
-    await fireEvent.press(screen.getByTestId("item-header-2"));
     log(2, 2);
-    await fireEvent.press(screen.getByTestId("item-header-2"));
-    await fireEvent.press(screen.getByTestId("item-header-2"));
+    await fireEvent.press(screen.getByTestId("workout-tab-2"));
     await saveSet(2);
     expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]); // wraps round to the one left out
     await saveSet(1);
-    expect(screen.getByTestId("workout-progress")).toHaveTextContent("3 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("Zrobione: 3 z 3");
     expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]);
+  });
+
+  it("one exercise is on the screen; the tabs switch it and keep an unsaved note (ADR 109)", async () => {
+    const { workout, log } = started();
+    log(1, 3);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    const shown = () => [1, 2, 3].filter((n) => screen.queryByTestId(`item-header-${n}`) !== null);
+    expect(shown()).toEqual([2]);
+    expect(screen.getByTestId("workout-tab-1").props.accessibilityLabel).toBe("1. Wyciskanie, zrobione");
+    expect(screen.getByTestId("workout-tab-2").props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId("item-header-2"));
+    expect(shown()).toEqual([2]); // the only one cannot be closed
+    expect(screen.getByTestId("workout-next")).toHaveTextContent("NastępnePrzysiad");
+    expect(screen.getByTestId("workout-steps")).toHaveStyle({ marginBottom: 0 });
+    device.set("gymgate-rest-timer", "1");
+    await act(async () => startRest("w1")); // the countdown floats over the list: the buttons must scroll clear of it
+    expect(screen.getByTestId("workout-steps")).toHaveStyle({ marginBottom: 60 });
+    await act(async () => dismissRest());
+    await fireEvent.press(screen.getByTestId("workout-next"));
+    expect(shown()).toEqual([3]);
+    expect(screen.queryByTestId("workout-next")).toBeNull(); // the last one
+    await fireEvent.press(screen.getByTestId("workout-prev"));
+    expect(shown()).toEqual([2]);
+    await fireEvent.press(screen.getByTestId("item-more-2"));
+    await fireEvent.press(screen.getByTestId("item-note-2"));
+    await fireEvent.changeText(screen.getByPlaceholderText("Wpisz notatkę…"), "wąsko");
+    await fireEvent.press(screen.getByTestId("workout-tab-1"));
+    expect(shown()).toEqual([1]);
+    await fireEvent.press(screen.getByTestId("workout-tab-2"));
+    expect(screen.getByDisplayValue("wąsko")).toBeOnTheScreen();
   });
 
   it("an exercise added later opens by itself", async () => {
@@ -241,7 +270,7 @@ describe("an empty workout from a plan: all at once or one by one (ADR 083)", ()
     await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
     expect(ids()).toEqual(["e1"]);
     expect(isOpen(1)).toBe(true);
-    expect(screen.getByTestId("workout-progress")).toHaveTextContent("0 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress")).toHaveTextContent("Zrobione: 0 z 3");
     await fireEvent.press(screen.getByTestId("plan-add-next"));
     expect(ids()).toEqual(["e1", "e2"]);
   });

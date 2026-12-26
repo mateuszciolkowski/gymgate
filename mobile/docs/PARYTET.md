@@ -936,3 +936,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DU. Własne zdjęcie maszyny (#502, ADR 105)
 
 - [~] DU1 W treningu z siłownią okno zdjęć ma zakładkę „Moje zdjęcie”: dodanie, zmiana i usunięcie po pytaniu; bez internetu komunikat i nic nie ginie — `GymPhoto.test.tsx` w obu klientach
+
+## DV. Trening w toku: zakładki ćwiczeń (ADR 109, D-155)
+
+- [~] DV1 Na ekranie jedno ćwiczenie, pozostałe w zakładkach na górze z postępem serii; superseria wspólnie; niezapisana notatka przetrwa przełączenie (zmienia CX1 i CX4 dla treningu w toku) — fixture `nextExercise.json` (`current`, `banner`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx`, `supersets.test.tsx` (apka)

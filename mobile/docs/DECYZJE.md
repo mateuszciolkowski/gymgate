@@ -458,3 +458,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-153 (2026-12-26) Panel admina tylko w PWA (ADR 107).** Używa go jedna osoba, a PWA działa na telefonie i komputerze, więc apka go nie dostaje. Admin otwiera panel w przeglądarce: Ustawienia, „Panel admina”.
 
 **D-154 (2026-12-26) Admin zmienia plany z panelu, karta o zmianie w obu klientach (ADR 108).** Sam panel nadal tylko w PWA (D-153). Karta na Starcie ma w obu klientach tytuł „Twój plan się zmienił” (dawniej „Trener zmienił Twój plan”) i podpis: trener albo „Administrator GymGate”. Przełącznik w podsumowaniu wysyłki to teraz „Ustaw jako aktywny”, bo dłuższy tekst ucinał się na 320 px.
+
+**D-155 (2026-12-26) W treningu jedno ćwiczenie na ekranie, pozostałe w zakładkach na górze (ADR 109).** Oba klienty; prośba właściciela („różne ekrany, a nie że są pod sobą”). Od siebie: superseria to jeden ekran, zakładki zastępują pasek postępu, zakończony trening zostaje listą.

@@ -33,6 +33,8 @@ export interface ItemCardProps {
   /** DRAFT workout or COMPLETED in edit mode: sets, notes and the exercise can be changed. */
   canEdit: boolean;
   isExpanded: boolean;
+  /** One exercise at a time (ADR 109): the open one cannot be closed. */
+  paged?: boolean;
   /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
@@ -82,6 +84,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   number,
   canEdit,
   isExpanded,
+  paged = false,
   joinedAbove = false,
   joinedBelow = false,
   stats,
@@ -251,7 +254,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         isExpanded={isExpanded}
         canEdit={canEdit}
         canSwap={canSwap}
-        onToggle={() => onToggle(item.id)}
+        onToggle={paged && isExpanded ? undefined : () => onToggle(item.id)}
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
         // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
@@ -261,7 +264,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         hasNote={!!item.notes}
         onEditNote={canEdit ? startEditingNote : undefined}
         info={canEdit ? menuInfo : undefined}
-        supersetLabel={supersetLabel}
+        // In a workout in progress the pair has plain numbers, as on its tab (ADR 109).
+        supersetLabel={paged ? null : supersetLabel}
+        onTab={paged ? (supersetLabel ? "pair" : "alone") : undefined}
         unit={unit}
         onLinkSuperset={onLinkSuperset ? () => onLinkSuperset(item.id) : undefined}
         onUnlink={onUnlink ? () => onUnlink(item.id) : undefined}
