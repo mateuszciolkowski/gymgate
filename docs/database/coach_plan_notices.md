@@ -1,13 +1,13 @@
 # coach_plan_notices
 
-Purpose: One row is one message to a trainee about a change their coach sent (ADR 074).
+Purpose: One row is one message to a trainee about a change their coach sent (ADR 074), or an admin made (ADR 108).
 
 ## Columns
 
 - `id` — primary key (UUID).
 - `clientUserId` — the trainee who reads it (`users.id`).
-- `coachUserId` — the coach who sent it; NULL after the coach's account is deleted.
-- `coachName` — the coach's name at that time.
+- `coachUserId` — the coach or admin who sent it; NULL after that account is deleted.
+- `coachName` — the coach's name at that time, or `Administrator GymGate`.
 - `planKey` — the plan: `programId` of a plan with days, else the plan's id. Not a foreign key: the plan may be gone.
 - `planName` — the plan's name at that time.
 - `kind` — `CREATED`, `UPDATED`, `DELETED` or `ACTIVATED`.
@@ -30,14 +30,14 @@ Purpose: One row is one message to a trainee about a change their coach sent (AD
 
 # coach_plan_notices
 
-Cel: Jeden wiersz to jedna wiadomość dla podopiecznego o zmianie, którą wysłał trener (ADR 074).
+Cel: Jeden wiersz to jedna wiadomość dla podopiecznego o zmianie, którą wysłał trener (ADR 074) albo zrobił admin (ADR 108).
 
 ## Kolumny
 
 - `id` — klucz główny (UUID).
 - `clientUserId` — podopieczny, który ją czyta (`users.id`).
-- `coachUserId` — trener, który ją wysłał; NULL po usunięciu konta trenera.
-- `coachName` — imię i nazwisko trenera z tamtej chwili.
+- `coachUserId` — trener albo admin, który ją wysłał; NULL po usunięciu tego konta.
+- `coachName` — imię i nazwisko trenera z tamtej chwili albo `Administrator GymGate`.
 - `planKey` — plan: `programId` planu z dniami albo id planu. Bez klucza obcego: planu może już nie być.
 - `planName` — nazwa planu z tamtej chwili.
 - `kind` — `CREATED`, `UPDATED`, `DELETED` albo `ACTIVATED`.

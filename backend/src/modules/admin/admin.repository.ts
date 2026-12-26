@@ -30,8 +30,11 @@ export const workoutTotals = (userIds: string[]) =>
     _count: { _all: true },
   });
 
-export const addLog = (adminUserId: string, subjectUserId: string, action: string) =>
-  db().adminLog.create({ data: { adminUserId, subjectUserId, action }, select: { id: true } });
+export const addLog = (adminUserId: string, subjectUserId: string, action: string, details?: Prisma.InputJsonValue) =>
+  db().adminLog.create({ data: { adminUserId, subjectUserId, action, ...(details !== undefined && { details }) }, select: { id: true } });
+
+export const loggedSince = async (adminUserId: string, subjectUserId: string, date: Date): Promise<boolean> =>
+  (await db().adminLog.findFirst({ where: { adminUserId, subjectUserId, createdAt: { gt: date } }, select: { id: true } })) !== null;
 
 export const dropLogBefore = (date: Date) => db().adminLog.deleteMany({ where: { createdAt: { lt: date } } });
 

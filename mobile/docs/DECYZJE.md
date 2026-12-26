@@ -456,3 +456,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-152 (2026-12-26) Prostsze teksty w całej aplikacji (ADR 106).** Oba klienty mają te same nowe nazwy w ustawieniach, krótsze opisy, komunikaty „Nie udało się …” z podpowiedzią, co zrobić, i samouczki bez zbędnych słów. Filtr „Dla każdego” (dawniej „Uniseks”) widać tylko, gdy jest taki plan. Wyjątek: edytor planu na komputerze (tylko PWA) zostaje przy „Kliknij”. Starsze wpisy w PARYTET.md cytują dawne nazwy, listę zmian ma ADR 106.
 
 **D-153 (2026-12-26) Panel admina tylko w PWA (ADR 107).** Używa go jedna osoba, a PWA działa na telefonie i komputerze, więc apka go nie dostaje. Admin otwiera panel w przeglądarce: Ustawienia, „Panel admina”.
+
+**D-154 (2026-12-26) Admin zmienia plany z panelu, karta o zmianie w obu klientach (ADR 108).** Sam panel nadal tylko w PWA (D-153). Karta na Starcie ma w obu klientach tytuł „Twój plan się zmienił” (dawniej „Trener zmienił Twój plan”) i podpis: trener albo „Administrator GymGate”. Przełącznik w podsumowaniu wysyłki to teraz „Ustaw jako aktywny”, bo dłuższy tekst ucinał się na 320 px.

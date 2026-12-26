@@ -59,7 +59,7 @@ export function useCoachNews(isTraining: boolean): void {
   );
 }
 
-/** "Trener zmienił Twój plan" on Start (PWA PlanChangedCard): small, and what changed opens on demand. */
+/** "Twój plan się zmienił" on Start (PWA PlanChangedCard): small, and what changed opens on demand. */
 export function PlanChangedCard() {
   const c = useTheme().theme.colors;
   const { notices, accept } = useCoachNotices();
@@ -69,7 +69,7 @@ export function PlanChangedCard() {
     <View testID="coach-change" style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
       <View>
         <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
-          Trener zmienił Twój plan
+          Twój plan się zmienił
         </Text>
         <Text style={[styles.coach, { color: c.textSub }]}>{notices[0]!.coachName}</Text>
       </View>

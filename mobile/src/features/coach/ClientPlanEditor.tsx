@@ -425,7 +425,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
               <NoticeBody text={draftNotice(draft, activate)} />
             </ScrollView>
             <View style={[styles.buttons, styles.below]}>
-              {draft.planKey === null || draft.planKey !== activePlanKey ? <Switch testID="client-activate" checked={activate} onChange={setActivate} label="Ustaw jako aktywny plan" /> : null}
+              {draft.planKey === null || draft.planKey !== activePlanKey ? <Switch testID="client-activate" checked={activate} onChange={setActivate} label="Ustaw jako aktywny" /> : null}
               <Button testID="client-send-confirm" fullWidth loading={busy} loadingText="Wysyłanie…" onPress={() => void send(draft)}>
                 Wyślij
               </Button>

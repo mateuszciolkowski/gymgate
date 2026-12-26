@@ -164,8 +164,8 @@ describe("CoachInviteLink", () => {
   });
 });
 
-describe("„Trener zmienił Twój plan” on Start (ADR 079)", () => {
-  const TITLE = "Trener zmienił Twój plan";
+describe("„Twój plan się zmienił” on Start (ADR 079)", () => {
+  const TITLE = "Twój plan się zmienił";
   const props = () => ({ isOnline: true, isTraining: false, refresh: vi.fn(async () => void calls.push("refresh")) as () => Promise<unknown> });
   const Start = (p: ReturnType<typeof props>) => <PlanChangedCard {...useCoachNotices(p)} />;
   const comeBack = () => act(async () => void document.dispatchEvent(new Event("visibilitychange")));

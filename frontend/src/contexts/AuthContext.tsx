@@ -1,4 +1,4 @@
-import { keepDraftsOf } from "@/utils/coachDrafts";
+import { adminDrafts, keepDraftsOf } from "@/utils/coachDrafts";
 import { clearStartPlan } from "@/utils/workoutPlanSnapshot";
 import { createContext, useContext, useState, useEffect } from "react";
 import type { ReactNode } from "react";
@@ -314,7 +314,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const deleteAccount = async (password: string) => {
     await accountRequest("/account", "DELETE", { password });
-    if (user) keepDraftsOf(user.id, []);
+    if (user) [user.id, adminDrafts(user.id)].forEach((owner) => keepDraftsOf(owner, []));
     // Nothing is left on the server to sync to, so the unsynced-changes prompt is skipped.
     await logout({ skipUnsyncedPrompt: true });
   };

@@ -2280,7 +2280,7 @@ paths:
       - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
     get:
       tags: [Admin]
-      summary: Plany i zakończone treningi jednej osoby; każde wywołanie zostawia wpis w dzienniku
+      summary: Plany i zakończone treningi jednej osoby; zostawia wpis w dzienniku, najwyżej jeden na 10 minut
       responses:
         "200":
           description: OK
@@ -2290,9 +2290,72 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
+                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/users/{userId}/plans/publish:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Zmień lub dodaj plan osoby (jak u trenera, z wpisem w dzienniku i wiadomością dla tej osoby)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [planKey, name, days, base], properties: { planKey: { type: [string, "null"], description: "null = nowy plan" }, name: { type: string, minLength: 3, maxLength: 100 }, days: { type: array, minItems: 1, maxItems: 20, items: { type: object, required: [id, dayName, exerciseIds], properties: { id: { type: [string, "null"], description: "null = nowy dzień" }, dayName: { type: [string, "null"], maxLength: 40, description: "null = plan jednodniowy" }, shortName: { type: [string, "null"], maxLength: 50 }, dayOptional: { type: boolean }, exerciseIds: { type: array, items: { type: string, format: uuid } }, alternatives: { type: object }, supersetGroups: { type: object } } } }, base: { type: array, description: Dni planu w chwili wczytania, items: { type: object, required: [id, updatedAt], properties: { id: { type: string }, updatedAt: { type: string, format: date-time } } } }, activate: { type: boolean } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { planKey: { type: string }, version: { type: [integer, "null"] }, noticeId: { type: string } } }
+        "400": { description: "Błąd walidacji, nic się nie zmieniło, zajęta nazwa albo ćwiczenie niedostępne dla tej osoby" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono planu" }
+        "409": { description: "Plan zmienił się w trakcie edycji" }
+
+  /api/admin/users/{userId}/plans/{planKey}:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: planKey, required: true, schema: { type: string } }
+    delete:
+      tags: [Admin]
+      summary: Usuń plan osoby (nie aktywny)
+      responses:
+        "200": { description: "Usunięty, data: null" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono planu" }
+        "409": { description: "To aktywny plan" }
+
+  /api/admin/users/{userId}/active-plan:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Ustaw osobie aktywny plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [planKey], properties: { planKey: { type: string } } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { planKey: { type: string } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono planu" }
 
   /api/admin/log:
     get:
@@ -2307,7 +2370,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED] }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED] }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/feedback:
