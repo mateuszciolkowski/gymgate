@@ -58,7 +58,7 @@ export function UnitsSection() {
 
   return (
     <SettingsSection title="Jednostki">
-      <Row testID="settings-stats-unit" icon={<Icon name="stats" color={c.textSub} />} label="Jednostka w statystykach" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onPress={() => setPickStats(true)} />
+      <Row testID="settings-stats-unit" icon={<Icon name="stats" color={c.textSub} />} label="Statystyki" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onPress={() => setPickStats(true)} />
       <Row
         testID="settings-machine-units"
         icon={<Icon name="dumbbell" color={c.textSub} />}

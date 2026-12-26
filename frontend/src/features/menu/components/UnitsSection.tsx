@@ -51,7 +51,7 @@ export function UnitsSection() {
 
   return (
     <SettingsSection title="Jednostki">
-      <SettingsRow icon={chartIcon} label="Jednostka w statystykach" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onClick={() => setPickStats(true)} />
+      <SettingsRow icon={chartIcon} label="Statystyki" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onClick={() => setPickStats(true)} />
       <SettingsRow
         icon={machineIcon}
         label="Funty na maszynach"

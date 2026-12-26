@@ -37,7 +37,7 @@ it("nothing in lb: says where to switch", () => {
 
 it("the unit of statistics is picked and kept on the device", () => {
   render(<UnitsSection />);
-  fireEvent.click(screen.getByRole("button", { name: /Jednostka w statystykach.*Kilogramy/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Statystyki.*Kilogramy/ }));
   fireEvent.click(screen.getByRole("button", { name: "lb" }));
   expect(localStorage.getItem("gymgate-stats-unit")).toBe("lb");
   expect(screen.getByText("Funty (lb)")).toBeTruthy();

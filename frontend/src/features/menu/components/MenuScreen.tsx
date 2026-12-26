@@ -127,7 +127,7 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>}
             label="Trening"
-            desc="Podpowiedzi, przerwa, cel, waga"
+            desc="Podpowiedzi, przerwa, cel"
             onClick={onOpenTraining}
           />
           <SettingsRow

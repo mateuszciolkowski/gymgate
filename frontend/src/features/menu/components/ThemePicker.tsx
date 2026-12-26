@@ -379,7 +379,7 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
                   <span className="w-9 h-9 shrink-0 rounded-full block" style={{ background: loadCustomTheme().accent, border: "1px solid var(--gg-border-strong)" }} />
                   <span className="flex-1 min-w-0">
                     <span className="block text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Własny</span>
-                    <span className="block text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Paleta, kod koloru, tło w kolorze akcentu</span>
+                    <span className="block text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Wybierz swój kolor</span>
                   </span>
                   <RowChevron />
                 </button>

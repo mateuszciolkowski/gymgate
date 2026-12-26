@@ -83,7 +83,7 @@ export function SettingsScreen() {
       {/* Preferences, the account, the user's data, the app (ADR 054) */}
       <View style={styles.list}>
         <SettingsSection title="Trening i wygląd">
-          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel, waga" onPress={() => router.push("/training-settings")} />
+          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel" onPress={() => router.push("/training-settings")} />
           <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
         </SettingsSection>
         <SettingsSection title="Konto">

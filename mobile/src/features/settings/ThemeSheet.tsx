@@ -230,7 +230,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                     <View style={[styles.customDot, { backgroundColor: customTheme.accent, borderColor: c.borderStrong }]} />
                     <View style={styles.flex}>
                       <Text style={[styles.customName, { color: c.text }]}>Własny</Text>
-                      <Text style={[styles.customDesc, { color: c.textSub }]}>Paleta, kod koloru, tło w kolorze akcentu</Text>
+                      <Text style={[styles.customDesc, { color: c.textSub }]}>Wybierz swój kolor</Text>
                     </View>
                     <Icon name="chevronRight" size={14} strokeWidth={2.5} color={c.textMuted} />
                   </Pressable>
