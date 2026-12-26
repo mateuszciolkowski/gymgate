@@ -61,7 +61,6 @@ import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
-import { REST_DURATIONS } from "./restTimer";
 import { WEIGHT_STEPS } from "./setStep";
 import { exerciseResult } from "./exerciseResult";
 import { themeInMode } from "./themeMode";
