@@ -20,11 +20,6 @@ const doneIcon = (
   </svg>
 );
 
-/** Three states, told apart without colour too: a filled number is now, "✓" is done, an empty circle is to do. */
-function TabMark({ number, state, done }: { number: string; state: "now" | "done" | "todo"; done: boolean }) {
-  return <span className={`gg-tab-mark gg-tab-mark-${state}`}>{done ? doneIcon : number}</span>;
-}
-
 /** One tab per exercise in display order, a superset pair shares one. */
 function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onSelect">) {
   const labels = supersetLabels(items);
@@ -38,9 +33,10 @@ function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onS
     const part = pair.reduce((sum, _, i) => sum + parts[position + i]!, 0) / pair.length;
     const sets = pair.map((i) => planned.find((x) => x.key === clientKey(items[i]!))!);
     const count = [sets.reduce((n, x) => n + Math.min(x.sets, x.target), 0), sets.reduce((n, x) => n + x.target, 0)] as const;
+    const dashes = sets.map((x) => Array.from({ length: x.target }, (_, n) => n < x.sets));
     // A pair opens at its first exercise with sets left.
     const target = keys[pair.findIndex((_, i) => parts[position + i]! < 1)] ?? keys[0]!;
-    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2}` : String(position + 1), count, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
+    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2}` : String(position + 1), count, dashes, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
   });
 }
 
@@ -65,16 +61,23 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
           onClick={() => !t.isCurrent && onSelect(t.target)}
           className={`gg-exercise-tab${t.names.length > 1 ? " gg-exercise-tab-pair" : ""}`}
         >
-          <span className="w-full flex items-center gap-1.5 text-[12px] font-bold num-tabular whitespace-nowrap">
-            <TabMark number={t.number} state={t.isCurrent ? "now" : t.part === 1 ? "done" : "todo"} done={t.part === 1} />
-            {[t.part === 1 && t.number, t.names.length > 1 && "Superseria"].filter(Boolean).join(" ")}
-            <span role="img" aria-label={`${t.count[0]} z ${t.count[1]} serii`} className="ml-auto font-semibold">{t.count.join("/")}</span>
+          <span className="w-full flex items-center gap-1 text-[12px] font-bold num-tabular whitespace-nowrap gg-exercise-tab-top">
+            {t.number}
+            {t.names.length > 1 && " Superseria"}
+            {t.part === 1 && doneIcon}
           </span>
           {t.names.map((name, i) => (
             <span key={i} className={`w-full text-[13px] leading-tight font-semibold ${t.names.length > 1 ? "line-clamp-2" : "line-clamp-3"}`}>{name}</span>
           ))}
-          <span aria-hidden="true" className="mt-auto w-full h-1 shrink-0 rounded-full overflow-hidden" style={{ background: "var(--gg-surface3)" }}>
-            <span data-testid="workout-progress-part" className="block h-full rounded-full transition-all" style={{ width: `${t.part * 100}%`, background: "var(--gg-a1)" }} />
+          {/* One dash per planned set. */}
+          <span data-testid="workout-progress-part" role="img" aria-label={`${t.count[0]} z ${t.count[1]} serii`} className="mt-auto w-full flex gap-2 pt-1 shrink-0">
+            {t.dashes.map((done, i) => (
+              <span key={i} className="flex-1 flex gap-[3px]">
+                {done.map((d, n) => (
+                  <span key={n} className="gg-set-dash" data-done={d || undefined} />
+                ))}
+              </span>
+            ))}
           </span>
         </button>
       ))}
@@ -115,7 +118,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className={`flex items-center gap-1.5 text-[12px] ${next ? "justify-end" : ""}`} style={{ color: "var(--gg-text-muted)" }}>
             {next ? "Następne" : "Poprzednie"}
-            {tab.part === 1 && <TabMark number={tab.number} state="done" done />}
+            {tab.part === 1 && doneIcon}
           </span>
           {tab.names.map((name, i) => (
             <span key={i} className="text-[14px] leading-tight font-bold line-clamp-2">{name}</span>

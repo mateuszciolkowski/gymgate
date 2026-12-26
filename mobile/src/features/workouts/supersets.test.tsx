@@ -119,7 +119,7 @@ describe("supersets in a workout (#341)", () => {
     expect(screen.getByTestId("item-header-1")).toHaveTextContent(/^1.*Przysiad/);
     await fireEvent.press(screen.getByTestId("workout-tab-2")); // the pair is one screen (ADR 109)
     expect(screen.getByText("⇄ ZALECANA SUPERSERIA")).toBeOnTheScreen();
-    expect(screen.getByTestId("workout-tab-2")).toHaveTextContent(/^2–3\s*Superseria.*0\/6/);
+    expect(screen.getByTestId("workout-tab-2")).toHaveTextContent(/^2–3 Superseria/);
     expect(screen.getByTestId("item-header-2")).toHaveTextContent(/^2.*Wyciskanie/);
     expect(screen.getByTestId("item-header-3")).toHaveTextContent(/^3.*Rozpiętki/);
   });

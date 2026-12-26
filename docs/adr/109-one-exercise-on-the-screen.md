@@ -16,7 +16,7 @@ The exercises of a workout stood one under another. The owner asked for screens 
 ## Decision
 
 1. Under the bar with the timer there is a row of tabs, one per exercise: number, name and how many of its planned sets are done. It scrolls sideways and keeps the current one in view. It replaces the progress bar.
-2. Only the chosen exercise is on the screen. The first unfinished one is chosen on entering, the next one after the planned sets (ADR 076). It cannot be closed. Its tab has a filled number, a done one "✓", one still to do an empty circle; each shows its sets, e.g. 1/3.
+2. Only the chosen exercise is on the screen. The first unfinished one is chosen on entering, the next one after the planned sets (ADR 076). It cannot be closed. Its tab has the accent on the frame and number, a done one "✓" and a muted name; each has one dash per planned set.
 3. A superset pair shares one tab ("4–5 Superseria") and one screen, because its sets alternate. Its exercises have plain numbers there; the letters A1 and A2 stay in plans and finished workouts.
 4. Under the exercise two buttons name the one before and the one after it, within the thumb's reach. Each keeps its half of the row; "Następne" stands out once the exercise on the screen is done. They scroll clear of the rest countdown.
 5. An exercise is deleted from "⋯". When the one on the screen is deleted, the first unfinished one shows.
@@ -49,7 +49,7 @@ Częściowo zastępuje: [ADR 080](080-current-exercise-stands-out.md) (punkty 1,
 ## Decyzja
 
 1. Pod paskiem z czasem jest rząd zakładek, po jednej na ćwiczenie: numer, nazwa i ile zaplanowanych serii jest zrobionych. Przewija się na boki i trzyma bieżące ćwiczenie w widoku. Zastępuje pasek postępu.
-2. Na ekranie jest tylko wybrane ćwiczenie. Na wejściu wybiera się pierwsze niezrobione, a po zaplanowanych seriach następne (ADR 076). Nie da się go zwinąć. Jego zakładka ma wypełniony numer, zrobiona „✓”, a ta do zrobienia puste kółko; każda pokazuje serie, np. 1/3.
+2. Na ekranie jest tylko wybrane ćwiczenie. Na wejściu wybiera się pierwsze niezrobione, a po zaplanowanych seriach następne (ADR 076). Nie da się go zwinąć. Jego zakładka ma ramkę i numer w kolorze motywu, zrobiona „✓” i przygaszoną nazwę; każda ma jedną kreskę na zaplanowaną serię.
 3. Para superserii ma jedną zakładkę („4–5 Superseria”) i jeden ekran, bo jej serie robi się na zmianę. Jej ćwiczenia mają tam zwykłe numery; litery A1 i A2 zostają w planach i zakończonych treningach.
 4. Pod ćwiczeniem dwa przyciski nazywają poprzednie i następne, w zasięgu kciuka. Każdy ma stałą połowę rzędu; „Następne” wyróżnia się, gdy ćwiczenie na ekranie jest zrobione. Licznik przerwy ich nie zasłania po przewinięciu.
 5. Ćwiczenie usuwa się z „⋯”. Po usunięciu tego z ekranu pokazuje się pierwsze niezrobione.
