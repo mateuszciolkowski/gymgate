@@ -618,7 +618,18 @@ describe("shared parity fixtures", () => {
   it("homeHints", () => {
     const f = fixture("homeHints");
     for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
-    for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now))]).toEqual([c.name, c.expected]);
+    for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now), c.defaultGymId ?? null)]).toEqual([c.name, c.expected]);
+    for (const c of f.gyms) {
+      const plan = { items: [{ exerciseId: "press", orderInPlan: 0, exercise: { name: "Wypychanie nóg" } }] };
+      const run = (workouts: Parameters<typeof homeHints>[0]) => homeHints(workouts, new Date(c.now), c.noPlan ? null : plan, { ...DEFAULT_PROGRESSION, enabled: true }, 2.5, null);
+      const hints = run(c.workouts);
+      if (c.expected) expect([c.name, hints]).toEqual([c.name, c.expected]);
+      if (c.expectedKinds) expect([c.name, hints.map((h) => h.kind)]).toEqual([c.name, c.expectedKinds]);
+      if (c.sameAsWithout) {
+        expect(hints).not.toEqual([]);
+        expect([c.name, hints]).toEqual([c.name, run(c.workouts.filter((w: { id: string }) => w.id !== c.sameAsWithout))]);
+      }
+    }
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
       const items = f.hints.plan.items.filter((i: { exerciseId: string }) => !c.planItems || c.planItems.includes(i.exerciseId));

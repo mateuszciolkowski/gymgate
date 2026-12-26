@@ -91,12 +91,13 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   );
   const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
+  const homeGym = user?.defaultGymId ?? null;
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
-  }, [workouts, nextPlan, tracking, weightLog, today]);
-  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit, homeGym);
+  }, [workouts, nextPlan, tracking, weightLog, today, homeGym]);
+  const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
 
   if (isLoading) return null;
 
