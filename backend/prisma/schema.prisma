@@ -566,3 +566,16 @@ model CoachPlanNotice {
   @@index([clientUserId, createdAt])
   @@map("coach_plan_notices")
 }
+
+/// What an admin opened or changed in the admin panel (#419, ADR 107). No relations: an entry outlives the account it is about.
+model AdminLog {
+  id            String   @id @default(uuid())
+  adminUserId   String
+  subjectUserId String
+  /// "OPENED" = looked at the person's plans and workouts.
+  action        String
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@map("admin_log")
+}

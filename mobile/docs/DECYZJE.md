@@ -454,3 +454,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-151 (2026-12-26) Własne zdjęcie maszyny (#502, ADR 105).** Oba klienty: w treningu z siłownią okno zdjęć ćwiczenia ma zakładkę „Moje zdjęcie”; jedno na parę ćwiczenie i siłownia, prywatne, tylko online. PWA oddaje wybór źródła przeglądarce (jeden przycisk), apka ma „Zrób zdjęcie” i „Wybierz z galerii”. Nowe zależności apki: `expo-image-picker`, `expo-image-manipulator` (nowy natywny build). Wybór bazy zamiast magazynu plików: Claude, właściciel oddał decyzję.
 
 **D-152 (2026-12-26) Prostsze teksty w całej aplikacji (ADR 106).** Oba klienty mają te same nowe nazwy w ustawieniach, krótsze opisy, komunikaty „Nie udało się …” z podpowiedzią, co zrobić, i samouczki bez zbędnych słów. Filtr „Dla każdego” (dawniej „Uniseks”) widać tylko, gdy jest taki plan. Wyjątek: edytor planu na komputerze (tylko PWA) zostaje przy „Kliknij”. Starsze wpisy w PARYTET.md cytują dawne nazwy, listę zmian ma ADR 106.
+
+**D-153 (2026-12-26) Panel admina tylko w PWA (ADR 107).** Używa go jedna osoba, a PWA działa na telefonie i komputerze, więc apka go nie dostaje. Admin otwiera panel w przeglądarce: Ustawienia, „Panel admina”.

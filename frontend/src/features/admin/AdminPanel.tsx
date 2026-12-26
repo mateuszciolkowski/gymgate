@@ -1,0 +1,121 @@
+import { useEffect, useState } from "react";
+import { Button, EmptyState, ScreenHeader, SearchField } from "@/components/ui";
+import { useBackLayer } from "@/hooks/useBackLayer";
+import { useViewScroll } from "@/hooks/useViewScroll";
+import { message } from "@/features/coach/coachText";
+import { workoutsWord } from "@/utils/plural";
+import { adminApi, type AdminLogEntry, type AdminUser } from "./adminApi";
+import { PersonScreen } from "./PersonScreen";
+import { Tabs } from "./Tabs";
+
+const TABS = [["people", "Osoby"], ["log", "Dziennik"]] as const;
+const SEARCH_DELAY = 300;
+const muted = { color: "var(--gg-text-muted)" } as const;
+const text = { color: "var(--gg-text)" } as const;
+const day = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
+const time = (iso: string) => new Date(iso).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+const activity = (u: AdminUser) =>
+  u.lastWorkoutAt ? `${u.workoutCount} ${workoutsWord(u.workoutCount)}, ostatni ${day(u.lastWorkoutAt)}` : "Jeszcze bez treningu";
+
+function Failed({ error, onRetry }: { error: string; onRetry: () => void }) {
+  return (
+    <div role="alert">
+      <EmptyState title={error} />
+      <Button variant="secondary" fullWidth onClick={onRetry}>Spróbuj ponownie</Button>
+    </div>
+  );
+}
+
+function People({ query, setQuery, onOpen }: { query: string; setQuery: (q: string) => void; onOpen: (user: AdminUser) => void }) {
+  const [list, setList] = useState<{ users: AdminUser[]; more: boolean } | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+
+  useEffect(() => {
+    // An answer to an older query must not replace a newer one.
+    let current = true;
+    const id = setTimeout(() => {
+      adminApi.users(query.trim()).then(
+        (fresh) => {
+          if (!current) return;
+          setList(fresh);
+          setError("");
+        },
+        (e) => current && setError(message(e)),
+      );
+    }, query ? SEARCH_DELAY : 0);
+    return () => {
+      current = false;
+      clearTimeout(id);
+    };
+  }, [query, attempt]);
+
+  return (
+    <>
+      <SearchField value={query} onChange={setQuery} placeholder="Imię, nazwisko lub e-mail" />
+      <div className="flex flex-col gap-2.5 mt-4">
+        {error ? (
+          <Failed error={error} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />
+        ) : !list ? (
+          <p className="text-[14px]" style={muted}>Wczytywanie…</p>
+        ) : list.users.length === 0 ? (
+          <EmptyState title="Nie ma takiej osoby" description="Sprawdź pisownię albo wpisz e-mail." />
+        ) : (
+          list.users.map((u) => (
+            <button key={u.userId} type="button" onClick={() => onOpen(u)} className="gg-card gg-look-card w-full text-left cursor-pointer" style={{ padding: "14px 16px" }}>
+              <span className="block font-barlow font-bold text-[17px] truncate" style={text}>{u.firstName} {u.lastName}</span>
+              <span className="block text-[13px] truncate" style={muted}>{u.email}</span>
+              <span className="block text-[13px] mt-1" style={{ color: "var(--gg-text-sub)" }}>{activity(u)}</span>
+            </button>
+          ))
+        )}
+        {!error && list?.more && <p className="m-0 text-[13px]" style={muted}>To nie wszyscy. Wpisz imię albo e-mail, żeby znaleźć resztę.</p>}
+      </div>
+    </>
+  );
+}
+
+const ACTIONS: Record<string, string> = { OPENED: "Podgląd konta" };
+
+function Log() {
+  const [entries, setEntries] = useState<AdminLogEntry[] | null>(null);
+  const [error, setError] = useState("");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    adminApi.log().then(setEntries, (e) => setError(message(e)));
+  }, [attempt]);
+
+  if (error) return <Failed error={error} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />;
+  if (!entries) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
+  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto." />;
+  return (
+    <ul className="gg-card gg-look-card list-none m-0 px-4 py-1">
+      {entries.map((e, i) => (
+        <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
+          <span className="block text-[14px] font-bold" style={text}>{ACTIONS[e.action] ?? e.action}: {e.subjectName ?? "usunięte konto"}</span>
+          <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** "Panel admina" (ADR 107), stage 1: find a person and look at their plans and workouts. PWA only. */
+export function AdminPanel({ onBack }: { onBack: () => void }) {
+  const [tab, setTab] = useState<"people" | "log">("people");
+  const [query, setQuery] = useState("");
+  const [person, setPerson] = useState<AdminUser | null>(null);
+  const close = () => setPerson(null);
+  useBackLayer(person !== null, close, "inner");
+  useViewScroll(person ? `admin-${person.userId}` : "admin", person ? 1 : 0);
+
+  if (person) return <PersonScreen person={person} onBack={close} />;
+  return (
+    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
+      <ScreenHeader title="Panel admina" onBack={onBack} />
+      <Tabs label="Widok panelu" options={TABS} value={tab} onChange={setTab} />
+      {tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : <Log />}
+    </div>
+  );
+}

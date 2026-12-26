@@ -2257,6 +2257,59 @@ paths:
         "403": { description: "To nie jest Twój podopieczny" }
         "404": { description: "Nie znaleziono planu" }
 
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: Lista osób, ostatnio aktywne najpierw (najwyżej 200)
+      parameters:
+        - { in: query, name: q, required: false, schema: { type: string, maxLength: 100 }, description: Części imienia, nazwiska lub e-maila }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { users: { type: array, items: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } } }, more: { type: boolean, description: Są osoby poza listą } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+
+  /api/admin/users/{userId}:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Admin]
+      summary: Plany i zakończone treningi jednej osoby; każde wywołanie zostawia wpis w dzienniku
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/log:
+    get:
+      tags: [Admin]
+      summary: Dziennik panelu, 200 ostatnich wpisów
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED] }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+
   /api/feedback:
     post:
       tags: [Feedback]

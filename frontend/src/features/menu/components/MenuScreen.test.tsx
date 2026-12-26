@@ -21,8 +21,9 @@ vi.mock("@/utils/pwaUpdate", () => ({
   },
 }));
 
+const onOpenAdmin = vi.fn();
 const renderMenu = () =>
-  render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onRunTour={vi.fn()} />);
+  render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={vi.fn()} />);
 
 afterEach(() => {
   cleanup();
@@ -42,9 +43,20 @@ describe("MenuScreen (#208)", () => {
     expect(data.resetLocalCache).toHaveBeenCalledOnce();
   });
 
+  it("shows „Panel admina” only to an admin (ADR 107)", () => {
+    renderMenu();
+    expect(screen.queryByText("Panel admina")).toBeNull();
+    cleanup();
+    Object.assign(auth.user, { isAdmin: true });
+    renderMenu();
+    fireEvent.click(screen.getByText("Panel admina"));
+    expect(onOpenAdmin).toHaveBeenCalledOnce();
+    Object.assign(auth.user, { isAdmin: false });
+  });
+
   it("„Samouczek” starts the chosen tutorial (ADR 100)", () => {
     const onRunTour = vi.fn();
-    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onRunTour={onRunTour} />);
+    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={onRunTour} />);
     for (const name of [/Poznaj aplikację/, /^Plany/, /Pierwszy trening/]) fireEvent.click(screen.getByRole("button", { name }));
     expect(onRunTour.mock.calls.flat()).toEqual(["app", "plans", "workout"]);
   });
@@ -124,7 +136,7 @@ describe("MenuScreen: sections (ADR 054)", () => {
 
   it("the profile card opens the account", () => {
     const onOpenAccount = vi.fn();
-    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onRunTour={vi.fn()} />);
+    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={vi.fn()} />);
     fireEvent.click(screen.getByText("Profil, hasło, e-mail"));
     expect(onOpenAccount).toHaveBeenCalledOnce();
   });

@@ -28,6 +28,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`refresh_tokens`](refresh_tokens.md) | native app sessions |
 | [`auth_tokens`](auth_tokens.md) | one-time e-mail tokens |
 | [`rate_limit_hits`](rate_limit_hits.md) | shared counters of the auth rate limiters (server-only) |
+| [`admin_log`](admin_log.md) | what an admin opened in the admin panel (server-only) |
 | [`coach_links`](coach_links.md) | a coach and a trainee, or an open invitation |
 | [`coach_plan_notices`](coach_plan_notices.md) | messages to a trainee about a coach's change |
 
@@ -75,6 +76,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`refresh_tokens`](refresh_tokens.md) | sesje aplikacji natywnej |
 | [`auth_tokens`](auth_tokens.md) | jednorazowe tokeny e-mailowe |
 | [`rate_limit_hits`](rate_limit_hits.md) | wspólne liczniki limiterów auth (tylko serwer) |
+| [`admin_log`](admin_log.md) | co admin otworzył w panelu admina (tylko serwer) |
 | [`coach_links`](coach_links.md) | trener i podopieczny albo otwarte zaproszenie |
 | [`coach_plan_notices`](coach_plan_notices.md) | wiadomości dla podopiecznego o zmianie trenera |
 

@@ -33,11 +33,12 @@ interface MenuScreenProps {
   onOpenAccount: () => void;
   onOpenTraining: () => void;
   onOpenClients: () => void;
+  onOpenAdmin: () => void;
   /** Starts a tutorial (ADR 100). */
   onRunTour: (topic: TourTopic) => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients, onRunTour }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients, onOpenAdmin, onRunTour }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts, isOnline } = useData();
@@ -169,6 +170,17 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
             onClick={onUpdateRow}
           />
         </SettingsSection>
+
+        {user?.isAdmin && (
+          <SettingsSection title="Administracja">
+            <SettingsRow
+              icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>}
+              label="Panel admina"
+              desc="Osoby, ich plany i treningi"
+              onClick={onOpenAdmin}
+            />
+          </SettingsSection>
+        )}
 
         {/* Logout */}
         <button
