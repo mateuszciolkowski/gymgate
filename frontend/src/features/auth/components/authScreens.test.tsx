@@ -125,7 +125,7 @@ describe("ForgotPasswordScreen", () => {
     const fetchMock = stubFetch(() => json(200, { success: true, data: null }));
     render(<ForgotPasswordScreen onBackToLogin={() => {}} />);
 
-    type("Email", "jan@example.com");
+    type("E-mail", "jan@example.com");
     fireEvent.click(screen.getByRole("button", { name: "Wyślij link" }));
 
     await screen.findByText(/Jeśli konto z tym adresem istnieje/);
@@ -152,7 +152,7 @@ describe("RegisterScreen terms checkbox", () => {
 
     // fireEvent.submit skips the browser's `required` check: the handler must block on its own.
     fireEvent.submit(form);
-    expect(screen.getByText("Aby założyć konto, zaakceptuj Regulamin i Politykę prywatności")).toBeTruthy();
+    expect(screen.getByText("Zaakceptuj Regulamin i Politykę prywatności")).toBeTruthy();
     expect(onRegister).not.toHaveBeenCalled();
 
     fireEvent.click(checkbox);
@@ -180,7 +180,7 @@ describe("RegisterScreen terms checkbox", () => {
 describe("login and registration errors", () => {
   it("are announced to a screen reader (role alert)", async () => {
     render(<LoginScreen onLogin={vi.fn().mockRejectedValue(new Error("Nieprawidłowy email lub hasło"))} onSwitchToRegister={() => {}} onForgotPassword={() => {}} />);
-    type("Email", "a@example.com");
+    type("E-mail", "a@example.com");
     type("Hasło", "secret12");
     fireEvent.submit(document.querySelector("form")!);
     expect((await screen.findByRole("alert")).textContent).toBe("Nieprawidłowy email lub hasło");

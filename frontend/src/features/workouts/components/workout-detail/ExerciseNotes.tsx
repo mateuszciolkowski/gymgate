@@ -32,7 +32,7 @@ export function ExerciseNotes({ notes, canEdit, editing, value, onChangeValue, o
           value={value}
           onChange={(e) => onChangeValue(e.target.value)}
           rows={2}
-          placeholder="Wpisz notatkę..."
+          placeholder="Wpisz notatkę…"
           autoFocus
           className="w-full p-2.5 rounded-xl text-[13px] outline-none transition-colors"
           style={{
@@ -72,7 +72,7 @@ export function ExerciseNotes({ notes, canEdit, editing, value, onChangeValue, o
         background: "var(--gg-surface2)",
         border: "1px solid var(--gg-border)",
       }}
-      title={canEdit ? "Kliknij, aby edytować notatkę" : undefined}
+      title={canEdit ? "Edytuj notatkę" : undefined}
     >
       <div className="flex-1 min-w-0">
         <span className="font-bold block mb-0.5 text-label" style={{ color: "var(--gg-text-muted)" }}>

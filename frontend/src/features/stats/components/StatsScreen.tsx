@@ -164,7 +164,7 @@ export const StatsScreen = memo(function StatsScreen({
       {/* Records / Current toggle */}
       <div className="flex items-center justify-between mb-4">
         <div className="gg-section-label text-[13px] font-bold tracking-tight" style={{ color: "var(--gg-text)" }}>
-          {showCurrent ? "Aktualne obciążenia" : "Rekordy osobiste (PR)"}
+          {showCurrent ? "Obecne ciężary" : "Twoje rekordy"}
         </div>
         <div className="gg-tabs gg-tabs-soft flex">
           <button

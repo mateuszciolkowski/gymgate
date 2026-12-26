@@ -16,11 +16,11 @@ describe("AddExerciseScreen (#483)", () => {
   it("asks for the name, main muscles and equipment; the rest waits under 'Więcej'", () => {
     render(<AddExerciseScreen onBack={vi.fn()} onAddExercise={vi.fn()} />);
     expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Główne mięśnie", "Sprzęt"]);
-    expect(screen.queryByPlaceholderText("Dodaj opis ćwiczenia...")).toBeNull();
+    expect(screen.queryByPlaceholderText("Np. jak ustawić ławkę")).toBeNull();
     expect(screen.queryByText("Globalne ćwiczenie")).toBeNull();
     fireEvent.click(screen.getByText("Więcej"));
     expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Główne mięśnie", "Sprzęt", "Pomocnicze mięśnie", "Rodzaj ruchu"]);
-    expect(screen.getByPlaceholderText("Dodaj opis ćwiczenia...")).toBeTruthy();
+    expect(screen.getByPlaceholderText("Np. jak ustawić ławkę")).toBeTruthy();
     expect(screen.getByText("Globalne ćwiczenie")).toBeTruthy();
     expect(screen.queryByText("Więcej")).toBeNull();
   });

@@ -54,7 +54,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
   const handleSubmit = async (e?: React.FormEvent): Promise<boolean> => {
     e?.preventDefault()
     if (!name.trim()) {
-      setError('Nazwa ćwiczenia jest wymagana')
+      setError('Wpisz nazwę ćwiczenia')
       return false
     }
     if (main.length === 0) {
@@ -75,7 +75,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
       onBack()
       return true
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Błąd aktualizacji ćwiczenia')
+      setError(err instanceof Error ? err.message : 'Nie udało się zapisać ćwiczenia')
       return false
     } finally {
       setIsSubmitting(false)
@@ -133,7 +133,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
             value={description}
             onChange={e => setDescription(e.target.value)}
             rows={3}
-            placeholder="Dodaj opis ćwiczenia..."
+            placeholder="Np. jak ustawić ławkę"
             disabled={isSubmitting}
             style={{ ...fieldStyle, resize: "none" }}
           />
@@ -155,7 +155,7 @@ export const EditExerciseScreen = memo(function EditExerciseScreen({
             variant="primary"
             loading={isSubmitting}
             disabled={!isDirty}
-            loadingText="Zapisywanie..."
+            loadingText="Zapisywanie…"
             fullWidth
           >
             Zapisz zmiany

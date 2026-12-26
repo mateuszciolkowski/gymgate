@@ -104,7 +104,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
             </form>
           ) : deleting?.key === choice.key ? (
             <div key={choice.key} className="flex flex-col gap-2.5 rounded-xl p-3" style={{ border: "1px solid var(--gg-border)" }}>
-              <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>{`Usunąć maszynę „${choice.name}”? Treningi na niej wrócą do standardowej.`}</p>
+              <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>{`Usunąć maszynę „${choice.name}”? Treningi na niej przejdą na zwykłą.`}</p>
               <div className="flex gap-2">
                 <Button variant="danger" data-testid="machine-delete-yes" onClick={() => remove(choice.gymMachineId!)}>Usuń</Button>
                 <Button variant="secondary" onClick={() => setDeleting(null)}>Anuluj</Button>
@@ -134,7 +134,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
               onClick={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
             />
             <p data-testid="machine-usual-hint" className="m-0 -mt-1 px-1 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-              {view.usualRatio ? "Ciężary na tej maszynie liczą się 1:1 jak na zwykłej: serie trafiają do tej samej historii i trendu, bez pytania „Inna maszyna niż ostatnio”." : "Ta maszyna ma własną historię, a aplikacja sama wylicza przelicznik między maszynami."}
+              {view.usualRatio ? "Wyniki z obu maszyn liczymy razem." : "Ta maszyna ma osobną historię. Przełożenie policzymy sami."}
             </p>
           </>
         )}

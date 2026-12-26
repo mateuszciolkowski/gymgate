@@ -413,7 +413,7 @@ describe("Edycja planu podopiecznego", () => {
     api.mockImplementation((url: string, method: string, body?: unknown) =>
       method === "GET" && url.endsWith("/plans") ? new Promise(() => undefined) : base(url, method, body));
     confirmSend();
-    await screen.findByText("Ładowanie...");
+    await screen.findByText("Wczytywanie…");
     expect(screen.queryByRole("button", { name: "Edytuj plan" })).toBeNull();
   });
 });
@@ -514,7 +514,7 @@ describe("Postępy podopiecznego", () => {
     await screen.findByRole("alert");
     workouts = () => new Promise(() => undefined);
     fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
-    expect(screen.getByText("Ładowanie...")).toBeTruthy();
+    expect(screen.getByText("Wczytywanie…")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
   });
 

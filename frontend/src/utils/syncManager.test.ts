@@ -312,7 +312,7 @@ describe("syncManager", () => {
 
     await syncManager.syncNow();
 
-    // Nie wysyłamy jej automatycznie...
+    // Nie wysyłamy jej automatycznie…
     const sentSetPost = mockedFetch.mock.calls.some(
       ([, init]) => (init as RequestInit | undefined)?.method === "POST",
     );

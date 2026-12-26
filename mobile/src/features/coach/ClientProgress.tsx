@@ -117,7 +117,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
                 ) : null}
               </Section>
 
-              <Section title="Historia treningów">
+              <Section title="Historia">
                 {workouts.slice(0, shown).map((w) => {
                   const isOpen = unfolded.has(w.id);
                   return (

@@ -18,7 +18,7 @@ import {
 import type { Db } from "@/db/types";
 import { activeGroup, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
 import {
-  AUDIENCE_FILTERS,
+  audienceFilters,
   byAudience,
   canEditPlan,
   copyName,
@@ -126,7 +126,7 @@ export function PlansScreen() {
         const w = act((ctx) => openOrStartFromPlan(ctx, p));
         router.navigate({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
-        showToast("Błąd tworzenia treningu");
+        showToast("Nie udało się utworzyć treningu");
       }
     },
     [act, activeId, router],
@@ -223,7 +223,7 @@ export function PlansScreen() {
       ) : null}
       {!mine ? (
         <View style={[styles.chips, styles.block]} accessibilityLabel="Dla kogo">
-          {AUDIENCE_FILTERS.map(([value, label]) => (
+          {audienceFilters(tabbed.builtin).map(([value, label]) => (
             <FilterChip key={value} quiet label={label} isActive={audience === value} onPress={() => setAudience(value)} testID={`plans-audience-${value}`} />
           ))}
         </View>

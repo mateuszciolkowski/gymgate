@@ -98,7 +98,7 @@ export function prepareCompletion(
   const visible = withoutPendingSet(items, pending);
   const plan = planCompletion(visible.map((i) => ({ id: i.id, name: i.exercise.name, sets: i.sets.length })));
   if (plan.kind === "no-exercises") {
-    return { ok: false, problem: "Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.", empty: [] };
+    return { ok: false, problem: "Dodaj ćwiczenie, żeby zakończyć trening.", empty: [] };
   }
   if (plan.kind !== "ready") {
     const first = visible.find((item) => item.sets.length === 0)!;

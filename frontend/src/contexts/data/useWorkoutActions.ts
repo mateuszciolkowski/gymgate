@@ -71,7 +71,7 @@ export function useWorkoutActions(store: DataStore) {
               fetchAllFromServer().catch(() => {});
               throw new Error(PLAN_GONE);
             }
-            throw new Error("Błąd tworzenia treningu");
+            throw new Error("Nie udało się utworzyć treningu");
           }
 
           const result = await response.json();
@@ -177,13 +177,13 @@ export function useWorkoutActions(store: DataStore) {
 
         if (response.status === 404) {
           await purgeLocalWorkout(realWorkoutId);
-          showToast("Ten trening nie istnieje już na serwerze — został usunięty z urządzenia.");
+          showToast("Tego treningu już nie ma. Zniknął też z tego urządzenia.");
           throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
         }
 
         if (!response.ok) {
           const err = await response.json().catch(() => ({}));
-          throw new Error(serverErrorText(err, "Błąd aktualizacji treningu"));
+          throw new Error(serverErrorText(err, "Nie udało się zapisać treningu"));
         }
 
         const result = await response.json();
@@ -248,7 +248,7 @@ export function useWorkoutActions(store: DataStore) {
             return;
           }
 
-          if (!response.ok) throw new Error("Błąd usuwania treningu");
+          if (!response.ok) throw new Error("Nie udało się usunąć treningu");
           deletedOnServer = true;
         } catch (error) {
           if (!isOfflineError(error)) throw error;
@@ -382,7 +382,7 @@ export function useWorkoutActions(store: DataStore) {
             body: JSON.stringify({ exerciseId }),
           },
         );
-        if (!response.ok) throw new Error("Błąd pomijania ćwiczenia z planu");
+        if (!response.ok) throw new Error("Nie udało się pominąć ćwiczenia");
       } catch (error) {
         if (isOfflineError(error)) {
           await queueSkip();

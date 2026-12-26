@@ -81,7 +81,7 @@ export function ResetPasswordScreen() {
                 disabled={loading}
                 placeholder="Powtórz hasło"
               />
-              <AuthSubmit disabled={loading}>{loading ? "Zapisywanie..." : "Ustaw hasło"}</AuthSubmit>
+              <AuthSubmit disabled={loading}>{loading ? "Zapisywanie…" : "Ustaw hasło"}</AuthSubmit>
             </form>
           )}
           <AuthFooterLink href="/">Wróć do aplikacji</AuthFooterLink>

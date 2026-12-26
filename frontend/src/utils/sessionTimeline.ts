@@ -1,5 +1,5 @@
 /**
- * "Ostatnie sesje" of an exercise as a timeline (ADR 064): sessions grouped by month, identical sets folded
+ * "Ostatnie treningi" of an exercise as a timeline (ADR 064): sessions grouped by month, identical sets folded
  * ("3 × 8 · 90 kg"), the heaviest set compared with the session before, and the gym (ADR 084).
  * Same module as `mobile/src/domain/sessionTimeline.ts`; fixture `shared/parity/sessionTimeline.json`.
  */

@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - runFlow:
     file: lib/login.yaml
     env:
@@ -30,7 +30,7 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-logout"
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - runFlow:
     file: lib/login.yaml
     env:

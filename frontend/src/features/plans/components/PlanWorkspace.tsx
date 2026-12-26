@@ -203,7 +203,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
       showToast(behind ? "Zapisano. Wersja nowego dnia wyrówna się przy następnej nowej wersji planu." : "Zapisano plan");
       return true;
     } catch (e) {
-      return fail(e instanceof Error ? e.message : "Błąd zapisu planu");
+      return fail(e instanceof Error ? e.message : "Nie udało się zapisać planu");
     } finally {
       setSaving(false);
     }
@@ -324,7 +324,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
         {!isNew && (
           <IconButton label="Opcje planu" size={40} onClick={() => setPlanMenu(true)} aria-haspopup="dialog" style={{ color: "var(--gg-text-sub)" }}><Dots /></IconButton>
         )}
-        <Button onClick={() => void save()} loading={saving} loadingText="Zapisywanie..." disabled={!dirty}>{isNew ? "Zapisz plan" : "Zapisz zmiany"}</Button>
+        <Button onClick={() => void save()} loading={saving} loadingText="Zapisywanie…" disabled={!dirty}>{isNew ? "Zapisz plan" : "Zapisz zmiany"}</Button>
       </div>
       {/* Here, not above the columns: "Zapisz" is pressed from anywhere in a long plan. */}
       {error && (
@@ -371,7 +371,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
               <TextField value={current.draft.name} maxLength={programId ? 40 : 100} onChange={(e) => change(current.key, (d) => ({ ...d, name: e.target.value }))} />
             </FormField>
             <FormField label="Skrót" optional>
-              <TextField value={current.draft.shortName} maxLength={50} placeholder="np. Push" title="Tak nazwie się trening z tego planu" onChange={(e) => change(current.key, (d) => ({ ...d, shortName: e.target.value }))} />
+              <TextField value={current.draft.shortName} maxLength={50} placeholder="np. Push" title="Tak nazwiemy trening z tego planu" onChange={(e) => change(current.key, (d) => ({ ...d, shortName: e.target.value }))} />
             </FormField>
           </div>
           <div data-testid="workspace-items">

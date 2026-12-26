@@ -18,7 +18,7 @@ function Describe({ text }: { text: string }) {
   return <Text style={[styles.summary, { color: theme.colors.textSub }]}>{text}</Text>;
 }
 
-/** "Ustawienia sugestii" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count and the extra set (ADR 020). */
+/** "Zasady podpowiedzi" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count and the extra set (ADR 020). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -56,7 +56,7 @@ export function ProgressionSettingsModal({
       scroll
       onClose={onClose}
       dirty={isDirty} onSave={save}
-      title="Ustawienia sugestii" subtitle="Dołożysz, gdy dwa razy z rzędu trafisz w górę zakresu">
+      title="Zasady podpowiedzi" subtitle="Dokładasz, gdy dwa razy z rzędu zrobisz maksimum powtórzeń">
       <Text style={[styles.label, { color: c.textMuted }]}>Zakres powtórzeń</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {rangeChoices.map((r) => {
@@ -78,7 +78,7 @@ export function ProgressionSettingsModal({
       <View testID="progression-desc-commonRange" style={styles.section}>
         <Describe text={describe("commonRange")} />
       </View>
-      <Text style={[styles.label, { color: c.textMuted }]}>Domyślna liczba serii</Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>Ile serii</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {setChoices.map((n) => (
           <Pressable hitSlop={HIT_SLOP_Y}
@@ -96,7 +96,7 @@ export function ProgressionSettingsModal({
       <View testID="progression-desc-defaultSets" style={styles.section}>
         <Describe text={describe("defaultSets")} />
       </View>
-      <Text style={[styles.label, { color: c.textMuted }]}>Liczone serie</Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>Które serie liczyć</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {COUNTED.map((o) => (
           <Pressable hitSlop={HIT_SLOP_Y}

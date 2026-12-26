@@ -49,7 +49,7 @@ export function PlanChecklistModal({
       isOpen={isOpen}
       onClose={onClose}
       title={plan ? planLabel(plan) : "Plan"}
-      subtitle={`Plan ${done}/${rows.length} · stuknij, aby dodać`}
+      subtitle={`Plan ${done}/${rows.length} · dotknij, żeby dodać`}
     >
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
         {rows.map((r, index) => {

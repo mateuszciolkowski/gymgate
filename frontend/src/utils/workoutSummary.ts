@@ -71,7 +71,7 @@ export const SUMMARY_CHEERS = [
   "Super robota!",
   "Mocny trening!",
   "Tak trzymaj!",
-  "Świetna sesja!",
+  "Świetny trening!",
   "Robota zrobiona!",
   "Forma rośnie!",
   "Brawo, to był dobry trening!",

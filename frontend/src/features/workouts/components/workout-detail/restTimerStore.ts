@@ -46,7 +46,7 @@ export function startRest(workoutId: string, now: number = Date.now()): void {
   set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
 }
 
-/** "Włącz timer": on from now on; the rest runs from the set the question came after. */
+/** "Włącz": on from now on; the rest runs from the set the question came after. */
 export function acceptRestOffer(now: number = Date.now()): void {
   if (!offer) return;
   const { workoutId, at } = offer;

@@ -112,8 +112,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 103 | [The first settings come right after the first plan](103-first-settings-after-the-plan.md) |
 | 104 | [A finished workout is shared as a picture made on the device](104-share-a-workout-as-a-picture.md) |
 | 105 | [The user's own photo of a machine, per exercise and gym](105-own-photo-of-a-machine.md) |
+| 106 | [Settings Say What They Do, in Plain Words](106-settings-in-plain-words.md) (partly supersedes 054) |
 
-Next free number: 106
+Next free number: 107
 
 ---
 
@@ -234,5 +235,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 103 | [Pierwsze ustawienia zaraz po pierwszym planie](103-first-settings-after-the-plan.md) |
 | 104 | [Zakończony trening udostępnia się jako obrazek zrobiony na urządzeniu](104-share-a-workout-as-a-picture.md) |
 | 105 | [Własne zdjęcie maszyny, osobno dla ćwiczenia i siłowni](105-own-photo-of-a-machine.md) |
+| 106 | [Ustawienia mówią prostymi słowami, co robią](106-settings-in-plain-words.md) (częściowo zastępuje 054) |
 
-Następny wolny numer: 106
+Następny wolny numer: 107

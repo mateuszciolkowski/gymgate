@@ -172,7 +172,7 @@ export function DiscardModal({ isOpen, onSave, saving = false, draft = false, on
       </p>
       <div className="flex flex-col gap-2.5 mt-5">
         {onSave && (
-          <Button size="md" fullWidth onClick={onSave} loading={saving} loadingText={draft ? "Wysyłanie..." : "Zapisywanie..."}>
+          <Button size="md" fullWidth onClick={onSave} loading={saving} loadingText={draft ? "Wysyłanie…" : "Zapisywanie…"}>
             {draft ? "Wyślij i wyjdź" : "Zapisz i wyjdź"}
           </Button>
         )}

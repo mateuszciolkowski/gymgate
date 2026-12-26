@@ -6,7 +6,7 @@ import { useStatsUnit } from "@/utils/weightUnitStore";
 /** Sessions per page; "Pokaż więcej" adds another page. */
 const SESSIONS_PAGE = 12;
 
-/** "Ostatnie sesje" of an exercise as a month timeline (ADR 064), the gym on each session (ADR 084). */
+/** "Ostatnie treningi" of an exercise as a month timeline (ADR 064), the gym on each session (ADR 084). */
 export function SessionHistoryCard({ workouts, exerciseId, gymOf }: { workouts: Workout[]; exerciseId: string; gymOf: (workoutId: string) => string | null }) {
   const [dateSort, setDateSort] = useState<"desc" | "asc">("desc");
   const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
@@ -22,7 +22,7 @@ export function SessionHistoryCard({ workouts, exerciseId, gymOf }: { workouts: 
         style={{ borderColor: "var(--gg-border)" }}
       >
         <p className="gg-section-label text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
-          Ostatnie sesje
+          Ostatnie treningi
         </p>
         <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
           {(["desc", "asc"] as const).map((dir) => (

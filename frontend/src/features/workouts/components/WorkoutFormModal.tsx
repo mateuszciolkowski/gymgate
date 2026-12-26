@@ -140,7 +140,7 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
         <div className="flex flex-col gap-2">
           {!active && favorites.length + others.length === 0 && (
             <p className="text-[13px] m-0 text-center" style={{ color: "var(--gg-text-muted)" }}>
-              Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
+              Nie masz jeszcze planu. Gotowe czekają w zakładce „Plany”.
             </p>
           )}
           {favorites.map((plan) => (

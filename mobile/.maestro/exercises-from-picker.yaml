@@ -39,7 +39,7 @@ appId: com.gymgate.app
 - takeScreenshot: ${OUT}/22-wybor-cwiczenia
 - tapOn:
     id: "picker-new-exercise"
-- assertVisible: "Dodaj ćwiczenie do swojej bazy"
+- assertVisible: "Dodaj własne ćwiczenie"
 # description first (multiline keyboard stays up), the single-line name last so Enter dismisses the keyboard
 - tapOn:
     id: "exercise-more"

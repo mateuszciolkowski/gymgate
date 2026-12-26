@@ -19,7 +19,7 @@ function Choice({ label, sub, primary = false, testId, onClick }: { label: strin
 
 /**
  * "Inna maszyna niż ostatnio" (#333): asked once per item, right after an exercise with a weight hint was added.
- * Replaces the inline hint box (#304); closing the dialog counts as "Dobiorę sam".
+ * Replaces the inline hint box (#304); closing the dialog counts as "Wpiszę inny ciężar".
  */
 export function MachineDialog({
   itemId,
@@ -66,7 +66,7 @@ export function MachineDialog({
             onClick={usual}
           />
         )}
-        <Choice label="Dobiorę sam" testId={`workout-item-machine-self-${itemId}`} onClick={() => onDecide("self")} />
+        <Choice label="Wpiszę inny ciężar" testId={`workout-item-machine-self-${itemId}`} onClick={() => onDecide("self")} />
       </div>
     </Modal>
   );

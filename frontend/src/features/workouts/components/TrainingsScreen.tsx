@@ -117,7 +117,7 @@ export function DraftWorkoutCard({ workout, onClick, compact = false }: { workou
         <div className="flex-1 min-w-0 pr-3 flex items-center gap-2.5">
           <span className="w-2 h-2 shrink-0 rounded-full bg-amber-400 animate-pulse" />
           <span className="font-barlow font-bold text-[15px] truncate" style={{ color: "var(--gg-text)" }}>
-            {workout.workoutName || "Aktywny trening"}
+            {workout.workoutName || "Trening"}
           </span>
           <span className="shrink-0 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
             w toku
@@ -131,7 +131,7 @@ export function DraftWorkoutCard({ workout, onClick, compact = false }: { workou
             className="font-barlow font-bold text-[16px] truncate mb-1"
             style={{ color: "var(--gg-text)" }}
           >
-            {workout.workoutName || "Aktywny trening"}
+            {workout.workoutName || "Trening"}
           </div>
           <div className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
             {workout.items.length} {exercisesWord(workout.items.length)} ·{" "}
@@ -199,7 +199,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
               className="w-9 h-9 rounded-full border-2 border-t-transparent animate-spin"
               style={{ borderColor: "var(--gg-a1)", borderTopColor: "transparent" }}
             />
-            <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>Ładowanie sesji...</p>
+            <p className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie treningów…</p>
           </div>
         </div>
       </div>

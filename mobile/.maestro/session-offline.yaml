@@ -13,7 +13,7 @@ appId: com.gymgate.app
 - extendedWaitUntil:
     visible: ".*pracujesz offline.*"
     timeout: 60000
-- assertNotVisible: "Zaloguj się do swojego konta"
+- assertNotVisible: "Zaloguj się"
 - assertNotVisible: "Sesja wygasła.*"
 - tapOn:
     id: "top-menu"
@@ -28,10 +28,10 @@ appId: com.gymgate.app
 - tapOn:
     id: "delete-confirm"
 - extendedWaitUntil:
-    visible: "Usunięcie konta wymaga połączenia z internetem.*"
+    visible: "Brak internetu. Konto usuniesz po połączeniu.*"
     timeout: 30000
 - takeScreenshot: ${OUT}/88-usuwanie-offline
 - tapOn:
     id: "delete-cancel"
-- assertVisible: "Motyw kolorystyczny"
-- assertNotVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Wygląd"
+- assertNotVisible: "Zaloguj się"

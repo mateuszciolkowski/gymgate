@@ -38,4 +38,4 @@ appId: com.gymgate.app
     id: "drawer-logout"
 - assertVisible: "Niewysłane zmiany"
 - tapOn: "Zachowaj dane"
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"

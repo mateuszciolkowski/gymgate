@@ -11,7 +11,7 @@ describe("EditExerciseScreen", () => {
   it("sends an emptied description as an empty string so it is cleared (D-23)", async () => {
     const onUpdate = vi.fn().mockResolvedValue(undefined);
     render(<EditExerciseScreen exercise={exercise} onBack={vi.fn()} onUpdate={onUpdate} />);
-    fireEvent.change(screen.getByPlaceholderText("Dodaj opis ćwiczenia..."), { target: { value: "   " } });
+    fireEvent.change(screen.getByPlaceholderText("Np. jak ustawić ławkę"), { target: { value: "   " } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate).toHaveBeenCalledWith("e1", {
@@ -22,7 +22,7 @@ describe("EditExerciseScreen", () => {
   it("sends a changed description trimmed", async () => {
     const onUpdate = vi.fn().mockResolvedValue(undefined);
     render(<EditExerciseScreen exercise={exercise} onBack={vi.fn()} onUpdate={onUpdate} />);
-    fireEvent.change(screen.getByPlaceholderText("Dodaj opis ćwiczenia..."), { target: { value: " Nowy " } });
+    fireEvent.change(screen.getByPlaceholderText("Np. jak ustawić ławkę"), { target: { value: " Nowy " } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate.mock.calls[0][1].description).toBe("Nowy");

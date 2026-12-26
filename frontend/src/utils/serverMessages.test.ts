@@ -9,7 +9,7 @@ describe("serverErrorText", () => {
   });
 
   it("falls back when the body has no text (the old code read a `message` field the API never sent)", () => {
-    expect(serverErrorText({ message: "ignored" }, "Błąd tworzenia planu")).toBe("Błąd tworzenia planu");
+    expect(serverErrorText({ message: "ignored" }, "Nie udało się utworzyć planu")).toBe("Nie udało się utworzyć planu");
     expect(serverErrorText(null, "Błąd")).toBe("Błąd");
   });
 });

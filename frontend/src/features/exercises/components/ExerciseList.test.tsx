@@ -60,12 +60,12 @@ describe("ExerciseList filters", () => {
     const first = open("manage");
     fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
     fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "ugin" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "ugin" } });
     first.unmount();
     const again = open("manage");
     expect(headings()).toEqual(["Uginanie"]);
     expect(screen.getByRole("button", { name: "Moje własne" }).getAttribute("aria-pressed")).toBe("true");
-    expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("ugin");
+    expect((screen.getByPlaceholderText("Szukaj ćwiczenia…") as HTMLInputElement).value).toBe("ugin");
     again.unmount();
     open("select");
     expect(headings()).toHaveLength(5);
@@ -76,7 +76,7 @@ describe("ExerciseList filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
     fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
     expect(headings()).toEqual(["Uginanie"]);
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "zzz" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "zzz" } });
     expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
   });
 
@@ -144,7 +144,7 @@ describe("ExerciseList filters", () => {
 
   it("search hides 'Ostatnio używane' and shows only the ranked results (#304)", () => {
     render(<ExerciseList mode="select" />);
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "i" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "i" } });
     expect(headings()).toEqual(["Rozpiętki", "Uginanie", "Wyciskanie"]);
   });
 
@@ -176,7 +176,7 @@ describe("ExerciseList filters", () => {
   it("says 'all added' only when no filter empties the list", () => {
     render(<ExerciseList mode="select" excludeExerciseIds={["bench", "curl", "fly"]} />);
     expect(screen.getByText("Wszystkie ćwiczenia zostały już dodane")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "zzz" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "zzz" } });
     expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
   });
 
@@ -188,7 +188,7 @@ describe("ExerciseList filters", () => {
 
   it("search matches the Polish muscle group label, not only the enum value (#191)", () => {
     render(<ExerciseList mode="manage" />);
-    const input = screen.getByPlaceholderText("Szukaj ćwiczenia...");
+    const input = screen.getByPlaceholderText("Szukaj ćwiczenia…");
     fireEvent.change(input, { target: { value: "klatka" } });
     expect(screen.getByText("Wyciskanie")).toBeTruthy();
     fireEvent.change(input, { target: { value: "plecy" } });
@@ -222,9 +222,9 @@ describe("ExerciseList filters", () => {
 
   it("the search clear button is named", () => {
     render(<ExerciseList mode="manage" />);
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "x" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: "Wyczyść wyszukiwanie" }));
-    expect((screen.getByPlaceholderText("Szukaj ćwiczenia...") as HTMLInputElement).value).toBe("");
+    expect((screen.getByPlaceholderText("Szukaj ćwiczenia…") as HTMLInputElement).value).toBe("");
   });
 
   it("'Z ostatniego treningu': exercises of the last workout with their sets on top; hidden when searching (#340)", () => {
@@ -235,7 +235,7 @@ describe("ExerciseList filters", () => {
     // The header already says where the sets come from, so the lines do not repeat "Ostatnio:".
     expect(screen.getByText("20 kg × 10 × 3").parentElement?.textContent).toBe("20 kg × 10 × 3");
     expect(screen.getByText("15 kg × 12")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia..."), { target: { value: "wyc" } });
+    fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "wyc" } });
     expect(headings()).toEqual(["Wyciskanie"]);
   });
 

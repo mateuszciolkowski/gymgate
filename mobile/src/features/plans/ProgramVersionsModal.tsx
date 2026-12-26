@@ -37,7 +37,7 @@ function useDayHistories(dayIds: readonly string[]) {
 function Status({ loaded, error }: { loaded: Loaded | null; error: string | null }) {
   const c = useTheme().theme.colors;
   if (error) return <Text style={[styles.note, { color: c.error }]}>{error}</Text>;
-  if (!loaded) return <Text style={[styles.note, { color: c.textMuted }]}>Ładowanie…</Text>;
+  if (!loaded) return <Text style={[styles.note, { color: c.textMuted }]}>Wczytywanie…</Text>;
   return loaded.cached ? (
     <Text testID="plan-history-offline" style={[styles.note, { color: c.textMuted, marginBottom: 10 }]}>
       {HISTORY_OFFLINE_TEXT}
@@ -78,7 +78,7 @@ export function ProgramVersionsModal({ days, onClose }: { days: WorkoutPlan[]; o
   );
   const cardStyle = { backgroundColor: c.surface2, borderColor: c.border };
   return (
-    <Modal isOpen onClose={onClose} title="Wersje planu" subtitle="Dotknij wersji, by zobaczyć ćwiczenia dni">
+    <Modal isOpen onClose={onClose} title="Wersje planu" subtitle="Dotknij wersji, żeby zobaczyć ćwiczenia">
       <ScrollView style={styles.scroll} testID="program-versions-list">
         <Status loaded={loaded} error={error} />
         {versions.map((v) => (

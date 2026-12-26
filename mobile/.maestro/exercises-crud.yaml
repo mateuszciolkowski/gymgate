@@ -14,11 +14,11 @@ appId: com.gymgate.app
 # create: validation first
 - tapOn:
     id: "exercise-add"
-- assertVisible: "Dodaj ćwiczenie do swojej bazy"
+- assertVisible: "Dodaj własne ćwiczenie"
 - takeScreenshot: ${OUT}/41-nowe-cwiczenie
 - tapOn:
     id: "exercise-submit"
-- assertVisible: "Nazwa ćwiczenia jest wymagana"
+- assertVisible: "Wpisz nazwę ćwiczenia"
 # description first (the multiline keyboard cannot be hidden by Maestro), the single-line name last: Enter dismisses its keyboard
 - tapOn:
     id: "exercise-more"

@@ -7,7 +7,7 @@ import { Button, Icon, Modal } from "@/ui";
 
 interface Props {
   stats: Record<SummaryStatId, SummaryStat>;
-  /** "Śledzenie wagi" (ADR 053): "Waga" is the fixed third tile. */
+  /** "Zapisywanie wagi" (ADR 053): "Waga" is the fixed third tile. */
   tracking: boolean;
   /** No weight logged for today: with tracking the "Waga" tile is highlighted (ADR 061). */
   weightDue: boolean;

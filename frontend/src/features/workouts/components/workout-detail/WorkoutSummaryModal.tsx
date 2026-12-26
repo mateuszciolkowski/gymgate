@@ -113,7 +113,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
               Udostępnij
             </Button>
           )}
-          <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie..." onClick={onReopen}>
+          <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie…" onClick={onReopen}>
             Wróć do treningu
           </Button>
         </div>

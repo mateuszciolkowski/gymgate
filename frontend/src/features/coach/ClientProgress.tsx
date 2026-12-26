@@ -72,7 +72,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
       {tabs}
-      {!workouts && !error && <p className="text-[14px]" style={muted}>Ładowanie...</p>}
+      {!workouts && !error && <p className="text-[14px]" style={muted}>Wczytywanie…</p>}
       {!workouts && error && (
         <>
           <div role="alert"><EmptyState title={error} /></div>
@@ -113,7 +113,7 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
             </div>
           </Section>
 
-          <Section title="Historia treningów">
+          <Section title="Historia">
             <div className="flex flex-col gap-2.5">
               {workouts.slice(0, shown).map((w) => (
                 <details key={w.id} className="gg-card gg-look-card p-4">

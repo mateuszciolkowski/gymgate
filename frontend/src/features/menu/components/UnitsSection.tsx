@@ -51,16 +51,16 @@ export function UnitsSection() {
 
   return (
     <SettingsSection title="Jednostki">
-      <SettingsRow icon={chartIcon} label="Statystyki i wykresy" desc={statsUnit === "lb" ? "W funtach (lb)" : "W kilogramach (kg)"} onClick={() => setPickStats(true)} />
+      <SettingsRow icon={chartIcon} label="Statystyki" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onClick={() => setPickStats(true)} />
       <SettingsRow
         icon={machineIcon}
         label="Funty na maszynach"
-        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Brak, wszystko w kg"}
+        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Wszystko w kg"}
         onClick={() => setOpen(groups)}
       />
       {pickStats && (
         <ChoiceModal
-          title="Statystyki i wykresy"
+          title="Jednostka w statystykach"
           subtitle="Przeliczamy na nią wszystkie ciężary"
           options={[{ value: "kg", label: "kg" }, { value: "lb", label: "lb" }] as const}
           value={statsUnit}
@@ -75,7 +75,7 @@ export function UnitsSection() {
         <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar" maxWidth="md">
           {open.length === 0 ? (
             <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz inny wynik”, potem kg → lb.
+              Wszędzie używasz kg. Na funty przełączysz w treningu: „Wpisz inny wynik”, potem kg → lb.
             </p>
           ) : (
             <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "60vh" }}>

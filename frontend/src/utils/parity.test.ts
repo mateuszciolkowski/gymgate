@@ -49,7 +49,7 @@ import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWith
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
-import { byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
+import { audienceFilters, byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
@@ -284,6 +284,9 @@ describe("shared parity fixtures", () => {
   it("planTemplates (#402)", () => {
     const f = fixture("planTemplates");
     for (const c of f.audience.cases) expect([c.filter, byAudience(f.audience.plans as { id: string; audience: null }[], c.filter).map((p) => p.id)]).toEqual([c.filter, c.expected]);
+    // "Dla każdego" is offered only when there is such a plan.
+    expect(audienceFilters([{ audience: "MALE" }, { audience: "FEMALE" }]).map(([v]) => v)).toEqual(["all", "FEMALE", "MALE"]);
+    expect(audienceFilters([{ audience: null }]).map(([v]) => v)).toContain("UNISEX");
     for (const c of f.copyName) expect([c.name, copyName(c.template, c.own)]).toEqual([c.name, c.expected]);
     for (const c of f.copyNameError) expect([c.name, copyNameError(c.typed, c.own)]).toEqual([c.name, c.expected]);
   });

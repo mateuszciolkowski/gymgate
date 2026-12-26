@@ -102,7 +102,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
             </View>
           ) : deleting?.key === choice.key ? (
             <View key={choice.key} style={[styles.confirm, { borderColor: c.border }]}>
-              <Text style={[styles.confirmText, { color: c.textSub }]}>{`Usunąć maszynę „${choice.name}”? Treningi na niej wrócą do standardowej.`}</Text>
+              <Text style={[styles.confirmText, { color: c.textSub }]}>{`Usunąć maszynę „${choice.name}”? Treningi na niej przejdą na zwykłą.`}</Text>
               <View style={styles.confirmButtons}>
                 <Button
                   variant="danger"
@@ -143,7 +143,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolea
               onPress={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
             />
             <Text testID="machine-usual-hint" style={[styles.hint, { color: c.textMuted }]}>
-              {view.usualRatio ? "Ciężary na tej maszynie liczą się 1:1 jak na zwykłej: serie trafiają do tej samej historii i trendu, bez pytania „Inna maszyna niż ostatnio”." : "Ta maszyna ma własną historię, a aplikacja sama wylicza przelicznik między maszynami."}
+              {view.usualRatio ? "Wyniki z obu maszyn liczymy razem." : "Ta maszyna ma osobną historię. Przełożenie policzymy sami."}
             </Text>
           </>
         ) : null}

@@ -477,7 +477,7 @@ export function AuthenticatedApp({
               // Back to the tab the exercise was opened from (Ćwiczenia or Statystyki), tab bar included.
               setActiveTab(exerciseDetailOrigin);
             } catch (error) {
-              showToast(error instanceof Error ? error.message : "Błąd podczas usuwania ćwiczenia");
+              showToast(error instanceof Error ? error.message : "Nie udało się usunąć ćwiczenia");
             }
           }}
         />

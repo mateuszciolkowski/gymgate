@@ -243,7 +243,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
           fullWidth
           disabled={!changed}
           loading={busy}
-          loadingText="Wysyłanie..."
+          loadingText="Wysyłanie…"
           onClick={() => {
             const fix = draftError(draft, isKnown);
             setError(fix);
@@ -270,7 +270,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
           <NoticeBody text={draftNotice(draft, activate)} />
         </div>
         {(draft.planKey === null || draft.planKey !== activePlanKey) && <Switch checked={activate} onChange={setActivate} label="Ustaw jako aktywny plan" className="mt-4" />}
-        <Button fullWidth className="mt-5" loading={busy} loadingText="Wysyłanie..." onClick={() => void send(draft)}>Wyślij</Button>
+        <Button fullWidth className="mt-5" loading={busy} loadingText="Wysyłanie…" onClick={() => void send(draft)}>Wyślij</Button>
       </Modal>
       <ConfirmModal
         title="Odrzuć zmiany"

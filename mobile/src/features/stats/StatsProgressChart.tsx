@@ -242,7 +242,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   label,
   height = 180,
   ySuffix = " kg",
-  emptyText = "Wykres pojawi się po zrealizowaniu sesji treningowych",
+  emptyText = "Wykres pojawi się po pierwszych treningach",
 }: {
   points: SessionPoint[];
   /** Points on a setup without a known ratio (ADR 037). */

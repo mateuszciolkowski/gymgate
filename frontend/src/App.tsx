@@ -44,7 +44,7 @@ function App() {
             className="w-10 h-10 rounded-full border-2 animate-spin"
             style={{ borderColor: "var(--gg-a1)", borderTopColor: "transparent" }}
           />
-          <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Ładowanie...</p>
+          <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie…</p>
         </div>
       </div>
     );

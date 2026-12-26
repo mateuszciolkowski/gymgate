@@ -630,7 +630,7 @@ describe("PlanFormScreen", () => {
 });
 
 describe("PlanFormScreen audience (ADR 060)", () => {
-  it("every user picks 'Dla kogo' (Uniseks by default); it is stored and sent with plan.create and plan.update", async () => {
+  it("every user picks 'Dla kogo' (Dla każdego by default); it is stored and sent with plan.create and plan.update", async () => {
     const { db } = world();
     await renderThemed(<PlanFormScreen />);
     expect(screen.getByTestId("plan-audience-UNISEX")).toHaveProp("accessibilityState", { selected: true });

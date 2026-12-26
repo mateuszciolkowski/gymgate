@@ -19,7 +19,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - takeScreenshot: ${OUT}/01-logowanie
 - tapOn:
     id: "login-submit"
@@ -29,5 +29,5 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Stwórz nowe konto"
+- assertVisible: "Załóż konto"
 - takeScreenshot: ${OUT}/03-rejestracja

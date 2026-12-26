@@ -82,7 +82,7 @@ export function ClientsScreen({ isOnline, onOpen }: { isOnline: boolean; onOpen:
           <Button variant="secondary" fullWidth onClick={() => void load()}>Spróbuj ponownie</Button>
         </div>
       ) : !list ? (
-        <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Ładowanie...</p>
+        <p className="text-[14px]" style={{ color: "var(--gg-text-muted)" }}>Wczytywanie…</p>
       ) : (
         <>
           {list.clients.length === 0 && (

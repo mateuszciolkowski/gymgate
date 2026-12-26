@@ -53,7 +53,7 @@ interface CompletableWorkout {
 
 /** At least one exercise, and every exercise needs a set (WorkoutDetailScreen.handleCompleteWorkout). Null = OK. */
 export function completionError(workout: CompletableWorkout): string | null {
-  if (workout.items.length === 0) return "Dodaj przynajmniej jedno ćwiczenie przed zakończeniem treningu.";
+  if (workout.items.length === 0) return "Dodaj ćwiczenie, żeby zakończyć trening.";
   const empty = workout.items.find((i) => i.sets.length === 0);
   if (empty) return `Ćwiczenie "${empty.exercise.name}" nie ma żadnych serii. Dodaj serię lub usuń to ćwiczenie.`;
   return null;
@@ -70,7 +70,7 @@ export interface ExerciseFields {
 export function validateExercise(fields: ExerciseFields, mode: "create" | "update"): void {
   if (mode === "create" || fields.name !== undefined) {
     const name = fields.name?.trim() ?? "";
-    if (name.length === 0) fail("Nazwa ćwiczenia jest wymagana");
+    if (name.length === 0) fail("Wpisz nazwę ćwiczenia");
     if (name.length > 200) fail("Nazwa ćwiczenia może mieć maksymalnie 200 znaków");
   }
   if (mode === "create" || fields.muscleGroups !== undefined) {

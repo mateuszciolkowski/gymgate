@@ -47,7 +47,7 @@ interface WorkoutItemCardProps {
   swapOptions?: { id: string; name: string }[];
   /** "Zamień": replace the item with another exercise. */
   onSwap?: (itemId: string, exerciseId: string) => void;
-  /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "Zmieniłeś maszynę?" question. */
+  /** Machine-type exercises only (#304): chip, "Zmień maszynę", weight hint and the "To inna maszyna?" question. */
   machine?: ItemMachineView;
   /** The gym of the workout, the home one without it: the unit (kg or lb) is remembered per machine there (ADR 085). */
   gymId?: string | null;
@@ -123,7 +123,7 @@ export const WorkoutItemCard = memo(
     const [isJumpOpen, setIsJumpOpen] = useState(false);
     // The set that opened the question, when its number looks like pounds typed as kg (ADR 085).
     const [poundSet, setPoundSet] = useState<string | null>(null);
-    // The one-time machine dialog (#333): the answer is kept per item on this device. The old "hint off" flag counts as "Dobiorę sam".
+    // The one-time machine dialog (#333): the answer is kept per item on this device. The old "hint off" flag counts as "Wpiszę inny ciężar".
     const [decision, setDecision] = useState<Exclude<MachineDecision, "pending"> | null>(() => {
       const stored = loadDeviceValue(flagKey("machineDecision"));
       if (stored === "convert" || stored === "self" || stored === "usual") return stored;

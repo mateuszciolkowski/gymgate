@@ -71,7 +71,7 @@ export function FirstSetupCard({ onDone }: { onDone: () => void }) {
         <>
           <View>
             {title("Plan jest gotowy")}
-            <Text style={[styles.sub, { color: c.textSub }]}>Zostały ustawienia treningu. Zmienisz je zawsze w Ustawieniach.</Text>
+            <Text style={[styles.sub, { color: c.textSub }]}>Jeszcze kilka ustawień. Zmienisz je, kiedy chcesz.</Text>
           </View>
           <View style={styles.actions}>
             <Button size="lg" fullWidth testID="first-setup-default" onPress={onDone}>

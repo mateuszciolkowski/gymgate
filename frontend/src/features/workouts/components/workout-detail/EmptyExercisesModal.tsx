@@ -28,7 +28,7 @@ export function EmptyExercisesModal({ names, busy = false, onConfirm, onClose }:
           ))}
         </ul>
         <div className="flex flex-col gap-2.5 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
-          <Button variant="primary" size="md" fullWidth loading={busy} loadingText="Zapisywanie..." onClick={onConfirm}>
+          <Button variant="primary" size="md" fullWidth loading={busy} loadingText="Zapisywanie…" onClick={onConfirm}>
             Usuń puste i zakończ
           </Button>
           <Button variant="secondary" size="md" fullWidth disabled={busy} onClick={onClose}>

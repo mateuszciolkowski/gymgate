@@ -76,9 +76,9 @@ export function isValidProgressionSettings(s: ProgressionRange): boolean {
 export const isValidRepRange = (r: RepRange): boolean =>
   Number.isInteger(r.repMin) && Number.isInteger(r.repMax) && r.repMin >= 1 && r.repMax >= r.repMin && r.repMax <= MAX_REPS_SETTING;
 
-/** Choices of "Zakres powtórzeń" in "Ustawienia sugestii" (#432); null = "Wg ćwiczenia". */
+/** Choices of "Zakres powtórzeń" in "Zasady podpowiedzi" (#432); null = "Auto". */
 export const COMMON_RANGES: Array<RepRange | null> = [null, { repMin: 4, repMax: 6 }, { repMin: 6, repMax: 8 }, { repMin: 8, repMax: 12 }, { repMin: 12, repMax: 15 }];
-export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Wg ćwiczenia");
+export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Auto");
 
 function parseRange(raw: unknown): RepRange | null {
   const r = raw as Partial<RepRange> | null | undefined;
@@ -308,16 +308,16 @@ export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | 
 export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "countedSets" | "commonRange">): string {
   switch (key) {
     case "enabled":
-      return "Podpowiada, kiedy dołożyć ciężar";
+      return "Kiedy dołożyć i ile";
     case "useBodyWeight":
-      return "Przy ćwiczeniach z masą ciała";
+      return "Na przykład przy podciąganiu";
     case "countedSets":
       return settings.countedSets === "heaviest" ? "Rozgrzewka się nie liczy" : "Rozgrzewka też się liczy";
     case "defaultSets":
-      return "Przy ćwiczeniu możesz ustawić inaczej";
+      return "Zmienisz to też przy ćwiczeniu";
     case "extraSets":
       return "Gdy wynik stoi w miejscu";
     case "commonRange":
-      return settings.commonRange ? "Ten sam dla każdego ćwiczenia bez własnego zakresu" : "Dobrany do sprzętu, najczęściej 6–8 albo 8–12";
+      return settings.commonRange ? "Jeden dla wszystkich ćwiczeń bez własnego zakresu" : "Dobrany do sprzętu, zwykle 6–8 albo 8–12";
   }
 }

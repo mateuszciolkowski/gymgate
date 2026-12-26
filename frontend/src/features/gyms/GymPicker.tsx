@@ -106,7 +106,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
       <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
         {isOnline ? (
           <div className="rounded-xl overflow-hidden" style={{ border: "1px solid var(--gg-border-med)" }}>
-            <Suspense fallback={mapMessage("Ładowanie mapy…")}>
+            <Suspense fallback={mapMessage("Wczytywanie mapy…")}>
               <GymMap gyms={gyms} position={position} onPick={(gym) => onPick({ gymId: gym.id, gymName: gym.name })} fallback={mapMessage("Nie udało się wczytać mapy. Wyszukiwarka działa dalej.")} />
             </Suspense>
           </div>

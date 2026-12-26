@@ -57,7 +57,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Wpisz uwagi ogólne do tego treningu..."
+            placeholder="Jak poszło?"
             rows={4}
             autoFocus
             className="w-full p-3.5 rounded-xl text-[14px] outline-none transition-colors"
@@ -86,7 +86,7 @@ export const WorkoutNotesModal = memo(function WorkoutNotesModal({
             size="md"
             loading={saving}
             disabled={!isDirty}
-            loadingText="Zapisywanie..."
+            loadingText="Zapisywanie…"
             fullWidth
           >
             Zapisz notatki

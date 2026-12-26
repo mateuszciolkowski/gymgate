@@ -41,7 +41,7 @@ export function SyncFailureBanner({ operations, onRetry, onDismiss, isOnline }: 
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="text-label font-semibold" style={{ color: "var(--gg-active-border)" }}>
-            Nie udało się zsynchronizować zmian:
+            Nie udało się wysłać:
           </p>
           <ul className="mt-0.5">
             {unique.map((desc) => (
