@@ -1,6 +1,6 @@
 # Panel admina: plan (#419)
 
-Status: propozycja, czeka na zgodę właściciela. Nic z tego nie jest jeszcze zbudowane.
+Status: etapy 1 (ADR 107) i 2 (ADR 108) zbudowane, etapy 3–5 czekają na zgodę właściciela.
 
 ## Po co
 

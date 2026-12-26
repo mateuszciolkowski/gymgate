@@ -512,7 +512,7 @@ export function AuthenticatedApp({
       return <AccountScreen onBack={goBack} />;
     }
 
-    if (screen === "admin") return <AdminPanel onBack={goBack} />;
+    if (screen === "admin") return <AdminPanel requestLeave={requestLeave} onBack={goBack} />;
 
     if (screen === "training-settings") {
       return <TrainingSettingsScreen onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;

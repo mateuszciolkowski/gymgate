@@ -125,6 +125,11 @@ export const getClientWorkouts = async (coachId: string, clientId: string) => {
 
 export const getClientPlans = async (coachId: string, clientId: string) => {
   await requireClient(coachId, clientId);
+  return plansForEditor(clientId);
+};
+
+/** What the editor needs; the caller has checked who asks (a coach here, an admin in the admin module). */
+export const plansForEditor = async (clientId: string) => {
   const [plans, activePlanKey, visible, sends] = await Promise.all([
     planService.getAllPlans("mine", clientId),
     repo.activePlanKeyOf(clientId),
@@ -140,6 +145,27 @@ export const getClientPlans = async (coachId: string, clientId: string) => {
 };
 
 // ---- writes -------------------------------------------------------------------------
+
+export interface PlanChangeRecord {
+  kind: "CREATED" | "UPDATED" | "ACTIVATED" | "DELETED";
+  planName: string;
+  before: ChangeDay[];
+  after: ChangeDay[];
+}
+
+/** Who changes someone's plan: a linked coach, or an admin (ADR 108). Both run inside the trainee's transaction. */
+export interface PlanEditor {
+  /** Throws when they may not; `name` signs the notice. */
+  authorize: () => Promise<{ id: string; name: string }>;
+  record?: (change: PlanChangeRecord) => Promise<unknown>;
+}
+
+const asCoach = (coachId: string, clientId: string): PlanEditor => ({
+  authorize: async () => {
+    const { coach } = await requireClient(coachId, clientId);
+    return { id: coach.id, name: nameOf(coach) };
+  },
+});
 
 type Row = Awaited<ReturnType<typeof repo.planRows>>[number];
 
@@ -174,9 +200,17 @@ const exerciseNames = async (days: PublishDto["days"], clientId: string) => {
 
 const NO_CHANGES: PlanChanges = { days: [], daysReordered: false, startsVersion: false };
 
-export const publishPlan = async (coachId: string, clientId: string, dto: PublishDto) => {
-  const { planKey, version, noticeId } = await runInUserTx(clientId, async () => {
-    const { coach } = await requireClient(coachId, clientId);
+const daysOf = async (rows: Row[]): Promise<ChangeDay[]> => {
+  const stored = await repo.findExercises([...new Set(rows.flatMap((r) => r.items.flatMap((i) => i.alternativeExerciseIds)))]);
+  const known = new Set(stored.map((x) => x.id));
+  return rows.map((r) => changeDayOf(r, known));
+};
+
+export const publishPlan = (coachId: string, clientId: string, dto: PublishDto) => publishPlanAs(asCoach(coachId, clientId), clientId, dto);
+
+export const publishPlanAs = (editor: PlanEditor, clientId: string, dto: PublishDto) =>
+  runInUserTx(clientId, async () => {
+    const author = await editor.authorize();
     const rows = dto.planKey === null ? [] : await repo.planRows(clientId, dto.planKey);
     if (dto.planKey !== null && rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
     if (!sameRows(rows, dto.base)) throw new ConflictError("Plan zmienił się w trakcie edycji");
@@ -194,22 +228,19 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
     if (days.some((d) => taken.has(d.name))) throw new BadRequestError("Ta osoba ma już plan o tej nazwie");
     const names = await exerciseNames(dto.days, clientId);
 
-    const stored = await repo.findExercises([...new Set(rows.flatMap((r) => r.items.flatMap((i) => i.alternativeExerciseIds)))]);
-    const known = new Set(stored.map((x) => x.id));
-    const changes = planChanges(
-      rows.map((r) => changeDayOf(r, known)),
-      days.map((d) => ({
-        id: d.id,
-        name: d.dayName ?? dto.name,
-        optional: d.dayOptional,
-        exercises: d.exerciseIds.map((id) => ({
-          exerciseId: id,
-          name: names.get(id)!,
-          alternatives: d.alternatives[id] ?? [],
-          supersetGroup: d.supersetGroups[id] ?? null,
-        })),
+    const before = await daysOf(rows);
+    const after = days.map((d) => ({
+      id: d.id,
+      name: d.dayName ?? dto.name,
+      optional: d.dayOptional,
+      exercises: d.exerciseIds.map((id) => ({
+        exerciseId: id,
+        name: names.get(id)!,
+        alternatives: d.alternatives[id] ?? [],
+        supersetGroup: d.supersetGroups[id] ?? null,
       })),
-    );
+    }));
+    const changes = planChanges(before, after);
     const activates = dto.activate && (dto.planKey === null || (await repo.activePlanKeyOf(clientId)) !== dto.planKey);
     const renamed = rows.length > 0 && planNameOf(rows) !== dto.name;
     if (changes.days.length === 0 && !changes.daysReordered && !renamed && !activates) throw new BadRequestError("Nic się nie zmieniło");
@@ -250,29 +281,29 @@ export const publishPlan = async (coachId: string, clientId: string, dto: Publis
     if (activates) await repo.setActivePlan(clientId, planKey!);
 
     const version = changes.startsVersion ? target : null;
+    const kind = dto.planKey === null ? "CREATED" : "UPDATED";
     const notice = await repo.createNotice({
       clientUserId: clientId,
-      coachUserId: coachId,
-      coachName: nameOf(coach),
+      coachUserId: author.id,
+      coachName: author.name,
       planKey: planKey!,
       planName: dto.name,
-      kind: dto.planKey === null ? "CREATED" : "UPDATED",
+      kind,
       version,
       changes: { ...changes, ...(renamed && !oneDay && { planRenamedFrom: planNameOf(rows) }) } as unknown as Prisma.InputJsonValue,
       activePlanName: activates ? dto.name : null,
       createdAt: new Date(),
     });
+    await editor.record?.({ kind, planName: dto.name, before, after });
     return { planKey: planKey!, version, noticeId: notice.id };
   });
-  return { planKey, version, noticeId };
-};
 
 /** A notice about the plan as a whole: made active or deleted. */
-const wholePlanNotice = (coach: { id: string; firstName: string; lastName: string }, clientId: string, planKey: string, planName: string, kind: "ACTIVATED" | "DELETED") =>
+const wholePlanNotice = (author: { id: string; name: string }, clientId: string, planKey: string, planName: string, kind: "ACTIVATED" | "DELETED") =>
   repo.createNotice({
     clientUserId: clientId,
-    coachUserId: coach.id,
-    coachName: nameOf(coach),
+    coachUserId: author.id,
+    coachName: author.name,
     planKey,
     planName,
     kind,
@@ -281,35 +312,43 @@ const wholePlanNotice = (coach: { id: string; firstName: string; lastName: strin
     createdAt: new Date(),
   });
 
-export const setActivePlan = (coachId: string, clientId: string, planKey: string) =>
+export const setActivePlan = (coachId: string, clientId: string, planKey: string) => setActivePlanAs(asCoach(coachId, clientId), clientId, planKey);
+
+export const setActivePlanAs = (editor: PlanEditor, clientId: string, planKey: string) =>
   runInUserTx(clientId, async () => {
-    const { coach } = await requireClient(coachId, clientId);
+    const author = await editor.authorize();
     const rows = await repo.planRows(clientId, planKey);
     if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
     if ((await repo.activePlanKeyOf(clientId)) !== planKey) {
       await repo.setActivePlan(clientId, planKey);
-      await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "ACTIVATED");
+      await wholePlanNotice(author, clientId, planKey, planNameOf(rows), "ACTIVATED");
+      const days = await daysOf(rows);
+      await editor.record?.({ kind: "ACTIVATED", planName: planNameOf(rows), before: days, after: days });
     }
     return { planKey };
   });
 
-export const deletePlan = (coachId: string, clientId: string, planKey: string) =>
+export const deletePlan = (coachId: string, clientId: string, planKey: string) => deletePlanAs(asCoach(coachId, clientId), clientId, planKey);
+
+export const deletePlanAs = (editor: PlanEditor, clientId: string, planKey: string) =>
   runInUserTx(clientId, async () => {
-    const { coach } = await requireClient(coachId, clientId);
+    const author = await editor.authorize();
     const rows = await repo.planRows(clientId, planKey);
     if (rows.length === 0) throw new NotFoundError("Nie znaleziono planu");
     if ((await repo.activePlanKeyOf(clientId)) === planKey) {
       throw new ConflictError("To aktywny plan. Najpierw ustaw tej osobie inny");
     }
+    const before = await daysOf(rows);
     await repo.deletePlans(rows.map((r) => r.id));
-    await wholePlanNotice(coach, clientId, planKey, planNameOf(rows), "DELETED");
+    await wholePlanNotice(author, clientId, planKey, planNameOf(rows), "DELETED");
+    await editor.record?.({ kind: "DELETED", planName: planNameOf(rows), before, after: [] });
   });
 
 // ---- sync ---------------------------------------------------------------------------
 
 /**
- * True when a coach sent something after the trainee's offline change at `at`, so the late change must not undo it.
- * Accounts without a coach have no notices, so nothing changes for them.
+ * True when a coach or an admin sent something after the trainee's offline change at `at`, so the late change must not undo it.
+ * Accounts whose plans nobody else changed have no notices, so nothing changes for them.
  */
 export const coachSentAfter = {
   /** The plan's content (an edit or a new version). */

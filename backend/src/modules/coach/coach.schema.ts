@@ -2,7 +2,7 @@ import { z } from "zod";
 import { alternativesIssue, alternativesSchema, supersetGroupsIssue, supersetGroupsSchema } from "../plan/plan.schema.js";
 
 const uuid = z.string().uuid();
-const planKey = z.string().min(1).max(64);
+export const planKey = z.string().min(1).max(64);
 const exerciseIds = z
   .array(uuid)
   .min(1, "Dodaj co najmniej jedno ćwiczenie")
@@ -41,30 +41,29 @@ const daySchema = z
     if (issue) ctx.addIssue({ code: z.ZodIssueCode.custom, message: issue });
   });
 
-export const publishSchema = z.object({
-  params: z.object({ clientId: uuid }),
-  body: z
-    .object({
-      /** null = a new plan. */
-      planKey: planKey.nullable(),
-      name: z.string().trim().min(3, "Nazwa planu musi mieć co najmniej 3 znaki").max(100, "Nazwa planu może mieć maksymalnie 100 znaków"),
-      days: z.array(daySchema).min(1, "Plan musi mieć co najmniej jeden dzień").max(20, "Plan może mieć co najwyżej 20 dni"),
-      /** The plan's rows as the coach loaded them: a difference means the trainee changed the plan meanwhile. */
-      base: z.array(z.object({ id: uuid, updatedAt: z.coerce.date() })).max(50),
-      activate: z.boolean().default(false),
-    })
-    .superRefine((body, ctx) => {
-      const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
-      const ids = body.days.flatMap((d) => (d.id ? [d.id] : []));
-      if (new Set(ids).size !== ids.length) fail("Dni planu nie mogą się powtarzać");
-      const names = body.days.map((d) => d.dayName?.toLocaleLowerCase("pl") ?? null);
-      if (names.includes(null)) {
-        if (names.length > 1) fail("Dzień planu musi mieć nazwę");
-      } else {
-        if (new Set(names).size !== names.length) fail("Nazwy dni w planie nie mogą się powtarzać");
-        if (body.name.length > 60) fail("Nazwa planu może mieć maksymalnie 60 znaków");
-      }
-    }),
-});
+export const publishBodySchema = z
+  .object({
+    /** null = a new plan. */
+    planKey: planKey.nullable(),
+    name: z.string().trim().min(3, "Nazwa planu musi mieć co najmniej 3 znaki").max(100, "Nazwa planu może mieć maksymalnie 100 znaków"),
+    days: z.array(daySchema).min(1, "Plan musi mieć co najmniej jeden dzień").max(20, "Plan może mieć co najwyżej 20 dni"),
+    /** The plan's rows as the coach loaded them: a difference means the trainee changed the plan meanwhile. */
+    base: z.array(z.object({ id: uuid, updatedAt: z.coerce.date() })).max(50),
+    activate: z.boolean().default(false),
+  })
+  .superRefine((body, ctx) => {
+    const fail = (message: string) => ctx.addIssue({ code: z.ZodIssueCode.custom, message });
+    const ids = body.days.flatMap((d) => (d.id ? [d.id] : []));
+    if (new Set(ids).size !== ids.length) fail("Dni planu nie mogą się powtarzać");
+    const names = body.days.map((d) => d.dayName?.toLocaleLowerCase("pl") ?? null);
+    if (names.includes(null)) {
+      if (names.length > 1) fail("Dzień planu musi mieć nazwę");
+    } else {
+      if (new Set(names).size !== names.length) fail("Nazwy dni w planie nie mogą się powtarzać");
+      if (body.name.length > 60) fail("Nazwa planu może mieć maksymalnie 60 znaków");
+    }
+  });
 
-export type PublishDto = z.infer<typeof publishSchema>["body"];
+export const publishSchema = z.object({ params: z.object({ clientId: uuid }), body: publishBodySchema });
+
+export type PublishDto = z.infer<typeof publishBodySchema>;

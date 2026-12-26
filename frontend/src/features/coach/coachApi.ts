@@ -114,3 +114,6 @@ export const coachApi = {
   setActivePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/active-plan`, "POST", { planKey }),
   deletePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/plans/${planKey}`, "DELETE"),
 };
+
+/** Where a person's plans and workouts come from and go to: a coach's addresses, or the admin's (ADR 108). */
+export type PersonApi = Pick<typeof coachApi, "clientPlans" | "clientWorkouts" | "publish" | "setActivePlan" | "deletePlan">;

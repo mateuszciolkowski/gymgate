@@ -4,8 +4,8 @@ import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import { message } from "@/features/coach/coachText";
 import { workoutsWord } from "@/utils/plural";
-import { adminApi, type AdminLogEntry, type AdminUser } from "./adminApi";
-import { PersonScreen } from "./PersonScreen";
+import { ClientScreen } from "@/features/coach/ClientScreen";
+import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
 import { Tabs } from "./Tabs";
 
 const TABS = [["people", "Osoby"], ["log", "Dziennik"]] as const;
@@ -76,7 +76,13 @@ function People({ query, setQuery, onOpen }: { query: string; setQuery: (q: stri
   );
 }
 
-const ACTIONS: Record<string, string> = { OPENED: "Podgląd konta" };
+const ACTIONS: Record<string, string> = {
+  OPENED: "Podgląd konta",
+  PLAN_CREATED: "Nowy plan",
+  PLAN_UPDATED: "Zmieniony plan",
+  PLAN_ACTIVATED: "Aktywny plan",
+  PLAN_DELETED: "Usunięty plan",
+};
 
 function Log() {
   const [entries, setEntries] = useState<AdminLogEntry[] | null>(null);
@@ -88,12 +94,13 @@ function Log() {
 
   if (error) return <Failed error={error} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />;
   if (!entries) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
-  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto." />;
+  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto albo zmienił plan." />;
   return (
     <ul className="gg-card gg-look-card list-none m-0 px-4 py-1">
       {entries.map((e, i) => (
         <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
-          <span className="block text-[14px] font-bold" style={text}>{ACTIONS[e.action] ?? e.action}: {e.subjectName ?? "usunięte konto"}</span>
+          <span className="block text-[14px] font-bold" style={text}>{e.subjectName ?? "Usunięte konto"}</span>
+          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{e.planName && `: ${e.planName}`}</span>
           <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
         </li>
       ))}
@@ -101,8 +108,8 @@ function Log() {
   );
 }
 
-/** "Panel admina" (ADR 107), stage 1: find a person and look at their plans and workouts. PWA only. */
-export function AdminPanel({ onBack }: { onBack: () => void }) {
+/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108). PWA only. */
+export function AdminPanel({ requestLeave, onBack }: { requestLeave: (action: () => void) => void; onBack: () => void }) {
   const [tab, setTab] = useState<"people" | "log">("people");
   const [query, setQuery] = useState("");
   const [person, setPerson] = useState<AdminUser | null>(null);
@@ -110,7 +117,19 @@ export function AdminPanel({ onBack }: { onBack: () => void }) {
   useBackLayer(person !== null, close, "inner");
   useViewScroll(person ? `admin-${person.userId}` : "admin", person ? 1 : 0);
 
-  if (person) return <PersonScreen person={person} onBack={close} />;
+  if (person) {
+    const { userId, firstName, lastName, email } = person;
+    return (
+      <ClientScreen
+        client={{ userId, firstName, lastName }}
+        api={personApi}
+        role="admin"
+        intro={<p className="m-0 -mt-2 mb-4 text-[13px] break-all" style={muted}>{email}</p>}
+        requestLeave={requestLeave}
+        onBack={close}
+      />
+    );
+  }
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Panel admina" onBack={onBack} />

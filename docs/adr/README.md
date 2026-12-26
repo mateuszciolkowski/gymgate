@@ -114,8 +114,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 105 | [The user's own photo of a machine, per exercise and gym](105-own-photo-of-a-machine.md) |
 | 106 | [Settings Say What They Do, in Plain Words](106-settings-in-plain-words.md) (partly supersedes 054) |
 | 107 | [The Admin Panel Lives in the PWA and Starts With Looking Only](107-admin-panel-inside-the-pwa.md) |
+| 108 | [An Admin Changes People's Plans With the Coach's Editor](108-admin-changes-plans.md) (partly supersedes 107) |
 
-Next free number: 108
+Next free number: 109
 
 ---
 
@@ -238,5 +239,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 105 | [Własne zdjęcie maszyny, osobno dla ćwiczenia i siłowni](105-own-photo-of-a-machine.md) |
 | 106 | [Ustawienia mówią prostymi słowami, co robią](106-settings-in-plain-words.md) (częściowo zastępuje 054) |
 | 107 | [Panel admina jest w PWA i na początek tylko pokazuje](107-admin-panel-inside-the-pwa.md) |
+| 108 | [Admin zmienia plany innych edytorem trenera](108-admin-changes-plans.md) (częściowo zastępuje 107) |
 
-Następny wolny numer: 108
+Następny wolny numer: 109

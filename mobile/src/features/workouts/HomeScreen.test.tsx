@@ -350,7 +350,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     const accept = jest.fn(() => setCoachNews([]));
     setCoachNews([{ id: "n1", coachName: "Mateusz Kowal" } as CoachNotice], accept);
     await renderThemed(<HomeScreen />);
-    expect(screen.getByText("Trener zmienił Twój plan")).toBeOnTheScreen();
+    expect(screen.getByText("Twój plan się zmienił")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("coach-accept-change"));
     expect(accept).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId("coach-change")).toBeNull();

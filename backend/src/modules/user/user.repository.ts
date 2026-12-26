@@ -1,6 +1,6 @@
 import { db } from "../../config/txContext.js";
 import prisma from '../../config/database.js'
-import type { Prisma } from '@prisma/client'
+import { Prisma } from '@prisma/client'
 
 export const findUserById = (id: string) => {
   return prisma.user.findUnique({
@@ -38,10 +38,13 @@ export const updateUser = (id: string, data: Prisma.UserUpdateInput) => {
   })
 }
 
-export const deleteUser = (id: string) => {
-  return prisma.user.delete({
-    where: { id },
-  })
+// The admin's log has no foreign keys: its entries stay for a year, but not the plans of a deleted account (ADR 108).
+export const deleteUser = async (id: string) => {
+  const [, user] = await prisma.$transaction([
+    prisma.adminLog.updateMany({ where: { subjectUserId: id }, data: { details: Prisma.DbNull } }),
+    prisma.user.delete({ where: { id } }),
+  ])
+  return user
 }
 
 // Everything the account owns, for the data export (RODO art. 15 and 20). No password hash.
