@@ -102,8 +102,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    link to the plan.
 7. **Starting a workout.** The active plan has the main button „Rozpocznij <today's day>”
    („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Zacznij z tym planem” instead, and the new-workout sheet lists
-   only own plans; „Zacznij z gotowego planu” on the Start screen before the first workout copies the whole built-in plan, every day of it,
-   under its name, or reuses that copy, makes it the active plan when none is, and starts on it, ADR 076): one tap creates a draft workout with the plan and its short name, or the full one when there is no
+   only own plans; without any own plan the Start screen asks a few questions and proposes a built-in plan, and „Wybieram ten plan” copies all its days,
+   makes it the active plan and does not start a workout yet, ADR 100): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
@@ -356,8 +356,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    planem.
 7. **Rozpoczęcie treningu.** Aktywny plan ma główny przycisk „Rozpocznij <dzisiejszy dzień>”
    („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
-   pokazuje tylko własne plany; „Zacznij z gotowego planu” na ekranie Start przed pierwszym treningiem kopiuje cały plan
-   wbudowany, ze wszystkimi dniami, pod jego nazwą albo używa tej kopii, ustawia go jako aktywny, gdy żadnego nie ma, i zaczyna na nim, ADR 076): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
+   pokazuje tylko własne plany; bez żadnego własnego planu ekran Start zadaje kilka pytań i proponuje plan wbudowany, a „Wybieram ten plan” kopiuje
+   wszystkie jego dni, ustawia go jako aktywny i nie zaczyna jeszcze treningu, ADR 100): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.
 

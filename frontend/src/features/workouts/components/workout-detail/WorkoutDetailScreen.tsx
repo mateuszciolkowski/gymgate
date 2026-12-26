@@ -537,7 +537,7 @@ export function WorkoutDetailScreen({
         onConfirm={() => void handleCompleteWorkout()}
         onClose={closeQuestion}
       />
-      <WorkoutSummaryModal summary={summary} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
+      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
     </>
   );
 }

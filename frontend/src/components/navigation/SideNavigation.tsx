@@ -1,3 +1,4 @@
+import { stepOfTab } from "@/utils/tour";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
@@ -41,7 +42,7 @@ function TrainButton({ workout, onClick }: { workout?: Workout | null; onClick: 
     return () => clearInterval(id);
   }, [running]);
   return (
-    <Button variant="secondary" fullWidth onClick={onClick} style={{ paddingInline: 6 }}>
+    <Button variant="secondary" fullWidth data-tour="train" onClick={onClick} style={{ paddingInline: 6 }}>
       {workout ? <span className="num-tabular leading-tight">Wróć<span className="max-[1399px]:sr-only"> do treningu</span> <span className="max-[1399px]:block">{elapsedText(workout, now)}</span></span> : "Trenuj"}
     </Button>
   );
@@ -72,6 +73,7 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
           return (
             <button
               key={item.id}
+              data-tour={stepOfTab(item.id)}
               type="button"
               aria-current={active ? "page" : undefined}
               onClick={() => onNavigate(item.id)}

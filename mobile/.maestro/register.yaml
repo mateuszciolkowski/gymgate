@@ -53,7 +53,10 @@ appId: com.gymgate.app
     visible: "Brak ukończonych treningów"
     timeout: 30000
 - assertVisible:
-    id: "starter-plan"
+    id: "plan-match"
+# The guide for a new user (ADR 100) takes the taps until it is skipped
+- tapOn:
+    id: "tour-skip"
 - tapOn:
     id: "top-menu"
 - tapOn:

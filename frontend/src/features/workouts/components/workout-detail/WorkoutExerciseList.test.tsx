@@ -48,11 +48,11 @@ describe("WorkoutExerciseList (#223)", () => {
   it("keeps a just-added exercise expanded when its temp id is swapped for the server id", () => {
     const { rerender } = render(<Harness items={[item({})]} />);
     fireEvent.click(screen.getByText("Wyciskanie sztangi"));
-    expect(screen.getByText("Wpisz sam")).toBeTruthy();
+    expect(screen.getByText("Wpisz wynik")).toBeTruthy();
 
     // The server answered (directly, from the sync queue or a refresh): new id, same clientId.
     rerender(<Harness items={[item({ id: "srv-item-1" })]} />);
-    expect(screen.getByText("Wpisz sam")).toBeTruthy();
+    expect(screen.getByText("Wpisz wynik")).toBeTruthy();
   });
 
   it("keeps a just-added set's editor open when the set's temp id is swapped for the server id", () => {
@@ -105,7 +105,7 @@ describe("exercises of a workout (ADR 080)", () => {
     const set = { id: "s1", itemId: "a", setNumber: 1, weight: "67.5", repetitions: 8, createdAt: "", updatedAt: "" };
     render(<Harness items={[{ ...items[0]!, sets: [set] }]} />);
     fireEvent.click(screen.getByText("Ćwiczenie a"));
-    expect(screen.getByRole("heading", { name: "Seria 2" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Seria 2 z 3" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Edytuj serię 1: 67,5 kg × 8" }));
     expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("67,5");
   });

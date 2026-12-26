@@ -30,7 +30,7 @@ while IFS= read -r seg; do
     remote=$(awk '{print $3}' <<<"$seg")
     files=${BACKUP_GUARD_PR_FILES-$(git diff --name-only "$remote/main" HEAD 2>/dev/null || echo backend/prisma/schema.prisma)}
     grep -qE "$schema" <<<"$files" && reason="push to main that changes the database schema"
-  elif grep -qE '^(prisma +(migrate +(deploy|reset|dev|resolve)|db +(push|execute|seed))|npm +run( +--prefix +[^ ]+)? +(prisma:(deploy|migrate)|seed(:plans)?|start:(prod|railway))( |$)|make( +-C +[^ ]+)? +(migrate|migrate-dev|migrate-reset|seed|docker-migrate|docker-seed)( |$)|tsx +[^ ]*(prisma/seed|scripts/[^ ]*(seed|backfill|restore|import)))' <<<"$seg"; then
+  elif grep -qE '^(prisma +(migrate +(deploy|reset|dev|resolve)|db +(push|execute|seed))|npm +run( +--prefix +[^ ]+)? +(prisma:(deploy|migrate)|seed(:plans)?|start:(prod|railway))( |$)|make( +-C +[^ ]+)? +(migrate|migrate-dev|migrate-reset|seed|docker-migrate|docker-seed)( |$)|tsx +[^ ]*(prisma/seed|scripts/[^ ]*(seed|backfill|restore|import|add-builtin)))' <<<"$seg"; then
     reason="command that writes to the database"
   fi
 done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$cmd")

@@ -5,7 +5,9 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "../icons";
+import { stepOfTab } from "@/domain/tour";
 import { BAR_TABS, type TabId } from "./tabs";
+import { tourTarget } from "./tourTargets";
 
 interface BottomBarProps {
   activeTab: TabId | null;
@@ -55,11 +57,13 @@ export function BottomBar({
     const mark = active ? indicator : "color";
     if (mark === "fill") color = iconColor = c.onAccent;
     // Plates: the bar's five slots (centre button = 3) take the plate colours in order.
+    const stop = stepOfTab(tab.id);
     const plate = mark === "plates" ? PLATES[index < 2 ? index : index + 1] : null;
     if (plate) iconColor = plate.fg;
     return (
       <Pressable
         key={tab.id}
+        {...(stop && tourTarget(stop))}
         accessibilityRole="tab"
         accessibilityLabel={tab.label}
         accessibilityState={{ selected: active }}
@@ -110,6 +114,7 @@ export function BottomBar({
           <View style={styles.side}>{BAR_TABS.slice(0, 2).map((t, i) => renderTab(t, i))}</View>
           {workoutPill ?? (
             <Pressable
+              {...tourTarget("train")}
               accessibilityRole="button"
               accessibilityLabel="Trenuj: nowy trening"
               testID="bar-new-workout"

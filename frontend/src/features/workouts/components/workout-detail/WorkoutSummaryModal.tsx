@@ -1,13 +1,17 @@
-import { memo } from "react";
+import { memo, useState } from "react";
 import { Modal, Button } from "@/components/ui";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
 import { setsWord } from "@/utils/plural";
+import { shareCard, type ShareWorkout } from "@/utils/shareCard";
+import { shareWorkout } from "@/utils/shareWorkout";
+import { showToast } from "@/utils/toast";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
+  workout: ShareWorkout;
   /** "Gotowe", the close button, Escape and a backdrop click all end here. */
   onClose: () => void;
   /** "Wróć do treningu": the workout is in progress again (ADR 089). */
@@ -31,10 +35,20 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 }
 
 /** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
-export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
+export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
+  const [sharing, setSharing] = useState(false);
   if (!summary) return null;
   const { totals } = summary;
   const cheer = summaryCheer(totals, summary.plan);
+  const share = async () => {
+    setSharing(true);
+    try {
+      await shareWorkout(shareCard(workout, summary), workout.date);
+    } catch {
+      showToast("Nie udało się udostępnić treningu");
+    }
+    setSharing(false);
+  };
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
       <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
@@ -94,6 +108,11 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
             Gotowe
           </Button>
+          {totals.sets > 0 && (
+            <Button variant="secondary" size="md" fullWidth disabled={sharing} onClick={() => void share()}>
+              Udostępnij
+            </Button>
+          )}
           <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie..." onClick={onReopen}>
             Wróć do treningu
           </Button>

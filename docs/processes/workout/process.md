@@ -76,7 +76,7 @@ first and sends its changes when it is online.
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) in one panel at
    the bottom of the screen with −/+, digits instead of the phone keyboard and "Zapisz serię" (#262, ADR 094; the digits in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
-   values it opens the editor. "Wpisz sam" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
+   values it opens the editor. "Wpisz inny wynik" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
    set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Sugestie progresu" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
@@ -215,12 +215,13 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
   the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
   last session on that machine the client asks once per item "Zmieniłeś maszynę?".
-- The exercise card in a running workout shows the choice before the next set (#333, ADR 047):
-  "Jak ostatnio" (from the second set only the values of the previous one, ADR 097), "Sugerowane" (only when the progression assistant proposes something different)
-  and "Wpisz sam"; the first two save in one tap, nothing is pre-selected (client-side only,
-  `setChoices`, fixture `shared/parity/readySet.json`). Above the choices the assistant says what
-  to add today and why before the first set, and one short line after a set done as suggested
-  (ADR 097, `progressTip`, fixture `shared/parity/progressTip.json`). For a machine item with a weight hint the
+- The exercise card in a running workout shows the choice before the next set (ADR 101):
+  "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
+  more it is (only when the progression assistant proposes more; "Lżej" after a suggested weight
+  got too heavy) save in one tap, nothing is pre-selected; "Wpisz inny wynik" below opens the editor
+  (client-side only, `setChoices` and `progressTip`, fixtures `shared/parity/readySet.json` and
+  `progressTip.json`). One plain line under "Seria 2 z 3" gives the last session before the first
+  set and how many more after a set done as suggested. For a machine item with a weight hint the
   client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
   (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
   changes.
@@ -340,7 +341,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je w jednym panelu
    na dole ekranu z −/+, cyframi zamiast klawiatury telefonu i „Zapisz serię” (#262, ADR 094; cyfry w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
-   wartości otwiera edytor. „Wpisz sam” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). Bez znanego ciężaru pole jest puste, a zapis o niego prosi; 0 trzeba wpisać, poza dodatkowym obciążeniem w ćwiczeniu z masą ciała (ADR 091). „kg | lb” w edytorze przełącza maszynę
+   wartości otwiera edytor. „Wpisz inny wynik” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). Bez znanego ciężaru pole jest puste, a zapis o niego prosi; 0 trzeba wpisać, poza dodatkowym obciążeniem w ćwiczeniu z masą ciała (ADR 091). „kg | lb” w edytorze przełącza maszynę
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg
    (ADR 085); Ustawienia → Trening → „Jednostki” pokazują maszyny w lb i wybierają jednostkę statystyk (ADR 086). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
@@ -479,12 +480,13 @@ brakujący 404.
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
   treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „Zmieniłeś maszynę?”.
-- Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (#333, ADR 047):
-  „Jak ostatnio” (od drugiej serii same liczby z poprzedniej, ADR 097), „Sugerowane” (tylko gdy asystent progresji proponuje coś innego) i „Wpisz
-  sam”; pierwsze dwa zapisują jednym dotknięciem, nic nie jest zaznaczone (tylko po stronie
-  klienta, `setChoices`, fixture `shared/parity/readySet.json`). Nad wyborami asystent mówi przed
-  pierwszą serią, co dziś dołożyć i dlaczego, a po serii zrobionej jak w propozycji pokazuje jedną
-  krótką linijkę (ADR 097, `progressTip`, fixture `shared/parity/progressTip.json`). Przy pozycji maszynowej z
+- Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
+  „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile
+  więcej (tylko gdy asystent progresji proponuje więcej; „Lżej”, gdy sugerowany ciężar okazał się
+  za duży) zapisują jednym dotknięciem, nic nie jest zaznaczone; „Wpisz inny wynik” niżej otwiera
+  edytor (tylko po stronie klienta, `setChoices` i `progressTip`, fixture `shared/parity/readySet.json`
+  i `progressTip.json`). Jedna zwykła linijka pod „Seria 2 z 3” podaje ostatni trening przed pierwszą
+  serią, a po serii zrobionej jak w propozycji, ile jeszcze razy. Przy pozycji maszynowej z
   podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
   ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
   na serwerze się nie zmienia.

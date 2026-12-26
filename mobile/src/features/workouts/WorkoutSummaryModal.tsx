@@ -1,14 +1,18 @@
+import { useRef, useState } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration, setsWord } from "@/domain/formatters";
+import { shareCard, type ShareWorkout } from "@/domain/shareCard";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
-import { Button, Modal, MuscleMapToggle } from "@/ui";
+import { Button, Modal, MuscleMapToggle, showToast } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
+import { ShareCard, type ShareCardHandle } from "./ShareCard";
 
 interface Props {
   summary: WorkoutSummary | null;
+  workout: ShareWorkout;
   /** "Gotowe", the close button, Android back and a backdrop tap all end here. */
   onClose: () => void;
   /** "Wróć do treningu": the workout is in progress again (ADR 089). */
@@ -18,12 +22,23 @@ interface Props {
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
 /** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal): praise (#225), time, reps and the exercises. Data comes from the local DB. */
-export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
+export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Props) {
+  const picture = useRef<ShareCardHandle>(null);
+  const [sharing, setSharing] = useState(false);
   const { theme, display } = useTheme();
   const c = theme.colors;
   if (!summary) return null;
   const { totals } = summary;
   const cheer = summaryCheer(totals, summary.plan);
+  const share = async () => {
+    setSharing(true);
+    try {
+      await picture.current?.share();
+    } catch {
+      showToast("Nie udało się udostępnić treningu");
+    }
+    setSharing(false);
+  };
   const stats: Array<[string, string, string]> = [
     ["summary-duration", "Czas", fmtDuration(summary.durationSeconds)],
     ["summary-reps", "Powtórzenia", String(totals.reps)],
@@ -81,6 +96,14 @@ export function WorkoutSummaryModal({ summary, onClose, onReopen }: Props) {
       <Button fullWidth testID="workout-summary-done" onPress={onClose}>
         Gotowe
       </Button>
+      {totals.sets > 0 ? (
+        <>
+          <ShareCard ref={picture} shapes={shareCard(workout, summary)} date={workout.date} />
+          <Button fullWidth variant="secondary" testID="workout-summary-share" style={styles.reopen} disabled={sharing} onPress={() => void share()}>
+            Udostępnij
+          </Button>
+        </>
+      ) : null}
       <Button fullWidth variant="secondary" testID="workout-summary-reopen" style={styles.reopen} onPress={onReopen}>
         Wróć do treningu
       </Button>

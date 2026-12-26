@@ -9,6 +9,7 @@ import { logoutWithPrompt } from "@/features/auth";
 import { useCoachNews, useIsCoach } from "@/features/coach";
 import { DownloadScreen } from "@/features/sync/DownloadScreen";
 import { FeedbackModal, useShake } from "@/features/feedback";
+import { TourGuide } from "@/features/tour";
 import { StatusFrame } from "@/features/sync/StatusFrame";
 import { useDbOptional, useSession } from "@/providers";
 import { useTheme } from "@/theme";
@@ -37,6 +38,7 @@ function Shell() {
   const { theme } = useTheme();
   const { state, logout, session } = useSession();
   const active = useActiveWorkout();
+  const pulled = useInitialPullDone();
   const router = useRouter();
   const isCoach = useIsCoach();
   const [feedbackScreen, setFeedbackScreen] = useState<string | null>(null);
@@ -65,6 +67,8 @@ function Shell() {
           <Stack.Screen name="exercise-picker" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>
       </StatusFrame>
+      {/* Before the first pull an old account looks new, so the guide waits for it. */}
+      {pulled ? <TourGuide active={active} /> : null}
       {active ? <AbandonedWorkoutDialog workout={active} /> : null}
       {feedbackScreen !== null ? (
         <FeedbackModal screen={feedbackScreen} send={(input) => session.sendFeedback(input)} onClose={() => setFeedbackScreen(null)} />

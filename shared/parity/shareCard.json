@@ -1,0 +1,192 @@
+{
+ "description": "ADR 104. texts: every text of shareCard(workout, summary) in order, without the fixed first one and the labels of the tiles. Dates at noon, so every time zone gives the same day.",
+ "cases": [
+  {
+   "name": "weights, body weight, a record, an exercise without sets left out",
+   "workout": {
+    "name": "FBW - Trening A",
+    "date": "2026-12-26T12:00:00.000Z"
+   },
+   "summary": {
+    "durationSeconds": 4320,
+    "exercises": [
+     {
+      "exerciseId": "1",
+      "name": "Przysiad <ze> sztangą & pas",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 62.5,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "2",
+      "name": "Podciąganie",
+      "sets": 4,
+      "reps": 36,
+      "bestWeight": 0,
+      "bestReps": 9
+     },
+     {
+      "exerciseId": "3",
+      "name": "Plank",
+      "sets": 0,
+      "reps": 0,
+      "bestWeight": null,
+      "bestReps": null
+     }
+    ],
+    "totals": {
+     "exercises": 3,
+     "sets": 7,
+     "reps": 60
+    },
+    "comparisons": {
+     "1": {
+      "record": true
+     }
+    }
+   },
+   "texts": [
+    "FBW - Trening A",
+    "26 grudnia 2026",
+    "1 h 12 min",
+    "2",
+    "7",
+    "Przysiad <ze> sztangą & pas",
+    "Rekord",
+    "62,5 kg × 8",
+    "Podciąganie",
+    "9 powt."
+   ]
+  },
+  {
+   "name": "too many exercises: the record at the end stays, the order too; long names are cut",
+   "workout": {
+    "name": "Bardzo długa nazwa treningu na górę ciała",
+    "date": "2026-01-02T12:00:00.000Z"
+   },
+   "summary": {
+    "durationSeconds": 1500,
+    "exercises": [
+     {
+      "exerciseId": "20",
+      "name": "Uginanie ramion z hantlami naprzemiennie stojąc",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "0",
+      "name": "A",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "1",
+      "name": "B",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "2",
+      "name": "C",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "3",
+      "name": "D",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "4",
+      "name": "E",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "5",
+      "name": "F",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "6",
+      "name": "G",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "7",
+      "name": "H",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     },
+     {
+      "exerciseId": "8",
+      "name": "I",
+      "sets": 3,
+      "reps": 24,
+      "bestWeight": 60,
+      "bestReps": 8
+     }
+    ],
+    "totals": {
+     "exercises": 10,
+     "sets": 30,
+     "reps": 240
+    },
+    "comparisons": {
+     "8": {
+      "record": true
+     }
+    }
+   },
+   "texts": [
+    "Bardzo długa nazwa treningu…",
+    "2 stycznia 2026",
+    "25 min",
+    "10",
+    "30",
+    "Uginanie ramion z hantlami naprz…",
+    "60 kg × 8",
+    "A",
+    "60 kg × 8",
+    "B",
+    "60 kg × 8",
+    "C",
+    "60 kg × 8",
+    "D",
+    "60 kg × 8",
+    "E",
+    "60 kg × 8",
+    "I",
+    "Rekord",
+    "60 kg × 8",
+    "i jeszcze 3 ćwiczenia"
+   ]
+  }
+ ],
+ "fileName": {
+  "date": "2026-01-02T12:00:00.000Z",
+  "expected": "gymgate-trening-2026-01-02.png"
+ }
+}

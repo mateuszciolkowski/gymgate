@@ -1,5 +1,5 @@
 {
-  "_comment": "Exercise search box: the query matches the name, another name of the exercise (aliases, #497: 'rdl', 'ohp', English names), a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, the most done first (uses: finished workouts per name, #505), then A-Z, but those whose name (or another name) holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them.",
+  "_comment": "Exercise search box: the query matches the name, another name of the exercise (aliases, #497: 'rdl', 'ohp', English names), a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, the most done first (uses: finished workouts per name, #505), then A-Z, but those whose name (or another name) holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them. tags: every built-in exercise with its English name, which must find it. tagSearch: all built-ins found by another name. Another name belongs to the same exercise only, never to a similar one.",
   "cases": [
     {
       "name": "Podciąganie",
@@ -167,6 +167,22 @@
         "CHEST"
       ],
       "query": "butterfly",
+      "expected": true
+    },
+    {
+      "name": "Uginanie",
+      "muscleGroups": [
+        "BICEPS"
+      ],
+      "query": "triceps",
+      "expected": false
+    },
+    {
+      "name": "Uginanie",
+      "muscleGroups": [
+        "BICEPS"
+      ],
+      "query": "bicpes",
       "expected": true
     }
   ],
@@ -510,6 +526,211 @@
         "Plank",
         "Brzuszki"
       ]
+    },
+    {
+      "name": "another name is weaker than the name itself, also when that exercise is done more often",
+      "query": "rdl",
+      "uses": {
+        "Martwy ciąg rumuński": 30
+      },
+      "exercises": [
+        {
+          "name": "Martwy ciąg rumuński",
+          "muscleGroups": [
+            "HAMSTRINGS"
+          ],
+          "primaryMuscleGroups": [
+            "HAMSTRINGS"
+          ]
+        },
+        {
+          "name": "RDL z gumą",
+          "muscleGroups": [
+            "HAMSTRINGS"
+          ],
+          "primaryMuscleGroups": [
+            "HAMSTRINGS"
+          ]
+        }
+      ],
+      "expected": [
+        "RDL z gumą",
+        "Martwy ciąg rumuński"
+      ]
     }
-  ]
+  ],
+  "tags": {
+    "Bayesian curl": "bayesian curl",
+    "Brzuszki klasyczne": "crunch",
+    "Brzuszki na ławce skośnej głową w dół": "decline sit up",
+    "Dead bug": "dead bug",
+    "Dipy na maszynie": "machine dips",
+    "Dipy na poręczach": "parallel bar dips",
+    "Face pulls": "face pulls",
+    "Farmer walk": "farmers walk",
+    "Francuskie wyciskanie hantli nad głowę": "dumbbell overhead triceps extension",
+    "Glute bridge": "glute bridge",
+    "Good morning": "good morning",
+    "Hack przysiad": "hack squat",
+    "Hip thrust ze sztangą": "barbell hip thrust",
+    "Hollow body hold": "hollow body hold",
+    "Kickback na wyciągu": "cable kickback",
+    "Krzyżowanie linek wyciągu": "cable crossover",
+    "Martwy ciąg jednonóż": "single leg deadlift",
+    "Martwy ciąg klasyczny": "deadlift conventional",
+    "Martwy ciąg rumuński": "romanian deadlift",
+    "Martwy ciąg sumo": "sumo deadlift",
+    "Nordic curls": "nordic curls",
+    "Nożyce": "leg scissors",
+    "Odwodzenie linki wyciągu jednorącz na tył barku": "single arm cable rear delt fly",
+    "Odwodzenie nogi na maszynie": "hip abduction machine",
+    "Odwrotne brzuszki": "reverse crunch",
+    "Pallof press na wyciągu": "pallof press",
+    "Peck deck (motylek)": "peck deck",
+    "Plank": "plank",
+    "Plank boczny": "side plank",
+    "Podciąganie na drążku nachwytem": "overhand pull up",
+    "Podciąganie na drążku podchwytem": "chin ups",
+    "Podciąganie na maszynie": "machine assisted pull up",
+    "Podciąganie z gumą oporową": "assisted pull up band",
+    "Pompki diamentowe": "diamond pushups",
+    "Pompki klasyczne": "push ups",
+    "Prostowanie nóg na maszynie": "leg extension",
+    "Prostowanie ramienia na wyciągu jednorącz": "single arm cable triceps extension",
+    "Prostowanie ramion na wyciągu": "cable triceps pushdown",
+    "Prostowanie ramion na wyciągu chwytem odwrotnym": "reverse grip triceps pushdown",
+    "Prostowanie ramion na wyciągu z liną": "triceps rope pushdown",
+    "Przysiad bułgarski na maszynie Smitha": "smith machine bulgarian split squat",
+    "Przysiad sumo": "sumo squat",
+    "Przysiady bułgarskie": "bulgarian split squat",
+    "Przysiady ze sztangą na plecach": "barbell back squat",
+    "Przywodzenie nóg na maszynie": "hip adduction machine",
+    "Pullover hantlem": "dumbbell pullover",
+    "Rollout z kółkiem z kolan": "ab wheel rollout",
+    "Rowerek": "bicycle crunch",
+    "Rozpiętki hantlami na ławce płaskiej": "flat bench dumbbell fly",
+    "Rozpiętki hantlami na ławce skośnej": "incline dumbbell fly",
+    "Rozpiętki na maszynie": "machine chest fly",
+    "Rozpiętki odwrotne na maszynie": "machine reverse fly",
+    "Russian twist": "russian twist",
+    "Scyzoryki": "v up",
+    "Skręty tułowia na wyciągu": "cable woodchopper",
+    "Skłony boczne z hantlem": "dumbbell side bend",
+    "Spięcia brzucha na maszynie": "ab crunch machine",
+    "Spięcia brzucha na wyciągu": "cable crunch",
+    "Step up": "step up",
+    "Uginanie hantli młotkowe": "hammer curl",
+    "Uginanie hantli na ławce skośnej": "incline dumbbell curl",
+    "Uginanie hantli naprzemiennie": "alternating dumbbell curl",
+    "Uginanie hantli siedząc": "seated dumbbell curl",
+    "Uginanie na modlitewniku": "preacher curl",
+    "Uginanie na wyciągu dolnym": "low cable curl",
+    "Uginanie nóg leżąc": "lying leg curl",
+    "Uginanie nóg siedząc": "seated leg curl",
+    "Uginanie sztangi łamanej": "ez bar curl",
+    "Unoszenie bokiem na maszynie": "machine lateral raise",
+    "Unoszenie bokiem na wyciągu": "cable side raise",
+    "Unoszenie hantli bokiem": "dumbbell lateral raise",
+    "Unoszenie hantli w opadzie": "bent over dumbbell raise",
+    "Unoszenie hantli w przód": "dumbbell front raise",
+    "Unoszenie kolan w podporze": "captains chair knee raise",
+    "Unoszenie kolan w zwisie": "hanging knee raise",
+    "Unoszenie nóg leżąc": "lying leg raise",
+    "Unoszenie nóg w zwisie": "hanging leg raise",
+    "Wiosłowanie T-bar (landmine)": "t bar row landmine",
+    "Wiosłowanie T-bar z podparciem klatki": "chest supported t bar row",
+    "Wiosłowanie focze hantlami na ławce skośnej": "chest supported incline dumbbell row",
+    "Wiosłowanie hantlem": "dumbbell row",
+    "Wiosłowanie na maszynie": "seated machine row",
+    "Wiosłowanie na wyciągu dolnym": "seated cable row",
+    "Wiosłowanie sztangą": "underhand barbell row",
+    "Wspięcia na palce siedząc": "seated calf raise",
+    "Wspięcia na palce stojąc": "standing calf raise",
+    "Wyciskanie francuskie hantlem": "dumbbell french press",
+    "Wyciskanie francuskie sztangą": "barbell french press",
+    "Wyciskanie hantli na ławce płaskiej": "dumbbell bench press",
+    "Wyciskanie hantli na ławce skośnej": "incline dumbbell press",
+    "Wyciskanie hantli nad głowę": "dumbbell overhead press",
+    "Wyciskanie na maszynie skos w dół": "machine decline press",
+    "Wyciskanie nad głowę na maszynie": "seated machine shoulder press",
+    "Wyciskanie sztangi na ławce płaskiej": "barbell bench press",
+    "Wyciskanie sztangi na ławce skośnej": "incline barbell bench press",
+    "Wyciskanie sztangi na ławce skośnej głową w dół": "decline barbell bench press",
+    "Wyciskanie sztangi nad głowę (OHP)": "barbell overhead press",
+    "Wyciskanie sztangi wąsko na ławce płaskiej": "close grip bench press",
+    "Wykroki z hantlami": "dumbbell lunges",
+    "Wykroki ze sztangą": "barbell lunges",
+    "Wyprosty ramion z linkami wyciągu dolnego nad głową": "overhead cable triceps extension",
+    "Wypychanie nóg na suwnicy": "leg press",
+    "Wypychanie łydek na suwnicy": "calf press",
+    "Wznosy barków (shrugs) ze sztangą": "barbell shrugs",
+    "Wznosy barków z hantlami": "dumbbell shrugs",
+    "Wznosy tułowia na ławce rzymskiej": "hyperextension",
+    "Zwijanie nadgarstków ze sztangą": "wrist curls",
+    "Ściąganie drążka wyciągu górnego": "lat pulldown",
+    "Ściąganie drążka wyciągu wąskim chwytem": "close grip lat pulldown",
+    "Ściąganie na maszynie (lat pulldown)": "machine lat pulldown"
+  },
+  "tagSearch": {
+    "rdl": [
+      "Martwy ciąg rumuński"
+    ],
+    "ohp": [
+      "Wyciskanie sztangi nad głowę (OHP)"
+    ],
+    "allahy": [
+      "Spięcia brzucha na wyciągu"
+    ],
+    "drwal": [
+      "Skręty tułowia na wyciągu"
+    ],
+    "v up": [
+      "Scyzoryki"
+    ],
+    "ab wheel": [
+      "Rollout z kółkiem z kolan"
+    ],
+    "captains chair": [
+      "Unoszenie kolan w podporze"
+    ],
+    "cgbp": [
+      "Wyciskanie sztangi wąsko na ławce płaskiej"
+    ],
+    "deska": [
+      "Plank",
+      "Plank boczny"
+    ],
+    "szrugsy": [
+      "Wznosy barków (shrugs) ze sztangą",
+      "Wznosy barków z hantlami"
+    ],
+    "split squat": [
+      "Przysiad bułgarski na maszynie Smitha",
+      "Przysiady bułgarskie"
+    ],
+    "skull crusher": [
+      "Wyciskanie francuskie hantlem",
+      "Wyciskanie francuskie sztangą"
+    ],
+    "leg press": [
+      "Wypychanie nóg na suwnicy"
+    ],
+    "butterfly": [
+      "Peck deck (motylek)",
+      "Rozpiętki na maszynie"
+    ],
+    "sit up": [
+      "Brzuszki klasyczne",
+      "Brzuszki na ławce skośnej głową w dół"
+    ],
+    "one arm row": [
+      "Wiosłowanie hantlem"
+    ],
+    "pompki na poreczach": [
+      "Dipy na poręczach"
+    ],
+    "polsztanga": [
+      "Wiosłowanie T-bar (landmine)"
+    ]
+  }
 }

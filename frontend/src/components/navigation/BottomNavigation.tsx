@@ -1,5 +1,6 @@
 import { cloneElement, memo, useCallback, useEffect, useState, type ReactElement, type SVGProps } from "react";
 import type { TabType, Workout } from "@/types";
+import { stepOfTab } from "@/utils/tour";
 import { fmtTimer } from "@/utils/formatDuration";
 import { computeWorkoutElapsed } from "@/utils/workoutTimer";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
@@ -101,6 +102,7 @@ function WorkoutTimerPill({ onClick, workout }: { onClick: () => void; workout: 
     <button
       onClick={onClick}
       className={centerButtonClass}
+      data-tour="train"
       aria-label="Wróć: kontynuuj trening"
     >
       <span
@@ -140,6 +142,7 @@ export const BottomNavigation = memo(function BottomNavigation({
         key={tab.id}
         onClick={() => handleTabChange(tab.id)}
         className="gg-nav-tab relative flex flex-col items-center justify-center gap-0.5 shrink-0 min-w-11 h-11 px-0 bg-transparent border-none cursor-pointer transition-transform active:scale-95"
+        data-tour={stepOfTab(tab.id)}
         data-pos={i < 2 ? i + 1 : i + 2}
         aria-current={isActive ? "page" : undefined}
       >
@@ -165,7 +168,7 @@ export const BottomNavigation = memo(function BottomNavigation({
         {activeWorkout ? (
           <WorkoutTimerPill onClick={onAddWorkout} workout={activeWorkout} />
         ) : (
-          <button onClick={onAddWorkout} className={centerButtonClass} aria-label="Trenuj: nowy trening">
+          <button onClick={onAddWorkout} data-tour="train" className={centerButtonClass} aria-label="Trenuj: nowy trening">
             <span
               className="flex items-center justify-center w-11 h-11 shrink-0 rounded-full text-[var(--gg-on-accent)]"
               style={{ background: "var(--gg-btn-bg)", boxShadow: "0 2px 10px rgba(0,0,0,0.3)" }}

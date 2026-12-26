@@ -1569,3 +1569,12 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   .text-label, .text-\[12px\] { font-size: 13px; }
   .text-\[13px\] { font-size: 14px; }
 }
+
+/* Exercise photos (#551): all of them whole on the screen. 156px: the window's margins, padding and a two-line title; 26px: a photo's label; 12px: the gap. */
+.gg-photos img {
+  max-width: 100%;
+  max-height: calc((100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 144px - var(--gg-photo-count) * 38px) / var(--gg-photo-count));
+}
+@media (min-width: 768px) {
+  .gg-photos img { max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 182px); }
+}

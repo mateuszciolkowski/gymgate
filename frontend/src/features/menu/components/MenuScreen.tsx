@@ -11,6 +11,11 @@ import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
 import { applyPwaUpdate, checkForPwaUpdate, subscribePwaUpdate, type PwaUpdateCheck } from "@/utils/pwaUpdate";
+import { TOUR_TOPICS, type TourTopic } from "@/utils/tour";
+
+const TOUR_ICON = (
+  <svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>
+);
 
 const REFRESH_CONFIRM = "Pobrać świeże dane z serwera i zaktualizować lokalną bazę?";
 const VERSION_TEXT = `Wersja ${__APP_VERSION__} · ${__APP_BUILD_DATE__}`;
@@ -28,9 +33,11 @@ interface MenuScreenProps {
   onOpenAccount: () => void;
   onOpenTraining: () => void;
   onOpenClients: () => void;
+  /** Starts a tutorial (ADR 100). */
+  onRunTour: (topic: TourTopic) => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients, onRunTour }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts, isOnline } = useData();
@@ -146,6 +153,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
             desc="Pobierz wszystko od nowa"
             onClick={() => setAskRefresh(true)}
           />
+        </SettingsSection>
+
+        <SettingsSection title="Samouczek">
+          {TOUR_TOPICS.map((t) => (
+            <SettingsRow key={t.id} icon={TOUR_ICON} label={t.label} desc={t.desc} onClick={() => onRunTour(t.id)} />
+          ))}
         </SettingsSection>
 
         <SettingsSection title="Aplikacja">

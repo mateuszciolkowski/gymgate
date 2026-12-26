@@ -1,9 +1,10 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
+import type { tourTarget } from "./navigation/tourTargets";
 import { HIT_SLOP_Y } from "./touch";
 
 interface Props<T extends string> {
-  options: readonly { id: T; label: string }[];
+  options: readonly { id: T; label: string; /** Marks the option for the guide. */ props?: ReturnType<typeof tourTarget> }[];
   value: T;
   onChange: (id: T) => void;
   /** Of the strip; an option gets `<testID>-<id>`. */
@@ -34,6 +35,7 @@ export function Segments<T extends string>({ options, value, onChange, testID, q
         return (
           <Pressable
             key={v.id}
+            {...v.props}
             hitSlop={HIT_SLOP_Y}
             accessibilityRole="tab"
             accessibilityState={{ selected: on }}

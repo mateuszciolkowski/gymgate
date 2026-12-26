@@ -3,56 +3,55 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { prismaMock, repo } = vi.hoisted(() => ({
   prismaMock: {
     exercise: { findMany: vi.fn() },
-    workoutPlan: { findMany: vi.fn(), delete: vi.fn() },
+    workoutPlan: { findMany: vi.fn(), delete: vi.fn(), deleteMany: vi.fn() },
   },
   repo: { create: vi.fn(), update: vi.fn(), startNewVersion: vi.fn() },
 }));
 vi.mock("../src/config/database.js", () => ({ default: prismaMock }));
 vi.mock("../src/modules/plan/plan.repository.js", () => ({ PlanRepository: class { constructor() { return repo; } } }));
 
-import { builtinDay, planDefinitions, seedWorkoutPlans } from "./seedWorkoutPlans.js";
+import { loadBuiltinSnapshot } from "./builtinSnapshot.js";
+import { builtinDays, planPrograms, seedWorkoutPlans } from "./seedWorkoutPlans.js";
 
 describe("seedWorkoutPlans", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    const names = [...new Set(planDefinitions.flatMap((p) => p.versions.flat()))];
-    prismaMock.exercise.findMany.mockResolvedValue(names.map((name) => ({ id: name, name, creatorUserId: null })));
+    const names = [...new Set(builtinDays.flatMap((d) => d.exercises))];
+    prismaMock.exercise.findMany.mockResolvedValue(names.map((name) => ({ id: name, name })));
     prismaMock.workoutPlan.findMany.mockResolvedValue([]);
-    repo.create.mockImplementation(async (d: { name: string }) => ({ id: d.name }));
   });
 
-  it("tags each built-in plan with its audience by name (ADR 058)", async () => {
-    await seedWorkoutPlans();
-    const audience = Object.fromEntries(repo.create.mock.calls.map(([d]) => [d.name, d.audience]));
-    expect(audience["FBW Mężczyzna - Trening A"]).toBe("MALE");
-    expect(audience["FBW Kobieta - Trening A"]).toBe("FEMALE");
+  it("has three plans for men and three for women, with unique day names and no repeated exercise in a day", () => {
+    expect(planPrograms.map((p) => p.audience).sort()).toEqual(["FEMALE", "FEMALE", "FEMALE", "MALE", "MALE", "MALE"]);
+    expect(new Set(builtinDays.map((d) => d.name)).size).toBe(builtinDays.length);
+    for (const d of builtinDays) expect(new Set(d.exercises).size, d.name).toBe(d.exercises.length);
   });
 
-  it("groups FBW plans into two plans with days A/B/C, same programId as the migration (ADR 065)", async () => {
+  it("uses only exercises of the committed catalogue", () => {
+    const catalogue = new Set(loadBuiltinSnapshot()!.map((e) => e.name));
+    expect(builtinDays.flatMap((d) => d.exercises).filter((n) => !catalogue.has(n))).toEqual([]);
+  });
+
+  it("creates every day in its plan, with the programId of the migration (ADR 065) and the starter names of installed apps", async () => {
     await seedWorkoutPlans();
     const rows = repo.create.mock.calls.map(([d]) => d);
+    expect(rows).toHaveLength(builtinDays.length);
     const women = rows.filter((d) => d.programName === "FBW Kobieta");
-    expect(women.map((d) => [d.dayName, d.dayOrder])).toEqual([["Trening A", 0], ["Trening B", 1], ["Trening C", 2]]);
-    expect(new Set(women.map((d) => d.programId)).size).toBe(1);
-    // md5('gymgate-builtin-program:FBW Kobieta')::uuid, as in migration 20261220150000_add_plan_days
-    expect(builtinDay("FBW Kobieta - Trening B").programId).toBe(women[0].programId);
-    expect(rows.find((d) => d.programName === "FBW Mężczyzna")!.programId).not.toBe(women[0].programId);
-    expect(builtinDay("Mój plan")).toEqual({});
+    expect(women.map((d) => [d.name, d.dayName, d.dayOrder, d.audience])).toEqual([
+      ["FBW Kobieta - Trening A", "Trening A", 0, "FEMALE"],
+      ["FBW Kobieta - Trening B", "Trening B", 1, "FEMALE"],
+      ["FBW Kobieta - Trening C", "Trening C", 2, "FEMALE"],
+    ]);
+    // Prefix of md5('gymgate-builtin-program:FBW Kobieta')::uuid, as in the shared database.
+    expect(women.every((d) => d.programId.startsWith("f82ec937-"))).toBe(true);
+    expect(rows.find((d) => d.name === "FBW Mężczyzna - Trening A")!.programId).toMatch(/^6c5d48b3-/);
   });
 
-  it("starts a new version before each later version, so a fresh plan has versions 1..N", async () => {
-    const plan = planDefinitions.find((p) => p.versions.length > 1)!;
+  it("never deletes or changes a plan that is there, also one it does not know", async () => {
+    prismaMock.workoutPlan.findMany.mockResolvedValue([{ name: "Stary gotowy plan" }, ...builtinDays.map((d) => ({ name: d.name }))]);
     await seedWorkoutPlans();
-
-    const calls = repo.startNewVersion.mock.calls.filter(([id]) => id === plan.name);
-    const updates = repo.update.mock.calls.filter(([id]) => id === plan.name);
-    expect(calls).toHaveLength(plan.versions.length - 1);
-    expect(updates).toHaveLength(plan.versions.length - 1);
-    // Each update lands on the version just started.
-    for (let i = 0; i < updates.length; i++) {
-      const started = repo.startNewVersion.mock.invocationCallOrder[repo.startNewVersion.mock.calls.indexOf(calls[i]!)]!;
-      const updated = repo.update.mock.invocationCallOrder[repo.update.mock.calls.indexOf(updates[i]!)]!;
-      expect(started).toBeLessThan(updated);
+    for (const m of [repo.create, repo.update, repo.startNewVersion, prismaMock.workoutPlan.delete, prismaMock.workoutPlan.deleteMany]) {
+      expect(m).not.toHaveBeenCalled();
     }
   });
 });

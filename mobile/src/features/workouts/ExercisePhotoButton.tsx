@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Image } from "expo-image";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { initialWindowMetrics } from "react-native-safe-area-context";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { API_BASE } from "@/api/config";
 import { resolvePhotoUrl } from "@/domain/photoCache";
@@ -16,6 +17,18 @@ const STAGE_LABELS: Record<string, string> = {
   MIDDLE: "Pozycja pośrednia",
   END: "Pozycja końcowa",
 };
+
+/** The window around the photos: its margins, padding, border and title; then a photo's label and the gap to the next one. */
+const WINDOW_CHROME = 126;
+const LABEL_HEIGHT = 24;
+const GAP = 12;
+
+/** Side of a square photo with `count` of them whole on the screen, one under another, without scrolling (#551). */
+export function photoSide(window: { width: number; height: number }, insets: { top: number; bottom: number }, count: number): number {
+  const labels = count > 1 ? count * LABEL_HEIGHT + (count - 1) * GAP : 0;
+  const height = (window.height - insets.top - insets.bottom - WINDOW_CHROME - labels) / count;
+  return Math.floor(Math.min(window.width - 74, 406, height));
+}
 
 /**
  * "Pokaż zdjęcie" button plus its photo modal (PWA ExercisePhotoButton). Renders nothing without photos.
@@ -36,8 +49,10 @@ export function ExercisePhotoButton({
   const { theme } = useTheme();
   const c = theme.colors;
   const [open, setOpen] = useState(false);
+  const window = useWindowDimensions();
   if (!photos || photos.length === 0) return null;
   const sorted = sortPhotosByStage(photos);
+  const side = photoSide(window, initialWindowMetrics?.insets ?? { top: 0, bottom: 0 }, sorted.length);
   return (
     <>
       <Pressable
@@ -62,7 +77,7 @@ export function ExercisePhotoButton({
       <Modal isOpen={open} onClose={() => setOpen(false)} title={exerciseName}>
         <View style={styles.list}>
           {sorted.map((p) => (
-            <View key={p.id}>
+            <View key={p.id} style={styles.photo}>
               {photos.length > 1 ? (
                 <Text style={[styles.stage, { color: c.textMuted }]}>
                   {STAGE_LABELS[p.photoStage] ?? p.photoStage}
@@ -73,7 +88,7 @@ export function ExercisePhotoButton({
                 cachePolicy="disk"
                 accessibilityLabel={STAGE_LABELS[p.photoStage] ?? p.photoStage}
                 contentFit="contain"
-                style={[styles.image, { borderColor: c.border }]}
+                style={[styles.image, { width: side, height: side, borderColor: c.border }]}
               />
             </View>
           ))}
@@ -93,12 +108,13 @@ const styles = StyleSheet.create({
   },
   thumbnail: { borderWidth: 1, overflow: "hidden" },
   thumbnailImage: { width: "100%", height: "100%" },
-  list: { gap: 12 },
+  list: { gap: GAP },
+  photo: { alignItems: "center" },
   stage: {
     fontFamily: fonts.dmSans[600],
     fontSize: 12,
     lineHeight: 18,
     marginBottom: 6,
   },
-  image: { width: "100%", aspectRatio: 4 / 3, borderRadius: 12, borderWidth: 1 },
+  image: { borderRadius: 12, borderWidth: 1 },
 });

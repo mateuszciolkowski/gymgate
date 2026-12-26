@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { memo, type ReactNode, useMemo, useReducer, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { Button } from "@/components/ui";
@@ -7,12 +7,14 @@ import type { Exercise, WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
-import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
+import { setupDue, setupStorageKey } from "@/utils/firstSetup";
+import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
-import { StarterPlanCard } from "./StarterPlanCard";
+import { FirstSetupCard } from "./FirstSetupCard";
+import { PlanMatchCard } from "./PlanMatchCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
@@ -23,6 +25,8 @@ interface HomeScreenProps {
   /** Opens the new-workout sheet (the "Trenuj" flow). */
   onNewWorkout: () => void;
   onStartPlan: (plan: WorkoutPlan) => void;
+  /** Saves a built-in plan as the user's own, active one (ADR 100); false when it failed. */
+  onChoosePlan: (firstDay: WorkoutPlan) => Promise<boolean>;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
   /** "Trener zmienił Twój plan" (ADR 079). */
@@ -59,10 +63,10 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
- * starter plan or the favourite plans; then the
+ * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then the
  * achievements with today's weight and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans, coachNews }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -76,18 +80,28 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   );
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
+  // The plan is saved day by day: the survey stays until all of it is there, also after a failure, so it can be tried again.
+  const [choosing, setChoosing] = useState<"saving" | "failed" | null>(null);
+  const choosePlan = async (firstDay: WorkoutPlan) => {
+    setChoosing("saving");
+    setChoosing((await onChoosePlan(firstDay)) ? null : "failed");
+  };
   const active = useMemo(
-    () => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey),
-    [plans, user?.id, user?.activePlanKey],
+    () => activeGroup(ownPlans, user?.activePlanKey),
+    [ownPlans, user?.activePlanKey],
   );
+  const [, settingsAnswered] = useReducer((n: number) => n + 1, 0);
+  const setupKey = setupStorageKey(user?.id ?? "");
   const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
+  const homeGym = user?.defaultGymId ?? null;
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
-  }, [workouts, nextPlan, tracking, weightLog, today]);
-  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit, homeGym);
+  }, [workouts, nextPlan, tracking, weightLog, today, homeGym]);
+  const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
 
   if (isLoading) return null;
 
@@ -124,13 +138,22 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
             </p>
           )}
         </section>
-      ) : active ? (
+      ) : !choosing && setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (
+        <div className="mb-6">
+          <FirstSetupCard
+            onDone={() => {
+              saveDeviceFlag(setupKey);
+              settingsAnswered();
+            }}
+          />
+        </div>
+      ) : active && !choosing ? (
         <section className="mb-6" data-testid="active-plan">
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
         </section>
-      ) : workouts.length === 0 ? (
+      ) : ownPlans.length === 0 || choosing ? (
         <div className="mb-6">
-          <StarterPlanCard plans={plans} onStart={onStartPlan} onEmptyWorkout={onNewWorkout} />
+          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} />
         </div>
       ) : (
         <>

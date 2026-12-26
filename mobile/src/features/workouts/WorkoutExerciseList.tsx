@@ -7,7 +7,7 @@ import type { ExerciseStatsResult } from "@/domain/stats";
 import { isPlanSuperset, supersetDisplayOrder, supersetLabels, supersetRole } from "@/domain/superset";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { fonts, useTheme } from "@/theme";
-import { Button } from "@/ui";
+import { Button, tourTarget } from "@/ui";
 import { canAddAllFromPlan } from "@/domain/planNext";
 import type { ItemMachineView } from "@/domain/machineSetups";
 import { PAIR_GAP, SupersetFrame } from "./SupersetFrame";
@@ -107,7 +107,7 @@ export function WorkoutExerciseList({
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
             <>
               <Text style={[styles.noneHint, { color: c.textMuted }]}>Jak chcesz iść przez plan?</Text>
-              <View style={styles.noneActions}>
+              <View {...tourTarget("add")} style={styles.noneActions}>
                 {canAddAllFromPlan(items.length, planRemaining.count, isCompleted) ? (
                   <Button fullWidth testID="plan-empty-add-all" onPress={onAddAll}>
                     {`Dodaj wszystkie (${planRemaining.count})`}

@@ -70,7 +70,7 @@ describe("touch targets (#168)", () => {
 
   it("draft-set and exercise-card buttons have a >= 44 hit area", async () => {
     await renderThemed(card({ ...item, sets: [] }));
-    await fireEvent.press(screen.getByText("Wpisz sam"));
+    await fireEvent.press(screen.getByText("Wpisz wynik"));
     for (const id of ["draft-confirm", "draft-cancel", "item-more-1"]) expectTouchable(id);
   });
 

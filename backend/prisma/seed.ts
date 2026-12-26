@@ -1,11 +1,13 @@
 import prisma from "../src/config/database.js";
+import { assertLocalDatabase } from "./assertLocalDatabase.js";
 import { seedExercises } from "./seedExercises.js";
 import { seedWorkoutPlans } from "./seedWorkoutPlans.js";
 
 async function main() {
+  assertLocalDatabase();
   console.log("🌱 Seeding database...");
 
-  // Never delete users — seed only adds missing data (safe for production)
+  // Never delete users — the seed only adds missing data
   const existingUser = await prisma.user.findUnique({ where: { id: "1" } });
   if (!existingUser) {
     const testUser = await prisma.user.create({

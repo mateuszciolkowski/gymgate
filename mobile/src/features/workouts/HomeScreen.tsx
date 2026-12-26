@@ -1,5 +1,5 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useReducer, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getProfile } from "@/db/repositories";
@@ -13,14 +13,16 @@ import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
-import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
+import { setupDue, setupStorageKey } from "@/domain/firstSetup";
+import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/features/settings/progressionStore";
 import { loadWeightUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
-import { openOrStartFromPlan } from "./startFromPlan";
-import { StarterPlanCard } from "./StarterPlanCard";
+import { FirstSetupCard } from "./FirstSetupCard";
+import { PlanMatchCard } from "./PlanMatchCard";
+import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
@@ -28,7 +30,7 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the favourite plans; then the summary card
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then the summary card
  * and up to two quiet hints from the user's own data. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
@@ -50,15 +52,19 @@ export function HomeScreen() {
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
-  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
+  const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
+  const [, settingsAnswered] = useReducer((n: number) => n + 1, 0);
+  const setupKey = setupStorageKey(userId);
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
+  const homeGym = useDbQuery(useCallback((db: Db) => getProfile(db)?.defaultGymId ?? null, []));
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
-  }, [workouts, nextPlan, tracking, weights, today]);
-  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit, homeGym);
+  }, [workouts, nextPlan, tracking, weights, today, homeGym]);
+  const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
 
   const open = (id: string) => router.navigate({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");
@@ -68,6 +74,14 @@ export function HomeScreen() {
       open(act((ctx) => openOrStartFromPlan(ctx, plan)).id);
     } catch {
       showToast("Błąd tworzenia treningu");
+    }
+  };
+  // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.
+  const choosePlan = (firstDay: WorkoutPlan) => {
+    try {
+      act((ctx) => copyBuiltInPlan(ctx, firstDay));
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
     }
   };
 
@@ -119,13 +133,22 @@ export function HomeScreen() {
           <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
           {active && nextPlan ? <Text style={[styles.doneNext, { color: c.textMuted }]}>Następnym razem: {dayTitle(nextPlan)}</Text> : null}
         </View>
+      ) : setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (
+        <View style={styles.section}>
+          <FirstSetupCard
+            onDone={() => {
+              saveDeviceFlag(setupKey);
+              settingsAnswered();
+            }}
+          />
+        </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">
           <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
-      ) : workouts.length === 0 ? (
+      ) : ownPlans.length === 0 ? (
         <View style={styles.section}>
-          <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={newWorkout} />
+          <PlanMatchCard plans={builtinPlans} onChoose={choosePlan} onOpenPlans={() => router.navigate("/plans")} onEmptyWorkout={newWorkout} />
         </View>
       ) : (
         <View style={styles.section}>

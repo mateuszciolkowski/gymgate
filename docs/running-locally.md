@@ -39,7 +39,7 @@ If you connect directly to PostgreSQL without a pooler, both can be the same val
 
 ```bash
 make migrate   # prisma migrate deploy
-make seed      # optional – populates the DB with sample data
+make seed      # optional – built-in exercises and plans; local databases only (ADR 099)
 ```
 
 **4. Start the dev server**
@@ -149,7 +149,7 @@ make restart          # restart running container
 make migrate          # prisma migrate deploy (remote DB)
 make migrate-dev      # create new migration (dev)
 make migrate-reset    # reset DB and replay all migrations  ⚠ destroys data
-make seed             # seed the remote database
+make seed             # built-in exercises and plans; refuses a remote database (ADR 099)
 npm run --prefix backend exercises:snapshot   # read-only: write backend/prisma/data/builtinExercises.json from DATABASE_URL (#365)
 
 # DB – inside running container
@@ -194,3 +194,11 @@ The seed loads the built-in exercises from `backend/prisma/data/builtinExercises
 1. `npm run --prefix backend exercises:snapshot` (read-only; reads only built-in exercises and their photos, never plans, workouts or users).
 2. Review `git diff backend/prisma/data/builtinExercises.json`.
 3. Commit the file. The seed (`make seed`) then upserts by id and is idempotent.
+
+## New built-in exercises and plans on the shared database (ADR 099)
+
+Add them to `backend/prisma/data/builtinExercises.json` or `planPrograms` in `backend/prisma/seedWorkoutPlans.ts`, then, with `DATABASE_URL` of the shared database:
+
+1. `npx tsx scripts/add-builtin-content.ts` in `backend/`: a dry run that changes nothing and lists what it would do.
+2. The same with `--commit`, after a backup (`backup-guard` makes one). It rolls back when any existing row other than the built-in FBW would change.
+3. Photos separately, with the `exercise-photos` skill. Refresh the snapshot only after this, or the new exercises drop out of the file.

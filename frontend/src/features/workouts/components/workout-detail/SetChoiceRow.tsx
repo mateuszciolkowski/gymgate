@@ -1,51 +1,98 @@
+import type { ProgressTip } from "@/utils/progressTip";
 import type { ReadyValues } from "@/utils/readySet";
-import { weightText, type WeightUnit } from "@/utils/weightUnit";
+import { formatNumber } from "@/utils/numberFormat";
+import { fromKg, type WeightUnit } from "@/utils/weightUnit";
 
 interface SetChoiceRowProps {
-  /** The set about to be added: "Seria 3". */
+  /** The set about to be added and how many are planned: "Seria 2 z 3". */
   setNumber: number;
-  /** "Jak ostatnio", from the second set only the values of the previous one (ADR 097); null when nothing is known. */
+  limit: number;
+  /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
-  /** "Sugerowane"; null unless the assistant proposes something different from `last`. */
-  suggested: ReadyValues | null;
-  onPickLast: () => void;
-  onPickSuggested: () => void;
+  /** The line under the heading and the second button (ADR 101). */
+  tip: ProgressTip;
+  onPick: (values: ReadyValues) => void;
   onOwn: () => void;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
 }
 
-const values = (v: ReadyValues, unit: WeightUnit) => `${weightText(v.weight, unit)} × ${v.reps}`;
+const UNIT = "text-[13px] font-medium";
 
-/** The choice before a new set (#333, ADR 047): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
-export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSuggested, onOwn, unit = "kg" }: SetChoiceRowProps) {
-  const button = (testId: string, label: string, sub: string | null, onClick: () => void) => (
+/** "60 kg × 8"; without a load only the reps. */
+function Values({ weight, reps, unit }: ReadyValues & { unit: WeightUnit }) {
+  const sub = { color: "var(--gg-text-sub)" };
+  return (
+    <span className="text-[17px] leading-6 font-extrabold whitespace-nowrap num-tabular">
+      {Number(weight) > 0 ? (
+        <>
+          {formatNumber(fromKg(Number(weight), unit))} <span className={UNIT} style={sub}>{unit} ×</span> {reps}
+        </>
+      ) : (
+        <>
+          {reps} <span className={UNIT} style={sub}>powt.</span>
+        </>
+      )}
+    </span>
+  );
+}
+
+/** The choice before a new set (ADR 101): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
+export function SetChoiceRow({ setNumber, limit, last, tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
+  const { line, second } = tip;
+  const option = (testId: string, label: string, more: string | null, values: ReadyValues) => (
     <button
-      key={testId}
       type="button"
       data-testid={testId}
-      aria-label={sub ? undefined : `Zapisz ${label}`}
-      onClick={onClick}
-      className="flex-1 min-w-0 min-h-[60px] rounded-xl px-1 py-2 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-[0.98]"
+      onClick={() => onPick(values)}
+      className="flex-1 min-w-0 min-h-[76px] rounded-xl px-1.5 py-2.5 flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-all active:scale-[0.98]"
       style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
     >
-      <span className="text-[14px] leading-[18px] font-bold num-tabular">{label}</span>
-      {sub && (
-        <span className="text-[12px] font-medium num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          {sub}
-        </span>
-      )}
+      <span className="text-[12px] leading-4 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+        {label}
+        {more && <b style={{ color: "var(--gg-a2)" }}> {more}</b>}
+      </span>{" "}
+      <Values {...values} unit={unit} />
     </button>
   );
+  const known = last || second;
   return (
-    <div className="flex flex-col gap-2 py-2">
-      <h4 className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>
-        Seria {setNumber}
-      </h4>
-      <div data-testid="set-choices" className="flex gap-2 w-full">
-        {last && (setNumber > 1 ? button("set-choice-last", values(last, unit), null, onPickLast) : button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast))}
-        {suggested && button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested)}
-        {button("set-choice-own", "Wpisz sam", `${unit} × powt.`, onOwn)}
+    <div className="flex flex-col pt-3.5" style={{ borderTop: "1px solid var(--gg-border)" }}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h4 className="m-0 text-[14px] leading-5 font-bold num-tabular" style={{ color: "var(--gg-text)" }}>
+          Seria {setNumber} z {limit}
+        </h4>
+        {known && setNumber === 1 && (
+          <span className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
+            Dotknij, żeby zapisać
+          </span>
+        )}
+      </div>
+      {line && (
+        <p role="status" data-testid="progress-tip" className="m-0 mt-0.5 text-[13px] leading-[18px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+          {line}
+        </p>
+      )}
+      <div data-testid="set-choices" data-tour="set" className="flex flex-col gap-2 mt-2.5">
+        {known && (
+          <div className="flex gap-2">
+            {last && option("set-choice-last", "Powtórz", null, last)}
+            {second && option("set-choice-suggested", second.label, second.more, second.values)}
+          </div>
+        )}
+        <button
+          type="button"
+          data-testid="set-choice-own"
+          onClick={onOwn}
+          className={`w-full rounded-xl flex items-center justify-center gap-2 text-[14px] cursor-pointer transition-all active:scale-[0.98] ${known ? "min-h-[48px] border-0 bg-transparent font-semibold" : "min-h-[56px] font-bold"}`}
+          style={known ? { color: "var(--gg-text-sub)" } : { background: "var(--gg-surface2)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
+        >
+          <svg className="gg-icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
+          {known ? "Wpisz inny wynik" : "Wpisz wynik"}
+        </button>
       </div>
     </div>
   );

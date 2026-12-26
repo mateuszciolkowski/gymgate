@@ -29,3 +29,4 @@ export { BarLabel, barStyles, useBarClearance } from "./navigation/BottomBar";
 export { useGoToTab } from "./navigation/useGoToTab";
 export { successHaptic, tapHaptic } from "./haptics";
 export { MuscleMap, MuscleMapToggle, MusclesToggle, WorkoutMuscleMap } from "./MuscleMap";
+export { onTourTargetUsed, tourNode, tourTarget, type TourNode } from "./navigation/tourTargets";

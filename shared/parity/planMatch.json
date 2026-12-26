@@ -1,0 +1,524 @@
+{
+ "description": "The plan survey on Start (ADR 100). planOptions(question, answers): the answers to pick from; the focus depends on the plan's version. matchPlans(answers): names of the built-in plans offered, best first; a skipped answer counts as new, 2-3 days, whole body. offeredPlans(plans, answers): those plans' days among the built-in plans on the device.",
+ "options": [
+  {
+   "name": "women: glutes",
+   "question": "focus",
+   "answers": {
+    "who": "women"
+   },
+   "expected": [
+    "all",
+    "glutes"
+   ]
+  },
+  {
+   "name": "men: muscle or strength",
+   "question": "focus",
+   "answers": {
+    "who": "men"
+   },
+   "expected": [
+    "all",
+    "muscle",
+    "strength"
+   ]
+  },
+  {
+   "name": "days are the same for everyone",
+   "question": "days",
+   "answers": {
+    "who": "women"
+   },
+   "expected": [
+    "2-3",
+    "4",
+    "5-6"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "men, all the rest skipped: as for a beginner with 2-3 days",
+   "answers": {
+    "who": "men"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 2-3 days, all",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "2-3",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 2-3 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "2-3",
+    "focus": "muscle"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 2-3 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "2-3",
+    "focus": "strength"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 4 days, all",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "4",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 4 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "4",
+    "focus": "muscle"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 4 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "4",
+    "focus": "strength"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 5-6 days, all",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "5-6",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 5-6 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "5-6",
+    "focus": "muscle"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting, 5-6 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "5-6",
+    "focus": "strength"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 2-3 days, all",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 2-3 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "muscle"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 2-3 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "strength"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 4 days, all",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "4",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 4 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "4",
+    "focus": "muscle"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 4 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "4",
+    "focus": "strength"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 5-6 days, all",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "all"
+   },
+   "expected": [
+    "Push-pull-legs Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 5-6 days, muscle",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "muscle"
+   },
+   "expected": [
+    "Push-pull-legs Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 5-6 days, strength",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "strength"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "women, starting, 2-3 days, all",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "2-3",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, 2-3 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "2-3",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Pośladki i całe ciało Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, 4 days, all",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "4",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, 4 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "4",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, 5-6 days, all",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "5-6",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, 5-6 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "days": "5-6",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 2-3 days, all",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 2-3 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Pośladki i całe ciało Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 4 days, all",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "4",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 4 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "4",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 5-6 days, all",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, 5-6 days, glutes",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "id": "fb",
+   "name": "FBW Mężczyzna - Trening B",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "Trening B",
+   "dayOrder": 1
+  },
+  {
+   "id": "fa",
+   "name": "FBW Mężczyzna - Trening A",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "Trening A",
+   "dayOrder": 0
+  },
+  {
+   "id": "ga",
+   "name": "Góra/dół Mężczyzna - Góra A",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Mężczyzna",
+   "programName": "Góra/dół Mężczyzna",
+   "dayName": "Góra A",
+   "dayOrder": 0
+  },
+  {
+   "id": "mine",
+   "name": "Push-pull-legs Mężczyzna - Push",
+   "isPublic": false,
+   "creatorUserId": "u1",
+   "programId": "own",
+   "programName": "Push-pull-legs Mężczyzna",
+   "dayName": "Push",
+   "dayOrder": 0
+  }
+ ],
+ "offered": [
+  {
+   "name": "both plans with their days in order",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "4"
+   },
+   "expected": [
+    [
+     "ga"
+    ],
+    [
+     "fa",
+     "fb"
+    ]
+   ]
+  },
+  {
+   "name": "a plan not on the device is left out; the user's own copy is not offered",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6"
+   },
+   "expected": [
+    [
+     "ga"
+    ]
+   ]
+  },
+  {
+   "name": "none of the two there: nothing",
+   "answers": {
+    "who": "women",
+    "level": "new"
+   },
+   "expected": []
+  }
+ ]
+}

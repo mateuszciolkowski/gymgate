@@ -119,13 +119,30 @@ const renderScreen = () => render(<WorkoutDetailScreen workoutId="w1" onBack={no
 /** Names of the open exercises. */
 const open = () =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
-    .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz sam|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
+    .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz (inny )?wynik|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
     .map((el) => el.dataset.itemKey);
 const key = (n: number) => String(fake.state.items[n]!.id);
 /** The last value again, in one tap. */
 const saveSet = async () => {
   await act(async () => fireEvent.click(screen.getByTestId("set-choice-last")));
 };
+
+describe("the buttons the guide points at (ADR 100)", () => {
+  const target = (id: string) => document.querySelector(`[data-tour="${id}"]`)?.textContent;
+  it("an empty workout from a plan, then the first set and the end", () => {
+    fake.state.planId = "p1";
+    fake.state.items = [];
+    renderScreen();
+    expect(target("add")).toMatch(/Dodaj wszystkie/);
+    cleanup();
+    fake.state.planId = null;
+    seed({ bench: 0 });
+    renderScreen();
+    expect(target("set")).toMatch(/Wpisz wynik/);
+    expect(target("add")).toBe("Dodaj ćwiczenie");
+    expect(target("finish")).toBe("Zakończ trening");
+  });
+});
 
 describe("finishing a workout from a plan (ADR 089)", () => {
   const finish = async () => { await act(async () => fireEvent.click(screen.getByRole("button", { name: "Zakończ trening" }))); };

@@ -1,0 +1,50 @@
+<!doctype html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wybór serii: makiety</title>
+<style>
+:root{--bg:#0C1512;--s1:#16221D;--s2:#212F2A;--s3:#31413B;--line:rgba(255,255,255,.14);--text:#F1F6F4;--sub:#BDCBC5;--acc:#2AD394;--acct:#77E4B2;--on:#01190E}
+.light{--bg:#F3F7F5;--s1:#fff;--s2:#EAF1EE;--s3:#D9E4DF;--line:rgba(0,0,0,.16);--text:#10201A;--sub:#465A52;--acc:#0B7A52;--acct:#0A6A47;--on:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:400 14px/1.45 "DM Sans",system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:1240px;margin:auto}h1{font-size:22px;margin:0 0 4px}.lead{color:var(--sub);margin:0 0 16px;max-width:65ch}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible{outline:2px solid var(--acct);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 20px;align-items:start}
+h2{font-size:16px;margin:0 0 2px}.note{color:var(--sub);margin:0 0 10px;min-height:60px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:400px}
+.ex{font-weight:700;font-size:16px}.meta{font-size:12px;color:var(--sub);margin-bottom:8px;font-variant-numeric:tabular-nums}
+.set{display:flex;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}.set b{font-size:16px}.set span{color:var(--sub);width:52px;font-size:13px}.set i{margin-left:auto;font-style:normal;color:var(--acct)}
+.h{font-size:13px;font-weight:700;color:var(--acct);margin:12px 0 8px}
+.row{display:flex;gap:8px}.opt{flex:1;min-width:0;min-height:60px;border-radius:12px;background:var(--s2);border:1px solid var(--line);padding:8px 4px;font-variant-numeric:tabular-nums}
+.opt b{display:block;font-size:14px}.opt small{font-size:12px;color:var(--sub)}.opt.v b{font-size:17px}
+.go{width:100%;min-height:56px;border-radius:14px;background:var(--acc);color:var(--on);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.go small{display:block;font-size:12px;font-weight:500}.txt{width:100%;min-height:44px;font-weight:600;color:var(--sub);margin-top:4px}
+.line{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:44px;border-radius:12px;background:var(--s2);padding:0 12px;font-size:13px;margin-top:12px}.line b{color:var(--acct)}
+.why{font-size:13px;color:var(--sub);margin:8px 0 0}.done{padding:18px 0;font-weight:700}
+.step{display:flex;align-items:center;gap:8px;margin-bottom:8px}.step label{width:64px;color:var(--sub);font-size:13px}.step output{flex:1;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.step button{width:48px;height:48px;border-radius:12px;background:var(--s2);font-size:22px}
+.reset{min-height:44px;color:var(--sub);text-decoration:underline;font-size:13px}.top{display:flex;justify-content:space-between;gap:12px;align-items:start}.theme{white-space:nowrap;min-height:44px;padding:0 14px;border-radius:12px;background:var(--s2)}
+</style></head><body><main>
+<div class="top"><h1>Wybór serii w treningu</h1><button class="theme" onclick="document.body.classList.toggle('light')">Jasny / ciemny</button></div>
+<p class="lead">Klikaj jak na treningu. Przykład: ostatnio było 60 × 8, 60 × 8 i 60 × 7, a asystent proponuje dziś 62,5 × 8.</p>
+<div class="grid" id="g"></div></main>
+<script>
+const LAST=[[60,8],[60,8],[60,7]],SUG=[62.5,8],f=v=>`${String(v[0]).replace('.',',')} kg × ${v[1]}`;
+const V={A:['A. Wybierasz raz, na starcie','Decyzja przed pierwszą serią. Potem jeden przycisk na serię, a wybór możesz zmienić.'],B:['B. Jedna gotowa propozycja','Główny przycisk to zawsze „jak ostatnio”. Sugestia i własny wynik są mniejsze obok.'],C:['C. Trzy przyciski, stałe podpisy','Układ jak dziś, ale podpisy i znaczenie nie zmieniają się między seriami.'],D:['Tak jest dziś','Dla porównania: od drugiej serii znika podpis i liczba znaczy co innego.']};
+const S={};const init=k=>S[k]={sets:[],mode:null,edit:null};
+const b=(c,a,h)=>`<button class="${c}" data-a="${a}">${h}</button>`,o=(l,v,a,c='')=>b('opt '+c,a,`<b>${l}</b><small>${v}</small>`);
+function body(k){const s=S[k],n=s.sets.length,L=LAST[n],H=`<div class="h">Seria ${n+1} z 3</div>`;
+ if(s.edit)return H+['Ciężar','Powt.'].map((t,i)=>`<div class="step"><label>${t}</label>${b('',`d${i}`,'−').replace('>',' aria-label="mniej">')}<output>${String(s.edit[i]).replace('.',',')}${i?'':' kg'}</output>${b('',`u${i}`,'+').replace('>',' aria-label="więcej">')}</div>`).join('')+b('go','save','Zapisz serię')+b('txt','cancel','Anuluj');
+ if(n>2)return '<div class="done">Wszystkie serie zrobione</div>';
+ const prev=s.sets[n-1];
+ if(k=='A'){if(!s.mode)return '<div class="h">Jak dziś robisz to ćwiczenie?</div><div class="row">'+o('Jak ostatnio',f(LAST[0]),'mL')+o('Sugerowane',f(SUG),'mS')+'</div><p class="why">Ostatnio 60 kg weszło prawie w całości, więc możesz spróbować więcej.</p>'+b('txt','own','Wpisz sam');
+  const v=s.mode=='L'?L:s.mode=='S'?SUG:prev,name={L:'Jak ostatnio',S:'Sugerowane',O:'Twój ciężar'}[s.mode];
+  return b('line','mode',`<span>Dziś: <b>${name}</b></span><span>Zmień</span>`)+H+b('go','v:'+v,'Zapisz '+f(v))+b('txt','own','Wyszło inaczej? Wpisz sam');}
+ if(k=='B')return H+b('go','v:'+L,`Zapisz ${f(L)}<small>jak ostatnio w serii ${n+1}</small>`)+'<div class="row" style="margin-top:8px">'+o('Sugerowane',f(SUG),'v:'+SUG)+o('Wpisz sam','inny wynik','own')+'</div>';
+ if(k=='C')return H+'<div class="row">'+o(f(L),'Jak ostatnio','v:'+L,'v')+o(f(SUG),'Sugerowane','v:'+SUG,'v')+'</div>'+b('txt','own','✎ Wpisz sam');
+ const l=prev||L,same=l+''==SUG+'';return H+'<div class="row">'+(n?b('opt','v:'+l,`<b>${f(l).replace(' kg','')}</b>`):o('Jak ostatnio',f(l).replace(' kg',''),'v:'+l))+(same?'':o('Sugerowane',f(SUG).replace(' kg',''),'v:'+SUG))+o('Wpisz sam','kg × powt.','own')+'</div>';}
+function draw(k){const s=S[k];document.getElementById(k).innerHTML=`<div class="ex">Wyciskanie sztangi na ławce płaskiej</div><div class="meta">${s.sets.length} z 3 serii</div>`+s.sets.map((v,i)=>`<div class="set"><span>Seria ${i+1}</span><b>${f(v)}</b><i>✓</i></div>`).join('')+body(k);}
+g.innerHTML=Object.keys(V).map(k=>`<section><h2>${V[k][0]}</h2><p class="note">${V[k][1]}</p><div class="card" id="${k}"></div><button class="reset" data-r="${k}">Od nowa</button></section>`).join('');
+Object.keys(V).forEach(k=>{init(k);draw(k)});
+g.onclick=e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.r){init(t.dataset.r);return draw(t.dataset.r)}
+ const k=t.closest('.card').id,s=S[k],a=t.dataset.a,n=s.sets.length;
+ if(a[0]=='v')s.sets.push(a.slice(2).split(',').map(Number));else if(a=='mL'||a=='mS')s.mode=a[1];else if(a=='mode')s.mode=null;
+ else if(a=='own')s.edit=[...(k=='D'?s.sets[n-1]||LAST[n]:s.mode=='S'?SUG:s.mode=='O'?s.sets[n-1]:LAST[n])];
+ else if(a=='cancel')s.edit=null;else if(a=='save'){s.sets.push(s.edit);s.edit=null;if(k=='A'&&!s.mode)s.mode='O'}
+ else{const i=+a[1],d=(a[0]=='u'?1:-1)*(i?1:2.5);s.edit[i]=Math.max(i?1:0,s.edit[i]+d)}draw(k)};
+</script></body></html>

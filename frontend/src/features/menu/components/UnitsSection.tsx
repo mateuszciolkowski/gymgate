@@ -75,7 +75,7 @@ export function UnitsSection() {
         <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar" maxWidth="md">
           {open.length === 0 ? (
             <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz sam”, potem kg → lb.
+              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz inny wynik”, potem kg → lb.
             </p>
           ) : (
             <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "60vh" }}>

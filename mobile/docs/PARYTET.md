@@ -905,3 +905,30 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DN. Start po dzisiejszym treningu (ADR 098)
 
 - [~] DN1 Po ukończonym dziś treningu, z planu albo nie, Start pokazuje „Trening zrobiony” i następny dzień planu, bez przycisku startu; w „Nowy trening” i na karcie planu „Następny” zamiast „Dziś” — `trainedToday`, fixture `workoutDates.json`, `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DO. Ankieta planu i przewodnik (ADR 100)
+
+- [~] DO1 Bez własnego planu Start zadaje 4 pytania (wersja, staż, dni, priorytet) i proponuje gotowy plan oraz drugi, po jednym dniu na ekranie, każde ćwiczenie w swoim wierszu ze zdjęciem; „Wybieram ten plan” zapisuje cały plan jako własny i aktywny, bez startu treningu (zastępuje AO1) — fixture `planMatch.json`, `PlanMatchCard.test.tsx`, `HomeScreen.test.tsx` w obu klientach; PWA przeklikana, apka na urządzeniu niesprawdzona
+- [~] DO2 Przewodnik podświetla przycisk do wciśnięcia i ten przycisk działa normalnie: zakładki po kolei, potem ankieta, „Rozpocznij trening”, dodanie ćwiczeń, pierwsza seria i „Zakończ trening”; „Pomiń samouczek” kończy całość i zostaje na urządzeniu; sekcja „Samouczek” w Ustawieniach włącza jeden z trzech tematów, także po zakończonych treningach — fixture `tour.json`, `Tour.test.tsx` (PWA), `tour.test.tsx` (apka); PWA przeklikana w 24 motywach, apka na symulatorze iPhone 17 (jeden motyw); Android niesprawdzony
+
+## DP. „Powtórz” albo „Spróbuj” przed serią (ADR 101)
+
+- [~] DP1 „Powtórz” i „Spróbuj +2,5 kg” zapisują jednym dotknięciem, „Wpisz inny wynik” niżej otwiera edytor; „Spróbuj” znika po osiągnięciu propozycji, „Lżej” wraca do ciężaru z ostatniego treningu (zmienia CH1, CI3, DM2) — fixture `readySet.json`, `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach
+- [~] DP2 Zamiast ramki jedna linijka pod „Seria 2 z 3”: „Ostatnio 60 kg × 8, 8, 8”, „Jeszcze 2 razy to samo” (zmienia DM1) — jak DP1
+
+## DQ. Zdjęcia na jednym ekranie (#551) i podpowiedzi w obrębie siłowni (#552, ADR 102)
+
+- [~] DQ1 Okno ze zdjęciami ćwiczenia pokazuje początek i koniec ruchu w całości, bez przewijania, na każdym rozmiarze ekranu — PWA `.gg-photos` w `index.css`, apka `photoSide.test.ts`
+- [~] DQ2 „Ostatnio słabiej”, „Ostatnio dobrze Ci idzie” i „Dziś spróbuj” nie mieszają wyników maszyn z różnych siłowni — fixture `homeHints.json` (`dip`, `gyms`) w obu klientach
+
+## DR. Pierwsze ustawienia (#540, ADR 103)
+
+- [~] DR1 Po wyborze pierwszego planu Start raz pyta o ustawienia: „Zostaw domyślne” albo „Ustaw po swojemu” z sześcioma pytaniami; każda odpowiedź zapisuje się od razu tam, gdzie w Ustawienia → Trening — fixture `firstSetup.json`, `FirstSetupCard.test.tsx` w obu klientach
+
+## DS. Udostępnianie treningu (#510, ADR 104)
+
+- [~] DS1 „Udostępnij” w podsumowaniu treningu otwiera systemowe okno z obrazkiem PNG; trening bez serii nie ma przycisku — fixture `shareCard.json`, `WorkoutSummaryModal.test.tsx` w obu klientach
+
+## DT. Tagi wyszukiwania ćwiczeń
+
+- [~] DT1 Każde ćwiczenie wbudowane znajduje się po nazwie angielskiej i potocznej, po ćwiczeniach z tym słowem w nazwie — fixture `exerciseSearch.json` (`tags`, `tagSearch`, `ranking`)

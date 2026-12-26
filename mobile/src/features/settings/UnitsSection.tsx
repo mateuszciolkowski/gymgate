@@ -84,7 +84,7 @@ export function UnitsSection() {
         <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar">
           {open.length === 0 ? (
             <Text style={[styles.label, { color: c.textSub }]}>
-              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz sam”, potem kg → lb.
+              Jeszcze żadnej. Przełączysz ją w treningu: „Wpisz inny wynik”, potem kg → lb.
             </Text>
           ) : (
             <ScrollView style={styles.list} contentContainerStyle={styles.groups}>

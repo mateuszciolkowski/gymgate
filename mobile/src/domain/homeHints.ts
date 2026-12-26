@@ -7,7 +7,7 @@
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./formatters";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, type ProgressionSettings } from "./progression";
-import { homeGymId } from "./machineRatio";
+import { homeGymId, isMachineExercise } from "./machineRatio";
 import { exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
 import { startPlans } from "./workoutDates";
@@ -70,11 +70,31 @@ interface HintPlan {
 /** The unit remembered for a machine (`unitKey`, ADR 085). */
 type UnitOf = (key: string) => WeightUnit;
 
+/** Where an item was done: its named machine, else the workout's gym (no gym = the home one). */
+const placeOf = (w: HintWorkout, i: { gymMachineId?: string | null }, home: string | null) => (i.gymMachineId ? `m:${i.gymMachineId}` : `g:${w.gymId ?? home ?? "none"}`);
+
+/**
+ * The workouts with the exercise only where its newest session was (ADR 102): the same machine in another gym weighs differently,
+ * so a visit there is neither a drop nor a record.
+ */
+function atLastPlace(done: HintWorkout[], exerciseId: string, home: string | null, everyExercise: boolean): HintWorkout[] {
+  let last: { at: number; place: string; equipment?: string | null } | null = null;
+  for (const w of done)
+    for (const i of w.items)
+      if (i.exerciseId === exerciseId && i.sets.length > 0 && (!last || Date.parse(w.workoutDate) > last.at)) last = { at: Date.parse(w.workoutDate), place: placeOf(w, i, home), equipment: i.exercise.equipment };
+  if (!last || !(everyExercise || isMachineExercise(last.equipment))) return done;
+  const { place } = last;
+  return done.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId !== exerciseId || placeOf(w, i, home) === place) }));
+}
+
 /** The assistant's advice for the first exercise of `plan` that has one (a weight step preferred); null with suggestions off. */
-function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf): HomeHint | null {
+function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf, home: string | null): HomeHint | null {
   if (!plan || !settings.enabled) return null;
-  const history = exerciseHistory(done, { id: "", workoutDate: now.toISOString() });
-  const home = homeGymId(null, done);
+  // A machine's sessions in another gym do not count (ADR 102), as on the workout screen.
+  const history = exerciseHistory(
+    done.map((w) => ({ ...w, items: w.items.filter((i) => !isMachineExercise(i.exercise.equipment) || (w.gymId ?? home) === home) })),
+    { id: "", workoutDate: now.toISOString() },
+  );
   const newestFirst = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate));
   const advices = [...plan.items]
     .sort((a, b) => a.orderInPlan - b.orderInPlan)
@@ -82,6 +102,8 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
       const last = newestFirst.flatMap((w) => w.items.map((i) => ({ ...i, gymId: w.gymId }))).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
       // ponytail: a named machine's setups are compared only on the workout screen (#304); here it is skipped.
       if (!last || last.gymMachineId) return [];
+      // Last done in another gym: which one is next is not known, so nothing is proposed.
+      if (isMachineExercise(last.exercise.equipment) && (last.gymId ?? home) !== home) return [];
       const progression = { ...settings, ...exerciseRepRange(last.exercise, settings), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
       const unit = unitOf(unitKey(item.exerciseId, null, last.gymId ?? home));
       const advice = progressionAdvice(history.get(item.exerciseId), progression, adviceStep(step, unit), last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
@@ -100,13 +122,13 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
  * The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first.
  * With a next plan only its exercises count (ADR 071).
  */
-function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null): HomeHint | null {
+function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null, home: string | null): HomeHint | null {
   const names = new Map<string, string>();
   const inPlan = plan && new Set(plan.items.map((i) => i.exerciseId));
   for (const w of done) for (const i of w.items) if (!inPlan || inPlan.has(i.exerciseId)) names.set(i.exerciseId, i.exercise.name);
   let best: { exerciseId: string; name: string; change: number } | null = null;
   for (const [exerciseId, name] of names) {
-    const series = sessionSeries(done, exerciseId, "e1rm");
+    const series = sessionSeries(atLastPlace(done, exerciseId, home, false), exerciseId, "e1rm");
     if (series.length < PROGRESS_MIN_SESSIONS) continue;
     const t = exerciseInsights(series, now);
     if (t.sessionsSinceRecord !== 0 || t.daysSinceLast === null || t.daysSinceLast > PROGRESS_RECENT_DAYS) continue;
@@ -126,10 +148,11 @@ function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null): Ho
  * progress on another exercise of that plan (of any exercise when there is no next plan). Only completed workouts count; nothing is said when the data is thin.
  * `bodyKg`: today's body weight when weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
  */
-export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg"): HomeHint[] {
+export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg", defaultGymId: string | null = null): HomeHint[] {
   const done = workouts.filter((w) => w.status === "COMPLETED");
-  const target = targetHint(done, now, plan, settings, step, bodyKg, unitOf);
-  const progress = progressHint(done, now, plan);
+  const home = homeGymId(defaultGymId, done);
+  const target = targetHint(done, now, plan, settings, step, bodyKg, unitOf, home);
+  const progress = progressHint(done, now, plan, home);
   return [target, progress?.exerciseId === target?.exerciseId ? null : progress].filter((h): h is HomeHint => h !== null);
 }
 
@@ -141,15 +164,16 @@ export interface DipNote {
 
 /**
  * A gentle note under "Twoje osiągnięcia" (ADR 062, 088): in the newest completed workout (within 14 days), the exercise
- * whose heaviest set is lighter than in its previous session, the biggest drop first; null when nothing dropped.
+ * whose heaviest set is lighter than in its previous session in the same gym (ADR 102), the biggest drop first; null when nothing dropped.
  */
-export function dipNote(workouts: HintWorkout[], now: Date): DipNote | null {
+export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string | null = null): DipNote | null {
   const done = workouts.filter((w) => w.status === "COMPLETED");
+  const home = homeGymId(defaultGymId, done);
   const last = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate))[0];
   if (!last || now.getTime() - Date.parse(last.workoutDate) > PROGRESS_RECENT_DAYS * 86_400_000) return null;
   let dip: (DipNote & { drop: number }) | null = null;
   for (const item of last.items) {
-    const series = sessionSeries(done, item.exerciseId, "weight");
+    const series = sessionSeries(atLastPlace(done, item.exerciseId, home, true), item.exerciseId, "weight");
     const at = series.findIndex((p) => p.workoutId === last.id);
     const [before, after] = [series[at - 1]?.value, series[at]?.value];
     if (before === undefined || after === undefined || after <= 0 || after >= before) continue;
