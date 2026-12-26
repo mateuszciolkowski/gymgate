@@ -243,6 +243,7 @@ export const WorkoutItemCard = memo(
       >
         <WorkoutItemHeader
           item={item}
+          gymId={gymId}
           exerciseNumber={exerciseNumber}
           targetSets={targetSets}
           isExpanded={isExpanded}

@@ -139,6 +139,13 @@ components:
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
+    GymPhoto:
+      type: object
+      description: The user's own photo of an exercise's machine in one gym (#502, ADR 105); seen only by its owner.
+      properties:
+        image: { type: string, maxLength: 500000, description: "JPEG w base64, bez przedrostka data:" }
+        updatedAt: { type: string, format: date-time }
+
     ExercisePhoto:
       type: object
       description: Wherever an exercise returns `photos`, they are ordered by photoStage — START, MIDDLE, END.
@@ -1065,6 +1072,61 @@ paths:
       responses:
         "204": { description: Usunięto }
         "404": { description: Nie znaleziono maszyny }
+
+  # ── GYM PHOTOS ────────────────────────────────────────────────────────────
+
+  /api/gym-photos/{exerciseId}/{gymId}:
+    parameters:
+      - in: path
+        name: exerciseId
+        required: true
+        schema: { type: string, format: uuid }
+      - in: path
+        name: gymId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Gym photos]
+      summary: Własne zdjęcie maszyny do ćwiczenia na siłowni
+      responses:
+        "200":
+          description: Zdjęcie albo `null`, gdy użytkownik go tam nie ma
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { nullable: true, allOf: [{ $ref: "#/components/schemas/GymPhoto" }] }
+    put:
+      tags: [Gym photos]
+      summary: Zapisz albo zastąp własne zdjęcie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image: { type: string, maxLength: 500000 }
+      responses:
+        "200":
+          description: Zapisane zdjęcie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymPhoto" }
+        "400": { description: "To nie JPEG, zdjęcie jest za duże albo użytkownik ma już 200 zdjęć" }
+        "404": { description: Nie znaleziono ćwiczenia albo siłowni }
+    delete:
+      tags: [Gym photos]
+      summary: Usuń własne zdjęcie
+      responses:
+        "204": { description: Usunięto albo zdjęcia nie było }
 
   # ── WORKOUTS ──────────────────────────────────────────────────────────────
 

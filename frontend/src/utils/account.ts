@@ -64,7 +64,7 @@ export async function accountRequest<T = null>(
 /** Same as accountRequest, for any authenticated API URL (e.g. `/api/feedback`). */
 export async function apiRequest<T = null>(
   url: string,
-  method: "GET" | "POST" | "PATCH" | "DELETE",
+  method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
   body?: unknown,
 ): Promise<T> {
   let response: Response;
