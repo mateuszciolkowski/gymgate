@@ -547,7 +547,18 @@
     "compound": false,
     "description": "Stojąc bokiem do wyciągu wypychaj uchwyt przed siebie i nie daj się skręcić",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "c7b193c9-601c-5dd5-9589-1bad78970db1",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039-end.jpeg"
+      },
+      {
+        "id": "1561dea6-8ec3-538c-bf63-9ae3c1e85b27",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039.jpeg"
+      }
+    ]
   },
   {
     "id": "2b90ac24-c32d-44f4-99b4-b8fbdc453c08",
@@ -1413,7 +1424,18 @@
     "compound": false,
     "description": "Przedramiona na podpórkach, plecy przy oparciu; przyciągaj kolana do klatki",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "4829610e-54af-5db6-b06c-3a3a4be76848",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/captains-chair-knee-raise_5706a75f-e6cf-5ab1-bb08-7f8452270730-end.jpeg"
+      },
+      {
+        "id": "b6dc06b1-8b23-5a8b-891a-c9ef59d717cd",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/captains-chair-knee-raise_5706a75f-e6cf-5ab1-bb08-7f8452270730.jpeg"
+      }
+    ]
   },
   {
     "id": "597eb187-04fa-4041-8ef4-88e8d2517cc2",
@@ -1676,7 +1698,18 @@
     "compound": false,
     "description": "Siedząc na maszynie zbliżaj żebra do miednicy, wracaj powoli",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "232481f2-2bbb-50ee-b39c-16696bb64834",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/ab-crunch-machine_69dfd58b-3b2a-5236-9f4d-7bac7b895cf8-end.jpeg"
+      },
+      {
+        "id": "9bf9cb25-07e9-5071-906e-be6ae0f2d8d5",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/ab-crunch-machine_69dfd58b-3b2a-5236-9f4d-7bac7b895cf8.jpeg"
+      }
+    ]
   },
   {
     "id": "6df91f08-1d55-4183-8e21-cb55c05c2b4f",
@@ -3359,7 +3392,18 @@
     "compound": false,
     "description": "Stopy zablokowane, głowa niżej niż biodra; unoś tułów, plecy lekko zaokrąglone",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "6e14c9cc-17eb-50ce-b336-bcf7e4fa1cd8",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/decline-sit-up_d52a8238-2d71-55c0-ab7c-635317e7ab55-end.jpeg"
+      },
+      {
+        "id": "e36e1107-1a68-57d2-b9d9-ef7cd84339ce",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/decline-sit-up_d52a8238-2d71-55c0-ab7c-635317e7ab55.jpeg"
+      }
+    ]
   },
   {
     "id": "d8f1a019-340c-49bf-b567-708bfc9dc090",
