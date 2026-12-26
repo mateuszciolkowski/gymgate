@@ -75,7 +75,12 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await screen.unmount();
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("plan-match")).toBeNull();
+    // Then the settings, once (ADR 103).
+    await press("first-setup-default");
     expect(screen.getByTestId("today-plan")).toBeOnTheScreen();
+    await screen.unmount();
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("first-setup")).toBeNull();
   });
 
   it("someone with a finished workout and no own plan gets the survey", async () => {

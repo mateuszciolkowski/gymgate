@@ -4,6 +4,7 @@ import { DumbbellIcon } from "@/components/icons";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { mainParts } from "@/features/exercises/musclePick";
 import type { Exercise, WorkoutPlan } from "@/types";
+import { QuestionStep } from "./QuestionStep";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle } from "@/utils/planDays";
 import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, planOptions, type PlanAnswers } from "@/utils/planMatch";
@@ -81,48 +82,26 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
     );
   } else if (question) {
     content = (
-      <>
-        <div>
-          <div className="text-label font-bold num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-            {`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}
-          </div>
-          {title(PLAN_QUESTIONS[question].title)}
-        </div>
-        <div className="flex flex-col gap-2">
-          {planOptions(question, answers).map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              aria-pressed={answers[question] === o.value}
-              onClick={() => {
-                // The focus answers differ between the two versions, so another version starts that one over.
-                setAnswers({ ...answers, ...(question === "who" && o.value !== answers.who && { focus: undefined }), [question]: o.value });
-                go(step + 1);
-              }}
-              className="gg-list-row gg-look-row w-full min-h-[52px] px-4 py-2 rounded-xl text-left text-[15px] font-bold cursor-pointer transition-transform active:scale-[0.98]"
-              style={{ color: "var(--gg-text)", ...(answers[question] === o.value && { borderColor: "var(--gg-text-muted)", background: "var(--gg-surface3)" }) }}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-        <div className="flex justify-between gap-2">
-          <Button variant="ghost" onClick={() => go(step - 1)}>
-            Wstecz
-          </Button>
-          {question !== "who" && (
-            <Button
-              variant="ghost"
-              onClick={() => {
+      <QuestionStep
+        count={`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}
+        heading={title(PLAN_QUESTIONS[question].title)}
+        options={planOptions(question, answers)}
+        value={answers[question]}
+        onPick={(value) => {
+          // The focus answers differ between the two versions, so another version starts that one over.
+          setAnswers({ ...answers, ...(question === "who" && value !== answers.who && { focus: undefined }), [question]: value });
+          go(step + 1);
+        }}
+        onBack={() => go(step - 1)}
+        onSkip={
+          question === "who"
+            ? undefined
+            : () => {
                 setAnswers({ ...answers, [question]: undefined });
                 go(step + 1);
-              }}
-            >
-              Pomiń
-            </Button>
-          )}
-        </div>
-      </>
+              }
+        }
+      />
     );
   } else {
     const offered = offeredPlans(plans, answers);

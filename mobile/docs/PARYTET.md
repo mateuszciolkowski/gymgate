@@ -920,3 +920,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DQ1 Okno ze zdjęciami ćwiczenia pokazuje początek i koniec ruchu w całości, bez przewijania, na każdym rozmiarze ekranu — PWA `.gg-photos` w `index.css`, apka `photoSide.test.ts`
 - [~] DQ2 „Ostatnio słabiej”, „Ostatnio dobrze Ci idzie” i „Dziś spróbuj” nie mieszają wyników maszyn z różnych siłowni — fixture `homeHints.json` (`dip`, `gyms`) w obu klientach
+
+## DR. Pierwsze ustawienia (#540, ADR 103)
+
+- [~] DR1 Po wyborze pierwszego planu Start raz pyta o ustawienia: „Zostaw domyślne” albo „Ustaw po swojemu” z sześcioma pytaniami; każda odpowiedź zapisuje się od razu tam, gdzie w Ustawienia → Trening — fixture `firstSetup.json`, `FirstSetupCard.test.tsx` w obu klientach

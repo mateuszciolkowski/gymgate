@@ -1,5 +1,5 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useReducer, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getProfile } from "@/db/repositories";
@@ -13,12 +13,14 @@ import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
-import { loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/features/settings/progressionStore";
+import { setupDue, setupStorageKey } from "@/domain/firstSetup";
+import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/features/settings/progressionStore";
 import { loadWeightUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
+import { FirstSetupCard } from "./FirstSetupCard";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
 import { SummaryStatsCard } from "./SummaryStatsCard";
@@ -52,6 +54,8 @@ export function HomeScreen() {
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
   const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
+  const [, settingsAnswered] = useReducer((n: number) => n + 1, 0);
+  const setupKey = setupStorageKey(userId);
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
   const homeGym = useDbQuery(useCallback((db: Db) => getProfile(db)?.defaultGymId ?? null, []));
@@ -128,6 +132,15 @@ export function HomeScreen() {
           <Text style={[styles.label, { color: c.textSub }]}>Dziś</Text>
           <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
           {active && nextPlan ? <Text style={[styles.doneNext, { color: c.textMuted }]}>Następnym razem: {dayTitle(nextPlan)}</Text> : null}
+        </View>
+      ) : setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (
+        <View style={styles.section}>
+          <FirstSetupCard
+            onDone={() => {
+              saveDeviceFlag(setupKey);
+              settingsAnswered();
+            }}
+          />
         </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">

@@ -1,4 +1,4 @@
-import { memo, useMemo, useState, type ReactNode } from "react";
+import { memo, type ReactNode, useMemo, useReducer, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { Button } from "@/components/ui";
@@ -7,11 +7,13 @@ import type { Exercise, WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { exercisesWord } from "@/utils/plural";
-import { deviceGoals, loadProgressionSettings, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
+import { setupDue, setupStorageKey } from "@/utils/firstSetup";
+import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
+import { FirstSetupCard } from "./FirstSetupCard";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
@@ -89,6 +91,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     () => activeGroup(ownPlans, user?.activePlanKey),
     [ownPlans, user?.activePlanKey],
   );
+  const [, settingsAnswered] = useReducer((n: number) => n + 1, 0);
+  const setupKey = setupStorageKey(user?.id ?? "");
   const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
   const homeGym = user?.defaultGymId ?? null;
@@ -134,6 +138,15 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
             </p>
           )}
         </section>
+      ) : !choosing && setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (
+        <div className="mb-6">
+          <FirstSetupCard
+            onDone={() => {
+              saveDeviceFlag(setupKey);
+              settingsAnswered();
+            }}
+          />
+        </div>
       ) : active && !choosing ? (
         <section className="mb-6" data-testid="active-plan">
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
