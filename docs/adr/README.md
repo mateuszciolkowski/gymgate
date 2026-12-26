@@ -107,6 +107,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 098 | [Nothing is offered after today's workout](098-nothing-offered-after-todays-workout.md) (partly supersedes 076) |
 | 099 | [Built-in content reaches the shared database by script; seeds are local only](099-built-in-content-by-script-seeds-local-only.md) |
 | 100 | [A short survey picks the plan; a guide points at the buttons up to the first workout](100-plan-survey-and-first-steps.md) |
+| 101 | [Before a set: "Powtórz" or "Spróbuj", typing is the quiet third](101-repeat-or-try-before-a-set.md) |
 
 Next free number: 101
 
@@ -224,5 +225,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 098 | [Po dzisiejszym treningu nic nie jest proponowane](098-nothing-offered-after-todays-workout.md) (częściowo zastępuje 076) |
 | 099 | [Gotowe treści trafiają do wspólnej bazy skryptem; seedy działają tylko lokalnie](099-built-in-content-by-script-seeds-local-only.md) |
 | 100 | [Krótka ankieta dobiera plan, a przewodnik pokazuje przyciski aż do pierwszego treningu](100-plan-survey-and-first-steps.md) |
+| 101 | [Przed serią: „Powtórz” albo „Spróbuj”, a wpisywanie jest cichym trzecim wyborem](101-repeat-or-try-before-a-set.md) |
 
 Następny wolny numer: 101

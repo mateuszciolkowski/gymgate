@@ -21,7 +21,7 @@ function App({ context = fresh, first = "home" }: { context?: TourContext; first
       {tab === "home" && !context.hasPlan && <button data-tour="plan">Dobierz plan</button>}
       {tab === "plans" && <button data-tour="ready">Gotowe · 6</button>}
       {tab === "plans" && <button data-tour="create">+ Nowy plan</button>}
-      {context.exercises > 0 && <button data-tour="set">Wpisz sam</button>}
+      {context.exercises > 0 && <button data-tour="set">Wpisz wynik</button>}
       <BottomNavigation activeTab={tab} onTabChange={setTab} onAddWorkout={startWorkout} />
       {TOUR_TOPICS.map((t) => <button key={t.id} onClick={() => tour.run(t.id)}>{t.label} – samouczek</button>)}
       {tour.step && <Tour step={tour.step} count={tour.count} last={tour.last} onUsed={tour.used} onNext={tour.next} onSkip={tour.skip} />}
@@ -107,7 +107,7 @@ describe("the guide (ADR 100)", () => {
     render(<App context={{ ...fresh, place: "workout", started: true, active: true, exercises: 1 }} />);
     expect(step()).toBe("set");
     expect(screen.queryByTestId("tour-cover")).toBeNull();
-    await tap("Wpisz sam");
+    await tap("Wpisz wynik");
     expect(step()).toBeNull();
   });
 });

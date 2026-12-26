@@ -243,11 +243,11 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("item-machine-self-1")).toHaveTextContent("Dobiorę sam");
   });
 
-  it("'Przelicz' makes the converted weight the 'Jak ostatnio' values; it is not asked again for the item, but is for a re-added one (#333)", async () => {
+  it("'Przelicz' makes the converted weight the 'Powtórz' values; it is not asked again for the item, but is for a re-added one (#333)", async () => {
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
     await fireEvent.press(screen.getByTestId("item-machine-convert-1"));
     expect(screen.queryByText(dialogTitle)).toBeNull();
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Jak ostatnio72,5 kg × 8");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz72,5 kg × 8");
     expect(flags.get("machineDecision:i1")).toBe("convert");
     await unmount();
     const again = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
@@ -258,12 +258,12 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByText(dialogTitle)).toBeOnTheScreen();
   });
 
-  it("'Dobiorę sam' and closing: only 'Wpisz sam' on the first set, the editor has the reps and an empty weight (#333)", async () => {
+  it("'Dobiorę sam' and closing: only 'Wpisz wynik' on the first set, the editor has the reps and an empty weight (#333)", async () => {
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
     await fireEvent.press(screen.getByTestId("item-machine-self-1"));
     expect(screen.queryByText(dialogTitle)).toBeNull();
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
-    await fireEvent.press(screen.getByText("Wpisz sam"));
+    await fireEvent.press(screen.getByText("Wpisz wynik"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("");
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
     await unmount();
@@ -276,10 +276,10 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
   });
 
-  it("from the second set on 'Jak ostatnio' is back after 'Dobiorę sam'", async () => {
+  it("from the second set on 'Powtórz' is back after 'Dobiorę sam'", async () => {
     flags.set("machineDecision:i1", "self");
     await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() })} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("30 kg × 9");
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz30 kg × 9");
   });
 
   it("'Przełożenie jak zwykle' stores it on the item and closes the dialog; hidden when it makes no sense", async () => {
@@ -366,10 +366,10 @@ describe("machine UI in the workout (#304)", () => {
 
   const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;
 
-  it("on a machine without own previous sets and without a hint the all-machine stats offer nothing: only 'Wpisz sam', no 'Ostatnio' in the menu", async () => {
+  it("on a machine without own previous sets and without a hint the all-machine stats offer nothing: only 'Wpisz wynik', no 'Ostatnio' in the menu", async () => {
     await renderThemed(<WorkoutItemCard {...card({ previousSets: [], stats: allMachineStats, machine: baseView({ setup: "m:gate" }) })} />);
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
-    await fireEvent.press(screen.getByText("Wpisz sam"));
+    await fireEvent.press(screen.getByText("Wpisz wynik"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("");
     await fireEvent.press(screen.getByTestId("item-more-1"));
     expect(screen.getByTestId("item-info-1")).toHaveTextContent("Rekord: 90 kg × 5");

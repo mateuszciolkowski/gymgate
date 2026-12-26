@@ -1,7 +1,7 @@
 import { suggestedSet, type ProgressionAdvice, type ProgressionRange } from "./progression";
 
 /**
- * The set choices of an exercise card (#333, ADR 047): "Jak ostatnio" and "Sugerowane", each saved with one tap; nothing is pre-selected.
+ * The set choices of an exercise card (#333, ADR 047): "Powtórz" and "Spróbuj" (ADR 101), each saved with one tap; nothing is pre-selected.
  * The app has the same module in `mobile/src/domain/readySet.ts`; both are checked by `shared/parity/readySet.json`.
  */
 export interface ReadyValues {
@@ -10,9 +10,9 @@ export interface ReadyValues {
 }
 
 export interface SetChoices {
-  /** "Jak ostatnio": the last values (or the converted weight after the machine dialog); null when nothing is known. */
+  /** "Powtórz": the last values (or the converted weight after the machine dialog); null when nothing is known. */
   last: ReadyValues | null;
-  /** "Sugerowane": the assistant's proposal, only when it differs from `last`. */
+  /** "Spróbuj": the assistant's proposal, only when it differs from `last`. */
   suggested: ReadyValues | null;
 }
 
@@ -70,7 +70,7 @@ export function setChoices(i: ReadySetInput): SetChoices {
   return { last, suggested: same ? null : suggested };
 }
 
-/** Values "Wpisz sam" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Dobiorę sam" and when nothing is known (ADR 091). */
+/** Values "Wpisz inny wynik" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Dobiorę sam" and when nothing is known (ADR 091). */
 export function editorValues(i: ReadySetInput): ReadyValues {
   const first = i.sets.length === 0;
   if (first && i.machine && (i.machine.decision === "self" || i.machine.decision === "pending")) return { weight: "", reps: String(firstReps(i)) };

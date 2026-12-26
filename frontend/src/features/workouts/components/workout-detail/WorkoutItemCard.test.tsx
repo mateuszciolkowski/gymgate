@@ -91,7 +91,7 @@ describe("WorkoutItemCard draft prefill", () => {
     // Should reflect the newer DRAFT workout's real numbers (80x5), not the
     // older COMPLETED one (60x8) and not the unrelated stats fallback (999x1).
     const last = screen.getByTestId("set-choice-last");
-    expect(last.textContent).toBe("Jak ostatnio80 kg × 5");
+    expect(last.textContent).toBe("Powtórz 80 kg × 5");
     expect(last.textContent).not.toContain("999");
     fireEvent.click(screen.getByTestId("set-choice-own"));
     expect(screen.getByDisplayValue("5")).toBeTruthy();
@@ -124,11 +124,11 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
-  it("is off by default: only 'Jak ostatnio' and 'Wpisz sam', no 'Sugerowane' (#138)", () => {
+  it("is off by default: only 'Powtórz' and 'Wpisz inny wynik', no 'Spróbuj' (#138)", () => {
     renderCard(twelves);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 12");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 60 kg × 12");
     expect(screen.getByTestId("set-choice-own")).toBeTruthy();
-    expect(screen.queryByText("Sugerowane")).toBeNull();
+    expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
   });
 
   it("switched on, stays silent when the level should be kept (ADR 020)", () => {
@@ -139,30 +139,31 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.queryByText(/^Dołóż/)).toBeNull();
   });
 
-  it("switched on, three equal buttons: last, suggested and 'Wpisz sam'", () => {
+  it("switched on, two equal buttons that save, 'Wpisz inny wynik' below them (ADR 101)", () => {
     enable();
     renderCard([{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }]);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 12");
-    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane62,5 kg × 8");
-    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz samkg × powt.");
-    expect(screen.getByTestId("set-choices").children).toHaveLength(3);
-    // #385: all three buttons have the same two-line structure (label + muted second line)
-    for (const id of ["set-choice-last", "set-choice-suggested", "set-choice-own"]) expect(screen.getByTestId(id).children).toHaveLength(2);
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 60 kg × 12");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Spróbuj +2,5 kg 62,5 kg × 8");
+    expect(screen.getByTestId("set-choice-suggested").className).toBe(screen.getByTestId("set-choice-last").className);
+    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz inny wynik");
+    expect(screen.getByRole("heading", { name: "Seria 1 z 3" })).toBeTruthy();
+    expect(screen.getByText("Dotknij, żeby zapisać")).toBeTruthy();
   });
 
   it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
-    expect(screen.getByTestId("set-choice-last").textContent).toBe("Jak ostatnio60 kg × 10");
-    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Sugerowane60 kg × 11");
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 60 kg × 10");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Spróbuj +1 powt. 60 kg × 11");
   });
 
-  it("without a previous session only 'Wpisz sam' is shown", () => {
+  it("without a previous session only 'Wpisz wynik' is shown", () => {
     renderCard([]);
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
     expect(screen.queryByTestId("set-choice-suggested")).toBeNull();
     expect(screen.getByTestId("set-choices").children).toHaveLength(1);
-    expect(screen.getByTestId("set-choice-own")).toBeTruthy();
+    expect(screen.getByTestId("set-choice-own").textContent).toBe("Wpisz wynik");
+    expect(screen.queryByText("Dotknij, żeby zapisać")).toBeNull();
   });
 
   it("two buttons when the suggestion equals the last values", () => {
@@ -193,14 +194,14 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     return onAddSet;
   };
 
-  it("'Jak ostatnio' saves the last set's values in one tap", () => {
+  it("'Powtórz' saves the last set's values in one tap", () => {
     const onAddSet = renderCard([set("62.5", 7)]);
     expect(screen.getByTestId("set-choices").textContent).toContain("62,5 kg × 7");
     fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 62.5, repetitions: 7, setNumber: 2 });
   });
 
-  it("the first set's 'Jak ostatnio' comes from the previous session; 'Wpisz sam' opens the editor with the same values, saved as they are (ADR 087)", () => {
+  it("the first set's 'Powtórz' comes from the previous session; 'Wpisz inny wynik' opens the editor with the same values, saved as they are (ADR 087)", () => {
     const onAddSet = renderCard([]);
     fireEvent.click(screen.getByTestId("set-choice-last"));
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
@@ -214,7 +215,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 1 });
   });
 
-  it("with no known values 'Wpisz sam' opens the editor with an empty weight and saves nothing (ADR 091)", () => {
+  it("with no known values 'Wpisz inny wynik' opens the editor with an empty weight and saves nothing (ADR 091)", () => {
     const onAddSet = renderCard([], []);
     fireEvent.click(screen.getByTestId("set-choice-own"));
     expect((screen.getByLabelText("Ciężar (kg)") as HTMLInputElement).value).toBe("");
@@ -222,14 +223,14 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(onAddSet).not.toHaveBeenCalled();
   });
 
-  it("the assistant's box: long before the first set, short after a suggested one, gone after 'Jak ostatnio' (ADR 097)", () => {
+  it("the line under the heading: the last session, then how many more, nothing after 'Powtórz' (ADR 101)", () => {
     const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     enable();
     renderCard([]);
-    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("Dziś 62,5 kg.Ostatnio 60 kg weszło w każdej serii. Spróbuj 62,5 kg × 8.");
+    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("Ostatnio 60 kg × 12, 12");
     cleanup();
     renderCard([set("62.5", 8)]);
-    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("62,5 kg × 8 weszło. Jeszcze dwie takie.");
+    expect(screen.getByTestId("progress-tip").textContent?.replace(/\s/g, " ")).toBe("Jeszcze 2 razy to samo");
     cleanup();
     renderCard([set("60", 12)]);
     expect(screen.queryByTestId("progress-tip")).toBeNull();
@@ -239,7 +240,16 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
     expect(screen.queryByTestId("progress-tip")).toBeNull();
   });
 
-  it("'Sugerowane' saves the assistant's values in one tap", () => {
+  it("after a suggested weight that got too heavy 'Lżej' saves the last weight (ADR 101)", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
+    const onAddSet = renderCard([set("62.5", 8), { ...set("62.5", 6), id: "s2", setNumber: 2 }]);
+    expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 62,5 kg × 6");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Lżej 60 kg × 12");
+    fireEvent.click(screen.getByTestId("set-choice-suggested"));
+    expect(onAddSet).toHaveBeenCalledWith("item-1", { weight: 60, repetitions: 12, setNumber: 3 });
+  });
+
+  it("'Spróbuj' saves the assistant's values in one tap", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
     const onAddSet = renderCard([]);
     fireEvent.click(screen.getByTestId("set-choice-suggested"));
@@ -261,8 +271,7 @@ describe("WorkoutItemCard one-tap set (#167)", () => {
         onUpdateExerciseNotes={vi.fn()}
       />,
     );
-    for (const n of [1, 2, 3]) expect(screen.getByText(`Seria ${n}`)).toBeTruthy();
-    expect(screen.queryByText("Seria 4")).toBeNull();
+    for (const name of ["Seria 1", "Seria 2", "Seria 3 z 3"]) expect(screen.getByText(name)).toBeTruthy();
   });
 
   it("a saved set can still be edited", () => {

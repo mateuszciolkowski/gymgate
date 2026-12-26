@@ -119,7 +119,7 @@ const renderScreen = () => render(<WorkoutDetailScreen workoutId="w1" onBack={no
 /** Names of the open exercises. */
 const open = () =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
-    .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz sam|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
+    .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz (inny )?wynik|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
     .map((el) => el.dataset.itemKey);
 const key = (n: number) => String(fake.state.items[n]!.id);
 /** The last value again, in one tap. */
@@ -138,7 +138,7 @@ describe("the buttons the guide points at (ADR 100)", () => {
     fake.state.planId = null;
     seed({ bench: 0 });
     renderScreen();
-    expect(target("set")).toMatch(/Wpisz sam/);
+    expect(target("set")).toMatch(/Wpisz wynik/);
     expect(target("add")).toBe("Dodaj ćwiczenie");
     expect(target("finish")).toBe("Zakończ trening");
   });

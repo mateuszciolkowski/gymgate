@@ -71,7 +71,7 @@ async function planPicker(page, size) {
 
 async function setPanel(page, size) {
   await page.getByRole("navigation").getByRole("button", { name: /Wróć/ }).tap();
-  await page.getByRole("button", { name: /Wpisz sam/ }).last().tap();
+  await page.getByRole("button", { name: /Wpisz (inny )?wynik/ }).last().tap();
   await page.waitForTimeout(600);
   const m = await page.evaluate(() => {
     const panel = document.querySelector("[data-testid=set-panel]");

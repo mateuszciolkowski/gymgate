@@ -1,68 +1,117 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { formatNumber } from "@/domain/numberFormat";
+import type { ProgressTip } from "@/domain/progressTip";
 import type { ReadyValues } from "@/domain/readySet";
-import { weightText, type WeightUnit } from "@/domain/weightUnit";
-import { tourTarget } from "@/ui";
-import { fonts, MAX_FONT_SCALE, tabularNums, useTheme } from "@/theme";
+import { fromKg, type WeightUnit } from "@/domain/weightUnit";
+import { Icon, tourTarget } from "@/ui";
+import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 
-const values = (v: ReadyValues, unit: WeightUnit) => `${weightText(v.weight, unit)} × ${v.reps}`;
-
-/** The choice before a new set (#333, ADR 047, PWA SetChoiceRow): equal buttons, nothing pre-selected; the first two save in one tap, "Wpisz sam" opens the editor. */
+/** The choice before a new set (ADR 101, PWA SetChoiceRow): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
 export function SetChoiceRow({
   setNumber,
+  limit,
   last,
-  suggested,
-  onPickLast,
-  onPickSuggested,
+  tip,
+  onPick,
   onOwn,
   ownTestID = "set-choice-own",
   unit = "kg",
 }: {
-  /** The set about to be added: "Seria 3". */
+  /** The set about to be added and how many are planned: "Seria 2 z 3". */
   setNumber: number;
-  /** "Jak ostatnio", from the second set only the values of the previous one (ADR 097). */
+  limit: number;
+  /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
-  suggested: ReadyValues | null;
-  onPickLast: () => void;
-  onPickSuggested: () => void;
+  /** The line under the heading and the second button (ADR 101). */
+  tip: ProgressTip;
+  onPick: (values: ReadyValues) => void;
   onOwn: () => void;
   /** The editor button keeps the `add-set-<n>` id the Maestro flows tap. */
   ownTestID?: string;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
 }) {
-  const { theme } = useTheme();
+  const { theme, display } = useTheme();
   const c = theme.colors;
-  const button = (testID: string, label: string, sub: string | null, onPress: () => void) => (
-    <Pressable
-      key={testID}
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={sub ? `${label}, ${sub}` : `Zapisz ${label}`}
-      onPress={onPress}
-      style={[styles.button, { backgroundColor: c.surface2, borderColor: c.borderMed }]}
-    >
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.label, tabularNums, { color: c.text }]}>{label}</Text>
-      {sub ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.sub, tabularNums, { color: c.textSub }]}>{sub}</Text> : null}
-    </Pressable>
-  );
+  const { line, second } = tip;
+  const small = [styles.unit, { color: c.textSub }];
+  const option = (testID: string, label: string, more: string | null, { weight, reps }: ReadyValues) => {
+    const loaded = Number(weight) > 0;
+    const shown = formatNumber(fromKg(Number(weight), unit));
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={`${label}${more ? ` ${more}` : ""}, ${loaded ? `${shown} ${unit} × ${reps}` : `${reps} powt.`}`}
+        onPress={() => onPick({ weight, reps })}
+        style={({ pressed }) => [styles.option, { backgroundColor: c.surface2, borderColor: c.borderMed }, pressed && styles.pressed]}
+      >
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1} adjustsFontSizeToFit style={[styles.label, tabularNums, { color: c.textSub }]}>
+          {label}
+          {more ? <Text style={[styles.more, { color: c.a2 }]}> {more}</Text> : null}
+        </Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} numberOfLines={1} adjustsFontSizeToFit style={[styles.big, display(800), tabularNums, { color: c.text }]}>
+          {loaded ? (
+            <>
+              {shown} <Text style={small}>{unit} ×</Text> {reps}
+            </>
+          ) : (
+            <>
+              {reps} <Text style={small}>powt.</Text>
+            </>
+          )}
+        </Text>
+      </Pressable>
+    );
+  };
+  const known = last || second;
   return (
-    <View style={styles.root}>
-      <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
-      <View {...tourTarget("set")} testID="set-choices" style={styles.row}>
-        {last ? (setNumber > 1 ? button("set-choice-last", values(last, unit), null, onPickLast) : button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast)) : null}
-        {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested) : null}
-        {button(ownTestID, "Wpisz sam", `${unit} × powt.`, onOwn)}
+    <View style={[styles.root, { borderColor: c.border }]}>
+      <View style={styles.head}>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, tabularNums, { color: c.text }]}>{`Seria ${setNumber} z ${limit}`}</Text>
+        {known && setNumber === 1 ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.hint, { color: c.textSub }]}>Dotknij, żeby zapisać</Text> : null}
+      </View>
+      {line ? (
+        <Text testID="progress-tip" accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.line, tabularNums, { color: c.textSub }]}>{line}</Text>
+      ) : null}
+      <View {...tourTarget("set")} testID="set-choices" style={styles.choices}>
+        {known ? (
+          <View style={styles.row}>
+            {last ? option("set-choice-last", "Powtórz", null, last) : null}
+            {second ? option("set-choice-suggested", second.label, second.more, second.values) : null}
+          </View>
+        ) : null}
+        <Pressable
+          testID={ownTestID}
+          accessibilityRole="button"
+          onPress={onOwn}
+          style={({ pressed }) => [styles.own, known ? null : [styles.ownOnly, { backgroundColor: c.surface2, borderColor: c.borderMed }], pressed && styles.pressed]}
+        >
+          <Icon name="pencil" size={16} color={known ? c.textSub : c.text} />
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[known ? styles.ownText : styles.ownOnlyText, { color: known ? c.textSub : c.text }]}>{known ? "Wpisz inny wynik" : "Wpisz wynik"}</Text>
+        </Pressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { gap: 8, paddingVertical: 8 },
-  title: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
+  root: { borderTopWidth: 1, paddingTop: 14 },
+  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 8 },
+  title: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
+  hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
+  line: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18, marginTop: 2 },
+  choices: { gap: 8, marginTop: 10 },
   row: { flexDirection: "row", gap: 8 },
-  button: { flex: 1, minWidth: 0, minHeight: 60, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingHorizontal: 4, paddingVertical: 8 },
-  label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 18, textAlign: "center" },
-  sub: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
+  option: { flex: 1, minWidth: 0, minHeight: 76, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center", gap: 2, paddingHorizontal: 6, paddingVertical: 10 },
+  pressed: { transform: [{ scale: 0.98 }] },
+  label: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
+  more: { fontFamily: fonts.dmSans[700] },
+  big: { fontFamily: pwaBarlow[800], fontSize: 17, lineHeight: 24 },
+  unit: { fontFamily: fonts.dmSans[500], fontSize: 13 },
+  own: { minHeight: 48, borderRadius: 12, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+  ownOnly: { minHeight: 56, borderWidth: 1 },
+  ownText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  ownOnlyText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
 });
