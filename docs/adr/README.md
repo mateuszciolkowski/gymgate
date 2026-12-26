@@ -110,6 +110,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 101 | [Before a set: "Powtórz" or "Spróbuj", typing is the quiet third](101-repeat-or-try-before-a-set.md) |
 | 102 | [Start compares results within one gym](102-start-hints-within-one-gym.md) |
 | 103 | [The first settings come right after the first plan](103-first-settings-after-the-plan.md) |
+| 104 | [A finished workout is shared as a picture made on the device](104-share-a-workout-as-a-picture.md) |
 
 Next free number: 101
 
@@ -230,5 +231,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 101 | [Przed serią: „Powtórz” albo „Spróbuj”, a wpisywanie jest cichym trzecim wyborem](101-repeat-or-try-before-a-set.md) |
 | 102 | [Start porównuje wyniki w obrębie jednej siłowni](102-start-hints-within-one-gym.md) |
 | 103 | [Pierwsze ustawienia zaraz po pierwszym planie](103-first-settings-after-the-plan.md) |
+| 104 | [Zakończony trening udostępnia się jako obrazek zrobiony na urządzeniu](104-share-a-workout-as-a-picture.md) |
 
 Następny wolny numer: 101

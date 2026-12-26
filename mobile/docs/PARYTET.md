@@ -924,3 +924,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DR. Pierwsze ustawienia (#540, ADR 103)
 
 - [~] DR1 Po wyborze pierwszego planu Start raz pyta o ustawienia: „Zostaw domyślne” albo „Ustaw po swojemu” z sześcioma pytaniami; każda odpowiedź zapisuje się od razu tam, gdzie w Ustawienia → Trening — fixture `firstSetup.json`, `FirstSetupCard.test.tsx` w obu klientach
+
+## DS. Udostępnianie treningu (#510, ADR 104)
+
+- [~] DS1 „Udostępnij” w podsumowaniu treningu otwiera systemowe okno z obrazkiem PNG; trening bez serii nie ma przycisku — fixture `shareCard.json`, `WorkoutSummaryModal.test.tsx` w obu klientach

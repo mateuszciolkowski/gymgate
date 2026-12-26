@@ -398,7 +398,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onConfirm={() => finish()}
         onClose={closeQuestion}
       />
-      <WorkoutSummaryModal summary={summary} onReopen={reopen} onClose={goBack} />
+      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} onReopen={reopen} onClose={goBack} />
       <WorkoutNotesModal
         isOpen={notesOpen}
         initialNotes={workout.workoutNotes}
