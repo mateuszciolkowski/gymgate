@@ -54,12 +54,13 @@ export function HomeScreen() {
   const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
+  const homeGym = useDbQuery(useCallback((db: Db) => getProfile(db)?.defaultGymId ?? null, []));
   const hints = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit);
-  }, [workouts, nextPlan, tracking, weights, today]);
-  const dip = useMemo(() => dipNote(workouts, new Date()), [workouts]);
+    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit, homeGym);
+  }, [workouts, nextPlan, tracking, weights, today, homeGym]);
+  const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
 
   const open = (id: string) => router.navigate({ pathname: "/workout/[id]", params: { id } });
   const newWorkout = () => router.push("/workout-new");

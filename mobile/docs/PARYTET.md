@@ -915,3 +915,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DP1 „Powtórz” i „Spróbuj +2,5 kg” zapisują jednym dotknięciem, „Wpisz inny wynik” niżej otwiera edytor; „Spróbuj” znika po osiągnięciu propozycji, „Lżej” wraca do ciężaru z ostatniego treningu (zmienia CH1, CI3, DM2) — fixture `readySet.json`, `progressTip.json`, `WorkoutItemCard.test.tsx` w obu klientach
 - [~] DP2 Zamiast ramki jedna linijka pod „Seria 2 z 3”: „Ostatnio 60 kg × 8, 8, 8”, „Jeszcze 2 razy to samo” (zmienia DM1) — jak DP1
+
+## DQ. Zdjęcia na jednym ekranie (#551) i podpowiedzi w obrębie siłowni (#552, ADR 102)
+
+- [~] DQ1 Okno ze zdjęciami ćwiczenia pokazuje początek i koniec ruchu w całości, bez przewijania, na każdym rozmiarze ekranu — PWA `.gg-photos` w `index.css`, apka `photoSide.test.ts`
+- [~] DQ2 „Ostatnio słabiej”, „Ostatnio dobrze Ci idzie” i „Dziś spróbuj” nie mieszają wyników maszyn z różnych siłowni — fixture `homeHints.json` (`dip`, `gyms`) w obu klientach

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Modal } from "@/components/ui/Modal";
 import { PhotoIcon } from "@/components/icons";
@@ -55,12 +55,12 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, s
 
       {createPortal(
         <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title={exerciseName} maxWidth={sorted.length > 1 ? "wide" : "md"}>
-          {/* One under another on a phone, side by side where there is room. */}
-          <div className="grid gap-3 md:grid-flow-col md:auto-cols-fr md:gap-4">
+          {/* One under another on a phone, side by side where there is room; always whole on the screen, without scrolling (#551). */}
+          <div className="gg-photos grid gap-3 md:grid-flow-col md:auto-cols-fr md:gap-4" style={{ "--gg-photo-count": sorted.length } as CSSProperties}>
             {sorted.map((photo) => (
-              <div key={photo.id}>
+              <div key={photo.id} className="flex flex-col items-center">
                 {photos.length > 1 && (
-                  <p className="text-label font-semibold mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
+                  <p className="text-label font-semibold m-0 mb-1.5" style={{ color: "var(--gg-text-muted)" }}>
                     {STAGE_LABELS[photo.photoStage] ?? photo.photoStage}
                   </p>
                 )}
@@ -69,7 +69,7 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, s
                   // A CORS request, so the service worker can check the status before caching it (vite.config.ts).
                   crossOrigin="anonymous"
                   alt={STAGE_LABELS[photo.photoStage] ?? photo.photoStage}
-                  className="w-full rounded-xl"
+                  className="rounded-xl"
                   style={{ border: "1px solid var(--gg-border)" }}
                 />
               </div>
