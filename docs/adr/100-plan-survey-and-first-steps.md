@@ -1,11 +1,11 @@
 ---
-paths: [frontend/src/features/workouts/components/PlanMatchCard.tsx, frontend/src/features/workouts/components/FirstStepsCard.tsx, frontend/src/features/workouts/useFirstSteps.ts, frontend/src/utils/planMatch.ts, frontend/src/utils/firstSteps.ts, mobile/src/features/workouts/PlanMatchCard.tsx, mobile/src/features/workouts/FirstStepsCard.tsx, mobile/src/features/workouts/useFirstSteps.ts, mobile/src/domain/planMatch.ts, mobile/src/domain/firstSteps.ts, shared/parity/planMatch.json, shared/parity/firstSteps.json]
+paths: [frontend/src/features/workouts/components/PlanMatchCard.tsx, frontend/src/components/app/Tour.tsx, frontend/src/components/app/useTour.ts, frontend/src/utils/planMatch.ts, frontend/src/utils/tour.ts, mobile/src/features/workouts/PlanMatchCard.tsx, mobile/src/features/tour/TourGuide.tsx, mobile/src/features/tour/TourOverlay.tsx, mobile/src/ui/navigation/tourTargets.ts, mobile/src/domain/planMatch.ts, mobile/src/domain/tour.ts, shared/parity/planMatch.json, shared/parity/tour.json]
 owner: "@mateuszciolkowski"
 status: accepted
 date: 2026-12-26
 ---
 
-# ADR-100 – A Short Survey Picks the Plan; "Pierwsze kroki" Leads Through the First Workout
+# ADR-100 – A Short Survey Picks the Plan; a Guide Points at the Buttons up to the First Workout
 
 ## Context
 
@@ -16,25 +16,26 @@ A new user got one card on Start, "Zacznij z gotowego planu", with only FBW in i
 1. **The survey replaces the starter card** in both clients, for anyone without an own plan, also with workouts done. One question at a time, one tap per answer: women's or men's, experience, days (experienced only), focus (women only). "Wstecz" keeps the answers; every question but the first can be skipped.
 2. **It proposes one plan and a second one**, with the week, one sentence why and the exercises of each day. The rule is a pure function, `matchPlans`.
 3. **"Wybieram ten plan" copies the whole plan as the user's own** and makes it active (ADR 058, 076). It does not start a workout, which changes the one-tap start of ADR 058.
-4. **"Pierwsze kroki"** is a card on Start with four steps (plan, start, first set, finish) that tick themselves from the user's real data. The current step is also said on the workout screen. One step or all of it can be skipped.
-5. **It is gone after the first finished workout** and never appears for someone who has one. Skipped steps are kept on the device, per account; the backend does not change.
+4. **A guide lights up the button to press next**, with a title and one short line. The lit button works as always, and pressing it ends the step. First the tabs one by one (Plany, Ćwiczenia, Historia, back to Start), where only the lit one can be pressed. Then, when the moment comes: the survey, "Rozpocznij trening", adding exercises, the first set, "Zakończ trening". The bubble has two buttons: "Dalej" goes on and "Pomiń samouczek" ends all of it. "Dalej" never saves anything for the user.
+5. **It can be run again at any time from the section "Samouczek" in Ustawienia**, one tutorial at a time: "Poznaj aplikację" (the tabs), "Plany" (a ready or an own plan), "Pierwszy trening" (from "Trenuj" to the first set). By itself it never shows to someone with a finished workout. What was seen is kept on the device, per account; the backend does not change.
+6. **A button is marked where it is drawn** (`data-tour` in the PWA, `tourTarget` in the app). A step whose button is not on the screen shows nothing, so a changed screen hides a step instead of blocking the user.
 
 ## Alternative considered
 
 - Slides at the first launch: easy to tap through and forgotten before the first workout.
-- Bubbles pointing at buttons: costly in two clients and broken by every change of a screen.
+- A card "Pierwsze kroki" on Start with steps that tick themselves: built first, but it only describes the buttons. The owner asked for a guide that shows them.
 
 ## Consequences
 
 - A built-in plan with a new name must be added to `planMatch.ts`, or the survey never proposes it.
-- On a second device a user who has not finished a workout sees skipped steps again.
-- **Guardrail:** fixtures `planMatch.json` and `firstSteps.json`, `PlanMatchCard.test.tsx` and `HomeScreen.test.tsx` in both clients.
+- On a second device a user who has not finished a workout sees the guide again.
+- **Guardrail:** fixtures `planMatch.json` and `tour.json`, `PlanMatchCard.test.tsx` in both clients, `Tour.test.tsx` (PWA) and `tour.test.tsx` (app).
 
 ---
 
 <!-- PL -->
 
-# ADR-100 – Krótka ankieta dobiera plan, a „Pierwsze kroki” prowadzą przez pierwszy trening
+# ADR-100 – Krótka ankieta dobiera plan, a przewodnik pokazuje przyciski aż do pierwszego treningu
 
 ## Kontekst
 
@@ -45,16 +46,17 @@ Nowa osoba dostawała na Starcie jedną kartę „Zacznij z gotowego planu”, w
 1. **Ankieta zastępuje kartę startową** w obu klientach, dla każdego bez własnego planu, także z treningami na koncie. Jedno pytanie naraz, jedno dotknięcie na odpowiedź: damski czy męski, staż, dni (tylko z doświadczeniem), cel (tylko plan damski). „Wstecz” zachowuje odpowiedzi; każde pytanie poza pierwszym można pominąć.
 2. **Proponuje jeden plan i drugi do wyboru**, z liczbą dni, jednym zdaniem dlaczego i ćwiczeniami każdego dnia. Reguła to czysta funkcja `matchPlans`.
 3. **„Wybieram ten plan” kopiuje cały plan jako własny** i ustawia go jako aktywny (ADR 058, 076). Nie zaczyna treningu, co zmienia start jednym dotknięciem z ADR 058.
-4. **„Pierwsze kroki”** to karta na Starcie z czterema krokami (plan, start, pierwsza seria, zakończenie), które odhaczają się same z prawdziwych danych. Bieżący krok jest też podpowiedziany na ekranie treningu. Można pominąć jeden krok albo całość.
-5. **Znika po pierwszym zakończonym treningu** i nigdy nie pokazuje się komuś, kto taki ma. Pominięte kroki zapisują się na urządzeniu, osobno dla konta; backend się nie zmienia.
+4. **Przewodnik podświetla przycisk, który trzeba teraz wcisnąć**, z tytułem i jednym krótkim zdaniem. Podświetlony przycisk działa jak zawsze, a wciśnięcie kończy krok. Najpierw zakładki po kolei (Plany, Ćwiczenia, Historia, powrót na Start) i wtedy da się wcisnąć tylko podświetloną. Potem, we właściwej chwili: ankieta, „Rozpocznij trening”, dodanie ćwiczeń, pierwsza seria, „Zakończ trening”. W dymku są dwa przyciski: „Dalej” idzie dalej, a „Pomiń samouczek” kończy całość. „Dalej” nigdy niczego nie zapisuje za użytkownika.
+5. **Można go włączyć w każdej chwili z sekcji „Samouczek” w Ustawieniach**, po jednym temacie: „Poznaj aplikację” (zakładki), „Plany” (gotowy albo własny plan), „Pierwszy trening” (od „Trenuj” do pierwszej serii). Sam z siebie nigdy nie pokazuje się osobie z zakończonym treningiem. To, co już było, zapisuje się na urządzeniu, osobno dla konta; backend się nie zmienia.
+6. **Przycisk oznacza się tam, gdzie jest rysowany** (`data-tour` w PWA, `tourTarget` w apce). Krok, którego przycisku nie ma na ekranie, nic nie pokazuje, więc zmiana ekranu chowa krok, zamiast blokować użytkownika.
 
 ## Rozważona alternatywa
 
 - Plansze przy pierwszym uruchomieniu: łatwo je przeklikać i zapomnieć przed pierwszym treningiem.
-- Dymki przy przyciskach: drogie w dwóch klientach i psute przez każdą zmianę ekranu.
+- Karta „Pierwsze kroki” na Starcie z krokami, które same się odhaczają: powstała jako pierwsza, ale tylko opisuje przyciski. Właściciel poprosił o przewodnik, który je pokazuje.
 
 ## Konsekwencje
 
 - Gotowy plan o nowej nazwie trzeba dopisać w `planMatch.ts`, inaczej ankieta nigdy go nie zaproponuje.
-- Na drugim urządzeniu osoba bez zakończonego treningu zobaczy pominięte kroki jeszcze raz.
-- **Zabezpieczenie:** fixture'y `planMatch.json` i `firstSteps.json`, `PlanMatchCard.test.tsx` i `HomeScreen.test.tsx` w obu klientach.
+- Na drugim urządzeniu osoba bez zakończonego treningu zobaczy przewodnik jeszcze raz.
+- **Zabezpieczenie:** fixture'y `planMatch.json` i `tour.json`, `PlanMatchCard.test.tsx` w obu klientach, `Tour.test.tsx` (PWA) i `tour.test.tsx` (apka).

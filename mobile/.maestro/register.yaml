@@ -54,6 +54,9 @@ appId: com.gymgate.app
     timeout: 30000
 - assertVisible:
     id: "plan-match"
+# The guide for a new user (ADR 100) takes the taps until it is skipped
+- tapOn:
+    id: "tour-skip"
 - tapOn:
     id: "top-menu"
 - tapOn:

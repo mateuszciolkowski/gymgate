@@ -94,6 +94,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
         }}
       >
         <button
+          data-tour="add"
           onClick={() => onAddExercise()}
           className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={secondary}
@@ -102,6 +103,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
           <span>Dodaj ćwiczenie</span>
         </button>
         <button
+          data-tour="finish"
           onClick={onComplete}
           className="gg-btn gg-btn-round min-h-12 px-3 font-bold text-[14px] whitespace-nowrap flex max-[379px]:[&_svg]:hidden items-center justify-center gap-1.5 cursor-pointer transition-transform active:scale-[0.98]"
           style={allDone ? buttonVariantStyle("primary") : secondary}

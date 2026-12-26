@@ -36,7 +36,7 @@ import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, planQuestions } from "./planMatch";
-import { firstSteps, parseSkippedSteps, workoutStepHint, type FirstStepId } from "./firstSteps";
+import { bubbleTop, isLastStep, parseTourSeen, tourCount, tourStep } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -260,11 +260,12 @@ describe("shared parity fixtures", () => {
     for (const c of f.offered) expect([c.name, offeredPlans(f.plans as Parameters<typeof offeredPlans>[0], c.answers).map((g) => g.days.map((d) => d.id))]).toEqual([c.name, c.expected]);
   });
 
-  it("firstSteps (ADR 100)", () => {
-    const f = fixture("firstSteps");
-    for (const c of f.cases) expect([c.name, firstSteps(c.hasPlan, c.workouts, c.skipped)]).toEqual([c.name, c.expected]);
-    for (const c of f.hints) expect([c.name, workoutStepHint(firstSteps(true, c.workouts, c.skipped as FirstStepId[]), true)?.id ?? null]).toEqual([c.name, c.expected]);
-    for (const c of f.parse) expect([c.raw, parseSkippedSteps(c.raw)]).toEqual([c.raw, c.expected]);
+  it("tour (ADR 100)", () => {
+    const f = fixture("tour");
+    for (const c of f.cases) expect([c.name, tourStep(c.context, c.seen)]).toEqual([c.name, c.expected]);
+    for (const c of f.parse) expect(parseTourSeen(c.raw)).toEqual(c.expected);
+    for (const c of f.bubbles) expect([c.name, bubbleTop(c.target, c.bubble, f.screen)]).toEqual([c.name, c.expected]);
+    for (const c of f.counts) expect([c.step, tourCount(c.step, c.seen), isLastStep(c.step, c.seen)]).toEqual([c.step, c.count, c.last]);
   });
 
   it("planTemplates (#402)", () => {

@@ -49,6 +49,8 @@ import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
+import { Tour } from "./Tour";
+import { useTour } from "./useTour";
 
 interface AuthenticatedAppProps {
   activeTab: TabType;
@@ -664,6 +666,7 @@ export function AuthenticatedApp({
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
             onOpenClients={() => changeTab("clients")}
+            onRunTour={tour.run}
           />
         );
       case "clients":
@@ -679,6 +682,22 @@ export function AuthenticatedApp({
   const inActiveWorkout =
     screen === "workout-detail" && !!activeWorkoutId && !!selectedWorkoutId &&
     (selectedWorkoutId === activeWorkoutId || getWorkout(selectedWorkoutId)?.id === activeWorkoutId);
+
+  // The guide for a new user (ADR 100).
+  const tour = useTour(
+    isLoading ? undefined : authUser?.id,
+    {
+      place: screen === "home" || screen === "plans" ? screen : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : "other",
+      finished: workouts.some((w) => w.status === "COMPLETED"),
+      hasPlan: plans.some((p) => p.creatorUserId === authUser?.id),
+      started: workouts.length > 0,
+      active: !!activeWorkout,
+      exercises: activeWorkout?.items.length ?? 0,
+      sets: activeWorkout?.items.reduce((n, i) => n + i.sets.length, 0) ?? 0,
+    },
+    changeTab,
+    handleAddWorkoutClick,
+  );
 
   const syncChip = (
     <SyncStatusChip
@@ -748,6 +767,7 @@ export function AuthenticatedApp({
       }
     >
       {isLoading ? <LoadingData /> : renderScreen()}
+      {tour.step && <Tour step={tour.step} count={tour.count} last={tour.last} onUsed={tour.used} onNext={tour.next} onSkip={tour.skip} />}
       {leaveDialog}
 
       {isWorkoutFormOpen && (

@@ -38,7 +38,7 @@ import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, useBarClearance } from "@/ui";
+import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance } from "@/ui";
 import { clearDraft } from "./draftStore";
 import { PlanCard } from "./PlanCard";
 
@@ -82,9 +82,9 @@ export function PlansScreen() {
   const tabbed = useMemo(() => planTabs(plans, userId), [plans, userId]);
   // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
   const tab = pickedTab ?? defaultPlanTab({ mine: tabbed.mine.length, builtin: tabbed.builtin.length });
-  const tabs: { id: PlanListTab; label: string }[] = [
+  const tabs: { id: PlanListTab; label: string; props?: ReturnType<typeof tourTarget> }[] = [
     { id: "mine", label: `Moje · ${groupPlanDays(tabbed.mine).length}` },
-    { id: "builtin", label: `Gotowe · ${groupPlanDays(tabbed.builtin).length}` },
+    { id: "builtin", label: `Gotowe · ${groupPlanDays(tabbed.builtin).length}`, props: tourTarget("ready") },
   ];
   const mine = tab === "mine";
   // Hidden tools must not filter: a search typed on a long list does not hide plans on a short one.
@@ -179,9 +179,11 @@ export function PlansScreen() {
         <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
           Plany
         </Text>
-        <Button variant="secondary" testID="plan-create" onPress={() => setCreating(true)}>
-          + Nowy plan
-        </Button>
+        <View {...tourTarget("create")}>
+          <Button variant="secondary" testID="plan-create" onPress={() => setCreating(true)}>
+            + Nowy plan
+          </Button>
+        </View>
       </View>
       <View style={styles.block}>
         <Segments

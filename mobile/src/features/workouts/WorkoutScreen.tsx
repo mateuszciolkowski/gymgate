@@ -29,7 +29,7 @@ import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction, useDb } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
-import { useHasFinishedWorkout, useWorkoutScreen } from "./queries";
+import { useWorkoutScreen } from "./queries";
 import { useShownPanel } from "./NumPad";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { UndoToast } from "./UndoToast";
@@ -44,9 +44,6 @@ import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import type { ViewHandle } from "./WorkoutItemCard";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
-import { FirstStepHint } from "./FirstStepsCard";
-import { useFirstSteps } from "./useFirstSteps";
-import { workoutStepHint } from "@/domain/firstSteps";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
@@ -125,11 +122,6 @@ export function WorkoutScreen({ id }: { id: string }) {
       }),
     );
   };
-
-  // "Pierwsze kroki" (ADR 100): the hint only for someone who has not finished a workout yet.
-  const tutorial = useFirstSteps(useDb().userId, true, workout ? [workout] : []);
-  const finishedBefore = useHasFinishedWorkout();
-  const stepHint = finishedBefore ? null : workoutStepHint(tutorial.steps, items.length > 0);
 
   const goBack = () => (router.canGoBack() ? router.back() : router.replace("/home"));
 
@@ -286,8 +278,6 @@ export function WorkoutScreen({ id }: { id: string }) {
           onDelete={() => setConfirmDelete(true)}
         />
       )}
-
-      {stepHint ? <FirstStepHint text={stepHint.text} onSkip={() => tutorial.skip([stepHint.id])} /> : null}
 
       <WorkoutOverview
         workout={workout}

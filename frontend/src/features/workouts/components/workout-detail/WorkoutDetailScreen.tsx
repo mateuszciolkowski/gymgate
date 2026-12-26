@@ -6,10 +6,6 @@ import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
-import { FirstStepHint } from "../FirstStepsCard";
-import { useFirstSteps } from "../../useFirstSteps";
-import { workoutStepHint } from "@/utils/firstSteps";
-import { useAuth } from "@/contexts/AuthContext";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutEditModal } from "./WorkoutEditModal";
@@ -83,10 +79,6 @@ export function WorkoutDetailScreen({
     completeWorkout,
     reopenWorkout,
   } = useWorkoutData(workoutId);
-
-  const { user } = useAuth();
-  // The open workout comes on its own too: the list may not have it yet.
-  const tutorial = useFirstSteps(user?.id, true, workout ? [...workouts, workout] : workouts);
 
   // An exercise the user just added opens by itself (as in the app); one that comes with a sync does not.
   const openAdded = useRef(false);
@@ -342,7 +334,6 @@ export function WorkoutDetailScreen({
   }
 
   const isCompleted = workout.status === "COMPLETED";
-  const stepHint = isCompleted ? null : workoutStepHint(tutorial.steps, workout.items.length > 0);
   // Plan exercises not added yet count too, so going one by one shows the whole plan (ADR 083).
   const progress = {
     done: doneCount(plannedItems),
@@ -409,8 +400,6 @@ export function WorkoutDetailScreen({
             onDelete={() => setConfirmDelete(true)}
           />
         )}
-
-        {stepHint && <FirstStepHint text={stepHint.text} onSkip={() => tutorial.skip([stepHint.id])} />}
 
         <WorkoutOverview
           workout={workout}

@@ -1,4 +1,4 @@
-import { firstStepsStorageKey, parseSkippedSteps, type FirstStepId } from "@/domain/firstSteps";
+import { parseTourSeen, tourStorageKey, type TourMark } from "@/domain/tour";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/domain/muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "@/domain/progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
@@ -63,11 +63,11 @@ export function clearDeviceGoals(): void {
 /** Which goal applied from which week (ADR 021): the account's list, or this device's until the account has one. */
 export const goalHistory = (account: GoalPeriod[] | null | undefined): GoalPeriod[] => account ?? deviceGoals() ?? [{ week: 0, goal: 1 }];
 
-/** Skipped steps of "Pierwsze kroki" (ADR 100), on the device, per account. */
-export const loadSkippedSteps = (userId: string): FirstStepId[] => parseSkippedSteps(store?.getItemSync(firstStepsStorageKey(userId)) ?? null);
+/** What the guide for a new user has shown (ADR 100), on the device, per account. */
+export const loadTourSeen = (userId: string): TourMark[] => parseTourSeen(store?.getItemSync(tourStorageKey(userId)) ?? null);
 
-export function saveSkippedSteps(userId: string, ids: readonly FirstStepId[]): void {
-  store?.setItemSync(firstStepsStorageKey(userId), JSON.stringify(ids));
+export function saveTourSeen(userId: string, seen: readonly TourMark[]): void {
+  store?.setItemSync(tourStorageKey(userId), JSON.stringify(seen));
 }
 
 /** Weight step of the −/+ buttons in the set editor (#207), on the device. */

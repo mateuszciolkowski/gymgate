@@ -145,7 +145,7 @@ export function WorkoutExerciseList({
               <p className="text-[13px] mb-2" style={{ color: "var(--gg-text-muted)" }}>
                 Jak chcesz iść przez plan?
               </p>
-              <div className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
+              <div data-tour="add" className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
                 {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
                   <Button onClick={onAddAllFromPlan}>Dodaj wszystkie ({planRemaining.count})</Button>
                 )}

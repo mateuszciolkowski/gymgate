@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import type { ReadyValues } from "@/domain/readySet";
 import { weightText, type WeightUnit } from "@/domain/weightUnit";
+import { tourTarget } from "@/ui";
 import { fonts, MAX_FONT_SCALE, tabularNums, useTheme } from "@/theme";
 
 const values = (v: ReadyValues, unit: WeightUnit) => `${weightText(v.weight, unit)} × ${v.reps}`;
@@ -48,7 +49,7 @@ export function SetChoiceRow({
   return (
     <View style={styles.root}>
       <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.a2 }]}>Seria {setNumber}</Text>
-      <View testID="set-choices" style={styles.row}>
+      <View {...tourTarget("set")} testID="set-choices" style={styles.row}>
         {last ? (setNumber > 1 ? button("set-choice-last", values(last, unit), null, onPickLast) : button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast)) : null}
         {suggested ? button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested) : null}
         {button(ownTestID, "Wpisz sam", `${unit} × powt.`, onOwn)}

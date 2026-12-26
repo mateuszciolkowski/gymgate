@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fmtTimer } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { tabularNums, useTheme } from "@/theme";
-import { BarLabel, barStyles } from "@/ui";
+import { BarLabel, barStyles, tourTarget } from "@/ui";
 import { useWorkoutElapsed } from "./queries";
 
 /** Centre slot of the bottom bar while a workout runs: the timer and "Wróć" (#248), the same function as the workout screen (D-16). */
@@ -14,6 +14,7 @@ export function ContinuePill({ workout }: { workout: Workout }) {
   const time = fmtTimer(useWorkoutElapsed(workout));
   return (
     <Pressable
+      {...tourTarget("train")}
       accessibilityRole="button"
       accessibilityLabel="Wróć: kontynuuj trening"
       testID="bar-continue-workout"

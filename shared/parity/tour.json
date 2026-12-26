@@ -1,0 +1,618 @@
+{
+ "description": "tourStep(context, seen): the step of the guide to show now (ADR 100), null = nothing. counts: tourCount and isLastStep. parseTourSeen(raw): what the device keeps. bubbleTop(target, bubble, screen): where the bubble goes.",
+ "cases": [
+  {
+   "name": "a new account: the first tab to press",
+   "context": {
+    "place": "home",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": "plans"
+  },
+  {
+   "name": "it begins on Start only",
+   "context": {
+    "place": "tab",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": null
+  },
+  {
+   "name": "the next tab, on whatever tab is open",
+   "context": {
+    "place": "tab",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans"
+   ],
+   "expected": "exercises"
+  },
+  {
+   "name": "the last tab leads back to Start",
+   "context": {
+    "place": "tab",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history"
+   ],
+   "expected": "home"
+  },
+  {
+   "name": "after the tabs: the survey",
+   "context": {
+    "place": "home",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "plan"
+  },
+  {
+   "name": "the survey only on Start",
+   "context": {
+    "place": "tab",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": null
+  },
+  {
+   "name": "own plan: start the workout",
+   "context": {
+    "place": "home",
+    "finished": false,
+    "hasPlan": true,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "start"
+  },
+  {
+   "name": "a workout exists already: nothing on Start",
+   "context": {
+    "place": "home",
+    "finished": false,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": null
+  },
+  {
+   "name": "an empty workout",
+   "context": {
+    "place": "workout",
+    "finished": false,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "add"
+  },
+  {
+   "name": "in a workout the tabs wait",
+   "context": {
+    "place": "workout",
+    "finished": false,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": "add"
+  },
+  {
+   "name": "exercises without a set",
+   "context": {
+    "place": "workout",
+    "finished": false,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 3,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "set"
+  },
+  {
+   "name": "the first set saved",
+   "context": {
+    "place": "workout",
+    "finished": false,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 3,
+    "sets": 1
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "finish"
+  },
+  {
+   "name": "the set step seen: nothing until a set is saved",
+   "context": {
+    "place": "workout",
+    "finished": false,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 3,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home",
+    "set"
+   ],
+   "expected": null
+  },
+  {
+   "name": "other screens stay quiet",
+   "context": {
+    "place": "other",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": null
+  },
+  {
+   "name": "someone who finished a workout",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": null
+  },
+  {
+   "name": "in their next workout too",
+   "context": {
+    "place": "workout",
+    "finished": true,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": null
+  },
+  {
+   "name": "skipped",
+   "context": {
+    "place": "home",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home",
+    "plan",
+    "start",
+    "train",
+    "add",
+    "set",
+    "finish"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Poznaj aplikację: the tabs again",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-app"
+   ],
+   "expected": "plans"
+  },
+  {
+   "name": "Poznaj aplikację: Trenuj at the end",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-app",
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "train"
+  },
+  {
+   "name": "Poznaj aplikację during a workout: the bar has no Trenuj",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-app",
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Poznaj aplikację says nothing in a workout",
+   "context": {
+    "place": "workout",
+    "finished": true,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-app"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Plany: first the tab",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans"
+   ],
+   "expected": "plans"
+  },
+  {
+   "name": "Plany: the ready ones",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans"
+   ],
+   "expected": "ready"
+  },
+  {
+   "name": "Plany: an own one",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready"
+   ],
+   "expected": "create"
+  },
+  {
+   "name": "Plany: quiet on another tab",
+   "context": {
+    "place": "tab",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Plany: over",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "create"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Pierwszy trening: Trenuj",
+   "context": {
+    "place": "home",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-workout"
+   ],
+   "expected": "train"
+  },
+  {
+   "name": "Pierwszy trening: the workout screen",
+   "context": {
+    "place": "workout",
+    "finished": true,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 1,
+    "sets": 0
+   },
+   "seen": [
+    "topic-workout",
+    "train"
+   ],
+   "expected": "set"
+  },
+  {
+   "name": "Pierwszy trening with a workout already open",
+   "context": {
+    "place": "workout",
+    "finished": true,
+    "hasPlan": false,
+    "started": true,
+    "active": true,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-workout"
+   ],
+   "expected": "add"
+  }
+ ],
+ "parse": [
+  {
+   "raw": null,
+   "expected": []
+  },
+  {
+   "raw": "[\"set\",\"plans\",\"other\",\"topic-app\"]",
+   "expected": [
+    "plans",
+    "set",
+    "topic-app"
+   ]
+  },
+  {
+   "raw": "{",
+   "expected": []
+  },
+  {
+   "raw": "5",
+   "expected": []
+  }
+ ],
+ "bubbles": [
+  {
+   "name": "under",
+   "target": {
+    "top": 100,
+    "height": 50
+   },
+   "bubble": 120,
+   "expected": 164
+  },
+  {
+   "name": "above a bar at the bottom",
+   "target": {
+    "top": 740,
+    "height": 44
+   },
+   "bubble": 120,
+   "expected": 606
+  },
+  {
+   "name": "a target taller than the screen",
+   "target": {
+    "top": 60,
+    "height": 700
+   },
+   "bubble": 120,
+   "expected": 668
+  }
+ ],
+ "screen": {
+  "top": 12,
+  "bottom": 788
+ },
+ "counts": [
+  {
+   "step": "plans",
+   "seen": [],
+   "count": "1 z 4",
+   "last": false
+  },
+  {
+   "step": "plan",
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "count": null,
+   "last": false
+  },
+  {
+   "step": "finish",
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "count": null,
+   "last": true
+  },
+  {
+   "step": "train",
+   "seen": [
+    "topic-app"
+   ],
+   "count": "5 z 5",
+   "last": true
+  },
+  {
+   "step": "create",
+   "seen": [
+    "topic-plans"
+   ],
+   "count": "3 z 3",
+   "last": true
+  },
+  {
+   "step": "train",
+   "seen": [
+    "topic-workout"
+   ],
+   "count": null,
+   "last": false
+  }
+ ]
+}

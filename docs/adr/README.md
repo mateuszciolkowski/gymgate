@@ -106,7 +106,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 097 | [The exercise card says what to add today, then stays short](097-progress-tip-on-the-exercise-card.md) (supersedes 047, 041 and 096 in part) |
 | 098 | [Nothing is offered after today's workout](098-nothing-offered-after-todays-workout.md) (partly supersedes 076) |
 | 099 | [Built-in content reaches the shared database by script; seeds are local only](099-built-in-content-by-script-seeds-local-only.md) |
-| 100 | [A short survey picks the plan; "Pierwsze kroki" leads through the first workout](100-plan-survey-and-first-steps.md) |
+| 100 | [A short survey picks the plan; a guide points at the buttons up to the first workout](100-plan-survey-and-first-steps.md) |
 
 Next free number: 101
 
@@ -223,6 +223,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 097 | [Karta ćwiczenia mówi, co dziś dołożyć, a potem mówi krótko](097-progress-tip-on-the-exercise-card.md) (częściowo zastępuje 047, 041 i 096) |
 | 098 | [Po dzisiejszym treningu nic nie jest proponowane](098-nothing-offered-after-todays-workout.md) (częściowo zastępuje 076) |
 | 099 | [Gotowe treści trafiają do wspólnej bazy skryptem; seedy działają tylko lokalnie](099-built-in-content-by-script-seeds-local-only.md) |
-| 100 | [Krótka ankieta dobiera plan, a „Pierwsze kroki” prowadzą przez pierwszy trening](100-plan-survey-and-first-steps.md) |
+| 100 | [Krótka ankieta dobiera plan, a przewodnik pokazuje przyciski aż do pierwszego treningu](100-plan-survey-and-first-steps.md) |
 
 Następny wolny numer: 101

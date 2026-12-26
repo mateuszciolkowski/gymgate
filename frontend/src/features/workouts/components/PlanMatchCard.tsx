@@ -64,7 +64,7 @@ export function PlanMatchCard({ plans, onChoose, busy = false, onOpenPlans, onEm
           </p>
         </div>
         {available && (
-          <Button size="lg" fullWidth onClick={() => go(0)}>
+          <Button data-tour="plan" size="lg" fullWidth onClick={() => go(0)}>
             Dobierz plan
           </Button>
         )}

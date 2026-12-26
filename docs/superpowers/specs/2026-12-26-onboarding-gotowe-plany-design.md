@@ -1,4 +1,4 @@
-# Pierwsze kroki, 6 gotowych planów i ćwiczenia na brzuch
+# Przewodnik, 6 gotowych planów i ćwiczenia na brzuch
 
 Status: zaakceptowany 26.12.2026, z uwagami właściciela: więcej ćwiczeń na brzuch, ankieta dobierająca plan, seed bez uruchamiania na wspólnej bazie. Uwagi są naniesione.
 
@@ -124,25 +124,24 @@ Reguła jest czystą funkcją w obu klientach ze wspólnym zestawem przypadków 
 
 ## Samouczek
 
-### Rozważone sposoby
+Najpierw powstała karta „Pierwsze kroki” na Starcie. Właściciel zmienił to na przewodnik, który przechodzi między ekranami i podświetla przyciski (ADR 100).
 
-1. **Karta „Pierwsze kroki” na Starcie (proponowany).** Cztery kroki, które same się odhaczają, gdy osoba naprawdę je zrobi. Uczy na prawdziwym treningu i działa też po przerwie. Jest mniej efektowna.
-2. Kilka plansz przy pierwszym uruchomieniu. Najprostsze, ale łatwo je przeklikać i zapomnieć przed pierwszym treningiem.
-3. Podświetlanie przycisków z dymkami. Prowadzi najdokładniej, ale jest najdroższe w dwóch aplikacjach i psuje się przy każdej zmianie ekranu.
-
-### Działanie (sposób 1)
-
-| Krok | Odhacza się, gdy | Podpowiedź |
+| Krok | Gdzie | Dymek |
 |---|---|---|
-| Wybierz plan | jest własny plan albo trening | karta doboru planu wyżej |
-| Zacznij trening | jest dowolny trening | „Zacznij” przy dzisiejszym dniu |
-| Zapisz pierwszą serię | trening ma serię | na ekranie treningu: „Wpisz ciężar i powtórzenia, potem zapisz serię” |
-| Zakończ trening | jest zakończony trening | na ekranie treningu, po pierwszej serii: „Gdy skończysz, wybierz Zakończ trening” |
+| 1 z 4 | „Plany” | Gotowe plany i Twoje własne. |
+| 2 z 4 | „Ćwiczenia” | Zobacz, jak je wykonać. |
+| 3 z 4 | „Historia” | Twoje treningi i postępy. |
+| 4 z 4 | „Start” | Stąd zaczynasz trening. |
+| Dobierz plan | Start, bez planu | Kilka pytań i gotowe. |
+| Zacznij trening | Start, gdy jest plan | Dotknij, gdy jesteś na siłowni. |
+| Dodaj ćwiczenia | pusty trening | Od nich zaczyna się trening. |
+| Zapisz serię | trening bez serii | Dotknij i wpisz ciężar oraz powtórzenia. |
+| Seria zapisana | „Zakończ trening” | Po ostatniej zakończ trening tutaj. |
 
-- Widoczny jest bieżący krok, a zrobione są odhaczone. „Pomiń” przy kroku przechodzi dalej, „Pomiń samouczek” chowa całość.
-- Kto ma już zakończony trening, nigdy samouczka nie zobaczy.
-- Pominięcie zapisuje się na urządzeniu, osobno dla konta. Bez zmian w bazie.
-- Reguła kroków jest czystą funkcją w obu klientach ze wspólnym zestawem przypadków w `shared/parity/`.
+- Podświetlony przycisk działa normalnie, a wciśnięcie go kończy krok. W dymku są „Dalej” i „Pomiń samouczek” (kończy całość).
+- Ustawienia mają sekcję „Samouczek” z wyborem: „Poznaj aplikację”, „Plany”, „Pierwszy trening”. Kto ma już zakończony trening, zobaczy przewodnik tylko stamtąd.
+- To, co już było, zapisuje się na urządzeniu, osobno dla konta. Bez zmian w bazie.
+- Reguła kroków jest czystą funkcją w obu klientach ze wspólnym zestawem przypadków `shared/parity/tour.json`.
 
 ## Ćwiczenia na brzuch
 

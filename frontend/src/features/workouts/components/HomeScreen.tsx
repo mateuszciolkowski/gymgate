@@ -12,13 +12,11 @@ import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
-import { FirstStepsCard } from "./FirstStepsCard";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 import { useStatsUnit } from "@/utils/weightUnitStore";
-import { useFirstSteps } from "../useFirstSteps";
 
 interface HomeScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -87,7 +85,6 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     setChoosing("saving");
     setChoosing((await onChoosePlan(firstDay)) ? null : "failed");
   };
-  const tutorial = useFirstSteps(user?.id, ownPlans.length > 0 && choosing === null, workouts);
   const active = useMemo(
     () => activeGroup(ownPlans, user?.activePlanKey),
     [ownPlans, user?.activePlanKey],
@@ -169,7 +166,6 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </>
       )}
 
-      {tutorial.steps && <FirstStepsCard steps={tutorial.steps} onSkip={tutorial.skip} />}
       </div>
 
       <div>

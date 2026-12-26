@@ -42,7 +42,7 @@ export function SetChoiceRow({ setNumber, last, suggested, onPickLast, onPickSug
       <h4 className="m-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>
         Seria {setNumber}
       </h4>
-      <div data-testid="set-choices" className="flex gap-2 w-full">
+      <div data-testid="set-choices" data-tour="set" className="flex gap-2 w-full">
         {last && (setNumber > 1 ? button("set-choice-last", values(last, unit), null, onPickLast) : button("set-choice-last", "Jak ostatnio", values(last, unit), onPickLast))}
         {suggested && button("set-choice-suggested", "Sugerowane", values(suggested, unit), onPickSuggested)}
         {button("set-choice-own", "Wpisz sam", `${unit} × powt.`, onOwn)}

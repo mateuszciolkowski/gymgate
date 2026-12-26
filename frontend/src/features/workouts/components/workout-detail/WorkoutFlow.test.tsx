@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useSyncExternalStore } from "react";
 import { WorkoutDetailScreen } from "./WorkoutDetailScreen";
 
@@ -31,7 +31,6 @@ const planItem = (exerciseId: string, order: number, supersetGroup: string | nul
 const pushPlan = { id: "p1", name: "Push", creatorUserId: "1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [{ ...planItem("bench", 1, "gp"), alternativeExerciseIds: ["press"] }, planItem("fly", 2, "gp"), planItem("squat", 3, null)] };
 const otherPlan = { ...pushPlan, id: "p2", name: "Nogi", items: [{ ...planItem("squat", 1, null), planId: "p2" }] };
 
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "1" } }) }));
 vi.mock("@/contexts/data", () => ({
   WorkoutNotFoundError: fake.NotFound,
   useData: () => ({
@@ -128,15 +127,20 @@ const saveSet = async () => {
   await act(async () => fireEvent.click(screen.getByTestId("set-choice-last")));
 };
 
-describe("the tutorial's hint on the workout screen (ADR 100)", () => {
-  it("shows the current step; 'Pomiń' takes it away for good", () => {
+describe("the buttons the guide points at (ADR 100)", () => {
+  const target = (id: string) => document.querySelector(`[data-tour="${id}"]`)?.textContent;
+  it("an empty workout from a plan, then the first set and the end", () => {
+    fake.state.planId = "p1";
+    fake.state.items = [];
+    renderScreen();
+    expect(target("add")).toMatch(/Dodaj wszystkie/);
+    cleanup();
+    fake.state.planId = null;
     seed({ bench: 0 });
     renderScreen();
-    fireEvent.click(within(screen.getByTestId("first-step-hint")).getByRole("button"));
-    expect(screen.queryByTestId("first-step-hint")).toBeNull();
-    cleanup();
-    renderScreen();
-    expect(screen.queryByTestId("first-step-hint")).toBeNull();
+    expect(target("set")).toMatch(/Wpisz sam/);
+    expect(target("add")).toBe("Dodaj ćwiczenie");
+    expect(target("finish")).toBe("Zakończ trening");
   });
 });
 

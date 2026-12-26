@@ -4,7 +4,7 @@ import { dayTitle } from "@/domain/planDays";
 import { aboutPlan, offeredPlans, PLAN_QUESTIONS, planQuestions, type PlanAnswers } from "@/domain/planMatch";
 import type { WorkoutPlan } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button } from "@/ui";
+import { Button, tourTarget } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 
 interface Props {
@@ -48,9 +48,11 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
           {sub(available ? "Odpowiedz na kilka krótkich pytań, a dopasujemy plan do Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu.")}
         </View>
         {available ? (
-          <Button size="lg" fullWidth testID="plan-match-start" onPress={() => go(0)}>
-            Dobierz plan
-          </Button>
+          <View {...tourTarget("plan")}>
+            <Button size="lg" fullWidth testID="plan-match-start" onPress={() => go(0)}>
+              Dobierz plan
+            </Button>
+          </View>
         ) : null}
         <View style={styles.links}>
           {available ? (

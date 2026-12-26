@@ -27,11 +27,10 @@ jest.mock("@/providers", () => ({
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useDb: () => ({ userId: "u1" }),
 }));
-const mockData: { pulled: boolean; workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { pulled: true, workouts: [], plans: [], builtin: [] };
+const mockData: { workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { workouts: [], plans: [], builtin: [] };
 jest.mock("./queries", () => ({
   useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: mockData.builtin }),
   usePlansForNewWorkout: () => mockData.plans,
-  useInitialPullDone: () => mockData.pulled,
 }));
 
 const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
@@ -76,33 +75,12 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("plan-match")).toBeNull();
     expect(screen.getByTestId("today-plan")).toBeOnTheScreen();
-    expect(screen.getByTestId("first-step-start-current")).toBeOnTheScreen();
   });
 
-  it("one step or the whole tutorial can be skipped, and stays skipped", async () => {
-    await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("first-step-plan-current")).toBeOnTheScreen();
-    await press("first-steps-skip");
-    expect(screen.getByTestId("first-step-start-current")).toBeOnTheScreen();
-    await press("first-steps-skip-all");
-    expect(screen.queryByTestId("first-steps")).toBeNull();
-    await screen.unmount();
-    await renderThemed(<HomeScreen />);
-    expect(screen.queryByTestId("first-steps")).toBeNull();
-  });
-
-  it("the tutorial waits for the first sync, so it does not flash to an old account", async () => {
-    mockData.pulled = false;
-    await renderThemed(<HomeScreen />);
-    mockData.pulled = true;
-    expect(screen.queryByTestId("first-steps")).toBeNull();
-  });
-
-  it("someone with a finished workout and no own plan gets the survey, not the tutorial", async () => {
+  it("someone with a finished workout and no own plan gets the survey", async () => {
     mockData.workouts = [{ ...fixture.hints.workouts.find((w) => w.status === "COMPLETED")!, workoutDate: "2020-01-01T10:00:00.000Z" }];
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("plan-match")).toBeOnTheScreen();
-    expect(screen.queryByTestId("first-steps")).toBeNull();
   });
 });
 

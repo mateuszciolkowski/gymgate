@@ -5,6 +5,8 @@ import { useRouter } from "expo-router";
 import { BecomeCoachRow, CoachRow } from "@/features/coach";
 import { keepDraftsOf } from "@/features/coach/clientPlanDraft";
 import { logoutWithPrompt } from "@/features/auth/logout";
+import { TOUR_TOPICS } from "@/domain/tour";
+import { useRunTour } from "@/features/tour";
 import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
@@ -32,6 +34,7 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const router = useRouter();
   const { db } = useDb();
+  const runTour = useRunTour();
   // Export, refresh and logout do not go through the outbox, so a failure offers "Ponów" (#208).
   const exportCsv = (): Promise<void> =>
     shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showRetryToast("Nie udało się wyeksportować treningów", () => void exportCsv()));
@@ -99,6 +102,11 @@ export function SettingsScreen() {
           <BecomeCoachRow />
           <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Eksportuj treningi (CSV)" desc="Plik do Excela" onPress={() => void exportCsv()} />
           <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Odśwież dane lokalne" desc="Pobierz wszystko od nowa" onPress={() => void refresh()} />
+        </SettingsSection>
+        <SettingsSection title="Samouczek">
+          {TOUR_TOPICS.map((t) => (
+            <Row key={t.id} testID={`settings-tour-${t.id}`} icon={<Icon name="eye" color={c.textSub} />} label={t.label} desc={t.desc} onPress={() => runTour(t.id)} />
+          ))}
         </SettingsSection>
         <SettingsSection title="Aplikacja">
           <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />

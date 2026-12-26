@@ -198,7 +198,6 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 describe("HomeScreen: a new user (ADR 100)", () => {
   const builtIn = { ...plan("b1", "FBW Mężczyzna - Trening A", false), creatorUserId: null, programId: "fbw", programName: "FBW Mężczyzna", dayName: "Trening A", dayOrder: 0 };
   const own = { ...builtIn, id: "o1", creatorUserId: "u1", programId: "own" };
-  const steps = () => screen.queryAllByRole("listitem").filter((li) => li.dataset.state).map((li) => li.dataset.state);
   const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
   beforeEach(() => {
     localStorage.clear();
@@ -212,7 +211,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     auth.activePlanKey = null;
   });
 
-  it("the survey stays until the whole plan is saved, then the first day and the next step show", async () => {
+  it("the survey stays until the whole plan is saved, then the first day shows", async () => {
     let saved!: (ok: boolean) => void;
     const p = { ...props(), onChoosePlan: vi.fn(() => new Promise<boolean>((r) => (saved = r))) };
     const view = render(<HomeScreen {...p} />);
@@ -225,7 +224,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await act(async () => saved(true));
     expect(screen.queryByTestId("plan-match")).toBeNull();
     expect(screen.getByTestId("today-plan")).toBeTruthy();
-    expect(steps()).toEqual(["done", "current", "todo", "todo"]);
+    expect(document.querySelector('[data-tour="start"]')?.textContent).toBe("Rozpocznij trening");
   });
 
   it("a failed save keeps the proposal, so it can be tried again", async () => {
@@ -238,23 +237,10 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await act(async () => {});
   });
 
-  it("one step or the whole tutorial can be skipped, and stays skipped", () => {
-    renderHome();
-    expect(steps()).toEqual(["current", "todo", "todo", "todo"]);
-    fireEvent.click(screen.getByRole("button", { name: "Pomiń krok: Wybierz plan" }));
-    expect(steps()).toEqual(["skipped", "current", "todo", "todo"]);
-    fireEvent.click(screen.getByRole("button", { name: "Pomiń samouczek" }));
-    expect(screen.queryByTestId("first-steps")).toBeNull();
-    cleanup();
-    renderHome();
-    expect(screen.queryByTestId("first-steps")).toBeNull();
-  });
-
-  it("someone with a finished workout and no own plan gets the survey, not the tutorial", () => {
+  it("someone with a finished workout and no own plan gets the survey", () => {
     data.workouts = [{ ...fixture.hints.workouts.find((w) => w.status === "COMPLETED")!, workoutDate: "2020-01-01T10:00:00.000Z" }];
     renderHome();
     expect(screen.getByTestId("plan-match")).toBeTruthy();
-    expect(screen.queryByTestId("first-steps")).toBeNull();
   });
 });
 
