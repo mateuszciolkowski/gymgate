@@ -1,7 +1,7 @@
 import { aliasMatch } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
-import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
+import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, MUSCLES } from "./muscles";
 import { formatNumber } from "./numberFormat";
 import { localDayString } from "./workoutDates";
 
@@ -33,13 +33,23 @@ export const groupLabel = (group: string) => MUSCLE_GROUPS.find((m) => m.value =
 export const mainPartLabels = (e: Parameters<typeof exercisePrimaryMuscles>[0]): string[] =>
   bodyParts(exercisePrimaryMuscles(e)).map(bodyPartLabel);
 
-/** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
-const muscleMatches = (m: string, q: string) => fuzzyMatch(m, q) || fuzzyMatch(muscleLabel(m), q) || fuzzyMatch(bodyPartLabel(bodyPartOf(m)), q);
+let asked = { q: "", named: false };
+/** The query is a muscle's name as it stands: then it is no typo of another one ("triceps" is not "biceps"). */
+function namesMuscle(q: string): boolean {
+  if (asked.q !== q) asked = { q, named: MUSCLES.some((m) => [m.value, m.label, bodyPartLabel(m.part)].some((name) => exactMatch(name, q))) };
+  return asked.named;
+}
 
-/** Lowest first: the name (or another name of it, #497) holds the query's words, a primary muscle (or the name with a typo), a secondary one; the muscle filter adds one for a secondary match (PWA exerciseRank). */
+/** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
+const muscleMatches = (m: string, q: string) => {
+  const matches = namesMuscle(q) ? exactMatch : fuzzyMatch;
+  return matches(m, q) || matches(muscleLabel(m), q) || matches(bodyPartLabel(bodyPartOf(m)), q);
+};
+
+/** Lowest first: the name holds the query's words, another name of it does (#497; weaker than the name, owner), a primary muscle (or the name with a typo), a secondary one; the muscle filter adds one for a secondary match (PWA exerciseRank). */
 function rank(e: FilterableExercise, q: string, muscles: readonly string[]): number {
   const primary = exercisePrimaryMuscles(e);
-  const byQuery = q && aliasMatch(e.name, q) ? 0 : q && !fuzzyMatch(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(e.name, q) ? 1 : 0;
+  const byQuery = !q || exactMatch(e.name, q) ? 0 : aliasMatch(e.name, q) ? 0.5 : !fuzzyMatch(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
   const byMuscle = muscles.length > 0 && !primary.some((m) => muscles.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }

@@ -5,6 +5,7 @@
  */
 export const SETUP_QUESTIONS = [
   { id: "goal", title: "Ile treningów w tygodniu chcesz robić?", hint: "Z tego liczymy Twoją serię tygodni.", options: [
+    { value: "1", label: "1 trening" },
     { value: "2", label: "2 treningi" },
     { value: "3", label: "3 treningi" },
     { value: "4", label: "4 treningi" },

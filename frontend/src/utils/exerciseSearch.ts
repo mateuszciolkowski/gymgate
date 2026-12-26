@@ -1,6 +1,6 @@
 import { aliasMatch } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
-import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel } from "./muscles";
+import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, MUSCLES } from "./muscles";
 import { formatNumber } from "./numberFormat";
 import { localDayString } from "./workoutDates";
 
@@ -12,9 +12,18 @@ type SearchableExercise = {
   primaryMuscles?: string[] | null;
 };
 
+let asked = { q: "", named: false };
+/** The query is a muscle's name as it stands: then it is no typo of another one ("triceps" is not "biceps"). */
+function namesMuscle(q: string): boolean {
+  if (asked.q !== q) asked = { q, named: MUSCLES.some((m) => [m.value, m.label, bodyPartLabel(m.part)].some((name) => exactMatch(name, q))) };
+  return asked.named;
+}
+
 /** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
-const muscleMatches = (m: string, q: string) =>
-  fuzzyMatch(m, q) || fuzzyMatch(muscleLabel(m), q) || fuzzyMatch(bodyPartLabel(bodyPartOf(m)), q);
+const muscleMatches = (m: string, q: string) => {
+  const matches = namesMuscle(q) ? exactMatch : fuzzyMatch;
+  return matches(m, q) || matches(muscleLabel(m), q) || matches(bodyPartLabel(bodyPartOf(m)), q);
+};
 
 /** Muscle filter: no muscle picked lists all, else exercises with any picked muscle (a body part picks all of its muscles). */
 export function exerciseHasMuscle(ex: SearchableExercise, picked: readonly string[]): boolean {
@@ -32,13 +41,13 @@ export function exerciseMatchesQuery(ex: SearchableExercise, query: string): boo
 }
 
 /**
- * Lowest first: the name (or another name of it) holds the query's words, then a primary group (or the name with a typo), then a secondary
+ * Lowest first: the name holds the query's words, then another name of it does (weaker than the name, owner), then a primary group (or the name with a typo), then a secondary
  * group; the group filter adds one for a secondary match; the list sorts by it before `byUse`. Same as `filterExercises` in the app; fixture `exerciseSearch.json` (ranking).
  */
 export function exerciseRank(ex: SearchableExercise, query: string, picked: readonly string[] = []): number {
   const primary = exercisePrimaryMuscles(ex);
   const q = query.trim();
-  const byQuery = q && aliasMatch(ex.name, q) ? 0 : q && !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : q && !exactMatch(ex.name, q) ? 1 : 0;
+  const byQuery = !q || exactMatch(ex.name, q) ? 0 : aliasMatch(ex.name, q) ? 0.5 : !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
   const byMuscle = picked.length > 0 && !primary.some((m) => picked.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }
