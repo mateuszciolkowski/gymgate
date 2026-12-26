@@ -35,7 +35,7 @@ function Gate() {
 }
 
 function Shell() {
-  const { theme } = useTheme();
+  const { theme, isDark } = useTheme();
   const { state, logout, session } = useSession();
   const active = useActiveWorkout();
   const pulled = useInitialPullDone();
@@ -62,7 +62,7 @@ function Shell() {
       hideBar={!!active && pathname === `/workout/${active.id}`}
     >
       <StatusFrame>
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }}>
+        <Stack screenOptions={{ headerShown: false, statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }}>
           <Stack.Screen name="workout-new" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen name="exercise-picker" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>
