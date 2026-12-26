@@ -31,6 +31,7 @@ import {
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { AdminPanel } from "@/features/admin";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { LoadingData } from "./LoadingData";
@@ -196,6 +197,7 @@ export function AuthenticatedApp({
       case "account":
         return requestLeave(() => setScreen("menu"));
       case "training-settings":
+      case "admin":
         return setScreen("menu");
       case "body-weight":
         return setScreen(bodyWeightOrigin);
@@ -216,6 +218,7 @@ export function AuthenticatedApp({
       case "gym-weights":
       case "account":
       case "training-settings":
+      case "admin":
       case "plan-edit":
         return 1;
       case "edit-exercise":
@@ -509,6 +512,8 @@ export function AuthenticatedApp({
       return <AccountScreen onBack={goBack} />;
     }
 
+    if (screen === "admin") return <AdminPanel onBack={goBack} />;
+
     if (screen === "training-settings") {
       return <TrainingSettingsScreen onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
     }
@@ -665,6 +670,7 @@ export function AuthenticatedApp({
             setFollowSystem={setFollowSystem}
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
+            onOpenAdmin={() => setScreen("admin")}
             onOpenClients={() => changeTab("clients")}
             onRunTour={tour.run}
           />

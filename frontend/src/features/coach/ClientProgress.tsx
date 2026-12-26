@@ -30,8 +30,16 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
+interface Props {
+  client: Pick<CoachClient, "userId" | "firstName" | "lastName">;
+  tabs: ReactNode;
+  onBack: () => void;
+  /** Where the workouts come from; the admin panel has its own (ADR 107). */
+  load?: (userId: string) => Promise<Workout[]>;
+}
+
 /** One trainee's workouts, read only: weeks, muscles, exercises with records, history (ADR 074, stage 2). */
-export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; tabs: ReactNode; onBack: () => void }) {
+export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coachApi.clientWorkouts }: Props) {
   const clientId = client.userId;
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState("");
@@ -42,14 +50,14 @@ export function ClientProgress({ client, tabs, onBack }: { client: CoachClient; 
 
   const load = useCallback(
     () =>
-      coachApi.clientWorkouts(clientId).then(
+      fetchWorkouts(clientId).then(
         (fresh) => {
           setWorkouts(fresh);
           setError("");
         },
         (e) => setError(message(e)),
       ),
-    [clientId],
+    [clientId, fetchWorkouts],
   );
   useEffect(() => {
     void load();
