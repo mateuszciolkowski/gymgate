@@ -1399,7 +1399,9 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 /* A workout's exercises (ADR 080): the open one in the accent colour; closed neighbours joined into one card of rows. */
 .gg-item-open { border: 1.5px solid var(--gg-a1); }
 /* One exercise of a workout in progress, in the row above it (ADR 109). */
-.gg-exercise-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex-shrink: 0; width: 116px; min-height: 78px; padding: 8px 10px; text-align: left; cursor: pointer; background: var(--gg-surface); border: 1.5px solid var(--gg-border); border-radius: min(var(--gg-radius-md), 14px); color: var(--gg-text-sub); }
+.gg-exercise-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; flex-shrink: 0; width: 132px; min-height: 78px; padding: 8px 10px; text-align: left; cursor: pointer; background: var(--gg-surface); border: 1.5px solid var(--gg-border); border-radius: min(var(--gg-radius-md), 14px); color: var(--gg-text-sub); }
+.gg-exercise-tab-pair { width: 168px; }
+.gg-exercise-step { display: flex; flex-direction: column; justify-content: center; gap: 2px; flex: 1 1 0; min-width: 0; min-height: 56px; padding: 8px 14px; cursor: pointer; background: transparent; border: 1px solid var(--gg-border-med); border-radius: min(var(--gg-radius-md), 14px); color: var(--gg-text-sub); }
 .gg-exercise-tab[aria-current] { border-color: var(--gg-a1); color: var(--gg-text); }
 .gg-joined-above { border-top: 1px solid var(--gg-border) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 .gg-joined-below { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }

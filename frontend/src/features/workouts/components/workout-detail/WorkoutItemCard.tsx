@@ -263,7 +263,8 @@ export const WorkoutItemCard = memo(
           hasNote={!!displayedNotes}
           onEditNote={canEdit ? startEditingNote : undefined}
           info={canEdit ? menuInfo : undefined}
-          supersetLabel={supersetLabel}
+          // In a workout in progress the pair has plain numbers, as on its tab (ADR 109).
+          supersetLabel={paged ? null : supersetLabel}
           unit={unit}
           onOpenSuperset={canEdit && !supersetLabel && onOpenSuperset ? () => onOpenSuperset(item.id) : undefined}
           onUnlinkSuperset={canEdit && supersetLabel && onUnlinkSuperset ? () => onUnlinkSuperset(item.id) : undefined}

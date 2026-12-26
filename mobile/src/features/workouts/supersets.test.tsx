@@ -101,7 +101,7 @@ const ids = (db: Db, workoutId: string) =>
   getWorkout(db, workoutId)!.items.map((i) => [i.exerciseId, i.supersetGroup ?? null]);
 
 describe("supersets in a workout (#341)", () => {
-  it("adding a paired plan exercise adds both, framed 'ZALECANA SUPERSERIA' with A1/A2", async () => {
+  it("adding a paired plan exercise adds both, framed 'ZALECANA SUPERSERIA', on one tab", async () => {
     const { db, workout } = world();
     await renderThemed(<WorkoutScreen id={workout.id} />);
     await fireEvent.press(screen.getByTestId("plan-empty-add-all"));
@@ -117,10 +117,11 @@ describe("supersets in a workout (#341)", () => {
         .map((o) => o.supersetGroup ?? null),
     ).toEqual([null, "g1", "g1"]);
     expect(screen.getByTestId("item-header-1")).toHaveTextContent(/^1.*Przysiad/);
-    await fireEvent.press(screen.getByTestId("workout-tab-A")); // the pair is one screen (ADR 109)
+    await fireEvent.press(screen.getByTestId("workout-tab-2")); // the pair is one screen (ADR 109)
     expect(screen.getByText("⇄ ZALECANA SUPERSERIA")).toBeOnTheScreen();
-    expect(screen.getByTestId("item-header-2")).toHaveTextContent(/A1.*Wyciskanie/);
-    expect(screen.getByTestId("item-header-3")).toHaveTextContent(/A2.*Rozpiętki/);
+    expect(screen.getByTestId("workout-tab-2")).toHaveTextContent(/^2–3 Superseria/);
+    expect(screen.getByTestId("item-header-2")).toHaveTextContent(/^2.*Wyciskanie/);
+    expect(screen.getByTestId("item-header-3")).toHaveTextContent(/^3.*Rozpiętki/);
   });
 
   it("the rest timer waits for the second exercise of a pair", async () => {
@@ -128,7 +129,7 @@ describe("supersets in a workout (#341)", () => {
     await renderThemed(<WorkoutScreen id={workout.id} />);
     await fireEvent.press(screen.getByTestId("plan-empty-add-all"));
     const saveSetOf = async (n: number) => {
-      await fireEvent.press(screen.getByTestId(n === 1 ? "workout-tab-1" : "workout-tab-A"));
+      await fireEvent.press(screen.getByTestId(n === 1 ? "workout-tab-1" : "workout-tab-2"));
       if (!screen.queryByTestId(`add-set-${n}`))
         await fireEvent.press(screen.getByTestId(`item-header-${n}`)); // a new exercise opens by itself
       await fireEvent.press(screen.getByTestId(`add-set-${n}`));
@@ -177,9 +178,9 @@ describe("supersets in a workout (#341)", () => {
     expect(updates[0]!.supersetGroup).toBe(updates[1]!.supersetGroup);
     expect(plan).toBeNull();
     expect(updates.some((u) => String(u.type).startsWith("plan."))).toBe(false);
-    // the second one now stands right after the first, as A2
+    // the second one now stands right after the first
     expect(screen.getByText("⇄ SUPERSERIA")).toBeOnTheScreen();
-    expect(screen.getByTestId("item-header-2")).toHaveTextContent(/A2.*Martwy ciąg/);
+    expect(screen.getByTestId("item-header-2")).toHaveTextContent(/^2.*Martwy ciąg/);
     // unlink clears both
     await fireEvent.press(screen.getByTestId("item-more-1"));
     await fireEvent.press(screen.getByTestId("item-superset-unlink-1"));

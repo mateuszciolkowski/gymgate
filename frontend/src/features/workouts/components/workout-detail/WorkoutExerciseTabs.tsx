@@ -12,13 +12,12 @@ interface WorkoutExerciseTabsProps {
   onSelect: (key: string) => void;
 }
 
-/** The exercises of a workout in progress as tabs (ADR 109): one is on the screen, a superset pair shares a tab. */
-export function WorkoutExerciseTabs({ items, planned, current, onSelect }: WorkoutExerciseTabsProps) {
-  const row = useRef<HTMLElement>(null);
+/** One tab per exercise in display order, a superset pair shares one. */
+function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onSelect">) {
   const labels = supersetLabels(items);
   const parts = progressParts(planned);
   const order = supersetDisplayOrder(items);
-  const tabs = order.flatMap((index, position) => {
+  return order.flatMap((index, position) => {
     const label = labels[index];
     if (label?.endsWith("2")) return []; // in the tab of its pair
     const pair = label ? [index, order[position + 1]!] : [index];
@@ -26,8 +25,14 @@ export function WorkoutExerciseTabs({ items, planned, current, onSelect }: Worko
     const part = pair.reduce((sum, _, i) => sum + parts[position + i]!, 0) / pair.length;
     // A pair opens at its first exercise with sets left.
     const target = keys[pair.findIndex((_, i) => parts[position + i]! < 1)] ?? keys[0]!;
-    return [{ key: keys[0]!, target, number: label?.[0] ?? String(position + 1), names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
+    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2} Superseria` : String(position + 1), names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
   });
+}
+
+/** The exercises of a workout in progress as tabs (ADR 109): one is on the screen, a superset pair shares a tab. */
+export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsProps) {
+  const row = useRef<HTMLElement>(null);
+  const tabs = tabsOf(rest);
   const currentTab = tabs.find((t) => t.isCurrent)?.key;
   useEffect(() => {
     const el = row.current?.querySelector<HTMLElement>("[aria-current]");
@@ -42,7 +47,7 @@ export function WorkoutExerciseTabs({ items, planned, current, onSelect }: Worko
           data-testid="workout-tab"
           aria-current={t.isCurrent || undefined}
           onClick={() => !t.isCurrent && onSelect(t.target)}
-          className="gg-exercise-tab"
+          className={`gg-exercise-tab${t.names.length > 1 ? " gg-exercise-tab-pair" : ""}`}
         >
           <span className="flex items-center gap-1.5 text-[12px] font-bold num-tabular">
             {t.number}
@@ -53,7 +58,7 @@ export function WorkoutExerciseTabs({ items, planned, current, onSelect }: Worko
             )}
           </span>
           {t.names.map((name, i) => (
-            <span key={i} className={`w-full text-[13px] leading-tight font-semibold ${t.names.length > 1 ? "truncate" : "line-clamp-2"}`}>{name}</span>
+            <span key={i} className={`w-full text-[13px] leading-tight font-semibold ${t.names.length > 1 ? "line-clamp-2" : "line-clamp-3"}`}>{name}</span>
           ))}
           <span aria-hidden="true" className="mt-auto w-full h-1 shrink-0 rounded-full overflow-hidden" style={{ background: "var(--gg-surface3)" }}>
             <span data-testid="workout-progress-part" className="block h-full rounded-full transition-all" style={{ width: `${t.part * 100}%`, background: "var(--gg-a1)" }} />
@@ -61,5 +66,26 @@ export function WorkoutExerciseTabs({ items, planned, current, onSelect }: Worko
         </button>
       ))}
     </nav>
+  );
+}
+
+/** Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). */
+export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsProps) {
+  const tabs = tabsOf(rest);
+  const at = tabs.findIndex((t) => t.isCurrent);
+  const steps = [
+    { label: "Poprzednie", tab: tabs[at - 1], align: "items-start text-left" },
+    { label: "Następne", tab: tabs[at + 1], align: "items-end text-right" },
+  ];
+  if (at < 0 || tabs.length < 2) return null;
+  return (
+    <div className="mt-3 flex gap-2">
+      {steps.map(({ label, tab, align }) => tab && (
+        <button key={label} type="button" onClick={() => onSelect(tab.target)} className={`gg-exercise-step ${align}`}>
+          <span className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{label === "Poprzednie" ? "‹ Poprzednie" : "Następne ›"}</span>
+          <span className="w-full truncate text-[14px] font-bold">{tab.names.join(" + ")}</span>
+        </button>
+      ))}
+    </div>
   );
 }

@@ -212,6 +212,11 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(tab("Wyciskanie").querySelector('[aria-label="Zrobione"]')).toBeTruthy();
     fireEvent.click(tab("Uginanie"));
     expect(shown()).toEqual([key(2)]);
+    expect(screen.queryByRole("button", { name: /^Następne/ })).toBeNull(); // the last one
+    fireEvent.click(screen.getByRole("button", { name: /^‹ Poprzednie.*Przysiad/ }));
+    expect(shown()).toEqual([key(1)]);
+    fireEvent.click(screen.getByRole("button", { name: /^Następne.*Uginanie/ }));
+    expect(shown()).toEqual([key(2)]);
     // Nothing to close: the name of the only exercise is not a button.
     expect(screen.queryByRole("button", { expanded: true })).toBeNull();
   });

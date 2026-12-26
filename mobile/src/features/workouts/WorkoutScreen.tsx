@@ -41,7 +41,7 @@ import { dismissRestOffer, startRest } from "./restTimerStore";
 import { revealDelta } from "./revealDelta";
 import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
-import { WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
+import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import type { ViewHandle } from "./WorkoutItemCard";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
@@ -352,6 +352,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onAddAll={addAllFromPlan}
         planBanner={bannerId !== null ? { after: bannerId, node: planBanner(true) } : undefined}
       />
+      {inProgress ? <WorkoutExerciseSteps items={items} planned={planned} current={openId} onSelect={openItem} /> : null}
       {isCompleted ? (
         <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={() => finish()} />
       ) : null}

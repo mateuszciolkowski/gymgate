@@ -8,7 +8,7 @@ import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
-import { WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
+import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
@@ -451,6 +451,7 @@ export function WorkoutDetailScreen({
           onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
           planBanner={bannerKey !== null ? { after: bannerKey, node: planBanner(true) } : undefined}
         />
+        {paged && <WorkoutExerciseSteps items={visibleItems} planned={plannedItems} current={openKey} onSelect={openItem} />}
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={() => void handleCompleteWorkout()} />
         )}
