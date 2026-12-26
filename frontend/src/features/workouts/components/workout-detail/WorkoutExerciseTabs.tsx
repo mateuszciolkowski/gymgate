@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { clientKey, type WorkoutItem } from "@/types";
 import { progressParts, type PlannedItem } from "@/utils/nextExercise";
 import { supersetDisplayOrder, supersetLabels } from "@/utils/superset";
@@ -11,6 +12,12 @@ interface WorkoutExerciseTabsProps {
   current: string | null;
   onSelect: (key: string) => void;
 }
+
+const doneIcon = (
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zrobione" style={{ color: "var(--gg-a2)" }}>
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
 
 /** One tab per exercise in display order, a superset pair shares one. */
 function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onSelect">) {
@@ -51,11 +58,7 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
         >
           <span className="flex items-center gap-1.5 text-[12px] font-bold num-tabular">
             {t.number}
-            {t.part === 1 && (
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zrobione" style={{ color: "var(--gg-a2)" }}>
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-            )}
+            {t.part === 1 && doneIcon}
           </span>
           {t.names.map((name, i) => (
             <span key={i} className={`w-full text-[13px] leading-tight font-semibold ${t.names.length > 1 ? "line-clamp-2" : "line-clamp-3"}`}>{name}</span>
@@ -69,23 +72,46 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
   );
 }
 
-/** Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). */
+/**
+ * Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). Each keeps its
+ * half, so "Następne" never moves; it stands out once the exercise on the screen is done.
+ */
 export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsProps) {
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
-  const steps = [
-    { label: "Poprzednie", tab: tabs[at - 1], align: "items-start text-left" },
-    { label: "Następne", tab: tabs[at + 1], align: "items-end text-right" },
-  ];
   if (at < 0 || tabs.length < 2) return null;
+  const step = (next: boolean) => {
+    const tab = tabs[next ? at + 1 : at - 1];
+    if (!tab) return null;
+    const id = next ? "chevronRight" : "chevronLeft";
+    return (
+      <button
+        type="button"
+        onClick={() => onSelect(tab.target)}
+        className={`gg-exercise-step${next ? " gg-exercise-step-next col-start-2" : ""}`}
+        data-ready={(next && tabs[at]!.part === 1 && tab.part < 1) || undefined}
+      >
+        <ThemedIcon id={id} size={18} className="shrink-0">
+          <svg className="gg-icon shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d={next ? "M9 18l6-6-6-6" : "M15 18l-6-6 6-6"} />
+          </svg>
+        </ThemedIcon>
+        <span className="flex-1 min-w-0 flex flex-col gap-0.5">
+          <span className={`flex items-center gap-1.5 text-[12px] ${next ? "justify-end" : ""}`} style={{ color: "var(--gg-text-muted)" }}>
+            {next ? "Następne" : "Poprzednie"}
+            {tab.part === 1 && doneIcon}
+          </span>
+          {tab.names.map((name, i) => (
+            <span key={i} className="text-[14px] leading-tight font-bold line-clamp-2">{name}</span>
+          ))}
+        </span>
+      </button>
+    );
+  };
   return (
-    <div className="mt-3 flex gap-2">
-      {steps.map(({ label, tab, align }) => tab && (
-        <button key={label} type="button" onClick={() => onSelect(tab.target)} className={`gg-exercise-step ${align}`}>
-          <span className="text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{label === "Poprzednie" ? "‹ Poprzednie" : "Następne ›"}</span>
-          <span className="w-full truncate text-[14px] font-bold">{tab.names.join(" + ")}</span>
-        </button>
-      ))}
+    <div className="mt-3 grid grid-cols-2 gap-2">
+      {step(false)}
+      {step(true)}
     </div>
   );
 }

@@ -159,7 +159,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(screen.getByTestId("workout-tab-2").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("item-header-2"));
     expect(shown()).toEqual([2]); // the only one cannot be closed
-    expect(screen.getByTestId("workout-next")).toHaveTextContent("Następne ›Przysiad");
+    expect(screen.getByTestId("workout-next")).toHaveTextContent("NastępnePrzysiad");
     await fireEvent.press(screen.getByTestId("workout-next"));
     expect(shown()).toEqual([3]);
     expect(screen.queryByTestId("workout-next")).toBeNull(); // the last one

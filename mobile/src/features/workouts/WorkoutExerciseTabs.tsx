@@ -84,28 +84,53 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: Props) {
   );
 }
 
-/** Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). */
+/**
+ * Under the exercise, within the thumb's reach: the one before and the one after it, by name (ADR 109). Each keeps its
+ * half, so "Następne" never moves; it stands out once the exercise on the screen is done.
+ */
 export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
   const c = useTheme().theme.colors;
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
   if (at < 0 || tabs.length < 2) return null;
-  const steps = [
-    { id: "prev", label: "‹ Poprzednie", tab: tabs[at - 1], align: "left" },
-    { id: "next", label: "Następne ›", tab: tabs[at + 1], align: "right" },
-  ] as const;
+  const step = (next: boolean) => {
+    const tab = tabs[next ? at + 1 : at - 1];
+    if (!tab) return <View style={styles.half} />;
+    const ready = next && tabs[at]!.part === 1 && tab.part < 1;
+    const label = next ? "Następne" : "Poprzednie";
+    const textAlign = next ? "right" : "left";
+    const color = ready ? c.text : c.textSub;
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${tab.names.join(" i ")}${tab.part === 1 ? ", zrobione" : ""}`}
+        testID={next ? "workout-next" : "workout-prev"}
+        onPress={() => onSelect(tab.target)}
+        style={({ pressed }) => [
+          styles.half,
+          styles.step,
+          { flexDirection: next ? "row-reverse" : "row", borderColor: ready ? c.a1 : c.borderMed, backgroundColor: ready ? c.surface2 : "transparent", transform: [{ scale: pressed ? 0.98 : 1 }] },
+        ]}
+      >
+        <Icon name={next ? "chevronRight" : "chevronLeft"} size={18} strokeWidth={2.5} color={color} />
+        <View style={styles.stepTexts}>
+          <View style={[styles.top, next && styles.end]}>
+            <Text style={[styles.stepLabel, { color: c.textMuted }]}>{label}</Text>
+            {tab.part === 1 ? <Icon name="check" size={13} strokeWidth={3} color={c.a2} /> : null}
+          </View>
+          {tab.names.map((name, i) => (
+            <Text key={i} numberOfLines={2} style={[styles.stepName, { color, textAlign }]}>
+              {name}
+            </Text>
+          ))}
+        </View>
+      </Pressable>
+    );
+  };
   return (
     <View style={styles.steps}>
-      {steps.map(({ id, label, tab, align }) =>
-        tab ? (
-          <Pressable key={id} accessibilityRole="button" testID={`workout-${id}`} onPress={() => onSelect(tab.target)} style={[styles.step, { borderColor: c.borderMed }]}>
-            <Text style={[styles.stepLabel, { color: c.textMuted, textAlign: align }]}>{label}</Text>
-            <Text numberOfLines={1} style={[styles.stepName, { color: c.textSub, textAlign: align }]}>
-              {tab.names.join(" + ")}
-            </Text>
-          </Pressable>
-        ) : null,
-      )}
+      {step(false)}
+      {step(true)}
     </View>
   );
 }
@@ -126,8 +151,11 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 17 },
   track: { height: 4, borderRadius: 2, overflow: "hidden", marginTop: "auto" },
   steps: { flexDirection: "row", gap: 8, marginTop: 12 },
-  step: { flex: 1, minWidth: 0, minHeight: 56, justifyContent: "center", gap: 2, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  half: { flex: 1, minWidth: 0 },
+  step: { minHeight: 64, alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  stepTexts: { flex: 1, minWidth: 0, gap: 2 },
+  end: { justifyContent: "flex-end" },
   stepLabel: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
-  stepName: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 19 },
+  stepName: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 18 },
   fill: { height: 4, borderRadius: 2 },
 });

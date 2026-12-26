@@ -18,7 +18,7 @@ The exercises of a workout stood one under another. The owner asked for screens 
 1. Under the bar with the timer there is a row of tabs, one per exercise: number, name and how many of its planned sets are done. It scrolls sideways and keeps the current one in view. It replaces the progress bar.
 2. Only the chosen exercise is on the screen. The first unfinished one is chosen on entering, the next one after the planned sets (ADR 076). It cannot be closed.
 3. A superset pair shares one tab ("4–5 Superseria") and one screen, because its sets alternate. Its exercises have plain numbers there; the letters A1 and A2 stay in plans and finished workouts.
-4. Under the exercise two buttons name the one before and the one after it, within the thumb's reach.
+4. Under the exercise two buttons name the one before and the one after it, within the thumb's reach. Each keeps its half of the row; "Następne" stands out once the exercise on the screen is done.
 5. An exercise is deleted from "⋯". When the one on the screen is deleted, the first unfinished one shows.
 6. The "Kolejne z planu" banner stands under the exercise on the screen, on top once all are done.
 7. A finished workout, and a workout beside the history on a computer (ADR 095), stay a list.
@@ -51,7 +51,7 @@ Częściowo zastępuje: [ADR 080](080-current-exercise-stands-out.md) (punkty 1,
 1. Pod paskiem z czasem jest rząd zakładek, po jednej na ćwiczenie: numer, nazwa i ile zaplanowanych serii jest zrobionych. Przewija się na boki i trzyma bieżące ćwiczenie w widoku. Zastępuje pasek postępu.
 2. Na ekranie jest tylko wybrane ćwiczenie. Na wejściu wybiera się pierwsze niezrobione, a po zaplanowanych seriach następne (ADR 076). Nie da się go zwinąć.
 3. Para superserii ma jedną zakładkę („4–5 Superseria”) i jeden ekran, bo jej serie robi się na zmianę. Jej ćwiczenia mają tam zwykłe numery; litery A1 i A2 zostają w planach i zakończonych treningach.
-4. Pod ćwiczeniem dwa przyciski nazywają poprzednie i następne, w zasięgu kciuka.
+4. Pod ćwiczeniem dwa przyciski nazywają poprzednie i następne, w zasięgu kciuka. Każdy ma stałą połowę rzędu; „Następne” wyróżnia się, gdy ćwiczenie na ekranie jest zrobione.
 5. Ćwiczenie usuwa się z „⋯”. Po usunięciu tego z ekranu pokazuje się pierwsze niezrobione.
 6. Baner „Kolejne z planu” stoi pod ćwiczeniem z ekranu, a gdy wszystkie są zrobione, na górze.
 7. Zakończony trening oraz trening obok historii na komputerze (ADR 095) zostają listą.
