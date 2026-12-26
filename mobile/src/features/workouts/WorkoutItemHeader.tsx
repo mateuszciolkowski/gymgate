@@ -17,6 +17,7 @@ import { ExercisePhotoButton } from "./ExercisePhotoButton";
  */
 export function WorkoutItemHeader({
   item,
+  gymId,
   number,
   isExpanded,
   canEdit,
@@ -36,6 +37,8 @@ export function WorkoutItemHeader({
   unit,
 }: {
   item: WorkoutItem;
+  /** Gym of the workout: the photo window then holds the user's own photo too (#502). */
+  gymId?: string | null;
   number: number;
   isExpanded: boolean;
   canEdit: boolean;
@@ -75,7 +78,7 @@ export function WorkoutItemHeader({
     action();
   };
   const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
-  const photos = isExpanded && !!item.exercise.photos?.length;
+  const photos = isExpanded && (!!item.exercise.photos?.length || !!gymId);
   const more = isExpanded && (canSwap || canEdit);
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
   return (
@@ -121,7 +124,7 @@ export function WorkoutItemHeader({
         {/* Over the toggle, not inside it: a button nested in a button cannot be reached with VoiceOver or TalkBack. */}
         {photos || more ? (
           <View style={[styles.headerButtons, { right: more ? PADDING - 8 : PADDING + 16 + GAP }]} pointerEvents="box-none">
-            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} /> : null}
+            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} own={gymId ? { exerciseId: item.exerciseId, gymId } : undefined} /> : null}
             {more ? (
               <Pressable
                 accessibilityRole="button"

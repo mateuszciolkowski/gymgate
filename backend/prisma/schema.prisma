@@ -109,6 +109,7 @@ model Exercise {
   stats        ExerciseUserStats[]
   pendingNotes ExercisePendingNote[]
   planItems    WorkoutPlanItem[]
+  gymPhotos ExerciseGymPhoto[]
 
   @@index([creatorUserId])
   @@index([familyId])
@@ -168,6 +169,7 @@ model User {
   clientLinks    CoachLink[]            @relation("CoachLinkClient")
   sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
   coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
+  gymPhotos ExerciseGymPhoto[]
 
   @@map("users")
 }
@@ -225,6 +227,7 @@ model Gym {
   workouts     Workout[]
   defaultUsers User[]    @relation("DefaultGym")
   machines     GymMachine[]
+  gymPhotos ExerciseGymPhoto[]
 
   @@index([creatorUserId])
   @@map("gyms")
@@ -246,6 +249,25 @@ model GymMachine {
   @@index([userId])
   @@index([gymId])
   @@map("gym_machines")
+}
+
+/// The user's own photo of an exercise's machine in one gym (#502, ADR 105). Online only: no sync trigger.
+model ExerciseGymPhoto {
+  userId     String
+  exerciseId String
+  gymId      String
+  /// JPEG, base64, made small on the device.
+  image      String
+  updatedAt  DateTime @updatedAt
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  gym      Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+
+  @@id([userId, exerciseId, gymId])
+  @@index([exerciseId])
+  @@index([gymId])
+  @@map("exercise_gym_photos")
 }
 
 model WorkoutPlan {

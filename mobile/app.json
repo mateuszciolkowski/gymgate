@@ -45,7 +45,15 @@
           "motionPermission": false
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Wybierzesz zdjęcie maszyny do swojego ćwiczenia. Widzisz je tylko Ty.",
+          "cameraPermission": "Zrobisz zdjęcie maszyny do swojego ćwiczenia. Widzisz je tylko Ty.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

@@ -932,3 +932,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DT. Tagi wyszukiwania ćwiczeń
 
 - [~] DT1 Każde ćwiczenie wbudowane znajduje się po nazwie angielskiej i potocznej, po ćwiczeniach z tym słowem w nazwie — fixture `exerciseSearch.json` (`tags`, `tagSearch`, `ranking`)
+
+## DU. Własne zdjęcie maszyny (#502, ADR 105)
+
+- [~] DU1 W treningu z siłownią okno zdjęć ma zakładkę „Moje zdjęcie”: dodanie, zmiana i usunięcie po pytaniu; bez internetu komunikat i nic nie ginie — `GymPhoto.test.tsx` w obu klientach

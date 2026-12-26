@@ -9,6 +9,8 @@ import { workoutLine } from "@/utils/workoutLine";
 
 interface WorkoutItemHeaderProps {
   item: WorkoutItem;
+  /** Gym of the workout: the photo window then holds the user's own photo too (#502). */
+  gymId?: string | null;
   exerciseNumber: number;
   /** Planned working sets (#304): "1 z 3 serii" under the name. */
   targetSets: number;
@@ -54,6 +56,7 @@ const CHECK = (
  */
 export function WorkoutItemHeader({
   item,
+  gymId,
   exerciseNumber,
   targetSets,
   isExpanded,
@@ -113,7 +116,7 @@ export function WorkoutItemHeader({
           </div>
           {isExpanded && (
             <span className="relative z-[1] flex empty:hidden">
-              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={44} />
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={44} own={gymId ? { exerciseId: item.exerciseId, gymId } : undefined} />
             </span>
           )}
           {isExpanded && (canSwap || canEdit) ? (
