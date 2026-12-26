@@ -2,7 +2,8 @@ import { Equipment } from "@prisma/client";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { exercises } from "../../../prisma/seedExercises.js";
-import { builtinEquipmentForName, ID_KINDS, NAME_OVERRIDES } from "./builtinEquipment.js";
+import { loadBuiltinSnapshot } from "../../../prisma/builtinSnapshot.js";
+import { builtinEquipmentForName, NAME_OVERRIDES } from "./builtinEquipment.js";
 
 const migration = readFileSync(
   new URL("../../../prisma/migrations/20261218140000_fill_builtin_exercise_equipment/migration.sql", import.meta.url),
@@ -47,12 +48,18 @@ describe("built-in catalogue", () => {
 
   it("uses valid Equipment values and names that exist in the seed", () => {
     const valid = new Set<string>(Object.values(Equipment));
-    for (const k of Object.values(ID_KINDS)) expect(valid.has(k)).toBe(true);
     const names = new Set(exercises.map((e) => e.name));
     for (const [n, k] of Object.entries(NAME_OVERRIDES)) {
       expect(names.has(n), n).toBe(true);
       if (k) expect(valid.has(k)).toBe(true);
     }
+  });
+
+  it("the snapshot the seed uses has a kind for every exercise (#365)", () => {
+    const snapshot = loadBuiltinSnapshot();
+    expect(snapshot?.length).toBeGreaterThan(0);
+    const valid = new Set<string>(Object.values(Equipment));
+    expect(snapshot!.filter((e) => !valid.has(e.equipment as string)).map((e) => e.name)).toEqual([]);
   });
 
   it("pins the kind of representative exercises", () => {
@@ -68,15 +75,18 @@ describe("built-in catalogue", () => {
 describe("migration fill_builtin_exercise_equipment", () => {
   const pairs = (sql: string) => [...sql.matchAll(/\('((?:[^']|'')*)', '([A-Z_]+)'\)/g)].map((m) => [m[1]!.replace(/''/g, "'"), m[2]!]);
 
-  it("matches the module (names and ids)", () => {
-    const got = new Map(pairs(migration));
-    for (const [id, kind] of Object.entries(ID_KINDS)) expect(got.get(id), id).toBe(kind);
+  it("matches the module by name; the rows by id are valid kinds", () => {
+    const isId = (key: string) => /^[0-9a-f-]{36}$/.test(key);
+    const all = pairs(migration);
+    const valid = new Set<string>(Object.values(Equipment));
+    for (const [id, kind] of all.filter(([key]) => isId(key!))) expect(valid.has(kind!), id).toBe(true);
+    const got = new Map(all.filter(([key]) => !isId(key!)) as [string, string][]);
     for (const e of exercises) {
       const kind = builtinEquipmentForName(e.name);
       if (kind) expect(got.get(e.name), e.name).toBe(kind);
       else expect(got.has(e.name), e.name).toBe(false);
     }
-    expect(got.size).toBe(Object.keys(ID_KINDS).length + exercises.filter((e) => builtinEquipmentForName(e.name)).length);
+    expect(got.size).toBe(exercises.filter((e) => builtinEquipmentForName(e.name)).length);
   });
 
   it("only fills NULL equipment of built-in rows and keeps a backup", () => {
