@@ -994,6 +994,7 @@ paths:
         "204": { description: Usunięto }
         "403": { description: Siłownię wspólną usuwa tylko admin }
         "404": { description: Nie znaleziono }
+        "409": { description: Z siłowni korzystają inne osoby }
 
   # ── GYM MACHINES ─────────────────────────────────────────────────────────
 
@@ -2272,7 +2273,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { users: { type: array, items: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } } }, more: { type: boolean, description: Są osoby poza listą } } }
+                  data: { type: object, properties: { users: { type: array, items: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] }, deletionRequestedAt: { type: [string, "null"], format: date-time, description: Zablokowane i czeka na usunięcie od } } } }, more: { type: boolean, description: Są osoby poza listą } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/admin/users/{userId}:
@@ -2290,9 +2291,22 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
+                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] }, deletionRequestedAt: { type: [string, "null"], format: date-time, description: Zablokowane i czeka na usunięcie od } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer } } } } } } } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie ma takiego konta" }
+    delete:
+      tags: [Admin]
+      summary: Usuń konto na zawsze, najwcześniej 14 dni po zablokowaniu
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string, minLength: 1, description: Hasło admina } } }
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+        "409": { description: "Za wcześnie albo konto nie jest zablokowane" }
 
   /api/admin/users/{userId}/plans/publish:
     parameters:
@@ -2357,6 +2371,98 @@ paths:
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono planu" }
 
+  /api/admin/users/{userId}/view:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Pozwól przez godzinę oglądać aplikację jak ta osoba (nagłówek X-View-As, tylko GET)
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/users/{userId}/account:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Admin]
+      summary: Zmień imię i nazwisko
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [firstName, lastName, password], properties: { firstName: { type: string, minLength: 1 }, lastName: { type: string }, password: { type: string, minLength: 1, description: Hasło admina } } }
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/users/{userId}/email:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Wyślij na nowy adres link potwierdzający zmianę e-maila
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [newEmail, password], properties: { newEmail: { type: string, format: email }, password: { type: string, minLength: 1, description: Hasło admina } } }
+      responses:
+        "200": { description: "OK, data: null" }
+        "400": { description: "To obecny adres" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+        "409": { description: "Adres jest zajęty" }
+
+  /api/admin/users/{userId}/password-link:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Wyślij osobie link do ustawienia nowego hasła
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/users/{userId}/logout:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Zakończ wszystkie sesje tej osoby
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+
+  /api/admin/users/{userId}/deletion:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Zablokuj konto i oznacz do usunięcia
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email, password], properties: { email: { type: string, format: email }, password: { type: string, minLength: 1, description: Hasło admina } } }
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+        "409": { description: "Konto już czeka na usunięcie" }
+    delete:
+      tags: [Admin]
+      summary: Przywróć zablokowane konto
+      responses:
+        "200": { description: "OK, data: null" }
+        "403": { description: "Nie admin, złe hasło albo konto administratora" }
+        "404": { description: "Nie ma takiego konta" }
+        "409": { description: "Konto nie czeka na usunięcie" }
+
   /api/admin/log:
     get:
       tags: [Admin]
@@ -2370,7 +2476,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED] }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED] }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/feedback:

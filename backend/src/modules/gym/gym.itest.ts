@@ -173,3 +173,17 @@ describe("gyms", () => {
     expect(await changesAfter(before)).toHaveLength(1);
   });
 });
+
+describe("deleting a shared gym (ADR 110)", () => {
+  it("is refused while anybody else uses it, so their machines and photos stay", async () => {
+    const admin = await createTestUser({ isAdmin: true });
+    const person = await createTestUser();
+    const gym = await prisma.gym.create({ data: { name: "Wspólna" } });
+    const free = await prisma.gym.create({ data: { name: "Wolna" } });
+    await prisma.user.update({ where: { id: person.id }, data: { defaultGymId: gym.id } });
+    const del = (id: string) => request(app).delete(`/api/gyms/${id}`).set({ Authorization: `Bearer ${tokenFor(admin)}` });
+    expect((await del(gym.id)).status).toBe(409);
+    expect((await del(free.id)).status).toBe(204);
+    expect(await prisma.gym.count({ where: { id: gym.id } })).toBe(1);
+  });
+});

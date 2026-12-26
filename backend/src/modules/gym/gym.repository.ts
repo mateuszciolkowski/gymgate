@@ -25,4 +25,10 @@ export const create = (data: Prisma.GymUncheckedCreateInput) => db().gym.create(
 export const update = (id: string, data: Prisma.GymUncheckedUpdateInput) =>
   db().gym.update({ where: { id }, data, select: gymSelect });
 
+/** Deleting a gym also deletes the machines and own photos people keep under it. */
+export const isUsedByOthers = async (id: string, userId: string): Promise<boolean> => {
+  const others = { some: { userId: { not: userId } } };
+  return (await db().gym.count({ where: { id, OR: [{ workouts: others }, { machines: others }, { gymPhotos: others }, { defaultUsers: { some: { id: { not: userId } } } }] } })) > 0;
+};
+
 export const remove = (id: string) => db().gym.delete({ where: { id }, select: { id: true } });

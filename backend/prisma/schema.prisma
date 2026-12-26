@@ -151,6 +151,8 @@ model User {
   bodyWeights     Json?
   // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
   activePlanKey   String?
+  /// The admin marked the account for deletion (ADR 110): signing in is refused, the data stays until the final step. NULL = a normal account.
+  deletionRequestedAt DateTime?
 
   exercises      Exercise[]
   workouts       Workout[]
@@ -572,7 +574,7 @@ model AdminLog {
   id            String   @id @default(uuid())
   adminUserId   String
   subjectUserId String
-  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108).
+  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108); "VIEWED" and "ACCOUNT_…" (ADR 110).
   action        String
   /// `{ planName, before, after }` of a plan change, days with their exercises; NULL for "OPENED".
   details       Json?

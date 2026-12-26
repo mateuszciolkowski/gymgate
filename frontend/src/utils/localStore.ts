@@ -1,9 +1,10 @@
+import { DB_NAME } from "./viewAs";
+
 /**
  * LocalStore - IndexedDB based offline-first storage
  * Enables offline work and fast application performance.
  */
 
-const DB_NAME = "gymgate_db";
 const DB_VERSION = 4;
 
 interface StoreConfig {

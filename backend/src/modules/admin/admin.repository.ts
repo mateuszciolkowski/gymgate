@@ -3,7 +3,10 @@ import { db } from "../../config/txContext.js";
 
 /** Prisma queries of the admin panel (ADR 107). Never selects the password, phone, body weight or notes. */
 
-const personSelect = { id: true, firstName: true, lastName: true, email: true, isAdmin: true, activePlanKey: true } as const;
+const personSelect = { id: true, firstName: true, lastName: true, email: true, isAdmin: true, activePlanKey: true, deletionRequestedAt: true } as const;
+
+/** How long one "Zobacz jak ta osoba" lasts. */
+export const VIEW_MS = 60 * 60 * 1000;
 
 /** Every word has to be in the name or the e-mail, so "anna kow" finds Anna Kowalska. */
 export const findUsers = (words: string[], take: number) =>
@@ -33,8 +36,14 @@ export const workoutTotals = (userIds: string[]) =>
 export const addLog = (adminUserId: string, subjectUserId: string, action: string, details?: Prisma.InputJsonValue) =>
   db().adminLog.create({ data: { adminUserId, subjectUserId, action, ...(details !== undefined && { details }) }, select: { id: true } });
 
-export const loggedSince = async (adminUserId: string, subjectUserId: string, date: Date): Promise<boolean> =>
-  (await db().adminLog.findFirst({ where: { adminUserId, subjectUserId, createdAt: { gt: date } }, select: { id: true } })) !== null;
+export const loggedSince = async (adminUserId: string, subjectUserId: string, date: Date, action?: string): Promise<boolean> =>
+  (await db().adminLog.findFirst({ where: { adminUserId, subjectUserId, createdAt: { gt: date }, ...(action && { action }) }, select: { id: true } })) !== null;
+
+/** `endSessions`: every PWA token and every app session of the person stops working. */
+export const updateAccount = async (id: string, data: Pick<Prisma.UserUpdateInput, "firstName" | "lastName" | "deletionRequestedAt">, endSessions = false) => {
+  await db().user.update({ where: { id }, data: { ...data, ...(endSessions && { tokenVersion: { increment: 1 } }) }, select: { id: true } });
+  if (endSessions) await db().refreshToken.updateMany({ where: { userId: id, revokedAt: null }, data: { revokedAt: new Date() } });
+};
 
 export const dropLogBefore = (date: Date) => db().adminLog.deleteMany({ where: { createdAt: { lt: date } } });
 

@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { findSessionInfo } from "../../modules/user/user.repository.js";
+import { viewAs } from "./viewAs.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -53,10 +54,16 @@ export const authMiddleware = async (
         .json({ success: false, error: "Sesja wygasła. Zaloguj się ponownie." });
     }
 
+    // Marked for deletion (ADR 110): the session ends, the data stays.
+    if (session.deletionRequestedAt) {
+      return res.status(401).json({ success: false, error: "Konto jest zablokowane i czeka na usunięcie." });
+    }
+
     req.userId = decoded.userId;
     req.userEmail = decoded.email;
     req.userIsAdmin = session.isAdmin;
 
+    if (req.headers["x-view-as"] !== undefined) return await viewAs(req, res, next);
     next();
   } catch (error) {
     res

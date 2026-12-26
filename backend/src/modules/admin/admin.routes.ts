@@ -1,9 +1,10 @@
 import { Router, type NextFunction, type Response } from "express";
 import { ForbiddenError, sendError } from "../../common/errors.js";
 import { authMiddleware, type AuthRequest } from "../../common/middleware/auth.js";
+import { authRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as service from "./admin.service.js";
-import { activePlanSchema, publishSchema, userPlanSchema, userSchema, usersSchema } from "./admin.schema.js";
+import { accountSchema, activePlanSchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema } from "./admin.schema.js";
 
 const router = Router();
 
@@ -16,7 +17,7 @@ router.use(authMiddleware, adminOnly);
 
 const handle = (fn: (req: AuthRequest) => Promise<unknown>) => async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    res.json({ success: true, data: await fn(req) });
+    res.json({ success: true, data: (await fn(req)) ?? null });
   } catch (error) {
     sendError(res, error);
   }
@@ -26,10 +27,16 @@ router.get("/users", validate(usersSchema), handle((req) => service.listUsers(re
 router.get("/users/:userId", validate(userSchema), handle((req) => service.openUser(req.userId!, req.params.userId as string)));
 router.post("/users/:userId/plans/publish", validate(publishSchema), handle((req) => service.publishPlan(req.userId!, req.params.userId as string, req.body)));
 router.post("/users/:userId/active-plan", validate(activePlanSchema), handle((req) => service.setActivePlan(req.userId!, req.params.userId as string, req.body.planKey)));
-router.delete("/users/:userId/plans/:planKey", validate(userPlanSchema), handle(async (req) => {
-  await service.deletePlan(req.userId!, req.params.userId as string, req.params.planKey as string);
-  return null;
-}));
+router.delete("/users/:userId/plans/:planKey", validate(userPlanSchema), handle((req) => service.deletePlan(req.userId!, req.params.userId as string, req.params.planKey as string)));
+const subject = (req: AuthRequest) => [req.userId!, req.params.userId as string] as const;
+router.post("/users/:userId/view", validate(userSchema), handle((req) => service.startView(...subject(req))));
+router.patch("/users/:userId/account", authRateLimiter, validate(accountSchema), handle((req) => service.renameUser(...subject(req), req.body)));
+router.post("/users/:userId/email", authRateLimiter, validate(emailSchema), handle((req) => service.sendEmailChange(...subject(req), req.body)));
+router.post("/users/:userId/password-link", authRateLimiter, validate(userSchema), handle((req) => service.sendPasswordLink(...subject(req))));
+router.post("/users/:userId/logout", validate(userSchema), handle((req) => service.logoutEverywhere(...subject(req))));
+router.post("/users/:userId/deletion", authRateLimiter, validate(deletionSchema), handle((req) => service.requestDeletion(...subject(req), req.body)));
+router.delete("/users/:userId/deletion", validate(userSchema), handle((req) => service.cancelDeletion(...subject(req))));
+router.delete("/users/:userId", authRateLimiter, validate(deletionSchema), handle((req) => service.deleteForGood(...subject(req), req.body)));
 router.get("/log", handle(() => service.listLog()));
 
 export { router as adminRouter };
