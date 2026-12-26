@@ -266,7 +266,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         info={canEdit ? menuInfo : undefined}
         // In a workout in progress the pair has plain numbers, as on its tab (ADR 109).
         supersetLabel={paged ? null : supersetLabel}
-        numberOnTab={paged && !supersetLabel}
+        onTab={paged ? (supersetLabel ? "pair" : "alone") : undefined}
         unit={unit}
         onLinkSuperset={onLinkSuperset ? () => onLinkSuperset(item.id) : undefined}
         onUnlink={onUnlink ? () => onUnlink(item.id) : undefined}

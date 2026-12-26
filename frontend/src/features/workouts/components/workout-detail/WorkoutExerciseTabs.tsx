@@ -15,10 +15,15 @@ interface WorkoutExerciseTabsProps {
 }
 
 const doneIcon = (
-  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zrobione" style={{ color: "var(--gg-a2)" }}>
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="Zrobione">
     <polyline points="20 6 9 17 4 12" />
   </svg>
 );
+
+/** Three states, told apart without colour too: a filled number is now, "✓" is done, an empty circle is to do. */
+function TabMark({ number, state, done }: { number: string; state: "now" | "done" | "todo"; done: boolean }) {
+  return <span className={`gg-tab-mark gg-tab-mark-${state}`}>{done ? doneIcon : number}</span>;
+}
 
 /** One tab per exercise in display order, a superset pair shares one. */
 function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onSelect">) {
@@ -31,9 +36,11 @@ function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onS
     const pair = label ? [index, order[position + 1]!] : [index];
     const keys = pair.map((i) => clientKey(items[i]!));
     const part = pair.reduce((sum, _, i) => sum + parts[position + i]!, 0) / pair.length;
+    const sets = pair.map((i) => planned.find((x) => x.key === clientKey(items[i]!))!);
+    const count = [sets.reduce((n, x) => n + Math.min(x.sets, x.target), 0), sets.reduce((n, x) => n + x.target, 0)] as const;
     // A pair opens at its first exercise with sets left.
     const target = keys[pair.findIndex((_, i) => parts[position + i]! < 1)] ?? keys[0]!;
-    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2} Superseria` : String(position + 1), names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
+    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2}` : String(position + 1), count, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
   });
 }
 
@@ -54,12 +61,14 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
           type="button"
           data-testid="workout-tab"
           aria-current={t.isCurrent || undefined}
+          data-done={t.part === 1 || undefined}
           onClick={() => !t.isCurrent && onSelect(t.target)}
           className={`gg-exercise-tab${t.names.length > 1 ? " gg-exercise-tab-pair" : ""}`}
         >
-          <span className="flex items-center gap-1.5 text-[12px] font-bold num-tabular">
-            {t.number}
-            {t.part === 1 && doneIcon}
+          <span className="w-full flex items-center gap-1.5 text-[12px] font-bold num-tabular whitespace-nowrap">
+            <TabMark number={t.number} state={t.isCurrent ? "now" : t.part === 1 ? "done" : "todo"} done={t.part === 1} />
+            {[t.part === 1 && t.number, t.names.length > 1 && "Superseria"].filter(Boolean).join(" ")}
+            <span role="img" aria-label={`${t.count[0]} z ${t.count[1]} serii`} className="ml-auto font-semibold">{t.count.join("/")}</span>
           </span>
           {t.names.map((name, i) => (
             <span key={i} className={`w-full text-[13px] leading-tight font-semibold ${t.names.length > 1 ? "line-clamp-2" : "line-clamp-3"}`}>{name}</span>
@@ -106,7 +115,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
           <span className={`flex items-center gap-1.5 text-[12px] ${next ? "justify-end" : ""}`} style={{ color: "var(--gg-text-muted)" }}>
             {next ? "Następne" : "Poprzednie"}
-            {tab.part === 1 && doneIcon}
+            {tab.part === 1 && <TabMark number={tab.number} state="done" done />}
           </span>
           {tab.names.map((name, i) => (
             <span key={i} className="text-[14px] leading-tight font-bold line-clamp-2">{name}</span>

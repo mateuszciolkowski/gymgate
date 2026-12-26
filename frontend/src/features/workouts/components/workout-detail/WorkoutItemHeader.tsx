@@ -37,8 +37,8 @@ interface WorkoutItemHeaderProps {
   info?: { last?: string; record?: string };
   /** "A1", "B2", … when in a superset pair (#341): replaces the #n marker. */
   supersetLabel?: string | null;
-  /** The tab above has the number too (ADR 109): a narrow phone gives its place to the name. */
-  numberOnTab?: boolean;
+  /** A screen of its own (ADR 109). "alone": its tab has the number too, so a narrow phone gives its place to the name. */
+  onTab?: "alone" | "pair";
   /** "⇄ Połącz w superserię" in the menu (opens the choice dialog); undefined hides the entry. */
   onOpenSuperset?: () => void;
   /** "Rozłącz superserię" in the menu; undefined hides the entry. */
@@ -76,7 +76,7 @@ export function WorkoutItemHeader({
   onEditNote,
   info,
   supersetLabel,
-  numberOnTab = false,
+  onTab,
   onOpenSuperset,
   onUnlinkSuperset,
   unit,
@@ -94,9 +94,9 @@ export function WorkoutItemHeader({
         <div className="flex items-center gap-3">
           <span
             data-testid={supersetLabel ? `workout-item-superset-${item.id}` : undefined}
-            className={`gg-index gg-look-fill gg-marker num-tabular${numberOnTab ? " gg-marker-on-tab" : ""}${isExpanded ? " gg-marker-open" : done ? " gg-marker-done" : ""}`}
+            className={`gg-index gg-look-fill gg-marker num-tabular${onTab === "alone" ? " gg-marker-on-tab" : ""}${done && (onTab || !isExpanded) ? " gg-marker-done" : isExpanded ? " gg-marker-open" : ""}`}
           >
-            {supersetLabel ?? (done && !isExpanded ? CHECK : exerciseNumber)}
+            {supersetLabel ?? (done && (onTab || !isExpanded) ? CHECK : exerciseNumber)}
           </span>
           <div className="flex-1 min-w-0">
             <h3

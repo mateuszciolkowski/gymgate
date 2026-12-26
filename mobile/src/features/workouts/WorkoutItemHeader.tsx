@@ -32,7 +32,7 @@ export function WorkoutItemHeader({
   onEditNote,
   info,
   supersetLabel = null,
-  numberOnTab = false,
+  onTab,
   onLinkSuperset,
   onUnlink,
   unit,
@@ -62,8 +62,8 @@ export function WorkoutItemHeader({
   info?: { last?: string; record?: string };
   /** "A1"/"A2" of the exercise's superset pair (#341), shown in place of "#n"; null outside a pair. */
   supersetLabel?: string | null;
-  /** The tab above has the number too (ADR 109): a narrow phone gives its place to the name. */
-  numberOnTab?: boolean;
+  /** A screen of its own (ADR 109). "alone": its tab has the number too, so a narrow phone gives its place to the name. */
+  onTab?: "alone" | "pair";
   /** "⇄ Połącz w superserię": opens the pair dialog; set only for an exercise outside a pair. */
   onLinkSuperset?: () => void;
   /** "Rozłącz superserię": set only for an exercise in a pair. */
@@ -97,15 +97,15 @@ export function WorkoutItemHeader({
           onPress={onToggle}
           style={[styles.header, isExpanded && styles.headerOpen, { paddingRight: PADDING + (photos ? BUTTON + GAP : 0) + (more ? BUTTON - 8 + GAP : 0) }]}
         >
-          {numberOnTab && width < 360 ? null : (
+          {onTab === "alone" && width < 360 ? null : (
             <View
               style={[
                 styles.marker,
                 { backgroundColor: c.surface2, borderColor: c.surface2 },
-                isExpanded ? { backgroundColor: c.surface, borderColor: c.a1 } : done && { backgroundColor: c.recordBg, borderColor: c.recordBg },
+                done && (onTab || !isExpanded) ? { backgroundColor: c.recordBg, borderColor: c.recordBg } : isExpanded && { backgroundColor: c.surface, borderColor: c.a1 },
               ]}
             >
-              {done && !isExpanded && !supersetLabel ? (
+              {done && (onTab || !isExpanded) && !supersetLabel ? (
                 <View accessible accessibilityLabel="Zrobione" testID={`item-done-${number}`}>
                   <Icon name="check" size={15} strokeWidth={3} color={c.a2} />
                 </View>
