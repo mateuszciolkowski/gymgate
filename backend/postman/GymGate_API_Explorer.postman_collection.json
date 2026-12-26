@@ -613,6 +613,91 @@
       ]
     },
     {
+      "name": "Gym Photos",
+      "item": [
+        {
+          "name": "PUT /gym-photos/{{exerciseId}}/{{gymId}}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image\": \"/9j/4AAQSkZJRg==\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-photos/{{exerciseId}}/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-photos",
+                "{{exerciseId}}",
+                "{{gymId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /gym-photos/{{exerciseId}}/{{gymId}}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-photos/{{exerciseId}}/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-photos",
+                "{{exerciseId}}",
+                "{{gymId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /gym-photos/{{exerciseId}}/{{gymId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-photos/{{exerciseId}}/{{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-photos",
+                "{{exerciseId}}",
+                "{{gymId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Plans",
       "item": [
         {

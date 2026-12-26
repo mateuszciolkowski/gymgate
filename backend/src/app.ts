@@ -15,6 +15,7 @@ import prisma from "./config/database.js";
 import { exerciseRouter } from "./modules/exercise/exercise.routes.js";
 import { gymRouter } from "./modules/gym/gym.routes.js";
 import { gymMachineRouter } from "./modules/gym-machine/gymMachine.routes.js";
+import { gymPhotoRouter } from "./modules/gym-photo/gymPhoto.routes.js";
 import userRouter from "./modules/user/user.routes.js";
 import workoutRouter from "./modules/workout/workout.routes.js";
 import authRouter from "./modules/auth/auth.routes.js";
@@ -107,6 +108,7 @@ export const createApp = (): Express => {
   app.use("/api/exercises", exerciseRouter);
   app.use("/api/gyms", gymRouter);
   app.use("/api/gym-machines", gymMachineRouter);
+  app.use("/api/gym-photos", gymPhotoRouter);
   app.use("/api/users", userRouter);
   app.use("/api/workouts", workoutRouter);
   app.use("/api/plans", planRouter);
