@@ -1490,6 +1490,106 @@
           }
         },
         {
+          "name": "POST /api/admin/users/{{userId}}/plans/publish",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/plans/publish",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "plans",
+                "publish"
+              ]
+            },
+            "description": "Nowy plan osoby (planKey: null) albo zmiana całego planu; base = id i updatedAt dni z odczytu.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": null,\n  \"name\": \"Góra dół\",\n  \"base\": [],\n  \"activate\": false,\n  \"days\": [\n    {\n      \"id\": null,\n      \"dayName\": \"Góra\",\n      \"exerciseIds\": [\n        \"{{exerciseId}}\"\n      ]\n    }\n  ]\n}"
+            }
+          }
+        },
+        {
+          "name": "POST /api/admin/users/{{userId}}/active-plan",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/active-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "active-plan"
+              ]
+            },
+            "description": "Ustawia aktywny plan osoby.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"planKey\": \"{{planId}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "DELETE /api/admin/users/{{userId}}/plans/{{planId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/plans/{{planId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "plans",
+                "{{planId}}"
+              ]
+            },
+            "description": "Usuwa plan osoby, nie aktywny."
+          }
+        },
+        {
           "name": "GET /api/admin/log",
           "request": {
             "method": "GET",

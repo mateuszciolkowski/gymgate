@@ -13,13 +13,17 @@ import { groupPlanDays } from "@/utils/planDays";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { discardDraft, draftChanges, draftError, draftFromGroup, draftNotice, hasChanges, isSamePlan, newDay, publishBody, rebaseDraft, saveDraft, type ClientDraft, type DraftDay } from "./clientPlanDraft";
-import { coachApi, type ClientPlans } from "./coachApi";
+import type { ClientPlans, PersonApi } from "./coachApi";
+import { WORDS, type Role } from "./coachText";
 import { NoticeBody } from "./NoticeBody";
 
 interface Props {
   clientId: string;
   clientName: string;
+  /** Whose drafts these are in this browser. */
   coachId: string;
+  api: PersonApi;
+  role: Role;
   initial: ClientDraft;
   /** Everything the trainee can use. */
   exercises: Exercise[];
@@ -32,8 +36,9 @@ interface Props {
   onClose: () => void;
 }
 
-/** The coach's editor (ADR 074): changes gather in a draft and go to the trainee together. */
-export function ClientPlanEditor({ clientId, clientName, coachId, initial, exercises, activePlanKey, planKeys, reload, requestLeave, onClose }: Props) {
+/** The editor of someone else's plan (ADR 074, 108): changes gather in a draft and go to that person together. */
+export function ClientPlanEditor({ clientId, clientName, coachId, api, role, initial, exercises, activePlanKey, planKeys, reload, requestLeave, onClose }: Props) {
+  const words = WORDS[role];
   const [draft, setDraft] = useState(initial);
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [menuKey, setMenuKey] = useState<string | null>(null);
@@ -85,7 +90,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
     }
     setBusy(true);
     try {
-      const { version } = await coachApi.publish(clientId, publishBody(toSend, activate));
+      const { version } = await api.publish(clientId, publishBody(toSend, activate));
       showToast(version && version > 1 ? `Wysłano. Plan ma teraz wersję ${version}.` : "Wysłano plan");
       finish();
       return true;
@@ -250,7 +255,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
             if (!fix) setSummary(true);
           }}
         >
-          Wyślij podopiecznemu{draft.planKey !== null && count > 0 && ` · ${count} ${plural(count, "zmieniony dzień", "zmienione dni", "zmienionych dni")}`}
+          {words.submit}{draft.planKey !== null && count > 0 && ` · ${count} ${plural(count, "zmieniony dzień", "zmienione dni", "zmienionych dni")}`}
         </Button>
         {changed && draft.planKey !== null && (
           <Button variant="ghost" fullWidth className="mt-2.5" disabled={busy} onClick={() => setDiscarding(true)}>Odrzuć zmiany</Button>
@@ -265,16 +270,16 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
           <Button variant="danger" fullWidth onClick={() => { setDays((days) => days.filter((d) => d.key !== menuKey)); setMenuKey(null); }}>Usuń dzień</Button>
         </div>
       </Modal>
-      <Modal isOpen={summary} onClose={() => !busy && setSummary(false)} title="Podsumowanie" subtitle="Tak zobaczy to podopieczny" maxWidth="sm">
+      <Modal isOpen={summary} onClose={() => !busy && setSummary(false)} title="Podsumowanie" subtitle={words.preview} maxWidth="sm">
         <div className="overflow-y-auto" style={{ maxHeight: "50vh" }}>
           <NoticeBody text={draftNotice(draft, activate)} />
         </div>
-        {(draft.planKey === null || draft.planKey !== activePlanKey) && <Switch checked={activate} onChange={setActivate} label="Ustaw jako aktywny plan" className="mt-4" />}
+        {(draft.planKey === null || draft.planKey !== activePlanKey) && <Switch checked={activate} onChange={setActivate} label="Ustaw jako aktywny" className="mt-4" />}
         <Button fullWidth className="mt-5" loading={busy} loadingText="Wysyłanie…" onClick={() => void send(draft)}>Wyślij</Button>
       </Modal>
       <ConfirmModal
         title="Odrzuć zmiany"
-        message={discarding ? "Szkic zniknie, a plan wróci do tego, co ma teraz podopieczny." : null}
+        message={discarding ? words.discard : null}
         confirmLabel="Odrzuć zmiany"
         onClose={() => setDiscarding(false)}
         onConfirm={() => {

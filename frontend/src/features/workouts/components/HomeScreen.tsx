@@ -29,7 +29,7 @@ interface HomeScreenProps {
   onChoosePlan: (firstDay: WorkoutPlan) => Promise<boolean>;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
-  /** "Trener zmienił Twój plan" (ADR 079). */
+  /** "Twój plan się zmienił" (ADR 079). */
   coachNews?: ReactNode;
 }
 

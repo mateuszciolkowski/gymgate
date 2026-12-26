@@ -1,15 +1,20 @@
+import type { Prisma } from "@prisma/client";
 import { NotFoundError } from "../../common/errors.js";
 import { completedWorkouts, planNames } from "../coach/coach.repository.js";
-import { PlanService } from "../plan/plan.service.js";
+import type { PublishDto } from "../coach/coach.schema.js";
+import { deletePlanAs, plansForEditor, publishPlanAs, setActivePlanAs, type PlanEditor } from "../coach/coach.service.js";
 import * as repo from "./admin.repository.js";
 
-/** Admin panel (ADR 107), stage 1: looking only. Every opened person leaves an entry in the log. */
+/** Admin panel (ADR 107, 108): looking at people and changing their plans. Both leave an entry in the log. */
 
 const MAX_USERS = 200;
 const MAX_LOG = 200;
 /** The privacy policy promises it. */
 const LOG_MS = 365 * 24 * 60 * 60 * 1000;
-const planService = new PlanService();
+/** The panel reads the person again after each change; that is still the same visit. */
+const VISIT_MS = 10 * 60 * 1000;
+/** Signs the notice the person gets, instead of a coach's name. */
+const SIGNATURE = "Administrator GymGate";
 
 type Person = NonNullable<Awaited<ReturnType<typeof repo.findUser>>>;
 
@@ -41,11 +46,25 @@ export const openUser = async (adminId: string, userId: string) => {
   const person = await repo.findUser(userId);
   if (!person) throw new NotFoundError("Nie ma takiego konta");
   // Before the answer: nothing is shown without an entry.
-  await repo.addLog(adminId, userId, "OPENED");
+  if (!(await repo.loggedSince(adminId, userId, new Date(Date.now() - VISIT_MS)))) await repo.addLog(adminId, userId, "OPENED");
   await repo.dropLogBefore(new Date(Date.now() - LOG_MS));
-  const [[user], plans, workouts] = await Promise.all([withActivity([person]), planService.getAllPlans("mine", userId), completedWorkouts(userId)]);
-  return { user: user!, plans, activePlanKey: person.activePlanKey, workouts };
+  const [[user], plans, workouts] = await Promise.all([withActivity([person]), plansForEditor(userId), completedWorkouts(userId)]);
+  return { user: user!, ...plans, workouts };
 };
+
+// ---- changing plans: the coach's code, with an admin instead of a link --------------
+
+const asAdmin = (adminId: string, userId: string): PlanEditor => ({
+  authorize: async () => {
+    if (!(await repo.findUser(userId))) throw new NotFoundError("Nie ma takiego konta");
+    return { id: adminId, name: SIGNATURE };
+  },
+  record: ({ kind, ...details }) => repo.addLog(adminId, userId, `PLAN_${kind}`, details as unknown as Prisma.InputJsonValue),
+});
+
+export const publishPlan = (adminId: string, userId: string, dto: PublishDto) => publishPlanAs(asAdmin(adminId, userId), userId, dto);
+export const setActivePlan = (adminId: string, userId: string, planKey: string) => setActivePlanAs(asAdmin(adminId, userId), userId, planKey);
+export const deletePlan = (adminId: string, userId: string, planKey: string) => deletePlanAs(asAdmin(adminId, userId), userId, planKey);
 
 export const listLog = async () => {
   const entries = await repo.findLog(MAX_LOG);
@@ -54,5 +73,5 @@ export const listLog = async () => {
     const person = people.find((p) => p.id === id);
     return person ? `${person.firstName} ${person.lastName}`.trim() : null;
   };
-  return { entries: entries.map((e) => ({ id: e.id, action: e.action, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
+  return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
 };

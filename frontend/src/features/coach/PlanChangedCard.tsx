@@ -4,14 +4,14 @@ import { NoticeBody } from "./NoticeBody";
 import { noticeText } from "./noticeText";
 import type { useCoachNotices } from "./useCoachNotices";
 
-/** "Trener zmienił Twój plan" on Start: small, and what changed opens on demand. */
+/** "Twój plan się zmienił" on Start: small, and what changed opens on demand. */
 export function PlanChangedCard({ notices, onAccept }: ReturnType<typeof useCoachNotices>) {
   const [isOpen, setIsOpen] = useState(false);
   if (notices.length === 0) return null;
   return (
     <section data-testid="coach-change" className="gg-card gg-look-card p-4 mb-6">
       <h2 className="m-0 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>
-        Trener zmienił Twój plan
+        Twój plan się zmienił
       </h2>
       <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
         {notices[0]!.coachName}

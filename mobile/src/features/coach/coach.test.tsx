@@ -126,8 +126,8 @@ describe("CoachRow", () => {
   });
 });
 
-describe("„Trener zmienił Twój plan” on Start (ADR 079)", () => {
-  const TITLE = "Trener zmienił Twój plan";
+describe("„Twój plan się zmienił” on Start (ADR 079)", () => {
+  const TITLE = "Twój plan się zmienił";
   let synced!: () => void;
   /** The app's shell asks, the Start tab shows. */
   const Shell = ({ isTraining = false }: { isTraining?: boolean }) => {
