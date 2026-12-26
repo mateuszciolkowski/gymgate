@@ -1,232 +1,364 @@
 import { createHash } from "node:crypto";
-import prisma from "../src/config/database.js";
+import type { PlanAudience } from "@prisma/client";
+import { db } from "../src/config/txContext.js";
 import { PlanRepository } from "../src/modules/plan/plan.repository.js";
 
 const planRepository = new PlanRepository();
-// Only scopes the isFavorite flag of the returned plan; not stored anywhere.
-const SEED_USER_ID = "seed";
+
+interface PlanProgram {
+  /** `programName` of the plan; its days are the rows "<name> - <day>". */
+  name: string;
+  audience: PlanAudience;
+  days: { name: string; shortName: string; exercises: string[] }[];
+}
 
 /**
- * Single source of truth for built-in workout plans: one plan per series, `versions` oldest first
- * (the last one is the plan itself, the earlier ones become its history, #338).
- * Requires all referenced exercises to exist already (see seedExercises.ts).
+ * Single source of truth for the built-in plans ("Gotowe"): three for men and three for women.
+ * Every exercise must exist already (builtinExercises.json). Installed app builds find the starter plan by the names
+ * "FBW Mężczyzna - Trening A" and "FBW Kobieta - Trening A", so those stay.
  */
-export const planDefinitions: { name: string; shortName: string; versions: string[][] }[] = [
+export const planPrograms: PlanProgram[] = [
   {
-    name: "FBW Mężczyzna - Trening A",
-    shortName: "FBW Trening A",
-    versions: [
-      [
-        "Podciąganie na drążku nachwytem",
-        "Przysiady bułgarskie",
-        "Glute bridge",
-        "Wyciskanie hantli na ławce skośnej",
-        "Uginanie na modlitewniku",
-        "Wyciskanie francuskie hantlem",
-      ],
-      [
-        "Przysiady bułgarskie",
-        "Hip thrust ze sztangą",
-        "Wyciskanie hantli na ławce skośnej",
-        "Podciąganie na drążku nachwytem",
-        "Bayesian curl",
-        "Face pulls",
-        "Wyprosty ramion z linkami wyciągu dolnego nad głową",
-      ],
+    name: "FBW Mężczyzna",
+    audience: "MALE",
+    days: [
+      {
+        name: "Trening A",
+        shortName: "FBW Trening A",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Wyciskanie sztangi na ławce płaskiej",
+          "Wiosłowanie na wyciągu dolnym",
+          "Unoszenie hantli bokiem",
+          "Uginanie hantli naprzemiennie",
+          "Prostowanie ramion na wyciągu z liną",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+      {
+        name: "Trening B",
+        shortName: "FBW Trening B",
+        exercises: [
+          "Martwy ciąg rumuński",
+          "Wyciskanie hantli nad głowę",
+          "Ściąganie drążka wyciągu górnego",
+          "Wypychanie nóg na suwnicy",
+          "Face pulls",
+          "Wspięcia na palce stojąc",
+          "Plank",
+        ],
+      },
+      {
+        name: "Trening C",
+        shortName: "FBW Trening C",
+        exercises: [
+          "Przysiady bułgarskie",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wiosłowanie hantlem",
+          "Uginanie nóg leżąc",
+          "Unoszenie hantli bokiem",
+          "Uginanie hantli młotkowe",
+          "Dead bug",
+        ],
+      },
     ],
   },
   {
-    name: "FBW Mężczyzna - Trening B",
-    shortName: "FBW Trening B",
-    versions: [
-      [
-        "Wyciskanie sztangi nad głowę (OHP)",
-        "Wiosłowanie focze hantlami na ławce skośnej",
-        "Dipy na poręczach",
-        "Uginanie na ławce skośnej",
-        "Wspięcia na palce siedząc",
-        "Wznosy tułowia na ławce rzymskiej",
-        "Rozpiętki na maszynie",
-      ],
-      [
-        "Martwy ciąg rumuński",
-        "Wypychanie nóg na suwnicy",
-        "Wiosłowanie na maszynie",
-        "Wyciskanie hantli nad głowę",
-        "Uginanie hantli siedząc",
-        "Rozpiętki na maszynie",
-        "Rozpiętki odwrotne na maszynie",
-        "Wypychanie łydek na suwnicy",
-      ],
+    name: "Góra/dół Mężczyzna",
+    audience: "MALE",
+    days: [
+      {
+        name: "Góra A",
+        shortName: "Góra A",
+        exercises: [
+          "Wyciskanie sztangi na ławce płaskiej",
+          "Wiosłowanie na maszynie",
+          "Wyciskanie hantli nad głowę",
+          "Ściąganie drążka wyciągu górnego",
+          "Unoszenie hantli bokiem",
+          "Uginanie sztangi łamanej",
+          "Prostowanie ramion na wyciągu z liną",
+        ],
+      },
+      {
+        name: "Dół A",
+        shortName: "Dół A",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Martwy ciąg rumuński",
+          "Prostowanie nóg na maszynie",
+          "Uginanie nóg leżąc",
+          "Wspięcia na palce stojąc",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+      {
+        name: "Góra B",
+        shortName: "Góra B",
+        exercises: [
+          "Podciąganie na drążku nachwytem",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wiosłowanie na wyciągu dolnym",
+          "Rozpiętki na maszynie",
+          "Face pulls",
+          "Uginanie hantli młotkowe",
+          "Francuskie wyciskanie hantli nad głowę",
+        ],
+      },
+      {
+        name: "Dół B",
+        shortName: "Dół B",
+        exercises: [
+          "Martwy ciąg klasyczny",
+          "Wypychanie nóg na suwnicy",
+          "Wykroki z hantlami",
+          "Uginanie nóg siedząc",
+          "Wypychanie łydek na suwnicy",
+          "Unoszenie nóg w zwisie",
+        ],
+      },
     ],
   },
   {
-    name: "FBW Mężczyzna - Trening C",
-    shortName: "FBW Trening C",
-    versions: [
-      [
-        "Wyciskanie sztangi na ławce płaskiej",
-        "Martwy ciąg klasyczny",
-        "Wypychanie nóg na suwnicy",
-        "Prostowanie ramienia na wyciągu jednorącz",
-        "Uginanie sztangi łamanej",
-        "Uginanie hantli młotkowe",
-        "Odwodzenie linki wyciągu jednorącz na tył barku",
-      ],
-      [
-        "Wyciskanie sztangi na ławce skośnej",
-        "Ściąganie drążka wyciągu górnego",
-        "Unoszenie hantli bokiem",
-        "Prostowanie nóg na maszynie",
-        "Prostowanie ramienia na wyciągu jednorącz",
-        "Uginanie hantli młotkowe",
-      ],
+    name: "Push-pull-legs Mężczyzna",
+    audience: "MALE",
+    days: [
+      {
+        name: "Push",
+        shortName: "Push",
+        exercises: [
+          "Wyciskanie sztangi na ławce płaskiej",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wyciskanie hantli nad głowę",
+          "Rozpiętki na maszynie",
+          "Unoszenie hantli bokiem",
+          "Prostowanie ramion na wyciągu z liną",
+        ],
+      },
+      {
+        name: "Pull",
+        shortName: "Pull",
+        exercises: [
+          "Podciąganie na drążku nachwytem",
+          "Wiosłowanie hantlem",
+          "Ściąganie drążka wyciągu wąskim chwytem",
+          "Face pulls",
+          "Uginanie sztangi łamanej",
+          "Uginanie hantli młotkowe",
+          "Plank",
+        ],
+      },
+      {
+        name: "Legs",
+        shortName: "Legs",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Martwy ciąg rumuński",
+          "Wypychanie nóg na suwnicy",
+          "Uginanie nóg leżąc",
+          "Wspięcia na palce stojąc",
+          "Unoszenie nóg w zwisie",
+        ],
+      },
     ],
   },
   {
-    name: "FBW Kobieta - Trening A",
-    shortName: "FBW Trening A",
-    versions: [
-      [
-        "Przysiady bułgarskie",
-        "Glute bridge",
-        "Ściąganie drążka wyciągu górnego",
-        "Wznosy tułowia na ławce rzymskiej",
-        "Uginanie hantli młotkowe",
-        "Francuskie wyciskanie hantli nad głowę",
-        "Unoszenie hantli bokiem",
-      ],
-      [
-        "Przysiady bułgarskie",
-        "Glute bridge",
-        "Podciągnie na maszynie",
-        "Wznosy tułowia na ławce rzymskiej",
-        "Prostowanie ramion na wyciągu z liną",
-        "Uginanie hantli młotkowe",
-        "Face pulls",
-      ],
+    name: "FBW Kobieta",
+    audience: "FEMALE",
+    days: [
+      {
+        name: "Trening A",
+        shortName: "FBW Trening A",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Wyciskanie hantli na ławce płaskiej",
+          "Wiosłowanie na wyciągu dolnym",
+          "Hip thrust ze sztangą",
+          "Unoszenie hantli bokiem",
+          "Face pulls",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+      {
+        name: "Trening B",
+        shortName: "FBW Trening B",
+        exercises: [
+          "Martwy ciąg rumuński",
+          "Wyciskanie hantli nad głowę",
+          "Ściąganie drążka wyciągu górnego",
+          "Wykroki z hantlami",
+          "Odwodzenie nogi na maszynie",
+          "Wspięcia na palce stojąc",
+          "Plank",
+        ],
+      },
+      {
+        name: "Trening C",
+        shortName: "FBW Trening C",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wiosłowanie hantlem",
+          "Glute bridge",
+          "Uginanie nóg siedząc",
+          "Prostowanie ramion na wyciągu z liną",
+          "Dead bug",
+        ],
+      },
     ],
   },
   {
-    name: "FBW Kobieta - Trening B",
-    shortName: "FBW Trening B",
-    versions: [
-      [
-        "Martwy ciąg rumuński",
-        "Przysiad sumo",
-        "Wiosłowanie na wyciągu dolnym",
-        "Odwodzenie nogi na maszynie",
-        "Wspięcia na palce siedząc",
-        "Prostowanie ramion na wyciągu z liną",
-      ],
-      [
-        "Przysiad sumo",
-        "Wypychanie nóg na suwnicy",
-        "Kickback na wyciągu",
-        "Ściąganie drążka wyciągu górnego",
-        "Wyciskanie hantli na ławce skośnej",
-        "Francuskie wyciskanie hantli nad głowę",
-        "Prostowanie nóg na maszynie",
-        "Wypychanie łydek na suwnicy",
-      ],
+    name: "Góra/dół Kobieta",
+    audience: "FEMALE",
+    days: [
+      {
+        name: "Dół A",
+        shortName: "Dół A",
+        exercises: [
+          "Hip thrust ze sztangą",
+          "Przysiady bułgarskie",
+          "Martwy ciąg rumuński",
+          "Odwodzenie nogi na maszynie",
+          "Wspięcia na palce stojąc",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+      {
+        name: "Góra A",
+        shortName: "Góra A",
+        exercises: [
+          "Ściąganie drążka wyciągu górnego",
+          "Wyciskanie hantli na ławce płaskiej",
+          "Wiosłowanie na maszynie",
+          "Unoszenie hantli bokiem",
+          "Uginanie hantli naprzemiennie",
+          "Prostowanie ramion na wyciągu z liną",
+        ],
+      },
+      {
+        name: "Dół B",
+        shortName: "Dół B",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Wypychanie nóg na suwnicy",
+          "Uginanie nóg leżąc",
+          "Kickback na wyciągu",
+          "Wypychanie łydek na suwnicy",
+          "Plank boczny",
+        ],
+      },
+      {
+        name: "Góra B",
+        shortName: "Góra B",
+        exercises: [
+          "Wyciskanie hantli nad głowę",
+          "Podciąganie na maszynie",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wiosłowanie na wyciągu dolnym",
+          "Face pulls",
+          "Uginanie hantli młotkowe",
+          "Dead bug",
+        ],
+      },
     ],
   },
   {
-    name: "FBW Kobieta - Trening C",
-    shortName: "FBW Trening C",
-    versions: [
-      [
-        "Martwy ciąg rumuński",
-        "Step up",
-        "Wiosłowanie hantlem",
-        "Prostowanie nóg na maszynie",
-        "Wyciskanie hantli nad głowę",
-        "Uginanie na modlitewniku",
-      ],
+    name: "Pośladki i całe ciało Kobieta",
+    audience: "FEMALE",
+    days: [
+      {
+        name: "Dzień 1",
+        shortName: "Pośladki Dzień 1",
+        exercises: [
+          "Hip thrust ze sztangą",
+          "Przysiady bułgarskie",
+          "Wyciskanie hantli na ławce skośnej",
+          "Ściąganie drążka wyciągu górnego",
+          "Odwodzenie nogi na maszynie",
+          "Wspięcia na palce stojąc",
+          "Nożyce",
+        ],
+      },
+      {
+        name: "Dzień 2",
+        shortName: "Pośladki Dzień 2",
+        exercises: [
+          "Martwy ciąg rumuński",
+          "Step up",
+          "Wiosłowanie hantlem",
+          "Wyciskanie hantli nad głowę",
+          "Face pulls",
+          "Kickback na wyciągu",
+          "Plank",
+        ],
+      },
+      {
+        name: "Dzień 3",
+        shortName: "Pośladki Dzień 3",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Glute bridge",
+          "Uginanie nóg siedząc",
+          "Wiosłowanie na wyciągu dolnym",
+          "Wyciskanie hantli na ławce płaskiej",
+          "Unoszenie hantli bokiem",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
     ],
   },
 ];
 
-/**
- * Day fields of a built-in "<plan> - Trening <letter>" (ADR 065); same rule and same programId as migration
- * 20261220150000_add_plan_days (md5 of the prefix read as a UUID), so a fresh database matches the migrated one.
- */
-export function builtinDay(name: string) {
-  const match = /^(FBW (?:Mężczyzna|Kobieta)) - (Trening ([A-Z]))$/.exec(name);
-  if (!match) return {};
-  const hex = createHash("md5").update(`gymgate-builtin-program:${match[1]}`).digest("hex");
-  return {
-    programId: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`,
-    programName: match[1]!,
-    dayName: match[2]!,
-    dayOrder: match[3]!.charCodeAt(0) - 65,
-  };
+/** The day rows of all plans, in order. Same programId rule as migration 20261220150000_add_plan_days (md5 of the name read as a UUID). */
+export const builtinDays = planPrograms.flatMap((program) => {
+  const hex = createHash("md5").update(`gymgate-builtin-program:${program.name}`).digest("hex");
+  const programId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+  return program.days.map((day, dayOrder) => ({
+    name: `${program.name} - ${day.name}`,
+    shortName: day.shortName,
+    audience: program.audience,
+    programId,
+    programName: program.name,
+    dayName: day.name,
+    dayOrder,
+    exercises: day.exercises,
+  }));
+});
+
+/** Ids of the built-in exercises used by the plans, by name; throws when one is missing. */
+export async function planExerciseIds(): Promise<Map<string, string>> {
+  const names = [...new Set(builtinDays.flatMap((d) => d.exercises))];
+  const rows = await db().exercise.findMany({
+    where: { name: { in: names }, OR: [{ creatorUserId: null }, { creatorUserId: "1" }] },
+    select: { id: true, name: true },
+  });
+  const byName = new Map(rows.map((r) => [r.name, r.id]));
+  const missing = names.filter((n) => !byName.has(n));
+  if (missing.length > 0) throw new Error(`Missing exercises required by built-in plans: ${missing.join(", ")}`);
+  return byName;
 }
 
+/**
+ * Adds the built-in plan days that are missing. It never deletes or changes a plan: workouts hang on the rows, and a
+ * deleted plan cuts them off (`onDelete: SetNull`).
+ */
 export async function seedWorkoutPlans() {
   console.log("🌱 Seeding built-in workout plans...");
+  const idByName = await planExerciseIds();
+  const existing = await db().workoutPlan.findMany({ where: { creatorUserId: null }, select: { name: true } });
+  const existingNames = new Set(existing.map((p) => p.name));
 
-  const allNames = Array.from(
-    new Set(planDefinitions.flatMap((p) => p.versions.flat())),
-  );
-  const dbExercises = await prisma.exercise.findMany({
-    where: { name: { in: allNames } },
-    select: { id: true, name: true, creatorUserId: true },
-  });
-
-  const byName = new Map<string, string>();
-  for (const ex of dbExercises) {
-    if (!byName.has(ex.name) || ex.creatorUserId === null) {
-      byName.set(ex.name, ex.id);
-    }
-  }
-
-  const missing = allNames.filter((n) => !byName.has(n));
-  if (missing.length > 0) {
-    throw new Error(
-      `Missing exercises required by built-in plans: ${missing.join(", ")}`,
-    );
-  }
-
-  const existingPlans = await prisma.workoutPlan.findMany({
-    where: { creatorUserId: null },
-  });
-  const existingNames = new Set(existingPlans.map((p) => p.name));
-  const definitionNames = new Set(planDefinitions.map((p) => p.name));
-
-  // Delete plans no longer in definitions
-  for (const existing of existingPlans) {
-    if (!definitionNames.has(existing.name)) {
-      await prisma.workoutPlan.delete({ where: { id: existing.id } });
-      console.log(`✓ Removed obsolete built-in plan: ${existing.name}`);
-    }
-  }
-
-  for (const plan of planDefinitions) {
-    // An existing plan is never rewritten: its content is the newest version and may be newer than
-    // this file (the history lives in the database, #338), and its ID must stay stable for clients.
-    if (existingNames.has(plan.name)) {
-      console.log(`✓ Built-in plan already there: ${plan.name}`);
+  for (const { exercises, ...day } of builtinDays) {
+    if (existingNames.has(day.name)) {
+      console.log(`✓ Built-in plan already there: ${day.name}`);
       continue;
     }
-    const idsOf = (names: string[]) => names.map((name) => byName.get(name)!);
-    // The oldest version is created, every later one is "new version" plus an edit through the repository
-    // (update alone only rewrites the current version, ADR 046), so the plan gets versions 1..N.
-    const [first, ...later] = plan.versions;
-    const created = await planRepository.create({
-      name: plan.name,
-      shortName: plan.shortName,
+    await planRepository.create({
+      ...day,
       creatorUserId: null,
       isPublic: true,
-      // Same rule as migration 20261220120000_add_plan_audience (ADR 058).
-      audience: plan.name.includes("Kobieta") ? "FEMALE" : plan.name.includes("Mężczyzna") ? "MALE" : "UNISEX",
-      exerciseIds: idsOf(first!),
-      ...builtinDay(plan.name),
+      exerciseIds: exercises.map((name) => idByName.get(name)!),
     });
-    for (const names of later) {
-      await planRepository.startNewVersion(created.id, SEED_USER_ID);
-      await planRepository.update(created.id, { exerciseIds: idsOf(names) }, SEED_USER_ID);
-    }
-    console.log(`✓ Created built-in plan: ${plan.name} (${plan.versions.length} version(s))`);
+    console.log(`✓ Created built-in plan: ${day.name}`);
   }
 }

@@ -3,7 +3,7 @@ import { ScaledText as Text } from "@/ui/ScaledText";
 import { useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
-import { Icon } from "@/ui";
+import { Icon, tourTarget } from "@/ui";
 import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
 
@@ -30,6 +30,7 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, allDone = f
   const keyboard = useKeyboardState((s) => s.isVisible);
   const add = (
     <Pressable
+      {...tourTarget("add")}
       accessibilityRole="button"
       testID="add-exercise"
       onPress={onAddExercise}
@@ -55,6 +56,7 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, allDone = f
       >
         {add}
         <Pressable
+          {...tourTarget("finish")}
           accessibilityRole="button"
           testID="finish-workout"
           onPress={onFinish}

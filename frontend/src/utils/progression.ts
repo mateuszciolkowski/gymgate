@@ -27,7 +27,7 @@ export interface RepRange {
 }
 
 export interface ProgressionSettings extends ProgressionRange {
-  /** The "Sugerowane" chip is shown only when the user switched suggestions on in the menu; off by default (#138). */
+  /** The "Spróbuj" chip is shown only when the user switched suggestions on in the menu; off by default (#138). */
   enabled: boolean;
   /** Rep ranges the user set for single exercises (#137), by exercise id; the rest use the default of their kind. */
   ranges: Record<string, RepRange>;

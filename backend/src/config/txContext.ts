@@ -33,3 +33,7 @@ export const runInUserTx = <T>(userId: string, fn: (tx: Prisma.TransactionClient
     },
     { maxWait: 10_000, timeout: 30_000 },
   );
+
+/** One long transaction that every repository call inside `fn` joins; for maintenance scripts that change many rows at once. */
+export const runInLongTx = <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> =>
+  prisma.$transaction((tx) => storage.run(tx, () => fn(tx)), { maxWait: 10_000, timeout: 120_000 });

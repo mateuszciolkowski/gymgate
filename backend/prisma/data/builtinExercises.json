@@ -1,0 +1,4204 @@
+[
+  {
+    "id": "0558696e-a14d-4672-b5b2-2c132ad8eaa1",
+    "name": "Bayesian curl",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-uginanie-w-rozciagnieciu",
+    "compound": false,
+    "description": "Uginanie bicepsów na wyciągu dolnym z tyłu — maksymalne rozciągnięcie",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "02c1af80-6e3a-4626-84cb-2260e51fcf21",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/bayesian-curl_0558696e-a14d-4672-b5b2-2c132ad8eaa1-end.jpeg"
+      },
+      {
+        "id": "07734e2f-8ae6-4aa2-9847-c9b751c60600",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/bayesian-curl_0558696e-a14d-4672-b5b2-2c132ad8eaa1.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "058ebeed-02d0-4845-8683-12d91d7da219",
+    "name": "Unoszenie bokiem na wyciągu",
+    "muscleGroups": [
+      "SHOULDERS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "TRAPS"
+    ],
+    "primaryMuscles": [
+      "SIDE_DELTS"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-unoszenie-bokiem",
+    "compound": false,
+    "description": "Izolacja bocznej części barków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "67275ee4-0c7e-4a58-8527-a89c2c9cc48c",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-side-raise_058ebeed-02d0-4845-8683-12d91d7da219-v2.jpeg"
+      },
+      {
+        "id": "6febbd33-aff3-4bcc-ab0f-fb6155b08139",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-side-raise_058ebeed-02d0-4845-8683-12d91d7da219-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "06ec7e10-8ac2-4291-b825-ec92589e4616",
+    "name": "Plank boczny",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Wzmacnia skośne brzucha",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "923913fb-7d79-4b32-a3bd-ee5f8ff2c4cf",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/side-plank_06ec7e10-8ac2-4291-b825-ec92589e4616.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "0a3bcfa4-bddc-4e83-a48a-175a906be16a",
+    "name": "Wyciskanie hantli nad głowę",
+    "muscleGroups": [
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "FRONT_DELTS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-nad-glowe",
+    "compound": true,
+    "description": "Większy zakres ruchu",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "d8b295c8-eea5-4d8c-b886-c76360122a71",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-overhead-press_0a3bcfa4-bddc-4e83-a48a-175a906be16a-start.jpeg"
+      },
+      {
+        "id": "e84eecb0-13a5-47d0-b6f6-e5cbb773435c",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-overhead-press_0a3bcfa4-bddc-4e83-a48a-175a906be16a.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "0d2a5d0f-22a9-499f-a35c-8fc8c3a629d0",
+    "name": "Zwijanie nadgarstków ze sztangą",
+    "muscleGroups": [
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "FOREARMS"
+    ],
+    "muscles": [
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "WRIST_FLEXORS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Wzmacnianie przedramion",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "4ad62170-cecb-4e05-8940-5ecbab6f280c",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/wrist-curls_0d2a5d0f-22a9-499f-a35c-8fc8c3a629d0.jpeg"
+      },
+      {
+        "id": "50e07e07-6276-4a00-964d-f8e336071034",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/wrist-curls_0d2a5d0f-22a9-499f-a35c-8fc8c3a629d0-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1342e246-1a8c-4f10-a4f1-0e90feede883",
+    "name": "Wiosłowanie focze hantlami na ławce skośnej",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Wiosłowanie hantlami leżąc przodem na ławce skośnej — bez obciążenia dolnych pleców",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "48969c00-82e9-43c9-8a00-fc0c5119b53b",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/chest-supported-incline-dumbbell-row_1342e246-1a8c-4f10-a4f1-0e90feede883-v2.jpeg"
+      },
+      {
+        "id": "ef933736-a097-42d2-966e-d68510602148",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/chest-supported-incline-dumbbell-row_1342e246-1a8c-4f10-a4f1-0e90feede883-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1bba2829-861f-582c-a4e7-ab4e20954e94",
+    "name": "Russian twist",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Siedząc z odchylonym tułowiem przenoś ciężar z boku na bok, skręca się tułów, nie same ręce",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "bc136ba8-8827-56bc-97cf-74cda0657159",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/russian-twist_1bba2829-861f-582c-a4e7-ab4e20954e94.jpeg"
+      },
+      {
+        "id": "c783970f-647b-5c42-b700-c350bc0396fc",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/russian-twist_1bba2829-861f-582c-a4e7-ab4e20954e94-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1bba4def-c877-4ec4-a2b3-04e8e32803df",
+    "name": "Przysiad bułgarski na maszynie Smitha",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-przysiad-bulgarski",
+    "compound": true,
+    "description": "Przysiad bułgarski na Smithie — stały tor, łatwiej o ciężar",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "9d5888f0-b5d5-4592-8666-7ac94c32f8ff",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/smith-machine-bulgarian-split-squat_1bba4def-c877-4ec4-a2b3-04e8e32803df-start.jpeg"
+      },
+      {
+        "id": "c40d8200-bcb0-4118-b17a-315f2e36af86",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/smith-machine-bulgarian-split-squat_1bba4def-c877-4ec4-a2b3-04e8e32803df.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1bcaad0d-f775-48e2-9d8d-3296fe516bcf",
+    "name": "Nożyce",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Dynamiczne ćwiczenie na dolny brzuch",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "091877a8-9c00-49d9-8e90-a81d28329529",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/leg-scissors_1bcaad0d-f775-48e2-9d8d-3296fe516bcf-start.jpeg"
+      },
+      {
+        "id": "9277f9ae-518d-4cc5-8094-56240084e9aa",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/leg-scissors_1bcaad0d-f775-48e2-9d8d-3296fe516bcf-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1c4d67b1-56c7-4953-88ec-ad537bf07a3b",
+    "name": "Wyciskanie sztangi nad głowę (OHP)",
+    "muscleGroups": [
+      "SHOULDERS",
+      "TRAPS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "TRAPS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "FRONT_DELTS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-nad-glowe",
+    "compound": true,
+    "description": "Podstawowe ćwiczenie na barki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "813b41a4-495f-4b8b-85f1-5b89526ff98f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-overhead-press_1c4d67b1-56c7-4953-88ec-ad537bf07a3b-start.jpeg"
+      },
+      {
+        "id": "c513aa18-8093-46e9-a122-d8a064147676",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-overhead-press_1c4d67b1-56c7-4953-88ec-ad537bf07a3b.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1d21adda-767d-5d3e-b8e0-f328f679c763",
+    "name": "Rollout z kółkiem z kolan",
+    "muscleGroups": [
+      "ABS",
+      "LATS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "LATS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Z klęku wytaczaj kółko w przód z napiętym brzuchem, nie wyginaj lędźwi",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "7b507f59-9575-595e-96f9-76d22a9f9256",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/ab-wheel-rollout_1d21adda-767d-5d3e-b8e0-f328f679c763-end.jpeg"
+      },
+      {
+        "id": "cb00d5cb-2775-5e3f-9f7b-37084961700f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/ab-wheel-rollout_1d21adda-767d-5d3e-b8e0-f328f679c763.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1d267e59-5158-4733-ba09-0fedaf54d8b9",
+    "name": "Wyciskanie sztangi wąsko na ławce płaskiej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Podstawowe ćwiczenie na triceps",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "2abfbf69-d87e-4a2f-a1d3-ba6e3a053132",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/close-grip-bench-press_1d267e59-5158-4733-ba09-0fedaf54d8b9-start.jpeg"
+      },
+      {
+        "id": "e2d7162d-5475-4c08-a1ba-68d66a08f651",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/close-grip-bench-press_1d267e59-5158-4733-ba09-0fedaf54d8b9.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1f42765c-c950-5cfd-999e-eb86f893fdde",
+    "name": "Skłony boczne z hantlem",
+    "muscleGroups": [
+      "LOWER_BACK",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "LOWER_BACK",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Stojąc z hantlem w jednej ręce: skłon w bok i powrót do pionu, potem druga strona",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "213f1d7b-0534-5ce8-b438-158e61869c10",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-side-bend_1f42765c-c950-5cfd-999e-eb86f893fdde-end.jpeg"
+      },
+      {
+        "id": "ba6fdd09-db0b-5d03-8e97-f78d18a72e73",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-side-bend_1f42765c-c950-5cfd-999e-eb86f893fdde.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "1f9f148e-9e87-445c-85aa-ce637a56b851",
+    "name": "Wyciskanie nad głowę na maszynie",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL",
+      "UPPER_CHEST"
+    ],
+    "primaryMuscles": [
+      "FRONT_DELTS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-wyciskanie-nad-glowe",
+    "compound": true,
+    "description": "Bezpieczne wyciskanie na barki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "4691c175-3d52-41a0-bf59-4fe1bc226b22",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-machine-shoulder-press_1f9f148e-9e87-445c-85aa-ce637a56b851-end.jpeg"
+      },
+      {
+        "id": "5d6541a0-b728-41c6-b4b5-5ba901c89527",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-machine-shoulder-press_1f9f148e-9e87-445c-85aa-ce637a56b851-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "23ff666c-2835-570b-b2ce-de5e4409b039",
+    "name": "Pallof press na wyciągu",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES"
+    ],
+    "equipment": "CABLE",
+    "familyId": null,
+    "compound": false,
+    "description": "Stojąc bokiem do wyciągu wypychaj uchwyt przed siebie i nie daj się skręcić",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "c7b193c9-601c-5dd5-9589-1bad78970db1",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039-end.jpeg"
+      },
+      {
+        "id": "1561dea6-8ec3-538c-bf63-9ae3c1e85b27",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "2b90ac24-c32d-44f4-99b4-b8fbdc453c08",
+    "name": "Dead bug",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Stabilizacja core",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "2d3a38f0-a40a-4c65-a783-eef5b35bec7e",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dead-bug_2b90ac24-c32d-44f4-99b4-b8fbdc453c08-end.jpeg"
+      },
+      {
+        "id": "4334897a-aa37-49e5-81d6-cbac3bca33db",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dead-bug_2b90ac24-c32d-44f4-99b4-b8fbdc453c08-v2.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "2d028553-1b19-4222-8e37-160e53ddcf03",
+    "name": "Martwy ciąg jednonóż",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-martwy-ciag-rumunski",
+    "compound": true,
+    "description": "Na jednej nodze z hantlą lub kettlem — tylna część uda, pośladki i równowaga",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "2da3e6d3-efc9-495f-a03c-d0ef19849d76",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/single-leg-romanian-deadlift_2d028553-1b19-4222-8e37-160e53ddcf03.jpeg"
+      },
+      {
+        "id": "e45f7f42-227f-4783-a759-a66178849301",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/single-leg-romanian-deadlift_2d028553-1b19-4222-8e37-160e53ddcf03-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "2d55a1a4-6500-4b80-988f-fb104ae1bb82",
+    "name": "Wiosłowanie hantlem",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Jednostronne wiosłowanie z podporą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "3b1becff-f3ab-465d-aae4-a5b0e1a98c3b",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-row_2d55a1a4-6500-4b80-988f-fb104ae1bb82-start.jpeg"
+      },
+      {
+        "id": "9feee1ea-66ac-4d1d-bb21-ed9091ef1f9d",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-row_2d55a1a4-6500-4b80-988f-fb104ae1bb82.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "2f923c0f-f555-4aee-a55d-5b8b396ee931",
+    "name": "Rozpiętki odwrotne na maszynie",
+    "muscleGroups": [
+      "MIDDLE_BACK",
+      "SHOULDERS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "MIDDLE_BACK",
+      "REAR_DELTS",
+      "TRAPS"
+    ],
+    "primaryMuscles": [
+      "REAR_DELTS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-tyl-barkow",
+    "compound": false,
+    "description": "Tylna część barków na maszynie do rozpiętek odwróconych (reverse pec deck)",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "2de07673-9444-4ab8-a7fa-3f3d360d15bf",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-reverse-fly_2f923c0f-f555-4aee-a55d-5b8b396ee931-start.jpeg"
+      },
+      {
+        "id": "7298a922-c641-48bf-b5c5-8cf5bd9ed919",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-reverse-fly_2f923c0f-f555-4aee-a55d-5b8b396ee931-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "32941a02-31f3-44fa-a06f-26503ca4ed42",
+    "name": "Przysiady bułgarskie",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-przysiad-bulgarski",
+    "compound": true,
+    "description": "Przysiad na jednej nodze, tylna noga oparta na ławce",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "1e521c66-fa03-4b3d-adff-fc444237e4ef",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/bulgarian-split-squat_32941a02-31f3-44fa-a06f-26503ca4ed42-start.jpeg"
+      },
+      {
+        "id": "4ae3af49-6bc1-4e78-8379-dd12dec4c4c8",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/bulgarian-split-squat_32941a02-31f3-44fa-a06f-26503ca4ed42.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "342c1cb0-a894-4310-9325-5994a345b7f0",
+    "name": "Rozpiętki hantlami na ławce płaskiej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-rozpietki",
+    "compound": false,
+    "description": "Rozciąganie i izolacja klatki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "184aab4a-af65-4c81-9e47-19d3a6884503",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/flat-bench-dumbbell-fly_342c1cb0-a894-4310-9325-5994a345b7f0.jpeg"
+      },
+      {
+        "id": "f02c2b57-33f0-46b5-83d6-fcccc46339a6",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/flat-bench-dumbbell-fly_342c1cb0-a894-4310-9325-5994a345b7f0-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3540c002-a996-4ad2-8d39-2fff734ea296",
+    "name": "Dipy na maszynie",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "LOWER_CHEST",
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-dipy",
+    "compound": true,
+    "description": "Wyciskanie w dół na maszynie — triceps i dolna część klatki",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "3ea1e2f1-5f7e-4cfb-ad48-cb239ceda4b2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-dips_3540c002-a996-4ad2-8d39-2fff734ea296-end.jpeg"
+      },
+      {
+        "id": "e6232f8c-3f87-4af1-b979-14c602c41b01",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-dips_3540c002-a996-4ad2-8d39-2fff734ea296.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3633bc5f-576b-428e-a0ea-69f3dce831a5",
+    "name": "Glute bridge",
+    "muscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES"
+    ],
+    "muscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-hip-thrust",
+    "compound": false,
+    "description": "Unoszenie bioder leżąc — pośladki bez sprzętu",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "c407f592-056d-403b-9f10-e50324a5c9b8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5.jpeg"
+      },
+      {
+        "id": "c7397acf-2885-4290-aa7d-f668f7e7261a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "37e1cf06-f148-4d02-a10d-11b9be5bcbf1",
+    "name": "Wyciskanie francuskie sztangą",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-francuskie",
+    "compound": false,
+    "description": "Leżąc - rozciąga tricepsy",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "02e00a09-9400-4ac2-ac09-cdadd0865b43",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-french-press_37e1cf06-f148-4d02-a10d-11b9be5bcbf1-end.jpeg"
+      },
+      {
+        "id": "4f605e33-37b3-4218-adf3-9f7762b6b855",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-french-press_37e1cf06-f148-4d02-a10d-11b9be5bcbf1.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3ab50c4b-319a-4075-8909-1ddb24d69d4b",
+    "name": "Przywodzenie nóg na maszynie",
+    "muscleGroups": [
+      "ADDUCTORS"
+    ],
+    "primaryMuscleGroups": [
+      "ADDUCTORS"
+    ],
+    "muscles": [
+      "ADDUCTORS"
+    ],
+    "primaryMuscles": [
+      "ADDUCTORS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": null,
+    "compound": false,
+    "description": "Wewnętrzna część uda",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "218da6b3-9b58-4f4e-9089-440dfb5b5a9b",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b-end.jpeg"
+      },
+      {
+        "id": "cf7c472d-6303-404c-b91c-31744a8135f5",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3c463d87-237f-580c-bbb9-89845a2e7db6",
+    "name": "Unoszenie nóg leżąc",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem; unoś proste nogi i opuszczaj powoli, lędźwie dociśnięte do maty",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "23e5bdbc-08fd-5e79-ba12-3325f90ee1fc",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/lying-leg-raise_3c463d87-237f-580c-bbb9-89845a2e7db6.jpeg"
+      },
+      {
+        "id": "58e32bde-6785-5300-ab5d-b698c6fe3648",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/lying-leg-raise_3c463d87-237f-580c-bbb9-89845a2e7db6-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3d1e5a8d-6651-4581-b2e7-9d0b97448adc",
+    "name": "Wyciskanie francuskie hantlem",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LONG"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-francuskie",
+    "compound": false,
+    "description": "Jednostronne lub oburęczne",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "780369e3-ebcb-4a02-baa0-c69462eaeead",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-french-press_3d1e5a8d-6651-4581-b2e7-9d0b97448adc-start.jpeg"
+      },
+      {
+        "id": "8d1b76f4-f5fd-41a1-8551-150564dd41d3",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-french-press_3d1e5a8d-6651-4581-b2e7-9d0b97448adc.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3efee39e-cf8d-4cc9-b302-f2df51077b96",
+    "name": "Martwy ciąg rumuński",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-martwy-ciag-rumunski",
+    "compound": true,
+    "description": "Tylna część nóg i dolne plecy",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "1d190936-655f-4e73-ab09-be8ccdc5b1d0",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/romanian-deadlift_3efee39e-cf8d-4cc9-b302-f2df51077b96-start.jpeg"
+      },
+      {
+        "id": "59681f74-4f96-4ee8-9190-ad632cdff352",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/romanian-deadlift_3efee39e-cf8d-4cc9-b302-f2df51077b96.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "3f2c3228-9b9c-4a8f-a450-efd22e04a770",
+    "name": "Unoszenie hantli bokiem",
+    "muscleGroups": [
+      "SHOULDERS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "TRAPS"
+    ],
+    "primaryMuscles": [
+      "SIDE_DELTS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-unoszenie-bokiem",
+    "compound": false,
+    "description": "Izolacja środkowej części barków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "772211b4-ee81-4598-aef5-d66c3bcd8be1",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-lateral-raise_3f2c3228-9b9c-4a8f-a450-efd22e04a770.jpeg"
+      },
+      {
+        "id": "bdcbad41-36ff-45ea-9d59-4f059bdb4ac1",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-lateral-raise_3f2c3228-9b9c-4a8f-a450-efd22e04a770-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "40e5d5ca-4539-408e-a160-4ff089d6a375",
+    "name": "Prostowanie ramienia na wyciągu jednorącz",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-prostowanie-ramion-na-wyciagu",
+    "compound": false,
+    "description": "Jednostronne prostowanie ramienia na wyciągu górnym — izolacja tricepsa",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "18517a44-aeb7-44e3-a307-e992e9bd6e0a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/single-arm-cable-triceps-extension_40e5d5ca-4539-408e-a160-4ff089d6a375.jpeg"
+      },
+      {
+        "id": "f1c0964a-0cf0-4128-a3ed-e2e05769ee12",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/single-arm-cable-triceps-extension_40e5d5ca-4539-408e-a160-4ff089d6a375-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "47c8d3e0-49ab-46cb-83a0-ceda982e9338",
+    "name": "Uginanie nóg siedząc",
+    "muscleGroups": [
+      "HAMSTRINGS"
+    ],
+    "primaryMuscleGroups": [
+      "HAMSTRINGS"
+    ],
+    "muscles": [
+      "HAMSTRINGS"
+    ],
+    "primaryMuscles": [
+      "HAMSTRINGS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-uginanie-nog",
+    "compound": false,
+    "description": "Wariant z większym rozciągnięciem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "b51e4d79-f6aa-4160-8a0b-bbde37068b91",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338.jpeg"
+      },
+      {
+        "id": "be7e5040-85ad-49d3-924b-a6c4914714e7",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "4825b239-d12a-4d65-9d73-cc6c8fabc902",
+    "name": "Wznosy tułowia na ławce rzymskiej",
+    "muscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "LOWER_BACK"
+    ],
+    "muscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "LOWER_BACK"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Prostowanie tułowia na ławce rzymskiej — dolne plecy i pośladki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "3ff31059-99fb-486a-aba8-a2a4f3404844",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hyperextension_4825b239-d12a-4d65-9d73-cc6c8fabc902.jpeg"
+      },
+      {
+        "id": "60332f7d-61f6-4bed-9c07-f8dd18b9dd1f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hyperextension_4825b239-d12a-4d65-9d73-cc6c8fabc902-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "48c6279a-7f09-4dbd-8be6-4d3c3070a614",
+    "name": "Step up",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Wejście na podwyższenie — jednostronne ćwiczenie na nogi i pośladki",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "4a308bcc-f2ad-4192-87e9-36f51c9b03c4",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/step-up_48c6279a-7f09-4dbd-8be6-4d3c3070a614-end.jpeg"
+      },
+      {
+        "id": "92fdf41e-4844-4934-9994-f428a8862eb6",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/step-up_48c6279a-7f09-4dbd-8be6-4d3c3070a614.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "4d1eb45a-312d-459e-b2ea-e65649f5cc7a",
+    "name": "Wznosy barków (shrugs) ze sztangą",
+    "muscleGroups": [
+      "FOREARMS",
+      "NECK",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRAPS"
+    ],
+    "muscles": [
+      "NECK",
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "TRAPS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wznosy-barkow",
+    "compound": false,
+    "description": "Izolacja górnej części trapezów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "014050a5-b791-443c-9005-c429e4bbaa1d",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-shrugs_4d1eb45a-312d-459e-b2ea-e65649f5cc7a-end.jpeg"
+      },
+      {
+        "id": "618107ba-d1af-4d3a-9b6d-b65b78ea9740",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-shrugs_4d1eb45a-312d-459e-b2ea-e65649f5cc7a.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "4def539b-c567-45aa-a62c-eb1f4435a397",
+    "name": "Wiosłowanie T-bar z podparciem klatki",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Wiosłowanie na maszynie T-bar z klatką opartą o podparcie — bez obciążenia dolnych pleców",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "b4a2e912-99b0-46a0-a26f-0313f4ccd35e",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/chest-supported-t-bar-row_4def539b-c567-45aa-a62c-eb1f4435a397-end-v2.jpeg"
+      },
+      {
+        "id": "d34a64c1-c433-417b-8057-f02d0d81deab",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/chest-supported-t-bar-row_4def539b-c567-45aa-a62c-eb1f4435a397-start-v2.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "54cbb862-0f51-45a6-bef1-2cafc312fc69",
+    "name": "Pompki diamentowe",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Wariant pompek z naciskiem na triceps",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "322ee167-bc6e-4bc8-92a7-552427227e56",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/diamond-pushups_54cbb862-0f51-45a6-bef1-2cafc312fc69.jpeg"
+      },
+      {
+        "id": "64e6c2a8-e1b0-4035-a8ba-68cef7e7cf17",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/diamond-pushups_54cbb862-0f51-45a6-bef1-2cafc312fc69-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "55cf96ba-cc58-4b21-b97c-af56299759f2",
+    "name": "Nordic curls",
+    "muscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscleGroups": [
+      "HAMSTRINGS"
+    ],
+    "muscles": [
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscles": [
+      "HAMSTRINGS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-uginanie-nog",
+    "compound": false,
+    "description": "Zaawansowane ćwiczenie na tylną część uda",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "16abff33-ea80-4b87-bd33-e6997cc84cdb",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/nordic-curls_55cf96ba-cc58-4b21-b97c-af56299759f2.jpeg"
+      },
+      {
+        "id": "65098f26-40df-43ba-acb0-543b09c8d0b2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/nordic-curls_55cf96ba-cc58-4b21-b97c-af56299759f2-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "5706a75f-e6cf-5ab1-bb08-7f8452270730",
+    "name": "Unoszenie kolan w podporze",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Przedramiona na podpórkach, plecy przy oparciu; przyciągaj kolana do klatki",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "4829610e-54af-5db6-b06c-3a3a4be76848",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/captains-chair-knee-raise_5706a75f-e6cf-5ab1-bb08-7f8452270730-end.jpeg"
+      },
+      {
+        "id": "b6dc06b1-8b23-5a8b-891a-c9ef59d717cd",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/captains-chair-knee-raise_5706a75f-e6cf-5ab1-bb08-7f8452270730.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "597eb187-04fa-4041-8ef4-88e8d2517cc2",
+    "name": "Wyciskanie sztangi na ławce płaskiej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-na-lawce-plaskiej",
+    "compound": true,
+    "description": "Podstawowe ćwiczenie na masę klatki piersiowej",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "0a703af3-5f9c-4272-aed2-f3a86b259243",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-bench-press_597eb187-04fa-4041-8ef4-88e8d2517cc2.jpeg"
+      },
+      {
+        "id": "8532c4c3-8611-4c41-81a3-521d5c395381",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-bench-press_597eb187-04fa-4041-8ef4-88e8d2517cc2-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "59f984b1-3c92-4db5-a5ae-d766751a482b",
+    "name": "Pullover hantlem",
+    "muscleGroups": [
+      "CHEST",
+      "LATS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "LATS",
+      "TRICEPS_LONG"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Rozciąganie klatki i grzbietu",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "36abd2e0-dbc8-4b0d-8f07-2c27a8617eae",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-pullover_59f984b1-3c92-4db5-a5ae-d766751a482b-start.jpeg"
+      },
+      {
+        "id": "9955cfae-2121-478a-8d36-0a9ac2e23c28",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-pullover_59f984b1-3c92-4db5-a5ae-d766751a482b.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "5c29ff89-53bc-4215-aa50-4aa1dbefa0df",
+    "name": "Wykroki z hantlami",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wykroki",
+    "compound": true,
+    "description": "Łatwiejsze do wykonania niż ze sztangą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "31535383-5efb-4782-8808-4161c22d23f8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-lunges_5c29ff89-53bc-4215-aa50-4aa1dbefa0df-start.jpeg"
+      },
+      {
+        "id": "3303f0d4-7063-47d0-ac54-24c1d8c9f917",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-lunges_5c29ff89-53bc-4215-aa50-4aa1dbefa0df.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "5f1bf597-04d2-48d3-ad0a-ffc2fa012297",
+    "name": "Wiosłowanie T-bar (landmine)",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Wiosłowanie sztangą zaczepioną jednym końcem w kącie (landmine), w opadzie tułowia",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "60ef8005-2843-4fb6-8ebb-93c65d7c65d2",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/t-bar-row-landmine_5f1bf597-04d2-48d3-ad0a-ffc2fa012297-start.jpeg"
+      },
+      {
+        "id": "99113697-98e5-4054-9229-e7fa40987796",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/t-bar-row-landmine_5f1bf597-04d2-48d3-ad0a-ffc2fa012297-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "653c6419-8254-460d-bb86-72f8cedf61ce",
+    "name": "Uginanie hantli młotkowe",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Neutralny chwyt - przedramiona",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "b03e5ecf-0882-4992-8b72-942b99fabde2",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hammer-curl_653c6419-8254-460d-bb86-72f8cedf61ce-start.jpeg"
+      },
+      {
+        "id": "e853b9c4-5995-4cf9-9bdf-624102a2c9ea",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hammer-curl_653c6419-8254-460d-bb86-72f8cedf61ce.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "660f6f8e-9757-46a0-ace4-f867765ca3e5",
+    "name": "Uginanie hantli siedząc",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-uginanie-ramion",
+    "compound": false,
+    "description": "Uginanie hantli w pozycji siedzącej — większa stabilizacja",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "3b3a92a9-878b-409b-b406-87b12522a969",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-dumbbell-curl_660f6f8e-9757-46a0-ace4-f867765ca3e5-start.jpeg"
+      },
+      {
+        "id": "f88ccb65-bb3a-460a-be2a-6cb71fcdfd59",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-dumbbell-curl_660f6f8e-9757-46a0-ace4-f867765ca3e5.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "69dfd58b-3b2a-5236-9f4d-7bac7b895cf8",
+    "name": "Spięcia brzucha na maszynie",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": null,
+    "compound": false,
+    "description": "Siedząc na maszynie zbliżaj żebra do miednicy, wracaj powoli",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "232481f2-2bbb-50ee-b39c-16696bb64834",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/ab-crunch-machine_69dfd58b-3b2a-5236-9f4d-7bac7b895cf8-end.jpeg"
+      },
+      {
+        "id": "9bf9cb25-07e9-5071-906e-be6ae0f2d8d5",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/ab-crunch-machine_69dfd58b-3b2a-5236-9f4d-7bac7b895cf8.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "6df91f08-1d55-4183-8e21-cb55c05c2b4f",
+    "name": "Francuskie wyciskanie hantli nad głowę",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LONG"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyprost-nad-glowa",
+    "compound": false,
+    "description": "Prostowanie ramion z hantlem nad głową, siedząc lub stojąc — długa głowa tricepsa",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "71aeb416-29dc-4c0b-ad11-9ae7871d0236",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-overhead-triceps-extension_6df91f08-1d55-4183-8e21-cb55c05c2b4f.jpeg"
+      },
+      {
+        "id": "81253050-6103-4594-a37c-df16c7c0dcec",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-overhead-triceps-extension_6df91f08-1d55-4183-8e21-cb55c05c2b4f-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "6fa51c0e-94b9-439e-8caa-cf97d46b4016",
+    "name": "Wiosłowanie na maszynie",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Wiosłowanie na maszynie — kontrolowany ruch, bezpieczne dla kręgosłupa",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "0a7354b5-3f1b-4f58-a747-a270550bf1e0",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-machine-row_6fa51c0e-94b9-439e-8caa-cf97d46b4016-end.jpeg"
+      },
+      {
+        "id": "59f8918d-7d41-46ad-9aa6-3861a6b94109",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-machine-row_6fa51c0e-94b9-439e-8caa-cf97d46b4016.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "708ca767-dbcc-44bf-b798-10d760f0fdef",
+    "name": "Plank",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Podstawowe ćwiczenie izometryczne",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "1d7d3acf-e149-4dd3-afae-55814a2ccb5e",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/plank_708ca767-dbcc-44bf-b798-10d760f0fdef.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "734b21f3-7086-5b65-b925-4e57ac9bd9ee",
+    "name": "Unoszenie kolan w zwisie",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Łatwiejsza wersja unoszenia nóg: w zwisie przyciągaj kolana do klatki",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "4fc568b8-6b5b-5f1b-87b8-f631b21bb8ac",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hanging-knee-raise_734b21f3-7086-5b65-b925-4e57ac9bd9ee.jpeg"
+      },
+      {
+        "id": "dcb8b851-ae72-59df-a38a-7d79ff41066b",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hanging-knee-raise_734b21f3-7086-5b65-b925-4e57ac9bd9ee-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "750b36c9-354d-40f7-81c6-75c31a929157",
+    "name": "Farmer walk",
+    "muscleGroups": [
+      "ABS",
+      "FOREARMS",
+      "GLUTES",
+      "LOWER_BACK",
+      "OBLIQUES",
+      "QUADS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "FOREARMS",
+      "OBLIQUES",
+      "TRAPS"
+    ],
+    "muscles": [
+      "ABS",
+      "GLUTES",
+      "LOWER_BACK",
+      "OBLIQUES",
+      "QUADS",
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES",
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Chód farmera z obciążeniem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "331473e1-b8b6-476f-b56a-05dfa71b7fdd",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/farmers-walk_750b36c9-354d-40f7-81c6-75c31a929157.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "76416213-6652-4258-b14a-e7b0f83a7f5d",
+    "name": "Hip thrust ze sztangą",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-hip-thrust",
+    "compound": false,
+    "description": "Najlepsze na pośladki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "4a331277-c3d4-4bae-bb8f-93f41644b045",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-hip-thrust_76416213-6652-4258-b14a-e7b0f83a7f5d-end.jpeg"
+      },
+      {
+        "id": "e46beb30-a35c-490d-8b8e-1f6ba7b8ee2c",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-hip-thrust_76416213-6652-4258-b14a-e7b0f83a7f5d-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "8034089f-0867-4fae-8cbc-375452531fa0",
+    "name": "Hollow body hold",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem w pozycji „łódki” z napiętym brzuchem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "e74af651-97bd-452d-b5ef-68664b587ec8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hollow-body-hold_8034089f-0867-4fae-8cbc-375452531fa0.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "86f98983-c65a-4003-a02c-be3baa89918a",
+    "name": "Ściąganie na maszynie (lat pulldown)",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-sciaganie-szerokie",
+    "compound": true,
+    "description": "Maszyna dźwigniowa z osobnymi uchwytami, szeroki chwyt nachwytem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "58c9ee10-d4bd-4354-8df1-19a145811af7",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-lat-pulldown_86f98983-c65a-4003-a02c-be3baa89918a-start.jpeg"
+      },
+      {
+        "id": "b6beadbc-014d-47f3-b589-45452250e2e2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-lat-pulldown_86f98983-c65a-4003-a02c-be3baa89918a-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "88bd7054-5bd7-426a-b26e-fc5d4cd7c8bf",
+    "name": "Wyciskanie sztangi na ławce skośnej głową w dół",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS",
+      "LOWER_CHEST",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "LOWER_CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-glowa-w-dol",
+    "compound": true,
+    "description": "Dolna część klatki piersiowej",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "9c0ab002-0da6-4b22-8d86-93b6c75645d8",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/decline-barbell-bench-press_88bd7054-5bd7-426a-b26e-fc5d4cd7c8bf-end.jpeg"
+      },
+      {
+        "id": "a3359702-5eed-4396-9a53-5be20c103924",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/decline-barbell-bench-press_88bd7054-5bd7-426a-b26e-fc5d4cd7c8bf.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "8bab07b5-b4ff-4571-a4c8-36710e24f69c",
+    "name": "Wyciskanie hantli na ławce skośnej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL",
+      "UPPER_CHEST"
+    ],
+    "primaryMuscles": [
+      "UPPER_CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-na-lawce-skosnej",
+    "compound": true,
+    "description": "Górna część klatki, większy zakres ruchu niż ze sztangą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "80b3097f-8368-48ab-8c16-0b3b8d68cc58",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/incline-dumbbell-press_8bab07b5-b4ff-4571-a4c8-36710e24f69c.jpeg"
+      },
+      {
+        "id": "fdb30074-7197-46a6-8d9a-500689420257",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/incline-dumbbell-press_8bab07b5-b4ff-4571-a4c8-36710e24f69c-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "8dc7fd9b-5d04-48b6-bc60-3ace1cbe9931",
+    "name": "Unoszenie hantli w opadzie",
+    "muscleGroups": [
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "REAR_DELTS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-tyl-barkow",
+    "compound": false,
+    "description": "Tylna część barków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "5b300dcf-5bf5-4645-91b4-dd7e8b1282d9",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/bent-over-dumbbell-raise_8dc7fd9b-5d04-48b6-bc60-3ace1cbe9931.jpeg"
+      },
+      {
+        "id": "ae6a0923-1b59-41d0-9074-dcab78cbd5d9",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/bent-over-dumbbell-raise_8dc7fd9b-5d04-48b6-bc60-3ace1cbe9931-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "8ee6653a-f690-49c3-a848-f44297e90258",
+    "name": "Uginanie hantli naprzemiennie",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-uginanie-ramion",
+    "compound": false,
+    "description": "Jednostronne uginanie z rotacją",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "4f48dbcb-ecb9-4c7c-82bb-5315a720c06f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/alternating-dumbbell-curl_8ee6653a-f690-49c3-a848-f44297e90258.jpeg"
+      },
+      {
+        "id": "b5b8acc0-1ff5-4089-9581-bc745126129e",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/alternating-dumbbell-curl_8ee6653a-f690-49c3-a848-f44297e90258-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "8fa0d0b7-3480-4f44-9bd9-f19bf38a1cc9",
+    "name": "Martwy ciąg klasyczny",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "FOREARMS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LATS",
+      "LOWER_BACK",
+      "QUADS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LATS",
+      "LOWER_BACK",
+      "QUADS",
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Podnoszenie sztangi z ziemi — pośladki, tył uda i prostowniki grzbietu",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "8ef4ff17-f056-4558-881f-83e726f0f531",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/deadlift-conventional_8fa0d0b7-3480-4f44-9bd9-f19bf38a1cc9-end.jpeg"
+      },
+      {
+        "id": "ae31dd38-3847-4a42-ac8d-edd889bfcca8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/deadlift-conventional_8fa0d0b7-3480-4f44-9bd9-f19bf38a1cc9.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "94d4db12-c1e8-4f2d-9dba-3db21da70f9a",
+    "name": "Uginanie na wyciągu dolnym",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-uginanie-ramion",
+    "compound": false,
+    "description": "Stałe napięcie przez cały ruch",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "2dbb49bf-5b45-41a9-b386-69f7260cc1d3",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/low-cable-curl_94d4db12-c1e8-4f2d-9dba-3db21da70f9a.jpeg"
+      },
+      {
+        "id": "a07dae48-2eaa-47f7-b6d5-fe3e99a8fe34",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/low-cable-curl_94d4db12-c1e8-4f2d-9dba-3db21da70f9a-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9554fbdc-558f-458e-a9c7-995df73e011f",
+    "name": "Peck deck (motylek)",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-rozpietki",
+    "compound": false,
+    "description": "Izolacja klatki na maszynie",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "3faaad79-e623-435f-ac30-ca873258904f",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/peck-deck_9554fbdc-558f-458e-a9c7-995df73e011f-end.jpeg"
+      },
+      {
+        "id": "647dba30-03c4-4357-8ea9-d27aa0ce4b39",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/peck-deck_9554fbdc-558f-458e-a9c7-995df73e011f-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "972d4990-cea1-42b7-a127-ffe3185116b4",
+    "name": "Wypychanie nóg na suwnicy",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-przysiad",
+    "compound": true,
+    "description": "Bezpieczna alternatywa dla przysiadów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "73ab0817-80c0-4bdb-a8af-52750a8add52",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/leg-press_972d4990-cea1-42b7-a127-ffe3185116b4-end.jpeg"
+      },
+      {
+        "id": "c688a419-f10b-4313-878b-4d6b16d1a967",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/leg-press_972d4990-cea1-42b7-a127-ffe3185116b4.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9786eb30-e175-474e-accb-8bb874a1823e",
+    "name": "Ściąganie drążka wyciągu wąskim chwytem",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-sciaganie-waskie",
+    "compound": true,
+    "description": "Ściąganie wąskim uchwytem do klatki — dolna część najszerszych",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "16b340dc-a48c-47fc-9c5c-6fd56b5a44eb",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/close-grip-lat-pulldown_9786eb30-e175-474e-accb-8bb874a1823e-start.jpeg"
+      },
+      {
+        "id": "7325400b-ac37-4a34-8c7b-7d0af747a051",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/close-grip-lat-pulldown_9786eb30-e175-474e-accb-8bb874a1823e-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "97ab33dd-2375-48dd-9a1b-25c16cab01ac",
+    "name": "Ściąganie drążka wyciągu górnego",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-sciaganie-szerokie",
+    "compound": true,
+    "description": "Alternatywa dla podciągania",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "b8ee1404-d547-4884-be0a-ec3428c60bf5",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/lat-pulldown_97ab33dd-2375-48dd-9a1b-25c16cab01ac-end.jpeg"
+      },
+      {
+        "id": "f4b15bd8-aded-4bb6-9e73-ba746f67eec3",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/lat-pulldown_97ab33dd-2375-48dd-9a1b-25c16cab01ac.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "982e567e-9aa1-4416-9f33-ac026187a782",
+    "name": "Wznosy barków z hantlami",
+    "muscleGroups": [
+      "FOREARMS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRAPS"
+    ],
+    "muscles": [
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "TRAPS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wznosy-barkow",
+    "compound": false,
+    "description": "Większy zakres ruchu niż ze sztangą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "8e1333c0-a246-417e-b2f0-1837c22c987e",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-shrugs_982e567e-9aa1-4416-9f33-ac026187a782.jpeg"
+      },
+      {
+        "id": "a6ec71a4-4b6f-41c8-8da1-35fe7a44e532",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-shrugs_982e567e-9aa1-4416-9f33-ac026187a782-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9bbf3c05-e740-5c27-9cd4-2ee7061117d1",
+    "name": "Rowerek",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem; na zmianę łokieć do przeciwnego kolana, druga noga wyprostowana",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "5b0d71c1-df6b-5c3b-845f-3afb46ecd918",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/bicycle-crunch_9bbf3c05-e740-5c27-9cd4-2ee7061117d1.jpeg"
+      },
+      {
+        "id": "d395e502-6eaa-584e-a177-e56a269484f0",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/bicycle-crunch_9bbf3c05-e740-5c27-9cd4-2ee7061117d1-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9cec6516-aba7-4486-9246-7ced5f68c360",
+    "name": "Uginanie sztangi łamanej",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-uginanie-ramion",
+    "compound": false,
+    "description": "Bezpieczniejsze dla nadgarstków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "c6f82db6-6255-463c-91f4-7c3a84c21083",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/ez-bar-curl_9cec6516-aba7-4486-9246-7ced5f68c360-end.jpeg"
+      },
+      {
+        "id": "cf640833-46b4-4fe5-a9ff-fd889118d58a",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/ez-bar-curl_9cec6516-aba7-4486-9246-7ced5f68c360.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9edf0866-c93b-43a3-a563-79b301617da7",
+    "name": "Spięcia brzucha na wyciągu",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "CABLE",
+    "familyId": null,
+    "compound": false,
+    "description": "Ćwiczenie z obciążeniem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "7c3dc043-e49f-4d48-8b3f-be214936843a",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-crunch_9edf0866-c93b-43a3-a563-79b301617da7-start.jpeg"
+      },
+      {
+        "id": "ec93235a-45de-435a-a38f-d85ca64852a6",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-crunch_9edf0866-c93b-43a3-a563-79b301617da7.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "9fa10faa-4e60-45c3-970f-bf1ad1d1cda2",
+    "name": "Wiosłowanie na wyciągu dolnym",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Kontrolowane wiosłowanie siedząc",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "60329263-ad01-4fdb-b87a-68f4e327ad0f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-cable-row_9fa10faa-4e60-45c3-970f-bf1ad1d1cda2-start.jpeg"
+      },
+      {
+        "id": "e6b6742a-23ec-4dff-a435-7420d430494b",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-cable-row_9fa10faa-4e60-45c3-970f-bf1ad1d1cda2.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "a26838a2-ad84-50e0-9408-3b5358f8bb68",
+    "name": "Skręty tułowia na wyciągu",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "OBLIQUES"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "OBLIQUES"
+    ],
+    "equipment": "CABLE",
+    "familyId": null,
+    "compound": false,
+    "description": "Stojąc bokiem do wyciągu ciągnij uchwyt po skosie, skręcając tułów",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "67228906-b367-584e-83db-73dd104a174a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-woodchopper_a26838a2-ad84-50e0-9408-3b5358f8bb68-end.jpeg"
+      },
+      {
+        "id": "fdd97309-4801-509b-8c69-d125ae3666cf",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-woodchopper_a26838a2-ad84-50e0-9408-3b5358f8bb68.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "a3502882-641d-52a8-ac65-7f5a5b41860b",
+    "name": "Odwrotne brzuszki",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem; unoś miednicę i zbliżaj kolana do klatki, bez rozpędu",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "097c05bd-d9ab-5787-b19b-801a7e8e943f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/reverse-crunch_a3502882-641d-52a8-ac65-7f5a5b41860b.jpeg"
+      },
+      {
+        "id": "42221fe2-4b7d-545d-acd9-99907b8ef624",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/reverse-crunch_a3502882-641d-52a8-ac65-7f5a5b41860b-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "aa9cb050-cdcf-42ac-9383-d5b3d610cc5c",
+    "name": "Odwodzenie linki wyciągu jednorącz na tył barku",
+    "muscleGroups": [
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "REAR_DELTS"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-tyl-barkow",
+    "compound": false,
+    "description": "Odwodzenie ramienia na wyciągu jednorącz — tylna część barków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "48ddaec6-e430-42d6-b355-6e15ce37add2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/single-arm-cable-rear-delt-fly_aa9cb050-cdcf-42ac-9383-d5b3d610cc5c-v2.jpeg"
+      },
+      {
+        "id": "df89ffa0-a9a2-480d-aaf0-eb8bbd4431d4",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/single-arm-cable-rear-delt-fly_aa9cb050-cdcf-42ac-9383-d5b3d610cc5c-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "b11f4a10-6954-429f-a64b-c6ffa97e755d",
+    "name": "Podciąganie na maszynie",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-sciaganie-szerokie",
+    "compound": true,
+    "description": "Podciąganie wspomagane na maszynie — ułatwiona wersja podciągania na drążku",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "1997943d-f580-4b16-82df-a71324d51856",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-assisted-pull-up_b11f4a10-6954-429f-a64b-c6ffa97e755d-start.jpeg"
+      },
+      {
+        "id": "e3254dcc-5465-4793-8e65-5876e9a9db36",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-assisted-pull-up_b11f4a10-6954-429f-a64b-c6ffa97e755d.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "b25dd08f-7e0d-52a0-973b-b147fb3098c4",
+    "name": "Scyzoryki",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem; jednocześnie unoś tułów i proste nogi, dłonie do stóp",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "8f213e2e-ea4e-5be9-a64a-bb5ca2b77b17",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/v-up_b25dd08f-7e0d-52a0-973b-b147fb3098c4.jpeg"
+      },
+      {
+        "id": "fba96f8c-3eaa-5a46-8118-a20a265ea0d3",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/v-up_b25dd08f-7e0d-52a0-973b-b147fb3098c4-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "b5a993e3-7055-4d88-b34e-e8fcfe744aee",
+    "name": "Rozpiętki na maszynie",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-rozpietki",
+    "compound": false,
+    "description": null,
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "77fe8d95-0053-47ff-bd31-3bdd129a2f81",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-chest-fly_b5a993e3-7055-4d88-b34e-e8fcfe744aee.jpeg"
+      },
+      {
+        "id": "ae7f7d1e-c811-4b97-8203-29ef9d984a36",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-chest-fly_b5a993e3-7055-4d88-b34e-e8fcfe744aee-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "be30d020-d45d-469c-813a-1e6a016a6745",
+    "name": "Podciąganie z gumą oporową",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-sciaganie-szerokie",
+    "compound": true,
+    "description": "Podciąganie z gumą pod stopami lub kolanami — łatwiejsza wersja podciągania",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "6cb73968-371f-4078-9d37-2f4782a55e95",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/assisted-pull-up-band_be30d020-d45d-469c-813a-1e6a016a6745-start.jpeg"
+      },
+      {
+        "id": "e2265ee8-d3dc-4af6-b8bd-e0d62cf00f8c",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/assisted-pull-up-band_be30d020-d45d-469c-813a-1e6a016a6745.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c112422a-619e-4f96-8ec1-2849eb6f49ed",
+    "name": "Prostowanie ramion na wyciągu",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-prostowanie-ramion-na-wyciagu",
+    "compound": false,
+    "description": "Izolacja tricepsów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "67609f86-10ae-450b-bc52-1231be518226",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-triceps-pushdown_c112422a-619e-4f96-8ec1-2849eb6f49ed.jpeg"
+      },
+      {
+        "id": "99388ad0-89fc-440a-ab8c-9358082fe327",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-triceps-pushdown_c112422a-619e-4f96-8ec1-2849eb6f49ed-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c13487aa-a9e6-4f8c-98bb-d52bee6f3297",
+    "name": "Przysiad sumo",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Przysiad z szerokim rozstawem stóp i hantlą lub kettlem",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "18e17804-cbae-4348-85d9-1d74ecdc877e",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/sumo-squat_c13487aa-a9e6-4f8c-98bb-d52bee6f3297.jpeg"
+      },
+      {
+        "id": "9e5f84a9-1a33-418d-b0ca-f4a1b58e2118",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/sumo-squat_c13487aa-a9e6-4f8c-98bb-d52bee6f3297-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c1aedcce-e152-44bb-9442-db38b5670314",
+    "name": "Good morning",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Pochylanie tułowia ze sztangą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "72b1914a-ade4-4be9-acd2-c57fd1d4fd1c",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/good-morning_c1aedcce-e152-44bb-9442-db38b5670314.jpeg"
+      },
+      {
+        "id": "7e0fad06-f3dd-418a-a821-c554cfab52b0",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/good-morning_c1aedcce-e152-44bb-9442-db38b5670314-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c2fd3dc0-1ee2-4879-9370-e3da44decc97",
+    "name": "Rozpiętki hantlami na ławce skośnej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "UPPER_CHEST"
+    ],
+    "primaryMuscles": [
+      "UPPER_CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-rozpietki-na-skosie",
+    "compound": false,
+    "description": "Górna część klatki - rozpiętki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "3c917275-4470-4717-80a6-c3df5e184a9c",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/incline-dumbbell-fly_c2fd3dc0-1ee2-4879-9370-e3da44decc97-start.jpeg"
+      },
+      {
+        "id": "ab1a1d1e-1536-4b83-b59c-5a64797be4d2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/incline-dumbbell-fly_c2fd3dc0-1ee2-4879-9370-e3da44decc97.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c3ebad21-3213-4209-b2ea-b75a57d69f40",
+    "name": "Pompki klasyczne",
+    "muscleGroups": [
+      "ABS",
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "ABS",
+      "CHEST",
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Ćwiczenie z ciężarem własnego ciała",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "6e1eaa77-29cb-4eff-ba80-531c0e646b7a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/push-ups_c3ebad21-3213-4209-b2ea-b75a57d69f40-end.jpeg"
+      },
+      {
+        "id": "9f5a6e70-54cc-4da3-b64b-7d1292934848",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/push-ups_c3ebad21-3213-4209-b2ea-b75a57d69f40.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c59d2ef8-d1e5-4925-a4d3-103ca590f1dd",
+    "name": "Uginanie nóg leżąc",
+    "muscleGroups": [
+      "CALVES",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscleGroups": [
+      "HAMSTRINGS"
+    ],
+    "muscles": [
+      "GASTROCNEMIUS",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscles": [
+      "HAMSTRINGS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-uginanie-nog",
+    "compound": false,
+    "description": "Izolacja tylnej części uda",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "727cc515-fa37-4c9a-9db0-065304de9a83",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd-start.jpeg"
+      },
+      {
+        "id": "a364a859-2ac3-4294-a47a-6cf94671b814",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c6bcc3a9-b1d2-4284-996b-344fd15e5e00",
+    "name": "Unoszenie nóg w zwisie",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Zaawansowane ćwiczenie na brzuch",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "22160009-0043-462c-b23f-390cba1df7db",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hanging-leg-raise_c6bcc3a9-b1d2-4284-996b-344fd15e5e00-start.jpeg"
+      },
+      {
+        "id": "89061cc9-7ad8-4ba3-bb44-8d055be48ab8",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hanging-leg-raise_c6bcc3a9-b1d2-4284-996b-344fd15e5e00.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c76cba51-0100-4641-892a-c19372bfc418",
+    "name": "Wyciskanie sztangi na ławce skośnej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL",
+      "UPPER_CHEST"
+    ],
+    "primaryMuscles": [
+      "UPPER_CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-na-lawce-skosnej",
+    "compound": true,
+    "description": "Górna część klatki piersiowej",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "a971c675-e123-47a6-82e5-ca475f012da4",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/incline-barbell-bench-press_c76cba51-0100-4641-892a-c19372bfc418-start.jpeg"
+      },
+      {
+        "id": "b531a7cb-c9ec-4490-a673-cd1185948b3e",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/incline-barbell-bench-press_c76cba51-0100-4641-892a-c19372bfc418.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c82138c6-0694-452f-a651-03b4f6c28e2b",
+    "name": "Dipy na poręczach",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST",
+      "TRICEPS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "LOWER_CHEST",
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "LOWER_CHEST",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-dipy",
+    "compound": true,
+    "description": "Zaawansowane ćwiczenie z ciężarem ciała",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "bdac6418-e5f8-4d0c-8cdc-fd21c98cef42",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/parallel-bar-dips_c82138c6-0694-452f-a651-03b4f6c28e2b.jpeg"
+      },
+      {
+        "id": "d95d19c5-baba-4d02-b4a9-d9aa388cc7b4",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/parallel-bar-dips_c82138c6-0694-452f-a651-03b4f6c28e2b-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "c8313645-69b9-47ab-b478-02854eb2bb9c",
+    "name": "Wykroki ze sztangą",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "GLUTE_MEDIUS",
+      "HAMSTRINGS",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wykroki",
+    "compound": true,
+    "description": "Jednostronne ćwiczenie funkcjonalne",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "02982af6-0324-44e3-a70c-5818e0f38c18",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c-start.jpeg"
+      },
+      {
+        "id": "1f9ee07b-fc10-4e8b-9888-dca0cfd1f12c",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "cb2387d4-786c-46ba-bcc8-83b8312b1272",
+    "name": "Face pulls",
+    "muscleGroups": [
+      "MIDDLE_BACK",
+      "SHOULDERS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "MIDDLE_BACK",
+      "REAR_DELTS",
+      "SIDE_DELTS",
+      "TRAPS"
+    ],
+    "primaryMuscles": [
+      "REAR_DELTS"
+    ],
+    "equipment": "CABLE",
+    "familyId": null,
+    "compound": true,
+    "description": "Tylne partie barków i górna część pleców",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "4ecd0a82-8518-4089-ad32-5194b959a893",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/face-pulls_cb2387d4-786c-46ba-bcc8-83b8312b1272-start.jpeg"
+      },
+      {
+        "id": "985a8b0d-dae1-4e0d-9708-e832db286570",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/face-pulls_cb2387d4-786c-46ba-bcc8-83b8312b1272.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "cbcfb23a-2037-429b-a3fb-80e6ac1a3820",
+    "name": "Prostowanie nóg na maszynie",
+    "muscleGroups": [
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "QUADS"
+    ],
+    "muscles": [
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "QUADS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": null,
+    "compound": false,
+    "description": "Izolacja czworogłowego",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "2a62edd7-c284-47db-8d5e-b2f10d4671d2",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/leg-extension_cbcfb23a-2037-429b-a3fb-80e6ac1a3820-start.jpeg"
+      },
+      {
+        "id": "4f87d89b-8440-426f-8370-c251aca81daa",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/leg-extension_cbcfb23a-2037-429b-a3fb-80e6ac1a3820.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "cd2bef09-7a97-4ea1-8b53-cecc7c05d88c",
+    "name": "Wspięcia na palce stojąc",
+    "muscleGroups": [
+      "CALVES"
+    ],
+    "primaryMuscleGroups": [
+      "CALVES"
+    ],
+    "muscles": [
+      "GASTROCNEMIUS",
+      "SOLEUS"
+    ],
+    "primaryMuscles": [
+      "GASTROCNEMIUS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-wspiecia-na-palce",
+    "compound": false,
+    "description": "Podstawowe ćwiczenie na łydki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "401eeccc-d8ca-4aa9-bea0-7af9f54e57e9",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/standing-calf-raise_cd2bef09-7a97-4ea1-8b53-cecc7c05d88c.jpeg"
+      },
+      {
+        "id": "5b0cc476-1267-4982-89b3-53cb78035efe",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/standing-calf-raise_cd2bef09-7a97-4ea1-8b53-cecc7c05d88c-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "d52a8238-2d71-55c0-ab7c-635317e7ab55",
+    "name": "Brzuszki na ławce skośnej głową w dół",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Stopy zablokowane, głowa niżej niż biodra; unoś tułów, plecy lekko zaokrąglone",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "6e14c9cc-17eb-50ce-b336-bcf7e4fa1cd8",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/decline-sit-up_d52a8238-2d71-55c0-ab7c-635317e7ab55-end.jpeg"
+      },
+      {
+        "id": "e36e1107-1a68-57d2-b9d9-ef7cd84339ce",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/decline-sit-up_d52a8238-2d71-55c0-ab7c-635317e7ab55.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "d8f1a019-340c-49bf-b567-708bfc9dc090",
+    "name": "Wyprosty ramion z linkami wyciągu dolnego nad głową",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LONG"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-wyprost-nad-glowa",
+    "compound": false,
+    "description": "Wyprosty ramion nad głowę z linkami wyciągu dolnego — izolacja tricepsa (głowa długa)",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "660c84b0-2103-4e69-a506-fcdeb1c013ae",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/overhead-cable-triceps-extension_d8f1a019-340c-49bf-b567-708bfc9dc090-start.jpeg"
+      },
+      {
+        "id": "a6e488c6-5064-4f21-9d03-2b36f14e51c2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/overhead-cable-triceps-extension_d8f1a019-340c-49bf-b567-708bfc9dc090.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "da7b4b20-acd7-4ae7-88db-1fde7f5206d8",
+    "name": "Wiosłowanie sztangą",
+    "muscleGroups": [
+      "BICEPS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "LATS",
+      "LOWER_BACK",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS",
+      "MIDDLE_BACK"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wioslowanie",
+    "compound": true,
+    "description": "Wiosłowanie sztangą w opadzie tułowia — grubość pleców",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "300387ce-e16a-4d99-89c7-9504602bedec",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/underhand-barbell-row_da7b4b20-acd7-4ae7-88db-1fde7f5206d8-start.jpeg"
+      },
+      {
+        "id": "e37fb024-f4b8-44ee-8017-315445514cd5",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/underhand-barbell-row_da7b4b20-acd7-4ae7-88db-1fde7f5206d8.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "dbc2ec4c-a9e2-4571-a656-5295ca7e87d1",
+    "name": "Unoszenie hantli w przód",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS",
+      "UPPER_CHEST"
+    ],
+    "primaryMuscles": [
+      "FRONT_DELTS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Przednia część barków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "339a7b70-c473-4b9b-a95f-ce67dbedc748",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-front-raise_dbc2ec4c-a9e2-4571-a656-5295ca7e87d1.jpeg"
+      },
+      {
+        "id": "906f2490-f493-4f36-a683-df9cea2ab211",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-front-raise_dbc2ec4c-a9e2-4571-a656-5295ca7e87d1-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "ddb98e9c-e288-4b6b-9a04-72594876f5cb",
+    "name": "Hack przysiad",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "QUADS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-przysiad",
+    "compound": true,
+    "description": "Przysiad na maszynie hack — czworogłowy przy stabilnych plecach",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "2292bcf6-2715-481d-bf75-2608811c09b5",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hack-squat_ddb98e9c-e288-4b6b-9a04-72594876f5cb.jpeg"
+      },
+      {
+        "id": "c22cf6d0-5a42-40a2-9846-b66e32ddff3b",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hack-squat_ddb98e9c-e288-4b6b-9a04-72594876f5cb-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "e01b4745-e0ae-4b95-896a-f419126d8379",
+    "name": "Wspięcia na palce siedząc",
+    "muscleGroups": [
+      "CALVES"
+    ],
+    "primaryMuscleGroups": [
+      "CALVES"
+    ],
+    "muscles": [
+      "GASTROCNEMIUS",
+      "SOLEUS"
+    ],
+    "primaryMuscles": [
+      "SOLEUS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": null,
+    "compound": false,
+    "description": "Izolacja płaskiej części łydki",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "ac570667-1cff-4987-9808-e9c067e7970b",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/seated-calf-raise_e01b4745-e0ae-4b95-896a-f419126d8379-end.jpeg"
+      },
+      {
+        "id": "b903facc-bd89-4cb7-bd5a-d02018d354e4",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/seated-calf-raise_e01b4745-e0ae-4b95-896a-f419126d8379.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "e5eeea2a-e7bd-4ad3-a813-3f35df540f29",
+    "name": "Podciąganie na drążku nachwytem",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-sciaganie-szerokie",
+    "compound": true,
+    "description": "Najlepsze na szerokość pleców",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "40be504b-ad5d-4991-86d1-ebe51e4ab2db",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/overhand-pull-up_e5eeea2a-e7bd-4ad3-a813-3f35df540f29-end.jpeg"
+      },
+      {
+        "id": "ea45123f-2ae2-4ba1-8833-330a01f7a00d",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/overhand-pull-up_e5eeea2a-e7bd-4ad3-a813-3f35df540f29.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "e6ade511-ceff-4759-a9db-4a7efd57f098",
+    "name": "Odwodzenie nogi na maszynie",
+    "muscleGroups": [
+      "GLUTES"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES"
+    ],
+    "muscles": [
+      "GLUTES",
+      "GLUTE_MEDIUS"
+    ],
+    "primaryMuscles": [
+      "GLUTE_MEDIUS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": null,
+    "compound": false,
+    "description": "Boczna część pośladków",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "b23c00b4-5508-48a1-8742-fd591635cdda",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-start.jpeg"
+      },
+      {
+        "id": "d8f93e82-a083-40b5-b05a-94f0aa91d9ed",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "e80759d9-8251-49cc-a4d2-81247c3891a1",
+    "name": "Martwy ciąg sumo",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "FOREARMS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK",
+      "QUADS",
+      "TRAPS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "LOWER_BACK",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK",
+      "QUADS",
+      "TRAPS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "LOWER_BACK",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": true,
+    "description": "Wariant z szerszym rozstawieniem nóg",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "c12fcb63-3619-45af-a2a4-8c2fd0a130d8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/sumo-deadlift_e80759d9-8251-49cc-a4d2-81247c3891a1-start.jpeg"
+      },
+      {
+        "id": "e8d3ad7a-30c7-485e-a186-591c687bf4fc",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/sumo-deadlift_e80759d9-8251-49cc-a4d2-81247c3891a1.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "ea62d3db-bffb-483a-b675-35bb9a2ccc70",
+    "name": "Kickback na wyciągu",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS"
+    ],
+    "primaryMuscles": [
+      "GLUTES"
+    ],
+    "equipment": "CABLE",
+    "familyId": null,
+    "compound": false,
+    "description": "Izolacja pośladków — odrzut nogi w tył na wyciągu dolnym",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "22c2e6c8-5bcd-405e-9d68-a3f7fd111abc",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-kickback_ea62d3db-bffb-483a-b675-35bb9a2ccc70.jpeg"
+      },
+      {
+        "id": "aa29612f-e89d-4d0c-9804-173092c2e8a8",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-kickback_ea62d3db-bffb-483a-b675-35bb9a2ccc70-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "eb231b25-a053-45ea-af67-8e37377a67b8",
+    "name": "Wypychanie łydek na suwnicy",
+    "muscleGroups": [
+      "CALVES"
+    ],
+    "primaryMuscleGroups": [
+      "CALVES"
+    ],
+    "muscles": [
+      "GASTROCNEMIUS",
+      "SOLEUS"
+    ],
+    "primaryMuscles": [
+      "GASTROCNEMIUS"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-wspiecia-na-palce",
+    "compound": false,
+    "description": "Wspięcia na palce na suwnicy — izolacja łydek",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "85de8ea0-90a9-43c2-b35e-30e44fa73c09",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/calf-press_eb231b25-a053-45ea-af67-8e37377a67b8.jpeg"
+      },
+      {
+        "id": "99dc98d5-1574-4949-bb26-3f8f24e2f391",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/calf-press_eb231b25-a053-45ea-af67-8e37377a67b8-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "ec3136b9-36de-422a-9297-61f9f0f1378f",
+    "name": "Wyciskanie na maszynie skos w dół",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "LOWER_CHEST",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "LOWER_CHEST"
+    ],
+    "equipment": "PLATE_LOADED",
+    "familyId": "fam-wyciskanie-glowa-w-dol",
+    "compound": true,
+    "description": "Dolna część klatki na maszynie",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "51499e78-c91d-419e-9ef7-102cb3e72e0a",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-decline-press_ec3136b9-36de-422a-9297-61f9f0f1378f.jpeg"
+      },
+      {
+        "id": "b2556f20-772b-4d62-9688-77de5fadb517",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-decline-press_ec3136b9-36de-422a-9297-61f9f0f1378f-end.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "eea15b92-a2f5-4928-ac3b-f4cf8dfd4d9e",
+    "name": "Uginanie na modlitewniku",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_SHORT"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Izolacja bicepsów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "1ae11631-b36d-4573-985e-833b39927e17",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/preacher-curl_eea15b92-a2f5-4928-ac3b-f4cf8dfd4d9e-start.jpeg"
+      },
+      {
+        "id": "4da33e15-101e-4236-8d09-0b96715c4e52",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/preacher-curl_eea15b92-a2f5-4928-ac3b-f4cf8dfd4d9e.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f1d2bf86-6124-4a20-b16b-932033f296e2",
+    "name": "Krzyżowanie linek wyciągu",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-rozpietki",
+    "compound": false,
+    "description": "Ćwiczenie izolujące na linach",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "580dc361-170c-4e23-8b5a-a86c5fbf8ba2",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-crossover_f1d2bf86-6124-4a20-b16b-932033f296e2.jpeg"
+      },
+      {
+        "id": "5e5b1817-859f-4b76-841a-18f558474a97",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-crossover_f1d2bf86-6124-4a20-b16b-932033f296e2-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f20b387f-9dba-4f5f-9c49-629b9934b6c0",
+    "name": "Podciąganie na drążku podchwytem",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS",
+      "LATS",
+      "MIDDLE_BACK",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "LATS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS",
+      "LATS",
+      "MIDDLE_BACK",
+      "REAR_DELTS"
+    ],
+    "primaryMuscles": [
+      "LATS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": "fam-sciaganie-waskie",
+    "compound": true,
+    "description": "Większy udział bicepsów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "35fa350b-41b6-481d-9985-d5223fd81e2e",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/chin-ups_f20b387f-9dba-4f5f-9c49-629b9934b6c0-start.jpeg"
+      },
+      {
+        "id": "eb5d363d-dec9-4a65-8473-74ec009ab7bb",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/chin-ups_f20b387f-9dba-4f5f-9c49-629b9934b6c0.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f3d17776-330f-4bb6-85b6-3527572fced6",
+    "name": "Unoszenie bokiem na maszynie",
+    "muscleGroups": [
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "SHOULDERS"
+    ],
+    "muscles": [
+      "FRONT_DELTS",
+      "SIDE_DELTS"
+    ],
+    "primaryMuscles": [
+      "SIDE_DELTS"
+    ],
+    "equipment": "MACHINE",
+    "familyId": "fam-unoszenie-bokiem",
+    "compound": false,
+    "description": "Boczna część barków na maszynie — stały tor ruchu",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "1e8ec572-678d-49b1-ba4b-5cf16a7d5b92",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/machine-lateral-raise_f3d17776-330f-4bb6-85b6-3527572fced6-start.jpeg"
+      },
+      {
+        "id": "c3ab4160-42bc-4095-990d-fe8caa2a9595",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/machine-lateral-raise_f3d17776-330f-4bb6-85b6-3527572fced6.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f493e4c9-186b-4e97-8c56-b178c91d6439",
+    "name": "Prostowanie ramion na wyciągu z liną",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-prostowanie-ramion-na-wyciagu",
+    "compound": false,
+    "description": "Izolacja tricepsów na wyciągu z liną",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "1f26a64e-ca5f-42a3-b054-9ed993ef7825",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/triceps-rope-pushdown_f493e4c9-186b-4e97-8c56-b178c91d6439.jpeg"
+      },
+      {
+        "id": "f6dbc7e6-4bd9-4a88-b679-51873f1ea9fe",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/triceps-rope-pushdown_f493e4c9-186b-4e97-8c56-b178c91d6439-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f4f55fc2-b1bb-452b-ba04-af3d7a721107",
+    "name": "Prostowanie ramion na wyciągu chwytem odwrotnym",
+    "muscleGroups": [
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "TRICEPS"
+    ],
+    "muscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_LONG",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "equipment": "CABLE",
+    "familyId": "fam-prostowanie-ramion-na-wyciagu",
+    "compound": false,
+    "description": "Prostowanie ramion na wyciągu podchwytem — akcent na przyśrodkową głowę tricepsa",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "90ba6f75-22ad-4bc2-bd18-74652fab182f",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/reverse-grip-triceps-pushdown_f4f55fc2-b1bb-452b-ba04-af3d7a721107-end.jpeg"
+      },
+      {
+        "id": "e435539a-6dc3-4c46-8f79-dfb6239ab6dc",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/reverse-grip-triceps-pushdown_f4f55fc2-b1bb-452b-ba04-af3d7a721107-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f619c162-930c-4b36-bd69-02a9acc40c80",
+    "name": "Przysiady ze sztangą na plecach",
+    "muscleGroups": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "muscles": [
+      "ADDUCTORS",
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-przysiad",
+    "compound": true,
+    "description": "Król ćwiczeń na nogi",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "02239acb-cc4e-4ff6-a700-a8c6029c9914",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/barbell-back-squat_f619c162-930c-4b36-bd69-02a9acc40c80.jpeg"
+      },
+      {
+        "id": "fc2a2530-0a68-4267-b518-6bb9bdc20d35",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/barbell-back-squat_f619c162-930c-4b36-bd69-02a9acc40c80-start.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f6285e6b-ca0e-4703-8d2b-a5f537e4c6cd",
+    "name": "Uginanie hantli na ławce skośnej",
+    "muscleGroups": [
+      "BICEPS",
+      "FOREARMS"
+    ],
+    "primaryMuscleGroups": [
+      "BICEPS"
+    ],
+    "muscles": [
+      "BICEPS_LONG",
+      "BICEPS_SHORT",
+      "BRACHIALIS",
+      "BRACHIORADIALIS"
+    ],
+    "primaryMuscles": [
+      "BICEPS_LONG"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-uginanie-w-rozciagnieciu",
+    "compound": false,
+    "description": "Większe rozciągnięcie bicepsów",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "a25402d2-f26c-4833-a044-994fd0ddc5ac",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/incline-dumbbell-curl_f6285e6b-ca0e-4703-8d2b-a5f537e4c6cd-start.jpeg"
+      },
+      {
+        "id": "cc2c06a0-c180-4656-be89-e4fceebdeff7",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/incline-dumbbell-curl_f6285e6b-ca0e-4703-8d2b-a5f537e4c6cd-v2.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "f806c2b5-fd1e-4b64-9577-2328505e4bb7",
+    "name": "Wyciskanie hantli na ławce płaskiej",
+    "muscleGroups": [
+      "CHEST",
+      "SHOULDERS",
+      "TRICEPS"
+    ],
+    "primaryMuscleGroups": [
+      "CHEST"
+    ],
+    "muscles": [
+      "CHEST",
+      "FRONT_DELTS",
+      "TRICEPS_LATERAL",
+      "TRICEPS_MEDIAL"
+    ],
+    "primaryMuscles": [
+      "CHEST"
+    ],
+    "equipment": "FREE_WEIGHT",
+    "familyId": "fam-wyciskanie-na-lawce-plaskiej",
+    "compound": true,
+    "description": "Większy zakres ruchu niż ze sztangą",
+    "creatorUserId": "1",
+    "photos": [
+      {
+        "id": "7d568ac0-bfe5-4613-9cfd-bb90fd45b8f6",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-bench-press_f806c2b5-fd1e-4b64-9577-2328505e4bb7-start.jpeg"
+      },
+      {
+        "id": "e0d884ec-2dd7-4fca-a441-6a560ed64693",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-bench-press_f806c2b5-fd1e-4b64-9577-2328505e4bb7.jpeg"
+      }
+    ]
+  },
+  {
+    "id": "fd930d2a-12ba-587f-a5d1-3c07fa028095",
+    "name": "Brzuszki klasyczne",
+    "muscleGroups": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscleGroups": [
+      "ABS"
+    ],
+    "muscles": [
+      "ABS",
+      "OBLIQUES"
+    ],
+    "primaryMuscles": [
+      "ABS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Leżenie tyłem, nogi ugięte; zbliżaj żebra do miednicy, lędźwie zostają na macie",
+    "creatorUserId": null,
+    "photos": [
+      {
+        "id": "56af6e1b-6e76-5b55-b00a-12acb257a7e5",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/crunch_fd930d2a-12ba-587f-a5d1-3c07fa028095-end.jpeg"
+      },
+      {
+        "id": "dbad14bb-7201-5faa-a53f-e0e645712ef0",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/crunch_fd930d2a-12ba-587f-a5d1-3c07fa028095.jpeg"
+      }
+    ]
+  }
+]

@@ -203,7 +203,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         >
           Plany
         </h1>
-        <Button variant="secondary" onClick={() => setNewPlanOpen(true)}>
+        <Button variant="secondary" data-tour="create" onClick={() => setNewPlanOpen(true)}>
           + Nowy plan
         </Button>
       </div>
@@ -212,6 +212,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         {tabs.map((tab) => (
           <button
             key={tab.id}
+            data-tour={tab.id === "builtin" ? "ready" : undefined}
             type="button"
             aria-pressed={activeTab === tab.id}
             onClick={() => {

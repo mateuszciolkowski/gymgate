@@ -6,10 +6,10 @@ import type { Workout, WorkoutPlan } from "@/domain/types";
 import { planLabel } from "@/domain/workoutDates";
 
 /**
- * The user's own copy of the starter day, with every other day of its plan (ADR 076); it becomes the active plan when
+ * The user's own copy of a built-in day, with every other day of its plan (ADR 076); also "Wybieram ten plan" (ADR 100). It becomes the active plan when
  * none is. A copy already there gets only the days it lacks; a single copied day (ADR 058) is reused as it is.
  */
-function ownStarterDay(ctx: Ctx, template: WorkoutPlan): WorkoutPlan {
+export function copyBuiltInPlan(ctx: Ctx, template: WorkoutPlan): WorkoutPlan {
   const all = listAllPlans(ctx.db);
   const own = all.filter((p) => p.creatorUserId === ctx.userId);
   const programName = template.programName;
@@ -32,6 +32,6 @@ export function openOrStartFromPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, 
 
 /** A new workout from a plan, empty: the user picks "Dodaj wszystkie" or "Po kolei" there (ADR 083). A built-in plan runs on the user's own copy (ADR 058). */
 export function startFromPlan(ctx: Ctx, template: WorkoutPlan, data: Partial<Parameters<typeof createWorkout>[1]> = {}): Pick<Workout, "id"> {
-  const plan = template.creatorUserId === null ? ownStarterDay(ctx, template) : template;
+  const plan = template.creatorUserId === null ? copyBuiltInPlan(ctx, template) : template;
   return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(plan), ...data, workoutPlanId: plan.id });
 }

@@ -53,7 +53,7 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
               </div>
             )}
           </div>
-          <Button size="lg" fullWidth disabled={disabled} onClick={() => onStart(today)}>
+          <Button size="lg" fullWidth data-tour="start" disabled={disabled} onClick={() => onStart(today)}>
             Rozpocznij trening
           </Button>
         </div>

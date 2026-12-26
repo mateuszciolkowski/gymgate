@@ -36,7 +36,9 @@ import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit,
 import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
-import { ownCopyOf, starterDays, starterPlan } from "./starterPlans";
+import { ownCopyOf, starterDays } from "./starterPlans";
+import { aboutPlan, matchPlans, offeredPlans, planOptions } from "./planMatch";
+import { bubbleTop, isLastStep, parseTourSeen, tourCount, tourStep } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -254,11 +256,28 @@ describe("shared parity fixtures", () => {
       const template = c.plans.find((p: { id: string }) => p.id === c.template);
       expect([c.name, starterDays(c.plans as Parameters<typeof starterDays>[0], template).map((p) => p.id)]).toEqual([c.name, c.expected]);
     }
-    for (const c of f.cases) expect([c.name, starterPlan(c.plans ?? f.plans, c.who)?.id ?? null]).toEqual([c.name, c.expected]);
     for (const c of f.ownCopyOf) {
       const template = f.plans.find((p: { id: string }) => p.id === c.template);
       expect([c.name, ownCopyOf(c.plans, template, c.userId)?.id ?? null]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("planMatch (ADR 100)", () => {
+    const f = fixture("planMatch");
+    for (const c of f.options) expect([c.name, planOptions(c.question as Parameters<typeof planOptions>[0], c.answers).map((o) => o.value)]).toEqual([c.name, c.expected]);
+    for (const c of f.cases) {
+      expect([c.name, matchPlans(c.answers)]).toEqual([c.name, c.expected]);
+      for (const name of c.expected) expect([name, aboutPlan(name)]).toEqual([name, { week: expect.any(String), why: expect.any(String) }]);
+    }
+    for (const c of f.offered) expect([c.name, offeredPlans(f.plans as Parameters<typeof offeredPlans>[0], c.answers).map((g) => g.days.map((d) => d.id))]).toEqual([c.name, c.expected]);
+  });
+
+  it("tour (ADR 100)", () => {
+    const f = fixture("tour");
+    for (const c of f.cases) expect([c.name, tourStep(c.context, c.seen)]).toEqual([c.name, c.expected]);
+    for (const c of f.parse) expect(parseTourSeen(c.raw)).toEqual(c.expected);
+    for (const c of f.bubbles) expect([c.name, bubbleTop(c.target, c.bubble, f.screen)]).toEqual([c.name, c.expected]);
+    for (const c of f.counts) expect([c.step, tourCount(c.step, c.seen), isLastStep(c.step, c.seen)]).toEqual([c.step, c.count, c.last]);
   });
 
   it("planTemplates (#402)", () => {

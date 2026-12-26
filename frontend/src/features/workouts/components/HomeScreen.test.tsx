@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { saveProgressionSettings, saveWeightTracking } from "@/utils/progressionStore";
 import { DEFAULT_PROGRESSION } from "@/utils/progression";
 import fixture from "../../../../../shared/parity/homeHints.json";
@@ -13,7 +13,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onOpenPlans: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
@@ -192,6 +192,55 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     data.workouts = fixture.dip[2].workouts as never;
     renderHome();
     expect(screen.queryByTestId("dip-note")).toBeNull();
+  });
+});
+
+describe("HomeScreen: a new user (ADR 100)", () => {
+  const builtIn = { ...plan("b1", "FBW Mężczyzna - Trening A", false), creatorUserId: null, programId: "fbw", programName: "FBW Mężczyzna", dayName: "Trening A", dayOrder: 0 };
+  const own = { ...builtIn, id: "o1", creatorUserId: "u1", programId: "own" };
+  const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "2–3 dni", "Całe ciało po równo", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
+  beforeEach(() => {
+    localStorage.clear();
+    data.workouts = [];
+    data.plans = [builtIn];
+    auth.activePlanKey = null;
+  });
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    auth.activePlanKey = null;
+  });
+
+  it("the survey stays until the whole plan is saved, then the first day shows", async () => {
+    let saved!: (ok: boolean) => void;
+    const p = { ...props(), onChoosePlan: vi.fn(() => new Promise<boolean>((r) => (saved = r))) };
+    const view = render(<HomeScreen {...p} />);
+    chooseFbw();
+    expect(p.onChoosePlan).toHaveBeenCalledWith(builtIn);
+    data.plans = [builtIn, own]; // the first day is there, the rest is still being saved
+    auth.activePlanKey = "own";
+    view.rerender(<HomeScreen {...p} coachNews={null} />);
+    expect(screen.getByTestId("plan-match")).toBeTruthy();
+    await act(async () => saved(true));
+    expect(screen.queryByTestId("plan-match")).toBeNull();
+    expect(screen.getByTestId("today-plan")).toBeTruthy();
+    expect(document.querySelector('[data-tour="start"]')?.textContent).toBe("Rozpocznij trening");
+  });
+
+  it("a failed save keeps the proposal, so it can be tried again", async () => {
+    const p = { ...props(), onChoosePlan: vi.fn(async () => false) };
+    render(<HomeScreen {...p} />);
+    chooseFbw();
+    await act(async () => {});
+    fireEvent.click(screen.getByRole("button", { name: "Wybieram ten plan" }));
+    expect(p.onChoosePlan).toHaveBeenCalledTimes(2);
+    await act(async () => {});
+  });
+
+  it("someone with a finished workout and no own plan gets the survey", () => {
+    data.workouts = [{ ...fixture.hints.workouts.find((w) => w.status === "COMPLETED")!, workoutDate: "2020-01-01T10:00:00.000Z" }];
+    renderHome();
+    expect(screen.getByTestId("plan-match")).toBeTruthy();
   });
 });
 

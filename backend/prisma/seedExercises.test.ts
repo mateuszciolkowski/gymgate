@@ -5,6 +5,8 @@ const prismaMock = vi.hoisted(() => ({
   exercise: { findMany: vi.fn(), createMany: vi.fn(), updateMany: vi.fn() },
 }));
 vi.mock("../src/config/database.js", () => ({ default: prismaMock }));
+// The hard-coded list is the fallback for a missing snapshot file.
+vi.mock("./builtinSnapshot.js", async (orig) => ({ ...(await orig<object>()), loadBuiltinSnapshot: () => null }));
 
 import { exercises, seedExercises } from "./seedExercises.js";
 

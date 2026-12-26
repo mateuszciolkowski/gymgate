@@ -7,7 +7,7 @@ import { planMuscles } from "@/domain/planList";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { trainedToday } from "@/domain/workoutDates";
 import { cardShape, fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
-import { Button, Icon } from "@/ui";
+import { Button, Icon, tourTarget } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 
 interface Props {
@@ -57,9 +57,11 @@ export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onS
               </View>
             ) : null}
           </View>
-          <Button size="lg" fullWidth disabled={disabled} testID={`${testIDPrefix}-${today.id}`} onPress={() => onStart(today)}>
-            Rozpocznij trening
-          </Button>
+          <View {...tourTarget("start")}>
+            <Button size="lg" fullWidth disabled={disabled} testID={`${testIDPrefix}-${today.id}`} onPress={() => onStart(today)}>
+              Rozpocznij trening
+            </Button>
+          </View>
         </View>
       ) : null}
       {others.length > 0 ? (

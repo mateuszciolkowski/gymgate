@@ -73,7 +73,7 @@ export function settableWeight(kg: string, unit: WeightUnit, stepKg: number): st
   return fromPounds ? String(round(Math.max(stepKg, nearest(n, stepKg)), 2)) : kg;
 }
 
-/** The ready-made choices of a set with weights that can be set in `unit`; "Sugerowane" goes when it became the same. */
+/** The ready-made choices of a set with weights that can be set in `unit`; "Spróbuj" goes when it became the same. */
 export function choicesInUnit({ last, suggested }: SetChoices, unit: WeightUnit, stepKg: number): SetChoices {
   const l = last && { ...last, weight: settableWeight(last.weight, unit, stepKg) };
   const s = suggested && { ...suggested, weight: settableWeight(suggested.weight, unit, stepKg) };

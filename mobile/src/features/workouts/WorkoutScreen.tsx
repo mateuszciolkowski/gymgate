@@ -26,7 +26,7 @@ import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/dom
 import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "@/domain/nextExercise";
 import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
-import { useAction } from "@/providers";
+import { useAction, useDb } from "@/providers";
 import { useTheme } from "@/theme";
 import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
 import { useWorkoutScreen } from "./queries";

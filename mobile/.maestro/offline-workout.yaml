@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
+- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
 - runFlow:
     when:
       visible:
@@ -59,7 +59,7 @@ appId: com.gymgate.app
     direction: UP
 - tapOn:
     id: "finish-workout"
-- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
+- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
 - assertVisible: "Offline trening.*"
 - extendedWaitUntil:
     visible: ".*pracujesz offline.*"

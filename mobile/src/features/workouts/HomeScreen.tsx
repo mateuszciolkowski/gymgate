@@ -19,8 +19,8 @@ import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
-import { openOrStartFromPlan } from "./startFromPlan";
-import { StarterPlanCard } from "./StarterPlanCard";
+import { PlanMatchCard } from "./PlanMatchCard";
+import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
@@ -28,7 +28,7 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the favourite plans; then the summary card
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then the summary card
  * and up to two quiet hints from the user's own data. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
@@ -50,7 +50,8 @@ export function HomeScreen() {
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
-  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
+  const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
   const hints = useMemo(() => {
@@ -68,6 +69,14 @@ export function HomeScreen() {
       open(act((ctx) => openOrStartFromPlan(ctx, plan)).id);
     } catch {
       showToast("Błąd tworzenia treningu");
+    }
+  };
+  // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.
+  const choosePlan = (firstDay: WorkoutPlan) => {
+    try {
+      act((ctx) => copyBuiltInPlan(ctx, firstDay));
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
     }
   };
 
@@ -123,9 +132,9 @@ export function HomeScreen() {
         <View style={styles.section} testID="home-active-plan">
           <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
-      ) : workouts.length === 0 ? (
+      ) : ownPlans.length === 0 ? (
         <View style={styles.section}>
-          <StarterPlanCard plans={builtinPlans} onStart={startPlan} onEmptyWorkout={newWorkout} />
+          <PlanMatchCard plans={builtinPlans} onChoose={choosePlan} onOpenPlans={() => router.navigate("/plans")} onEmptyWorkout={newWorkout} />
         </View>
       ) : (
         <View style={styles.section}>

@@ -8,12 +8,12 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
+- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
 - takeScreenshot: ${OUT}/10-treningi
 - scroll
 - takeScreenshot: ${OUT}/11-treningi-przewiniete
 - scrollUntilVisible:
-    element: "Zacznij trening|Trening w toku|Zacznij z gotowego planu"
+    element: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
     direction: UP
 - openLink: "gymgate:///workout-new"
 - tapOn:

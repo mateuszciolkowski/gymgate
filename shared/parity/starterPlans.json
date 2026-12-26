@@ -1,16 +1,11 @@
 {
-  "description": "starterDays(plans, template): every day of the built-in plan the starter day belongs to, in day order (the whole plan is copied, ADR 076); just the template when it is a one-day plan. ownCopyOf(plans, template, userId): the user's own plan named like the template (reused by \"Rozpocznij\", ADR 058), null when none. starterPlan(plans, who): the built-in plan offered on an empty trainings list (#209). who = men | women picks the public plan without a creator whose name starts with 'FBW Mężczyzna - Trening A' / 'FBW Kobieta - Trening A'; with several (versions), the last by name; null when none.",
+  "description": "starterDays(plans, template): every day of the built-in plan the starter day belongs to, in day order (the whole plan is copied, ADR 076); just the template when it is a one-day plan. ownCopyOf(plans, template, userId): the user's own plan named like the template (reused by \"Rozpocznij\", ADR 058), null when none.",
   "plans": [
     { "id": "own", "name": "FBW Mężczyzna - Trening A - moja", "isPublic": false, "creatorUserId": "u1" },
     { "id": "m-a-v1", "name": "FBW Mężczyzna - Trening A - v1", "isPublic": true, "creatorUserId": null },
     { "id": "m-a-v2", "name": "FBW Mężczyzna - Trening A - v2", "isPublic": true, "creatorUserId": null },
     { "id": "m-b", "name": "FBW Mężczyzna - Trening B - v1", "isPublic": true, "creatorUserId": null },
     { "id": "w-a", "name": "FBW Kobieta - Trening A - v1", "isPublic": true, "creatorUserId": null }
-  ],
-  "cases": [
-    { "name": "men: newest built-in version, not the user's copy", "who": "men", "expected": "m-a-v2" },
-    { "name": "women", "who": "women", "expected": "w-a" },
-    { "name": "no plans", "who": "men", "plans": [], "expected": null }
   ],
   "starterDays": [
     { "name": "all built-in days in day order, not a copy with the same programId", "template": "a", "expected": ["a", "b"], "plans": [
