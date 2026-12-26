@@ -29,7 +29,8 @@ function ThemedStack() {
       <StatusBar style={isDark ? "light" : "dark"} />
       {ready ? (
         <>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.colors.bg } }} />
+          {/* Every navigator sets it: without it a screen takes the colour from the phone's mode, not from the theme. */}
+          <Stack screenOptions={{ headerShown: false, statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }} />
           <ToastHost />
         </>
       ) : restoreFailed ? (

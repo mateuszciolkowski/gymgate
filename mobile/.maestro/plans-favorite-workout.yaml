@@ -50,7 +50,7 @@ appId: com.gymgate.app
     id: "plan-option-.*"
 - assertVisible:
     id: "workout-timer"
-- assertVisible: "0 z 2 ćwiczeń zrobione"
+- assertVisible: "Zrobione: 0 z 2"
 # cleanup
 - tapOn:
     id: "workout-more"

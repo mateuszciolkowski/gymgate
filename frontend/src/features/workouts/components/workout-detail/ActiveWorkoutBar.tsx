@@ -8,8 +8,8 @@ interface ActiveWorkoutBarProps {
   workout: Workout;
   /** Seconds elapsed since the workout was created. */
   elapsed: number;
-  /** Exercises with all planned sets, of all exercises in the workout; how full each one's part of the bar is (0–1). */
-  progress: { done: number; total: number; parts: number[] };
+  /** Exercises with all planned sets, of all exercises in the workout. */
+  progress: { done: number; total: number };
   onBack: () => void;
   onOpenNotes: () => void;
   /** Opens the details (name, gym, date) modal. */
@@ -26,7 +26,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
     setMenuOpen(false);
     action();
   };
-  const { done, total, parts } = progress;
+  const { done, total } = progress;
   return (
     <div className="mb-3">
       <div className="flex items-center gap-2.5">
@@ -43,7 +43,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           </h1>
           {total > 0 && (
             <p data-testid="workout-progress" className="text-[12px] m-0 num-tabular truncate" style={{ color: "var(--gg-text-muted)" }}>
-              {done} z {total} {total === 1 ? "ćwiczenia" : "ćwiczeń"} zrobione
+              Zrobione: {done} z {total}
             </p>
           )}
         </div>
@@ -54,15 +54,6 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
         </IconButton>
       </div>
-      {total > 0 && (
-        <div className="mt-2.5 flex gap-1" aria-hidden="true">
-          {parts.map((part, i) => (
-            <div key={i} data-testid="workout-progress-part" className="flex-1 h-1 rounded-full overflow-hidden" style={{ background: "var(--gg-surface3)" }}>
-              <div className="h-full rounded-full transition-all" style={{ width: `${part * 100}%`, background: "var(--gg-a1)" }} />
-            </div>
-          ))}
-        </div>
-      )}
 
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={workout.workoutName || "Trening"} subtitle={workout.gymName || undefined} maxWidth="sm">
         <div className="flex flex-col gap-2.5">

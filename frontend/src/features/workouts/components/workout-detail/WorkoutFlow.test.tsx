@@ -121,6 +121,8 @@ const open = () =>
   Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]"))
     .filter((el) => el.querySelector("[data-testid^='add-set'],[data-testid='own-set']") || /Wpisz (inny )?wynik|\+ Dodaj serię|Wpisz serię/.test(el.textContent ?? ""))
     .map((el) => el.dataset.itemKey);
+/** The tab with this exercise. */
+const tab = (name: string) => screen.getAllByTestId("workout-tab").find((t) => t.textContent!.includes(name))!;
 const key = (n: number) => String(fake.state.items[n]!.id);
 /** The last value again, in one tap. */
 const saveSet = async () => {
@@ -185,20 +187,58 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     seed({ bench: 3, squat: 1, curl: 0 });
     renderScreen();
     expect(open()).toEqual([key(1)]);
-    expect(screen.getByTestId("workout-progress").textContent).toBe("1 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress").textContent).toBe("Zrobione: 1 z 3");
     expect(screen.getAllByTestId("workout-progress-part")).toHaveLength(3);
   });
 
   it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {
     seed({ bench: 2, squat: 2, curl: 3 });
     renderScreen();
-    fireEvent.click(screen.getByText("Przysiad"));
+    fireEvent.click(tab("Przysiad"));
     expect(open()).toEqual([key(1)]);
     await saveSet();
     expect(open()).toEqual([key(0)]);
     await saveSet();
     expect(open()).toEqual([key(0)]);
-    expect(screen.getByTestId("workout-progress").textContent).toBe("3 z 3 ćwiczeń zrobione");
+    expect(screen.getByTestId("workout-progress").textContent).toBe("Zrobione: 3 z 3");
+  });
+
+  it("one exercise is on the screen; the tabs switch it (ADR 109)", () => {
+    seed({ bench: 3, squat: 0, curl: 0 });
+    renderScreen();
+    const shown = () => Array.from(document.querySelectorAll<HTMLElement>("[data-item-key]")).filter((el) => !el.closest("[hidden]")).map((el) => el.dataset.itemKey);
+    expect(shown()).toEqual([key(1)]);
+    expect(tab("Przysiad").getAttribute("aria-current")).toBe("true");
+    expect(tab("Wyciskanie").querySelector('[aria-label="Zrobione"]')).toBeTruthy();
+    fireEvent.click(tab("Uginanie"));
+    expect(shown()).toEqual([key(2)]);
+    expect(screen.queryByRole("button", { name: /^Następne/ })).toBeNull(); // the last one
+    fireEvent.click(screen.getByRole("button", { name: /^Poprzednie.*Przysiad/ }));
+    expect(shown()).toEqual([key(1)]);
+    fireEvent.click(screen.getByRole("button", { name: /^Następne.*Uginanie/ }));
+    expect(shown()).toEqual([key(2)]);
+    // Nothing to close: the name of the only exercise is not a button.
+    expect(screen.queryByRole("button", { expanded: true })).toBeNull();
+  });
+
+  it("a superset pair shares a tab and a screen (ADR 109)", () => {
+    seed({ bench: 3, squat: 1, curl: 0 });
+    fake.state.items = fake.state.items.map((i, n) => (n < 2 ? { ...i, supersetGroup: "g" } : i));
+    renderScreen();
+    expect(screen.getAllByTestId("workout-tab")).toHaveLength(2);
+    fireEvent.click(tab("Uginanie"));
+    fireEvent.click(tab("Wyciskanie"));
+    expect(open()).toEqual([key(1)]); // the one of the pair with sets left
+    fireEvent.click(screen.getByRole("button", { name: "Wyciskanie" }));
+    expect(open()).toEqual([key(0)]);
+  });
+
+  it("deleting the exercise on the screen shows the next one to do", async () => {
+    seed({ bench: 0, squat: 0 });
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: "Więcej akcji" }));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Usuń ćwiczenie" })));
+    expect(open()).toEqual([key(1)]);
   });
 
   it("the alternative chosen with 'Zamień na alternatywę' opens", async () => {

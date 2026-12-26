@@ -20,6 +20,8 @@ interface WorkoutExerciseListProps {
   expandedItemId: string | null;
   /** Beside the history on a computer (ADR 095): every exercise shows its sets and `expandedItemId` is the one folded. */
   allOpen?: boolean;
+  /** A workout in progress (ADR 109): only `expandedItemId` is on the screen, with the other one of its superset pair. */
+  paged?: boolean;
   allStats: ExerciseStats[];
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
@@ -59,6 +61,7 @@ export function WorkoutExerciseList({
   isEditMode,
   expandedItemId,
   allOpen = false,
+  paged = false,
   allStats,
   latestSetsByExerciseId,
   previousSetsByExerciseId,
@@ -92,11 +95,13 @@ export function WorkoutExerciseList({
   // list, so opening one keeps its state (an unsaved note). A superset pair is a list of its own inside its frame.
   const joined = (a: number | undefined, b: number | undefined) =>
     a !== undefined && b !== undefined && !isOpen(a) && !isOpen(b) && labels[a]?.[0] === labels[b]?.[0] && (!!labels[a] || !bannerUnder(a));
+  // The others stay in the page, out of sight, so switching keeps an unsaved note.
+  const offScreen = (...group: number[]) => paged && !group.some(isOpen);
   const renderCard = (index: number, position: number) => {
     const item = visibleItems[index]!;
     const joinedAbove = joined(order[position - 1], index);
     return (
-      <div key={clientKey(item)} className={joinedAbove ? "-mt-3" : undefined}>
+      <div key={clientKey(item)} hidden={!labels[index] && offScreen(index)} className={paged && !labels[index] ? "gg-exercise-page" : joinedAbove ? "-mt-3" : undefined}>
         <WorkoutItemCard
           item={item}
           exerciseNumber={position + 1}
@@ -104,6 +109,7 @@ export function WorkoutExerciseList({
           isEditMode={isCompleted && isEditMode}
           isExpanded={(expandedItemId === clientKey(item)) !== allOpen}
           highlight={!allOpen}
+          paged={paged}
           stats={allStats.find((s) => s.exerciseId === item.exerciseId)}
           lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
           lastExerciseNote={item.previousNote ?? undefined}
@@ -174,8 +180,8 @@ export function WorkoutExerciseList({
           if (!label) return [renderCard(index, position), ...banner(bannerUnder(index))];
           const item = visibleItems[index]!;
           return [
+            <div key={clientKey(item)} hidden={offScreen(index, order[position + 1]!)} className={paged ? "gg-exercise-page" : undefined}>
             <SupersetFrame
-              key={clientKey(item)}
               label={isPlanSuperset(planItems, item.supersetGroup) ? "⇄ ZALECANA SUPERSERIA" : "⇄ SUPERSERIA"}
               testId={`workout-superset-frame-${item.id}`}
             >
@@ -183,7 +189,8 @@ export function WorkoutExerciseList({
                 {renderCard(index, position)}
                 {renderCard(order[position + 1]!, position + 1)}
               </div>
-            </SupersetFrame>,
+            </SupersetFrame>
+            </div>,
             ...banner(bannerUnder(index) || bannerUnder(order[position + 1]!)),
           ];
         })

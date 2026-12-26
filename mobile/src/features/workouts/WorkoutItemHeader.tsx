@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { exerciseTargetSets } from "@/domain/progression";
 import type { WorkoutItem } from "@/domain/types";
@@ -32,6 +32,7 @@ export function WorkoutItemHeader({
   onEditNote,
   info,
   supersetLabel = null,
+  onTab,
   onLinkSuperset,
   onUnlink,
   unit,
@@ -43,7 +44,8 @@ export function WorkoutItemHeader({
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
-  onToggle: () => void;
+  /** Missing for the exercise that is a screen of its own (ADR 109): there is nothing to close. */
+  onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
   /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
@@ -60,6 +62,8 @@ export function WorkoutItemHeader({
   info?: { last?: string; record?: string };
   /** "A1"/"A2" of the exercise's superset pair (#341), shown in place of "#n"; null outside a pair. */
   supersetLabel?: string | null;
+  /** A screen of its own (ADR 109). "alone": its tab has the number too, so a narrow phone gives its place to the name. */
+  onTab?: "alone" | "pair";
   /** "⇄ Połącz w superserię": opens the pair dialog; set only for an exercise outside a pair. */
   onLinkSuperset?: () => void;
   /** "Rozłącz superserię": set only for an exercise in a pair. */
@@ -69,6 +73,7 @@ export function WorkoutItemHeader({
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
+  const { width } = useWindowDimensions();
   const [moreOpen, setMoreOpen] = useState(false);
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
@@ -85,27 +90,30 @@ export function WorkoutItemHeader({
     <>
       <View>
         <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: isExpanded }}
+          accessibilityRole={onToggle ? "button" : "header"}
+          accessibilityState={onToggle && { expanded: isExpanded }}
+          disabled={!onToggle}
           testID={`item-header-${number}`}
           onPress={onToggle}
           style={[styles.header, isExpanded && styles.headerOpen, { paddingRight: PADDING + (photos ? BUTTON + GAP : 0) + (more ? BUTTON - 8 + GAP : 0) }]}
         >
-          <View
-            style={[
-              styles.marker,
-              { backgroundColor: c.surface2, borderColor: c.surface2 },
-              isExpanded ? { backgroundColor: c.surface, borderColor: c.a1 } : done && { backgroundColor: c.recordBg, borderColor: c.recordBg },
-            ]}
-          >
-            {done && !isExpanded && !supersetLabel ? (
-              <View accessible accessibilityLabel="Zrobione" testID={`item-done-${number}`}>
-                <Icon name="check" size={15} strokeWidth={3} color={c.a2} />
-              </View>
-            ) : (
-              <Text style={[styles.markerText, tabularNums, { color: isExpanded || supersetLabel ? c.a2 : c.textSub }]}>{supersetLabel ?? number}</Text>
-            )}
-          </View>
+          {onTab === "alone" && width < 360 ? null : (
+            <View
+              style={[
+                styles.marker,
+                { backgroundColor: c.surface2, borderColor: c.surface2 },
+                done && (onTab || !isExpanded) ? { backgroundColor: c.recordBg, borderColor: c.recordBg } : isExpanded && { backgroundColor: c.surface, borderColor: c.a1 },
+              ]}
+            >
+              {done && (onTab || !isExpanded) && !supersetLabel ? (
+                <View accessible accessibilityLabel="Zrobione" testID={`item-done-${number}`}>
+                  <Icon name="check" size={15} strokeWidth={3} color={c.a2} />
+                </View>
+              ) : (
+                <Text style={[styles.markerText, tabularNums, { color: isExpanded || supersetLabel ? c.a2 : c.textSub }]}>{supersetLabel ?? number}</Text>
+              )}
+            </View>
+          )}
           <View style={styles.main}>
             <Text style={[styles.name, isExpanded && styles.nameOpen, display(isExpanded ? 700 : 600, true), { color: done && !isExpanded ? c.textSub : c.text }]}>
               {item.exercise.name}
