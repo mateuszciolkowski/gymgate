@@ -105,8 +105,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 096 | [The drop note stands out, and the second set says "Poprzednia seria"](096-weaker-note-is-visible-and-second-set-is-named.md) (supersedes 088 and 047 in part) |
 | 097 | [The exercise card says what to add today, then stays short](097-progress-tip-on-the-exercise-card.md) (supersedes 047, 041 and 096 in part) |
 | 098 | [Nothing is offered after today's workout](098-nothing-offered-after-todays-workout.md) (partly supersedes 076) |
+| 099 | [Built-in content reaches the shared database by script; seeds are local only](099-built-in-content-by-script-seeds-local-only.md) |
 
-Next free number: 099
+Next free number: 100
 
 ---
 
@@ -220,5 +221,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 096 | [Notatka o spadku jest widoczna, a druga seria mówi „Poprzednia seria”](096-weaker-note-is-visible-and-second-set-is-named.md) (częściowo zastępuje 088 i 047) |
 | 097 | [Karta ćwiczenia mówi, co dziś dołożyć, a potem mówi krótko](097-progress-tip-on-the-exercise-card.md) (częściowo zastępuje 047, 041 i 096) |
 | 098 | [Po dzisiejszym treningu nic nie jest proponowane](098-nothing-offered-after-todays-workout.md) (częściowo zastępuje 076) |
+| 099 | [Gotowe treści trafiają do wspólnej bazy skryptem; seedy działają tylko lokalnie](099-built-in-content-by-script-seeds-local-only.md) |
 
-Następny wolny numer: 099
+Następny wolny numer: 100
