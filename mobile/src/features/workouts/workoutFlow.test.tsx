@@ -140,15 +140,32 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     log(1, 2);
     log(3, 3);
     await renderThemed(<WorkoutScreen id={workout.id} />);
-    await fireEvent.press(screen.getByTestId("item-header-2"));
     log(2, 2);
-    await fireEvent.press(screen.getByTestId("item-header-2"));
-    await fireEvent.press(screen.getByTestId("item-header-2"));
+    await fireEvent.press(screen.getByTestId("workout-tab-2"));
     await saveSet(2);
     expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]); // wraps round to the one left out
     await saveSet(1);
     expect(screen.getByTestId("workout-progress")).toHaveTextContent("3 z 3 ćwiczeń zrobione");
     expect([1, 2, 3].map(isOpen)).toEqual([true, false, false]);
+  });
+
+  it("one exercise is on the screen; the tabs switch it and keep an unsaved note (ADR 109)", async () => {
+    const { workout, log } = started();
+    log(1, 3);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    const shown = () => [1, 2, 3].filter((n) => screen.queryByTestId(`item-header-${n}`) !== null);
+    expect(shown()).toEqual([2]);
+    expect(screen.getByTestId("workout-tab-1").props.accessibilityLabel).toBe("1. Wyciskanie, zrobione");
+    expect(screen.getByTestId("workout-tab-2").props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId("item-header-2"));
+    expect(shown()).toEqual([2]); // the only one cannot be closed
+    await fireEvent.press(screen.getByTestId("item-more-2"));
+    await fireEvent.press(screen.getByTestId("item-note-2"));
+    await fireEvent.changeText(screen.getByPlaceholderText("Wpisz notatkę…"), "wąsko");
+    await fireEvent.press(screen.getByTestId("workout-tab-1"));
+    expect(shown()).toEqual([1]);
+    await fireEvent.press(screen.getByTestId("workout-tab-2"));
+    expect(screen.getByDisplayValue("wąsko")).toBeOnTheScreen();
   });
 
   it("an exercise added later opens by itself", async () => {

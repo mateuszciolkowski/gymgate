@@ -34,6 +34,8 @@ interface WorkoutItemCardProps {
   isExpanded: boolean;
   /** The frame of the open card; off when every card is open. */
   highlight?: boolean;
+  /** One exercise at a time (ADR 109): the open one cannot be closed. */
+  paged?: boolean;
   /** Closed exercises next to each other look like rows of one card (ADR 080). */
   joinedAbove?: boolean;
   joinedBelow?: boolean;
@@ -81,6 +83,7 @@ export const WorkoutItemCard = memo(
     isEditMode,
     isExpanded,
     highlight = true,
+    paged = false,
     stats,
     joinedAbove = false,
     joinedBelow = false,
@@ -250,7 +253,7 @@ export const WorkoutItemCard = memo(
           canEdit={!!canEdit}
           canSwap={canSwap}
           noteToDisplay={noteToDisplay}
-          onToggle={() => onToggleExpand(clientKey(item))}
+          onToggle={paged && isExpanded ? undefined : () => onToggleExpand(clientKey(item))}
           onOpenSwap={() => setIsSwapOpen(true)}
           onDelete={() => onDeleteExercise(item.id)}
           // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
@@ -401,7 +404,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.exerciseNumber !== nextProps.exerciseNumber) return false;
     if (prevProps.isCompleted !== nextProps.isCompleted) return false;
     if (prevProps.isEditMode !== nextProps.isEditMode) return false;
-    if (prevProps.isExpanded !== nextProps.isExpanded) return false;
+    if (prevProps.isExpanded !== nextProps.isExpanded || prevProps.paged !== nextProps.paged) return false;
     if (prevProps.joinedAbove !== nextProps.joinedAbove || prevProps.joinedBelow !== nextProps.joinedBelow) return false;
     const pi = prevProps.item;
     const ni = nextProps.item;

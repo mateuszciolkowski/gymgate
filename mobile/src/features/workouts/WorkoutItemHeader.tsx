@@ -43,7 +43,8 @@ export function WorkoutItemHeader({
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
-  onToggle: () => void;
+  /** Missing for the exercise that is a screen of its own (ADR 109): there is nothing to close. */
+  onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
   /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
@@ -85,8 +86,9 @@ export function WorkoutItemHeader({
     <>
       <View>
         <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: isExpanded }}
+          accessibilityRole={onToggle ? "button" : "header"}
+          accessibilityState={onToggle && { expanded: isExpanded }}
+          disabled={!onToggle}
           testID={`item-header-${number}`}
           onPress={onToggle}
           style={[styles.header, isExpanded && styles.headerOpen, { paddingRight: PADDING + (photos ? BUTTON + GAP : 0) + (more ? BUTTON - 8 + GAP : 0) }]}

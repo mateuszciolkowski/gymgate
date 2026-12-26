@@ -8,6 +8,7 @@ import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
+import { WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
@@ -26,7 +27,7 @@ import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
 import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
 import { clientKey } from "@/types";
-import { bannerAfter, doneCount, finishQuestion, nextOpenItem, progressParts } from "@/utils/nextExercise";
+import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, screenOf } from "@/utils/nextExercise";
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { dismissRestOffer } from "./restTimerStore";
@@ -253,22 +254,29 @@ export function WorkoutDetailScreen({
 
   // The next exercise opens by itself (ADR 076): on entering the workout, after the planned sets, and one just added.
   const inProgress = !!workout && workout.status !== "COMPLETED";
+  const visibleItems = useMemo(() => withoutPendingSet(orderedWorkoutItems, pendingSetDelete), [orderedWorkoutItems, pendingSetDelete]);
   const plannedItems = useMemo(() => {
     const settings = loadProgressionSettings();
-    return withoutPendingSet(orderedWorkoutItems, pendingSetDelete).map((i) => ({
+    return visibleItems.map((i) => ({
       key: clientKey(i),
       sets: i.sets.length,
       target: exerciseTargetSets(i.exerciseId, settings).sets,
       supersetGroup: i.supersetGroup,
     }));
-  }, [orderedWorkoutItems, pendingSetDelete]);
+  }, [visibleItems]);
   const plannedRef = useRef(plannedItems);
   plannedRef.current = plannedItems;
   const revealKey = useRef<string | null>(null);
+  // One exercise at a time (ADR 109); beside the history on a computer they stay a list (ADR 095).
+  const paged = inProgress && !embedded;
+  const openKey = paged ? currentItem(plannedItems, expandedItemId) : expandedItemId;
+  const shownScreen = paged ? screenOf(plannedItems, openKey) : null;
+  const shownRef = useRef(shownScreen);
   const openItem = useCallback((key: string) => {
-    revealKey.current = key;
+    // Another screen starts at its top (below); within a pair the card is scrolled to.
+    revealKey.current = paged && screenOf(plannedRef.current, key) !== shownRef.current ? null : key;
     setExpandedItemId(key);
-  }, []);
+  }, [paged]);
   const knownKeys = useRef<Set<string> | null>(null);
   const keys = plannedItems.map((i) => i.key).join("|");
   useEffect(() => {
@@ -277,10 +285,7 @@ export function WorkoutDetailScreen({
     const fresh = plannedRef.current.filter((i) => !known?.has(i.key));
     knownKeys.current = new Set([...(known ?? []), ...fresh.map((i) => i.key)]);
     if (!known) {
-      const next = nextOpenItem(plannedRef.current, null);
-      // The first exercise is on the screen already: scrolling to it would only hide the bar with the timer.
-      if (next && next !== plannedRef.current[0]?.key) openItem(next);
-      else setExpandedItemId(next);
+      setExpandedItemId(nextOpenItem(plannedRef.current, null));
     } else if (openAdded.current && fresh.length > 0) {
       openAdded.current = false;
       const first = known.size === 0 ? nextOpenItem(plannedRef.current, null) : fresh[0]!.key;
@@ -306,11 +311,16 @@ export function WorkoutDetailScreen({
       .find((el) => el.dataset.itemKey === key)
       ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
   }, [expandedItemId, embedded]);
+  useEffect(() => {
+    const before = shownRef.current;
+    shownRef.current = shownScreen;
+    if (before && shownScreen && before !== shownScreen) topRef.current?.scrollIntoView?.({ block: "start" });
+  }, [shownScreen]);
   useEffect(() => dismissRestOffer, []);
 
   const handleToggleExpand = useCallback((itemId: string) => {
-    setExpandedItemId((prev) => (prev === itemId ? null : itemId));
-  }, []);
+    setExpandedItemId((prev) => (prev === itemId && !paged ? null : itemId));
+  }, [paged]);
 
   if (loading) {
     return (
@@ -338,12 +348,11 @@ export function WorkoutDetailScreen({
   const progress = {
     done: doneCount(plannedItems),
     total: plannedItems.length + remainingFromPlanCount,
-    parts: [...progressParts(plannedItems), ...Array<number>(remainingFromPlanCount).fill(0)],
   };
 
-  // "Kolejne z planu": under the exercise being done, on top once all of them are (ADR 090). An empty workout has its own
+  // "Kolejne z planu": under the exercise on the screen, on top once all of them are done (ADR 090, 109). An empty workout has its own
   // two buttons for the plan (ADR 083).
-  const bannerKey = isCompleted ? null : bannerAfter(plannedItems, expandedItemId);
+  const bannerKey = isCompleted ? null : bannerAfter(plannedItems, openKey);
   const planBanner = (quiet: boolean) =>
     activePlan && workout.items.length > 0 ? <PlanBanner next={nextFromPlan} onAdd={handleAddFromPlan} onSkip={handleSkipPlanExercise} quiet={quiet} /> : null;
 
@@ -401,6 +410,8 @@ export function WorkoutDetailScreen({
           />
         )}
 
+        {paged && visibleItems.length > 0 && <WorkoutExerciseTabs items={visibleItems} planned={plannedItems} current={openKey} onSelect={openItem} />}
+
         <WorkoutOverview
           workout={workout}
           records={records}
@@ -413,7 +424,8 @@ export function WorkoutDetailScreen({
           pendingSetDelete={pendingSetDelete}
           isCompleted={isCompleted}
           isEditMode={isEditMode}
-          expandedItemId={expandedItemId}
+          expandedItemId={openKey}
+          paged={paged}
           allOpen={embedded}
           allStats={allStats}
           latestSetsByExerciseId={latestSetsByExerciseId}

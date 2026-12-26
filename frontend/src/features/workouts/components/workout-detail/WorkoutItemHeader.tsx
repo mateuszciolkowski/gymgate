@@ -19,7 +19,8 @@ interface WorkoutItemHeaderProps {
   canSwap: boolean;
   /** The carry-over note from the previous session. */
   noteToDisplay?: string | null;
-  onToggle: () => void;
+  /** Missing for the exercise that is a screen of its own (ADR 109): there is nothing to close. */
+  onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
   /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
@@ -99,15 +100,17 @@ export function WorkoutItemHeader({
               className={`m-0 font-barlow break-words ${isExpanded ? "font-bold text-[17px]" : "font-semibold text-[15px]"} leading-snug`}
               style={{ color: done && !isExpanded ? "var(--gg-text-sub)" : "var(--gg-text)" }}
             >
-              <button
-                type="button"
-                aria-expanded={isExpanded}
-                onClick={onToggle}
-                className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
-                style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
-              >
-                {item.exercise.name}
-              </button>
+              {onToggle ? (
+                <button
+                  type="button"
+                  aria-expanded={isExpanded}
+                  onClick={onToggle}
+                  className="gg-stretched p-0 border-none bg-transparent text-left cursor-pointer"
+                  style={{ font: "inherit", color: "inherit", letterSpacing: "inherit", textTransform: "inherit" }}
+                >
+                  {item.exercise.name}
+                </button>
+              ) : item.exercise.name}
             </h3>
             <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
               {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}

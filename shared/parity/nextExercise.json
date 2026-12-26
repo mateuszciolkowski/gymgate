@@ -1,5 +1,5 @@
 {
-  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets. progressParts(items): how full each part of the progress bar is, 0 to 1, in display order (ADR 080). finish: finishQuestion(items, notAdded), asked before finishing a plan workout (ADR 089). banner: bannerAfter(items, open), the exercise the \"Kolejne z planu\" banner stands under, null = on top (ADR 090).",
+  "_doc": "nextOpenItem(items, after): the exercise the workout screen opens by itself (ADR 076): the first one after `after` in display order (a superset pair stands together) with fewer sets than planned, wrapping round, never `after` itself; after null = from the start. doneCount(items): exercises with all planned sets. progressParts(items): how full each part of the progress bar is, 0 to 1, in display order (ADR 080). finish: finishQuestion(items, notAdded), asked before finishing a plan workout (ADR 089). banner: bannerAfter(items, open), the exercise the \"Kolejne z planu\" banner stands under, null = on top (ADR 090, 109). current: currentItem(items, open), the exercise on the screen, and screenOf of it (ADR 109).",
   "cases": [
     {"name": "on opening: the first unfinished one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": null, "expected": "b", "done": 1, "parts": [1, 0.3333333333333333, 0]},
     {"name": "after the planned sets: the next one", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}, {"key": "c", "sets": 0, "target": 3}], "after": "a", "expected": "b", "done": 1, "parts": [1, 0, 0]},
@@ -20,9 +20,16 @@
   "banner": [
     {"name": "under the open exercise with sets left", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}], "open": "b", "expected": "b"},
     {"name": "every exercise done: on top", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 3, "target": 3}], "open": "b", "expected": null},
-    {"name": "a finished one opened to look at it: under the first unfinished", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}], "open": "a", "expected": "b"},
+    {"name": "a finished one opened to look at it: under it, the others are not on the screen", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 1, "target": 3}], "open": "a", "expected": "a"},
     {"name": "nothing open: under the first unfinished", "items": [{"key": "a", "sets": 0, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "open": null, "expected": "a"},
     {"name": "another one opened by hand: under it", "items": [{"key": "a", "sets": 0, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "open": "b", "expected": "b"},
     {"name": "an empty workout", "items": [], "open": null, "expected": null}
+  ],
+  "current": [
+    {"name": "the chosen one, finished or not", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "open": "a", "expected": "a", "screen": "a"},
+    {"name": "the chosen one is deleted: the first unfinished", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 0, "target": 3}], "open": "x", "expected": "b", "screen": "b"},
+    {"name": "all done and nothing chosen: the last", "items": [{"key": "a", "sets": 3, "target": 3}, {"key": "b", "sets": 3, "target": 3}], "open": null, "expected": "b", "screen": "b"},
+    {"name": "a pair is one screen", "items": [{"key": "a", "sets": 0, "target": 3, "supersetGroup": "g"}, {"key": "b", "sets": 0, "target": 3, "supersetGroup": "g"}], "open": "b", "expected": "b", "screen": "g"},
+    {"name": "an empty workout", "items": [], "open": "a", "expected": null, "screen": null}
   ]
 }

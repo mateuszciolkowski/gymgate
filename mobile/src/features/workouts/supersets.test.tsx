@@ -116,10 +116,11 @@ describe("supersets in a workout (#341)", () => {
         .filter((o) => o.type === "item.add")
         .map((o) => o.supersetGroup ?? null),
     ).toEqual([null, "g1", "g1"]);
+    expect(screen.getByTestId("item-header-1")).toHaveTextContent(/^1.*Przysiad/);
+    await fireEvent.press(screen.getByTestId("workout-tab-A")); // the pair is one screen (ADR 109)
     expect(screen.getByText("⇄ ZALECANA SUPERSERIA")).toBeOnTheScreen();
     expect(screen.getByTestId("item-header-2")).toHaveTextContent(/A1.*Wyciskanie/);
     expect(screen.getByTestId("item-header-3")).toHaveTextContent(/A2.*Rozpiętki/);
-    expect(screen.getByTestId("item-header-1")).toHaveTextContent(/^1.*Przysiad/);
   });
 
   it("the rest timer waits for the second exercise of a pair", async () => {
@@ -127,6 +128,7 @@ describe("supersets in a workout (#341)", () => {
     await renderThemed(<WorkoutScreen id={workout.id} />);
     await fireEvent.press(screen.getByTestId("plan-empty-add-all"));
     const saveSetOf = async (n: number) => {
+      await fireEvent.press(screen.getByTestId(n === 1 ? "workout-tab-1" : "workout-tab-A"));
       if (!screen.queryByTestId(`add-set-${n}`))
         await fireEvent.press(screen.getByTestId(`item-header-${n}`)); // a new exercise opens by itself
       await fireEvent.press(screen.getByTestId(`add-set-${n}`));

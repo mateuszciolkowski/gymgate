@@ -31,11 +31,25 @@ export function nextOpenItem(items: readonly PlannedItem[], after: string | null
 }
 
 /**
- * The exercise the "Kolejne z planu" banner stands under (ADR 090): the open one while it has sets left, else the first
- * unfinished one. Null puts the banner on top: every exercise of the workout is done, so the next one is what to do.
+ * The exercise on the screen of a workout in progress (ADR 109): the chosen one, or when it is gone (deleted) the first
+ * unfinished one, else the last. Null only for an empty workout.
+ */
+export function currentItem(items: readonly PlannedItem[], open: string | null): string | null {
+  if (items.some((i) => i.key === open)) return open;
+  return nextOpenItem(items, null) ?? items[supersetDisplayOrder(items).at(-1) ?? -1]?.key ?? null;
+}
+
+/** What shares one screen: a superset pair by its group, any other exercise by itself (ADR 109). */
+export function screenOf(items: readonly PlannedItem[], key: string | null): string | null {
+  return items.find((i) => i.key === key)?.supersetGroup ?? key;
+}
+
+/**
+ * The exercise the "Kolejne z planu" banner stands under (ADR 090, 109): the one on the screen. Null puts the banner on
+ * top: every exercise of the workout is done, so the next one is what to do.
  */
 export function bannerAfter(items: readonly PlannedItem[], open: string | null): string | null {
-  return items.find((i) => i.key === open && !isDone(i))?.key ?? nextOpenItem(items, null);
+  return items.every(isDone) ? null : currentItem(items, open);
 }
 
 /**
