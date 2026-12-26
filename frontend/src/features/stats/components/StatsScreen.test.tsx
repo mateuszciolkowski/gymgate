@@ -58,7 +58,7 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("2")).toBeTruthy();
-    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeTruthy();
+    expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeTruthy();
     fireEvent.click(tile);
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeTruthy();
@@ -70,7 +70,7 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("2")).toBeTruthy();
-    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeTruthy();
+    expect(within(tile).getByText("Zrób trening w tym tygodniu, żeby utrzymać serię")).toBeTruthy();
   });
 
   it("shows 0 and the starting hint without recent workouts; singular for one week", () => {
@@ -79,7 +79,7 @@ describe("StatsScreen streak tile", () => {
     let tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("0")).toBeTruthy();
     expect(within(tile).getByText("tygodni z rzędu")).toBeTruthy();
-    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeTruthy();
+    expect(within(tile).getByText("Zrób trening, żeby zacząć serię")).toBeTruthy();
     unmount();
     workouts = [w("a", at(12))];
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
@@ -93,7 +93,7 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("1")).toBeTruthy();
-    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeTruthy();
+    expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeTruthy();
   });
 });
 

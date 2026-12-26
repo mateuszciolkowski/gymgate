@@ -9,7 +9,7 @@ appId: com.gymgate.app
     optional: true
 - runFlow:
     when:
-      notVisible: "Zaloguj się do swojego konta"
+      notVisible: "Zaloguj się"
     commands:
       - tapOn:
           id: "top-menu"
@@ -18,7 +18,7 @@ appId: com.gymgate.app
       - tapOn:
           text: "Porzuć zmiany"
           optional: true
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - tapOn:
     id: "login-email"
 - inputText: "test@gymgate.com"

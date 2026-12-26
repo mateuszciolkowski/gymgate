@@ -54,7 +54,7 @@ export function SettingsScreen() {
     else showToast(message);
   };
   const refresh = async () => {
-    if (!(await confirmAlert(refreshConfirmText(sync.pending)))) return;
+    if (!(await confirmAlert(refreshConfirmText(sync.pending), "Pobierz"))) return;
     await runRefresh();
   };
   const onLogout = (): Promise<void> =>

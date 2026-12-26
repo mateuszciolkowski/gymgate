@@ -133,7 +133,7 @@ describe("StatsScreen streak tile", () => {
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("1")).toBeOnTheScreen();
     expect(within(tile).getByText("tydzień z rzędu")).toBeOnTheScreen();
-    expect(within(tile).getByText("Utrzymaj serię — zrób trening w tym tygodniu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening w tym tygodniu, żeby utrzymać serię")).toBeOnTheScreen();
   });
 
   it("uses the weekly goal from the device: a week counts only with enough workouts (#222)", async () => {
@@ -150,7 +150,7 @@ describe("StatsScreen streak tile", () => {
       await renderThemed(<StatsScreen />);
       const tile = screen.getByTestId("stat-card-Seria");
       expect(within(tile).getByText("1")).toBeOnTheScreen();
-      expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+      expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeOnTheScreen();
     } finally {
       setProgressionStore(null);
     }
@@ -165,7 +165,7 @@ describe("StatsScreen streak tile", () => {
     await renderThemed(<StatsScreen />);
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("2")).toBeOnTheScreen();
-    expect(within(tile).getByText("Utrzymaj serię — 1 z 2 w tym tygodniu")).toBeOnTheScreen();
+    expect(within(tile).getByText("Utrzymaj serię: 1 z 2 w tym tygodniu")).toBeOnTheScreen();
     await fireEvent.press(tile);
     expect(screen.getByText("Cel osiągnięty: 2 z 3 tyg.")).toBeOnTheScreen();
     expect(screen.getByText("Od tego tygodnia cel: 2 treningi")).toBeOnTheScreen();
@@ -177,7 +177,7 @@ describe("StatsScreen streak tile", () => {
     const tile = screen.getByTestId("stat-card-Seria");
     expect(within(tile).getByText("0")).toBeOnTheScreen();
     expect(within(tile).getByText("tygodni z rzędu")).toBeOnTheScreen();
-    expect(within(tile).getByText("Zrób trening, by zacząć serię")).toBeOnTheScreen();
+    expect(within(tile).getByText("Zrób trening, żeby zacząć serię")).toBeOnTheScreen();
   });
 });
 

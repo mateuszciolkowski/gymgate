@@ -128,7 +128,7 @@ export function NewWorkoutSheet() {
             <View style={styles.rows}>
               {!active && favorites.length + others.length === 0 ? (
                 <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
-                  Nie masz jeszcze planów. Gotowy plan skopiujesz w zakładce Plany → Gotowe.
+                  Nie masz jeszcze planu. Gotowe czekają w zakładce „Plany”.
                 </Text>
               ) : null}
               {favorites.map((p) => (

@@ -45,7 +45,7 @@ appId: com.gymgate.app
     id: "workout-more"
 - tapOn:
     id: "workout-edit"
-- assertVisible: "Aktywny trening"
+- assertVisible: "Trening w toku"
 - takeScreenshot: ${OUT}/24-szczegoly-aktywny
 - tapOn:
     id: "edit-name"

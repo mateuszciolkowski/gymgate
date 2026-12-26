@@ -55,5 +55,5 @@ it("nothing in lb: says where to switch; the unit of statistics is kept on the d
   await fireEvent.press(screen.getByTestId("settings-stats-unit"));
   await fireEvent.press(screen.getByTestId("stats-unit-lb"));
   expect(kv.get("gymgate-stats-unit")).toBe("lb");
-  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("Statystyki i wykresyW funtach (lb)");
+  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("Jednostka w statystykachFunty (lb)");
 });

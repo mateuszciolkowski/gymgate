@@ -10,7 +10,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - tapOn:
     id: "login-submit"
 - assertVisible: "Wypełnij to pole"
@@ -30,9 +30,9 @@ appId: com.gymgate.app
     end: 50%, 55%
 # The link is a nested Text (not an accessibility element of its own), so it is tapped by its text.
 - tapOn: "Zarejestruj się"
-- assertVisible: "Stwórz nowe konto"
+- assertVisible: "Załóż konto"
 - tapOn:
     id: "register-submit"
 - assertVisible: "Wypełnij to pole"
 - tapOn: "Zaloguj się"
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"

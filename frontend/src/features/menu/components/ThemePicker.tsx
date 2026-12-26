@@ -275,7 +275,7 @@ interface ThemePickerProps {
 }
 
 /**
- * "Wybierz motyw" (ADR 092): every theme on one screen under a live piece of a workout. "Ciemny | Jasny | Jak telefon"
+ * "Wygląd" (ADR 092): every theme on one screen under a live piece of a workout. "Ciemny | Jasny | Jak telefon"
  * picks the variant for all of them; a tap applies at once and the window stays open. "Własny" opens its editor.
  */
 export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, onClose }: ThemePickerProps) {
@@ -327,7 +327,7 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
               </button>
             )}
             <h3 id="theme-sheet-title" className="m-0 flex-1 min-w-0 font-barlow font-extrabold truncate" style={{ fontSize: 20, color: "var(--gg-text)" }}>
-              {editing ? "Własny motyw" : "Wybierz motyw"}
+              {editing ? "Własny motyw" : "Wygląd"}
             </h3>
             <button type="button" onClick={onClose} className="shrink-0 min-h-11 px-2 -mr-2 text-[16px] font-bold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-a2)" }}>
               Gotowe
@@ -361,7 +361,7 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
                   {grid(CALM_THEMES)}
                 </section>
                 <section>
-                  <h4 className="m-0 mb-2 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>Crazy themes</h4>
+                  <h4 className="m-0 mb-2 text-[13px] font-bold" style={{ color: "var(--gg-text-sub)" }}>Szalone</h4>
                   {grid(CRAZY_THEMES)}
                 </section>
                 <button

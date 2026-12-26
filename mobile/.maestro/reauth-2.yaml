@@ -10,7 +10,7 @@ appId: com.gymgate.app
 - assertVisible: "Sesja wygasła.*"
 - tapOn:
     id: "reauth-login"
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - runFlow:
     file: lib/login.yaml
     env:

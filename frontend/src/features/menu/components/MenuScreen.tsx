@@ -201,7 +201,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
       <ConfirmModal
         title="Pobierz dane od nowa"
         message={askRefresh ? REFRESH_CONFIRM : null}
-        confirmLabel="Odśwież"
+        confirmLabel="Pobierz"
+        confirmVariant="primary"
         onConfirm={() => {
           setAskRefresh(false);
           void refreshLocalData();

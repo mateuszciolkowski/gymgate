@@ -44,7 +44,7 @@ describe("refreshCache", () => {
   });
   it("tells about unsent changes in the confirmation", async () => {
     expect(refreshConfirmText(0)).not.toMatch(/Niewysłane/);
-    expect(refreshConfirmText(3)).toMatch(/Niewysłane zmiany \(3\) zostaną najpierw wysłane/);
+    expect(refreshConfirmText(3)).toMatch(/Niewysłane zmiany \(3\) wyślemy najpierw/);
   });
 });
 
@@ -221,7 +221,7 @@ describe("SettingsScreen", () => {
   it("shows every theme of the current mode on one screen and marks the active one (ADR 092)", async () => {
     await renderThemed(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId("settings-theme"));
-    expect(screen.getByText("Wybierz motyw")).toBeOnTheScreen();
+    expect(screen.getByText("Spokojne")).toBeOnTheScreen();
     const families = [...CLASSIC_THEMES, ...CALM_THEMES, ...CRAZY_THEMES];
     expect(families.flatMap((f) => [f.dark.id, f.light.id]).sort()).toEqual([...THEME_NAMES].sort());
     for (const f of families) {

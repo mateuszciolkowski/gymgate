@@ -50,7 +50,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    open, then favourites, then the rest as rows: name, days, version, when last done (ADR 081).
    A tap opens one more plan; „⋯” of an open plan has „Edytuj plan”, the favourite and „Wyłącz jako
    aktywny”, and for a one-day plan also the new version and delete. „Gotowe” has chips „Wszystkie /
-   Kobieta / Mężczyzna / Uniseks” (#402, ADR 058): each built-in plan has an audience, shown on its
+   Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): each built-in plan has an audience, shown on its
    card; „Mężczyzna” and „Kobieta” also show unisex plans. Search and sorting show from 6 plans in
    the tab. A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
    a tap on a day shows its exercises; „Edytuj plan” of an own one opens that screen
@@ -189,7 +189,7 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
   `PUT`, the plan is forced public — see the open questions below.
 - `audience` (`MALE` / `FEMALE` / `UNISEX`, ADR 060) is optional on create and change, for any plan
   the caller may edit. Omitted, the stored value stays (older app builds never send it). Both forms
-  show "Dla kogo" chips (Uniseks by default) for every plan; a copy keeps the source's audience.
+  show "Dla kogo" chips (Dla każdego by default) for every plan; a copy keeps the source's audience.
 - `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) are optional on create and change;
   omitted keeps the stored value, `null` clears it. Rows sharing `programId` are the days of one
   plan; each is named "<programName> - <dayName>" by the clients. `dayOptional` (ADR 070) marks an
@@ -304,7 +304,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    otwarty, potem ulubione, potem reszta jako wiersze: nazwa, dni, wersja, kiedy ostatnio (ADR 081).
    Stuknięcie otwiera jeszcze jeden plan; „⋯” otwartego planu ma „Edytuj plan”, ulubione i „Wyłącz
    jako aktywny”, a w planie jednodniowym także nową wersję i usuwanie. „Gotowe” ma chipy „Wszystkie /
-   Kobieta / Mężczyzna / Uniseks” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na
+   Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na
    karcie; „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Szukanie i sortowanie są od 6 planów w
    zakładce. Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
    stuknięcie w dzień pokazuje jego ćwiczenia; „Edytuj plan” własnego otwiera ten ekran
@@ -445,7 +445,7 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
   `isGlobal` jest wysłane w `PUT`, plan staje się publiczny — zobacz otwarte pytania niżej.
 - `audience` (`MALE` / `FEMALE` / `UNISEX`, ADR 060) jest opcjonalne przy tworzeniu i zmianie, dla
   każdego planu, który wołający może edytować. Pominięte zostawia zapisaną wartość (starsze wersje
-  aplikacji go nie wysyłają). Oba formularze pokazują chipy „Dla kogo” (domyślnie Uniseks) przy
+  aplikacji go nie wysyłają). Oba formularze pokazują chipy „Dla kogo” (domyślnie Dla każdego) przy
   każdym planie; kopia zachowuje odbiorcę źródła.
 - `programId`, `programName`, `dayName`, `dayOrder` (ADR 065) są opcjonalne przy tworzeniu i
   zmianie; pominięte zostawia zapisaną wartość, `null` ją czyści. Wiersze z tym samym `programId` to

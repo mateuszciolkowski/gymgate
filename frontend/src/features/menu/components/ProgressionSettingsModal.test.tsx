@@ -28,21 +28,21 @@ describe("ProgressionSettingsModal (#125)", () => {
 });
 
 describe("ProgressionSettingsModal common range (#432)", () => {
-  it("'Wg ćwiczenia' by default; a picked range is saved and described", () => {
+  it("'Auto' by default; a picked range is saved and described", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByRole("button", { name: "Wg ćwiczenia" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Auto" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "8–12" }));
     expect(screen.getByTestId("desc-commonRange").textContent).toContain("Jeden dla wszystkich ćwiczeń");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
   });
 
-  it("goes back to 'Wg ćwiczenia'", () => {
+  it("goes back to 'Auto'", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, commonRange: { repMin: 6, repMax: 8 } }} onSave={onSave} onClose={() => {}} />);
     expect(screen.getByRole("button", { name: "6–8" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "Wg ćwiczenia" }));
+    fireEvent.click(screen.getByRole("button", { name: "Auto" }));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: null }));
   });

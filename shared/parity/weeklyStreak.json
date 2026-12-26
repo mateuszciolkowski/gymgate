@@ -468,7 +468,7 @@
         "currentWeekCount": 0
       },
       "goal": 1,
-      "expected": "Utrzymaj serię — zrób trening w tym tygodniu"
+      "expected": "Zrób trening w tym tygodniu, żeby utrzymać serię"
     },
     {
       "streak": {
@@ -477,7 +477,7 @@
         "currentWeekCount": 0
       },
       "goal": 1,
-      "expected": "Zrób trening, by zacząć serię"
+      "expected": "Zrób trening, żeby zacząć serię"
     },
     {
       "streak": {
@@ -486,7 +486,7 @@
         "currentWeekCount": 1
       },
       "goal": 3,
-      "expected": "Utrzymaj serię — 1 z 3 w tym tygodniu"
+      "expected": "Utrzymaj serię: 1 z 3 w tym tygodniu"
     },
     {
       "streak": {

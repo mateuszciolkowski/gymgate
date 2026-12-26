@@ -76,9 +76,9 @@ export function isValidProgressionSettings(s: ProgressionRange): boolean {
 export const isValidRepRange = (r: RepRange): boolean =>
   Number.isInteger(r.repMin) && Number.isInteger(r.repMax) && r.repMin >= 1 && r.repMax >= r.repMin && r.repMax <= MAX_REPS_SETTING;
 
-/** Choices of "Zakres powtórzeń" in "Zasady podpowiedzi" (#432); null = "Wg ćwiczenia". */
+/** Choices of "Zakres powtórzeń" in "Zasady podpowiedzi" (#432); null = "Auto". */
 export const COMMON_RANGES: Array<RepRange | null> = [null, { repMin: 4, repMax: 6 }, { repMin: 6, repMax: 8 }, { repMin: 8, repMax: 12 }, { repMin: 12, repMax: 15 }];
-export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Wg ćwiczenia");
+export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Auto");
 
 function parseRange(raw: unknown): RepRange | null {
   const r = raw as Partial<RepRange> | null | undefined;

@@ -57,7 +57,7 @@ export function WeightScreen() {
               {[...log].reverse().map((e) => (
                 <View key={e.date} style={[styles.row, { backgroundColor: c.surface, borderColor: c.border }]}>
                   <Pressable accessibilityRole="button" testID={`weight-entry-${e.date}`} onPress={() => setEditing(e)} style={styles.rowMain}>
-                    <Text style={[styles.rowText, tabularNums, { color: c.text }]}>{`${dayText(e.date)} — ${kgText(e.kg)}`}</Text>
+                    <Text style={[styles.rowText, tabularNums, { color: c.text }]}>{`${dayText(e.date)}: ${kgText(e.kg)}`}</Text>
                   </Pressable>
                   <IconButton label="Usuń wpis" variant="ghost" testID={`weight-delete-${e.date}`} onPress={() => request({ id: e.date })}>
                     <Icon name="trash" size={18} color={c.textMuted} />

@@ -37,7 +37,7 @@ describe("MenuScreen (#208)", () => {
     fireEvent.click(screen.getByText("Pobierz dane od nowa"));
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog").textContent).toContain("Pobierzemy Twoje treningi i plany z serwera");
-    fireEvent.click(screen.getByRole("button", { name: "Odśwież" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pobierz" }));
     await waitFor(() => expect(showToast).toHaveBeenCalledWith("Dane są aktualne."));
     expect(data.resetLocalCache).toHaveBeenCalledOnce();
   });
@@ -61,7 +61,7 @@ describe("MenuScreen (#208)", () => {
     data.resetLocalCache.mockRejectedValueOnce(new Error("500")).mockResolvedValueOnce(undefined);
     renderMenu();
     fireEvent.click(screen.getByText("Pobierz dane od nowa"));
-    fireEvent.click(screen.getByRole("button", { name: "Odśwież" }));
+    fireEvent.click(screen.getByRole("button", { name: "Pobierz" }));
     await waitFor(() => expect(showRetryToast).toHaveBeenCalledOnce());
     const [message, retry] = vi.mocked(showRetryToast).mock.calls[0];
     expect(message).toBe("Nie udało się pobrać danych. Spróbuj ponownie.");

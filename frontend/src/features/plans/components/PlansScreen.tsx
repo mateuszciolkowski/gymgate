@@ -5,7 +5,7 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { Button, FilterChip, FormField, Modal, SearchField, TextField } from "@/components/ui";
-import { AUDIENCE_FILTERS, byAudience, copyName, copyNameError, defaultPlanTab, planTabs, type AudienceFilter, type PlanTab } from "@/utils/planTabs";
+import { audienceFilters, byAudience, copyName, copyNameError, defaultPlanTab, planTabs, type AudienceFilter, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
@@ -255,7 +255,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       {!mine && (
         <div className="flex gap-1.5 mb-3.5 flex-wrap [&>*]:flex-auto" role="group" aria-label="Dla kogo">
-          {AUDIENCE_FILTERS.map(([value, label]) => (
+          {audienceFilters(tabPlans.builtin).map(([value, label]) => (
             <FilterChip key={value} quiet label={label} isActive={audience === value} onClick={() => setAudience(value)} />
           ))}
         </div>

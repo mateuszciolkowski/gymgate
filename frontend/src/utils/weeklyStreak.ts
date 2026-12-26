@@ -72,9 +72,9 @@ export function streakHint({ streak, currentWeekDone, currentWeekCount }: Weekly
   if (currentWeekDone) return "Ten tydzień zaliczony";
   if (goal > 1) {
     const progress = `${currentWeekCount} z ${goal} w tym tygodniu`;
-    return streak > 0 ? `Utrzymaj serię — ${progress}` : progress;
+    return streak > 0 ? `Utrzymaj serię: ${progress}` : progress;
   }
-  return streak > 0 ? "Utrzymaj serię — zrób trening w tym tygodniu" : "Zrób trening, by zacząć serię";
+  return streak > 0 ? "Zrób trening w tym tygodniu, żeby utrzymać serię" : "Zrób trening, żeby zacząć serię";
 }
 
 const MS_PER_DAY = 86_400_000;

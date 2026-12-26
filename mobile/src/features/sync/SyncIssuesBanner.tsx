@@ -32,7 +32,7 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
   };
   const showDetails = () =>
     Alert.alert(
-      "Nie udało się zsynchronizować zmian",
+      "Nie udało się wysłać zmian",
       groups.map((g) => `${g.kind === "single" ? describeIssue(g.issues[0]!) : "Usunięto na serwerze"}: ${g.message}`).join("\n\n"),
       [
         { text: "Zostaw", style: "cancel" },

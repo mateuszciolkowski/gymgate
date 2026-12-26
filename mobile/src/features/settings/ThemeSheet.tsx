@@ -147,7 +147,7 @@ function CustomThemeEditor({ onDragging }: { onDragging: (dragging: boolean) => 
 }
 
 /**
- * "Wybierz motyw" (ADR 092, PWA ThemePicker): every theme on one screen under a live piece of a workout.
+ * "Wygląd" (ADR 092, PWA ThemePicker): every theme on one screen under a live piece of a workout.
  * "Ciemny | Jasny | Jak telefon" picks the variant for all of them; a tap applies at once and the window stays open.
  * "Własny" opens its editor.
  */
@@ -190,7 +190,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                 </Pressable>
               ) : null}
               <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, display(800, true), { color: c.text }]}>
-                {editing ? "Własny motyw" : "Wybierz motyw"}
+                {editing ? "Własny motyw" : "Wygląd"}
               </Text>
               <Pressable accessibilityRole="button" testID="theme-done" onPress={close} style={styles.done}>
                 <Text style={[styles.doneText, { color: c.a2 }]}>Gotowe</Text>
@@ -214,7 +214,7 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                     {grid(CALM_THEMES)}
                   </View>
                   <View>
-                    <Text accessibilityRole="header" style={[styles.sectionTitle, { color: c.textSub }]}>Crazy themes</Text>
+                    <Text accessibilityRole="header" style={[styles.sectionTitle, { color: c.textSub }]}>Szalone</Text>
                     {grid(CRAZY_THEMES)}
                   </View>
                   <Pressable

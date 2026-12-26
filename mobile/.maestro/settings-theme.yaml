@@ -12,7 +12,7 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: "Motyw kolorystyczny"
+- assertVisible: "Wygląd"
 - assertVisible: "Jan Kowalski"
 - assertVisible: "test@gymgate.com"
 - assertVisible: ".*Aktualny: Szmaragd.*"
@@ -45,7 +45,7 @@ appId: com.gymgate.app
 # Persistence 2: logout (empty outbox signs out without a prompt) and login again.
 - tapOn:
     id: "settings-logout"
-- assertVisible: "Zaloguj się do swojego konta"
+- assertVisible: "Zaloguj się"
 - takeScreenshot: ${OUT}/84-logowanie-roz
 - tapOn:
     id: "login-email"

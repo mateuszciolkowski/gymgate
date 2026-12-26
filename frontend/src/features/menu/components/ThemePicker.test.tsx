@@ -27,7 +27,7 @@ describe("ThemePicker (ADR 092)", () => {
     expect(swatches().map((e) => e.textContent)).toEqual([
       "Mięta", "Błękit", "Żar", "Róż", "Kreda", "Las", "Piernik", "Fiord", "Grafit", "Bursztyn", "Granat", "Talerze",
     ]);
-    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Spokojne", "Crazy themes"]);
+    expect(screen.getAllByRole("heading", { level: 4 }).map((h) => h.textContent)).toEqual(["Spokojne", "Szalone"]);
     expect(button("Mięta").getAttribute("aria-pressed")).toBe("true");
     expect(swatches().filter((e) => e.getAttribute("aria-pressed") === "true")).toHaveLength(1);
   });

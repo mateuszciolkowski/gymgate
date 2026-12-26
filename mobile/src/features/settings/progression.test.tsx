@@ -50,7 +50,7 @@ describe("progression settings (#125)", () => {
     expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3, commonRange: null });
   });
 
-  it("modal: 'Wg ćwiczenia' by default; a picked common range is described and saved (#432)", async () => {
+  it("modal: 'Auto' by default; a picked common range is described and saved (#432)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("progression-range-exercise").props.accessibilityState).toEqual({ selected: true });
