@@ -123,7 +123,7 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     const onAll = vi.fn();
     const onNext = vi.fn();
     render(<WorkoutExerciseList {...base} items={[]} planRemaining={{ count: 6, nextName: "Przysiad" }} onAddAllFromPlan={onAll} onAddNextFromPlan={onNext} />);
-    expect(screen.getByText("Po kolei zaczyna od: Przysiad")).toBeTruthy();
+    expect(screen.getByText("Pierwsze: Przysiad")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Dodaj wszystkie (6)" }));
     fireEvent.click(screen.getByRole("button", { name: "Po kolei" }));
     expect(onAll).toHaveBeenCalledTimes(1);

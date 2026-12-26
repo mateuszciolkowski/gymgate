@@ -188,7 +188,7 @@ describe("the rest timer is offered once per device (ADR 076)", () => {
     await view.unmount();
   });
 
-  it("'Włącz timer' turns it on and counts from the set; 'Nie, dzięki' closes it", async () => {
+  it("'Włącz' turns it on and counts from the set; 'Nie, dzięki' closes it", async () => {
     device.delete("gymgate-rest-offered");
     const { workout } = started();
     await renderThemed(<WorkoutScreen id={workout.id} />);
@@ -237,7 +237,7 @@ describe("an empty workout from a plan: all at once or one by one (ADR 083)", ()
   it("'Po kolei' opens the first exercise, the bar counts the whole plan and the banner has the next one", async () => {
     const { workout, ids } = empty();
     await renderThemed(<WorkoutScreen id={workout.id} />);
-    expect(screen.getByText(/Po kolei zaczyna od: Wyciskanie/)).toBeOnTheScreen();
+    expect(screen.getByText(/Pierwsze: Wyciskanie/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plan-empty-add-next"));
     expect(ids()).toEqual(["e1"]);
     expect(isOpen(1)).toBe(true);

@@ -143,7 +143,7 @@ export function WorkoutExerciseList({
           {!isCompleted && planRemaining && planRemaining.count > 0 && (
             <>
               <p className="text-[13px] mb-2" style={{ color: "var(--gg-text-muted)" }}>
-                Jak chcesz iść przez plan?
+                Jak dodać ćwiczenia z planu?
               </p>
               <div data-tour="add" className="flex flex-col gap-2 mt-2 w-full max-w-[280px]">
                 {canAddAllFromPlan(items.length, planRemaining.count, !!isCompleted) && (
@@ -154,7 +154,7 @@ export function WorkoutExerciseList({
                 </Button>
                 {planRemaining.nextName && (
                   <p className="text-[13px] m-0" style={{ color: "var(--gg-text-muted)" }}>
-                    Po kolei zaczyna od: {planRemaining.nextName}
+                    Pierwsze: {planRemaining.nextName}
                   </p>
                 )}
               </div>

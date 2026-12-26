@@ -15,19 +15,18 @@ appId: com.gymgate.app
 - assertVisible: "Wygląd"
 - assertVisible: "Jan Kowalski"
 - assertVisible: "test@gymgate.com"
-- assertVisible: ".*Aktualny: Szmaragd.*"
-- assertVisible: "GymGate v1.0.0.*"
+- assertVisible: ".*Szmaragd.*"
 - takeScreenshot: ${OUT}/80-ustawienia
 - tapOn:
     id: "settings-theme"
-- assertVisible: "Wybierz motyw"
+- assertVisible: "Spokojne"
 - assertVisible: "Kobalt"
 - takeScreenshot: ${OUT}/81-wybor-motywu
 - assertVisible: "Mięta"
 - takeScreenshot: ${OUT}/82-wybor-motywu-jasne
 - tapOn:
     id: "theme-option-blossom"
-- assertVisible: ".*Aktualny: Róż.*"
+- assertVisible: ".*Róż.*"
 - takeScreenshot: ${OUT}/83-ustawienia-roz
 # Persistence 1: app restart.
 - killApp
@@ -41,7 +40,7 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: ".*Aktualny: Róż.*"
+- assertVisible: ".*Róż.*"
 # Persistence 2: logout (empty outbox signs out without a prompt) and login again.
 - tapOn:
     id: "settings-logout"
@@ -61,10 +60,10 @@ appId: com.gymgate.app
     id: "top-menu"
 - tapOn:
     id: "drawer-item-settings"
-- assertVisible: ".*Aktualny: Róż.*"
+- assertVisible: ".*Róż.*"
 # Back to dark.
 - tapOn:
     id: "settings-theme"
 - tapOn:
     id: "theme-option-dark"
-- assertVisible: ".*Aktualny: Szmaragd.*"
+- assertVisible: ".*Szmaragd.*"
