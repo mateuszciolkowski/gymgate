@@ -45,7 +45,7 @@ import { formatDistance, nearestGyms } from "./gymNear";
 import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
-import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
+import { parseWeightStep, pressPadKey, stepSetValue, WEIGHT_STEPS } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
 import { syncStatus } from "./syncStatus";
@@ -62,7 +62,6 @@ import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
-import { WEIGHT_STEPS } from "./setStep";
 import { exerciseResult } from "./exerciseResult";
 import { themeInMode } from "./themeMode";
 import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel, searchOptions } from "./historyFilter";

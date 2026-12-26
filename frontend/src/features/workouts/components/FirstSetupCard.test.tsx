@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadWeightStep, loadWeightTracking } from "@/utils/progressionStore";
 import { FirstSetupCard } from "./FirstSetupCard";
 
-const api = vi.hoisted(() => ({ request: vi.fn(async (..._args: unknown[]) => ({})) }));
+const api = vi.hoisted(() => ({ request: vi.fn<(...args: unknown[]) => Promise<object>>(async () => ({})) }));
 vi.mock("@/utils/account", () => ({ accountRequest: api.request, isRetryable: () => false }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", weeklyGoals: null }, refreshUser: vi.fn(async () => {}) }) }));
 
