@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { byUse, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
 import { planCompletion } from "./completionPlan";
+import { aliasMatch, exerciseAliases } from "./exerciseAliases";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, parseSetInput } from "./setValidation";
 import { fmtDuration, fmtTimer } from "./formatDuration";
@@ -91,6 +92,15 @@ describe("shared parity fixtures", () => {
 
   it("fuzzyMatch", () => {
     for (const c of fixture("fuzzyMatch").cases) expect([c.text, c.query, fuzzyMatch(c.text, c.query)]).toEqual([c.text, c.query, c.expected]);
+  });
+
+  it("exerciseSearch: other names of every built-in exercise", () => {
+    const f = fixture("exerciseSearch");
+    const names = Object.keys(f.tags);
+    for (const [name, query] of Object.entries<string>(f.tags)) {
+      expect([name, exerciseAliases(name).length > 0, exerciseMatchesQuery({ name, muscleGroups: [] }, query)]).toEqual([name, true, true]);
+    }
+    for (const [query, expected] of Object.entries<string[]>(f.tagSearch)) expect([query, names.filter((n) => aliasMatch(n, query)).sort()]).toEqual([query, [...expected].sort()]);
   });
 
   it("exerciseSearch", () => {

@@ -928,3 +928,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DS. Udostępnianie treningu (#510, ADR 104)
 
 - [~] DS1 „Udostępnij” w podsumowaniu treningu otwiera systemowe okno z obrazkiem PNG; trening bez serii nie ma przycisku — fixture `shareCard.json`, `WorkoutSummaryModal.test.tsx` w obu klientach
+
+## DT. Tagi wyszukiwania ćwiczeń
+
+- [~] DT1 Każde ćwiczenie wbudowane znajduje się po nazwie angielskiej i potocznej, po ćwiczeniach z tym słowem w nazwie — fixture `exerciseSearch.json` (`tags`, `tagSearch`, `ranking`)

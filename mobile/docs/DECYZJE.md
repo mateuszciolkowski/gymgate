@@ -448,3 +448,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-148 (2026-12-26) Pierwsze ustawienia zaraz po pierwszym planie (#540, ADR 103).** Właściciel poprosił o wybór „domyślnie albo wypełnij”. Oba klienty tak samo. Od siebie: sześć pytań bez domyślnej siłowni (potrzebuje mapy), a karta pokazuje się raz i tylko przed pierwszym treningiem.
 
 **D-149 (2026-12-26) Trening jako obrazek (#510, ADR 104).** Oba klienty wysyłają ten sam obrazek z `shareCard`; PWA rysuje na canvas, apka przez `react-native-svg` i `expo-sharing` (nowy natywny build). Od siebie: bez siłowni i danych osoby, najwyżej siedem ćwiczeń.
+
+**D-150 (2026-12-26) Tagi wyszukiwania dla wszystkich ćwiczeń wbudowanych (rozszerza #497).** Oba klienty: skróty, nazwy angielskie i potoczne w `exerciseAliases.ts`, bez zmian w bazie; działają też dla własnych ćwiczeń o takiej nazwie. Właściciel: tag waży mniej niż nazwa (dotąd tyle samo) i należy tylko do tego samego ćwiczenia, nigdy do podobnego („rdl” to nie martwy ciąg jednonóż). Od siebie: dokładna nazwa partii nie łapie już literówek innej partii („triceps” pokazywał ćwiczenia na biceps). Przy okazji pytanie o cel tygodniowy (ADR 103) ma też „1 trening”.
