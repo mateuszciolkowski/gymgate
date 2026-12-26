@@ -6,4 +6,12 @@ const params = z.object({ userId: z.string().uuid() });
 export const userSchema = z.object({ params });
 export const publishSchema = z.object({ params, body: publishBodySchema });
 export const activePlanSchema = z.object({ params, body: z.object({ planKey }) });
+const password = z.string().min(1, "Podaj swoje hasło").max(200);
+export const accountSchema = z.object({
+  params,
+  body: z.object({ firstName: z.string().trim().min(1, "Podaj imię").max(100), lastName: z.string().trim().max(100), password }),
+});
+export const emailSchema = z.object({ params, body: z.object({ newEmail: z.string().trim().email("Podaj poprawny e-mail").max(255), password }) });
+/** `email` = the person's address typed by the admin, so the wrong account is not deleted by a slip. */
+export const deletionSchema = z.object({ params, body: z.object({ email: z.string().trim().max(255), password }) });
 export const userPlanSchema = z.object({ params: params.extend({ planKey }) });

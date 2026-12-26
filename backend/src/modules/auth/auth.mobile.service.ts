@@ -87,7 +87,7 @@ export const refresh = async (refreshToken: string) => {
     }
 
     const user = await userRepo.findUserById(current.userId);
-    if (!user) return null;
+    if (!user || user.deletionRequestedAt) return null;
 
     const next = await issueRefreshToken(
       tx,

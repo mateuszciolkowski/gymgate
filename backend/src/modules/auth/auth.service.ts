@@ -79,6 +79,8 @@ export const verifyCredentials = async (data: LoginDto) => {
   if (!user || !isPasswordValid) {
     throw new UnauthorizedError("Nieprawidłowy email lub hasło");
   }
+  // After the password: a stranger must not learn it.
+  if (user.deletionRequestedAt) throw new ForbiddenError("Konto jest zablokowane i czeka na usunięcie. Jeśli to pomyłka, napisz do nas.");
   return user;
 };
 
@@ -114,7 +116,12 @@ export const deleteAccount = async (userId: string, password: string) => {
   if (!(await bcrypt.compare(password, user.password))) {
     throw new ForbiddenError("Nieprawidłowe hasło");
   }
-  await userRepo.deleteUser(userId);
+  await eraseAccount(user);
+};
+
+/** The erasing itself, without the password check: also the last step of the admin's deletion (ADR 110). */
+export const eraseAccount = async (user: { id: string; email: string; firstName: string }) => {
+  await userRepo.deleteUser(user.id);
   sendMailInBackground({
     to: user.email,
     subject: "GymGate: konto zostało usunięte",

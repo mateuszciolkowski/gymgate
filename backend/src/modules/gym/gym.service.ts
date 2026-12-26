@@ -1,4 +1,4 @@
-import { ForbiddenError, NotFoundError } from "../../common/errors.js";
+import { ConflictError, ForbiddenError, NotFoundError } from "../../common/errors.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import * as repo from "./gym.repository.js";
 import type { CreateGymDto, UpdateGymDto } from "./gym.schema.js";
@@ -55,6 +55,7 @@ export const updateGym = async (id: string, data: UpdateGymDto, actor: Actor, st
 
 export const deleteGym = async (id: string, actor: Actor) => {
   await getEditable(id, actor);
+  if (await repo.isUsedByOthers(id, actor.userId)) throw new ConflictError("Z tej siłowni korzystają inne osoby, więc nie można jej usunąć");
   await repo.remove(id);
 };
 

@@ -135,6 +135,8 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   may add `deviceId` and `deviceName`.
 - An e-mail that has an account, whatever its capital letters: `409` "Użytkownik z tym emailem
   już istnieje".
+- An account blocked in the admin panel (ADR 110), after a correct password: `403` "Konto jest
+  zablokowane i czeka na usunięcie. Jeśli to pomyłka, napisz do nas."; open sessions get `401`.
 - A wrong password or an unknown e-mail: `401` "Nieprawidłowy email lub hasło", the same message
   and the same bcrypt cost for both.
 - The PWA gets `token` (JWT, 90 days). The app gets `accessToken` (the same JWT format, 1 hour,
@@ -357,6 +359,8 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   Aplikacja może dodać `deviceId` i `deviceName`.
 - E-mail, który ma konto, niezależnie od wielkości liter: `409` „Użytkownik z tym emailem już
   istnieje”.
+- Konto zablokowane w panelu admina (ADR 110), po dobrym haśle: `403` „Konto jest zablokowane i
+  czeka na usunięcie. Jeśli to pomyłka, napisz do nas.”; otwarte sesje dostają `401`.
 - Złe hasło albo nieznany e-mail: `401` „Nieprawidłowy email lub hasło”, ten sam komunikat i
   ten sam koszt bcrypt w obu przypadkach.
 - PWA dostaje `token` (JWT, 90 dni). Aplikacja dostaje `accessToken` (ten sam format JWT, 1

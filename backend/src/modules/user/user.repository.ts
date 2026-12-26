@@ -21,7 +21,7 @@ export const findUserByEmail = async (email: string) => {
 export const findSessionInfo = (id: string) => {
   return prisma.user.findUnique({
     where: { id },
-    select: { tokenVersion: true, isAdmin: true },
+    select: { tokenVersion: true, isAdmin: true, deletionRequestedAt: true },
   })
 }
 

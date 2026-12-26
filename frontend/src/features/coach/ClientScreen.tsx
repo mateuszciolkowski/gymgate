@@ -42,12 +42,14 @@ interface Props {
   role?: Role;
   /** Under the name, above the tabs. */
   intro?: ReactNode;
+  /** The admin's third tab, "Konto" (ADR 110). */
+  account?: ReactNode;
   requestLeave: (action: () => void) => void;
   onBack: () => void;
 }
 
 /** One person: "Plan" (the plans, the active one first) and "Postępy". A coach's trainee, or anyone in the admin panel (ADR 108). */
-export function ClientScreen({ client, api = coachApi, role = "coach", intro, requestLeave, onBack }: Props) {
+export function ClientScreen({ client, api = coachApi, role = "coach", intro, account, requestLeave, onBack }: Props) {
   const words = WORDS[role];
   const { user } = useAuth();
   const { exercises: ownExercises, plans: ownPlans, isLoading, isOnline } = useData();
@@ -55,7 +57,7 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, re
   // Apart: "Podopieczni" drops a coach's drafts for people who are no longer trainees.
   const coachId = role === "admin" ? adminDrafts(userId) : userId;
   const clientId = client.userId;
-  const [view, setView] = useState<"plan" | "progress">("plan");
+  const [view, setView] = useState<"plan" | "progress" | "account">("plan");
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
@@ -89,14 +91,23 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, re
     <>
     {intro}
     <div role="group" aria-label={words.view} className="gg-tabs flex mb-5">
-      {(["plan", "progress"] as const).map((v) => (
+      {(["plan", "progress", "account"] as const).filter((v) => v !== "account" || account).map((v) => (
         <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all">
-          {v === "plan" ? "Plan" : "Postępy"}
+          {{ plan: "Plan", progress: "Postępy", account: "Konto" }[v]}
         </button>
       ))}
     </div>
     </>
   );
+  if (view === "account") {
+    return (
+      <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">
+        <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
+        {tabs}
+        {account}
+      </div>
+    );
+  }
   if (view === "progress") return <ClientProgress client={client} load={api.clientWorkouts} tabs={tabs} onBack={onBack} />;
   if (error && !data) {
     return (

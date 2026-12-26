@@ -1,14 +1,26 @@
 # Admin API
 
-Admin panel (ADR 107, 108). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
+Admin panel (ADR 107, 108, 110). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
 
 | Endpoint | Answer |
 |---|---|
-| `GET /users?q=` | `{ users: [{ userId, firstName, lastName, email, isAdmin, lastWorkoutAt, workoutCount, activePlanName }], more }`; the most recently active first, at most 200. Every word of `q` has to be in the first name, last name or e-mail |
+| `GET /users?q=` | `{ users: [{ userId, firstName, lastName, email, isAdmin, lastWorkoutAt, workoutCount, activePlanName, deletionRequestedAt }], more }`; the most recently active first, at most 200. Every word of `q` has to be in the first name, last name or e-mail |
 | `GET /users/:userId` | `{ user, plans[], activePlanKey, exercises[], changedByClient, workouts[] }`; `exercises` are the person's own, `changedByClient` maps a plan key to when they changed it after the last send; completed workouts only, never notes, gyms, body weight or phone. Writes an `OPENED` entry first, unless this admin has an entry about this person from the last 10 minutes. 404: no such account |
 | `POST /users/:userId/plans/publish` | Body and answer as in the coach's publish (`coach/API.md`): the whole plan at once, `base` guards against changes made meanwhile (409). 400: nothing changed, name taken, an exercise this person does not have. 404: no such plan or account |
 | `POST /users/:userId/active-plan` | `{ planKey }` in and out. 404: not a plan of this person |
 | `DELETE /users/:userId/plans/:planKey` | `null`. 409: the active plan. Workouts stay |
+| `POST /users/:userId/view` | `null`. Allows `X-View-As: <userId>` for an hour and writes `VIEWED` |
+| `PATCH /users/:userId/account` | `{ firstName, lastName, password }`; `password` is the admin's own, wrong: 403 |
+| `POST /users/:userId/email` | `{ newEmail, password }`; mails the confirmation link to the new address. 400: the current address. 409: taken |
+| `POST /users/:userId/password-link` | Mails the person the usual password reset link |
+| `POST /users/:userId/logout` | Ends every session of the person |
+| `POST /users/:userId/deletion` | `{ email, password }`; blocks the account, ends its sessions, mails the person. 409: already blocked |
+| `DELETE /users/:userId/deletion` | Restores a blocked account |
+| `DELETE /users/:userId` | `{ email, password }`; erases the account for good. 409: earlier than 14 days after blocking |
 | `GET /log` | `{ entries: [{ id, action, planName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
 
 Each change leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
+
+Account changes answer `null` and write `ACCOUNT_RENAMED`, `ACCOUNT_EMAIL_LINK`, `ACCOUNT_PASSWORD_LINK`, `ACCOUNT_LOGGED_OUT`, `ACCOUNT_DELETION_REQUESTED`, `ACCOUNT_DELETION_CANCELLED` or `ACCOUNT_DELETED`. The account of an admin or of the built-in catalogue's owner: 403.
+
+`X-View-As: <userId>` on a `GET` of `/api/auth/me`, `/api/exercises`, `/api/workouts`, `/api/plans`, `/api/gyms` or `/api/gym-machines` answers as that person would see it, with phone, body weight and notes as `null`. Any other method or address, a caller who is not an admin, or no `VIEWED` entry from the last hour: 403.

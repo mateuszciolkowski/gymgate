@@ -116,8 +116,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 107 | [The Admin Panel Lives in the PWA and Starts With Looking Only](107-admin-panel-inside-the-pwa.md) |
 | 108 | [An Admin Changes People's Plans With the Coach's Editor](108-admin-changes-plans.md) (partly supersedes 107) |
 | 109 | [A Workout in Progress Shows One Exercise, the Others Are Tabs](109-one-exercise-on-the-screen.md) (supersedes part of 080 and 090) |
+| 110 | [The Admin Sees the App as a Person and Looks After Accounts](110-admin-accounts-and-view.md) (partly supersedes 107) |
 
-Next free number: 110
+Next free number: 111
 
 ---
 
@@ -242,5 +243,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 107 | [Panel admina jest w PWA i na początek tylko pokazuje](107-admin-panel-inside-the-pwa.md) |
 | 108 | [Admin zmienia plany innych edytorem trenera](108-admin-changes-plans.md) (częściowo zastępuje 107) |
 | 109 | [Trening w toku pokazuje jedno ćwiczenie, pozostałe są zakładkami](109-one-exercise-on-the-screen.md) (częściowo zastępuje 080 i 090) |
+| 110 | [Admin widzi aplikację jak dana osoba i opiekuje się kontami](110-admin-accounts-and-view.md) (częściowo zastępuje 107) |
 
-Następny wolny numer: 110
+Następny wolny numer: 111

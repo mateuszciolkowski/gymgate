@@ -6,9 +6,11 @@ import { message } from "@/features/coach/coachText";
 import { workoutsWord } from "@/utils/plural";
 import { ClientScreen } from "@/features/coach/ClientScreen";
 import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
+import { PersonAccount } from "./PersonAccount";
+import { Shared } from "./Shared";
 import { Tabs } from "./Tabs";
 
-const TABS = [["people", "Osoby"], ["log", "Dziennik"]] as const;
+const TABS = [["people", "Osoby"], ["shared", "Gotowe"], ["log", "Dziennik"]] as const;
 const SEARCH_DELAY = 300;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
@@ -67,6 +69,7 @@ function People({ query, setQuery, onOpen }: { query: string; setQuery: (q: stri
               <span className="block font-barlow font-bold text-[17px] truncate" style={text}>{u.firstName} {u.lastName}</span>
               <span className="block text-[13px] truncate" style={muted}>{u.email}</span>
               <span className="block text-[13px] mt-1" style={{ color: "var(--gg-text-sub)" }}>{activity(u)}</span>
+              {u.deletionRequestedAt && <span className="block text-[13px] mt-1 font-bold" style={{ color: "var(--gg-error)" }}>Konto zablokowane</span>}
             </button>
           ))
         )}
@@ -82,6 +85,14 @@ const ACTIONS: Record<string, string> = {
   PLAN_UPDATED: "Zmieniony plan",
   PLAN_ACTIVATED: "Aktywny plan",
   PLAN_DELETED: "Usunięty plan",
+  VIEWED: "Aplikacja oczami tej osoby",
+  ACCOUNT_RENAMED: "Zmienione imię i nazwisko",
+  ACCOUNT_EMAIL_LINK: "Link do zmiany e-maila",
+  ACCOUNT_PASSWORD_LINK: "Link do nowego hasła",
+  ACCOUNT_LOGGED_OUT: "Wylogowanie wszędzie",
+  ACCOUNT_DELETION_REQUESTED: "Zablokowane konto",
+  ACCOUNT_DELETION_CANCELLED: "Przywrócone konto",
+  ACCOUNT_DELETED: "Usunięte konto na zawsze",
 };
 
 function Log() {
@@ -94,7 +105,7 @@ function Log() {
 
   if (error) return <Failed error={error} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />;
   if (!entries) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
-  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto albo zmienił plan." />;
+  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto albo coś zmienił." />;
   return (
     <ul className="gg-card gg-look-card list-none m-0 px-4 py-1">
       {entries.map((e, i) => (
@@ -108,9 +119,15 @@ function Log() {
   );
 }
 
-/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108). PWA only. */
-export function AdminPanel({ requestLeave, onBack }: { requestLeave: (action: () => void) => void; onBack: () => void }) {
-  const [tab, setTab] = useState<"people" | "log">("people");
+/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108) and account, and look after what everybody sees (ADR 110). PWA only. */
+interface Props {
+  requestLeave: (action: () => void) => void;
+  onBack: () => void;
+  onOpen: (tab: "plans" | "exercises") => void;
+}
+
+export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>("people");
   const [query, setQuery] = useState("");
   const [person, setPerson] = useState<AdminUser | null>(null);
   const close = () => setPerson(null);
@@ -125,6 +142,7 @@ export function AdminPanel({ requestLeave, onBack }: { requestLeave: (action: ()
         api={personApi}
         role="admin"
         intro={<p className="m-0 -mt-2 mb-4 text-[13px] break-all" style={muted}>{email}</p>}
+        account={<PersonAccount person={person} onChange={setPerson} />}
         requestLeave={requestLeave}
         onBack={close}
       />
@@ -134,7 +152,7 @@ export function AdminPanel({ requestLeave, onBack }: { requestLeave: (action: ()
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Panel admina" onBack={onBack} />
       <Tabs label="Widok panelu" options={TABS} value={tab} onChange={setTab} />
-      {tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : <Log />}
+      {tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpen={onOpen} /> : <Log />}
     </div>
   );
 }

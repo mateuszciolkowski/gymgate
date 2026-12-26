@@ -64,6 +64,18 @@ export async function addGym(input: { name: string; street?: string; city?: stri
   return gym;
 }
 
+/** The panel's change of a shared gym (ADR 110); online only. */
+export async function saveGym(id: string, data: { name: string; street: string; city: string }): Promise<void> {
+  await localStore.put("gyms", await apiRequest<Gym>(`${URL}/${id}`, "PATCH", data));
+  changed.dispatchEvent(new Event("change"));
+}
+
+export async function deleteGym(id: string): Promise<void> {
+  await apiRequest<unknown>(`${URL}/${id}`, "DELETE");
+  await localStore.delete("gyms", id);
+  changed.dispatchEvent(new Event("change"));
+}
+
 /**
  * Before a direct REST call that links `gymId` (start or edit a workout, set the default gym): a gym added offline may
  * still wait in the queue right after the network comes back, and the server would then drop the link. Sending the

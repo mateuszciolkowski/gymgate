@@ -32,6 +32,8 @@ import {
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { AdminPanel } from "@/features/admin";
+import { returnsToPanel, viewedUserId } from "@/utils/viewAs";
+import { ViewBanner } from "./ViewBanner";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { LoadingData } from "./LoadingData";
@@ -110,6 +112,10 @@ export function AuthenticatedApp({
     lastSync,
     duplicatePlan,
   } = useData();
+  // "Zakończ" of a view as another person ends where it began.
+  useEffect(() => {
+    if (returnsToPanel()) setScreen("admin");
+  }, [setScreen]);
   useFeedbackQueue(isOnline, lastSync);
   useOfflinePhotos({
     plans,
@@ -512,7 +518,18 @@ export function AuthenticatedApp({
       return <AccountScreen onBack={goBack} />;
     }
 
-    if (screen === "admin") return <AdminPanel requestLeave={requestLeave} onBack={goBack} />;
+    if (screen === "admin") {
+      return (
+        <AdminPanel
+          requestLeave={requestLeave}
+          onBack={goBack}
+          onOpen={(tab) => {
+            if (tab === "plans") keptState.set("plans.tab", "builtin");
+            changeTab(tab);
+          }}
+        />
+      );
+    }
 
     if (screen === "training-settings") {
       return <TrainingSettingsScreen onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
@@ -721,6 +738,7 @@ export function AuthenticatedApp({
         (
           <>
             <ToastHost />
+            {viewedUserId && <ViewBanner name={authUser?.firstName ?? ""} />}
             {/* In a workout the chip says it already, and the number pad needs the room (#479). */}
             {!isOnline && screen !== "workout-detail" && <ConnectionStatusBanner />}
             <UpdateBanner />

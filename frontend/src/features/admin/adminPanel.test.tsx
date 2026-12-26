@@ -10,13 +10,19 @@ vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "boss",
 const data = vi.hoisted(() => ({ exercises: [] as unknown[], plans: [] as unknown[], isLoading: false, isOnline: true }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 
-const anna = { userId: "a", firstName: "Anna", lastName: "Kowalska", email: "anna@example.com", isAdmin: false, lastWorkoutAt: "2026-12-20T10:00:00.000Z", workoutCount: 3, activePlanName: "FBW" };
+const anna = { userId: "a", firstName: "Anna", lastName: "Kowalska", email: "anna@example.com", isAdmin: false, lastWorkoutAt: "2026-12-20T10:00:00.000Z", workoutCount: 3, activePlanName: "FBW", deletionRequestedAt: null as string | null };
 const exercise = { id: "s", name: "Przysiad", muscleGroups: ["LEGS"], muscles: [], creator: null, creatorUserId: null };
 const plan = { id: "p", name: "FBW", programId: null, creatorUserId: "a", updatedAt: "2026-12-20T10:00:00.000Z", currentVersion: 1, items: [{ id: "i", exerciseId: "s", orderInPlan: 0, exercise, alternativeExerciseIds: [] }] };
 const workout = { id: "w", workoutName: "Trening A", workoutDate: "2026-12-20T10:00:00.000Z", status: "COMPLETED", items: [{ id: "wi", exercise, sets: [{ id: "x", weight: 60, repetitions: 8 }] }] };
 
 const solo = { ...plan, id: "solo", name: "Solo" };
 const ready = { ...plan, id: "r", name: "Góra dół", creatorUserId: null, audience: "FEMALE" };
+
+const opened = vi.fn();
+const view = vi.hoisted(() => vi.fn());
+vi.mock("@/utils/viewAs", () => ({ openView: view, DB_NAME: "x", viewedUserId: null }));
+const gyms = vi.hoisted(() => ({ saveGym: vi.fn(async () => undefined), deleteGym: vi.fn(async () => undefined), addGym: vi.fn(async () => undefined) }));
+vi.mock("@/utils/gyms", () => ({ ...gyms, refreshGyms: vi.fn(), useGyms: () => [{ id: "g", name: "Siła", city: "Łódź", creatorUserId: null }, { id: "own", name: "Siła domowa", creatorUserId: "boss" }] }));
 
 let people: () => Promise<unknown>;
 const calls = () => api.mock.calls.map(([url]) => String(url).split("/api/admin")[1]);
@@ -38,7 +44,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const openAnna = async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
   fireEvent.click(await screen.findByText("Anna Kowalska"));
   await screen.findByRole("heading", { name: "FBW" });
 };
@@ -85,7 +91,7 @@ it("gives a ready plan, sets another one active and deletes after a question", a
 });
 
 it("searches after typing and says when nobody matches", async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
   await screen.findByText("Anna Kowalska");
   people = async () => ({ users: [], more: false });
   fireEvent.change(screen.getByLabelText("Imię, nazwisko lub e-mail"), { target: { value: "zen & x" } });
@@ -95,7 +101,7 @@ it("searches after typing and says when nobody matches", async () => {
 
 it("an error can be tried again", async () => {
   people = async () => { throw new Error("Brak internetu"); };
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
   expect(await screen.findByText("Brak internetu")).toBeTruthy();
   people = async () => ({ users: [anna], more: true });
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
@@ -103,8 +109,79 @@ it("an error can be tried again", async () => {
 });
 
 it("the log names a deleted account", async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
   await waitFor(() => expect(screen.getByText("Usunięty plan: FBW")).toBeTruthy());
   await waitFor(() => expect(screen.getByText("Usunięte konto")).toBeTruthy());
+});
+
+const openAccount = async (person = anna) => {
+  people = async () => ({ users: [person], more: false });
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  fireEvent.click(await screen.findByText("Anna Kowalska"));
+  fireEvent.click(await screen.findByRole("button", { name: "Konto" }));
+};
+const type = (label: string | RegExp, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+it("opens the app as the person only after the server wrote it down", async () => {
+  await openAccount();
+  fireEvent.click(screen.getByRole("button", { name: /^Zobacz jak ta osoba/ }));
+  await waitFor(() => expect(view).toHaveBeenCalledWith("a"));
+  expect(sent()).toEqual([["POST", "/users/a/view", undefined]]);
+});
+
+it("changes the name with the admin's password and shows the new one", async () => {
+  await openAccount();
+  fireEvent.click(screen.getByRole("button", { name: /^Zmień imię/ }));
+  type("Imię", "Ania");
+  expect((screen.getByRole("button", { name: "Zapisz" }) as HTMLButtonElement).disabled).toBe(true);
+  type("Twoje hasło", "sekret");
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+  await screen.findByRole("heading", { name: "Ania Kowalska" });
+  expect(sent()).toEqual([["PATCH", "/users/a/account", { firstName: "Ania", lastName: "Kowalska", password: "sekret" }]]);
+});
+
+it("blocks an account only after its e-mail and the password, and offers no erasing for 14 days", async () => {
+  await openAccount();
+  fireEvent.click(screen.getByRole("button", { name: /^Usuń konto/ }));
+  type("Twoje hasło", "sekret");
+  type(/^Wpisz e-mail/, "ktos@example.com");
+  const submit = screen.getByRole("button", { name: "Zablokuj konto" }) as HTMLButtonElement;
+  expect(submit.disabled).toBe(true);
+  type(/^Wpisz e-mail/, "Anna@example.com");
+  fireEvent.click(submit);
+  await screen.findByText("Konto zablokowane");
+  expect(sent()).toEqual([["POST", "/users/a/deletion", { email: "Anna@example.com", password: "sekret" }]]);
+  expect(screen.queryByRole("button", { name: "Usuń na zawsze" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Przywróć konto" }));
+  await waitFor(() => expect(screen.queryByText("Konto zablokowane")).toBeNull());
+});
+
+it("erases after 14 days and returns to the list", async () => {
+  await openAccount({ ...anna, deletionRequestedAt: "2026-12-01T10:00:00.000Z" });
+  fireEvent.click(screen.getByRole("button", { name: "Usuń na zawsze" }));
+  type(/^Wpisz e-mail/, "anna@example.com");
+  type("Twoje hasło", "sekret");
+  fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Usuń na zawsze" }));
+  await screen.findByRole("heading", { name: "Panel admina" });
+  expect(sent()).toEqual([["DELETE", "/users/a", { email: "anna@example.com", password: "sekret" }]]);
+});
+
+it("does not offer changes of an admin's account", async () => {
+  await openAccount({ ...anna, isAdmin: true });
+  expect(screen.getByText(/To konto administratora/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Usuń konto/ })).toBeNull();
+});
+
+it("leads to ready plans and changes only shared gyms", async () => {
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Gotowe plany/ }));
+  expect(opened).toHaveBeenCalledWith("plans");
+  type("Nazwa, ulica lub miasto", "sil");
+  expect(screen.queryByText("Siła domowa")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: /^Siła/ }));
+  type("Nazwa", "Siła Plus");
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+  await waitFor(() => expect(gyms.saveGym).toHaveBeenCalledWith("g", { name: "Siła Plus", street: "", city: "Łódź" }));
 });
