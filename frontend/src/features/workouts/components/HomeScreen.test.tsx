@@ -223,6 +223,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     expect(screen.getByTestId("plan-match")).toBeTruthy();
     await act(async () => saved(true));
     expect(screen.queryByTestId("plan-match")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Zostaw domyślne" }));
     expect(screen.getByTestId("today-plan")).toBeTruthy();
     expect(document.querySelector('[data-tour="start"]')?.textContent).toBe("Rozpocznij trening");
   });

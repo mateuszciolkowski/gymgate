@@ -60,6 +60,8 @@ import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymR
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
+import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
+import { WEIGHT_STEPS } from "./setStep";
 import { exerciseResult } from "./exerciseResult";
 import { themeInMode } from "./themeMode";
 import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel, searchOptions } from "./historyFilter";
@@ -613,6 +615,16 @@ describe("shared parity fixtures", () => {
 
   it("exerciseResult", () => {
     for (const c of fixture("exerciseResult").cases) expect([c.name, exerciseResult(c.stats, c.unit)]).toEqual([c.name, c.expected]);
+  });
+
+  it("firstSetup", () => {
+    const f = fixture("firstSetup");
+    expect(SETUP_QUESTIONS.map((q) => [q.id, q.options.map((o) => o.value)])).toEqual(f.questions);
+    for (const c of f.due) expect([c.name, setupDue(c.input)]).toEqual([c.name, c.expected]);
+    // Every answer is one the settings know.
+    const values = (id: string) => SETUP_QUESTIONS.find((q) => q.id === id)!.options.map((o) => Number(o.value));
+    expect(values("rest").slice(1)).toEqual([...REST_DURATIONS]);
+    expect(values("step")).toEqual([...WEIGHT_STEPS]);
   });
 
   it("homeHints", () => {

@@ -1,0 +1,92 @@
+{
+ "description": "ADR 103. questions: the ids and values offered, in order (every value must be one the settings accept). due: setupDue(input).",
+ "questions": [
+  [
+   "goal",
+   [
+    "2",
+    "3",
+    "4",
+    "5",
+    "6"
+   ]
+  ],
+  [
+   "suggestions",
+   [
+    "1",
+    "0"
+   ]
+  ],
+  [
+   "rest",
+   [
+    "0",
+    "60",
+    "90",
+    "120",
+    "180"
+   ]
+  ],
+  [
+   "step",
+   [
+    "1",
+    "2.5",
+    "5"
+   ]
+  ],
+  [
+   "weight",
+   [
+    "1",
+    "0"
+   ]
+  ],
+  [
+   "body",
+   [
+    "female",
+    "male"
+   ]
+  ]
+ ],
+ "due": [
+  {
+   "name": "a new user with a plan",
+   "input": {
+    "hasPlan": true,
+    "workouts": 0,
+    "answered": false
+   },
+   "expected": true
+  },
+  {
+   "name": "no plan yet: the survey first",
+   "input": {
+    "hasPlan": false,
+    "workouts": 0,
+    "answered": false
+   },
+   "expected": false
+  },
+  {
+   "name": "answered",
+   "input": {
+    "hasPlan": true,
+    "workouts": 0,
+    "answered": true
+   },
+   "expected": false
+  },
+  {
+   "name": "has trained here",
+   "input": {
+    "hasPlan": true,
+    "workouts": 1,
+    "answered": false
+   },
+   "expected": false
+  }
+ ]
+}

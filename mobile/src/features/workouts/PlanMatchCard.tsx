@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { dayTitle } from "@/domain/planDays";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, planOptions, type PlanAnswers } from "@/domain/planMatch";
@@ -9,6 +9,7 @@ import { Button, Icon, tourTarget } from "@/ui";
 import { Segments } from "@/ui/Segments";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { QuestionStep } from "./QuestionStep";
 import { useExercises } from "./queries";
 
 interface Props {
@@ -76,50 +77,27 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
     );
   } else if (question) {
     content = (
-      <>
-        <View>
-          <Text style={[styles.label, tabularNums, { color: c.textSub }]}>{`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}</Text>
-          {title(PLAN_QUESTIONS[question].title)}
-        </View>
-        <View style={styles.options}>
-          {planOptions(question, answers).map((o) => {
-            const picked = answers[question] === o.value;
-            return (
-              <Pressable
-                key={o.value}
-                accessibilityRole="button"
-                accessibilityState={{ selected: picked }}
-                testID={`plan-match-${o.value}`}
-                onPress={() => {
-                  // The focus answers differ between the two versions, so another version starts that one over.
-                  setAnswers({ ...answers, ...(question === "who" && o.value !== answers.who && { focus: undefined }), [question]: o.value });
-                  go(step + 1);
-                }}
-                style={({ pressed }) => [styles.option, { backgroundColor: pressed || picked ? c.surface3 : c.surface2, borderColor: picked ? c.textMuted : c.border }]}
-              >
-                <Text style={[styles.optionText, { color: c.text }]}>{o.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
-        <View style={styles.nav}>
-          <Button variant="ghost" testID="plan-match-back" onPress={() => go(step - 1)}>
-            Wstecz
-          </Button>
-          {question !== "who" ? (
-            <Button
-              variant="ghost"
-              testID="plan-match-skip"
-              onPress={() => {
+      <QuestionStep
+        testIDPrefix="plan-match"
+        count={`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}
+        heading={title(PLAN_QUESTIONS[question].title)}
+        options={planOptions(question, answers)}
+        value={answers[question]}
+        onPick={(value) => {
+          // The focus answers differ between the two versions, so another version starts that one over.
+          setAnswers({ ...answers, ...(question === "who" && value !== answers.who && { focus: undefined }), [question]: value });
+          go(step + 1);
+        }}
+        onBack={() => go(step - 1)}
+        onSkip={
+          question === "who"
+            ? undefined
+            : () => {
                 setAnswers({ ...answers, [question]: undefined });
                 go(step + 1);
-              }}
-            >
-              Pomiń
-            </Button>
-          ) : null}
-        </View>
-      </>
+              }
+        }
+      />
     );
   } else {
     const offered = offeredPlans(plans, answers);
@@ -207,9 +185,6 @@ const styles = StyleSheet.create({
   week: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21, marginTop: 4 },
   links: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   nav: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
-  options: { gap: 8 },
-  option: { minHeight: 52, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
-  optionText: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
   item: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10 },
   noPhoto: { width: 44, height: 44, borderRadius: 11, alignItems: "center", justifyContent: "center" },
   itemText: { flex: 1, minWidth: 0 },
