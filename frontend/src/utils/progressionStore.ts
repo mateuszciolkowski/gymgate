@@ -34,7 +34,7 @@ export function saveExerciseSets(exerciseId: string, n: number | null): void {
   saveProgressionSettings({ ...settings, sets });
 }
 
-export const progressionSummary = (s: ProgressionSettings) => `Zakres ${s.commonRange ? rangeLabel(s.commonRange) : "wg ćwiczenia"}`;
+export const progressionSummary = (s: ProgressionSettings) => `Zakres powtórzeń: ${s.commonRange ? rangeLabel(s.commonRange) : "auto"}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */
 export function deviceGoals(): GoalPeriod[] | null {
