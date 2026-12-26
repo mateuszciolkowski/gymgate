@@ -239,7 +239,18 @@
     "compound": false,
     "description": "Siedząc z odchylonym tułowiem przenoś ciężar z boku na bok, skręca się tułów, nie same ręce",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "bc136ba8-8827-56bc-97cf-74cda0657159",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/russian-twist_1bba2829-861f-582c-a4e7-ab4e20954e94.jpeg"
+      },
+      {
+        "id": "c783970f-647b-5c42-b700-c350bc0396fc",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/russian-twist_1bba2829-861f-582c-a4e7-ab4e20954e94-end.jpeg"
+      }
+    ]
   },
   {
     "id": "1bba4def-c877-4ec4-a2b3-04e8e32803df",
@@ -387,7 +398,18 @@
     "compound": false,
     "description": "Z klęku wytaczaj kółko w przód z napiętym brzuchem, nie wyginaj lędźwi",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "7b507f59-9575-595e-96f9-76d22a9f9256",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/ab-wheel-rollout_1d21adda-767d-5d3e-b8e0-f328f679c763-end.jpeg"
+      },
+      {
+        "id": "cb00d5cb-2775-5e3f-9f7b-37084961700f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/ab-wheel-rollout_1d21adda-767d-5d3e-b8e0-f328f679c763.jpeg"
+      }
+    ]
   },
   {
     "id": "1d267e59-5158-4733-ba09-0fedaf54d8b9",
@@ -451,7 +473,18 @@
     "compound": false,
     "description": "Stojąc z hantlem w jednej ręce: skłon w bok i powrót do pionu, potem druga strona",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "213f1d7b-0534-5ce8-b438-158e61869c10",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/dumbbell-side-bend_1f42765c-c950-5cfd-999e-eb86f893fdde-end.jpeg"
+      },
+      {
+        "id": "ba6fdd09-db0b-5d03-8e97-f78d18a72e73",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dumbbell-side-bend_1f42765c-c950-5cfd-999e-eb86f893fdde.jpeg"
+      }
+    ]
   },
   {
     "id": "1f9f148e-9e87-445c-85aa-ce637a56b851",
@@ -924,7 +957,18 @@
     "compound": false,
     "description": "Leżenie tyłem; unoś proste nogi i opuszczaj powoli, lędźwie dociśnięte do maty",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "23e5bdbc-08fd-5e79-ba12-3325f90ee1fc",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/lying-leg-raise_3c463d87-237f-580c-bbb9-89845a2e7db6.jpeg"
+      },
+      {
+        "id": "58e32bde-6785-5300-ab5d-b698c6fe3648",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/lying-leg-raise_3c463d87-237f-580c-bbb9-89845a2e7db6-end.jpeg"
+      }
+    ]
   },
   {
     "id": "3d1e5a8d-6651-4581-b2e7-9d0b97448adc",
@@ -1768,7 +1812,18 @@
     "compound": false,
     "description": "Łatwiejsza wersja unoszenia nóg: w zwisie przyciągaj kolana do klatki",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "4fc568b8-6b5b-5f1b-87b8-f631b21bb8ac",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/hanging-knee-raise_734b21f3-7086-5b65-b925-4e57ac9bd9ee.jpeg"
+      },
+      {
+        "id": "dcb8b851-ae72-59df-a38a-7d79ff41066b",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/hanging-knee-raise_734b21f3-7086-5b65-b925-4e57ac9bd9ee-end.jpeg"
+      }
+    ]
   },
   {
     "id": "750b36c9-354d-40f7-81c6-75c31a929157",
@@ -2386,7 +2441,18 @@
     "compound": false,
     "description": "Leżenie tyłem; na zmianę łokieć do przeciwnego kolana, druga noga wyprostowana",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "5b0d71c1-df6b-5c3b-845f-3afb46ecd918",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/bicycle-crunch_9bbf3c05-e740-5c27-9cd4-2ee7061117d1.jpeg"
+      },
+      {
+        "id": "d395e502-6eaa-584e-a177-e56a269484f0",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/bicycle-crunch_9bbf3c05-e740-5c27-9cd4-2ee7061117d1-end.jpeg"
+      }
+    ]
   },
   {
     "id": "9cec6516-aba7-4486-9246-7ced5f68c360",
@@ -2528,7 +2594,18 @@
     "compound": false,
     "description": "Stojąc bokiem do wyciągu ciągnij uchwyt po skosie, skręcając tułów",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "67228906-b367-584e-83db-73dd104a174a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/cable-woodchopper_a26838a2-ad84-50e0-9408-3b5358f8bb68-end.jpeg"
+      },
+      {
+        "id": "fdd97309-4801-509b-8c69-d125ae3666cf",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/cable-woodchopper_a26838a2-ad84-50e0-9408-3b5358f8bb68.jpeg"
+      }
+    ]
   },
   {
     "id": "a3502882-641d-52a8-ac65-7f5a5b41860b",
@@ -2554,7 +2631,18 @@
     "compound": false,
     "description": "Leżenie tyłem; unoś miednicę i zbliżaj kolana do klatki, bez rozpędu",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "097c05bd-d9ab-5787-b19b-801a7e8e943f",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/reverse-crunch_a3502882-641d-52a8-ac65-7f5a5b41860b.jpeg"
+      },
+      {
+        "id": "42221fe2-4b7d-545d-acd9-99907b8ef624",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/reverse-crunch_a3502882-641d-52a8-ac65-7f5a5b41860b-end.jpeg"
+      }
+    ]
   },
   {
     "id": "aa9cb050-cdcf-42ac-9383-d5b3d610cc5c",
@@ -2660,7 +2748,18 @@
     "compound": false,
     "description": "Leżenie tyłem; jednocześnie unoś tułów i proste nogi, dłonie do stóp",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "8f213e2e-ea4e-5be9-a64a-bb5ca2b77b17",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/v-up_b25dd08f-7e0d-52a0-973b-b147fb3098c4.jpeg"
+      },
+      {
+        "id": "fba96f8c-3eaa-5a46-8118-a20a265ea0d3",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/v-up_b25dd08f-7e0d-52a0-973b-b147fb3098c4-end.jpeg"
+      }
+    ]
   },
   {
     "id": "b5a993e3-7055-4d88-b34e-e8fcfe744aee",
@@ -4045,6 +4144,17 @@
     "compound": false,
     "description": "Leżenie tyłem, nogi ugięte; zbliżaj żebra do miednicy, lędźwie zostają na macie",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "56af6e1b-6e76-5b55-b00a-12acb257a7e5",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/crunch_fd930d2a-12ba-587f-a5d1-3c07fa028095-end.jpeg"
+      },
+      {
+        "id": "dbad14bb-7201-5faa-a53f-e0e645712ef0",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/crunch_fd930d2a-12ba-587f-a5d1-3c07fa028095.jpeg"
+      }
+    ]
   }
 ]
