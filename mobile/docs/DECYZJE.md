@@ -446,3 +446,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-147 (2026-12-26) Start porównuje wyniki tylko w obrębie jednej siłowni (#552, ADR 102).** Właściciel zgłosił „słabo Ci idzie” po treningu na innej siłowni. Błąd był w obu klientach i dotyczył trzech podpowiedzi: „Ostatnio słabiej”, „Ostatnio dobrze Ci idzie” i „Dziś spróbuj”. Od siebie: wolne ciężary nadal liczą się do rekordu z każdej siłowni, a „Ostatnio słabiej” porównuje w tym samym miejscu każde ćwiczenie.
 
 **D-148 (2026-12-26) Pierwsze ustawienia zaraz po pierwszym planie (#540, ADR 103).** Właściciel poprosił o wybór „domyślnie albo wypełnij”. Oba klienty tak samo. Od siebie: sześć pytań bez domyślnej siłowni (potrzebuje mapy), a karta pokazuje się raz i tylko przed pierwszym treningiem.
+
+**D-149 (2026-12-26) Trening jako obrazek (#510, ADR 104).** Oba klienty wysyłają ten sam obrazek z `shareCard`; PWA rysuje na canvas, apka przez `react-native-svg` i `expo-sharing` (nowy natywny build). Od siebie: bez siłowni i danych osoby, najwyżej siedem ćwiczeń.
