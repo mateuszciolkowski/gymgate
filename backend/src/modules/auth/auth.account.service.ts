@@ -70,7 +70,7 @@ export const resetPassword = async (token: string, password: string) => {
   sendInBackground(passwordChangedMail(user));
 };
 
-const requirePassword = async (userId: string, password: string) => {
+export const requirePassword = async (userId: string, password: string) => {
   const user = await userRepo.findUserById(userId);
   if (!user) throw new UnauthorizedError("Użytkownik nie znaleziony");
   // 403, not 401: clients treat 401 as "session expired" and would log the user out.
@@ -97,12 +97,16 @@ export const changePassword = async (userId: string, data: ChangePasswordDto) =>
 
 /** Mails a confirmation link to the NEW address; the e-mail changes only when it is opened. */
 export const requestEmailChange = async (userId: string, password: string, newEmailRaw: string) => {
-  const user = await requirePassword(userId, password);
+  await sendEmailChange(await requirePassword(userId, password), newEmailRaw);
+};
+
+/** The part after the password check; the admin panel sends the same link (ADR 110). */
+export const sendEmailChange = async (user: { id: string; email: string; firstName: string }, newEmailRaw: string) => {
   const newEmail = newEmailRaw.toLowerCase();
   if (newEmail === user.email.toLowerCase()) throw new BadRequestError("To jest Twój obecny adres e-mail");
   if (await userRepo.findUserByEmail(newEmail)) throw new ConflictError("Użytkownik z tym emailem już istnieje");
 
-  const token = await issueToken(userId, "EMAIL_CHANGE", EMAIL_CHANGE_TTL_MS, newEmail);
+  const token = await issueToken(user.id, "EMAIL_CHANGE", EMAIL_CHANGE_TTL_MS, newEmail);
   sendInBackground({
     to: newEmail,
     subject: "GymGate: potwierdź nowy adres e-mail",

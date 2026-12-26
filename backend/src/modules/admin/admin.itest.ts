@@ -2,7 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { deleteUser } from "../user/user.repository.js";
-import { createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
+import { TEST_PASSWORD, createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
 
 /** Admin panel (ADR 107): only an admin gets in, and every opened person is logged. */
 
@@ -169,5 +169,110 @@ describe("changing plans (ADR 108)", () => {
     expect(await prisma.workoutPlan.count()).toBe(1);
     expect(await prisma.adminLog.count()).toBe(0);
     expect(await notices(anna)).toEqual([]);
+  });
+});
+
+describe("seeing the app as a person", () => {
+  const as = (u: User, person: User, path: string, method: "get" | "post" | "patch" | "delete" = "get") =>
+    request(app)[method](path).set({ Authorization: `Bearer ${tokenFor(u)}`, "X-View-As": person.id });
+  const start = (u: User) => send(u, "post", `/users/${anna.id}/view`);
+
+  it("reads as the person, without private data, only after the entry in the log", async () => {
+    await addWorkout(anna, "COMPLETED");
+    expect((await as(admin, anna, "/api/auth/me")).status).toBe(403);
+    expect((await start(admin)).status).toBe(200);
+    const me = await as(admin, anna, "/api/auth/me");
+    expect(me.body.data).toMatchObject({ id: anna.id, firstName: "Anna", isAdmin: false, phone: null, bodyWeights: null });
+    const workouts = await as(admin, anna, "/api/workouts");
+    expect(workouts.status).toBe(200);
+    expect(JSON.stringify(workouts.body)).toContain("Przysiad COMPLETED");
+    expect(JSON.stringify(workouts.body)).not.toContain("prywatna notatka");
+    expect(await prisma.adminLog.count({ where: { action: "VIEWED", subjectUserId: anna.id } })).toBe(1);
+  });
+
+  it("refuses changes, closed addresses and everyone who is not an admin", async () => {
+    await start(admin);
+    expect((await as(admin, anna, "/api/workouts", "post")).status).toBe(403);
+    expect((await as(admin, anna, "/api/auth/me", "patch")).status).toBe(403);
+    expect((await as(admin, anna, "/api/auth/account", "delete")).status).toBe(403);
+    for (const path of ["/api/auth/export", "/api/coach/me", `/api/gym-photos/${anna.id}/${anna.id}`, "/api/admin/users", "/api/sync/pull", "/api/auth/me/../export"]) {
+      expect((await as(admin, anna, path)).status, path).toBe(403);
+    }
+    expect((await as(other, anna, "/api/auth/me")).status).toBe(403);
+    expect((await start(other)).status).toBe(403);
+    expect(await prisma.workout.count()).toBe(0);
+  });
+
+  it("ends by itself", async () => {
+    await start(admin);
+    await prisma.adminLog.updateMany({ data: { createdAt: new Date(Date.now() - 61 * 60 * 1000) } });
+    expect((await as(admin, anna, "/api/auth/me")).status).toBe(403);
+  });
+});
+
+describe("the account", () => {
+  const call = (method: "post" | "patch" | "delete", path: string, body: object = {}, u = admin) =>
+    request(app)[method](`/api/admin/users/${path}`).set({ Authorization: `Bearer ${tokenFor(u)}` }).send(body);
+  const login = () => request(app).post("/api/auth/login").send({ email: anna.email, password: TEST_PASSWORD });
+  const confirm = () => ({ email: anna.email, password: TEST_PASSWORD });
+
+  it("renames only with the admin's password and logs both names", async () => {
+    const body = { firstName: "Ania", lastName: "Nowak" };
+    expect((await call("patch", `${anna.id}/account`, { ...body, password: "zle" })).status).toBe(403);
+    expect((await call("patch", `${anna.id}/account`, { ...body, password: TEST_PASSWORD })).status).toBe(200);
+    expect(await prisma.user.findUnique({ where: { id: anna.id } })).toMatchObject(body);
+    expect(await prisma.adminLog.findFirst({ where: { action: "ACCOUNT_RENAMED" } })).toMatchObject({ details: { before: "Anna Kowalska", after: "Ania Nowak" } });
+  });
+
+  it("sends links without changing the e-mail or the password", async () => {
+    expect((await call("post", `${anna.id}/password-link`)).status).toBe(200);
+    expect((await call("post", `${anna.id}/email`, { newEmail: "nowy@test.local", password: TEST_PASSWORD })).status).toBe(200);
+    expect((await call("post", `${anna.id}/email`, { newEmail: other.email, password: TEST_PASSWORD })).status).toBe(409);
+    expect((await prisma.authToken.findMany({ where: { userId: anna.id } })).map((t) => t.type).sort()).toEqual(["EMAIL_CHANGE", "PASSWORD_RESET"]);
+    expect((await prisma.user.findUnique({ where: { id: anna.id } }))?.email).toBe(anna.email);
+    expect((await login()).status).toBe(200);
+  });
+
+  it("logs the person out everywhere", async () => {
+    const mobile = await request(app).post("/api/auth/mobile/login").send({ email: anna.email, password: TEST_PASSWORD, deviceId: "telefon" });
+    const old = tokenFor(anna);
+    expect((await call("post", `${anna.id}/logout`)).status).toBe(200);
+    expect((await request(app).get("/api/auth/me").set({ Authorization: `Bearer ${old}` })).status).toBe(401);
+    expect((await request(app).post("/api/auth/mobile/refresh").send({ refreshToken: mobile.body.data.refreshToken })).status).toBe(401);
+    expect((await login()).status).toBe(200);
+  });
+
+  it("blocks first, erases nothing, and can be undone", async () => {
+    await addWorkout(anna, "COMPLETED");
+    expect((await call("post", `${anna.id}/deletion`, { ...confirm(), email: other.email })).status).toBe(400);
+    expect((await call("post", `${anna.id}/deletion`, { ...confirm(), password: "zle" })).status).toBe(403);
+    expect((await call("post", `${anna.id}/deletion`, confirm())).status).toBe(200);
+    expect((await login()).status).toBe(403);
+    expect(await prisma.workout.count({ where: { userId: anna.id } })).toBe(1);
+    expect((await call("delete", `${anna.id}/deletion`)).status).toBe(200);
+    expect((await login()).status).toBe(200);
+  });
+
+  it("erases for good only after 14 days, only this account", async () => {
+    await addWorkout(anna, "COMPLETED");
+    await addWorkout(other, "COMPLETED");
+    expect((await call("delete", anna.id, confirm())).status).toBe(409);
+    await call("post", `${anna.id}/deletion`, confirm());
+    expect((await call("delete", anna.id, confirm())).status).toBe(409);
+    await prisma.user.update({ where: { id: anna.id }, data: { deletionRequestedAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000) } });
+    expect((await call("delete", anna.id, { ...confirm(), password: "zle" })).status).toBe(403);
+    expect((await call("delete", anna.id, confirm())).status).toBe(200);
+    expect(await prisma.user.count({ where: { id: anna.id } })).toBe(0);
+    expect(await prisma.workout.findMany({ select: { userId: true } })).toEqual([{ userId: other.id }]);
+    expect(await prisma.adminLog.count({ where: { action: "ACCOUNT_DELETED", subjectUserId: anna.id } })).toBe(1);
+  });
+
+  it("never touches an admin's account, also the admin's own", async () => {
+    const second = await createTestUser({ isAdmin: true });
+    for (const target of [admin, second]) {
+      expect((await call("post", `${target.id}/deletion`, { email: target.email, password: TEST_PASSWORD })).status).toBe(403);
+      expect((await call("post", `${target.id}/logout`)).status).toBe(403);
+    }
+    expect((await call("post", `${anna.id}/logout`, {}, other)).status).toBe(403);
   });
 });

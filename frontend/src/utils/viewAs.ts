@@ -1,0 +1,78 @@
+import { API_BASE } from "@/config/api";
+import { TOUR_SKIPPED, tourStorageKey } from "./tour";
+
+/**
+ * "Zobacz jak ta osoba" (ADR 110): the whole app in one page load as another person, read only. Imported before everything
+ * else in main.tsx. The page gets its own empty storage, so nothing of the admin's on this device is read or overwritten,
+ * and one `fetch` that names the person and answers every change by itself. The server checks all of it again.
+ */
+const PARAM = "podglad";
+const OPEN_PANEL = "gymgate-open-admin";
+const TOKEN_KEY = "gymgate_token";
+const VIEW_DB = "gymgate_view";
+
+const asked = typeof location === "undefined" ? null : new URLSearchParams(location.search).get(PARAM);
+/** The person looked at; null = the app as usual. */
+export const viewedUserId = asked && /^[0-9a-f-]{36}$/i.test(asked) ? asked : null;
+
+export const DB_NAME = viewedUserId ? VIEW_DB : "gymgate_db";
+
+export const openView = (userId: string) => location.assign(`/?${PARAM}=${userId}`);
+
+/** Back to the panel, as oneself. */
+export const leaveView = () => {
+  sessionStorage.setItem(OPEN_PANEL, "1");
+  location.replace("/");
+};
+
+/** True once, on the page load after `leaveView`. */
+export const returnsToPanel = (): boolean => {
+  const back = !viewedUserId && sessionStorage.getItem(OPEN_PANEL) !== null;
+  if (back) {
+    sessionStorage.removeItem(OPEN_PANEL);
+    indexedDB.deleteDatabase(VIEW_DB);
+  }
+  return back;
+};
+
+const memoryStorage = (entries: [string, string][]): Storage => {
+  const map = new Map(entries);
+  return {
+    get length() {
+      return map.size;
+    },
+    key: (i) => [...map.keys()][i] ?? null,
+    getItem: (k) => map.get(k) ?? null,
+    setItem: (k, v) => void map.set(k, String(v)),
+    removeItem: (k) => void map.delete(k),
+    clear: () => map.clear(),
+  };
+};
+
+export function startView(userId: string) {
+  const real = window.localStorage;
+  const kept = Object.keys(real).filter((k) => k === TOKEN_KEY || /theme|system/i.test(k));
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    // The tutorial would cover the view.
+    value: memoryStorage([...kept.map((k): [string, string] => [k, real.getItem(k)!]), [tourStorageKey(userId), JSON.stringify(TOUR_SKIPPED)]]),
+  });
+  indexedDB.deleteDatabase(VIEW_DB);
+
+  const send = window.fetch.bind(window);
+  window.fetch = async (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (!url.startsWith(`${API_BASE}/api/`)) return send(input, init);
+    if ((init?.method ?? "GET") !== "GET") {
+      return new Response(JSON.stringify({ success: false, error: "To tylko podgląd. Tu niczego nie zmienisz." }), { status: 403, headers: { "Content-Type": "application/json" } });
+    }
+    const headers = new Headers(init?.headers);
+    headers.set("X-View-As", userId);
+    const response = await send(url, { ...init, headers });
+    // The admin's session or the hour of the view is over: without this the app would show the sign-in screen as nobody.
+    if (response.status === 401 || (response.status === 403 && url.endsWith("/auth/me"))) leaveView();
+    return response;
+  };
+}
+
+if (viewedUserId) startView(viewedUserId);

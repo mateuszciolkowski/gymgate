@@ -1,11 +1,16 @@
 import type { Prisma } from "@prisma/client";
-import { NotFoundError } from "../../common/errors.js";
+import { BadRequestError, ConflictError, ForbiddenError, NotFoundError } from "../../common/errors.js";
+import { renderMailHtml, sendMailInBackground } from "../../common/mailer.js";
+import { BUILT_IN_USER_ID } from "../../config/constants.js";
+import { runInUserTx } from "../../config/txContext.js";
+import { requestPasswordReset, requirePassword, sendEmailChange as mailEmailChange } from "../auth/auth.account.service.js";
+import { eraseAccount } from "../auth/auth.service.js";
 import { completedWorkouts, planNames } from "../coach/coach.repository.js";
 import type { PublishDto } from "../coach/coach.schema.js";
 import { deletePlanAs, plansForEditor, publishPlanAs, setActivePlanAs, type PlanEditor } from "../coach/coach.service.js";
 import * as repo from "./admin.repository.js";
 
-/** Admin panel (ADR 107, 108): looking at people and changing their plans. Both leave an entry in the log. */
+/** Admin panel (ADR 107, 108, 110): looking at people, changing their plans and accounts. Everything leaves an entry in the log. */
 
 const MAX_USERS = 200;
 const MAX_LOG = 200;
@@ -65,6 +70,98 @@ const asAdmin = (adminId: string, userId: string): PlanEditor => ({
 export const publishPlan = (adminId: string, userId: string, dto: PublishDto) => publishPlanAs(asAdmin(adminId, userId), userId, dto);
 export const setActivePlan = (adminId: string, userId: string, planKey: string) => setActivePlanAs(asAdmin(adminId, userId), userId, planKey);
 export const deletePlan = (adminId: string, userId: string, planKey: string) => deletePlanAs(asAdmin(adminId, userId), userId, planKey);
+
+// ---- the account (ADR 110) --------------------------------------------------------
+
+/** Time to take a deletion back; the final step is refused earlier. */
+const DELETION_WAIT_MS = 14 * 24 * 60 * 60 * 1000;
+
+/** Opens "Zobacz jak ta osoba": the middleware lets the admin read as this person only after this entry. */
+export const startView = async (adminId: string, userId: string) => {
+  if (!(await repo.findUser(userId))) throw new NotFoundError("Nie ma takiego konta");
+  await repo.addLog(adminId, userId, "VIEWED");
+};
+
+/** An admin changes their own account in Ustawienia, and never another admin's. */
+const findPerson = async (adminId: string, userId: string) => {
+  const person = await repo.findUser(userId);
+  if (!person) throw new NotFoundError("Nie ma takiego konta");
+  if (person.isAdmin || userId === adminId || userId === BUILT_IN_USER_ID) throw new ForbiddenError("Konta administratora nie zmienisz w panelu");
+  return person;
+};
+
+/** The change and its entry, both or none. */
+const changeAccount = (adminId: string, userId: string, action: string, data: Parameters<typeof repo.updateAccount>[1], endSessions = false, details?: Prisma.InputJsonValue) =>
+  runInUserTx(userId, async () => {
+    await repo.updateAccount(userId, data, endSessions);
+    await repo.addLog(adminId, userId, `ACCOUNT_${action}`, details);
+  });
+
+export const renameUser = async (adminId: string, userId: string, { password, firstName, lastName }: { password: string; firstName: string; lastName: string }) => {
+  const before = await findPerson(adminId, userId);
+  await requirePassword(adminId, password);
+  await changeAccount(adminId, userId, "RENAMED", { firstName, lastName }, false, {
+    before: `${before.firstName} ${before.lastName}`.trim(),
+    after: `${firstName} ${lastName}`.trim(),
+  });
+};
+
+/** The address changes only when the person opens the link sent to the new one. */
+export const sendEmailChange = async (adminId: string, userId: string, { password, newEmail }: { password: string; newEmail: string }) => {
+  const person = await findPerson(adminId, userId);
+  await requirePassword(adminId, password);
+  if (newEmail.toLowerCase() === person.email.toLowerCase()) throw new BadRequestError("To jest obecny adres e-mail tego konta");
+  await mailEmailChange(person, newEmail);
+  await repo.addLog(adminId, userId, "ACCOUNT_EMAIL_LINK");
+};
+
+export const sendPasswordLink = async (adminId: string, userId: string) => {
+  const person = await findPerson(adminId, userId);
+  await requestPasswordReset(person.email);
+  await repo.addLog(adminId, userId, "ACCOUNT_PASSWORD_LINK");
+};
+
+export const logoutEverywhere = async (adminId: string, userId: string) => {
+  await findPerson(adminId, userId);
+  await changeAccount(adminId, userId, "LOGGED_OUT", {}, true);
+};
+
+const confirmDeletion = async (adminId: string, userId: string, { email, password }: { email: string; password: string }) => {
+  const person = await findPerson(adminId, userId);
+  if (email.toLowerCase() !== person.email.toLowerCase()) throw new BadRequestError("To nie jest e-mail tego konta");
+  await requirePassword(adminId, password);
+  return person;
+};
+
+/** First step: the person cannot sign in, nothing is erased. */
+export const requestDeletion = async (adminId: string, userId: string, confirmation: { email: string; password: string }) => {
+  const person = await confirmDeletion(adminId, userId, confirmation);
+  if (person.deletionRequestedAt) throw new ConflictError("To konto już czeka na usunięcie");
+  await changeAccount(adminId, userId, "DELETION_REQUESTED", { deletionRequestedAt: new Date() }, true);
+  const lines = ["Administrator GymGate zablokował Twoje konto i oznaczył je do usunięcia. Dane możemy usunąć najwcześniej za 14 dni.", "Jeśli to pomyłka albo chcesz dostać kopię swoich danych, napisz na adres kontaktowy podany w Regulaminie."];
+  sendMailInBackground({
+    to: person.email,
+    subject: "GymGate: konto czeka na usunięcie",
+    text: `Cześć ${person.firstName},\n\n${lines.join("\n\n")}`,
+    html: renderMailHtml({ heading: "Konto czeka na usunięcie", paragraphs: [`Cześć ${person.firstName},`, ...lines] }),
+  });
+};
+
+export const cancelDeletion = async (adminId: string, userId: string) => {
+  const person = await findPerson(adminId, userId);
+  if (!person.deletionRequestedAt) throw new ConflictError("To konto nie czeka na usunięcie");
+  await changeAccount(adminId, userId, "DELETION_CANCELLED", { deletionRequestedAt: null });
+};
+
+/** Last step, by hand: nothing erases an account by itself. */
+export const deleteForGood = async (adminId: string, userId: string, confirmation: { email: string; password: string }) => {
+  const person = await confirmDeletion(adminId, userId, confirmation);
+  if (!person.deletionRequestedAt || Date.now() - person.deletionRequestedAt.getTime() < DELETION_WAIT_MS) {
+    throw new ConflictError("Konto można usunąć dopiero po 14 dniach od zablokowania");
+  }
+  await repo.addLog(adminId, userId, "ACCOUNT_DELETED");
+  await eraseAccount(person);
+};
 
 export const listLog = async () => {
   const entries = await repo.findLog(MAX_LOG);

@@ -1,3 +1,5 @@
+// First: it may swap the storage and fetch every other module uses.
+import "./utils/viewAs";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 

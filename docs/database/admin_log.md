@@ -7,8 +7,8 @@ Purpose: One row is one thing an admin did in the admin panel (#419, ADR 107).
 - `id` — UUID.
 - `adminUserId` — who did it (`users.id`, no foreign key).
 - `subjectUserId` — whose account it was (`users.id`, no foreign key).
-- `action` — `OPENED` = looked at the person's plans and workouts; `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED`, `PLAN_DELETED` = changed a plan (ADR 108).
-- `details` — `{ planName, before, after }` of a plan change: its days with their exercises. NULL for `OPENED` and after the person's account is deleted.
+- `action` — `OPENED` = looked at the person's plans and workouts; `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED`, `PLAN_DELETED` = changed a plan (ADR 108); `VIEWED` = saw the app as the person; `ACCOUNT_*` = renamed, sent an e-mail or password link, ended sessions, blocked, restored or deleted the account (ADR 110).
+- `details` — `{ planName, before, after }` of a plan change: its days with their exercises; `{ before, after }` names of a rename. NULL for other actions and after the person's account is deleted.
 - `createdAt` — when.
 
 ## Invariants
@@ -32,8 +32,8 @@ Cel: Jeden wiersz to jedna rzecz, którą admin zrobił w panelu admina (#419, A
 - `id` — UUID.
 - `adminUserId` — kto to zrobił (`users.id`, bez klucza obcego).
 - `subjectUserId` — na czyim koncie (`users.id`, bez klucza obcego).
-- `action` — `OPENED` = obejrzał plany i treningi tej osoby; `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED`, `PLAN_DELETED` = zmienił plan (ADR 108).
-- `details` — `{ planName, before, after }` zmiany planu: jego dni z ćwiczeniami. NULL dla `OPENED` i po usunięciu konta tej osoby.
+- `action` — `OPENED` = obejrzał plany i treningi tej osoby; `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED`, `PLAN_DELETED` = zmienił plan (ADR 108); `VIEWED` = zobaczył aplikację jak ta osoba; `ACCOUNT_*` = zmienił imię, wysłał link do e-maila lub hasła, zakończył sesje, zablokował, przywrócił albo usunął konto (ADR 110).
+- `details` — `{ planName, before, after }` zmiany planu: jego dni z ćwiczeniami; `{ before, after }` przy zmianie imienia. NULL dla innych akcji i po usunięciu konta tej osoby.
 - `createdAt` — kiedy.
 
 ## Niezmienniki

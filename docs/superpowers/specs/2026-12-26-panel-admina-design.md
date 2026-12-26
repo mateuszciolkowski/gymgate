@@ -1,6 +1,6 @@
 # Panel admina: plan (#419)
 
-Status: etapy 1 (ADR 107) i 2 (ADR 108) zbudowane, etapy 3–5 czekają na zgodę właściciela.
+Status: wszystkie etapy zbudowane (ADR 107, 108, 110). Inaczej niż w planie: waga i notatki są ukryte zawsze, bez „Pokaż”; gotowych planów i ćwiczeń nie da się ukryć; admin nie dostaje pliku z danymi osoby.
 
 ## Po co
 
