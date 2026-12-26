@@ -12,17 +12,21 @@ import { loadWeightUnit } from "@/utils/weightUnitStore";
 import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
-import { StarterPlanCard } from "./StarterPlanCard";
+import { FirstStepsCard } from "./FirstStepsCard";
+import { PlanMatchCard } from "./PlanMatchCard";
 import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 import { useStatsUnit } from "@/utils/weightUnitStore";
+import { useFirstSteps } from "../useFirstSteps";
 
 interface HomeScreenProps {
   onSelectWorkout: (workoutId: string) => void;
   /** Opens the new-workout sheet (the "Trenuj" flow). */
   onNewWorkout: () => void;
   onStartPlan: (plan: WorkoutPlan) => void;
+  /** Saves a built-in plan as the user's own, active one (ADR 100); false when it failed. */
+  onChoosePlan: (firstDay: WorkoutPlan) => Promise<boolean>;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
   /** "Trener zmienił Twój plan" (ADR 079). */
@@ -59,10 +63,10 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
- * starter plan or the favourite plans; then the
+ * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then the
  * achievements with today's weight and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onOpenPlans, coachNews }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -76,9 +80,17 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   );
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
+  // The plan is saved day by day: the survey stays until all of it is there, also after a failure, so it can be tried again.
+  const [choosing, setChoosing] = useState<"saving" | "failed" | null>(null);
+  const choosePlan = async (firstDay: WorkoutPlan) => {
+    setChoosing("saving");
+    setChoosing((await onChoosePlan(firstDay)) ? null : "failed");
+  };
+  const tutorial = useFirstSteps(user?.id, ownPlans.length > 0 && choosing === null, workouts);
   const active = useMemo(
-    () => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey),
-    [plans, user?.id, user?.activePlanKey],
+    () => activeGroup(ownPlans, user?.activePlanKey),
+    [ownPlans, user?.activePlanKey],
   );
   const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
@@ -124,13 +136,13 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
             </p>
           )}
         </section>
-      ) : active ? (
+      ) : active && !choosing ? (
         <section className="mb-6" data-testid="active-plan">
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
         </section>
-      ) : workouts.length === 0 ? (
+      ) : ownPlans.length === 0 || choosing ? (
         <div className="mb-6">
-          <StarterPlanCard plans={plans} onStart={onStartPlan} onEmptyWorkout={onNewWorkout} />
+          <PlanMatchCard plans={plans} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} />
         </div>
       ) : (
         <>
@@ -157,6 +169,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </>
       )}
 
+      {tutorial.steps && <FirstStepsCard steps={tutorial.steps} onSkip={tutorial.skip} />}
       </div>
 
       <div>

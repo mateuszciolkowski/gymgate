@@ -64,7 +64,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 055 | [No Community Plans: Clients Show Only Own and Built-in Plans](055-no-community-plans.md) |
 | 056 | [A Start Tab Opens the App: Summary, Quick Start and Quiet Hints](056-start-tab-home-screen.md) |
 | 057 | [Treningi Holds Historia and Statystyki Behind One Switch](057-trainings-holds-history-and-stats.md) |
-| 058 | [Built-in Plans Are Templates With an Audience; Users Always Train Their Own Copy](058-built-in-plans-are-templates.md) |
+| 058 | [Built-in Plans Are Templates With an Audience; Users Always Train Their Own Copy](058-built-in-plans-are-templates.md) (the one-tap start changed by 100) |
 | 059 | [Start Quick Start Shows Favourite Plans Only](059-quick-start-favourites-only.md) (partly supersedes 056) |
 | 060 | [Every Plan Has a "Dla kogo" Option in the Plan Form](060-plan-audience-in-form.md) (resolves OQ-5, partly supersedes 058) |
 | 061 | [The "Waga" tile asks for today's weight; without tracking it is an optional pick](061-weight-tile-highlight-and-optional-pick.md) (partly supersedes 053 and 056) |
@@ -106,8 +106,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 097 | [The exercise card says what to add today, then stays short](097-progress-tip-on-the-exercise-card.md) (supersedes 047, 041 and 096 in part) |
 | 098 | [Nothing is offered after today's workout](098-nothing-offered-after-todays-workout.md) (partly supersedes 076) |
 | 099 | [Built-in content reaches the shared database by script; seeds are local only](099-built-in-content-by-script-seeds-local-only.md) |
+| 100 | [A short survey picks the plan; "Pierwsze kroki" leads through the first workout](100-plan-survey-and-first-steps.md) |
 
-Next free number: 100
+Next free number: 101
 
 ---
 
@@ -179,7 +180,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 055 | [Bez planów społeczności: klienci pokazują tylko plany własne i wbudowane](055-no-community-plans.md) |
 | 056 | [Zakładka Start otwiera aplikację: podsumowanie, szybki start i ciche podpowiedzi](056-start-tab-home-screen.md) |
 | 057 | [Treningi mają Historię i Statystyki za jednym przełącznikiem](057-trainings-holds-history-and-stats.md) |
-| 058 | [Plany wbudowane to szablony z odbiorcą; użytkownik zawsze trenuje na własnej kopii](058-built-in-plans-are-templates.md) |
+| 058 | [Plany wbudowane to szablony z odbiorcą; użytkownik zawsze trenuje na własnej kopii](058-built-in-plans-are-templates.md) (start jednym dotknięciem zmienia 100) |
 | 059 | [Szybki start na Start pokazuje tylko ulubione plany](059-quick-start-favourites-only.md) (częściowo zastępuje 056) |
 | 060 | [Każdy plan ma opcję „Dla kogo” w formularzu planu](060-plan-audience-in-form.md) (rozstrzyga OQ-5, częściowo zastępuje 058) |
 
@@ -222,5 +223,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 097 | [Karta ćwiczenia mówi, co dziś dołożyć, a potem mówi krótko](097-progress-tip-on-the-exercise-card.md) (częściowo zastępuje 047, 041 i 096) |
 | 098 | [Po dzisiejszym treningu nic nie jest proponowane](098-nothing-offered-after-todays-workout.md) (częściowo zastępuje 076) |
 | 099 | [Gotowe treści trafiają do wspólnej bazy skryptem; seedy działają tylko lokalnie](099-built-in-content-by-script-seeds-local-only.md) |
+| 100 | [Krótka ankieta dobiera plan, a „Pierwsze kroki” prowadzą przez pierwszy trening](100-plan-survey-and-first-steps.md) |
 
-Następny wolny numer: 100
+Następny wolny numer: 101

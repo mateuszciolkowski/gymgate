@@ -53,7 +53,7 @@ appId: com.gymgate.app
     visible: "Brak ukończonych treningów"
     timeout: 30000
 - assertVisible:
-    id: "starter-plan"
+    id: "plan-match"
 - tapOn:
     id: "top-menu"
 - tapOn:

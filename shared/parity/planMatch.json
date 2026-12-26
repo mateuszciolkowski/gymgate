@@ -1,0 +1,327 @@
+{
+ "description": "The plan survey on Start (ADR 100). planQuestions(answers): the questions asked, in order; days only for the experienced (a beginner gets the same plan either way), focus only for women. matchPlans(answers): names of the built-in plans offered, best first; a skipped answer counts as new, 2-3 days, whole body. offeredPlans(plans, answers): those plans' days among the built-in plans on the device.",
+ "questions": [
+  {
+   "name": "first the plan's version",
+   "answers": {},
+   "expected": [
+    "who",
+    "level",
+    "days"
+   ]
+  },
+  {
+   "name": "a beginner is not asked about days: the plan would be the same",
+   "answers": {
+    "who": "men",
+    "level": "new"
+   },
+   "expected": [
+    "who",
+    "level"
+   ]
+  },
+  {
+   "name": "experienced men",
+   "answers": {
+    "who": "men",
+    "level": "experienced"
+   },
+   "expected": [
+    "who",
+    "level",
+    "days"
+   ]
+  },
+  {
+   "name": "women also pick the focus",
+   "answers": {
+    "who": "women",
+    "level": "new"
+   },
+   "expected": [
+    "who",
+    "level",
+    "focus"
+   ]
+  },
+  {
+   "name": "experienced women",
+   "answers": {
+    "who": "women",
+    "level": "experienced"
+   },
+   "expected": [
+    "who",
+    "level",
+    "days",
+    "focus"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "men, starting",
+   "answers": {
+    "who": "men",
+    "level": "new"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, starting: the days do not matter",
+   "answers": {
+    "who": "men",
+    "level": "new",
+    "days": "5-6"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, level and days skipped: as for a beginner",
+   "answers": {
+    "who": "men"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, days skipped",
+   "answers": {
+    "who": "men",
+    "level": "experienced"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 2-3 days",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "2-3"
+   },
+   "expected": [
+    "FBW Mężczyzna",
+    "Push-pull-legs Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 4 days",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "4"
+   },
+   "expected": [
+    "Góra/dół Mężczyzna",
+    "FBW Mężczyzna"
+   ]
+  },
+  {
+   "name": "men, experienced, 5-6 days",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6"
+   },
+   "expected": [
+    "Push-pull-legs Mężczyzna",
+    "Góra/dół Mężczyzna"
+   ]
+  },
+  {
+   "name": "women, starting, whole body",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Kobieta",
+    "Góra/dół Kobieta"
+   ]
+  },
+  {
+   "name": "women, starting, glutes",
+   "answers": {
+    "who": "women",
+    "level": "new",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Pośladki i całe ciało Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, glutes, 2-3 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Pośladki i całe ciało Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, glutes, 4 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "4",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, glutes, 5-6 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "glutes"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, whole body, 2-3 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "2-3",
+    "focus": "all"
+   },
+   "expected": [
+    "FBW Kobieta",
+    "Pośladki i całe ciało Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, whole body, 4 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "4",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  },
+  {
+   "name": "women, experienced, whole body, 5-6 days",
+   "answers": {
+    "who": "women",
+    "level": "experienced",
+    "days": "5-6",
+    "focus": "all"
+   },
+   "expected": [
+    "Góra/dół Kobieta",
+    "FBW Kobieta"
+   ]
+  }
+ ],
+ "plans": [
+  {
+   "id": "fb",
+   "name": "FBW Mężczyzna - Trening B",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "Trening B",
+   "dayOrder": 1
+  },
+  {
+   "id": "fa",
+   "name": "FBW Mężczyzna - Trening A",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "Trening A",
+   "dayOrder": 0
+  },
+  {
+   "id": "ga",
+   "name": "Góra/dół Mężczyzna - Góra A",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Mężczyzna",
+   "programName": "Góra/dół Mężczyzna",
+   "dayName": "Góra A",
+   "dayOrder": 0
+  },
+  {
+   "id": "mine",
+   "name": "Push-pull-legs Mężczyzna - Push",
+   "isPublic": false,
+   "creatorUserId": "u1",
+   "programId": "own",
+   "programName": "Push-pull-legs Mężczyzna",
+   "dayName": "Push",
+   "dayOrder": 0
+  }
+ ],
+ "offered": [
+  {
+   "name": "both plans with their days in order",
+   "answers": {
+    "who": "men",
+    "level": "new"
+   },
+   "expected": [
+    [
+     "fa",
+     "fb"
+    ],
+    [
+     "ga"
+    ]
+   ]
+  },
+  {
+   "name": "a plan not on the device is left out; the user's own copy is not offered",
+   "answers": {
+    "who": "men",
+    "level": "experienced",
+    "days": "5-6"
+   },
+   "expected": [
+    [
+     "ga"
+    ]
+   ]
+  },
+  {
+   "name": "none of the two there: nothing",
+   "answers": {
+    "who": "women",
+    "level": "new"
+   },
+   "expected": []
+  }
+ ]
+}

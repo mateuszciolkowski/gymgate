@@ -25,10 +25,10 @@ interface StartDeps {
 }
 
 /**
- * The user's own copy of the starter day, with every other day of its plan (ADR 076). A retry after a failure adds only
+ * The user's own copy of a built-in day, with every other day of its plan (ADR 076); also "Wybieram ten plan" (ADR 100). A retry after a failure adds only
  * the missing days to the copy already there. A single copied day (ADR 058) is reused as it is.
  */
-async function ownStarterDay(template: WorkoutPlan, { plans, userId, duplicatePlan, activePlanKey, setActivePlanKey }: CopyDeps): Promise<WorkoutPlan> {
+export async function copyBuiltInPlan(template: WorkoutPlan, { plans, userId, duplicatePlan, activePlanKey, setActivePlanKey }: CopyDeps): Promise<WorkoutPlan> {
   const own = plans.filter((p) => p.creatorUserId === userId);
   const programName = template.programName;
   const mine = programName ? own.filter((p) => p.programId && p.programName === programName) : [];
@@ -64,7 +64,7 @@ let starting: Promise<string> | null = null;
 async function start(template: WorkoutPlan, { activeWorkout, createWorkout, copy }: StartDeps): Promise<string> {
   if (activeWorkout && activeWorkout.status !== "COMPLETED") return activeWorkout.id;
   // A built-in plan is a template: the workout runs on the user's own copy.
-  const plan = copy && template.creatorUserId === null ? await ownStarterDay(template, copy) : template;
+  const plan = copy && template.creatorUserId === null ? await copyBuiltInPlan(template, copy) : template;
   const created = await createWorkout({
     workoutName: planLabel(plan),
     workoutDate: new Date().toISOString(),

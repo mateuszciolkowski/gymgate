@@ -30,7 +30,7 @@ import {
   useOfflinePhotos,
 } from "@/features/exercises";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
-import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
+import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { LoadingData } from "./LoadingData";
@@ -332,17 +332,29 @@ export function AuthenticatedApp({
   // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
   // is opened instead of starting a second one. Default date = now, no gym.
   // A built-in plan (the starter card) is a template: the workout runs on the user's own copy (ADR 058).
+  const copyDeps = { plans, userId: authUser?.id ?? "", duplicatePlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey };
   const handleStartFromPlan = async (plan: WorkoutPlan) => {
     try {
       const id = await startWorkoutFromPlan(plan, {
         activeWorkout: activeWorkout ?? null,
         createWorkout,
-        copy: { plans, userId: authUser?.id ?? "", duplicatePlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey },
+        copy: copyDeps,
       });
       setSelectedWorkoutId(id);
       setScreen("workout-detail");
     } catch (error) {
       showToast(startError(error));
+    }
+  };
+
+  // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.
+  const handleChoosePlan = async (firstDay: WorkoutPlan) => {
+    try {
+      await copyBuiltInPlan(firstDay, copyDeps);
+      return true;
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
+      return false;
     }
   };
 
@@ -582,6 +594,7 @@ export function AuthenticatedApp({
             }}
             onNewWorkout={handleAddWorkoutClick}
             onStartPlan={(plan) => void handleStartFromPlan(plan)}
+            onChoosePlan={handleChoosePlan}
             onOpenPlans={() => changeTab("plans")}
             coachNews={<PlanChangedCard {...coachNews} />}
           />

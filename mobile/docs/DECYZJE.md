@@ -438,3 +438,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-143 (2026-12-25) Zdjęcia ćwiczenia obok siebie na szerokim ekranie, tylko PWA.** Właściciel poprosił. Od 768 px szerokości okno jest szersze, a pozycja startowa i końcowa stoją obok siebie; na telefonie w obu klientach zostają jedna pod drugą. Przy okazji „Odśwież” przy nowej wersji PWA zawsze przeładowuje stronę; apka aktualizuje się przez sklep, więc nie ma tu odpowiednika.
 
 **D-144 (2026-12-25) Po dzisiejszym treningu Start nie proponuje kolejnego (#526, ADR 098).** Oba klienty: „Trening zrobiony” i „Następnym razem: <dzień>” zamiast przycisku startu, także po treningu spoza planu. „Trenuj” dalej zaczyna nowy, a zalecany dzień nazywa się tam „Następny”.
+
+**D-145 (2026-12-26) Ankieta dobiera plan, a „Pierwsze kroki” prowadzą nową osobę (ADR 100).** Właściciel poprosił. Oba klienty działają tak samo. Od siebie: (1) o liczbę dni pytamy tylko osoby z doświadczeniem, bo początkującym i tak pasuje FBW; (2) wybór planu nie zaczyna treningu, żeby osoba mogła go najpierw obejrzeć. Tylko apka: samouczek czeka na pierwszą synchronizację, żeby nie mignął na nowym telefonie komuś, kto ma już treningi.

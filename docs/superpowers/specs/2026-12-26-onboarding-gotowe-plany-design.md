@@ -100,11 +100,11 @@ Wszystkie ćwiczenia są już w bazie. Kolejność jak w tabeli.
 
 Zastępuje kartę „Zacznij z gotowego planu” w obu klientach. Pokazuje się osobie, która nie ma ani jednego własnego planu, także gdy ma już treningi.
 
-1. „Nie masz jeszcze planu. Pomóż nam dopasować plan do Ciebie.” Przycisk „Dobierz plan”, niżej „Zobacz gotowe plany” i „Pusty trening”.
-2. Pytania, po jednym na ekranie, z „Wstecz” i „Pomiń”:
+1. „Nie masz jeszcze planu. Pomóż nam dopasować plan do Ciebie.” Przycisk „Dobierz plan”, niżej „Gotowe plany” i „Pusty trening”.
+2. Pytania, po jednym na ekranie, z „Wstecz” i „Pomiń” (bez „Pomiń” przy pierwszym):
    - Plan damski czy męski?
-   - Ile dni w tygodniu chcesz trenować? 2–3, 4, 5–6
-   - Jak długo trenujesz? Zaczynam, Mam już doświadczenie
+   - Jak długo trenujesz? Dopiero zaczynam, Mam już doświadczenie
+   - Ile dni w tygodniu chcesz trenować? 2–3, 4, 5–6 (tylko z doświadczeniem, bo początkującym i tak nie zmienia planu)
    - Na czym Ci najbardziej zależy? Całe ciało, Pośladki (tylko przy planie damskim)
 3. „Proponuję Ci ten plan”: nazwa, liczba dni, jedno zdanie dlaczego, lista dni z ćwiczeniami. Pod spodem drugi pasujący plan.
 4. „Wybieram ten plan” zapisuje cały plan jako własny i ustawia go jako aktywny. Treningu nie zaczyna: Start pokazuje wtedy pierwszy dzień z „Zacznij”.

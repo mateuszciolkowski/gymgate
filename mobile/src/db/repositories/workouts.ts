@@ -128,6 +128,11 @@ export function getActiveWorkoutId(db: Db): string | null {
   return id;
 }
 
+/** Whether the user has ever finished a workout, without reading the whole history. */
+export function hasFinishedWorkout(db: Db): boolean {
+  return db.select({ id: workouts.id }).from(workouts).where(eq(workouts.status, "COMPLETED")).limit(1).get() !== undefined;
+}
+
 export function getActiveWorkout(db: Db): Workout | null {
   const id = getActiveWorkoutId(db);
   return id ? getWorkout(db, id) : null;

@@ -1,3 +1,4 @@
+import { firstStepsStorageKey, parseSkippedSteps, type FirstStepId } from "./firstSteps";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
@@ -55,6 +56,13 @@ export const loadWeightStep = (): number => parseWeightStep(localStorage.getItem
 
 export function saveWeightStep(step: number): void {
   localStorage.setItem(WEIGHT_STEP_STORAGE_KEY, String(step));
+}
+
+/** Skipped steps of "Pierwsze kroki" (ADR 100), on the device, per account. */
+export const loadSkippedSteps = (userId: string): FirstStepId[] => parseSkippedSteps(localStorage.getItem(firstStepsStorageKey(userId)));
+
+export function saveSkippedSteps(userId: string, ids: readonly FirstStepId[]): void {
+  localStorage.setItem(firstStepsStorageKey(userId), JSON.stringify(ids));
 }
 
 /** Body drawing of the muscle map (#147), on the device. */

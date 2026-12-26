@@ -4,6 +4,6 @@ export const PlansScreen = lazyScreen(() => import("./components/PlansScreen").t
 export const PlanEditScreen = lazyScreen(() => import("./components/PlanEditScreen").then((m) => m.PlanEditScreen));
 export const PlanFormScreen = lazyScreen(() => import("./components/PlanFormScreen").then((m) => m.PlanFormScreen));
 export * from "./planDraft";
-export { startWorkoutFromPlan } from "./startFromPlan";
+export { copyBuiltInPlan, startWorkoutFromPlan } from "./startFromPlan";
 export { planVersionLabel, workoutPlanVersionOf } from "./planVersion";
 export const PlanWorkspace = lazyScreen(() => import("./components/PlanWorkspace").then((m) => m.PlanWorkspace));

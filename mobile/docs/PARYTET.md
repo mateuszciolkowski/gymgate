@@ -905,3 +905,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DN. Start po dzisiejszym treningu (ADR 098)
 
 - [~] DN1 Po ukończonym dziś treningu, z planu albo nie, Start pokazuje „Trening zrobiony” i następny dzień planu, bez przycisku startu; w „Nowy trening” i na karcie planu „Następny” zamiast „Dziś” — `trainedToday`, fixture `workoutDates.json`, `HomeScreen.test.tsx` w obu klientach; apka na urządzeniu niesprawdzona
+
+## DO. Ankieta planu i „Pierwsze kroki” (ADR 100)
+
+- [~] DO1 Bez własnego planu Start zadaje 2–4 pytania i proponuje gotowy plan oraz drugi; „Wybieram ten plan” zapisuje cały plan jako własny i aktywny, bez startu treningu (zastępuje AO1) — fixture `planMatch.json`, `PlanMatchCard.test.tsx`, `HomeScreen.test.tsx` w obu klientach; PWA przeklikana, apka na urządzeniu niesprawdzona
+- [~] DO2 „Pierwsze kroki” na Starcie i podpowiedź na ekranie treningu; pominięcie kroku i całości zostaje na urządzeniu; po pierwszym zakończonym treningu znika — fixture `firstSteps.json`, `HomeScreen.test.tsx`, `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka); PWA przeklikana, apka na urządzeniu niesprawdzona

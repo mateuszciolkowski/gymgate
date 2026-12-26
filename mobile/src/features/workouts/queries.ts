@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { completedStatsKey, getActiveWorkout, getProfile, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
+import { completedStatsKey, getActiveWorkout, getProfile, hasFinishedWorkout, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { computePreviousSets } from "@/domain/previousSets";
@@ -89,6 +89,10 @@ export function usePlansForNewWorkout(userId: string) {
 
 export function useExercises(active = true) {
   return useDbQuery(useCallback((db: Db) => listExercises(db), []), active);
+}
+
+export function useHasFinishedWorkout(): boolean {
+  return useDbQuery(useCallback((db: Db) => hasFinishedWorkout(db), []));
 }
 
 /** True once the first full pull finished (until then the app shows "pobieranie danych"). */

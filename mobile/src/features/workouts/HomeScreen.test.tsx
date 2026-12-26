@@ -27,22 +27,34 @@ jest.mock("@/providers", () => ({
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useDb: () => ({ userId: "u1" }),
 }));
-const mockData: { workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { workouts: [], plans: [], builtin: [] };
+const mockData: { pulled: boolean; workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { pulled: true, workouts: [], plans: [], builtin: [] };
 jest.mock("./queries", () => ({
   useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: mockData.builtin }),
   usePlansForNewWorkout: () => mockData.plans,
+  useInitialPullDone: () => mockData.pulled,
 }));
 
 const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
 const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 let kv: Map<string, string>;
 
-describe("HomeScreen: the starter plan runs on the user's own copy (#402, ADR 058)", () => {
+describe("HomeScreen: a new user (ADR 100)", () => {
+  const press = (id: string) => fireEvent.press(screen.getByTestId(id));
+  const at = "2026-01-01T00:00:00.000Z";
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date("2026-12-20T12:00:00.000Z") });
-    setProgressionStore({ getItemSync: () => null, setItemSync: () => undefined });
+    const store = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => store.get(k) ?? null, setItemSync: (k, v) => void store.set(k, v) });
     mockData.workouts = [];
     mockData.plans = [];
+    const { ctx } = setupWorld();
+    mockWorld.ctx = ctx;
+    seedExercise(ctx.db, "e1", "Przysiad");
+    ["Trening A", "Trening B"].forEach((dayName, i) => {
+      ctx.db.insert(plans).values({ id: `b${i}`, name: `FBW Mężczyzna - ${dayName}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, programId: "fbw", programName: "FBW Mężczyzna", dayName, dayOrder: i, createdAt: at, updatedAt: at }).run();
+      ctx.db.insert(planItems).values({ id: `pi${i}`, planId: `b${i}`, exerciseId: "e1", orderInPlan: 0 }).run();
+    });
+    mockData.builtin = listPlans(ctx.db, "builtin", "");
   });
   afterEach(() => {
     mockData.builtin = [];
@@ -50,31 +62,47 @@ describe("HomeScreen: the starter plan runs on the user's own copy (#402, ADR 05
     jest.useRealTimers();
   });
 
-  it("'Rozpocznij' copies the built-in plan under its name, starts the workout on the copy, and reuses it next time", async () => {
-    const { ctx } = setupWorld();
-    mockWorld.ctx = ctx;
-    seedExercise(ctx.db, "e1", "Przysiad");
-    const at = "2026-01-01T00:00:00.000Z";
-    ctx.db.insert(plans).values({ id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
-    ctx.db.insert(planItems).values({ id: "pi1", planId: "b1", exerciseId: "e1", orderInPlan: 0 }).run();
-    mockData.builtin = listPlans(ctx.db, "builtin", "");
-    mockRouter.navigate.mockClear();
+  it("the chosen plan becomes the user's own active plan with every day; no workout starts", async () => {
+    const { ctx } = mockWorld;
     await renderThemed(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("starter-men"));
-    await fireEvent.press(screen.getByTestId("starter-start"));
-    const copy = listPlans(ctx.db, "mine", ctx.userId);
-    expect(copy.map((p) => p.name)).toEqual(["FBW Mężczyzna - Trening A"]);
-    expect(listWorkouts(ctx.db).map((w) => w.workoutPlanId)).toEqual([copy[0]!.id]);
-    expect(mockRouter.navigate).toHaveBeenCalled();
+    for (const id of ["start", "men", "new", "choose"]) await press(`plan-match-${id}`);
+    const own = listPlans(ctx.db, "mine", ctx.userId);
+    expect(own.map((p) => p.name).sort()).toEqual(["FBW Mężczyzna - Trening A", "FBW Mężczyzna - Trening B"]);
+    expect(getProfile(ctx.db)?.activePlanKey).toBe(own[0]!.programId);
+    expect(listWorkouts(ctx.db)).toHaveLength(0);
 
-    // A second quick tap opens the same workout.
-    await fireEvent.press(screen.getByTestId("starter-start"));
-    expect(listWorkouts(ctx.db)).toHaveLength(1);
+    mockData.plans = own;
+    await screen.unmount();
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("plan-match")).toBeNull();
+    expect(screen.getByTestId("today-plan")).toBeOnTheScreen();
+    expect(screen.getByTestId("first-step-start-current")).toBeOnTheScreen();
+  });
 
-    deleteWorkout(ctx, listWorkouts(ctx.db)[0]!.id);
-    await fireEvent.press(screen.getByTestId("starter-start"));
-    expect(listWorkouts(ctx.db)).toHaveLength(1);
-    expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(1);
+  it("one step or the whole tutorial can be skipped, and stays skipped", async () => {
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("first-step-plan-current")).toBeOnTheScreen();
+    await press("first-steps-skip");
+    expect(screen.getByTestId("first-step-start-current")).toBeOnTheScreen();
+    await press("first-steps-skip-all");
+    expect(screen.queryByTestId("first-steps")).toBeNull();
+    await screen.unmount();
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("first-steps")).toBeNull();
+  });
+
+  it("the tutorial waits for the first sync, so it does not flash to an old account", async () => {
+    mockData.pulled = false;
+    await renderThemed(<HomeScreen />);
+    mockData.pulled = true;
+    expect(screen.queryByTestId("first-steps")).toBeNull();
+  });
+
+  it("someone with a finished workout and no own plan gets the survey, not the tutorial", async () => {
+    mockData.workouts = [{ ...fixture.hints.workouts.find((w) => w.status === "COMPLETED")!, workoutDate: "2020-01-01T10:00:00.000Z" }];
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("plan-match")).toBeOnTheScreen();
+    expect(screen.queryByTestId("first-steps")).toBeNull();
   });
 });
 

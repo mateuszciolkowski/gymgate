@@ -6,6 +6,7 @@ import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
 import { startFromPlan } from "./startFromPlan";
+import { workouts } from "@/db/schema";
 import { WorkoutScreen } from "./WorkoutScreen";
 
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null }));
@@ -115,6 +116,22 @@ describe("finishing a workout from a plan (ADR 089)", () => {
     await finish();
     expect(getWorkout(db, workout.id)!.status).toBe("COMPLETED");
     expect(screen.getByText("Trening zakończony")).toBeOnTheScreen();
+  });
+});
+
+describe("the tutorial's hint on the workout screen (ADR 100)", () => {
+  it("leads to the first set, then to finishing; not for someone who has finished a workout", async () => {
+    const { db, workout, log } = started();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.getByTestId("first-step-hint")).toHaveTextContent(/podaj ciężar i powtórzenia/);
+    await screen.unmount();
+    log(1, 1);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.getByTestId("first-step-hint")).toHaveTextContent(/Seria zapisana/);
+    await screen.unmount();
+    db.insert(workouts).values({ ...db.select().from(workouts).get()!, id: "old", status: "COMPLETED" }).run();
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    expect(screen.queryByTestId("first-step-hint")).toBeNull();
   });
 });
 
