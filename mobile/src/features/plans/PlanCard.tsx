@@ -9,7 +9,7 @@ import { supersetLabels } from "@/domain/superset";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Button, Icon, IconButton, Modal, useOpenAfterClose } from "@/ui";
+import { Button, Icon, IconButton, Modal, tourTarget, useOpenAfterClose, useTourPress } from "@/ui";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
@@ -132,6 +132,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
   const [openDay, setOpenDay] = useState<string | null>(null);
   const { days, programId, key } = group;
   const first = days[0]!;
+  useTourPress("day", isOpen && !mine ? () => setOpenDay(first.id) : null);
   const today = active ? days.find((d) => d.id === recommendedDayId(days, workouts)) : undefined;
   const favorite = mine && isFavoriteGroup(group);
   const version = programVersion(days);
@@ -195,7 +196,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
       </View>
 
       {isOpen && !mine ? (
-        <View style={styles.main}>
+        <View {...tourTarget("use")} style={styles.main}>
           <Button size="lg" fullWidth testID={`plan-copy-${key}`} onPress={onCopy}>
             Zacznij z tym planem
           </Button>
@@ -223,6 +224,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
               <View key={d.id} testID={`plan-${d.id}`} style={[styles.day, { borderTopColor: c.border }]}>
                 <View style={styles.line}>
                   <Pressable
+                    {...(!mine && d === first && tourTarget("day"))}
                     accessibilityRole="button"
                     accessibilityState={{ expanded: shown }}
                     testID={`plan-toggle-${d.id}`}

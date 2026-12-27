@@ -52,7 +52,7 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
   return (
     <div
       data-testid={`hero-tile-${tile}`}
-      className={`gg-stat gg-hero-tile ${word ? "gg-hero-tile-word" : ""} min-w-0 px-2.5 py-2 text-center flex flex-col items-center justify-center`}
+      className={`gg-stat gg-hero-tile ${word ? "gg-hero-tile-word" : ""} px-1 min-[375px]:px-2.5 py-2 text-center flex flex-col items-center justify-center`}
       style={{
         background: `var(--gg-tile${tile}-bg)`,
         border: "1px solid var(--gg-border)",
@@ -335,7 +335,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                   Zmień
                 </span>
               </span>
-              <span className="flex gap-2">
+              <span className="flex gap-1.5">
                 <HeroTile tile={1} label="Serie" value={String(target.sets)} own={target.custom} />
                 <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
                 <HeroTile tile={3} label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
@@ -371,7 +371,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               role="tab"
               aria-selected={tab === i}
               onClick={() => goTo(i)}
-              className="gg-tab flex-1 min-w-0 min-h-9 px-1 text-label font-bold cursor-pointer transition-all truncate"
+              className="gg-tab flex-auto min-w-0 min-h-9 px-1 text-label font-bold cursor-pointer transition-all truncate"
             >
               {t}
             </button>

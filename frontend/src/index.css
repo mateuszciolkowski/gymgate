@@ -59,9 +59,10 @@
 }
 
 /* "Twoje ustawienia treningowe" tiles: the word tile is wider, except when the theme makes them round plates. */
-.gg-hero-tile { flex: 1 1 0; }
-.gg-hero-tile-word { flex: 1.4 1 0; }
-.talerze-dark .gg-hero-tile, .talerze-light .gg-hero-tile { flex: 1 1 0; border: 0 !important; }
+/* Each tile as wide as its text needs; the word shrinks on a 320 px screen. */
+.gg-hero-tile { flex: 1 1 auto; }
+.gg-hero-tile-word .text-value { font-size: clamp(12px, 3.8vw, 16px); }
+.talerze-dark .gg-hero-tile, .talerze-light .gg-hero-tile { flex: 1 1 0; max-width: 128px; border: 0 !important; }
 .talerze-dark .gg-hero-tile-word .text-value, .talerze-light .gg-hero-tile-word .text-value { font-size: 13px; }
 
 /* ─── SZMARAGD (default, dark emerald) ─── */
@@ -1216,6 +1217,8 @@
 
 html {
   background-color: var(--gg-bg);
+  /* A long name or e-mail breaks instead of leaving its box. */
+  overflow-wrap: break-word;
   transition: background-color 0.25s ease;
 }
 

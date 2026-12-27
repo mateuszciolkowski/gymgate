@@ -127,9 +127,14 @@ export function NewWorkoutSheet() {
 
             <View style={styles.rows}>
               {!active && favorites.length + others.length === 0 ? (
-                <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
-                  Nie masz jeszcze planu. Gotowe czekają w zakładce „Plany”.
-                </Text>
+                <>
+                  <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
+                    Nie masz jeszcze planu.
+                  </Text>
+                  <Button variant="secondary" testID="workout-open-plans" onPress={() => router.dismissTo("/plans")}>
+                    Zobacz gotowe plany
+                  </Button>
+                </>
               ) : null}
               {favorites.map((p) => (
                 <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />

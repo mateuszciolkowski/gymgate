@@ -910,6 +910,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DO1 Bez własnego planu Start zadaje 4 pytania (wersja, staż, dni, priorytet) i proponuje gotowy plan oraz drugi, po jednym dniu na ekranie, każde ćwiczenie w swoim wierszu ze zdjęciem; „Wybieram ten plan” zapisuje cały plan jako własny i aktywny, bez startu treningu (zastępuje AO1) — fixture `planMatch.json`, `PlanMatchCard.test.tsx`, `HomeScreen.test.tsx` w obu klientach; PWA przeklikana, apka na urządzeniu niesprawdzona
 - [~] DO2 Przewodnik podświetla przycisk do wciśnięcia i ten przycisk działa normalnie: zakładki po kolei, potem ankieta, „Rozpocznij trening”, dodanie ćwiczeń, pierwsza seria i „Zakończ trening”; „Pomiń samouczek” kończy całość i zostaje na urządzeniu; sekcja „Samouczek” w Ustawieniach włącza jeden z trzech tematów, także po zakończonych treningach — fixture `tour.json`, `Tour.test.tsx` (PWA), `tour.test.tsx` (apka); PWA przeklikana w 24 motywach, apka na symulatorze iPhone 17 (jeden motyw); Android niesprawdzony
+- [~] DO3 Samouczek „Plany” ma podpowiedź po każdym dotknięciu: trening z planu, „Zacznij z tym planem”, a we własnym planie „Dodaj dzień”, „Dodaj ćwiczenia”, „Zapisz”, „Dodaj kolejny dzień” (ADR 111, rozszerza DO2) — fixture `tour.json`, `Tour.test.tsx` (PWA), `tour.test.tsx` (apka); PWA przeklikana na 320, 375 i 1280 px, apka na symulatorze iPhone 17; Android niesprawdzony
 
 ## DP. „Powtórz” albo „Spróbuj” przed serią (ADR 101)
 

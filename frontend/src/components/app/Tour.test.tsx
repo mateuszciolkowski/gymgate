@@ -20,6 +20,8 @@ function App({ context = fresh, first = "home" }: { context?: TourContext; first
       <p data-testid="tab">{tab}</p>
       {tab === "home" && !context.hasPlan && <button data-tour="plan">Dobierz plan</button>}
       {tab === "plans" && <button data-tour="ready">Gotowe · 6</button>}
+      {tab === "plans" && <button data-tour="day">Trening A</button>}
+      {tab === "plans" && <button data-tour="use">Zacznij z tym planem</button>}
       {tab === "plans" && <button data-tour="create">+ Nowy plan</button>}
       {context.exercises > 0 && <button data-tour="set">Wpisz wynik</button>}
       <BottomNavigation activeTab={tab} onTabChange={setTab} onAddWorkout={startWorkout} />
@@ -81,10 +83,16 @@ describe("the guide (ADR 100)", () => {
     expect([step(), tab()]).toEqual(["plans", "home"]);
     await tap("Plany");
     await tap("Gotowe · 6");
+    expect(step()).toBe("day");
+    await tap("Dalej"); // presses the day for the user, once
+    expect(step()).toBe("use");
+    await tap("Zacznij z tym planem");
     expect(step()).toBe("create");
+    await tap("Dalej");
+    expect(step()).toBe("home");
     expect(screen.queryByRole("button", { name: "Pomiń samouczek" })).toBeNull();
     await tap("Gotowe");
-    expect(step()).toBeNull();
+    expect([step(), tab()]).toEqual([null, "home"]);
     await tap("Poznaj aplikację – samouczek");
     for (let i = 0; i < 4; i++) await tap("Dalej");
     expect([step(), tab()]).toEqual(["train", "home"]);
@@ -109,5 +117,13 @@ describe("the guide (ADR 100)", () => {
     expect(screen.queryByTestId("tour-cover")).toBeNull();
     await tap("Wpisz wynik");
     expect(step()).toBeNull();
+  });
+
+  it("scrolls to a button that lies under the bottom bar", async () => {
+    const reveal = vi.fn();
+    HTMLElement.prototype.scrollIntoView = reveal;
+    render(<App context={{ ...fresh, place: "workout", started: true, active: true, exercises: 1 }} />);
+    await tap("Pomiń samouczek");
+    expect(reveal).toHaveBeenCalledWith({ block: "center" });
   });
 });

@@ -462,3 +462,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-155 (2026-12-26) W treningu jedno ćwiczenie na ekranie, pozostałe w zakładkach na górze (ADR 109).** Oba klienty; prośba właściciela („różne ekrany, a nie że są pod sobą”). Od siebie: superseria to jeden ekran, zakładki zastępują pasek postępu, zakończony trening zostaje listą.
 
 **D-156 (2026-12-26) Reszta panelu admina tylko w PWA (ADR 110).** Podgląd aplikacji jak dana osoba, konta i wspólne siłownie są w przeglądarce (jak D-153). Apka nie wymaga zmian: osoba z zablokowanym kontem dostaje przy logowaniu komunikat z serwera, a otwarta sesja się kończy.
+
+**D-157 (2026-12-27) Samouczek planów prowadzi po każdym dotknięciu (ADR 111) i drugi przegląd aplikacji.** Oba klienty: podpowiedzi przy treningu z planu, „Zacznij z tym planem” i na ekranach własnego planu; „Nowy trening” bez planu ma przycisk „Zobacz gotowe plany”; edycja zakończonego treningu nie dopisuje czasu, którego nikt nie podał. Tylko PWA: zapis w podglądzie „jak dana osoba” jest odrzucany z komunikatem (podgląd jest tylko w PWA, D-156), a nazwy i kafelki mieszczą się na ekranie 320 px.

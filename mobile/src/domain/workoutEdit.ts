@@ -13,12 +13,11 @@ export function durationBetween(start: string, end: string): number {
   return diff < 0 ? diff + 24 * 3600 : diff;
 }
 
-/** Start = time of `createdAt`; end = start + duration. Without data: "12:00" and "13:00". */
+/** Start = time of `createdAt`; end = start + duration (no duration = the same time). Without a start: "12:00" and "13:00". */
 export function initialTimes(createdAt: string | undefined, durationSeconds: number | null | undefined): { start: string; end: string } {
   if (!createdAt) return { start: "12:00", end: "13:00" };
   const created = new Date(createdAt);
-  const end = durationSeconds ? hhmm(new Date(created.getTime() + durationSeconds * 1000)) : "13:00";
-  return { start: hhmm(created), end };
+  return { start: hhmm(created), end: hhmm(new Date(created.getTime() + (durationSeconds ?? 0) * 1000)) };
 }
 
 /** Moving the workout to another day keeps the stored instant when the day is unchanged (shared fixture `workoutDates.json`). */

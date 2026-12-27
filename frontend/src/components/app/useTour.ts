@@ -22,8 +22,12 @@ export function useTour(userId: string | undefined, context: TourContext, openTa
     last: step !== null && isLastStep(step, seen),
     /** The lit button was pressed; it does its own work. */
     used,
-    /** "Dalej": opens the lit tab, or the window of a new workout, for the user; a button that saves something is left for them to press. */
+    /** "Dalej" presses what only shows something: a tab, the ready plans, a day, the window of a new workout. The rest is left for the user. */
     next: () => {
+      if (step === "ready" || step === "day") {
+        document.querySelector<HTMLElement>(`[data-tour~="${step}"]`)?.click();
+        return; // the guide sees that press too
+      }
       used();
       if (step && isTabStep(step)) openTab(STEP_TAB[step]);
       if (step === "train" && !isLastStep(step, seen)) startWorkout();

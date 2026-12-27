@@ -1,6 +1,6 @@
 /** The guide for a new user (ADR 100, fixture `tour.json`): it lights up the button to press next, first the tabs one by one. */
 export const TAB_STEPS = ["plans", "exercises", "history", "home"] as const;
-const DO_STEPS = ["plan", "start", "train", "ready", "create", "add", "set", "finish"] as const;
+const DO_STEPS = ["plan", "start", "train", "ready", "day", "use", "create", "newday", "pick", "save", "another", "add", "set", "finish"] as const;
 const ALL_STEPS = [...TAB_STEPS, ...DO_STEPS] as const;
 
 export type TabStepId = (typeof TAB_STEPS)[number];
@@ -14,7 +14,7 @@ export const TOUR_TOPICS = [
 export type TourTopic = (typeof TOUR_TOPICS)[number]["id"];
 const TOPIC_STEPS: Record<TourTopic, readonly TourStepId[]> = {
   app: [...TAB_STEPS, "train"],
-  plans: ["plans", "ready", "create"],
+  plans: ["plans", "ready", "day", "use", "create", "home"],
   workout: ["train", "add", "set", "finish"],
 };
 
@@ -52,15 +52,22 @@ export const TOUR_TEXT: Record<TourStepId, { title: string; text: string }> = {
   plan: { title: "Dotknij „Dobierz plan”", text: "Kilka pytań i gotowe." },
   start: { title: "Zacznij trening", text: "Dotknij, gdy jesteś na siłowni." },
   train: { title: "Dotknij „Trenuj”", text: "Tak zaczniesz każdy trening." },
-  ready: { title: "Dotknij „Gotowe”", text: "Wybierz plan i od razu z nim zacznij." },
+  ready: { title: "Dotknij „Gotowe”", text: "Tu są plany do wyboru." },
+  day: { title: "Dotknij treningu", text: "Zobaczysz jego ćwiczenia." },
+  use: { title: "Podoba Ci się?", text: "Dotknij, a plan trafi do Twoich." },
   create: { title: "Albo „Nowy plan”", text: "Tu ułożysz własny, dzień po dniu." },
+  newday: { title: "Dodaj dzień", text: "Plan składa się z dni treningowych." },
+  pick: { title: "Dodaj ćwiczenia", text: "Wybierz je z listy." },
+  save: { title: "Zapisz", text: "Dotknij, gdy masz już wszystkie ćwiczenia." },
+  another: { title: "Dodaj kolejny dzień", text: "Albo wróć strzałką do planów." },
   add: { title: "Dodaj ćwiczenia", text: "Od nich zaczyna się trening." },
   set: { title: "Zapisz serię", text: "Dotknij i wpisz ciężar oraz powtórzenia." },
   finish: { title: "Seria zapisana", text: "Po ostatniej zakończ trening tutaj." },
 };
 
 export interface TourContext {
-  place: "home" | "plans" | "tab" | "workout" | "other";
+  /** "plan" = the days of an own plan, "day" = the exercises of one. */
+  place: "home" | "plans" | "tab" | "plan" | "day" | "workout" | "other";
   /** Has finished a workout before, so knows the app. */
   finished: boolean;
   hasPlan: boolean;
@@ -73,6 +80,12 @@ export interface TourContext {
   sets: number;
 }
 
+/** Making an own plan: each screen says what to press on it. On a computer the days and the exercises are one screen, so "another" follows there too. */
+function editStep(place: "plan" | "day", seen: readonly TourMark[]): TourStepId | null {
+  const steps: readonly TourStepId[] = place === "day" ? ["pick", "save", "another"] : seen.includes("save") ? ["another"] : ["newday"];
+  return steps.find((id) => !seen.includes(id)) ?? null;
+}
+
 /** The step to show now; null = nothing. */
 export function tourStep({ place, finished, hasPlan, started, active, exercises, sets }: TourContext, seen: readonly TourMark[]): TourStepId | null {
   const onTab = place === "home" || place === "plans" || place === "tab";
@@ -80,14 +93,17 @@ export function tourStep({ place, finished, hasPlan, started, active, exercises,
   const topic = topicOf(seen);
   if (topic) {
     if (place === "workout") return topic === "workout" && !seen.includes(inWorkout) ? inWorkout : null;
+    if (place === "plan" || place === "day") return topic === "plans" ? editStep(place, seen) : null;
     const id = TOPIC_STEPS[topic].find((s) => !seen.includes(s));
     if (!id) return null;
     if (isTabStep(id)) return onTab ? id : null;
     // During a workout the middle button leads back to it.
     if (id === "train") return place === "home" && !active ? id : null;
-    return place === "plans" && (id === "ready" || id === "create") ? id : null;
+    return place === "plans" ? id : null;
   }
   if (finished) return null;
+  // Skipped, or already past the last step.
+  if (place === "plan" || place === "day") return seen.includes("finish") ? null : editStep(place, seen);
   if (onTab) {
     const stop = TAB_STEPS.find((id) => !seen.includes(id));
     // It begins on Start.

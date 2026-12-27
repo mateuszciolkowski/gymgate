@@ -1,4 +1,4 @@
-import type { ComponentRef } from "react";
+import { useEffect, type ComponentRef } from "react";
 import type { GestureResponderEvent, View } from "react-native";
 import type { TourStepId } from "@/domain/tour";
 
@@ -29,6 +29,33 @@ export function tourTarget(id: TourStepId): ReturnType<typeof create> {
 
 /** The marked view on the screen; the first one when there are more. */
 export const tourNode = (id: TourStepId): TourNode | undefined => nodes.get(id)?.values().next().value;
+
+const presses = new Map<TourStepId, () => void>();
+
+/** What "Dalej" does for the user on a button that only shows something. */
+export function useTourPress(id: TourStepId, press: (() => void) | null): void {
+  useEffect(() => {
+    if (!press) return;
+    presses.set(id, press);
+    return () => {
+      if (presses.get(id) === press) presses.delete(id);
+    };
+  });
+}
+export const pressTourTarget = (id: TourStepId): void => presses.get(id)?.();
+
+const reveals = new Map<TourStepId, () => void>();
+
+/** How to scroll to a marked button that may lie below the screen. */
+export function useTourReveal(id: TourStepId, reveal: () => void): void {
+  useEffect(() => {
+    reveals.set(id, reveal);
+    return () => {
+      if (reveals.get(id) === reveal) reveals.delete(id);
+    };
+  });
+}
+export const revealTourTarget = (id: TourStepId): void => reveals.get(id)?.();
 
 /** Tells about each touch of a marked button. */
 export function onTourTargetUsed(listener: (id: TourStepId) => void): () => void {

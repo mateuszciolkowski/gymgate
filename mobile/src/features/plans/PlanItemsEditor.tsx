@@ -8,7 +8,7 @@ import type { Exercise } from "@/domain/types";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { SupersetPill, useFrameStyle } from "@/features/workouts/SupersetFrame";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, Icon, IconButton, Modal, MuscleMapToggle } from "@/ui";
+import { Button, Icon, IconButton, Modal, MuscleMapToggle, tourTarget } from "@/ui";
 import { HIT_SLOP } from "@/ui/touch";
 import { linkItems, MAX_ALTERNATIVES, moveItem, removeAlternative, removeItem, unlinkItems } from "./draftStore";
 import { ReorderList, ROW_HEIGHT } from "./ReorderList";
@@ -190,6 +190,7 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
 
       {items.length < MAX_PLAN_EXERCISES ? (
         <Pressable
+          {...tourTarget("pick")}
           accessibilityRole="button"
           testID="plan-add-exercise"
           onPress={onAdd}

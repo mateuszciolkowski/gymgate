@@ -46,7 +46,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
   const [form, setForm] = useState(load);
   const [wasOpen, setWasOpen] = useState(false);
   // The dates become text, so a changed day or time counts.
-  const { isDirty } = useFormDirty(JSON.parse(JSON.stringify(load())), JSON.parse(JSON.stringify(form)));
+  const { isDirty } = useFormDirty(JSON.parse(JSON.stringify(load())), JSON.parse(JSON.stringify(isOpen ? form : load())));
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
     if (isOpen) setForm(load());
@@ -55,12 +55,14 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
   const total = durationBetween(form.start, form.end);
 
   const save = () => {
+    const before = load();
     try {
       onSave({
         workoutName: form.name.trim(),
         ...form.gym,
         workoutDate: movedWorkoutDate(workout.workoutDate, form.day),
-        ...(completed && { durationSeconds: total }),
+        // Only a time the person changed: another edit must not invent or round the duration.
+        ...(completed && (form.start !== before.start || form.end !== before.end) && { durationSeconds: total }),
       });
       onClose();
     } catch {

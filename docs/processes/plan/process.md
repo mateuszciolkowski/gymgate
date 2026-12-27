@@ -74,6 +74,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    there with „+ Dodaj dzień”, whose form edits one day („Nazwa dnia”, listed as "<plan> - <day>"). Two days with one name are refused („Dwa dni mają tę samą nazwę”).
    Leaving a new plan without a day saves nothing. A day can be marked „Dodatkowy”: outside the
    rotation, never „Zalecany dziś”, last on Start.
+   The tutorial „Plany” (Ustawienia, „Samouczek”) lights up each of these buttons in turn, for a ready and for an own plan (ADR 111).
    In a computer window (from 1024 px, PWA only, ADR 095) „+ Nowy plan” and „Edytuj plan” open the
    planner instead: all days on one screen with the exercise library beside them. „Zapisz” sends one
    `PUT` per changed day and one `POST` per new day, in that order; a repeated save after an error
@@ -329,6 +330,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    tylko tam przez „+ Dodaj dzień”, którego formularz edytuje jeden dzień („Nazwa dnia”, widnieje jako
    „<plan> - <dzień>”). Dwóch dni o jednej nazwie nie da się zapisać („Dwa dni mają tę samą nazwę”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
    jako „Dodatkowy”: poza kolejką, nigdy „Zalecany dziś”, na Starcie na końcu.
+   Samouczek „Plany” (Ustawienia, „Samouczek”) podświetla po kolei każdy z tych przycisków, przy planie gotowym i własnym (ADR 111).
    W oknie na komputerze (od 1024 px, tylko PWA, ADR 095) „+ Nowy plan” i „Edytuj plan” otwierają
    planer: wszystkie dni na jednym ekranie, a obok biblioteka ćwiczeń. „Zapisz” wysyła po jednym
    `PUT` na zmieniony dzień i po jednym `POST` na nowy dzień, w tej kolejności; ponowny zapis po
