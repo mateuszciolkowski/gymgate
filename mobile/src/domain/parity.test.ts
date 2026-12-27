@@ -42,7 +42,7 @@ import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
 import { familyDays, planFamilies, shownVariant, ownPlanName } from "./planFamilies";
-import { bigWeight, liftedKg, liftedTotals, weigh, weighable } from "./liftedKg";
+import { bigWeight, compareLifted, liftedKg, liftedTotals } from "./liftedKg";
 import { builtInCopy } from "./starterPlans";
 import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourStep, TOUR_TEXT, type TourStepId } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
@@ -225,11 +225,10 @@ describe("shared parity fixtures", () => {
   it("liftedKg (ADR 119)", () => {
     const f = fixture("liftedKg");
     for (const c of f.items) expect([c.name, liftedKg(c.items)]).toEqual([c.name, c.expected]);
-    for (const c of f.weigh) {
-      const w = weigh(c.kg, c.unit, c.picked);
-      expect([c.name, w.thing.id, w.count, Number(w.tilt.toFixed(3)), w.text]).toEqual([c.name, ...c.expected]);
+    for (const c of f.compare) {
+      const got = compareLifted(c.kg, c.unit);
+      expect([c.name, got.thing, got.text, got.note]).toEqual([c.name, ...c.expected]);
     }
-    for (const c of f.weighable) expect(weighable(c.kg).map((t) => t.id)).toEqual(c.expected);
     for (const c of f.big) expect(bigWeight(c.kg, c.unit)).toBe(c.expected);
     expect(liftedTotals(f.totals.workouts, new Date(f.totals.now))).toEqual(f.totals.expected);
   });

@@ -1,5 +1,5 @@
 {
- "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). weigh(kg, unit, picked) → [thing id, count, tilt, text]; weighable(kg) → thing ids; totals: liftedTotals(workouts, now).",
+ "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). compareLifted(kg, unit) → [thing id, text, note]; totals: liftedTotals(workouts, now).",
  "items": [
   {
    "name": "empty",
@@ -125,104 +125,6 @@
    "expected": 100
   }
  ],
- "weigh": [
-  {
-   "name": "below the lightest thing",
-   "kg": 50,
-   "unit": "kg",
-   "expected": [
-    "washer",
-    0,
-    -0.3,
-    "Do pralki brakuje 20 kg"
-   ]
-  },
-  {
-   "name": "heaviest outweighed",
-   "kg": 8400,
-   "unit": "kg",
-   "expected": [
-    "elephant",
-    1,
-    0.4,
-    "Więcej niż słoń"
-   ]
-  },
-  {
-   "name": "many of it",
-   "kg": 320000,
-   "unit": "kg",
-   "picked": "truck",
-   "expected": [
-    "truck",
-    8,
-    0.3,
-    "To jak 8 tirów z ładunkiem"
-   ]
-  },
-  {
-   "name": "few of it",
-   "kg": 320000,
-   "unit": "kg",
-   "picked": "whale",
-   "expected": [
-    "whale",
-    2,
-    0.3,
-    "To jak 2 płetwale błękitne"
-   ]
-  },
-  {
-   "name": "a heavier one picked",
-   "kg": 8400,
-   "unit": "kg",
-   "picked": "bus",
-   "expected": [
-    "bus",
-    0,
-    -0.3,
-    "Do autobusu brakuje 3 600 kg"
-   ]
-  },
-  {
-   "name": "lb",
-   "kg": 0,
-   "unit": "lb",
-   "expected": [
-    "washer",
-    0,
-    -1,
-    "Do pralki brakuje 154 lb"
-   ]
-  }
- ],
- "weighable": [
-  {
-   "kg": 10,
-   "expected": [
-    "washer"
-   ]
-  },
-  {
-   "kg": 8400,
-   "expected": [
-    "motorcycle",
-    "piano",
-    "car",
-    "elephant",
-    "bus"
-   ]
-  },
-  {
-   "kg": 9000000,
-   "expected": [
-    "plane",
-    "station",
-    "rocket",
-    "tower"
-   ]
-  }
- ],
  "big": [
   {
    "kg": 999.6,
@@ -294,5 +196,57 @@
    "month": 500,
    "all": 800
   }
- }
+ },
+ "compare": [
+  {
+   "name": "below the lightest thing",
+   "kg": 50,
+   "unit": "kg",
+   "expected": [
+    "washer",
+    "Do wagi pralki brakuje 20 kg",
+    "Pralka waży ok. 70 kg"
+   ]
+  },
+  {
+   "name": "one of it",
+   "kg": 8400,
+   "unit": "kg",
+   "expected": [
+    "elephant",
+    "To więcej, niż waży słoń",
+    "Słoń waży ok. 6 000 kg"
+   ]
+  },
+  {
+   "name": "few of it",
+   "kg": 88000,
+   "unit": "kg",
+   "expected": [
+    "truck",
+    "To tyle, co 2 pełne ciężarówki",
+    "Pełna ciężarówka waży ok. 40 000 kg"
+   ]
+  },
+  {
+   "name": "many of it",
+   "kg": 2764589,
+   "unit": "kg",
+   "expected": [
+    "plane",
+    "To tyle, co 15 samolotów pasażerskich",
+    "Samolot pasażerski waży ok. 180 000 kg"
+   ]
+  },
+  {
+   "name": "lb",
+   "kg": 250,
+   "unit": "lb",
+   "expected": [
+    "motorcycle",
+    "To więcej, niż waży motocykl",
+    "Motocykl waży ok. 441 lb"
+   ]
+  }
+ ]
 }

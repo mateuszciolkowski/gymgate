@@ -485,7 +485,7 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-167 (2026-12-27) Bez długich myślników i ładniejsza lista ćwiczeń (ADR 118).** Oba klienty: teksty bez „—” i „–”, brak wartości to „brak”, pod gotowym planem „Kilka wariantów”, ćwiczenia dnia ze zdjęciem i partiami. Od siebie: pusty ciężar w edytorze serii to „?”.
 
-**D-168 (2026-12-27) Przerzucone kilogramy na wadze (#598, ADR 119, zmienia D-89).** Wybór właściciela: na końcu treningu i w Statystykach, za przyciskiem, a nie na widoku; hantle tak jak wpisane, przy masie ciała tylko dodany ciężar. Od siebie: waga szalkowa z rzeczami do stuknięcia, a przy podciąganiu wspomaganym ciężar się nie liczy.
+**D-168 (2026-12-27) Podniesione kilogramy (#598, ADR 119, zmienia D-89).** Wybór właściciela: na końcu treningu i w Statystykach, za przyciskiem, a nie na widoku; hantle tak jak wpisane, przy masie ciała tylko dodany ciężar. Wygląd wybrany przez właściciela po odrzuceniu wagi szalkowej: liczba, rysunek i jedno zdanie, bez klikania. Od siebie: przy podciąganiu wspomaganym ciężar się nie liczy.
 
 **D-169 (2026-12-27) Ekran nie gaśnie w treningu (#586).** Wybór właściciela: zawsze, bez ustawienia. PWA: Screen Wake Lock (`useScreenAwake`), apka: `expo-keep-awake`, które `expo` i tak instaluje. Tylko gdy ekran treningu w toku jest otwarty; po wyjściu i po zakończeniu telefon gaśnie jak zwykle.
 

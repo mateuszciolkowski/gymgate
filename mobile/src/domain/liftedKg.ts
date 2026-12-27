@@ -30,49 +30,26 @@ export function liftedTotals(workouts: readonly { status: string; workoutDate: s
   return total;
 }
 
-/** Typical weights, rounded; `of` is the genitive ("do słonia brakuje"). */
+/** Typical weights, rounded; `of` is the genitive ("do wagi słonia brakuje"). */
 export const THINGS = [
   { id: "washer", kg: 70, one: "pralka", few: "pralki", many: "pralek", of: "pralki" },
   { id: "motorcycle", kg: 200, one: "motocykl", few: "motocykle", many: "motocykli", of: "motocykla" },
-  { id: "piano", kg: 500, one: "fortepian", few: "fortepiany", many: "fortepianów", of: "fortepianu" },
   { id: "car", kg: 1500, one: "samochód", few: "samochody", many: "samochodów", of: "samochodu" },
   { id: "elephant", kg: 6000, one: "słoń", few: "słonie", many: "słoni", of: "słonia" },
   { id: "bus", kg: 12000, one: "autobus", few: "autobusy", many: "autobusów", of: "autobusu" },
-  { id: "truck", kg: 40000, one: "tir z ładunkiem", few: "tiry z ładunkiem", many: "tirów z ładunkiem", of: "tira z ładunkiem" },
-  { id: "whale", kg: 130000, one: "płetwal błękitny", few: "płetwale błękitne", many: "płetwali błękitnych", of: "płetwala błękitnego" },
-  { id: "plane", kg: 180000, one: "Boeing 747", few: "Boeingi 747", many: "Boeingów 747", of: "Boeinga 747" },
-  { id: "station", kg: 420000, one: "stacja kosmiczna", few: "stacje kosmiczne", many: "stacji kosmicznych", of: "stacji kosmicznej" },
-  { id: "rocket", kg: 2900000, one: "rakieta księżycowa", few: "rakiety księżycowe", many: "rakiet księżycowych", of: "rakiety księżycowej" },
+  { id: "truck", kg: 40000, one: "pełna ciężarówka", few: "pełne ciężarówki", many: "pełnych ciężarówek", of: "pełnej ciężarówki" },
+  { id: "plane", kg: 180000, one: "samolot pasażerski", few: "samoloty pasażerskie", many: "samolotów pasażerskich", of: "samolotu pasażerskiego" },
   { id: "tower", kg: 7300000, one: "wieża Eiffla", few: "wieże Eiffla", many: "wież Eiffla", of: "wieży Eiffla" },
 ] as const satisfies readonly { id: keyof typeof THING_SHAPES; kg: number; one: string; few: string; many: string; of: string }[];
-
-export type Thing = (typeof THINGS)[number];
-
-export interface Weighing {
-  thing: Thing;
-  /** How many of the thing the kilograms make; 0 = the thing is still heavier. */
-  count: number;
-  /** -1 = the thing's pan is down, 1 = the kilograms' pan is down. */
-  tilt: number;
-  text: string;
-}
 
 /** "8 400 kg": whole units with a hard space between thousands. */
 export const bigWeight = (kg: number, unit: WeightUnit): string => `${String(Math.round(fromKg(kg, unit))).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0${unit}`;
 
-/** Kilograms against one thing: the heaviest one already outweighed, or `picked`. */
-export function weigh(kg: number, unit: WeightUnit, picked?: string): Weighing {
-  const thing = THINGS.find((t) => t.id === picked) ?? THINGS.filter((t) => t.kg <= kg).at(-1) ?? THINGS[0];
+/** The heaviest thing the kilograms outweigh, as the drawing to show, a sentence and what the thing weighs. */
+export function compareLifted(kg: number, unit: WeightUnit): { thing: (typeof THINGS)[number]["id"]; text: string; note: string } {
+  const thing = THINGS.filter((t) => t.kg <= kg).at(-1) ?? THINGS[0];
   const count = Math.floor(kg / thing.kg);
-  const lead = kg / (thing.kg * Math.max(1, count)) - 1;
-  const tilt = count === 0 ? Math.min(lead, -0.3) : Math.min(1, Math.max(lead, 0.3));
   const text =
-    count === 0 ? `Do ${thing.of} brakuje ${bigWeight(thing.kg - kg, unit)}` : count === 1 ? `Więcej niż ${thing.one}` : `To jak ${count} ${plural(count, thing.one, thing.few, thing.many)}`;
-  return { thing, count, tilt, text };
-}
-
-/** What can go on the other pan: the last four things outweighed and the next one to beat. */
-export function weighable(kg: number): Thing[] {
-  const beaten = THINGS.filter((t) => t.kg <= kg).length;
-  return THINGS.slice(Math.max(0, beaten - 4), beaten + 1);
+    count === 0 ? `Do wagi ${thing.of} brakuje ${bigWeight(thing.kg - kg, unit)}` : count === 1 ? `To więcej, niż waży ${thing.one}` : `To tyle, co ${count} ${plural(count, thing.one, thing.few, thing.many)}`;
+  return { thing: thing.id, text, note: `${thing.one[0]!.toUpperCase()}${thing.one.slice(1)} waży ok. ${bigWeight(thing.kg, unit)}` };
 }
