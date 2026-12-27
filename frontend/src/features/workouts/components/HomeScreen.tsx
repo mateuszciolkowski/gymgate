@@ -1,6 +1,7 @@
 import { memo, type ReactNode, useMemo, useReducer, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
+import { LiftedFact } from "@/components/lifted/LiftedFact";
 import { Button } from "@/components/ui";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
@@ -11,7 +12,7 @@ import { formatNumber } from "@/utils/numberFormat";
 import { exercisesWord } from "@/utils/plural";
 import { setupDue, setupStorageKey } from "@/utils/firstSetup";
 import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
-import { loadWeightUnit } from "@/utils/weightUnitStore";
+import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
 import { FirstSetupCard } from "./FirstSetupCard";
@@ -67,13 +68,14 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
  * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then the
- * weight entry when today's is missing, up to two quiet hints from the user's own data and one article to read (ADR 112). The app's HomeScreen shows the same.
+ * weight entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). The app's HomeScreen shows the same.
  */
 export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
   const [weighing, setWeighing] = useState(false);
+  const statsUnit = useStatsUnit();
   const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
   const tracking = loadWeightTracking(weightLog.length > 0);
   const lastKg = weightOn(weightLog, today)?.kg ?? null;
@@ -242,6 +244,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           ))}
         </section>
       )}
+      {!draft && <LiftedFact workouts={workouts} unit={statsUnit} />}
       <ArticleCard onOpen={onOpenArticle} onOpenAll={onOpenKnowledge} />
       </div>
       </div>

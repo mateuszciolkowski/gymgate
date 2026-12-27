@@ -61,7 +61,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
-   „Dodaj do moich planów”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
+   „Dodaj do moich planów”, which asks for a name (prefilled with the plan's name, „FBW 2 dni” for „FBW Kobieta 2 dni” (#593), or "<name> (kopia)"
    when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
    private copy (of every day, for a plan with days) with the same exercises, order, alternatives and supersets; the user lands on
    „Moje” with „Utworzono plan „…””. The copy becomes the active plan when none is. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
@@ -318,7 +318,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to
-   „Dodaj do moich planów”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
+   „Dodaj do moich planów”, który pyta o nazwę (wpisana nazwa planu, przy „FBW Kobieta 2 dni” samo „FBW 2 dni” (#593), albo „<nazwa> (kopia)”, gdy
    użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
    (wszystkich dni, gdy to plan z dniami)
    z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”

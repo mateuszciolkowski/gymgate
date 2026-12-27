@@ -607,6 +607,8 @@
   }
  ],
  "copies": [
+  {"name": "a plan for one person loses the word (#593)", "program": "FBW Kobieta", "own": [["p1", "FBW 2 dni", "A", "bi"]], "expected": {"programId": null, "programName": "FBW 2 dni (2)", "have": []}},
+  {"name": "a retry of a copy from before #593", "program": "FBW Kobieta", "own": [["p1", "FBW Kobieta", "A", "sq,abd"]], "expected": {"programId": "p1", "programName": "FBW Kobieta", "have": ["A"]}},
   {
    "name": "a free name",
    "own": [],

@@ -1,7 +1,7 @@
 import type { PlanAudience, Workout, WorkoutPlan } from "@/types";
 import { activeGroup, dayRowName, dayTitle, planKey } from "@/utils/planDays";
 import { fittedCopy } from "@/utils/planTailor";
-import { ownCopyOf, starterDays } from "@/utils/starterPlans";
+import { builtInCopy, ownCopyOf, starterDays } from "@/utils/starterPlans";
 import { planLabel } from "@/utils/workoutDates";
 
 interface CopyDeps {
@@ -55,14 +55,15 @@ export async function copyBuiltInPlan(template: WorkoutPlan, { plans, userId, du
     if (setActivePlanKey && !activeGroup(own, activePlanKey)) setActivePlanKey(planKey(first!)).catch(() => {});
     return first!;
   }
-  const programName = template.programName;
-  const mine = programName ? own.filter((p) => p.programId && p.programName === programName) : [];
+  const days = starterDays(plans, template);
+  const group = template.programName ? builtInCopy(own, { ...template, programName: template.programName }, days) : null;
+  const mine = group?.have ?? [];
   let copy = mine.find((p) => p.dayName === template.dayName) ?? (mine.length === 0 ? ownCopyOf(own, template, userId) : null);
   if (!copy || mine.length > 0) {
-    const group = programName ? { programId: mine[0]?.programId ?? crypto.randomUUID(), programName } : undefined;
-    for (const day of starterDays(plans, template)) {
+    const joined = group && { programId: group.programId ?? crypto.randomUUID(), programName: group.programName };
+    for (const day of days) {
       if (mine.some((p) => p.dayName === day.dayName)) continue;
-      const added = group ? await duplicatePlan(day.id, dayRowName(group.programName, dayTitle(day)), group) : await duplicatePlan(day.id, day.name);
+      const added = joined ? await duplicatePlan(day.id, dayRowName(joined.programName, dayTitle(day)), joined) : await duplicatePlan(day.id, day.name);
       if (day.id === template.id) copy = added;
     }
   }

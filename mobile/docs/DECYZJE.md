@@ -484,3 +484,13 @@ Format: numer, data, decyzja, powód, skutek.
 **D-166 (2026-12-27) Jedna karta na gotowy plan (ADR 117).** Oba klienty: „Kobieta / Mężczyzna” i liczbę dni przełącza się w karcie, filtr „Dla kogo” nad listą znika. Od siebie: wybrana osoba obowiązuje na wszystkich kartach.
 
 **D-167 (2026-12-27) Bez długich myślników i ładniejsza lista ćwiczeń (ADR 118).** Oba klienty: teksty bez „—” i „–”, brak wartości to „brak”, pod gotowym planem „Kilka wariantów”, ćwiczenia dnia ze zdjęciem i partiami. Od siebie: pusty ciężar w edytorze serii to „?”.
+
+**D-168 (2026-12-27) Podniesione kilogramy (#598, ADR 119, zmienia D-89).** Wybór właściciela: na końcu treningu i w Statystykach, za przyciskiem, a nie na widoku; hantle tak jak wpisane, przy masie ciała tylko dodany ciężar. Wygląd wybrany przez właściciela po odrzuceniu wagi szalkowej: liczba, rysunek i jedno zdanie, bez klikania. Od siebie: przy podciąganiu wspomaganym ciężar się nie liczy.
+
+**D-169 (2026-12-27) Ekran nie gaśnie w treningu (#586).** Wybór właściciela: zawsze, bez ustawienia. PWA: Screen Wake Lock (`useScreenAwake`), apka: `expo-keep-awake`, które `expo` i tak instaluje. Tylko gdy ekran treningu w toku jest otwarty; po wyjściu i po zakończeniu telefon gaśnie jak zwykle.
+
+**D-170 (2026-12-27) Własna kopia gotowego planu to „FBW 2 dni” (#593).** Wybór właściciela: bez „Kobieta” i „Mężczyzna”, z liczbą dni. Kopie zrobione wcześniej zachowują nazwę i dalej są rozpoznawane. Gdy nazwę ma już kopia drugiej osoby: „FBW 2 dni (kopia)”.
+
+**D-171 (2026-12-27) Ciekawostka na Starcie (ADR 120, zmienia część D-168).** Prośba właściciela: podniesione kilogramy też na ekranie głównym, np. z ostatnich 3 tygodni. Karta tylko co jakiś czas i rysunki w jednym stylu zamiast sylwetek: też prośba właściciela. Od siebie: co czwarty dzień, za każdym razem inny okres, potem inna rzecz, pod podpowiedziami, bez karty przy treningu w toku; rysunki powstały z modeli 3D na CC BY 4.0 z podpisem autora.
+
+**D-172 (2026-12-27) Rzeczy to kreskówki w jednej palecie (ADR 121, zmienia część D-171).** Prośba właściciela: nie pod realistyczne, w jednej kolorystyce. Zielenie aplikacji, Fluent Emoji (MIT) plus własna pralka i wieża Eiffla, bez podpisu autora.

@@ -1,5 +1,6 @@
 import { memo, useState } from "react";
 import { Modal, Button } from "@/components/ui";
+import { LiftedToggle } from "@/components/lifted/LiftedToggle";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
@@ -70,6 +71,8 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
+
+        <LiftedToggle kg={summary.lifted} />
 
         <MuscleMapToggle load={summary.muscles} />
 

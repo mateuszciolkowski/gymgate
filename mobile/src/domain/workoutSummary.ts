@@ -1,6 +1,7 @@
 import { formatNumber } from "./numberFormat";
 import { plural } from "./formatters";
 import { isPlanItemAdded } from "./planNext";
+import { liftedKg } from "./liftedKg";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
@@ -30,6 +31,8 @@ export interface WorkoutSummary {
   /** Sets per muscle for the body map (#147). */
   muscles: MuscleLoad;
   totals: { exercises: number; sets: number; reps: number };
+  /** Weight × reps of the whole workout (ADR 119). */
+  lifted: number;
   /** Set by the screen for a workout from a plan. */
   plan?: PlanResult | null;
   /** Records per exercise id, set by the screen from history (summaryRecords). */
@@ -58,6 +61,7 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
     durationSeconds,
     exercises,
     muscles: muscleLoad(items),
+    lifted: liftedKg(items),
     totals: {
       exercises: exercises.length,
       sets: exercises.reduce((n, e) => n + e.sets, 0),
