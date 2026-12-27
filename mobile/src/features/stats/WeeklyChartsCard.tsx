@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   empty: { fontFamily: fonts.dmSans[400], fontSize: 13, textAlign: "center", paddingVertical: 16 },
   list: { gap: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
-  rowLabel: { width: 112, fontFamily: fonts.dmSans[400], fontSize: 12 },
+  rowLabel: { width: 128, fontFamily: fonts.dmSans[400], fontSize: 12 },
   track: { flex: 1, height: 8, borderRadius: 4 },
   rowValue: { width: 32, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 12 },
   note: { marginTop: 8 },

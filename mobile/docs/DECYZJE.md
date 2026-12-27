@@ -470,3 +470,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-159 (2026-12-27) Gotowe plany w wariantach dni (ADR 113) i jaśniejszy przycisk.** Oba klienty: jedna karta z wyborem „Ile dni w tygodniu”, ankieta pyta o 2, 3, 4 albo 5–6 dni, przycisk brzmi „Dodaj do moich planów”. Starsza apka pokaże warianty jako osobne plany.
 
 **D-160 (2026-12-27) Rekordy w Historii w jednej linii (#576).** Oba klienty: pod treningiem jest medal i „Rekord: X” albo „3 rekordy: X, Y, Z”, ucięte na końcu, zamiast pigułki i osobnej linii z nazwami.
+
+**D-161 (2026-12-27) Zdjęcia aktywnego planu są pobierane z wyprzedzeniem.** Oba klienty (fixture `photoCache.json`): kolejność to trening w toku, aktywny plan, ulubione plany. Wcześniej plan aktywny, ale nie ulubiony, nie miał zdjęć offline przy pierwszym treningu. PWA pokazuje ikonę zamiast zepsutego obrazka; w apce expo-image zostawia puste pole.

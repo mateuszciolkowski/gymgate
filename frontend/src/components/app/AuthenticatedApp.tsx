@@ -122,6 +122,7 @@ export function AuthenticatedApp({
   useFeedbackQueue(isOnline, lastSync);
   useOfflinePhotos({
     plans,
+    activePlanKey: authUser?.activePlanKey ?? null,
     exercises,
     activeWorkout: (activeWorkoutId && getWorkout(activeWorkoutId)) || null,
     isOnline,

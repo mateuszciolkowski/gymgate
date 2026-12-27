@@ -85,6 +85,8 @@ export default defineConfig({
       },
     }),
   ],
+  // Only the app's own page: the process viewer (processes/) has its own config and its alias breaks the scan here.
+  optimizeDeps: { entries: ['index.html'] },
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

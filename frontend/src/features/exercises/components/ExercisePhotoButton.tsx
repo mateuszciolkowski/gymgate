@@ -23,6 +23,8 @@ const STAGE_LABELS: Record<string, string> = {
 /** Photo button and modal; `own` (an exercise in a workout with a gym) adds the "Moje zdjęcie" tab, also without other photos (#502); `thumbnail` shows the first photo itself as the button, `size` px square (workout card, exercise details, #297). */
 export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, size = 40, own }: { photos?: ExercisePhoto[]; exerciseName: string; thumbnail?: boolean; size?: number; own?: { exerciseId: string; gymId: string } }) {
   const [isOpen, setIsOpen] = useState(false);
+  // Offline without a saved copy: the icon instead of the browser's broken picture.
+  const [photoFailed, setPhotoFailed] = useState(false);
 
   const [tab, setTab] = useState<"exercise" | "own">("exercise");
 
@@ -51,8 +53,8 @@ export function ExercisePhotoButton({ photos, exerciseName, thumbnail = false, s
         title="Pokaż zdjęcie"
         aria-label="Pokaż zdjęcie"
       >
-        {thumbnail && sorted[0] ? (
-          <img src={resolvePhotoUrl(sorted[0].photoUrl, API_BASE)} crossOrigin="anonymous" alt="" className="w-full h-full object-cover block" />
+        {thumbnail && sorted[0] && !photoFailed ? (
+          <img onError={() => setPhotoFailed(true)} src={resolvePhotoUrl(sorted[0].photoUrl, API_BASE)} crossOrigin="anonymous" alt="" className="w-full h-full object-cover block" />
         ) : (
           <PhotoIcon className="w-[13px] h-[13px] shrink-0" />
         )}

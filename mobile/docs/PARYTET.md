@@ -189,7 +189,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] I22 Nowe ćwiczenie: działa offline i jest od razu używalne w treningu i planie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I23 Edycja ćwiczenia: pola wypełnione, walidacja, „Zapisz zmiany” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I24 Zdjęcie ćwiczenia: modal z tytułem, etykiety etapów przy wielu zdjęciach — brak zdjęć w danych testowych
-- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
+- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia aktywnego planu, ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
 - [~] I26 Admin: przełącznik „Globalne ćwiczenie” ze znaczkiem — test komponentu; brak konta admina na symulatorze
 - [x] I27 Admin: edycja i usuwanie cudzych i globalnych ćwiczeń — test jednostkowy/komponentu
 
