@@ -47,7 +47,7 @@ describe("buildFeedbackIssue", () => {
     const issue = buildFeedbackIssue(input({ message: "a".repeat(100), context: { client: "pwa" } }), USER_ID);
     expect(issue.title).toBe(`[Feedback] Błąd: ${"a".repeat(59)}…`);
     expect(issue.body).toContain("- Klient: PWA");
-    expect(issue.body).toContain("- Wersja: —");
+    expect(issue.body).toContain("- Wersja: brak");
   });
 });
 

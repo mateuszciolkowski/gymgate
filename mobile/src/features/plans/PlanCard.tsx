@@ -6,11 +6,14 @@ import { trainedToday } from "@/domain/workoutDates";
 import { AUDIENCE_LABEL, exerciseCountLabel, planMuscles } from "@/domain/planList";
 import { isFavoriteGroup, programLastDone } from "@/domain/planShelf";
 import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/domain/planFamilies";
+import { mainPartLabels } from "@/domain/exerciseFilter";
 import { supersetLabels } from "@/domain/superset";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
+import { useExercises } from "@/features/workouts/queries";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
 import { Button, Icon, IconButton, Modal, Segments, tourTarget, useOpenAfterClose, useTourPress } from "@/ui";
+import { PlanExerciseRow } from "./PlanExerciseRow";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
@@ -75,28 +78,28 @@ function Chevron({ up, size = 16 }: { up: boolean; size?: number }) {
   );
 }
 
-/** The day's exercises with superset marks (#341) and alternatives (#295). */
+/** The day's exercises: photo, name and main parts, with superset marks (#341) and alternatives (#295). */
 function DayExercises({ plan }: { plan: WorkoutPlan }) {
-  const { theme } = useTheme();
-  const c = theme.colors;
+  const c = useTheme().theme.colors;
+  const exercises = useExercises();
   const labels = supersetLabels(plan.items);
   return (
     <View testID={`plan-items-${plan.id}`} style={styles.items}>
       {plan.items.map((item, i) => (
-        <View key={item.id} style={styles.itemRow}>
-          <Text style={[styles.itemNo, tabularNums, { color: c.textMuted }]}>{i + 1}.</Text>
-          <View style={styles.flex}>
-            <View style={styles.itemNameLine}>
-              <Text style={[styles.itemName, { color: c.textSub }]}>{item.exercise.name}</Text>
-              {labels[i] ? <SupersetChip label={labels[i]} testID={`plan-item-superset-${item.id}`} /> : null}
-            </View>
-            {item.alternatives?.length ? (
-              <Text testID={`plan-item-alts-${item.id}`} style={[styles.itemAlts, { color: c.textMuted }]}>
-                Zamiennie: {item.alternatives.map((a) => a.name).join(", ")}
-              </Text>
-            ) : null}
-          </View>
-        </View>
+        <PlanExerciseRow
+          key={item.id}
+          exercise={exercises.find((e) => e.id === item.exerciseId)}
+          name={item.exercise.name}
+          sub={mainPartLabels(item.exercise).join(", ")}
+          first={i === 0}
+          mark={labels[i] ? <SupersetChip label={labels[i]} testID={`plan-item-superset-${item.id}`} /> : null}
+        >
+          {item.alternatives?.length ? (
+            <Text testID={`plan-item-alts-${item.id}`} style={[styles.itemAlts, { color: c.textMuted }]}>
+              Zamiennie: {item.alternatives.map((a) => a.name).join(", ")}
+            </Text>
+          ) : null}
+        </PlanExerciseRow>
       ))}
     </View>
   );
@@ -143,7 +146,7 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? familyDays(family.variants) : exerciseCountLabel(first.items.length),
+    programId ? family.variants.length > 1 ? "Kilka wariantów" : familyDays([group]) : exerciseCountLabel(first.items.length),
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
@@ -310,10 +313,6 @@ const styles = StyleSheet.create({
   today: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 18, paddingHorizontal: 8 },
   start: { minHeight: 44, justifyContent: "center", paddingHorizontal: 8 },
   startText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
-  items: { paddingHorizontal: 16, paddingBottom: 12 },
-  itemRow: { flexDirection: "row", alignItems: "baseline", gap: 8, paddingVertical: 4 },
-  itemNo: { width: 20, textAlign: "right", fontFamily: fonts.dmSans[700], fontSize: 12 },
-  itemNameLine: { flexDirection: "row", alignItems: "center", gap: 6 },
-  itemName: { flexShrink: 1, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 20 },
+  items: { paddingHorizontal: 16, paddingBottom: 8 },
   itemAlts: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
 });

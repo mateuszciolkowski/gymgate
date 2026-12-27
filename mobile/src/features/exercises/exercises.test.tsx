@@ -113,10 +113,10 @@ describe("ExerciseFormScreen (create)", () => {
     expect(screen.getByTestId("exercise-secondary-muscle-TRAPS")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("exercise-secondary-done"));
     await fireEvent.press(screen.getByTestId("exercise-secondary-remove-SOLEUS"));
-    expect(screen.getByTestId("exercise-compound-hint")).toHaveTextContent("Domyślny zakres: 6–8");
+    expect(screen.getByTestId("exercise-compound-hint")).toHaveTextContent("Domyślny zakres: 6-8");
     await fireEvent.press(screen.getByTestId("exercise-compound-false"));
     expect(screen.getByTestId("exercise-compound-false").props.accessibilityState.selected).toBe(true);
-    expect(screen.getByTestId("exercise-compound-hint")).toHaveTextContent("Domyślny zakres: 8–12");
+    expect(screen.getByTestId("exercise-compound-hint")).toHaveTextContent("Domyślny zakres: 8-12");
     await fireEvent.press(screen.getByTestId("exercise-submit"));
     expect(outboxOps(db)[0]).toMatchObject({
       type: "exercise.create",

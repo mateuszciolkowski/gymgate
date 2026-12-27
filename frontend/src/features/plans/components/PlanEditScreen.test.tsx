@@ -236,7 +236,7 @@ describe("PlanEditScreen (ADR 068)", () => {
       renderScreen();
       fireEvent.click(within(screen.getByTestId("plan-edit-day-a")).getByRole("button", { name: "Więcej" }));
       fireEvent.click(screen.getByRole("button", { name: "Historia dnia" }));
-      expect(screen.getByText("Historia dnia – Góra (wersja 2)")).toBeTruthy();
+      expect(screen.getByText("Historia dnia: Góra (wersja 2)")).toBeTruthy();
       await screen.findByText("9 gru 2026");
       expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["− Z", "Zmieniona kolejność", "+ Z"]);
       expect(screen.getByText("5 gru 2026")).toBeTruthy();

@@ -232,7 +232,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
             testID="plan-name"
             value={draft.name}
             onChangeText={(name) => set({ name })}
-            placeholder={program ? "np. Trening A, Nogi" : "np. Push – klatka, barki i triceps"}
+            placeholder={program ? "np. Trening A, Nogi" : "np. Push: klatka, barki i triceps"}
             maxLength={program ? 40 : 100}
             editable={!busy}
             style={styles.field}

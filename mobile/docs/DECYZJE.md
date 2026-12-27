@@ -482,3 +482,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-165 (2026-12-27) „Samouczek” w menu z lewej (ADR 116).** Oba klienty: przycisk w bocznym menu otwiera listę sześciu samouczków, w tym nowe „Ćwiczenia”, „Historia i postępy” oraz „Podpowiedzi i przerwa”. Sekcja znika z Ustawień. Na komputerze (tylko PWA) przycisk stoi w stałym menu.
 
 **D-166 (2026-12-27) Jedna karta na gotowy plan (ADR 117).** Oba klienty: „Kobieta / Mężczyzna” i liczbę dni przełącza się w karcie, filtr „Dla kogo” nad listą znika. Od siebie: wybrana osoba obowiązuje na wszystkich kartach.
+
+**D-167 (2026-12-27) Bez długich myślników i ładniejsza lista ćwiczeń (ADR 118).** Oba klienty: teksty bez „—” i „–”, brak wartości to „brak”, pod gotowym planem „Kilka wariantów”, ćwiczenia dnia ze zdjęciem i partiami. Od siebie: pusty ciężar w edytorze serii to „?”.

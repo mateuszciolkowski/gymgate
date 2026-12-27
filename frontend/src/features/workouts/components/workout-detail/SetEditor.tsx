@@ -214,7 +214,7 @@ export function SetEditor({
               value={weight.replace(".", ",")}
               onKeyDown={handleKeyDown}
               autoFocus
-              placeholder={bodyweight ? "0" : "–"}
+              placeholder={bodyweight ? "0" : "?"}
               className={inputClass}
               style={inputStyle}
             />
@@ -275,9 +275,9 @@ export function SetEditor({
       style={{ background: "var(--gg-record-bg)", color: "var(--gg-text)" }}
     >
       <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--gg-a2)" }}>Seria {setNumber}</span>
-      <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "–") : formatNumber(Number(weight))}</span>
+      <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</span>
       <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit} ×</span>
-      <span className="font-barlow font-extrabold text-[17px]">{reps.trim() === "" ? "–" : reps}</span>
+      <span className="font-barlow font-extrabold text-[17px]">{reps.trim() === "" ? "?" : reps}</span>
       {bottomPanel}
     </div>
   );

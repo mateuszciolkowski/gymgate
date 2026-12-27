@@ -42,8 +42,8 @@ import { clearDraft } from "./draftStore";
 import { PlanCard } from "./PlanCard";
 
 const SORTS: [PlanSort, string][] = [
-  ["az", "A–Z"],
-  ["za", "Z–A"],
+  ["az", "A-Z"],
+  ["za", "Z-A"],
   ["newest", "Najnowsze"],
   ["oldest", "Najstarsze"],
 ];

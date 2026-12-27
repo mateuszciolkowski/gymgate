@@ -99,7 +99,7 @@ export function DayHistoryModal({ day, onClose }: { day: WorkoutPlan; onClose: (
   const steps = histories ? editSteps(edits) : null;
 
   return (
-    <Modal isOpen onClose={onClose} title={`Historia dnia – ${dayTitle(day)} (wersja ${day.currentVersion ?? 1})`}>
+    <Modal isOpen onClose={onClose} title={`Historia dnia: ${dayTitle(day)} (wersja ${day.currentVersion ?? 1})`}>
       <div className="max-h-[65vh] overflow-y-auto -mx-1 px-1">
         {!steps && <Status error={error} />}
         {steps?.length === 0 && <p className="text-[13px] m-0" style={muted}>Brak zmian w tej wersji</p>}

@@ -32,7 +32,7 @@ describe("BodyWeightScreen", () => {
     auth.bodyWeights = [{ date: "2026-10-01", kg: 82 }, { date: "2026-11-01", kg: 80.4 }];
     const { container } = render(<BodyWeightScreen onBack={vi.fn()} />);
     expect(screen.getByTestId("body-weight-stale").textContent).toContain("Ostatni wpis 47 dni temu. Wyniki liczone z wagi mogą być niedokładne.");
-    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01.11.2026 — 80,4 kg", "01.10.2026 — 82 kg"]);
+    expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["01.11.2026: 80,4 kg", "01.10.2026: 82 kg"]);
     expect(container.querySelectorAll("circle")).toHaveLength(2);
   });
 
@@ -40,7 +40,7 @@ describe("BodyWeightScreen", () => {
     auth.bodyWeights = [{ date: "2026-12-01", kg: 81 }, { date: "2026-12-17", kg: 80 }];
     render(<BodyWeightScreen onBack={vi.fn()} />);
     expect(screen.queryByTestId("body-weight-stale")).toBeNull();
-    fireEvent.click(screen.getByText("01.12.2026 — 81 kg"));
+    fireEvent.click(screen.getByText("01.12.2026: 81 kg"));
     fireEvent.change(dialog().getByLabelText("Waga w kg"), { target: { value: "81.5" } });
     fireEvent.click(dialog().getByText("Zapisz"));
     expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-01", kg: 81.5 });
@@ -50,9 +50,9 @@ describe("BodyWeightScreen", () => {
     auth.bodyWeights = [{ date: "2026-12-17", kg: 80 }];
     render(<BodyWeightScreen onBack={vi.fn()} />);
     fireEvent.click(screen.getByLabelText("Usuń wpis 17.12.2026"));
-    expect(screen.queryByText("17.12.2026 — 80 kg")).toBeNull();
+    expect(screen.queryByText("17.12.2026: 80 kg")).toBeNull();
     fireEvent.click(screen.getByText("Cofnij"));
-    expect(screen.getByText("17.12.2026 — 80 kg")).toBeTruthy();
+    expect(screen.getByText("17.12.2026: 80 kg")).toBeTruthy();
     fireEvent.click(screen.getByLabelText("Usuń wpis 17.12.2026"));
     act(() => vi.advanceTimersByTime(5000));
     expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-17", kg: null });

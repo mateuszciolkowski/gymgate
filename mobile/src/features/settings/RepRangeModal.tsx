@@ -59,7 +59,7 @@ export function RepRangeModal({
       subtitle="Według nich działają sugestie"
     >
       <Text style={[styles.text, { color: c.textSub }]}>
-        Domyślnie: {defaultSets} × {fallback.repMin}–{fallback.repMax} powt.
+        Domyślnie: {defaultSets} × {fallback.repMin}-{fallback.repMax} powt.
       </Text>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczba serii</Text>
       <View testID="rep-range-sets" style={[styles.switch, { backgroundColor: c.surface2 }]}>

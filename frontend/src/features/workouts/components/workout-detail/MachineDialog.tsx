@@ -46,7 +46,7 @@ export function MachineDialog({
     hint.kind === "sure"
       ? { label: `Przelicz: ok. ${here(hint.weight)}`, sub: known ? `tyle co ${weightText(referenceWeight, "kg")} (${referenceLabel})` : undefined }
       : hint.kind === "rough"
-        ? { label: `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}–${here(hint.max)}`, sub: undefined }
+        ? { label: `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`, sub: undefined }
         : null;
   const usual = () => {
     setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });

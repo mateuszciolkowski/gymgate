@@ -1,3 +1,4 @@
+import { noDashes } from "@/domain/plainText";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import {
@@ -53,11 +54,11 @@ const TABS = [
 /** Only for a machine-type exercise done on 2+ machines (#304). */
 const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 
-const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
+const pct = (v: number | null) => (v === null ? "brak" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 const daysAgo = (d: number) => (d === 0 ? "dziś" : d === 1 ? "wczoraj" : `${d} dni temu`);
 /** Record set of a bodyweight exercise (ADR 039): "+10 kg × 8" with an added load, "8 powt." without. */
 const bodyweightRecordText = (r: { weight: number; reps: number } | null, unit: WeightUnit): string =>
-  !r ? "—" : r.weight > 0 ? `+${weightText(r.weight, unit)} × ${r.reps}` : `${r.reps} powt.`;
+  !r ? "brak" : r.weight > 0 ? `+${weightText(r.weight, unit)} × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
 function insightCards(i: ExerciseInsights) {
@@ -69,14 +70,14 @@ function insightCards(i: ExerciseInsights) {
       label: "Od rekordu",
       value:
         i.sessionsSinceRecord === null
-          ? "—"
+          ? "brak"
           : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "trening", "treningi", "treningów")}`,
     },
     { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
     {
       id: "last",
       label: "Ostatni raz",
-      value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast),
+      value: i.daysSinceLast === null ? "brak" : daysAgo(i.daysSinceLast),
       wide: true,
     },
   ];
@@ -144,7 +145,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     bodyweight
       ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record, unit), hi: true }
       : { label: "Maks. ciężar", value: weightText(stat?.maxWeight ?? 0, unit), hi: true },
-    { label: "Szac. 1RM", value: bodyweight?.empty ? "—" : weightText(e1rm, unit) },
+    { label: "Szac. 1RM", value: bodyweight?.empty ? "brak" : weightText(e1rm, unit) },
     { label: "Powt. w rekordzie", value: String((bodyweight ? bodyweight.record?.reps : stat?.maxWeightReps) ?? 0) },
     { label: "Treningi", value: String(stat?.totalWorkouts ?? 0) },
     {
@@ -280,7 +281,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           />
           {unknown.weight.length > 0 ? (
             <Text testID="trend-unknown" style={[styles.note, { color: c.textMuted }]}>
-              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.
+              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).
             </Text>
           ) : null}
           {skipped > 0 ? (
@@ -375,7 +376,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
                 {exercise.description ? (
                   <Text testID="exercise-description" style={[styles.infoText, { color: c.textSub }]}>
-                    {exercise.description}
+                    {noDashes(exercise.description)}
                   </Text>
                 ) : null}
               </View>
@@ -399,7 +400,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 <Pressable
                   testID="exercise-rep-range"
                   accessibilityRole="button"
-                  accessibilityLabel={`Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}–${repRange.repMax}, zmień`}
+                  accessibilityLabel={`Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
                   onPress={() => setEditRange(true)}
                   style={styles.tiles}
                 >
@@ -408,7 +409,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                     {
                       id: "reps",
                       label: "Powtórzenia",
-                      value: `${repRange.repMin}–${repRange.repMax}`,
+                      value: `${repRange.repMin}-${repRange.repMax}`,
                       own: repRange.custom,
                     },
                     { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },

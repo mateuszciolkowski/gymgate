@@ -36,7 +36,7 @@ function tabsOf({ items, planned, current }: Omit<WorkoutExerciseTabsProps, "onS
     const dashes = sets.map((x) => Array.from({ length: x.target }, (_, n) => n < x.sets));
     // A pair opens at its first exercise with sets left.
     const target = keys[pair.findIndex((_, i) => parts[position + i]! < 1)] ?? keys[0]!;
-    return [{ key: keys[0]!, target, number: label ? `${position + 1}–${position + 2}` : String(position + 1), count, dashes, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
+    return [{ key: keys[0]!, target, number: label ? `${position + 1}-${position + 2}` : String(position + 1), count, dashes, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: keys.includes(current ?? "") }];
   });
 }
 

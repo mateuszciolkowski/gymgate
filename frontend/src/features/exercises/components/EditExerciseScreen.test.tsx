@@ -57,9 +57,9 @@ describe("EditExerciseScreen", () => {
     const onUpdate = vi.fn().mockResolvedValue(undefined);
     render(<EditExerciseScreen exercise={{ ...exercise, compound: false } as Exercise} onBack={vi.fn()} onUpdate={onUpdate} />);
     expect(screen.getByRole("button", { name: "Izolowane" }).getAttribute("aria-pressed")).toBe("true");
-    expect(screen.getByTestId("exercise-kind-hint").textContent).toBe("Domyślny zakres: 8–12");
+    expect(screen.getByTestId("exercise-kind-hint").textContent).toBe("Domyślny zakres: 8-12");
     fireEvent.click(screen.getByRole("button", { name: "Wielostawowe" }));
-    expect(screen.getByTestId("exercise-kind-hint").textContent).toBe("Domyślny zakres: 6–8");
+    expect(screen.getByTestId("exercise-kind-hint").textContent).toBe("Domyślny zakres: 6-8");
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onUpdate).toHaveBeenCalled());
     expect(onUpdate.mock.calls[0][1].compound).toBe(true);

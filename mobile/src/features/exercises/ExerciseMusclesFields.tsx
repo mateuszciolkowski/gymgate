@@ -126,7 +126,7 @@ export function ExerciseMusclesFields({
               })}
             </View>
             <Text testID="exercise-compound-hint" style={[styles.hint, { color: c.textMuted }]}>
-              Domyślny zakres: {range.repMin}–{range.repMax}
+              Domyślny zakres: {range.repMin}-{range.repMax}
             </Text>
           </FormField>
           {children}

@@ -114,7 +114,7 @@ describe("adding a paired plan exercise (#341)", () => {
       { exerciseId: "fly", supersetGroup: "gp" },
     ]);
     expect(await screen.findByText("⇄ ZALECANA SUPERSERIA")).toBeTruthy();
-    expect(screen.getAllByTestId("workout-tab").some((t) => /^\d–\d Superseria/.test(t.textContent!))).toBe(true);
+    expect(screen.getAllByTestId("workout-tab").some((t) => /^\d-\d Superseria/.test(t.textContent!))).toBe(true);
   });
 
   it("'Dodaj wszystkie' adds the pair once and then the rest", async () => {

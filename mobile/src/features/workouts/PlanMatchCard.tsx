@@ -9,7 +9,7 @@ import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, tourTarget } from "@/ui";
 import { Segments } from "@/ui/Segments";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { PlanExerciseRow } from "@/features/plans/PlanExerciseRow";
 import { QuestionStep } from "./QuestionStep";
 import { useExercises } from "./queries";
 
@@ -149,19 +149,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
                 const known = exercise ?? shown.days[dayIndex]?.items.find((x) => x.exerciseId === item.exerciseId)?.exercise;
                 const parts = known ? mainPartLabels(known).join(", ") : "";
                 return (
-                  <View key={item.exerciseId} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
-                    {exercise?.photos?.length ? (
-                      <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
-                    ) : (
-                      <View style={[styles.noPhoto, { backgroundColor: c.surface2 }]}>
-                        <Icon name="dumbbell" size={20} color={c.textMuted} />
-                      </View>
-                    )}
-                    <View style={styles.itemText}>
-                      <Text style={[styles.itemName, { color: c.text }]}>{item.name}</Text>
-                      <Text style={[styles.itemParts, { color: c.textSub }]}>{[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")}</Text>
-                    </View>
-                  </View>
+                  <PlanExerciseRow key={item.exerciseId} exercise={exercise} name={item.name} sub={[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")} first={i === 0} />
                 );
               })}
             </View>
@@ -208,9 +196,4 @@ const styles = StyleSheet.create({
   week: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21, marginTop: 4 },
   links: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   nav: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
-  item: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 64, paddingVertical: 10 },
-  noPhoto: { width: 44, height: 44, borderRadius: 11, alignItems: "center", justifyContent: "center" },
-  itemText: { flex: 1, minWidth: 0 },
-  itemName: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 20 },
-  itemParts: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
 });

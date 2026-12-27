@@ -180,7 +180,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
   const after = (...sessions: (typeof twelves)[]) => ({ previousSets: sessions[0], history: { sessions, weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 } });
 
   const enable = (extra = {}, device: Record<string, string> = {}) => {
-    // The exercise's own range 8–12 (#137), so the cases below keep their numbers.
+    // The exercise's own range 8-12 (#137), so the cases below keep their numbers.
     const data = new Map([["progression", JSON.stringify({ enabled: true, ranges: { e1: { repMin: 8, repMax: 12 } }, ...extra })], ...Object.entries(device)]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
   };
@@ -278,7 +278,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     });
   });
 
-  it("follows the exercise's default range: chest only is single-joint, 8–12 (#137)", async () => {
+  it("follows the exercise's default range: chest only is single-joint, 8-12 (#137)", async () => {
     enable({ ranges: {} });
     const tens = [{ setNumber: 1, weight: "60", repetitions: 10 }];
     await renderThemed(<WorkoutItemCard {...props(after(tens, tens))} />);

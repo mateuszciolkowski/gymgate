@@ -112,7 +112,7 @@ export function freeCopyName(baseName: string, taken: ReadonlySet<string>): stri
   let candidate = `${baseName} (kopia)`;
   let counter = 2;
   while (taken.has(candidate)) {
-    if (counter > MAX_COPY_SUFFIX) fail("Cannot generate unique name for plan copy — please rename manually");
+    if (counter > MAX_COPY_SUFFIX) fail("Cannot generate unique name for plan copy, please rename manually");
     candidate = `${baseName} (kopia ${counter})`;
     counter += 1;
   }

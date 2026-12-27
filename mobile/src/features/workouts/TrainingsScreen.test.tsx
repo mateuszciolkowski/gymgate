@@ -110,7 +110,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
       await renderThemed(<TrainingsScreen />);
       const weeks = () => screen.getAllByTestId("history-week");
       expect(weeks()[0]).toHaveTextContent("Ten tydzień2 z 2, cel zrobiony");
-      expect(weeks()[1]).toHaveTextContent("7–13 grudnia1 z 2");
+      expect(weeks()[1]).toHaveTextContent("7-13 grudnia1 z 2");
       expect(screen.getAllByTestId("workout-records")).toHaveLength(1);
       expect(screen.getByTestId("workout-records")).toHaveTextContent(`Rekord: ${all[0]!.items[0]!.exercise.name}`);
       await press("history-filters-toggle");

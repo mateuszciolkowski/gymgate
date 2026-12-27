@@ -15,7 +15,7 @@
     { "input": "Cannot make plan public: contains private exercises (Martwy ciąg, Wiosło)", "expected": "Nie można udostępnić planu: zawiera prywatne ćwiczenia (Martwy ciąg, Wiosło)" },
     { "input": "Plan with this name already exists", "expected": "Plan o tej nazwie już istnieje" },
     { "input": "Global plan with this name already exists", "expected": "Plan globalny o tej nazwie już istnieje" },
-    { "input": "Cannot generate unique name for plan copy — please rename manually", "expected": "Masz już plan o tej nazwie. Wpisz inną." },
+    { "input": "Cannot generate unique name for plan copy, please rename manually", "expected": "Masz już plan o tej nazwie. Wpisz inną." },
     { "input": "Plan was modified at the same time elsewhere, please retry", "expected": "Plan został w tym samym czasie zmieniony gdzie indziej, spróbuj ponownie" },
     { "input": "Validation failed", "expected": "Nieprawidłowe dane" },
     { "input": "Validation failed: name: Name must be at least 3 characters; exerciseIds: At least one exercise is required", "expected": "Nieprawidłowe dane: name: Nazwa musi mieć co najmniej 3 znaki; exerciseIds: Dodaj co najmniej jedno ćwiczenie" },

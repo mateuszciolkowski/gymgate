@@ -298,7 +298,7 @@ describe("machine UI in the workout (#304)", () => {
   it("a rough hint converts to its low end; an unknown one offers only 'jak zwykle' and 'Wpiszę inny ciężar'", async () => {
     const rough = baseView({ setup: "m:gate", canUsual: true, hint: { kind: "rough", min: 20, max: 25 }, referenceWeight: 40, referenceLabel: "Brama wąska · Dom" });
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: rough })} />);
-    await fireEvent.press(screen.getByText("Przelicz: ok. 20–25 kg"));
+    await fireEvent.press(screen.getByText("Przelicz: ok. 20-25 kg"));
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent(/20/);
     await unmount();
     flags.clear();

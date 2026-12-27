@@ -43,7 +43,7 @@ describe("ProgressionSettingsModal common range (#432)", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
     expect(screen.getByRole("button", { name: "Auto" }).getAttribute("aria-pressed")).toBe("true");
-    fireEvent.click(screen.getByRole("button", { name: "8–12" }));
+    fireEvent.click(screen.getByRole("button", { name: "8-12" }));
     expect(screen.getByTestId("desc-commonRange").textContent).toContain("Jeden dla wszystkich ćwiczeń");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
@@ -52,7 +52,7 @@ describe("ProgressionSettingsModal common range (#432)", () => {
   it("goes back to 'Auto'", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={{ ...DEFAULT_PROGRESSION, commonRange: { repMin: 6, repMax: 8 } }} onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByRole("button", { name: "6–8" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "6-8" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(screen.getByRole("button", { name: "Auto" }));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: null }));
@@ -84,7 +84,7 @@ describe("RepRangeModal (#137)", () => {
   it("saves an own range", () => {
     const onSave = vi.fn();
     render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
-    expect(screen.getByText(/Domyślnie: 3 serie × 6–8 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie: 3 serie × 6-8 powt\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));

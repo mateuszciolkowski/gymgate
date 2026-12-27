@@ -128,7 +128,7 @@ describe("PlansScreen", () => {
         ctx.db.insert(plans).values({ id: `${programName}-${i}`, name: `${programName} - Dzień ${i + 1}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience: programName.includes("Kobieta") ? "FEMALE" : "MALE", programId: programName, programName, dayName: `Dzień ${i + 1}`, dayOrder: i, createdAt: at, updatedAt: at }).run();
     await renderThemed(<PlansScreen />);
     expect(screen.getByText("Gotowe · 1")).toBeOnTheScreen();
-    expect(screen.getByTestId("plan-meta-FBW Kobieta")).toHaveTextContent("2 lub 3 dni · Kobieta i mężczyzna");
+    expect(screen.getByTestId("plan-meta-FBW Kobieta")).toHaveTextContent("Kilka wariantów · Kobieta i mężczyzna");
     expect(screen.getByTestId("plan-variant-FBW Kobieta")).toBeSelected();
     await fireEvent.press(screen.getByTestId("plan-variant-FBW Kobieta 2 dni"));
     expect(screen.queryByText("Dzień 3")).toBeNull();
@@ -1046,7 +1046,7 @@ describe("versions of a plan with days (ADR 069)", () => {
     mockApi.get.mockImplementation(async (url: string) => ({ data: histories[url.split("/")[3]!] }));
     await renderThemed(<ProgramEditScreen programId={G} />);
     await fireEvent.press(screen.getByTestId(`program-day-history-${a.id}`));
-    expect(screen.getByText("Historia dnia – Góra (wersja 1)")).toBeOnTheScreen();
+    expect(screen.getByText("Historia dnia: Góra (wersja 1)")).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByTestId("program-day-history")).toHaveTextContent(/2 grudnia 2026.*\+ Wiosłowanie.*− Wyciskanie/));
     await fireEvent.press(screen.getByLabelText("Zamknij"));
     await fireEvent.press(screen.getByTestId(`program-day-history-${b.id}`));

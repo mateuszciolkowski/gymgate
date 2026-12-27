@@ -174,7 +174,7 @@ describe("PlansScreen layout (#123)", () => {
     data.plans = [plan("p1", "Mój"), ...fill()] as never;
     renderScreen();
     fireEvent.click(screen.getByRole("button", { name: "Sortuj" }));
-    fireEvent.click(screen.getByRole("button", { name: "Z–A" }));
+    fireEvent.click(screen.getByRole("button", { name: "Z-A" }));
     expect(planNames()[0]).toBe("Z5");
   });
 
@@ -283,7 +283,7 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     renderScreen();
     expect(screen.getByRole("button", { name: "Gotowe · 2" })).toBeTruthy();
     const card = within(screen.getByRole("region", { name: "FBW" })); // first, so open: a plan for women only goes last
-    expect(card.getByText("2 lub 3 dni · Kobieta i mężczyzna")).toBeTruthy();
+    expect(card.getByText("Kilka wariantów · Kobieta i mężczyzna")).toBeTruthy();
     expect(card.getByRole("button", { name: "3 dni" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(card.getByRole("button", { name: "2 dni" }));
     expect(card.queryByText("Dzień 3")).toBeNull();
@@ -298,7 +298,7 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     data.plans = [...builtIns, plan("own", "FBW Kobieta - Trening A")] as never;
     renderScreen();
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
-    fireEvent.click(screen.getAllByRole("button", { name: "Dodaj do moich planów" })[0]!); // A–Z: the women's plan first
+    fireEvent.click(screen.getAllByRole("button", { name: "Dodaj do moich planów" })[0]!); // A-Z: the women's plan first
     const input = screen.getByDisplayValue("FBW Kobieta - Trening A (kopia)");
     fireEvent.change(input, { target: { value: "FBW Kobieta - Trening A" } });
     fireEvent.click(screen.getByRole("button", { name: "Dodaj plan" }));
@@ -374,7 +374,7 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     data.workouts = [] as never;
   });
 
-  it("'+ Nowy plan' asks for the name only (ADR 070): 3–60 characters, free among own plans, then opens the plan", () => {
+  it("'+ Nowy plan' asks for the name only (ADR 070): 3-60 characters, free among own plans, then opens the plan", () => {
     data.plans = [day("a", "g", "Split", "Góra", 0), plan("solo", "Push")] as never;
     const onCreatePlan = vi.fn();
     renderScreen({ onCreatePlan });
