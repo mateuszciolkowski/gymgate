@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { DumbbellIcon } from "@/components/icons";
-import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { mainParts } from "@/features/exercises/musclePick";
+import { PlanExerciseRow } from "@/features/plans/components/PlanExerciseRow";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { QuestionStep } from "./QuestionStep";
 import { bodyPartLabel } from "@/utils/muscles";
@@ -167,23 +166,7 @@ export function PlanMatchCard({ plans, exercises = NONE, onChoose, busy = false,
                   const known = exercise ?? shown.days[dayIndex]?.items.find((x) => x.exerciseId === item.exerciseId)?.exercise;
                   const parts = known ? mainParts(known).map(bodyPartLabel).join(", ") : "";
                   return (
-                    <li key={item.exerciseId} className="min-h-[64px] py-2.5 flex items-center gap-3" style={i > 0 ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
-                      {exercise?.photos?.length ? (
-                        <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
-                      ) : (
-                        <span className="w-11 h-11 shrink-0 rounded-[10px] flex items-center justify-center" style={{ background: "var(--gg-surface2)", color: "var(--gg-text-muted)" }} aria-hidden="true">
-                          <DumbbellIcon className="w-5 h-5" />
-                        </span>
-                      )}
-                      <div className="min-w-0">
-                        <div className="text-[15px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>
-                          {item.name}
-                        </div>
-                        <div className="text-[13px] leading-[18px]" style={{ color: "var(--gg-text-sub)" }}>
-                          {[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")}
-                        </div>
-                      </div>
-                    </li>
+                    <PlanExerciseRow key={item.exerciseId} exercise={exercise} name={item.name} sub={[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")} first={i === 0} />
                   );
                 })}
               </ol>

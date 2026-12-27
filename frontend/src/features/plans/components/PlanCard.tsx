@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Button, IconButton, Modal } from "@/components/ui";
-import { planParts } from "@/features/exercises/musclePick";
+import { mainParts, planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/utils/planDays";
@@ -10,6 +10,7 @@ import { AUDIENCE_LABEL } from "@/utils/planTabs";
 import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { exercisesWord } from "@/utils/plural";
 import { supersetLabels } from "@/utils/superset";
+import { PlanExerciseRow } from "./PlanExerciseRow";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
@@ -73,19 +74,23 @@ function VariantTabs({ label, options, value, onChange }: { label: string; optio
   );
 }
 
-/** The day's exercises with superset marks (#341) and alternatives (#295). */
+/** The day's exercises: photo, name and main parts, with superset marks (#341) and alternatives (#295). */
 function DayExercises({ plan, exercisesById }: { plan: WorkoutPlan; exercisesById: Map<string, Exercise> }) {
   const labels = supersetLabels(plan.items);
   return (
-    <div className="px-4 pb-3">
+    <ol className="list-none m-0 px-4 pb-2">
       {plan.items.map((item, i) => {
+        const exercise = exercisesById.get(item.exerciseId);
         const alternatives = (item.alternativeExerciseIds ?? []).flatMap((id) => exercisesById.get(id)?.name ?? []);
         return (
-          <div key={item.id} className="gg-list-row flex items-baseline gap-2 py-1">
-            <span className="gg-index text-label font-bold w-5 text-right shrink-0" style={{ color: "var(--gg-text-muted)" }}>{i + 1}.</span>
-            <div className="min-w-0">
-              <span className="text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{item.exercise.name}</span>
-              {labels[i] && (
+          <PlanExerciseRow
+            key={item.id}
+            exercise={exercise}
+            name={item.exercise.name}
+            sub={mainParts(exercise ?? item.exercise).map(bodyPartLabel).join(", ")}
+            first={i === 0}
+            mark={
+              labels[i] && (
                 <span
                   data-testid={`plan-preview-superset-${item.id}`}
                   aria-label={`Superseria ${labels[i]}`}
@@ -94,15 +99,16 @@ function DayExercises({ plan, exercisesById }: { plan: WorkoutPlan; exercisesByI
                 >
                   {labels[i]}
                 </span>
-              )}
-              {alternatives.length > 0 && (
-                <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>Zamiennie: {alternatives.join(", ")}</p>
-              )}
-            </div>
-          </div>
+              )
+            }
+          >
+            {alternatives.length > 0 && (
+              <p className="text-label m-0" style={{ color: "var(--gg-text-muted)" }}>Zamiennie: {alternatives.join(", ")}</p>
+            )}
+          </PlanExerciseRow>
         );
       })}
-    </div>
+    </ol>
   );
 }
 
@@ -146,7 +152,7 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? familyDays(family.variants) : `${first.items.length} ${exercisesWord(first.items.length)}`,
+    programId ? family.variants.length > 1 ? "Kilka wariantów" : familyDays([group]) : `${first.items.length} ${exercisesWord(first.items.length)}`,
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],

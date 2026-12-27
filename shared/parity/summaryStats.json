@@ -41,7 +41,7 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "2", "unit": "treningi" },
         "setsThisYear": { "label": "Serie", "value": "2", "unit": "serie · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "2", "unit": "treningi" },
-        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
+        "weekToGoal": { "label": "Do celu", "value": "Brak", "unit": "celu" },
         "weekStreak": { "label": "Seria", "value": "1", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "1 h", "unit": "ten mies." },
         "lastWorkout": { "label": "Ostatnio", "value": "wczoraj", "unit": "" },
@@ -87,15 +87,15 @@
         "workoutsThisYear": { "label": "Ten rok", "value": "0", "unit": "treningów" },
         "setsThisYear": { "label": "Serie", "value": "0", "unit": "serii · ten rok" },
         "weekThisGoal": { "label": "Ten tydzień", "value": "0", "unit": "treningów" },
-        "weekToGoal": { "label": "Do celu", "value": "–", "unit": "brak celu" },
+        "weekToGoal": { "label": "Do celu", "value": "Brak", "unit": "celu" },
         "weekStreak": { "label": "Seria", "value": "0", "unit": "tyg." },
         "timeThisMonth": { "label": "Czas", "value": "0 min", "unit": "ten mies." },
-        "lastWorkout": { "label": "Ostatnio", "value": "–", "unit": "" },
+        "lastWorkout": { "label": "Ostatnio", "value": "Brak", "unit": "" },
         "recordsThisMonth": { "label": "Rekordy", "value": "0", "unit": "ten mies." },
         "bodyWeight": { "label": "Waga", "value": "Dodaj", "unit": "dzisiejszą wagę" },
-        "lastRecord": { "label": "Rekord", "value": "–", "unit": "jeszcze przed Tobą" },
+        "lastRecord": { "label": "Rekord", "value": "Jeszcze", "unit": "przed Tobą" },
         "streakBest": { "label": "Rekord serii", "value": "0", "unit": "tyg. · teraz 0" },
-        "favouriteExercise": { "label": "Ulubione", "value": "–", "unit": "ten mies." }
+        "favouriteExercise": { "label": "Ulubione", "value": "Brak", "unit": "ten mies." }
       }
     },
     {

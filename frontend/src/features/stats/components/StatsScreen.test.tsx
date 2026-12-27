@@ -49,7 +49,7 @@ describe("StatsScreen streak tile", () => {
     render(<StatsScreen onOpenExerciseDetails={() => {}} />);
     fireEvent.click(screen.getByTestId("stat-card-Seria"));
     const rows = within(screen.getByRole("dialog")).getAllByRole("listitem").map((r) => r.textContent);
-    expect(rows).toEqual(["11–17 maj · ten tydzień2 z 2, cel osiągnięty", "04–10 maj0 z 2", "127 kwi – 3 maj1 z 2"]);
+    expect(rows).toEqual(["11-17 maj · ten tydzień2 z 2, cel osiągnięty", "04-10 maj0 z 2", "127 kwi do 3 maj1 z 2"]);
   });
 
   it("judges each week by the goal it had (ADR 021)", () => {

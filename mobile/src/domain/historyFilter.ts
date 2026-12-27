@@ -147,7 +147,7 @@ function weekName(week: number, current: number): string {
   if (week === current) return "Ten tydzień";
   const [from, to] = [new Date((week * 7 - 3) * DAY_MS), new Date((week * 7 + 3) * DAY_MS)];
   const end = `${to.getUTCDate()} ${MONTHS_OF[to.getUTCMonth()]}`;
-  return from.getUTCMonth() === to.getUTCMonth() ? `${from.getUTCDate()}–${end}` : `${from.getUTCDate()} ${MONTHS_OF[from.getUTCMonth()]} – ${end}`;
+  return from.getUTCMonth() === to.getUTCMonth() ? `${from.getUTCDate()}-${end}` : `${from.getUTCDate()} ${MONTHS_OF[from.getUTCMonth()]} do ${end}`;
 }
 
 /**

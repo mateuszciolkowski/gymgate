@@ -204,7 +204,7 @@ export const StatsScreen = memo(function StatsScreen({
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
             const displayWeight = showCurrent
-              ? (current ? loadText(current.weight, current.reps, unit) : "—")
+              ? (current ? loadText(current.weight, current.reps, unit) : "brak")
               : loadText(entry.maxWeight, bodyweightRecord(workouts, entry.exerciseId)?.reps ?? entry.maxWeightReps, unit);
             const hasData = !showCurrent || !!current;
 

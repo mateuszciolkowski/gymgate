@@ -47,12 +47,12 @@ const WorkoutActivity = (p: ActivityProps, env: LiveActivityEnvironment) => {
       {cornerTimer(timerSize, timerSize * 4.2)}
     </HStack>
   );
-  // "Wyciskanie sztangi – seria 3": the name shortens, the set number always stays visible.
+  // "Wyciskanie sztangi · seria 3": the name shortens, the set number always stays visible.
   const exerciseRow = (
     <HStack spacing={4}>
       {text(exercise, 16, undefined, "bold")}
       {p.setLabel ? (
-        <Text modifiers={[font({ size: 16, weight: "semibold" }), foregroundStyle(accent), lineLimit(1), layoutPriority(1)]}>{`– ${p.setLabel}`}</Text>
+        <Text modifiers={[font({ size: 16, weight: "semibold" }), foregroundStyle(accent), lineLimit(1), layoutPriority(1)]}>{`· ${p.setLabel}`}</Text>
       ) : null}
       <Spacer />
     </HStack>

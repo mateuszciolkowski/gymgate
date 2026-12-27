@@ -1,3 +1,4 @@
+import { noDashes } from "@/utils/plainText";
 import type { Exercise, ExerciseStats } from "@/types";
 import { EquipmentBadge } from "./EquipmentBadge";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
@@ -66,7 +67,7 @@ export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseIte
 
       {exercise.description && (
         <p className="text-[12px] mb-2 line-clamp-2 leading-relaxed" style={{ color: "var(--gg-text-muted)" }}>
-          {exercise.description}
+          {noDashes(exercise.description)}
         </p>
       )}
 

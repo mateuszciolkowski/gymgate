@@ -77,7 +77,7 @@ exercises, which only their author sees.
    Statystyki screen (#335; moved there from the catalogue in #401) opens a screen where the user picks a gym and sees the exercises done there, each with its last
    and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
-   load; without a log it shows "—" and "Dodaj wagę ciała, żeby liczyć 1RM", with an old entry "1RM liczone
+   load; without a log it shows "brak" and "Dodaj wagę ciała, żeby liczyć 1RM", with an old entry "1RM liczone
    z wagi sprzed N dni"; its "Rekord" is the heaviest added load, more reps on a tie ("+10 kg × 8", "12 powt.") (ADR 039).
 2. **Picking.** If the exercise is there, the user picks it into a workout or a plan (those are
    the workout and plan processes).
@@ -270,7 +270,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    Statystyki (#335; przeniesiony tam z katalogu w #401) otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
    ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline.
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
-   bez dziennika pokazuje „—” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
+   bez dziennika pokazuje „brak” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).
 2. **Wybór.** Jeśli ćwiczenie jest, użytkownik wybiera je do treningu albo planu (to procesy
    treningu i planów).

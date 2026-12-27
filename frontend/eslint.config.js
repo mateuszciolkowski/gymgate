@@ -32,6 +32,18 @@ export default defineConfig([
     },
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Literal[value=/[\\u2013\\u2014]/]', message: 'No long dashes in texts (owner, 2026-12-27): use a comma, a colon, "do" or a hyphen in ranges.' },
+        { selector: 'JSXText[value=/[\\u2013\\u2014]/]', message: 'No long dashes in texts (owner, 2026-12-27): use a comma, a colon, "do" or a hyphen in ranges.' },
+        { selector: 'TemplateElement[value.raw=/[\\u2013\\u2014]/]', message: 'No long dashes in texts (owner, 2026-12-27): use a comma, a colon, "do" or a hyphen in ranges.' },
+      ],
+    },
+  },
+  {
     files: ['**/*.test.{ts,tsx}'],
     rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },

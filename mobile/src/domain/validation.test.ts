@@ -63,7 +63,7 @@ describe("exercise / plan validation", () => {
     const all = new Set(["X (kopia)", ...Array.from({ length: 997 }, (_, i) => `X (kopia ${i + 2})`)]);
     expect(freeCopyName("X", all)).toBe("X (kopia 999)"); // 999 is the last allowed suffix
     all.add("X (kopia 999)");
-    expect(() => freeCopyName("X", all)).toThrow("Cannot generate unique name for plan copy — please rename manually");
+    expect(() => freeCopyName("X", all)).toThrow("Cannot generate unique name for plan copy, please rename manually");
   });
 });
 

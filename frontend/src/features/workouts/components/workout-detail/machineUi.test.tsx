@@ -331,7 +331,7 @@ describe("machine UI in the workout (#304)", () => {
 
   it("a rough hint converts to its low end; an unknown one only offers 'jak zwykle' and 'Wpiszę inny ciężar'", () => {
     const { unmount } = render(card({ ...withStats, machine: baseView({ canUsual: true, hint: { kind: "rough", min: 20, max: 25 }, referenceWeight: 45, referenceLabel: "Standardowa · Dom" }) }));
-    fireEvent.click(screen.getByText("Przelicz: ok. 20–25 kg"));
+    fireEvent.click(screen.getByText("Przelicz: ok. 20-25 kg"));
     expect(screen.getByTestId("set-choice-last").textContent).toContain("20");
     unmount();
     localStorage.clear();

@@ -281,9 +281,9 @@ describe("StatsExerciseScreen", () => {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
       // "Twoje ustawienia treningowe · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
-      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8-12", { exact: true });
       expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
-      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toBe("Serie i powtórzenia: 3 × 8–12, zmień");
+      expect(screen.getByTestId("exercise-rep-range").props.accessibilityLabel).toBe("Serie i powtórzenia: 3 × 8-12, zmień");
       expect(screen.getByTestId("exercise-rep-range-edit")).toHaveTextContent("Zmień", { exact: true });
       expect(screen.getByText("Twoje ustawienia treningowe")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("exercise-rep-range"));
@@ -292,7 +292,7 @@ describe("StatsExerciseScreen", () => {
       await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
       await fireEvent.press(screen.getByTestId("rep-range-save"));
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie4Własne", { exact: true });
-      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10–15Własne", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10-15Własne", { exact: true });
       expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
       const stored = JSON.parse(data.get("progression") ?? "{}");
       expect(stored.ranges).toEqual({ [BENCH]: { repMin: 10, repMax: 15 } });
@@ -302,7 +302,7 @@ describe("StatsExerciseScreen", () => {
       expect(screen.getByText("Serie i powtórzenia")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("rep-range-default"));
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
-      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8–12", { exact: true });
+      expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8-12", { exact: true });
     } finally {
       setProgressionStore(null);
     }
@@ -362,8 +362,8 @@ describe("StatsExerciseScreen", () => {
       ]);
       day(ctx, "2026-03-08", BENCH, [[60, 12]]);
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
-      expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.—");
-      expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.—");
+      expect(screen.getByTestId("insight-change4w")).toHaveTextContent("1RM · 4 tyg.brak");
+      expect(screen.getByTestId("insight-change12w")).toHaveTextContent("1RM · 12 tyg.brak");
       expect(screen.getByTestId("insight-since-record")).toHaveTextContent("Od rekordu1 trening");
       expect(screen.getByTestId("insight-per-week")).toHaveTextContent("Częstość0,5× / tydz.");
       expect(screen.getByTestId("insight-last")).toHaveTextContent("Ostatni raz7 dni temu");
@@ -415,7 +415,7 @@ describe("StatsExerciseScreen", () => {
     expect(screen.getByTestId("exercise-equipment")).toHaveTextContent("Wolny ciężar");
     expect(screen.getByTestId("exercise-photo-placeholder")).toBeOnTheScreen();
     expect(screen.getByTestId("exercise-main-groups")).toHaveTextContent("Główne · BarkiPrzód barków");
-    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
+    expect(screen.getByTestId("exercise-secondary-groups")).toHaveTextContent("Pomocnicze · Barki, Klatka, TricepsBok barkówGórna klatkaTrójgłowy, głowa długaTrójgłowy, głowa bocznaTrójgłowy, głowa przyśrodkowa");
     expect(screen.queryByTestId("exercise-muscles-toggle")).toBeNull();
     expect(screen.queryByText("Szczegóły")).toBeNull();
   });
@@ -622,7 +622,7 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
     expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
     expect(screen.getByTestId("trend-unknown")).toHaveTextContent(
-      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).",
     );
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
     // Scrubbing onto it (the oldest point, at the left edge) names the machine.
@@ -662,7 +662,7 @@ describe("StatsExerciseScreen bodyweight exercise (ADR 039)", () => {
     day(ctx, "2026-03-01", PULL_UP, [[0, 8], [0, 12]]);
     await renderThemed(<StatsExerciseScreen exerciseId={PULL_UP} />);
     expect(screen.getAllByText("12 powt.").length).toBeGreaterThan(0); // "Rekord" tile + "Na siłowniach"
-    expect(screen.getByText("Szac. 1RM").parent).toHaveTextContent("Szac. 1RM—");
+    expect(screen.getByText("Szac. 1RM").parent).toHaveTextContent("Szac. 1RMbrak");
     await fireEvent.press(screen.getByText("Dodaj wagę ciała, żeby liczyć 1RM"));
     expect(mockRouter.push).toHaveBeenCalledWith("/weight");
   });

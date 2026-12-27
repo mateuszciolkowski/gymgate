@@ -33,7 +33,7 @@ function tabsOf({ items, planned, current }: Omit<Props, "onSelect">) {
     const dashes = sets.map((x) => Array.from({ length: x.target }, (_, n) => n < x.sets));
     // A pair opens at its first exercise with sets left.
     const target = ids[pair.findIndex((_, i) => parts[position + i]! < 1)] ?? ids[0]!;
-    return [{ id: ids[0]!, target, place: position + 1, number: label ? `${position + 1}–${position + 2}` : String(position + 1), count, dashes, width: label ? PAIR_TAB : TAB, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: ids.includes(current ?? "") }];
+    return [{ id: ids[0]!, target, place: position + 1, number: label ? `${position + 1}-${position + 2}` : String(position + 1), count, dashes, width: label ? PAIR_TAB : TAB, names: pair.map((i) => items[i]!.exercise.name), part, isCurrent: ids.includes(current ?? "") }];
   });
 }
 

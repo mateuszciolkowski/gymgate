@@ -169,7 +169,7 @@ export function SetEditor({
             {...fieldProps("weight", weight.length)}
             value={weight.replace(".", ",")}
             keyboardType="decimal-pad"
-            placeholder={bodyweight ? "0" : "–"}
+            placeholder={bodyweight ? "0" : "?"}
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
             style={input}
@@ -232,9 +232,9 @@ export function SetEditor({
         style={[styles.row, { backgroundColor: c.recordBg }]}
       >
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowTitle, { color: c.a2 }]}>Seria {setNumber}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "–") : formatNumber(Number(weight))}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</Text>
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowUnit, { color: c.textMuted }]}>{unit} ×</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{reps.trim() === "" ? "–" : reps}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{reps.trim() === "" ? "?" : reps}</Text>
       </View>
       {host ? null : panel}
     </>

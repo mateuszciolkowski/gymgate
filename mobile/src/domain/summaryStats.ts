@@ -211,7 +211,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     timeThisMonth: { label: "Czas", value: fmtDuration(seconds < 36_000 ? seconds : seconds - (seconds % 3600)), unit: "ten mies." },
     lastWorkout:
       daysAgo === null
-        ? { label: "Ostatnio", value: "–", unit: "" }
+        ? { label: "Ostatnio", value: "Brak", unit: "" }
         : daysAgo === 0
           ? { label: "Ostatnio", value: "dziś", unit: "" }
           : daysAgo === 1
@@ -220,7 +220,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     recordsThisMonth: { label: "Rekordy", value: String(records), unit: "ten mies." },
     weekToGoal:
       left === null
-        ? { label: "Do celu", value: "–", unit: "brak celu" }
+        ? { label: "Do celu", value: "Brak", unit: "celu" }
         : left === 0
           ? { label: "Do celu", value: "✓", unit: "cel zrobiony" }
           : { label: "Do celu", value: String(left), unit: workoutsWord(left) },
@@ -230,11 +230,11 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
           value: lastRecord.weight > 0 ? `${formatNumber(fromKg(lastRecord.weight, unit), 1)} ${unit} × ${lastRecord.reps}` : `${lastRecord.reps} powt.`,
           unit: `${nameOf(lastRecord.exerciseId)} · ${daysAgoWord(today - lastRecord.day)}`,
         }
-      : { label: "Rekord", value: "–", unit: "jeszcze przed Tobą" },
+      : { label: "Rekord", value: "Jeszcze", unit: "przed Tobą" },
     streakBest: { label: "Rekord serii", value: String(streakBest), unit: `tyg. · teraz ${streak}` },
     favouriteExercise: favourite
       ? { label: "Ulubione", value: nameOf(favourite[0]), unit: `${favourite[1].count}× · ten mies.` }
-      : { label: "Ulubione", value: "–", unit: "ten mies." },
+      : { label: "Ulubione", value: "Brak", unit: "ten mies." },
     bodyWeight: weightStat([...(bodyWeights ?? [])], localDayString(now, timeZone)),
   };
 }

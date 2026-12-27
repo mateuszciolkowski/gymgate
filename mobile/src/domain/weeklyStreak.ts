@@ -133,7 +133,7 @@ function weekLabel(week: number, currentYear: number): string {
   const monday = new Date((week * 7 - 3) * MS_PER_DAY);
   const sunday = new Date((week * 7 + 3) * MS_PER_DAY);
   const day = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
-  const range = monday.getUTCMonth() === sunday.getUTCMonth() ? `${monday.getUTCDate()}–${day(sunday)}` : `${day(monday)} – ${day(sunday)}`;
+  const range = monday.getUTCMonth() === sunday.getUTCMonth() ? `${monday.getUTCDate()}-${day(sunday)}` : `${day(monday)} do ${day(sunday)}`;
   return sunday.getUTCFullYear() === currentYear ? range : `${range} ${sunday.getUTCFullYear()}`;
 }
 

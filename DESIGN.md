@@ -153,6 +153,7 @@ Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, 
 ### Don't:
 - **Don't** wymyślaj nowego świata wizualnego, palety ani kroju. Nowy wygląd całej aplikacji to decyzja właściciela.
 - **Don't** dawaj na ekran dwóch wypełnionych przycisków.
+- **Don't** pisz długich myślników w tekstach aplikacji: przecinek, dwukropek, „do”, a w zakresie łącznik (ADR 118).
 - **Don't** używaj gradientowego tekstu, poświaty ani paska z jednej strony karty. Pasek, siatka i gruba ramka istnieją tylko w plikach motywów „crazy”.
 - **Don't** powtarzaj propozycji, którą ktoś zamknął. Raz na urządzenie wystarczy.
 - **Don't** usuwaj „Dziś” nad nazwą dnia jako „kickera”: to informacja, który dzień jest zalecany.

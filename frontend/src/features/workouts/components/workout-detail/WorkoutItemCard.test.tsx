@@ -120,7 +120,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
       />,
     );
 
-  // The bench's own range 8–12 (#137), so the cases below keep their numbers.
+  // The bench's own range 8-12 (#137), so the cases below keep their numbers.
   const enable = () => localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 8, repMax: 12 } } }));
   const twelves = [{ setNumber: 1, weight: "60", repetitions: 12 }, { setNumber: 2, weight: "60", repetitions: 12 }];
 
@@ -150,7 +150,7 @@ describe("WorkoutItemCard progression suggestion (#125)", () => {
     expect(screen.getByText("Dotknij, żeby zapisać")).toBeTruthy();
   });
 
-  it("follows the exercise's default range: an exercise without muscles is single-joint, 8–12 (#137)", () => {
+  it("follows the exercise's default range: an exercise without muscles is single-joint, 8-12 (#137)", () => {
     localStorage.setItem("progression", JSON.stringify({ enabled: true, repMin: 8, repMax: 12, countedSets: "heaviest" }));
     renderCard([{ setNumber: 1, weight: "60", repetitions: 10 }]);
     expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 60 kg × 10");
@@ -496,7 +496,7 @@ describe("WorkoutItemCard bodyweight exercise (ADR 039)", () => {
   const enable = (extra: object = {}) =>
     localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { bench: { repMin: 6, repMax: 8 } }, ...extra }));
 
-  it("with a logged 80 kg body weight, 2 × 8 at 0 kg on a 6–8 range gets a first added load", () => {
+  it("with a logged 80 kg body weight, 2 × 8 at 0 kg on a 6-8 range gets a first added load", () => {
     enable();
     renderBodyweight(80);
     expect(screen.getByTestId("set-choice-suggested").textContent).toContain("2,5 kg × 6");

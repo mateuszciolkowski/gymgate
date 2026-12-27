@@ -110,7 +110,7 @@ describe("ExerciseList filters", () => {
     expect(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }).getAttribute("aria-checked")).toBe("mixed");
     // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
     fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dwugłowy – głowa krótka" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dwugłowy, głowa krótka" }));
     fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
     expect(screen.getByRole("button", { name: "Mięśnie: 3" })).toBeTruthy();
     expect(screen.getByText("Uginanie")).toBeTruthy();
