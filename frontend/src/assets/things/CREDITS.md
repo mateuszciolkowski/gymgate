@@ -1,6 +1,6 @@
 # Pictures of the things (ADR 120)
 
-Rendered in Blender from 3D models found in Objaverse. All models are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: new light and camera, the car, the plane and the tower recoloured, the car and the plane mirrored, the backdrop of the plane removed. The app names the author under the picture.
+Rendered in Blender from 3D models found in Objaverse. All models are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes: turned into drawings with an outline, new light and camera, the car, the plane, the elephant and the tower recoloured, the car and the plane mirrored, the backdrop of the plane removed. The app names the author under the picture.
 
 | File | Model | Author |
 |---|---|---|
