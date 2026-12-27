@@ -21,8 +21,13 @@ describe("seedWorkoutPlans", () => {
     prismaMock.workoutPlan.findMany.mockResolvedValue([]);
   });
 
-  it("has three plans for men and three for women, with unique day names and no repeated exercise in a day", () => {
-    expect(planPrograms.map((p) => p.audience).sort()).toEqual(["FEMALE", "FEMALE", "FEMALE", "MALE", "MALE", "MALE"]);
+  it("has three plans for men and three for women, their variants named by their days (ADR 113), and no repeated exercise in a day", () => {
+    const base = planPrograms.filter((p) => !/ \d dni$/.test(p.name));
+    expect(base.map((p) => p.audience).sort()).toEqual(["FEMALE", "FEMALE", "FEMALE", "MALE", "MALE", "MALE"]);
+    for (const v of planPrograms.filter((p) => !base.includes(p))) {
+      expect(v.name).toMatch(new RegExp(` ${v.days.length} dni$`));
+      expect(base.find((b) => b.name === v.name.replace(/ \d dni$/, ""))?.audience, v.name).toBe(v.audience);
+    }
     expect(new Set(builtinDays.map((d) => d.name)).size).toBe(builtinDays.length);
     for (const d of builtinDays) expect(new Set(d.exercises).size, d.name).toBe(d.exercises.length);
   });
