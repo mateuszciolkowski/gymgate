@@ -72,7 +72,7 @@ export function useWorkoutScreen(id: string) {
     const m = w ? readMachineContext(db, w, all) : null;
     return {
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
-      history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf) : null,
+      history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf, m?.elsewhereOf) : null,
       machineViews: m?.items ?? new Map<string, ItemMachineView>(),
       gymId: m?.gymId ?? null,
     };

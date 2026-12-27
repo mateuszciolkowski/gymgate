@@ -53,7 +53,7 @@ export function lastValues(i: ReadySetInput): ReadyValues | null {
   return null;
 }
 
-const firstReps = (i: ReadySetInput): number => i.previousSet?.repetitions ?? i.stats?.lastReps ?? i.machine?.reps ?? 1;
+const firstReps = (i: ReadySetInput): number => i.previousSet?.repetitions ?? i.stats?.lastReps ?? i.machine?.reps ?? i.progression?.repMin ?? 1;
 
 /** The two ready-made choices for the next set; both null when nothing is known (or the user will pick the weight on a new machine). */
 export function setChoices(i: ReadySetInput): SetChoices {
@@ -70,9 +70,9 @@ export function setChoices(i: ReadySetInput): SetChoices {
   return { last, suggested: same ? null : suggested };
 }
 
-/** Values "Wpisz inny wynik" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Wpiszę inny ciężar" and when nothing is known (ADR 091). */
+/** Values "Wpisz inny wynik" opens the editor with: the last values, so they can be saved as they are (ADR 087); an empty weight after "Wpiszę inny ciężar" and when nothing is known (ADR 091), with the reps at the bottom of the exercise's range (ADR 114). */
 export function editorValues(i: ReadySetInput): ReadyValues {
   const first = i.sets.length === 0;
   if (first && i.machine && (i.machine.decision === "self" || i.machine.decision === "pending")) return { weight: "", reps: String(firstReps(i)) };
-  return setChoices(i).last ?? { weight: "", reps: "1" };
+  return setChoices(i).last ?? { weight: "", reps: String(firstReps(i)) };
 }

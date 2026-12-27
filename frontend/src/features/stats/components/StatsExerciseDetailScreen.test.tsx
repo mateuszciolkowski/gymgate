@@ -401,7 +401,7 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     expect(screen.getByTestId("machine-badge-m:gate").textContent).toBe("Przełożenie znane");
     expect(screen.getByTestId("machine-badge-m:narrow").textContent).toBe("Przełożenie jeszcze nieznane");
     expect(screen.getByTestId("machine-card-m:gate").textContent).toBe(
-      "Brama szeroka · DomPrzełożenie znane≈ 2,0× względem Standardowa · DomTreningi: 3Ostatnio: 15 kg × 10Najlepszy szacowany 1RM: 20 kg30 kg na Standardowa · Dom ≈ 15 kg tutaj",
+      "Brama szeroka · DomPrzełożenie znane≈ 2,0× względem Standardowa · Dom, ±6%Treningi: 3Ostatnio: 15 kg × 10Najlepszy szacowany 1RM: 20 kg30 kg na Standardowa · Dom ≈ 15 kg tutaj",
     );
     expect(screen.getByTestId("machine-card-m:narrow").textContent).not.toContain("tutaj");
     expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");

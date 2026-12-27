@@ -1040,7 +1040,7 @@
       }
     },
     {
-      "name": "the suggested weight with too few reps: try again",
+      "name": "the suggested weight below the range: lighter at once (ADR 114)",
       "input": {
         "advice": {
           "kind": "weight",
@@ -1092,17 +1092,17 @@
       "expected": {
         "line": null,
         "second": {
-          "label": "Spróbuj",
-          "more": "+1 powt.",
+          "label": "Lżej",
+          "more": null,
           "values": {
-            "weight": "140",
-            "reps": "5"
+            "weight": "135",
+            "reps": "6"
           }
         }
       }
     },
     {
-      "name": "more weight than suggested, fewer reps: only repeat",
+      "name": "more weight than suggested, below the range: lighter (ADR 114)",
       "input": {
         "advice": {
           "kind": "weight",
@@ -1153,7 +1153,14 @@
       },
       "expected": {
         "line": null,
-        "second": null
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "135",
+            "reps": "6"
+          }
+        }
       }
     },
     {
@@ -1264,6 +1271,537 @@
           "values": {
             "weight": "63.5",
             "reps": "5"
+          }
+        }
+      }
+    },
+    {
+      "name": "a new weight inside the range, one rep short: only the last rep is offered (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 9,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "62.5",
+            "repetitions": 8
+          }
+        ],
+        "suggested": {
+          "weight": "62.5",
+          "reps": "9"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "62.5",
+          "reps": "8"
+        }
+      },
+      "expected": {
+        "line": null,
+        "second": {
+          "label": "Spróbuj",
+          "more": "+1 powt.",
+          "values": {
+            "weight": "62.5",
+            "reps": "9"
+          }
+        }
+      }
+    },
+    {
+      "name": "a new weight inside the range, but far below the goal: nothing pushed (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 11,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "62.5",
+            "repetitions": 8
+          }
+        ],
+        "suggested": {
+          "weight": "62.5",
+          "reps": "11"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "62.5",
+          "reps": "8"
+        }
+      },
+      "expected": {
+        "line": null,
+        "second": null
+      }
+    },
+    {
+      "name": "a warm-up first: the goal comes after it (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 9,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 8
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 4,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": null,
+        "limit": 4,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "40",
+          "reps": "8"
+        }
+      },
+      "expected": {
+        "line": "Po rozgrzewce 62,5 kg × 9",
+        "second": null
+      }
+    },
+    {
+      "name": "after the warm-up: the new weight (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 9,
+          "sets": 3
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 8
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 4,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 8
+          }
+        ],
+        "suggested": {
+          "weight": "62.5",
+          "reps": "9"
+        },
+        "limit": 4,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "40",
+          "reps": "8"
+        }
+      },
+      "expected": {
+        "line": null,
+        "second": {
+          "label": "Spróbuj",
+          "more": "+22,5 kg",
+          "values": {
+            "weight": "62.5",
+            "reps": "9"
+          }
+        }
+      }
+    },
+    {
+      "name": "after a weaker session: the better one (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "back",
+          "weight": "60",
+          "sets": 3,
+          "goal": [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 10
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 9
+            }
+          ]
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 8
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 7
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 7
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "60",
+          "reps": "10"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "60",
+          "reps": "8"
+        }
+      },
+      "expected": {
+        "line": "Wcześniej 60 kg × 10, 10, 9",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+2 powt.",
+          "values": {
+            "weight": "60",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "after a long break: lighter (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "less",
+          "weight": "52.5",
+          "reps": 12,
+          "sets": 3,
+          "why": "break"
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "52.5",
+          "reps": "12"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "60",
+          "reps": "12"
+        }
+      },
+      "expected": {
+        "line": "Po przerwie zacznij lżej",
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "52.5",
+            "reps": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "after a long break, the lighter set done (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "less",
+          "weight": "52.5",
+          "reps": 12,
+          "sets": 3,
+          "why": "break"
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 12
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 12
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "52.5",
+            "repetitions": 12
+          }
+        ],
+        "suggested": null,
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "52.5",
+          "reps": "12"
+        }
+      },
+      "expected": {
+        "line": "Jeszcze 2 razy to samo",
+        "second": null
+      }
+    },
+    {
+      "name": "a weight that does not go: back to the lighter one (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "less",
+          "weight": "60",
+          "reps": 12,
+          "sets": 3,
+          "why": "stuck"
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "62.5",
+            "repetitions": 6
+          },
+          {
+            "setNumber": 2,
+            "weight": "62.5",
+            "repetitions": 5
+          },
+          {
+            "setNumber": 3,
+            "weight": "62.5",
+            "repetitions": 5
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "60",
+          "reps": "12"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "62.5",
+          "reps": "6"
+        }
+      },
+      "expected": {
+        "line": "Ostatnio 62,5 kg × 6, 5, 5",
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "60",
+            "reps": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "four level sessions: says why (ADR 114)",
+      "input": {
+        "advice": {
+          "kind": "weight",
+          "weight": "62.5",
+          "reps": 8,
+          "sets": 3,
+          "why": "level"
+        },
+        "lastSession": [
+          {
+            "setNumber": 1,
+            "weight": "60",
+            "repetitions": 11
+          },
+          {
+            "setNumber": 2,
+            "weight": "60",
+            "repetitions": 11
+          },
+          {
+            "setNumber": 3,
+            "weight": "60",
+            "repetitions": 11
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "sets": [],
+        "suggested": {
+          "weight": "62.5",
+          "reps": "8"
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5,
+        "last": {
+          "weight": "60",
+          "reps": "11"
+        }
+      },
+      "expected": {
+        "line": "Od 4 treningów bez zmian, czas na większy ciężar",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+2,5 kg",
+          "values": {
+            "weight": "62.5",
+            "reps": "8"
           }
         }
       }

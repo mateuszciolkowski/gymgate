@@ -609,7 +609,7 @@ describe("StatsExerciseScreen machines (#304)", () => {
     expect(page.getByTestId(`machine-badge-m:${narrow.id}`)).toHaveTextContent("Przełożenie jeszcze nieznane");
     const gateCard = within(page.getByTestId(`machine-card-m:${gate.id}`));
     expect(gateCard.getByText("Brama szeroka · Dom")).toBeOnTheScreen();
-    expect(gateCard.getByText("≈ 2,0× względem Standardowa · Dom")).toBeOnTheScreen();
+    expect(gateCard.getByText("≈ 2,0× względem Standardowa · Dom, ±6%")).toBeOnTheScreen();
     expect(gateCard.getByText("Treningi: 3")).toBeOnTheScreen();
     expect(gateCard.getByText("Ostatnio: 15 kg × 10")).toBeOnTheScreen();
     expect(gateCard.getByText("Najlepszy szacowany 1RM: 20 kg")).toBeOnTheScreen();

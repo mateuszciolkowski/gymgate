@@ -472,3 +472,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-160 (2026-12-27) Rekordy w Historii w jednej linii (#576).** Oba klienty: pod treningiem jest medal i „Rekord: X” albo „3 rekordy: X, Y, Z”, ucięte na końcu, zamiast pigułki i osobnej linii z nazwami.
 
 **D-161 (2026-12-27) Zdjęcia aktywnego planu są pobierane z wyprzedzeniem.** Oba klienty (fixture `photoCache.json`): kolejność to trening w toku, aktywny plan, ulubione plany. Wcześniej plan aktywny, ale nie ulubiony, nie miał zdjęć offline przy pierwszym treningu. PWA pokazuje ikonę zamiast zepsutego obrazka; w apce expo-image zostawia puste pole.
+
+**D-162 (2026-12-27) Sugestie tylko przy jasnych danych (ADR 114).** Oba klienty: domyślnie potrzebne są dwa zgodne treningi, każdy rodzaj podpowiedzi ma przełącznik, da się je wyłączyć przy jednym ćwiczeniu, a krok ciężaru i zakres powtórzeń aplikacja poznaje z historii. Przełożenia maszyn mają margines błędu, a wynik z innej siłowni nie ustala ciężaru tutaj. Badania i założenia: `docs/research/progression-suggestions.md`.

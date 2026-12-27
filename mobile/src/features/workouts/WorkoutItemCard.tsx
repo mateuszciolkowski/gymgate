@@ -1,7 +1,7 @@
 import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
-import { exerciseRepRange, exerciseTargetSets, progressionAdvice, type ExerciseHistory } from "@/domain/progression";
+import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/domain/progression";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
@@ -171,13 +171,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // The exercise's own rep range (#137) replaces the device-wide one; its planned sets (#304) cap the extra-set advice.
   const progression = stored && {
     ...stored,
-    ...exerciseRepRange(item.exercise, stored),
+    ...exerciseRepRange(item.exercise, stored, history?.usualReps),
     targetSets: exerciseTargetSets(item.exercise.id, stored).sets,
   };
   // Bodyweight exercises count the body weight when both switches are on (ADR 039, 053); a weight means the log has one.
   const bodyweight = item.exercise.equipment === "BODYWEIGHT";
   const adviceBodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKg : null;
-  const advice = progression?.enabled ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), adviceBodyKg) : null;
+  const advice = progression && suggestsFor(item.exercise.id, progression) ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), adviceBodyKg) : null;
 
   const hint = machine?.hint && canEdit ? machine.hint : null;
   const readyInput: ReadySetInput = {

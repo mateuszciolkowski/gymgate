@@ -28,7 +28,7 @@ export function useWorkoutHistory(workouts: Workout[], workoutId: string, workou
   );
   const draftDate = workout?.status === "DRAFT" ? workout.workoutDate : null;
   const historyByExerciseId = useMemo(
-    () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }, machine?.setupOf, machine?.currentSetupOf) : null),
+    () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }, machine?.setupOf, machine?.currentSetupOf, machine?.elsewhereOf) : null),
     [workouts, workoutId, draftDate, machine],
   );
   const machineByItemId = machine?.items ?? new Map<string, ItemMachineView>();

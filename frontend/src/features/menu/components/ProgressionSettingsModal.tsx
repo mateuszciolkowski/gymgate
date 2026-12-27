@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Button, Modal, Switch } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
-import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type Pace, type ProgressionRange, type ProgressionSettings } from "@/utils/progression";
 
 interface ProgressionSettingsModalProps {
   initial: ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
@@ -14,21 +14,35 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "all", label: "Wszystkie serie" },
 ];
 
+const PACES: Array<{ value: Pace; label: string }> = [
+  { value: "sure", label: "Tylko pewne" },
+  { value: "often", label: "Częściej" },
+];
+
+/** The kinds of suggestions, each with its own switch (ADR 114). */
+const KINDS = [
+  { key: "addWeight", label: "Większy ciężar" },
+  { key: "addReps", label: "Więcej powtórzeń" },
+  { key: "extraSets", label: "Dodatkowa seria" },
+  { key: "lighter", label: "Powrót i lżejszy start" },
+] as const;
+
 const SET_CHOICES = [2, 3, 4, 5];
 
 function Describe({ text }: { text: string }) {
   return <p className="text-[12px] m-0 leading-snug" style={{ color: "var(--gg-text-sub)" }}>{text}</p>;
 }
 
-/** "Zasady podpowiedzi": the rep range, which sets count and the extra set (ADR 020). */
+/** "Zasady podpowiedzi": how sure a suggestion must be, its kinds, the rep range and which sets count (ADR 020, 114). */
 export function ProgressionSettingsModal({ initial, onSave, onClose }: ProgressionSettingsModalProps) {
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
-  const [extraSets, setExtraSets] = useState(initial.extraSets);
+  const [pace, setPace] = useState<Pace>(initial.pace);
+  const [kinds, setKinds] = useState({ addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter });
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
   const [commonRange, setCommonRange] = useState(initial.commonRange);
   const { isDirty } = useFormDirty(
-    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
-    { countedSets, extraSets, defaultSets, commonRange },
+    { countedSets: initial.countedSets, pace: initial.pace, addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
+    { countedSets, pace, ...kinds, defaultSets, commonRange },
   );
   // A stored count outside the chips (e.g. 6) stays visible and selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
@@ -37,12 +51,12 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
   const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
   const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { countedSets, commonRange });
+    progressionSettingDescription(key, { countedSets, commonRange, pace });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
+    onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, pace, ...kinds, defaultSets, commonRange });
   };
 
   return (
@@ -51,8 +65,41 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
       onClose={onClose}
       dirty={isDirty}
       onSave={() => submit()}
-      title="Zasady podpowiedzi" subtitle="Dokładasz, gdy dwa razy z rzędu zrobisz maksimum powtórzeń" maxWidth="md">
+      title="Zasady podpowiedzi" subtitle="Gdy wynik nie jest jasny, nic nie podpowiadamy" maxWidth="md">
       <form onSubmit={submit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            Kiedy podpowiadać
+          </span>
+          <div className="flex rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
+            {PACES.map((o) => (
+              <button
+                key={o.value}
+                type="button"
+                aria-pressed={pace === o.value}
+                onClick={() => setPace(o.value)}
+                className="flex-1 px-2.5 py-1.5 text-[12px] font-bold border-none cursor-pointer rounded-lg transition-all"
+                style={{
+                  background: pace === o.value ? "var(--gg-a1)" : "transparent",
+                  color: pace === o.value ? "var(--gg-on-accent)" : "var(--gg-text-muted)",
+                }}
+              >
+                {o.label}
+              </button>
+            ))}
+          </div>
+          <div data-testid="desc-pace">
+            <Describe text={describe("pace")} />
+          </div>
+        </div>
+        <div className="flex flex-col gap-3">
+          <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            Co podpowiadać
+          </span>
+          {KINDS.map(({ key, label }) => (
+            <Switch key={key} checked={kinds[key]} onChange={(on) => setKinds({ ...kinds, [key]: on })} label={label} description={describe(key)} />
+          ))}
+        </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-label font-bold" style={{ color: "var(--gg-text-muted)" }}>
             Zakres powtórzeń
@@ -130,12 +177,6 @@ export function ProgressionSettingsModal({ initial, onSave, onClose }: Progressi
             <Describe text={describe("defaultSets")} />
           </div>
         </div>
-        <Switch
-          checked={extraSets}
-          onChange={setExtraSets}
-          label="Dodatkowa seria"
-          description={describe("extraSets")}
-        />
         <Button type="submit" fullWidth disabled={!isDirty}>
           Zapisz
         </Button>

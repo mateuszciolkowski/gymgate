@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type Pace, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -9,6 +9,17 @@ const COUNTED: Array<{ value: CountedSets; label: string }> = [
   { value: "heaviest", label: "Największy ciężar" },
   { value: "all", label: "Wszystkie serie" },
 ];
+const PACES: Array<{ value: Pace; label: string }> = [
+  { value: "sure", label: "Tylko pewne" },
+  { value: "often", label: "Częściej" },
+];
+/** The kinds of suggestions, each with its own switch (ADR 114). */
+const KINDS = [
+  { key: "addWeight", label: "Większy ciężar", testID: "progression-add-weight" },
+  { key: "addReps", label: "Więcej powtórzeń", testID: "progression-add-reps" },
+  { key: "extraSets", label: "Dodatkowa seria", testID: "progression-extra-sets" },
+  { key: "lighter", label: "Powrót i lżejszy start", testID: "progression-lighter" },
+] as const;
 const SET_CHOICES = [2, 3, 4, 5];
 
 type Settings = ProgressionRange & Pick<ProgressionSettings, "defaultSets" | "commonRange">;
@@ -18,7 +29,7 @@ function Describe({ text }: { text: string }) {
   return <Text style={[styles.summary, { color: theme.colors.textSub }]}>{text}</Text>;
 }
 
-/** "Zasady podpowiedzi" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count and the extra set (ADR 020). */
+/** "Zasady podpowiedzi" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count, how sure a suggestion must be and its kinds (ADR 020, 114). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -31,12 +42,13 @@ export function ProgressionSettingsModal({
   const { theme } = useTheme();
   const c = theme.colors;
   const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
-  const [extraSets, setExtraSets] = useState(initial.extraSets);
+  const [pace, setPace] = useState<Pace>(initial.pace);
+  const [kinds, setKinds] = useState({ addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter });
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
   const [commonRange, setCommonRange] = useState(initial.commonRange);
   const { isDirty } = useFormDirty(
-    { countedSets: initial.countedSets, extraSets: initial.extraSets, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
-    { countedSets, extraSets, defaultSets, commonRange },
+    { countedSets: initial.countedSets, pace: initial.pace, addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
+    { countedSets, pace, ...kinds, defaultSets, commonRange },
   );
   // A stored count outside the chips (set elsewhere) still shows as selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
@@ -45,10 +57,10 @@ export function ProgressionSettingsModal({
   const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
   const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { countedSets, commonRange });
+    progressionSettingDescription(key, { countedSets, commonRange, pace });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
-  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, extraSets, defaultSets, commonRange });
+  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, pace, ...kinds, defaultSets, commonRange });
 
   return (
     <Modal
@@ -56,7 +68,31 @@ export function ProgressionSettingsModal({
       scroll
       onClose={onClose}
       dirty={isDirty} onSave={save}
-      title="Zasady podpowiedzi" subtitle="Dokładasz, gdy dwa razy z rzędu zrobisz maksimum powtórzeń">
+      title="Zasady podpowiedzi" subtitle="Gdy wynik nie jest jasny, nic nie podpowiadamy">
+      <Text style={[styles.label, { color: c.textMuted }]}>Kiedy podpowiadać</Text>
+      <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
+        {PACES.map((o) => (
+          <Pressable hitSlop={HIT_SLOP_Y}
+            key={o.value}
+            accessibilityRole="button"
+            accessibilityState={{ selected: pace === o.value }}
+            testID={`progression-pace-${o.value}`}
+            onPress={() => setPace(o.value)}
+            style={[styles.switchBtn, pace === o.value && { backgroundColor: c.a1 }]}
+          >
+            <Text style={[styles.switchText, { color: pace === o.value ? c.onAccent : c.textMuted }]}>{o.label}</Text>
+          </Pressable>
+        ))}
+      </View>
+      <View testID="progression-desc-pace" style={styles.section}>
+        <Describe text={describe("pace")} />
+      </View>
+      <Text style={[styles.label, { color: c.textMuted }]}>Co podpowiadać</Text>
+      <View style={styles.kinds}>
+        {KINDS.map(({ key, label, testID }) => (
+          <Switch key={key} testID={testID} checked={kinds[key]} onChange={(on) => setKinds({ ...kinds, [key]: on })} label={label} description={describe(key)} />
+        ))}
+      </View>
       <Text style={[styles.label, { color: c.textMuted }]}>Zakres powtórzeń</Text>
       <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
         {rangeChoices.map((r) => {
@@ -114,15 +150,6 @@ export function ProgressionSettingsModal({
       <View testID="progression-desc-countedSets">
         <Describe text={describe("countedSets")} />
       </View>
-      <View style={styles.extra}>
-        <Switch
-          testID="progression-extra-sets"
-          checked={extraSets}
-          onChange={setExtraSets}
-          label="Dodatkowa seria"
-          description={describe("extraSets")}
-        />
-      </View>
       <View style={styles.buttons}>
         <Button variant="secondary" onPress={onClose} testID="progression-cancel" style={styles.flex}>
           Anuluj
@@ -142,7 +169,7 @@ const styles = StyleSheet.create({
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   summary: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 6 },
-  extra: { marginTop: 16 },
+  kinds: { gap: 12, marginBottom: 16 },
   section: { marginBottom: 16 },
   wide: { flex: 2 },
   buttons: { flexDirection: "row", gap: 10, marginTop: 16 },

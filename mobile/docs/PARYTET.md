@@ -950,3 +950,10 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DW4 „Gotowe” ma jedną kartę na plan z wyborem „Ile dni w tygodniu”, a ankieta dobiera wariant — fixture `planFamilies.json`, `planMatch.json`
 - [~] DW5 Przycisk gotowego planu to „Dodaj do moich planów” (dawniej „Zacznij z tym planem”, zmienia CT2, CP3 i DO3) — testy Planów w obu klientach
 - [~] DW6 Rekordy treningu w Historii w jednej linii z medalem — fixture `workoutRecords.json` (`lines`)
+
+## DX. Sugestie tylko przy jasnych danych (ADR 114)
+
+- [~] DX1 „Ustawienia sugestii”: „Kiedy podpowiadać” (Tylko pewne / Częściej) i przełącznik na każdy rodzaj podpowiedzi — `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx` (apka)
+- [~] DX2 „Podpowiedzi przy tym ćwiczeniu” w oknie zakresu powtórzeń — te same testy
+- [~] DX3 Reguły, krok ciężaru i zakres poznane z historii — fixture `progression.json`, `progressTip.json`, `readySet.json`
+- [~] DX4 „Maszyny” pokazują margines przełożenia („±7%”), a powyżej 20% nie ma podpowiedzi ciężaru — fixture `machineRatio.json`, `machineSetups.json`

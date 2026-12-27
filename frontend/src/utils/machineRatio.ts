@@ -14,6 +14,15 @@ export const OWN_HISTORY_DAYS = 28;
 export const JUMP_HEAVIER = 1.3;
 export const JUMP_LIGHTER = 0.7;
 export const ROUGH_RANGE = 0.1;
+/** Normal swing of one sample: two sessions with a 1RM swing of about 4.2 % each (ADR 114). */
+export const SAMPLE_NOISE = 0.06;
+/** The same for a sample from sets with very different reps, and for a factor borrowed from another exercise. */
+export const LOOSE_NOISE = 0.1;
+export const PRIOR_NOISE = 0.08;
+/** Best sets further apart than this in reps are compared through a rough formula. */
+export const REPS_APART = 5;
+/** With a wider margin than this no weight is named. */
+export const MAX_MARGIN = 0.2;
 export const MATCH_SHARE = 0.15;
 /** Float slack for threshold checks: 1.1 / 1 - 1 is 0.10000000000000009, and an exact 10 % must still count. */
 const EPS = 1e-9;
@@ -25,6 +34,8 @@ export interface SetupRatio {
   status: RatioStatus;
   samples: number;
   sessions: number;
+  /** How far off the factor may be, e.g. 0.07 = ±7 % (ADR 114); missing when nothing was measured. */
+  margin?: number;
 }
 export interface RatioResult {
   reference: SetupKey | null;
@@ -36,6 +47,8 @@ export interface RatioSession {
   setup: SetupKey;
   usualRatio: boolean;
   value: number;
+  /** Reps of the set behind `value`. */
+  reps?: number;
 }
 export type MachineHint = { kind: "sure"; weight: number } | { kind: "rough"; min: number; max: number } | { kind: "unknown" };
 
@@ -89,13 +102,11 @@ export function ratioSessions(workouts: WorkoutLike[], exerciseId: string, home:
     .flatMap((w) =>
       w.items
         .filter((i) => i.exerciseId === exerciseId && i.sets.length > 0)
-        .map((i) => ({
-          workoutId: w.id,
-          date: w.workoutDate,
-          setup: setupKey(i, w.gymId, home, machineGym),
-          usualRatio: i.usualRatio === true,
-          value: Math.max(...i.sets.map((s) => estimate1RM(s.weight, s.repetitions))),
-        })),
+        .map((i) => {
+          const values = i.sets.map((s) => estimate1RM(s.weight, s.repetitions));
+          const value = Math.max(...values);
+          return { workoutId: w.id, date: w.workoutDate, setup: setupKey(i, w.gymId, home, machineGym), usualRatio: i.usualRatio === true, value, reps: i.sets[values.indexOf(value)]!.repetitions };
+        }),
     );
 }
 
@@ -114,15 +125,25 @@ function pickReference(sessions: RatioSession[]): SetupKey | null {
   return best;
 }
 
-function ratioFromSamples(samples: number[], sessions: number): SetupRatio {
+/**
+ * How far off a factor may be: twice the standard error. The swing seen in the samples is mixed with the normal one
+ * (as strong as 3 samples), so two samples that happen to agree do not look exact.
+ */
+export function ratioMargin(samples: number[], factor: number, noise: number): number {
+  const seen = samples.reduce((sum, s) => sum + (s / factor - 1) ** 2, 0);
+  return (2 * Math.sqrt((3 * noise ** 2 + seen) / (2 + samples.length))) / Math.sqrt(samples.length);
+}
+
+/** `loose`: samples between sets with very different reps; they give a rough factor only. */
+function ratioFromSamples(samples: number[], sessions: number, loose: boolean): SetupRatio {
   if (samples.length === 0) return { factor: null, status: "unknown", samples: 0, sessions };
   const m = median(samples);
   const inRange = samples.filter((s) => Math.abs(s / m - 1) <= OUTLIER_SHARE + EPS);
   // An even count can put the median far from every sample; then nothing is an outlier and all are kept.
   const kept = samples.length >= SURE_SAMPLES && inRange.length > 0 ? inRange : samples;
   const factor = median(kept);
-  const sure = kept.length >= SURE_SAMPLES && kept.every((s) => Math.abs(s / factor - 1) <= SURE_SPREAD + EPS);
-  return { factor, status: sure ? "sure" : "rough", samples: samples.length, sessions };
+  const sure = !loose && kept.length >= SURE_SAMPLES && kept.every((s) => Math.abs(s / factor - 1) <= SURE_SPREAD + EPS);
+  return { factor, status: sure ? "sure" : "rough", samples: samples.length, sessions, margin: ratioMargin(kept, factor, loose ? LOOSE_NOISE : SAMPLE_NOISE) };
 }
 
 export function machineRatios(sessions: RatioSession[], now: string): RatioResult {
@@ -139,11 +160,15 @@ export function machineRatios(sessions: RatioSession[], now: string): RatioResul
     if (key === reference) continue;
     const onKey = placed.filter((s) => s.setup === key);
     const samples: number[] = [];
+    const looseSamples: number[] = [];
     for (const s of onKey) {
-      const levels = refSessions.filter((r) => within(r.date, s.date, RATIO_WINDOW_DAYS)).map((r) => r.value);
-      if (s.value > 0 && levels.length > 0) samples.push(median(levels) / s.value);
+      const near = refSessions.filter((r) => within(r.date, s.date, RATIO_WINDOW_DAYS));
+      const alike = near.filter((r) => Math.abs((r.reps ?? 0) - (s.reps ?? 0)) <= REPS_APART);
+      const levels = (alike.length > 0 ? alike : near).map((r) => r.value);
+      if (s.value > 0 && levels.length > 0) (alike.length > 0 ? samples : looseSamples).push(median(levels) / s.value);
     }
-    setups[key] = ratioFromSamples(samples, onKey.length);
+    // Pairs with similar reps are enough on their own; the others count only when there is nothing better.
+    setups[key] = samples.length > 0 ? ratioFromSamples(samples, onKey.length, false) : ratioFromSamples(looseSamples, onKey.length, true);
   }
   // A setup used only as "same as usual" has no own sessions left; it still shows, at factor 1.
   for (const s of sessions) {
@@ -167,7 +192,7 @@ export function withMachinePriors(byExercise: Record<string, RatioResult>): Reco
           .map(([, r]) => r.setups[key])
           .filter((s) => s && (s.status === "sure" || s.status === "rough") && s.factor !== null)
           .map((s) => s.factor as number);
-        if (factors.length > 0) setups[key] = { factor: median(factors), status: "rough", samples: 0, sessions: current?.sessions ?? 0 };
+        if (factors.length > 0) setups[key] = { factor: median(factors), status: "rough", samples: 0, sessions: current?.sessions ?? 0, margin: ratioMargin(factors, median(factors), PRIOR_NOISE) };
       }
     }
     out[exerciseId] = { reference: result.reference, setups };
@@ -213,16 +238,47 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
   if (a.sessions.some((s) => onSetup(s) && time(s.date) <= nowMs && nowMs - time(s.date) <= OWN_HISTORY_DAYS * DAY)) return null;
   if (!a.sessions.some((s) => !onSetup(s))) return null;
   const ratio = a.ratios.setups[current];
-  if (!ratio || ratio.factor === null || a.referenceWeight === null) return { kind: "unknown" };
+  const margin = ratio?.margin ?? ROUGH_RANGE;
+  if (!ratio || ratio.factor === null || a.referenceWeight === null || margin > MAX_MARGIN) return { kind: "unknown" };
   const w = a.referenceWeight / ratio.factor;
   // Rounded to the step's decimals so 22.4 does not come out as 22.400000000000002.
   const decimals = (String(a.step).split(".")[1] ?? "").length;
   const steps = (n: number) => Number((n * a.step).toFixed(decimals));
   if (ratio.status === "rough") {
-    return { kind: "rough", min: steps(Math.round((w * (1 - ROUGH_RANGE)) / a.step)), max: steps(Math.round((w * (1 + ROUGH_RANGE)) / a.step)) };
+    return { kind: "rough", min: steps(Math.round((w * (1 - margin)) / a.step)), max: steps(Math.round((w * (1 + margin)) / a.step)) };
   }
   // 1e-9: 17.5 / (17.5 / 30) is 29.999999999999996, which must still floor to 30.
   return { kind: "sure", weight: steps(Math.floor(w / a.step + 1e-9)) };
+}
+
+/** The strength shown on other setups since the last session on the current one, in its scale (ADR 114). */
+export interface Elsewhere {
+  /** Days since that session. */
+  days: number;
+  /** Its estimated 1RM against the last one here: -0.1 = 10 % less. */
+  change: number;
+  /** How far off `change` may be: the margins of both factors and the normal swing of a session. */
+  margin: number;
+}
+
+/** Null when nothing was done elsewhere since, or a factor is not sure: then the other gym says nothing. */
+export function strengthElsewhere(sessions: RatioSession[], ratios: RatioResult, current: SetupKey, now: string): Elsewhere | null {
+  const at = (s: RatioSession) => effectiveSetup(s.setup, s.usualRatio, ratios);
+  const past = sessions.filter((s) => time(s.date) <= time(now) && s.value > 0).sort((a, b) => time(b.date) - time(a.date));
+  const here = past.find((s) => at(s) === current);
+  const other = past.find((s) => at(s) !== current);
+  if (!here || !other || time(other.date) <= time(here.date)) return null;
+  const known = (key: SetupKey) => {
+    const r = ratios.setups[key];
+    return key === ratios.reference ? { factor: 1, margin: 0 } : r?.status === "sure" && r.factor !== null ? { factor: r.factor, margin: r.margin ?? ROUGH_RANGE } : null;
+  };
+  const [to, from] = [known(current), known(at(other))];
+  if (!to || !from) return null;
+  return {
+    days: Math.floor((time(now) - time(other.date)) / DAY),
+    change: (other.value * from.factor) / to.factor / here.value - 1,
+    margin: Math.hypot(to.margin, from.margin, SAMPLE_NOISE),
+  };
 }
 
 /** A set far heavier than last time asks at once; far lighter only once 2+ sets are all light (the first may be a warm-up). */
