@@ -249,6 +249,7 @@ export const StatsScreen = memo(function StatsScreen({
         <button
           type="button"
           data-testid="open-gym-weights"
+          data-tour="weights"
           onClick={onOpenGymWeights}
           className="hit-44 mt-6 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
         >

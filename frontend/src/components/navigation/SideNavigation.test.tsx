@@ -11,7 +11,7 @@ vi.mock("@/utils/account", () => ({ apiRequest: vi.fn(async () => ({ coach: null
 import { SideNavigation } from "./SideNavigation";
 
 const show = (synced: boolean) =>
-  render(<SideNavigation activeTab="home" onNavigate={() => {}} onTrain={() => {}} status={<span>stan</span>} synced={synced} />);
+  render(<SideNavigation onRunTour={vi.fn()} activeTab="home" onNavigate={() => {}} onTrain={() => {}} status={<span>stan</span>} synced={synced} />);
 
 describe("SideNavigation", () => {
   afterEach(cleanup);
@@ -19,6 +19,7 @@ describe("SideNavigation", () => {
   it("shows the logo and an icon on the feedback button", () => {
     show(true);
     expect(screen.getByTestId("brand-mark")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Samouczek" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Zgłoś uwagę" }).querySelector("svg")).toBeTruthy();
   });
 

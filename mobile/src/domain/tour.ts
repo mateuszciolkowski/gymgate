@@ -1,21 +1,27 @@
 /** The guide for a new user (ADR 100, fixture `tour.json`): it lights up the button to press next, first the tabs one by one. */
 export const TAB_STEPS = ["plans", "exercises", "history", "home"] as const;
-const DO_STEPS = ["plan", "start", "train", "ready", "day", "use", "create", "newday", "pick", "save", "another", "add", "set", "finish"] as const;
+const DO_STEPS = ["plan", "start", "train", "ready", "day", "use", "create", "newday", "pick", "save", "another", "add", "set", "finish", "match", "search", "parts", "open", "newex", "stats", "streak", "weights", "training", "hints", "rest"] as const;
 const ALL_STEPS = [...TAB_STEPS, ...DO_STEPS] as const;
 
 export type TabStepId = (typeof TAB_STEPS)[number];
 export type TourStepId = (typeof ALL_STEPS)[number];
-/** The tutorials of "Samouczek" in Ustawienia, each run on its own, also by someone who has finished workouts. */
+/** The tutorials of "Samouczek" in the side menu (ADR 116), each run on its own, also by someone who has finished workouts. */
 export const TOUR_TOPICS = [
   { id: "app", label: "Poznaj aplikację", desc: "Co gdzie znajdziesz" },
   { id: "plans", label: "Plany", desc: "Gotowy plan albo własny" },
   { id: "workout", label: "Pierwszy trening", desc: "Od startu do zapisanej serii" },
+  { id: "exercises", label: "Ćwiczenia", desc: "Wyszukiwanie, technika i własne" },
+  { id: "progress", label: "Historia i postępy", desc: "Rekordy, seria tygodni, siłownie" },
+  { id: "hints", label: "Podpowiedzi i przerwa", desc: "Co aplikacja robi za Ciebie" },
 ] as const;
 export type TourTopic = (typeof TOUR_TOPICS)[number]["id"];
 const TOPIC_STEPS: Record<TourTopic, readonly TourStepId[]> = {
   app: [...TAB_STEPS, "train"],
-  plans: ["plans", "ready", "day", "use", "create", "home"],
+  plans: ["plans", "ready", "match", "day", "use", "create", "home"],
   workout: ["train", "add", "set", "finish"],
+  exercises: ["exercises", "search", "parts", "open", "newex", "home"],
+  progress: ["history", "stats", "streak", "weights", "home"],
+  hints: ["training", "hints", "rest"],
 };
 
 type TopicMark = `topic-${TourTopic}`;
@@ -25,6 +31,18 @@ const TOPIC_MARKS = TOUR_TOPICS.map((t): TopicMark => `topic-${t.id}`);
 const topicOf = (seen: readonly TourMark[]): TourTopic | null => TOUR_TOPICS.find((t) => seen.includes(`topic-${t.id}`))?.id ?? null;
 /** A chosen tutorial starts from its first step. */
 export const tourRun = (topic: TourTopic): TourMark[] => [`topic-${topic}`];
+
+/** Where the button of a tutorial's step lies; a step of the tabs is on every one of them. */
+const STEP_PLACE: Partial<Record<TourStepId, TourContext["place"]>> = {
+  ready: "plans", match: "plans", day: "plans", use: "plans", create: "plans",
+  search: "exercises", parts: "exercises", open: "exercises", newex: "exercises",
+  stats: "trainings", streak: "stats", weights: "stats",
+  training: "settings", hints: "training", rest: "training",
+};
+/** The tab a chosen tutorial begins on. */
+export const topicTab = (topic: TourTopic): "home" | "settings" => (topic === "hints" ? "settings" : "home");
+/** "Dalej" presses these for the user: they only show something. */
+export const pressedByNext = (id: TourStepId): boolean => id === "ready" || id === "day" || id === "stats" || id === "training";
 
 /** The tab each of the first steps opens. */
 export const STEP_TAB = { plans: "plans", exercises: "exercises", history: "trainings", home: "home" } as const satisfies Record<TabStepId, string>;
@@ -63,11 +81,22 @@ export const TOUR_TEXT: Record<TourStepId, { title: string; text: string }> = {
   add: { title: "Dodaj ćwiczenia", text: "Od nich zaczyna się trening." },
   set: { title: "Zapisz serię", text: "Dotknij i wpisz ciężar oraz powtórzenia." },
   finish: { title: "Seria zapisana", text: "Po ostatniej zakończ trening tutaj." },
+  match: { title: "Nie wiesz, który?", text: "Odpowiedz na kilka pytań. Możesz też wybrać partie, na których Ci zależy." },
+  search: { title: "Szukaj ćwiczenia", text: "Wystarczy kawałek nazwy." },
+  parts: { title: "Albo wybierz partię", text: "Zostaną ćwiczenia na wybrane mięśnie." },
+  open: { title: "Dotknij ćwiczenia", text: "Zobaczysz zdjęcia, mięśnie i swoje wyniki." },
+  newex: { title: "Nie ma Twojego?", text: "Tu dodasz własne ćwiczenie." },
+  stats: { title: "Dotknij „Statystyki”", text: "Twoje rekordy, partie i ciężary." },
+  streak: { title: "Tygodnie z rzędu", text: "Liczą się tygodnie, w których masz swój cel." },
+  weights: { title: "Ćwiczysz w różnych miejscach?", text: "Tu są Twoje ciężary na każdej siłowni i maszynie." },
+  training: { title: "Dotknij „Trening”", text: "Ustawisz tu podpowiedzi i przerwę." },
+  hints: { title: "Podpowiedzi ciężaru", text: "Gdy są włączone, aplikacja mówi, kiedy dołożyć. Tylko gdy ma pewność." },
+  rest: { title: "Odliczanie przerwy", text: "Rusza samo po zapisanej serii." },
 };
 
 export interface TourContext {
-  /** "plan" = the days of an own plan, "day" = the exercises of one. */
-  place: "home" | "plans" | "tab" | "plan" | "day" | "workout" | "other";
+  /** "plan" = the days of an own plan, "day" = the exercises of one, "training" = the settings of a workout, "tab" = any other tab. */
+  place: "home" | "plans" | "exercises" | "trainings" | "stats" | "settings" | "training" | "tab" | "plan" | "day" | "workout" | "other";
   /** Has finished a workout before, so knows the app. */
   finished: boolean;
   hasPlan: boolean;
@@ -88,7 +117,7 @@ function editStep(place: "plan" | "day", seen: readonly TourMark[]): TourStepId 
 
 /** The step to show now; null = nothing. */
 export function tourStep({ place, finished, hasPlan, started, active, exercises, sets }: TourContext, seen: readonly TourMark[]): TourStepId | null {
-  const onTab = place === "home" || place === "plans" || place === "tab";
+  const onTab = !(place === "plan" || place === "day" || place === "workout" || place === "training" || place === "other");
   const inWorkout = exercises === 0 ? "add" : sets === 0 ? "set" : "finish";
   const topic = topicOf(seen);
   if (topic) {
@@ -99,7 +128,7 @@ export function tourStep({ place, finished, hasPlan, started, active, exercises,
     if (isTabStep(id)) return onTab ? id : null;
     // During a workout the middle button leads back to it.
     if (id === "train") return place === "home" && !active ? id : null;
-    return place === "plans" ? id : null;
+    return place === STEP_PLACE[id] ? id : null;
   }
   if (finished) return null;
   // Skipped, or already past the last step.

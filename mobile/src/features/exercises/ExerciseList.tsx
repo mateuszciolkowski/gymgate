@@ -10,7 +10,7 @@ import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { SearchField, useBarClearance } from "@/ui";
+import { SearchField, tourTarget, useBarClearance } from "@/ui";
 import { Card, ExerciseLine, Pill } from "./ExerciseCard";
 import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
 
@@ -110,21 +110,25 @@ export function ExerciseList({
     <View>
       {header}
       <View style={[styles.section, { borderBottomColor: c.border }]}>
-        <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia…" />
+        <View {...(mode === "manage" && tourTarget("search"))}>
+          <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia…" />
+        </View>
       </View>
       <View
         style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
       >
-        <Pill
-          testID="exercise-group"
-          label={muscleFilterLabel(picked)}
-          active={picked.length > 0}
-          icon
-          onPress={() => {
-            Keyboard.dismiss();
-            setMusclesOpen(true);
-          }}
-        />
+        <View {...(mode === "manage" && tourTarget("parts"))}>
+          <Pill
+            testID="exercise-group"
+            label={muscleFilterLabel(picked)}
+            active={picked.length > 0}
+            icon
+            onPress={() => {
+              Keyboard.dismiss();
+              setMusclesOpen(true);
+            }}
+          />
+        </View>
         {mode === "manage" ? (
           <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
         ) : null}
@@ -169,7 +173,9 @@ export function ExerciseList({
             <Text accessibilityRole="header" style={[styles.sectionLabel, mode === "manage" && index > 0 && styles.nextSection, { color: c.textSub }]}>{section}</Text>
           ) : null}
           {mode === "manage" ? (
-            <ExerciseLine exercise={e} stats={stats.get(e.id)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
+            <View {...(index === 0 && tourTarget("open"))}>
+              <ExerciseLine exercise={e} stats={stats.get(e.id)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
+            </View>
           ) : (
             <Card exercise={e} stats={stats.get(e.id)} summary={summary} onSelect={select} />
           )}

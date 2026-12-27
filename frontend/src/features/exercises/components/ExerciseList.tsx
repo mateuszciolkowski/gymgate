@@ -1,4 +1,5 @@
 import { Fragment, useState, useMemo, type ReactNode } from "react";
+import type { TourStepId } from "@/utils/tour";
 import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
@@ -126,12 +127,14 @@ export function ExerciseList({
     <div className="flex flex-col">
       {/* Search */}
       <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia…" />
+        <div data-tour={mode === "manage" ? "search" : undefined}>
+          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia…" />
+        </div>
       </div>
 
       {/* Filters */}
       <div className="px-5 py-2.5 flex gap-2 flex-wrap" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <FilterPill active={picked.length > 0} onClick={() => setGroupsOpen(true)} hasPopup>
+        <FilterPill active={picked.length > 0} onClick={() => setGroupsOpen(true)} hasPopup tour={mode === "manage" ? "parts" : undefined}>
           {muscleFilterLabel(picked)}
           <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <polyline points="6 9 12 15 18 9"/>
@@ -181,7 +184,9 @@ export function ExerciseList({
               ) : mode === "manage" ? (
                 <div className="gg-card gg-look-card overflow-hidden mb-2">
                   {section.items.map(({ exercise }, i) => (
-                    <ExerciseRow key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />
+                    <div key={exercise.id} data-tour={section === sections[0] && i === 0 ? "open" : undefined}>
+                      <ExerciseRow exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />
+                    </div>
                   ))}
                 </div>
               ) : (
@@ -209,15 +214,18 @@ interface FilterPillProps {
   active: boolean;
   pressed?: boolean;
   hasPopup?: boolean;
+  /** Marks the button for the guide. */
+  tour?: TourStepId;
   onClick: () => void;
   children: ReactNode;
 }
 
-function FilterPill({ active, pressed, hasPopup, onClick, children }: FilterPillProps) {
+function FilterPill({ active, pressed, hasPopup, tour, onClick, children }: FilterPillProps) {
   return (
     <button
       type="button"
       aria-pressed={pressed}
+      data-tour={tour}
       aria-haspopup={hasPopup ? "dialog" : undefined}
       onClick={onClick}
       className="gg-chip min-h-11 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"

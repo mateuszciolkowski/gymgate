@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import type { TabType } from "@/types";
 import { loadTourSeen, saveTourSeen } from "@/utils/progressionStore";
-import { isTabStep, STEP_TAB, isLastStep, TOUR_SKIPPED, tourCount, tourRun, tourStep, type TourContext, type TourMark, type TourTopic } from "@/utils/tour";
+import { isTabStep, pressedByNext, STEP_TAB, isLastStep, topicTab, TOUR_SKIPPED, tourCount, tourRun, tourStep, type TourContext, type TourMark, type TourTopic } from "@/utils/tour";
 
 /** The guide's step for this account on this device (ADR 100). */
 export function useTour(userId: string | undefined, context: TourContext, openTab: (tab: TabType) => void, startWorkout: () => void) {
@@ -22,10 +22,10 @@ export function useTour(userId: string | undefined, context: TourContext, openTa
     last: step !== null && isLastStep(step, seen),
     /** The lit button was pressed; it does its own work. */
     used,
-    /** "Dalej" presses what only shows something: a tab, the ready plans, a day, the window of a new workout. The rest is left for the user. */
+    /** "Dalej" presses what only shows something: a tab, a list, a screen, the window of a new workout. The rest is left for the user. */
     next: () => {
-      if (step === "ready" || step === "day") {
-        document.querySelector<HTMLElement>(`[data-tour~="${step}"]`)?.click();
+      if (step && pressedByNext(step)) {
+        [...document.querySelectorAll<HTMLElement>(`[data-tour~="${step}"]`)].find((el) => el.getBoundingClientRect().width > 0)?.click();
         return; // the guide sees that press too
       }
       used();
@@ -33,11 +33,11 @@ export function useTour(userId: string | undefined, context: TourContext, openTa
       if (step === "train" && !isLastStep(step, seen)) startWorkout();
     },
     skip: () => save(TOUR_SKIPPED),
-    /** "Samouczek" in Ustawienia. The workout one goes straight to a workout in progress. */
+    /** "Samouczek" in the side menu (ADR 116). The workout one goes straight to a workout in progress. */
     run: (topic: TourTopic) => {
       save(tourRun(topic));
       if (topic === "workout" && context.active) startWorkout();
-      else openTab("home");
+      else openTab(topicTab(topic) === "settings" ? "menu" : "home");
     },
   };
 }

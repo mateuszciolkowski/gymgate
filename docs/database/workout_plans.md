@@ -28,6 +28,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 - Every insert, update and delete is written to `sync_changes` by a trigger.
 - A plan with days is several rows with one `programId`; each row stays a full plan (own items, versions, workouts) and is named "<programName> - <dayName>", so app builds that do not know the day fields show every day as its own plan (ADR 065). The migration groups only the built-in "FBW Mężczyzna/Kobieta - Trening A/B/C"; own plans are grouped in the app.
 - A built-in series is ONE plan ("FBW Mężczyzna - Trening A"); its earlier versions are rows of `workout_plan_versions`, not plans named "… - v1" (migration `20261218120000_merge_builtin_plan_versions`, #338).
+- A ready plan comes in variants, each an own plan named "<plan> <n> dni" with its own `programId` (ADR 113). Migration `20261227150000_add_builtin_plan_variants` (ADR 115) adds the missing ones and renames "Pośladki i całe ciało Kobieta" to "Mocne pośladki Kobieta"; its `programId` is still the `md5` of the old name. It changes no table and no user's plan, skips a plan that exists or lacks an exercise, and its header holds the undo.
 
 ## Migration merge_builtin_plan_versions: backup and undo
 
@@ -83,6 +84,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 - Każde dodanie, zmianę i usunięcie wyzwalacz zapisuje do `sync_changes`.
 - Plan z dniami to kilka wierszy z jednym `programId`; każdy wiersz zostaje pełnym planem (własne pozycje, wersje, treningi) i nazywa się „<programName> - <dayName>”, więc wersje aplikacji nieznające pól dni pokazują każdy dzień jako osobny plan (ADR 065). Migracja grupuje tylko wbudowane „FBW Mężczyzna/Kobieta - Trening A/B/C”; własne plany grupuje się w aplikacji.
 - Wbudowana seria to JEDEN plan („FBW Mężczyzna - Trening A”); jej wcześniejsze wersje to wiersze `workout_plan_versions`, a nie plany „… - v1” (migracja `20261218120000_merge_builtin_plan_versions`, #338).
+- Gotowy plan ma warianty, a każdy to osobny plan o nazwie „<plan> <n> dni” z własnym `programId` (ADR 113). Migracja `20261227150000_add_builtin_plan_variants` (ADR 115) dodaje brakujące i zmienia nazwę „Pośladki i całe ciało Kobieta” na „Mocne pośladki Kobieta”; `programId` tego planu to nadal `md5` starej nazwy. Nie zmienia żadnej tabeli ani planu użytkownika, pomija plan, który już jest albo któremu brakuje ćwiczenia, a cofnięcie opisuje jej nagłówek.
 
 ## Migracja merge_builtin_plan_versions: kopia i cofnięcie
 

@@ -66,13 +66,15 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
       <ScreenHeader title="Trening" label="Ustawienia" onBack={onBack} />
       <div className="flex flex-col gap-2.5">
         <SettingsSection title="Podpowiedzi">
-          <Switch
-            checked={progression.enabled}
-            onChange={(enabled) => saveProgression({ enabled })}
-            label="Podpowiedzi ciężaru"
-            description={progressionSettingDescription("enabled", progression)}
-            icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
-          />
+          <div data-tour="hints">
+            <Switch
+              checked={progression.enabled}
+              onChange={(enabled) => saveProgression({ enabled })}
+              label="Podpowiedzi ciężaru"
+              description={progressionSettingDescription("enabled", progression)}
+              icon={trendIcon(progression.enabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+            />
+          </div>
           {progression.enabled && (
             <SettingsRow icon={trendIcon()} label="Zasady podpowiedzi" desc={progressionSummary(progression)} onClick={() => setShowProgression(true)} />
           )}
@@ -88,16 +90,18 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
         </SettingsSection>
 
         <SettingsSection title="Przerwa">
-          <Switch
-            checked={restEnabled}
-            onChange={(on) => {
-              saveRestEnabled(on);
-              setRestEnabled(on);
-            }}
-            label="Odliczanie przerwy"
-            description="Rusza samo po zapisaniu serii"
-            icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
-          />
+          <div data-tour="rest">
+            <Switch
+              checked={restEnabled}
+              onChange={(on) => {
+                saveRestEnabled(on);
+                setRestEnabled(on);
+              }}
+              label="Odliczanie przerwy"
+              description="Rusza samo po zapisaniu serii"
+              icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></>, restEnabled ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+            />
+          </div>
           {restEnabled && (
             <SettingsRow
               icon={icon(<><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/></>)}

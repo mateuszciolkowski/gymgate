@@ -9,9 +9,11 @@ import { audienceFilters, byAudience, copyName, copyNameError, defaultPlanTab, p
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
-import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
 import { planFamilies, shownVariant, type PlanFamily } from "@/utils/planFamilies";
+import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
+import { copyBuiltInPlan } from "../startFromPlan";
 import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -122,12 +124,15 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
 }
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
   const [pickedTab, setPickedTab] = useKeptState<PlanTab | null>("plans.tab", null);
   const [search, setSearch] = useKeptState("plans.search", "");
   const [sort, setSort] = useKeptState<SortOption>("plans.sort", "az");
+  /** "Dobierz plan do mnie" is open, and its plan is being saved. */
+  const [matching, setMatching] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [showSort, setShowSort] = useState(false);
   /** The plan opened beside the active one (ADR 081): undefined = nothing chosen yet, null = closed. */
   const [pickedPlan, setPickedPlan] = useKeptState<string | null | undefined>("plans.open", undefined);
@@ -185,6 +190,23 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     Promise.all(days.filter((d) => !!d.isFavorite === on).map((d) => (on ? unfavoritePlan(d.id) : favoritePlan(d.id)))).catch(() =>
       showRetryToast("Nie udało się zmienić ulubionego", () => toggle(days)),
     );
+  };
+
+  /** "Dobierz plan do mnie" (ADR 115): the survey of Start for someone who has plans already. */
+  const chooseMatched = async (day: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
+    setSaving(true);
+    try {
+      const copy = await copyBuiltInPlan(day, { plans, userId: user!.id, duplicatePlan, createPlan, activePlanKey: activeKey, setActivePlanKey }, fitted);
+      setMatching(false);
+      setPickedPlan(planKey(copy));
+      setSearch("");
+      setPickedTab("mine");
+      showToast(`Plan „${copy.programName ?? copy.name}” jest w Twoich planach`);
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const activate = (key: string, on: boolean) => {
@@ -261,6 +283,24 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
           {audienceFilters(tabPlans.builtin).map(([value, label]) => (
             <FilterChip key={value} quiet label={label} isActive={audience === value} onClick={() => setAudience(value)} />
           ))}
+        </div>
+      )}
+
+      {!mine && user && tabPlans.builtin.length > 0 && (
+        <div className="mb-3.5">
+          <Button variant="secondary" fullWidth data-tour="match" onClick={() => setMatching(true)}>
+            Dobierz plan do mnie
+          </Button>
+          <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" maxWidth="md">
+            <PlanMatchCard
+              plans={plans}
+              exercises={exercises}
+              busy={saving}
+              onChoose={(day, fitted) => void chooseMatched(day, fitted)}
+              onOpenPlans={() => setMatching(false)}
+              onClose={() => setMatching(false)}
+            />
+          </Modal>
         </div>
       )}
 

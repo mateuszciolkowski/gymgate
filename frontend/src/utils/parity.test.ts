@@ -37,9 +37,10 @@ import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
-import { aboutPlan, matchPlans, offeredPlans, planOptions } from "./planMatch";
+import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
+import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
 import { familyDays, planFamilies, shownVariant } from "./planFamilies";
-import { bubbleTop, isLastStep, parseTourSeen, tourCount, tourStep } from "./tour";
+import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourStep, TOUR_TEXT, type TourStepId } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
@@ -267,13 +268,36 @@ describe("shared parity fixtures", () => {
 
   it("planMatch (ADR 100)", () => {
     const f = fixture("planMatch");
-    for (const c of f.options) expect([c.name, planOptions(c.question as Parameters<typeof planOptions>[0], c.answers).map((o) => o.value)]).toEqual([c.name, c.expected]);
+    for (const c of f.toggle) expect(togglePart(c.parts as FocusPart[], c.part as FocusPart)).toEqual(c.expected);
     for (const c of f.cases) {
-      expect([c.name, matchPlans(c.answers)]).toEqual([c.name, c.expected]);
+      expect([c.name, matchPlans(c.answers as PlanAnswers)]).toEqual([c.name, c.expected]);
       for (const name of c.expected) expect([name, aboutPlan(name)]).toEqual([name, { week: expect.any(String), why: expect.any(String) }]);
     }
     for (const c of f.offered) expect([c.name, offeredPlans(f.plans as Parameters<typeof offeredPlans>[0], c.answers).map((g) => g.days.map((d) => d.id))]).toEqual([c.name, c.expected]);
     for (const c of f.about) expect([c.name, aboutPlan(c.name)?.week]).toEqual([c.name, c.week]);
+  });
+
+  it("planTailor (ADR 115)", () => {
+    const f = fixture("planTailor");
+    const known = f.exercises as Record<string, { name: string; primaryMuscleGroups: string[] }>;
+    const catalog = Object.entries(known).map(([id, e]) => ({ id, ...e, muscleGroups: e.primaryMuscleGroups, creatorUserId: null }));
+    for (const c of f.cases) {
+      const days = (c.days as string[][]).map((d, n) => ({ id: String(n), items: d.map((id) => ({ exerciseId: id, exercise: { name: known[id]!.name, muscleGroups: known[id]!.primaryMuscleGroups } })) }));
+      const answers = c.answers as PlanAnswers;
+      const got = tailorPlan(days.map((d) => d.items), answers, catalog.filter((e) => !(c.without as string[]).includes(e.id)));
+      expect([c.name, got.map((d) => d.map((i) => (i.why ? [i.exerciseId, i.why] : i.exerciseId)))]).toEqual([c.name, c.expected]);
+      expect(got.flat().every((i) => i.name === known[i.exerciseId]!.name)).toBe(true);
+      expect([c.name, tailorNote(answers, got, days.map((d) => d.items.length))]).toEqual([c.name, c.note]);
+      expect(fittedDays(days, got) === null).toBe(c.note === null);
+    }
+    const items = (ids: string) => ids.split(",").map((exerciseId) => ({ exerciseId }));
+    const days = f.copyDays as string[][];
+    const fitted = new Map(days.map(([id, , ids]) => [id!, ids!.split(",")]));
+    for (const c of f.copies) {
+      const own = (c.own as string[][]).map(([programId, programName, dayName, ids]) => ({ programId, programName, dayName, items: items(ids!) }));
+      const got = fittedCopy(own, "FBW", days.map(([id, dayName]) => ({ id: id!, dayName })), fitted);
+      expect([c.name, { ...got, have: got.have.map((p) => p.dayName) }]).toEqual([c.name, c.expected]);
+    }
   });
 
   it("articles (ADR 112): the same texts and sources; Start proposes the first unread one", () => {
@@ -296,6 +320,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.parse) expect(parseTourSeen(c.raw)).toEqual(c.expected);
     for (const c of f.bubbles) expect([c.name, bubbleTop(c.target, c.bubble, f.screen)]).toEqual([c.name, c.expected]);
     for (const c of f.counts) expect([c.step, tourCount(c.step, c.seen), isLastStep(c.step, c.seen)]).toEqual([c.step, c.count, c.last]);
+    expect(Object.keys(TOUR_TEXT).filter((id) => pressedByNext(id as TourStepId))).toEqual(f.pressed);
   });
 
   it("planTemplates (#402)", () => {

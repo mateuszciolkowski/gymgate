@@ -34,7 +34,8 @@ import { openPlans, planToolsShown, shelfOrder } from "@/domain/planShelf";
 import { planFamilies, shownVariant, type PlanFamily } from "@/domain/planFamilies";
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
-import { openOrStartFromPlan } from "@/features/workouts/startFromPlan";
+import { PlanMatchCard } from "@/features/workouts/PlanMatchCard";
+import { copyBuiltInPlan, openOrStartFromPlan } from "@/features/workouts/startFromPlan";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -153,6 +154,20 @@ export function PlansScreen() {
     setPickedTab("mine");
     showToast(`Utworzono plan „${name}”`);
   };
+  /** "Dobierz plan do mnie" (ADR 115): the survey of Start for someone who has plans already. */
+  const [matching, setMatching] = useState(false);
+  const chooseMatched = (day: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
+    try {
+      const copy = act((ctx) => copyBuiltInPlan(ctx, day, fitted));
+      setMatching(false);
+      setPickedPlan(planKey(copy));
+      setSearch("");
+      setPickedTab("mine");
+      showToast(`Plan „${copy.programName ?? copy.name}” jest w Twoich planach`);
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
+    }
+  };
   const newVersion = useCallback(
     (p: WorkoutPlan) => {
       try {
@@ -231,6 +246,18 @@ export function PlansScreen() {
           {audienceFilters(tabbed.builtin).map(([value, label]) => (
             <FilterChip key={value} quiet label={label} isActive={audience === value} onPress={() => setAudience(value)} testID={`plans-audience-${value}`} />
           ))}
+        </View>
+      ) : null}
+      {!mine && tabbed.builtin.length > 0 ? (
+        <View style={styles.block}>
+          <View {...tourTarget("match")}>
+            <Button variant="secondary" fullWidth testID="plans-match" onPress={() => setMatching(true)}>
+              Dobierz plan do mnie
+            </Button>
+          </View>
+          <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" scroll>
+            <PlanMatchCard plans={tabbed.builtin} onChoose={chooseMatched} onOpenPlans={() => setMatching(false)} onClose={() => setMatching(false)} />
+          </Modal>
         </View>
       ) : null}
     </View>

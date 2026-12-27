@@ -961,3 +961,6 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DY. Nagłówek treningu, plany, ankieta i samouczek (D-163 – D-165)
 
 - [~] DY1 Nagłówek treningu: nazwa do dwóch linii, pod nią czas i „Zrobione: x z y” — `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
+- [~] DY2 Ankieta: siedem pytań, do trzech partii, plan dopasowany i zapisany z tymi ćwiczeniami — `planMatch.json`, `planTailor.json`, `PlanMatchCard.test.tsx`, `startFromPlan.test.ts` (oba)
+- [~] DY3 „Dobierz plan do mnie” w „Gotowe” otwiera ankietę w oknie — `PlansScreen` (oba)
+- [~] DY4 „Samouczek” w menu z lewej, sześć samouczków, bez sekcji w Ustawieniach — `tour.json`, `NavigationDrawer.test.tsx`, `Tour.test.tsx` (PWA), `Drawer.test.tsx`, `tour.test.tsx` (apka)

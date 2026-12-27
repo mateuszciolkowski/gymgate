@@ -6,7 +6,7 @@ import { getDefaultGym, getProfile, setDefaultGym, setWeeklyGoals } from "@/db/r
 import { GymPicker } from "@/features/gyms/GymPicker";
 import { useBodyWeights } from "@/features/bodyWeight/bodyWeights";
 import { useAction, useDbQuery } from "@/providers";
-import { Icon, Modal, ScreenContainer, ScreenHeader, Switch } from "@/ui";
+import { Icon, Modal, ScreenContainer, ScreenHeader, Switch, tourTarget } from "@/ui";
 import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { REST_DURATIONS } from "@/domain/restTimer";
@@ -49,14 +49,16 @@ export function TrainingSettingsScreen() {
       <ScreenHeader label="Ustawienia" title="Trening" onBack={() => router.back()} />
       <View style={styles.list}>
         <SettingsSection title="Podpowiedzi">
-          <Switch
-            testID="settings-suggestions"
-            checked={progression.enabled}
-            onChange={(enabled) => updateProgression({ enabled })}
-            label="Podpowiedzi ciężaru"
-            description={progressionSettingDescription("enabled", progression)}
-            icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
-          />
+          <View {...tourTarget("hints")}>
+            <Switch
+              testID="settings-suggestions"
+              checked={progression.enabled}
+              onChange={(enabled) => updateProgression({ enabled })}
+              label="Podpowiedzi ciężaru"
+              description={progressionSettingDescription("enabled", progression)}
+              icon={<Icon name="stats" color={progression.enabled ? c.a1 : c.textMuted} />}
+            />
+          </View>
           {progression.enabled ? (
             <Row testID="settings-progression" icon={<Icon name="stats" color={c.textSub} />} label="Zasady podpowiedzi" desc={progressionSummary(progression)} onPress={() => setProgressionOpen(true)} />
           ) : null}
@@ -73,17 +75,19 @@ export function TrainingSettingsScreen() {
         </SettingsSection>
 
         <SettingsSection title="Przerwa">
-          <Switch
-            testID="settings-rest-timer"
-            checked={restEnabled}
-            onChange={(on) => {
-              saveRestEnabled(on);
-              setRestEnabled(on);
-            }}
-            label="Odliczanie przerwy"
-            description="Rusza samo po zapisaniu serii"
-            icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
-          />
+          <View {...tourTarget("rest")}>
+            <Switch
+              testID="settings-rest-timer"
+              checked={restEnabled}
+              onChange={(on) => {
+                saveRestEnabled(on);
+                setRestEnabled(on);
+              }}
+              label="Odliczanie przerwy"
+              description="Rusza samo po zapisaniu serii"
+              icon={<Icon name="clock" color={restEnabled ? c.a1 : c.textMuted} />}
+            />
+          </View>
           {restEnabled ? (
             <Row testID="settings-rest-seconds" icon={<Icon name="clock" color={c.textSub} />} label="Czas przerwy" desc={`${restSeconds} s`} onPress={() => setChoice("rest")} />
           ) : null}

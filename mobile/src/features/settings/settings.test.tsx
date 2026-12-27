@@ -82,18 +82,8 @@ describe("SettingsScreen", () => {
 
   it("groups preferences, the account, the user's data and the app (ADR 054)", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Trening i wygląd", "Konto", "Twoje dane", "Samouczek", "Aplikacja"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Trening i wygląd", "Konto", "Twoje dane", "Aplikacja"]);
     expect(screen.queryByTestId("settings-weight")).toBeNull();
-  });
-
-  it("„Samouczek” starts the chosen tutorial on Start (ADR 100)", async () => {
-    const kv = new Map<string, string>();
-    setProgressionStore({ getItemSync: (k) => kv.get(k) ?? null, setItemSync: (k, v) => void kv.set(k, v) });
-    await renderThemed(<SettingsScreen />);
-    await fireEvent.press(screen.getByTestId("settings-tour-plans"));
-    expect(kv.get("gymgate-tour-u1")).toBe('["topic-plans"]');
-    expect(mockRouter.navigate).toHaveBeenCalledWith("/home");
-    setProgressionStore(null);
   });
 
   it("shows the version under „Aplikacja” and the local refresh under „Twoje dane”, without an update check", async () => {

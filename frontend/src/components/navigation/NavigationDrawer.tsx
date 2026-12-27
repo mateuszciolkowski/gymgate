@@ -8,7 +8,9 @@ import { coachApi, useIsCoach } from "@/features/coach/coachApi";
 import type { TabType } from "@/types";
 import type { Theme } from "@/hooks/useTheme";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-import { menuItems } from "./menuItems";
+import type { TourTopic } from "@/utils/tour";
+import { menuItems, tutorialIcon } from "./menuItems";
+import { TutorialModal } from "./TutorialModal";
 
 const DRAWER_WIDTH = 330;
 const OPEN_THRESHOLD = DRAWER_WIDTH * 0.35;
@@ -25,6 +27,8 @@ interface NavigationDrawerProps {
   onNavigate: (tab: TabType) => void;
   theme: Theme;
   setTheme: (t: Theme) => void;
+  /** Starts a tutorial of "Samouczek" (ADR 116). */
+  onRunTour: (topic: TourTopic) => void;
 }
 
 export const NavigationDrawer = memo(function NavigationDrawer({
@@ -33,6 +37,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   onClose,
   activeTab,
   onNavigate,
+  onRunTour,
 }: NavigationDrawerProps) {
   const { user } = useAuth();
   const isCoach = useIsCoach();
@@ -43,6 +48,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
   const items = menuItems(isCoach);
   const { logout, dialog: logoutDialog } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   // Shake opens "Zgłoś uwagę" on devices where the sensor needs no permission (#145).
   useShake(() => setFeedbackOpen(true), !feedbackOpen);
 
@@ -275,6 +281,19 @@ export const NavigationDrawer = memo(function NavigationDrawer({
           <button
             onClick={() => {
               onClose();
+              setTutorialOpen(true);
+            }}
+            className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
+            style={{ padding: "12px 14px", background: "transparent" }}
+          >
+            <span style={{ color: "var(--gg-text-muted)" }}>{tutorialIcon}</span>
+            <span className="font-barlow font-bold" style={{ fontSize: 15, color: "var(--gg-text-sub)" }}>
+              Samouczek
+            </span>
+          </button>
+          <button
+            onClick={() => {
+              onClose();
               setFeedbackOpen(true);
             }}
             className="gg-list-row flex items-center gap-3.5 w-full text-left rounded-xl border-none cursor-pointer transition-all duration-150"
@@ -319,6 +338,7 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         </div>
       </div>
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />
+      <TutorialModal isOpen={tutorialOpen} onClose={() => setTutorialOpen(false)} onRun={onRunTour} />
       {logoutDialog}
     </>
   );

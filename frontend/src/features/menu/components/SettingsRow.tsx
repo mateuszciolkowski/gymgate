@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { TourStepId } from "@/utils/tour";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 export interface SettingsRowProps {
@@ -6,13 +7,16 @@ export interface SettingsRowProps {
   label: string;
   desc: string;
   onClick: () => void;
+  /** Marks the row for the guide. */
+  tour?: TourStepId;
 }
 
 /** One tappable row of the settings lists: icon, label, one-line description, chevron. */
-export function SettingsRow({ icon, label, desc, onClick }: SettingsRowProps) {
+export function SettingsRow({ icon, label, desc, onClick, tour }: SettingsRowProps) {
   return (
     <button
       onClick={onClick}
+      data-tour={tour}
       className="gg-list-row gg-look-panel gg-look-shadow flex items-center gap-3.5 w-full text-left rounded-2xl transition-all duration-150 active:scale-[0.99] border-none cursor-pointer"
       style={{ padding: "14px 16px" }}
     >
