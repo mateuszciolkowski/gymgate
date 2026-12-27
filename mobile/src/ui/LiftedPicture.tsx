@@ -10,7 +10,7 @@ import { ThingPicture } from "./ThingPicture";
 export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: WeightUnit; thing?: ThingId }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const { thing, text, note, by } = compareLifted(kg, unit, id);
+  const { thing, text, note } = compareLifted(kg, unit, id);
   return (
     <View testID="lifted-picture" style={styles.picture}>
       <Text style={[styles.kg, display(900), tabularNums, { color: c.text }]}>{bigWeight(kg, unit)}</Text>
@@ -19,7 +19,6 @@ export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: Weigh
       </View>
       <Text testID="lifted-text" style={[styles.text, { color: c.text }]}>{text}</Text>
       <Text style={[styles.note, { color: c.textSub }]}>{note}</Text>
-      <Text style={[styles.by, { color: c.textMuted }]}>Model 3D: {by}, CC BY 4.0</Text>
     </View>
   );
 }
@@ -59,7 +58,6 @@ const styles = StyleSheet.create({
   drawing: { marginVertical: 16 },
   text: { fontFamily: fonts.dmSans[700], fontSize: 17, lineHeight: 23, textAlign: "center" },
   note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 4 },
-  by: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 16 },
   toggle: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   toggleText: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 14 },
   toggleValue: { fontFamily: fonts.dmSans[600], fontSize: 14 },

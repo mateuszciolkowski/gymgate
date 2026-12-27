@@ -29,17 +29,17 @@ export function liftedTotals(workouts: readonly { status: string; workoutDate: s
   return total;
 }
 
-/** Typical weights, rounded; `of` is the genitive ("do wagi słonia brakuje"), `by` the author of the 3D model in the picture (CC BY 4.0). */
+/** Typical weights, rounded; `of` is the genitive ("do wagi słonia brakuje"). */
 export const THINGS = [
-  { id: "washer", kg: 70, one: "pralka", few: "pralki", many: "pralek", of: "pralki", by: "topfrank2013" },
-  { id: "motorcycle", kg: 200, one: "motocykl", few: "motocykle", many: "motocykli", of: "motocykla", by: "Silas6" },
-  { id: "car", kg: 1500, one: "samochód", few: "samochody", many: "samochodów", of: "samochodu", by: "DanielZhabotinsky" },
-  { id: "elephant", kg: 6000, one: "słoń", few: "słonie", many: "słoni", of: "słonia", by: "denys4624" },
-  { id: "bus", kg: 12000, one: "autobus", few: "autobusy", many: "autobusów", of: "autobusu", by: "own.guest" },
-  { id: "truck", kg: 40000, one: "pełna ciężarówka", few: "pełne ciężarówki", many: "pełnych ciężarówek", of: "pełnej ciężarówki", by: "skudgee" },
-  { id: "plane", kg: 180000, one: "samolot pasażerski", few: "samoloty pasażerskie", many: "samolotów pasażerskich", of: "samolotu pasażerskiego", by: "rocket0314" },
-  { id: "tower", kg: 7300000, one: "wieża Eiffla", few: "wieże Eiffla", many: "wież Eiffla", of: "wieży Eiffla", by: "Johnson-Martin" },
-] as const satisfies readonly { id: string; kg: number; one: string; few: string; many: string; of: string; by: string }[];
+  { id: "washer", kg: 70, one: "pralka", few: "pralki", many: "pralek", of: "pralki" },
+  { id: "motorcycle", kg: 200, one: "motocykl", few: "motocykle", many: "motocykli", of: "motocykla" },
+  { id: "car", kg: 1500, one: "samochód", few: "samochody", many: "samochodów", of: "samochodu" },
+  { id: "elephant", kg: 6000, one: "słoń", few: "słonie", many: "słoni", of: "słonia" },
+  { id: "bus", kg: 12000, one: "autobus", few: "autobusy", many: "autobusów", of: "autobusu" },
+  { id: "truck", kg: 40000, one: "pełna ciężarówka", few: "pełne ciężarówki", many: "pełnych ciężarówek", of: "pełnej ciężarówki" },
+  { id: "plane", kg: 180000, one: "samolot pasażerski", few: "samoloty pasażerskie", many: "samolotów pasażerskich", of: "samolotu pasażerskiego" },
+  { id: "tower", kg: 7300000, one: "wieża Eiffla", few: "wieże Eiffla", many: "wież Eiffla", of: "wieży Eiffla" },
+] as const satisfies readonly { id: string; kg: number; one: string; few: string; many: string; of: string }[];
 
 /** "8 400 kg": whole units with a hard space between thousands. */
 export const bigWeight = (kg: number, unit: WeightUnit): string => `${String(Math.round(fromKg(kg, unit))).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0${unit}`;
@@ -47,12 +47,12 @@ export const bigWeight = (kg: number, unit: WeightUnit): string => `${String(Mat
 export type ThingId = (typeof THINGS)[number]["id"];
 
 /** The heaviest thing the kilograms outweigh (or the given one), as the drawing to show, a sentence and what the thing weighs. */
-export function compareLifted(kg: number, unit: WeightUnit, id?: ThingId): { thing: ThingId; text: string; note: string; by: string } {
+export function compareLifted(kg: number, unit: WeightUnit, id?: ThingId): { thing: ThingId; text: string; note: string } {
   const thing = THINGS.find((t) => t.id === id) ?? THINGS.filter((t) => t.kg <= kg).at(-1) ?? THINGS[0];
   const count = Math.floor(kg / thing.kg);
   const text =
     count === 0 ? `Do wagi ${thing.of} brakuje ${bigWeight(thing.kg - kg, unit)}` : count === 1 ? `To więcej, niż waży ${thing.one}` : `To tyle, co ${count} ${plural(count, thing.one, thing.few, thing.many)}`;
-  return { thing: thing.id, by: thing.by, text, note: `${thing.one[0]!.toUpperCase()}${thing.one.slice(1)} waży ok. ${bigWeight(thing.kg, unit)}` };
+  return { thing: thing.id, text, note: `${thing.one[0]!.toUpperCase()}${thing.one.slice(1)} waży ok. ${bigWeight(thing.kg, unit)}` };
 }
 
 /** The fun fact on Start (ADR 120): periods ending today, and how many of a thing still read well. */
