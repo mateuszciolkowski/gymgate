@@ -65,7 +65,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
   it("the chosen plan becomes the user's own active plan with every day; no workout starts", async () => {
     const { ctx } = mockWorld;
     await renderThemed(<HomeScreen />);
-    for (const id of ["start", "men", "new", "3", "all", "choose"]) await press(`plan-match-${id}`);
+    for (const id of ["start", "men", "new", "fit", "3", "60", "free", "next", "choose"]) await press(`plan-match-${id}`);
     const own = listPlans(ctx.db, "mine", ctx.userId);
     expect(own.map((p) => p.name).sort()).toEqual(["FBW Mężczyzna - Trening A", "FBW Mężczyzna - Trening B"]);
     expect(getProfile(ctx.db)?.activePlanKey).toBe(own[0]!.programId);

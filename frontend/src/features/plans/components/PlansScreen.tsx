@@ -5,13 +5,15 @@ import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
 import { Button, FilterChip, FormField, Modal, SearchField, TextField } from "@/components/ui";
-import { audienceFilters, byAudience, copyName, copyNameError, defaultPlanTab, planTabs, type AudienceFilter, type PlanTab } from "@/utils/planTabs";
+import { copyName, copyNameError, defaultPlanTab, planTabs, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
-import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
-import { planFamilies, shownVariant, type PlanFamily } from "@/utils/planFamilies";
+import { planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
+import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
+import { copyBuiltInPlan } from "../startFromPlan";
 import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -122,17 +124,21 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
 }
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
   const [pickedTab, setPickedTab] = useKeptState<PlanTab | null>("plans.tab", null);
   const [search, setSearch] = useKeptState("plans.search", "");
   const [sort, setSort] = useKeptState<SortOption>("plans.sort", "az");
+  /** "Dobierz plan do mnie" is open, and its plan is being saved. */
+  const [matching, setMatching] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [showSort, setShowSort] = useState(false);
   /** The plan opened beside the active one (ADR 081): undefined = nothing chosen yet, null = closed. */
   const [pickedPlan, setPickedPlan] = useKeptState<string | null | undefined>("plans.open", undefined);
   const topRef = useRef<HTMLDivElement>(null);
-  const [audience, setAudience] = useKeptState<AudienceFilter>("plans.audience", "all");
+  /** For whom the ready plans are shown, one choice for all of them (ADR 117). */
+  const [who, setWho] = useKeptState<PlanWho | null>("plans.who", null);
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
   /** The variant shown on a ready plan with several (ADR 113), by the plan's family key. */
   const [variants, setVariants] = useState<Record<string, string>>({});
@@ -171,12 +177,12 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   // A plan matches when any of its days does, and always shows whole.
   const matches = (p: WorkoutPlan) => fuzzyMatch(p.name, searchText) || fuzzyMatch(p.shortName ?? "", searchText);
-  const visiblePlans = (activeTab === "builtin" ? byAudience(tabPlans.builtin, audience) : [...tabPlans.mine]).sort(sortFn);
+  const visiblePlans = [...tabPlans[activeTab]].sort(sortFn);
 
   const activeKey = user?.activePlanKey ?? null;
   const mine = activeTab === "mine";
   const groups = groupPlanDays(visiblePlans).filter((g) => g.days.some(matches));
-  const shelf: PlanFamily<WorkoutPlan>[] = mine ? shelfOrder(groups, activeKey).map((g) => ({ key: g.key, name: g.name, variants: [g] })) : planFamilies(groups);
+  const shelf: PlanFamily<WorkoutPlan>[] = mine ? shelfOrder(groups, activeKey).map((g) => ({ key: g.key, name: g.name, who: [], variants: [g] })) : planFamilies(groups);
   const open = openPlans(shelf.map((g) => g.key), mine ? activeKey : null, pickedPlan);
 
   /** The star of a whole plan (ADR 067): a favourite plan loses it on every day, else every day gets it. */
@@ -187,13 +193,30 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     );
   };
 
+  /** "Dobierz plan do mnie" (ADR 115): the survey of Start for someone who has plans already. */
+  const chooseMatched = async (day: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
+    setSaving(true);
+    try {
+      const copy = await copyBuiltInPlan(day, { plans, userId: user!.id, duplicatePlan, createPlan, activePlanKey: activeKey, setActivePlanKey }, fitted);
+      setMatching(false);
+      setPickedPlan(planKey(copy));
+      setSearch("");
+      setPickedTab("mine");
+      showToast(`Plan „${copy.programName ?? copy.name}” jest w Twoich planach`);
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const activate = (key: string, on: boolean) => {
     setActivePlanKey(on ? key : null).catch(() => showRetryToast("Nie udało się ustawić aktywnego planu", () => activate(key, on)));
     // The new active plan moves to the top; one that stops being active stays open where it lands.
     setPickedPlan(on ? undefined : key);
     if (on) topRef.current?.scrollIntoView?.({ block: "nearest" });
   };
-  const filtered = searchText !== "" || (!mine && audience !== "all");
+  const filtered = searchText !== "";
 
   return (
     <>
@@ -256,11 +279,21 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         </div>
       )}
 
-      {!mine && (
-        <div className="flex gap-1.5 mb-3.5 flex-wrap [&>*]:flex-auto" role="group" aria-label="Dla kogo">
-          {audienceFilters(tabPlans.builtin).map(([value, label]) => (
-            <FilterChip key={value} quiet label={label} isActive={audience === value} onClick={() => setAudience(value)} />
-          ))}
+      {!mine && user && tabPlans.builtin.length > 0 && (
+        <div className="mb-3.5">
+          <Button variant="secondary" fullWidth data-tour="match" onClick={() => setMatching(true)}>
+            Dobierz plan do mnie
+          </Button>
+          <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" maxWidth="md">
+            <PlanMatchCard
+              plans={plans}
+              exercises={exercises}
+              busy={saving}
+              onChoose={(day, fitted) => void chooseMatched(day, fitted)}
+              onOpenPlans={() => setMatching(false)}
+              onClose={() => setMatching(false)}
+            />
+          </Modal>
         </div>
       )}
 
@@ -280,7 +313,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       ) : (
         <div className="flex flex-col gap-3">
           {shelf.map((family) => {
-            const g = shownVariant(family, variants[family.key]);
+            const g = shownVariant(family, who, variants[family.key]);
             const active = mine && g.key === activeKey;
             const isOpen = open.includes(family.key);
             return (
@@ -288,6 +321,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                 key={family.key}
                 group={g}
                 family={family}
+                onWho={setWho}
                 onVariant={(key) => setVariants({ ...variants, [family.key]: key })}
                 mine={mine}
                 active={active}

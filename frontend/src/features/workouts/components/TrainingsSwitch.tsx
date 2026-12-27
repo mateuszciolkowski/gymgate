@@ -16,6 +16,7 @@ export function TrainingsSwitch({ value, onChange }: { value: "trainings" | "sta
             key={v.id}
             type="button"
             role="tab"
+            data-tour={v.id === "stats" ? "stats" : undefined}
             aria-selected={v.id === value}
             onClick={() => v.id !== value && onChange(v.id)}
             className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all"

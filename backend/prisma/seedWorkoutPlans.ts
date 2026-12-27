@@ -19,7 +19,7 @@ interface PlanProgram {
 }
 
 /**
- * The built-in plans ("Gotowe"): three for men and three for women.
+ * The built-in plans ("Gotowe"): three for men and four for women.
  * Every exercise must exist already (builtinExercises.json). Installed app builds find the starter plan by the names
  * "FBW Mężczyzna - Trening A" and "FBW Kobieta - Trening A", so those stay.
  */
@@ -269,12 +269,54 @@ const basePrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Pośladki i całe ciało Kobieta",
+    name: "Push-pull-legs Kobieta",
+    audience: "FEMALE",
+    days: [
+      {
+        name: "Push",
+        shortName: "Push",
+        exercises: [
+          "Wyciskanie hantli na ławce płaskiej",
+          "Wyciskanie hantli nad głowę",
+          "Rozpiętki na maszynie",
+          "Unoszenie hantli bokiem",
+          "Prostowanie ramion na wyciągu z liną",
+          "Plank",
+        ],
+      },
+      {
+        name: "Pull",
+        shortName: "Pull",
+        exercises: [
+          "Ściąganie drążka wyciągu górnego",
+          "Wiosłowanie na wyciągu dolnym",
+          "Wiosłowanie hantlem",
+          "Face pulls",
+          "Uginanie hantli naprzemiennie",
+          "Dead bug",
+        ],
+      },
+      {
+        name: "Legs",
+        shortName: "Legs",
+        exercises: [
+          "Hip thrust ze sztangą",
+          "Przysiady ze sztangą na plecach",
+          "Martwy ciąg rumuński",
+          "Odwodzenie nogi na maszynie",
+          "Wspięcia na palce stojąc",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Dół Kobieta",
     audience: "FEMALE",
     days: [
       {
         name: "Dzień 1",
-        shortName: "Pośladki Dzień 1",
+        shortName: "Dół Dzień 1",
         exercises: [
           "Hip thrust ze sztangą",
           "Przysiady bułgarskie",
@@ -287,7 +329,7 @@ const basePrograms: PlanProgram[] = [
       },
       {
         name: "Dzień 2",
-        shortName: "Pośladki Dzień 2",
+        shortName: "Dół Dzień 2",
         exercises: [
           "Martwy ciąg rumuński",
           "Step up",
@@ -300,7 +342,7 @@ const basePrograms: PlanProgram[] = [
       },
       {
         name: "Dzień 3",
-        shortName: "Pośladki Dzień 3",
+        shortName: "Dół Dzień 3",
         exercises: [
           "Wypychanie nóg na suwnicy",
           "Glute bridge",
@@ -532,13 +574,13 @@ const variantPrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Pośladki i całe ciało Kobieta 2 dni",
+    name: "Dół Kobieta 2 dni",
     audience: "FEMALE",
     days: [
-      baseDay("Pośladki i całe ciało Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 1"),
       {
         name: "Dzień 2",
-        shortName: "Pośladki Dzień 2",
+        shortName: "Dół Dzień 2",
         exercises: [
           "Martwy ciąg rumuński",
           "Wypychanie nóg na suwnicy",
@@ -552,15 +594,15 @@ const variantPrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Pośladki i całe ciało Kobieta 4 dni",
+    name: "Dół Kobieta 4 dni",
     audience: "FEMALE",
     days: [
-      baseDay("Pośladki i całe ciało Kobieta", "Dzień 1"),
-      baseDay("Pośladki i całe ciało Kobieta", "Dzień 2"),
-      baseDay("Pośladki i całe ciało Kobieta", "Dzień 3"),
+      baseDay("Dół Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 2"),
+      baseDay("Dół Kobieta", "Dzień 3"),
       {
         name: "Dzień 4",
-        shortName: "Pośladki Dzień 4",
+        shortName: "Dół Dzień 4",
         exercises: [
           "Przysiady ze sztangą na plecach",
           "Martwy ciąg jednonóż",
@@ -573,6 +615,252 @@ const variantPrograms: PlanProgram[] = [
       },
     ],
   },
+  {
+    name: "FBW Mężczyzna 4 dni",
+    audience: "MALE",
+    days: [
+      baseDay("FBW Mężczyzna", "Trening A"),
+      baseDay("FBW Mężczyzna", "Trening B"),
+      baseDay("FBW Mężczyzna", "Trening C"),
+      {
+        name: "Trening D",
+        shortName: "FBW Trening D",
+        exercises: [
+          "Hack przysiad",
+          "Wyciskanie nad głowę na maszynie",
+          "Podciąganie na maszynie",
+          "Rozpiętki na maszynie",
+          "Uginanie nóg siedząc",
+          "Uginanie na modlitewniku",
+          "Unoszenie kolan w zwisie",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Góra/dół Mężczyzna 5 dni",
+    audience: "MALE",
+    days: [
+      baseDay("Góra/dół Mężczyzna", "Góra A"),
+      baseDay("Góra/dół Mężczyzna", "Dół A"),
+      baseDay("Góra/dół Mężczyzna", "Góra B"),
+      baseDay("Góra/dół Mężczyzna", "Dół B"),
+      {
+        name: "Całe ciało",
+        shortName: "Całe ciało",
+        exercises: [
+          "Hack przysiad",
+          "Wyciskanie hantli na ławce płaskiej",
+          "Wiosłowanie na maszynie",
+          "Wyciskanie nad głowę na maszynie",
+          "Uginanie nóg siedząc",
+          "Unoszenie bokiem na wyciągu",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Push-pull-legs Mężczyzna 4 dni",
+    audience: "MALE",
+    days: [
+      baseDay("Push-pull-legs Mężczyzna", "Push"),
+      baseDay("Push-pull-legs Mężczyzna", "Pull"),
+      baseDay("Push-pull-legs Mężczyzna", "Legs"),
+      {
+        name: "Całe ciało",
+        shortName: "Całe ciało",
+        exercises: [
+          "Hack przysiad",
+          "Wyciskanie hantli na ławce płaskiej",
+          "Wiosłowanie na maszynie",
+          "Wyciskanie nad głowę na maszynie",
+          "Uginanie nóg siedząc",
+          "Unoszenie bokiem na wyciągu",
+          "Spięcia brzucha na wyciągu",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Push-pull-legs Mężczyzna 5 dni",
+    audience: "MALE",
+    days: [
+      baseDay("Push-pull-legs Mężczyzna", "Push"),
+      baseDay("Push-pull-legs Mężczyzna", "Pull"),
+      baseDay("Push-pull-legs Mężczyzna", "Legs"),
+      { ...baseDay("Góra/dół Mężczyzna", "Góra B"), name: "Góra", shortName: "Góra" },
+      { ...baseDay("Góra/dół Mężczyzna", "Dół B"), name: "Dół", shortName: "Dół" },
+    ],
+  },
+  {
+    name: "FBW Kobieta 4 dni",
+    audience: "FEMALE",
+    days: [
+      baseDay("FBW Kobieta", "Trening A"),
+      baseDay("FBW Kobieta", "Trening B"),
+      baseDay("FBW Kobieta", "Trening C"),
+      {
+        name: "Trening D",
+        shortName: "FBW Trening D",
+        exercises: [
+          "Przysiady bułgarskie",
+          "Rozpiętki na maszynie",
+          "Podciąganie na maszynie",
+          "Uginanie nóg leżąc",
+          "Odwodzenie nogi na maszynie",
+          "Unoszenie bokiem na wyciągu",
+          "Plank boczny",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Góra/dół Kobieta 5 dni",
+    audience: "FEMALE",
+    days: [
+      baseDay("Góra/dół Kobieta", "Dół A"),
+      baseDay("Góra/dół Kobieta", "Góra A"),
+      baseDay("Góra/dół Kobieta", "Dół B"),
+      baseDay("Góra/dół Kobieta", "Góra B"),
+      {
+        name: "Całe ciało",
+        shortName: "Całe ciało",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Wyciskanie hantli na ławce skośnej",
+          "Wiosłowanie na wyciągu dolnym",
+          "Kickback na wyciągu",
+          "Uginanie nóg siedząc",
+          "Face pulls",
+          "Dead bug",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Push-pull-legs Kobieta 4 dni",
+    audience: "FEMALE",
+    days: [
+      { ...baseDay("Push-pull-legs Kobieta", "Legs"), name: "Legs A", shortName: "Legs A" },
+      baseDay("Push-pull-legs Kobieta", "Push"),
+      baseDay("Push-pull-legs Kobieta", "Pull"),
+      {
+        name: "Legs B",
+        shortName: "Legs B",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Przysiady bułgarskie",
+          "Uginanie nóg siedząc",
+          "Kickback na wyciągu",
+          "Wypychanie łydek na suwnicy",
+          "Unoszenie kolan w podporze",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Push-pull-legs Kobieta 5 dni",
+    audience: "FEMALE",
+    days: [
+      { ...baseDay("Push-pull-legs Kobieta", "Legs"), name: "Legs A", shortName: "Legs A" },
+      baseDay("Push-pull-legs Kobieta", "Push"),
+      baseDay("Push-pull-legs Kobieta", "Pull"),
+      {
+        name: "Legs B",
+        shortName: "Legs B",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Przysiady bułgarskie",
+          "Uginanie nóg siedząc",
+          "Kickback na wyciągu",
+          "Wypychanie łydek na suwnicy",
+          "Unoszenie kolan w podporze",
+        ],
+      },
+      { ...baseDay("Góra/dół Kobieta", "Góra B"), name: "Góra", shortName: "Góra" },
+    ],
+  },
+  {
+    name: "Push-pull-legs Kobieta 6 dni",
+    audience: "FEMALE",
+    days: [
+      { ...baseDay("Push-pull-legs Kobieta", "Push"), name: "Push A", shortName: "Push A" },
+      { ...baseDay("Push-pull-legs Kobieta", "Pull"), name: "Pull A", shortName: "Pull A" },
+      { ...baseDay("Push-pull-legs Kobieta", "Legs"), name: "Legs A", shortName: "Legs A" },
+      {
+        name: "Push B",
+        shortName: "Push B",
+        exercises: [
+          "Wyciskanie hantli na ławce skośnej",
+          "Wyciskanie nad głowę na maszynie",
+          "Krzyżowanie linek wyciągu",
+          "Unoszenie bokiem na wyciągu",
+          "Francuskie wyciskanie hantli nad głowę",
+          "Dead bug",
+        ],
+      },
+      {
+        name: "Pull B",
+        shortName: "Pull B",
+        exercises: [
+          "Podciąganie na maszynie",
+          "Wiosłowanie na maszynie",
+          "Ściąganie drążka wyciągu wąskim chwytem",
+          "Rozpiętki odwrotne na maszynie",
+          "Uginanie hantli młotkowe",
+          "Plank boczny",
+        ],
+      },
+      {
+        name: "Legs B",
+        shortName: "Legs B",
+        exercises: [
+          "Wypychanie nóg na suwnicy",
+          "Przysiady bułgarskie",
+          "Uginanie nóg siedząc",
+          "Kickback na wyciągu",
+          "Wypychanie łydek na suwnicy",
+          "Unoszenie kolan w podporze",
+        ],
+      },
+    ],
+  },
+  {
+    name: "Dół Kobieta 5 dni",
+    audience: "FEMALE",
+    days: [
+      baseDay("Dół Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 2"),
+      baseDay("Dół Kobieta", "Dzień 3"),
+      {
+        name: "Dzień 4",
+        shortName: "Dół Dzień 4",
+        exercises: [
+          "Przysiady ze sztangą na plecach",
+          "Martwy ciąg jednonóż",
+          "Podciąganie na maszynie",
+          "Odwodzenie nogi na maszynie",
+          "Prostowanie ramion na wyciągu z liną",
+          "Wspięcia na palce siedząc",
+          "Dead bug",
+        ],
+      },
+      {
+        name: "Dzień 5",
+        shortName: "Dół Dzień 5",
+        exercises: [
+          "Wykroki z hantlami",
+          "Wznosy tułowia na ławce rzymskiej",
+          "Ściąganie drążka wyciągu wąskim chwytem",
+          "Rozpiętki na maszynie",
+          "Kickback na wyciągu",
+          "Unoszenie bokiem na wyciągu",
+          "Unoszenie kolan w podporze",
+        ],
+      },
+    ],
+  },
 ];
 
 /** Single source of truth for every built-in plan. */
@@ -580,7 +868,9 @@ export const planPrograms: PlanProgram[] = [...basePrograms, ...variantPrograms]
 
 /** The day rows of all plans, in order. Same programId rule as migration 20261220150000_add_plan_days (md5 of the name read as a UUID). */
 export const builtinDays = planPrograms.flatMap((program) => {
-  const hex = createHash("md5").update(`gymgate-builtin-program:${program.name}`).digest("hex");
+  // The plan had another name when its id was made (ADR 115); the id must stay.
+  const idName = program.name.replace(/^Dół/, "Pośladki i całe ciało");
+  const hex = createHash("md5").update(`gymgate-builtin-program:${idName}`).digest("hex");
   const programId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   return program.days.map((day, dayOrder) => ({
     name: `${program.name} - ${day.name}`,

@@ -1,13 +1,15 @@
-import type { SetupKey } from "./machineRatio";
+import type { Elsewhere, SetupKey } from "./machineRatio";
 import { primaryMuscles } from "./primaryMuscles";
 
 /**
- * Progression assistant (ADR 020, #125): speaks up only when this workout should get more weight, a set or a rep.
+ * Progression assistant (ADR 020, 114, #125): speaks up only when this workout should differ from the last one.
  * Sources and thresholds: docs/research/progression-suggestions.md.
  * The PWA has the same module in `frontend/src/utils/progression.ts`; both are checked by
  * `shared/parity/progression.json`.
  */
 export type CountedSets = "heaviest" | "all";
+/** "sure" waits until two sessions say the same; "often" also speaks after one clear session (ADR 114). */
+export type Pace = "sure" | "often";
 
 /** The rep range and the counted sets: what the settings modal edits. */
 export interface ProgressionRange {
@@ -17,6 +19,11 @@ export interface ProgressionRange {
   countedSets: CountedSets;
   /** Whether a stalled exercise may get one more set (#294); off leaves only weight and reps. */
   extraSets: boolean;
+  /** The other kinds of advice, each with its own switch (ADR 114): more weight, more reps, and going back or lighter. */
+  addWeight: boolean;
+  addReps: boolean;
+  lighter: boolean;
+  pace: Pace;
   /** Planned working sets of the exercise (#304); the extra-set advice stops one above it. Missing = `DEFAULT_SETS`. */
   targetSets?: number;
 }
@@ -37,6 +44,8 @@ export interface ProgressionSettings extends ProgressionRange {
   defaultSets: number;
   /** Set counts the user set for single exercises (#304), by exercise id; the rest use `defaultSets`. */
   sets: Record<string, number>;
+  /** Exercises without suggestions, by id (ADR 114). */
+  muted: string[];
   /** Suggestions for bodyweight exercises count the logged body weight (ADR 039); on by default. */
   useBodyWeight: boolean;
 }
@@ -54,14 +63,14 @@ export interface LoggedSet {
 
 export const DEFAULT_SETS = 3;
 export const MAX_SETS_SETTING = 10;
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, ranges: {}, commonRange: null, defaultSets: DEFAULT_SETS, sets: {}, useBodyWeight: true };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, addWeight: true, addReps: true, lighter: true, pace: "sure", ranges: {}, commonRange: null, defaultSets: DEFAULT_SETS, sets: {}, muted: [], useBodyWeight: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
 
 const formatWeight = (kg: number) => String(Number(kg.toFixed(2)));
 
-export function isValidProgressionSettings(s: ProgressionRange): boolean {
+export function isValidProgressionSettings(s: Pick<ProgressionRange, "repMin" | "repMax" | "countedSets" | "extraSets">): boolean {
   return (
     Number.isInteger(s.repMin) &&
     Number.isInteger(s.repMax) &&
@@ -117,12 +126,18 @@ export function parseProgressionSettings(raw: string | null): ProgressionSetting
     const defaultSets = isValidSetCount(Number(parsed.defaultSets)) ? Number(parsed.defaultSets) : DEFAULT_SETS;
     const sets = parseSets(parsed.sets);
     const useBodyWeight = parsed.useBodyWeight !== false;
-    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, enabled, extraSets, ranges, commonRange, defaultSets, sets, useBodyWeight };
-    return { ...parsed, enabled, extraSets, ranges, commonRange, defaultSets, sets, useBodyWeight };
+    const muted = Array.isArray(parsed.muted) ? parsed.muted.filter((id) => typeof id === "string") : [];
+    const pace: Pace = parsed.pace === "often" ? "often" : "sure";
+    const rest = { enabled, extraSets, addWeight: parsed.addWeight !== false, addReps: parsed.addReps !== false, lighter: parsed.lighter !== false, pace, ranges, commonRange, defaultSets, sets, muted, useBodyWeight };
+    if (!isValidProgressionSettings({ ...parsed, extraSets })) return { ...DEFAULT_PROGRESSION, ...rest };
+    return { ...parsed, ...rest };
   } catch {
     return DEFAULT_PROGRESSION;
   }
 }
+
+/** Whether this exercise gets suggestions: they are on and not switched off for it. */
+export const suggestsFor = (exerciseId: string, settings: Pick<ProgressionSettings, "enabled" | "muted">): boolean => settings.enabled && !settings.muted.includes(exerciseId);
 
 /** Default rep ranges (ADR 030): heavy 6–8 (free weight, plate-loaded, multi-joint bodyweight), light 8–12 (machine, cable, the rest). */
 export const COMPOUND_RANGE: RepRange = { repMin: 6, repMax: 8 };
@@ -137,16 +152,30 @@ const HELPER_MUSCLES = new Set(["FOREARMS", "NECK", "HIP_FLEXORS", "OBLIQUES", "
 export const isCompound = (muscleGroups: readonly string[]): boolean =>
   muscleGroups.filter((m) => !HELPER_MUSCLES.has(m)).length >= 2;
 
-/** The range the assistant uses for one exercise: the user's own, else their common one (ADR 072), else the default by equipment, then by kind (stored, else derived). */
+/** The ranges a habit can point at (ADR 114). */
+const HABIT_RANGES: RepRange[] = [{ repMin: 4, repMax: 6 }, COMPOUND_RANGE, ISOLATION_RANGE, { repMin: 12, repMax: 15 }, { repMin: 15, repMax: 20 }];
+
+/** The range of someone who usually does `reps`, when that is clearly outside the default one; fewer than 4 reps are tests of strength, not a range. */
+function habitRange(reps: number | null | undefined, fallback: RepRange): RepRange {
+  if (!reps || reps < HABIT_RANGES[0]!.repMin || (reps >= fallback.repMin - 1 && reps <= fallback.repMax + 1)) return fallback;
+  const off = (r: RepRange) => Math.abs((r.repMin + r.repMax) / 2 - reps);
+  return HABIT_RANGES.reduce((best, r) => (off(r) < off(best) ? r : best));
+}
+
+/**
+ * The range the assistant uses for one exercise: the user's own, else their common one (ADR 072), else the default by equipment,
+ * then by kind (stored, else derived), moved to what the user really does (`usualReps`, ADR 114).
+ */
 export function exerciseRepRange(
   exercise: { id: string; muscleGroups: readonly string[]; compound?: boolean | null; equipment?: string | null },
   { ranges, commonRange }: Pick<ProgressionSettings, "ranges" | "commonRange">,
+  usualReps?: number | null,
 ): RepRange & { compound: boolean; custom: boolean } {
   const compound = exercise.compound ?? isCompound(exercise.muscleGroups);
   const equipment = exercise.equipment ?? "";
   const heavy = HEAVY_EQUIPMENT.has(equipment) || (!LIGHT_EQUIPMENT.has(equipment) && compound);
   const own = ranges[exercise.id];
-  return { ...(own ?? commonRange ?? (heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
+  return { ...(own ?? commonRange ?? habitRange(usualReps, heavy ? COMPOUND_RANGE : ISOLATION_RANGE)), compound, custom: own !== undefined };
 }
 
 /** Planned working sets of one exercise (#304): the user's own count, else their default. */
@@ -159,40 +188,75 @@ export function exerciseTargetSets(exerciseId: string, settings: Pick<Progressio
 export const WEEKLY_SETS_TARGET = 10;
 /** After a longer break the last results say little about today. */
 const MAX_BREAK_DAYS = 28;
+/** The first workout after a break longer than `MAX_BREAK_DAYS` starts about this much lighter. */
+const AFTER_BREAK = 0.9;
+/** A session counts as clearly weaker only beyond normal day-to-day swings: over 10% of the reps, or 5% of the estimated 1RM. */
+const CLEAR_REPS_DROP = 0.1;
+const CLEAR_STRENGTH_DROP = 0.95;
+/** Above this many reps the 1RM formulas are too rough to set a goal from. */
+const ESTIMATE_MAX_REPS = 10;
+/** A set lighter than this part of the session's heaviest one is a warm-up in the weekly count. */
+const WARM_UP = 0.6;
 /** After this many days without any workout strength may have dropped: hold the level (#294). */
 export const MAX_REST_DAYS = 10;
+/** Level sessions in a row after which a heavier weight for fewer reps is tried, when the bottom of the range is still within reach. */
+const PLATEAU_SESSIONS = 4;
+/** Earlier sessions kept for the advice, and the wider window the weight step is read from. */
+const KEPT_SESSIONS = 4;
+const STEP_SESSIONS = 12;
+const HABIT_SESSIONS = 6;
+const MAX_FREE_STEP = 2.6;
 /** Total reps may differ this much between level sessions: day-to-day noise, not progress. */
 const REPS_NOISE = 1;
 const DAY_MS = 86_400_000;
 
 export interface ExerciseHistory {
-  /** Sets of up to three previous sessions, newest first. */
+  /** Sets of up to `KEPT_SESSIONS` previous sessions, newest first. */
   sessions: LoggedSet[][];
   /** Sets of the least trained primary muscle in the 7 days up to the last session (secondary = half); null when unknown. */
   weeklySets: number | null;
   daysSinceLast: number;
   /** Days since the last workout of any kind before the current one. */
   daysSinceLastWorkout: number;
+  /** The step between the weights used on this setup (`usedStep`); null or missing = the one from the settings. */
+  step?: number | null;
+  /** Median reps of the heaviest sets in the last sessions; missing below `HABIT_SESSIONS` sessions. */
+  usualReps?: number;
+  /** The strength shown in other gyms since the last session here; missing when there is none or its ratio is not sure. */
+  elsewhere?: Elsewhere;
 }
 
-/** `weight` and `sets` (working sets) are what to do in this workout; `reps` only comes with a new weight. */
+/** `weight` and `sets` (working sets) are what to do in this workout; `reps` only comes with a new weight. `back` = the better session before a weak one, `less` = a new weight that did not go twice, or the first workout after a long break. */
 export type ProgressionAdvice =
-  | { kind: "weight"; weight: string; reps: number; sets: number }
+  | { kind: "weight"; weight: string; reps: number; sets: number; why?: "level" }
   | { kind: "reps"; weight: string; sets: number }
-  | { kind: "set"; weight: string; sets: number };
+  | { kind: "set"; weight: string; sets: number }
+  | { kind: "back"; weight: string; sets: number; goal: LoggedSet[] }
+  | { kind: "less"; weight: string; reps: number; sets: number; why: "stuck" | "break" };
 
 interface HistoryWorkout {
   id: string;
   workoutDate: string;
-  /** Read only by `setupOf` (#304). */
   gymId?: string | null;
   items: Array<{
     exerciseId: string;
     gymMachineId?: string | null;
+    /** Read only by `setupOf` (#304). */
     usualRatio?: boolean;
-    exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
+    exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null; equipment?: string | null };
     sets: LoggedSet[];
   }>;
+}
+
+/**
+ * The step the gear itself has: the smallest gap between the weights used, when it repeats (7, 8, 9 kg dumbbells; a stack with 20, 25, 30).
+ * Only the heaviest weight of each session is read, because warm-ups go in big jumps, and one odd weight does not make a step. Null = not known.
+ */
+export function usedStep(weights: number[]): number | null {
+  const sorted = [...new Set(weights.filter((w) => w > 0))].sort((a, b) => a - b);
+  const gaps = sorted.slice(1).map((w, i) => w - sorted[i]!);
+  const smallest = Math.min(...gaps);
+  return gaps.filter((g) => g - smallest < 0.03).length >= 2 && smallest >= 0.5 ? Number(smallest.toFixed(2)) : null;
 }
 
 /** What the assistant needs to know about each exercise done before `current`; with both setup callbacks only sessions on the current machine setup count (#304). */
@@ -201,6 +265,7 @@ export function exerciseHistory(
   current: { id: string; workoutDate: string },
   setupOf?: (workout: HistoryWorkout, item: HistoryWorkout["items"][number]) => SetupKey,
   currentSetupOf?: (exerciseId: string) => SetupKey,
+  elsewhereOf?: (exerciseId: string) => Elsewhere | null,
 ): Map<string, ExerciseHistory> {
   const now = Date.parse(current.workoutDate);
   const past = workouts
@@ -211,12 +276,14 @@ export function exerciseHistory(
     past
       .filter((w) => Date.parse(w.workoutDate) <= until && Date.parse(w.workoutDate) > until - 7 * DAY_MS)
       .flatMap((w) => w.items)
-      .reduce((sum, i) => {
-        if (primaryMuscles(i.exercise).includes(muscle)) return sum + i.sets.length;
-        return i.exercise.muscleGroups.includes(muscle) ? sum + i.sets.length / 2 : sum;
+      .reduce((total, i) => {
+        const count = i.sets.filter((s) => Number(s.weight) >= WARM_UP * topWeight(i.sets)).length;
+        if (primaryMuscles(i.exercise).includes(muscle)) return total + count;
+        return i.exercise.muscleGroups.includes(muscle) ? total + count / 2 : total;
       }, 0);
 
   const result = new Map<string, ExerciseHistory>();
+  const used = new Map<string, { sessions: number; weights: number[]; reps: number[]; stack: boolean }>();
   const daysSinceLastWorkout = past.length > 0 ? Math.floor((now - Date.parse(past[0]!.workoutDate)) / DAY_MS) : 0;
   for (const w of past) {
     for (const item of w.items) {
@@ -225,9 +292,11 @@ export function exerciseHistory(
       const sets = [...item.sets]
         .sort((a, b) => a.setNumber - b.setNumber)
         .map(({ weight, repetitions }, i) => ({ setNumber: i + 1, weight, repetitions }));
+      const u = used.get(item.exerciseId) ?? { sessions: 0, weights: [], reps: [], stack: LIGHT_EQUIPMENT.has(item.exercise.equipment ?? "") };
+      if (u.sessions < STEP_SESSIONS) used.set(item.exerciseId, { ...u, sessions: u.sessions + 1, weights: [...u.weights, topWeight(sets)], reps: [...u.reps, ...workingSets(sets, "heaviest").map((s) => s.repetitions)] });
       const known = result.get(item.exerciseId);
       if (known) {
-        if (known.sessions.length < 3) known.sessions.push(sets);
+        if (known.sessions.length < KEPT_SESSIONS) known.sessions.push(sets);
         continue;
       }
       const at = Date.parse(w.workoutDate);
@@ -240,9 +309,20 @@ export function exerciseHistory(
       });
     }
   }
+  for (const [id, h] of result) {
+    const elsewhere = elsewhereOf?.(id);
+    if (elsewhere) h.elsewhere = elsewhere;
+  }
+  for (const [id, u] of used) {
+    if (u.sessions >= HABIT_SESSIONS) result.get(id)!.usualReps = u.reps.sort((a, b) => a - b)[Math.floor(u.reps.length / 2)]!;
+    const step = usedStep(u.weights);
+    // Barbells and dumbbells may simply have been raised in big jumps, so a big step is believed only on a stack.
+    if (step !== null && (u.stack || step < MAX_FREE_STEP)) result.get(id)!.step = step;
+  }
   return result;
 }
 
+const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 const topWeight = (sets: LoggedSet[]) => Math.max(...sets.map((s) => Number(s.weight)));
 
 function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
@@ -250,52 +330,117 @@ function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
   return counted === "heaviest" ? sets.filter((s) => Number(s.weight) === top) : sets;
 }
 
+/** Reps within reach with `to` kg after `reps` with `from` kg (Epley). */
+const repsAfter = (from: number, reps: number, to: number) => 30 * ((from * (1 + reps / 30)) / to - 1);
+
+/** The goal at a new weight: what the last result gives, less one rep for safety, inside the range; the bottom of the range when the estimate is too rough. */
+const repGoal = (from: number, reps: number, to: number, { repMin, repMax }: RepRange) =>
+  reps > ESTIMATE_MAX_REPS ? repMin : Math.min(repMax, Math.max(repMin, Math.floor(repsAfter(from, reps, to) + 1e-9) - 1));
+
 /**
- * What to add in this workout, or null: keep the level (still improving, a worse session, a long break from this
- * exercise or `MAX_REST_DAYS` without any workout, no data).
- * 1. weight: every working set at `repMax` in two sessions running, or above it in the last one, and the estimated
- *    1RM (Epley) still gives `repMin` reps after the step;
- * 2. one set (when `extraSets` is on): three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
- * 3. one rep: two level sessions.
+ * What to do differently in this workout, or null: keep the level (ADR 114). Without a clear answer it says nothing.
+ * Each kind has a switch in the settings; the first match that is switched on wins.
+ * 0. no data: nothing; more than `MAX_BREAK_DAYS` without any workout: start lighter; the same break from this exercise only, or
+ *    `MAX_REST_DAYS` without any workout: nothing;
+ * 1. less: a raised weight stayed below the range in two sessions, without improving; back to the weight that went before;
+ * 2. back: a session clearly worse than both before it; the goal is the lower of those two;
+ * 3. weight, when the step leaves the bottom of the range within reach (Epley): every working set at `repMax` twice running, or above
+ *    it once, or `PLATEAU_SESSIONS` level sessions with a rep to spare;
+ * 4. one set: three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
+ * 5. one rep: two level sessions.
+ * The pace "often" also takes one session as enough: `repMax` once in sets that did not fade and with a rep to spare (3), such sets below
+ * `repMax` (5; 10, 10, 10 leaves more in reserve than 10, 9, 7), a session worse than the one before it (2).
  * `bodyKg` (bodyweight exercises with a logged body weight, ADR 039): the 1RM check counts body weight + added load, so
  * a first added load can be advised from 0 kg and a light person gets it later than a heavy one.
+ * `step` is the user's setting; the step seen in the history wins.
  */
 export function progressionAdvice(history: ExerciseHistory | undefined, settings: ProgressionRange, step: number, bodyKg: number | null = null): ProgressionAdvice | null {
-  if (!history || history.sessions.length === 0 || history.daysSinceLast > MAX_BREAK_DAYS) return null;
-  if (history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
-  const [last, previous, older] = history.sessions.map((sets) => {
+  if (!history || history.sessions.length === 0) return null;
+  const jump = history.step ?? step;
+  if (history.daysSinceLastWorkout > MAX_BREAK_DAYS) {
+    if (!settings.lighter) return null;
+    const working = workingSets(history.sessions[0]!, "heaviest");
+    const top = topWeight(working);
+    const steps = Math.max(1, Math.ceil((top * (1 - AFTER_BREAK)) / jump - 1e-9));
+    const lighter = top - steps * jump;
+    return lighter > 0 ? { kind: "less", weight: formatWeight(lighter), reps: Math.min(...working.map((s) => s.repetitions)), sets: working.length, why: "break" } : null;
+  }
+  // Sessions in other gyms never set a weight here (ADR 035), but clearly weaker ones stop the advice and good ones mean there was no break.
+  const away = history.elsewhere;
+  if (away && away.change < -away.margin) return null;
+  const daysSinceLast = away ? Math.min(away.days, history.daysSinceLast) : history.daysSinceLast;
+  if (daysSinceLast > MAX_BREAK_DAYS || history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
+  const sessions = history.sessions.map((sets) => {
     const working = workingSets(sets, settings.countedSets);
-    return {
-      top: topWeight(sets),
-      count: working.length,
-      minReps: Math.min(...working.map((s) => s.repetitions)),
-      totalReps: working.reduce((sum, s) => sum + s.repetitions, 0),
-    };
+    const reps = working.map((s) => s.repetitions);
+    const top = topWeight(sets);
+    const even = working.length > 1 && working.every((s) => Number(s.weight) === top && s.repetitions >= reps[0]!);
+    return { top, working, reps, count: working.length, minReps: Math.min(...reps), totalReps: sum(reps), even };
   });
-  const worse = previous && (last.top < previous.top || (last.top === previous.top && last.totalReps < previous.totalReps - REPS_NOISE));
-  if (worse) return null;
+  const [last, previous, older] = sessions as [(typeof sessions)[number], ...typeof sessions];
+  const { repMin, repMax } = settings;
+  const often = settings.pace === "often";
+  const body = bodyKg ?? 0;
+  /** Reps of `a` above `b` over the sets both have: a workout cut short is not a worse one. */
+  const moreReps = (a: typeof last, b: typeof last) => sum(a.reps.slice(0, b.count)) - sum(b.reps.slice(0, a.count));
+  const best = (s: typeof last) => Math.max(...s.reps.map((r) => (s.top + body) * (1 + r / 30)));
+  const inRange = (s: typeof last) => s.totalReps / s.count >= repMin;
 
-  const weight = formatWeight(last.top);
-  const topTwice = previous?.top === last.top && previous.minReps >= settings.repMax && last.minReps >= settings.repMax;
-  const base = last.top + (bodyKg ?? 0);
-  const stepFits = base * (1 + last.minReps / 30) >= (base + step) * (1 + settings.repMin / 30);
-  if ((last.top > 0 || bodyKg !== null) && stepFits && (topTwice || last.minReps > settings.repMax)) {
-    return { kind: "weight", weight: formatWeight(last.top + step), reps: settings.repMin, sets: last.count };
+  if (settings.lighter && previous && older && last.top === previous.top && last.top > older.top && older.top > 0 && !inRange(last) && !inRange(previous) && inRange(older) && moreReps(last, previous) <= REPS_NOISE) {
+    return { kind: "less", weight: formatWeight(older.top), reps: Math.min(repMax, Math.max(repMin, older.minReps)), sets: last.count, why: "stuck" };
+  }
+  const worse = previous && (last.top < previous.top || (last.top === previous.top && moreReps(last, previous) < -REPS_NOISE));
+  if (worse) {
+    if (!settings.lighter || !inRange(previous)) return null;
+    const goal = often ? previous : older?.top === previous.top && inRange(older) ? (moreReps(older, previous) < 0 ? older : previous) : null;
+    if (!goal) return null;
+    const clear = last.top === goal.top ? moreReps(goal, last) > Math.max(REPS_NOISE, CLEAR_REPS_DROP * goal.totalReps) : best(last) < CLEAR_STRENGTH_DROP * best(goal);
+    if (!clear) return null;
+    return { kind: "back", weight: formatWeight(goal.top), sets: goal.count, goal: goal.working };
   }
 
   const level = (a: typeof last, b: typeof last | undefined) =>
-    b !== undefined && a.top === b.top && Math.abs(a.totalReps - b.totalReps) <= REPS_NOISE;
-  if (!level(last, previous)) return null;
-  if (settings.extraSets && level(previous, older) && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count <= (settings.targetSets ?? DEFAULT_SETS)) {
+    b !== undefined && a.top === b.top && a.count <= b.count && Math.abs(moreReps(a, b)) <= REPS_NOISE;
+  const levelRun = sessions.findIndex((s, i) => !level(s, sessions[i + 1])) + 1;
+
+  const next = last.top + jump;
+  const reach = repsAfter(last.top + body, last.minReps, next + body);
+  const fits = (last.top > 0 || bodyKg !== null) && reach >= repMin - 1e-9;
+  const topTwice = previous?.top === last.top && previous.minReps >= repMax && last.minReps >= repMax;
+  const spare = reach >= repMin + 1;
+  const earned = topTwice || last.minReps > repMax || (often && last.even && last.minReps >= repMax && spare);
+  if (settings.addWeight && fits && (earned || (levelRun >= PLATEAU_SESSIONS && spare))) {
+    return { kind: "weight", weight: formatWeight(next), reps: repGoal(last.top + body, last.minReps, next + body, settings), sets: last.count, ...(!earned && { why: "level" as const }) };
+  }
+
+  const weight = formatWeight(last.top);
+  if (settings.extraSets && levelRun >= 3 && history.weeklySets !== null && history.weeklySets < WEEKLY_SETS_TARGET && last.count <= (settings.targetSets ?? DEFAULT_SETS)) {
     return { kind: "set", weight, sets: last.count + 1 };
   }
-  return { kind: "reps", weight, sets: last.count };
+  if (!settings.addReps) return null;
+  // At the top the next session decides about the weight, so no rep above it.
+  const early = often && last.even && !(settings.addWeight && fits && last.minReps >= repMax);
+  return level(last, previous) || early ? { kind: "reps", weight, sets: last.count } : null;
 }
 
-/** Values for set `setNumber` under the advice; null when they stay as last time. */
+/** The user's usual reps in one exercise, for `exerciseRepRange` outside a workout. */
+export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number }> }> }>, exerciseId: string): number | undefined =>
+  exerciseHistory(
+    workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId).map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions })) })) })),
+    { id: "", workoutDate: new Date().toISOString() },
+  ).get(exerciseId)?.usualReps;
+
+/** The first set of a session that is not a warm-up. */
+export const firstWorkingSet = (sets: LoggedSet[], counted: CountedSets): number => sets.findIndex((s) => s === workingSets(sets, counted)[0]) + 1;
+
+/** Values for set `setNumber` under the advice; null when they stay as last time, also for a warm-up. */
 export function suggestedSet(advice: ProgressionAdvice, last: LoggedSet[], setNumber: number, settings: ProgressionRange): SuggestedSet | null {
-  if (advice.kind === "set") return null;
-  if (advice.kind === "weight") return { weight: advice.weight, reps: advice.reps };
+  if (advice.kind === "set" || setNumber < firstWorkingSet(last, settings.countedSets)) return null;
+  if (advice.kind === "weight" || advice.kind === "less") return { weight: advice.weight, reps: advice.reps };
+  if (advice.kind === "back") {
+    const same = advice.goal.find((s) => s.setNumber === setNumber) ?? advice.goal[advice.goal.length - 1]!;
+    return { weight: formatWeight(Number(same.weight)), reps: same.repetitions };
+  }
   const working = workingSets(last, settings.countedSets);
   const base = working.find((s) => s.setNumber === setNumber) ?? working[working.length - 1]!;
   const allAtTop = Number(advice.weight) <= 0 || working.every((s) => s.repetitions >= settings.repMax);
@@ -303,10 +448,10 @@ export function suggestedSet(advice: ProgressionAdvice, last: LoggedSet[], setNu
   return { weight: formatWeight(Number(base.weight)), reps };
 }
 
-export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "useBodyWeight";
+export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "addWeight" | "addReps" | "lighter" | "pace" | "useBodyWeight";
 
 /** One short line under each suggestion setting (#467, both clients): what it does, not how it is computed. */
-export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "countedSets" | "commonRange">): string {
+export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "countedSets" | "commonRange" | "pace">): string {
   switch (key) {
     case "enabled":
       return "Kiedy dołożyć i ile";
@@ -318,6 +463,14 @@ export function progressionSettingDescription(key: ProgressionSettingKey, settin
       return "Zmienisz to też przy ćwiczeniu";
     case "extraSets":
       return "Gdy wynik stoi w miejscu";
+    case "addWeight":
+      return "Gdy zrobisz maksimum powtórzeń w każdej serii";
+    case "addReps":
+      return "Gdy wynik się powtarza";
+    case "lighter":
+      return "Po słabszym treningu albo długiej przerwie";
+    case "pace":
+      return settings.pace === "sure" ? "Gdy potwierdzą to co najmniej dwa treningi" : "Czasem już po jednym dobrym treningu";
     case "commonRange":
       return settings.commonRange ? "Jeden dla wszystkich ćwiczeń bez własnego zakresu" : "Dobrany do sprzętu, zwykle 6–8 albo 8–12";
   }

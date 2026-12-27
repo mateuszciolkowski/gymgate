@@ -94,3 +94,11 @@ const clientsItem: MenuItem = {
 /** The screens of the menu, for the phone's drawer and the computer's side menu. */
 export const menuItems = (isCoach: boolean): MenuItem[] =>
   isCoach ? [...baseItems.slice(0, -1), clientsItem, ...baseItems.slice(-1)] : baseItems;
+
+/** A question mark in a circle: "Samouczek" in the side menu. */
+export const tutorialIcon = (
+  <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <circle cx="12" cy="12" r="9.5" />
+    <path d="M9.3 9.2a2.8 2.8 0 015.4 1c0 1.8-2.7 2.3-2.7 4M12 17.2v.1" />
+  </svg>
+);

@@ -118,37 +118,24 @@ describe("PlansScreen", () => {
     expect(mine!.items.map((i) => i.exerciseId)).toEqual(["e1"]);
     expect(getProfile(ctx.db)?.activePlanKey).toBe(mine!.id);
     expect(screen.getByTestId("plan-start-today")).toBeOnTheScreen(); // "Moje" tab, the copy open as the active plan
-    expect(screen.queryByTestId("plans-audience-all")).toBeNull();
   });
 
-  it("'Gotowe' filters by audience: women also see unisex plans (#402)", async () => {
+  it("one card per plan: for whom and how many days are switched in it, the shown variant is copied (ADR 113, 117)", async () => {
     const { ctx } = world();
     const at = "2026-01-01T00:00:00.000Z";
-    for (const [id, audience] of [["m", "MALE"], ["f", "FEMALE"], ["u", null]] as const)
-      ctx.db.insert(plans).values({ id, name: `Plan ${id}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience, createdAt: at, updatedAt: at }).run();
-    await renderThemed(<PlansScreen />);
-    expect(screen.getAllByText("Dodaj do moich planów")).toHaveLength(1); // one open plan, one green button
-    await fireEvent.press(screen.getByTestId("plans-audience-FEMALE"));
-    expect(screen.queryByTestId("program-m")).toBeNull();
-    expect(screen.getByTestId("program-f")).toBeOnTheScreen();
-    expect(screen.getByTestId("program-u")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plans-audience-all"));
-    expect(screen.getByTestId("program-m")).toBeOnTheScreen();
-  });
-
-  it("variants by days a week are one plan: the days are picked in it and the picked variant is copied (ADR 113)", async () => {
-    const { ctx } = world();
-    const at = "2026-01-01T00:00:00.000Z";
-    for (const [programName, n] of [["FBW Kobieta", 3], ["FBW Kobieta 2 dni", 2]] as const)
+    for (const [programName, n] of [["FBW Kobieta", 3], ["FBW Kobieta 2 dni", 2], ["FBW Mężczyzna", 3], ["FBW Mężczyzna 2 dni", 2]] as const)
       for (let i = 0; i < n; i++)
-        ctx.db.insert(plans).values({ id: `${n}-${i}`, name: `${programName} - Dzień ${i + 1}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience: "FEMALE", programId: `p${n}`, programName, dayName: `Dzień ${i + 1}`, dayOrder: i, createdAt: at, updatedAt: at }).run();
+        ctx.db.insert(plans).values({ id: `${programName}-${i}`, name: `${programName} - Dzień ${i + 1}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience: programName.includes("Kobieta") ? "FEMALE" : "MALE", programId: programName, programName, dayName: `Dzień ${i + 1}`, dayOrder: i, createdAt: at, updatedAt: at }).run();
     await renderThemed(<PlansScreen />);
-    expect(screen.getByTestId("plan-variant-p3")).toBeSelected();
-    expect(screen.getByText("Dzień 3")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("plan-variant-p2"));
+    expect(screen.getByText("Gotowe · 1")).toBeOnTheScreen();
+    expect(screen.getByTestId("plan-meta-FBW Kobieta")).toHaveTextContent("2 lub 3 dni · Kobieta i mężczyzna");
+    expect(screen.getByTestId("plan-variant-FBW Kobieta")).toBeSelected();
+    await fireEvent.press(screen.getByTestId("plan-variant-FBW Kobieta 2 dni"));
     expect(screen.queryByText("Dzień 3")).toBeNull();
-    await fireEvent.press(screen.getByTestId("plan-copy-p2"));
-    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW Kobieta 2 dni");
+    await fireEvent.press(screen.getByTestId("plan-who-Mężczyzna")); // keeps the two days
+    expect(screen.getByTestId("plan-variant-FBW Mężczyzna 2 dni")).toBeSelected();
+    await fireEvent.press(screen.getByTestId("plan-copy-FBW Mężczyzna 2 dni"));
+    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW Mężczyzna 2 dni");
   });
 
   it("an admin can edit and delete a built-in plan", async () => {

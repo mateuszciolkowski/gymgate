@@ -46,6 +46,14 @@ export function saveExerciseSets(exerciseId: string, n: number | null): void {
   saveProgressionSettings({ ...settings, sets });
 }
 
+/** Switches suggestions off (or back on) for one exercise (ADR 114); with suggestions off everywhere the stored choice stays. */
+export function saveExerciseSuggests(exerciseId: string, on: boolean): void {
+  const settings = loadProgressionSettings();
+  if (!settings.enabled) return;
+  const others = settings.muted.filter((id) => id !== exerciseId);
+  saveProgressionSettings({ ...settings, muted: on ? others : [...others, exerciseId] });
+}
+
 export const progressionSummary = (s: ProgressionSettings) => `Zakres powtórzeń: ${s.commonRange ? rangeLabel(s.commonRange) : "auto"}`;
 
 /** Goals over time kept on this device before they moved to the account (ADR 022); null when none was set here. */

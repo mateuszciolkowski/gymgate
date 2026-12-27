@@ -78,9 +78,9 @@ export function HomeScreen() {
     }
   };
   // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.
-  const choosePlan = (firstDay: WorkoutPlan) => {
+  const choosePlan = (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
     try {
-      act((ctx) => copyBuiltInPlan(ctx, firstDay));
+      act((ctx) => copyBuiltInPlan(ctx, firstDay, fitted));
     } catch {
       showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
     }

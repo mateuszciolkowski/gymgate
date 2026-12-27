@@ -7,15 +7,18 @@ interface QuestionStepProps {
   heading: ReactNode;
   hint?: string;
   options: readonly { value: string; label: string }[];
-  value: string | undefined;
+  value: string | readonly string[] | undefined;
   onPick: (value: string) => void;
   onBack: () => void;
   /** Missing = the question must be answered. */
   onSkip?: () => void;
+  /** Several answers may be picked; this goes on, also with none. */
+  onNext?: () => void;
 }
 
 /** One question with one tap per answer, on the cards of a new user (ADR 100, 103). */
-export function QuestionStep({ count, heading, hint, options, value, onPick, onBack, onSkip }: QuestionStepProps) {
+export function QuestionStep({ count, heading, hint, options, value, onPick, onBack, onSkip, onNext }: QuestionStepProps) {
+  const picked = (v: string) => (typeof value === "string" ? value === v : !!value?.includes(v));
   return (
     <>
       <div>
@@ -29,15 +32,15 @@ export function QuestionStep({ count, heading, hint, options, value, onPick, onB
           </p>
         )}
       </div>
-      <div className="flex flex-col gap-2">
+      <div className={onNext ? "grid grid-cols-2 gap-2" : "flex flex-col gap-2"}>
         {options.map((o) => (
           <button
             key={o.value}
             type="button"
-            aria-pressed={value === o.value}
+            aria-pressed={picked(o.value)}
             onClick={() => onPick(o.value)}
             className="gg-list-row gg-look-row w-full min-h-[52px] px-4 py-2 rounded-xl text-left text-[15px] font-bold cursor-pointer transition-transform active:scale-[0.98]"
-            style={{ color: "var(--gg-text)", ...(value === o.value && { borderColor: "var(--gg-text-muted)", background: "var(--gg-surface3)" }) }}
+            style={{ color: "var(--gg-text)", ...(picked(o.value) && { borderColor: "var(--gg-text-muted)", background: "var(--gg-surface3)" }) }}
           >
             {o.label}
           </button>
@@ -52,6 +55,7 @@ export function QuestionStep({ count, heading, hint, options, value, onPick, onB
             Pomiń
           </Button>
         )}
+        {onNext && <Button onClick={onNext}>{value?.length ? "Dalej" : "Wszystko po równo"}</Button>}
       </div>
     </>
   );

@@ -6,7 +6,7 @@
  */
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./formatters";
-import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, type ProgressionSettings } from "./progression";
+import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ProgressionSettings } from "./progression";
 import { homeGymId, isMachineExercise } from "./machineRatio";
 import { exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
@@ -101,13 +101,14 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
     .flatMap((item) => {
       const last = newestFirst.flatMap((w) => w.items.map((i) => ({ ...i, gymId: w.gymId }))).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
       // ponytail: a named machine's setups are compared only on the workout screen (#304); here it is skipped.
-      if (!last || last.gymMachineId) return [];
+      if (!last || last.gymMachineId || !suggestsFor(item.exerciseId, settings)) return [];
       // Last done in another gym: which one is next is not known, so nothing is proposed.
       if (isMachineExercise(last.exercise.equipment) && (last.gymId ?? home) !== home) return [];
-      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
+      const progression = { ...settings, ...exerciseRepRange(last.exercise, settings, history.get(item.exerciseId)?.usualReps), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
       const unit = unitOf(unitKey(item.exerciseId, null, last.gymId ?? home));
       const advice = progressionAdvice(history.get(item.exerciseId), progression, adviceStep(step, unit), last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
-      return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
+      // A weaker session has its own note (`dipNote`); a lighter start is said on the exercise card (ADR 114).
+      return advice && advice.kind !== "back" && advice.kind !== "less" ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
     });
   const pick = advices.find((a) => a.advice.kind === "weight") ?? advices[0];
   if (!pick) return null;

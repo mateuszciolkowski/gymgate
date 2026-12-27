@@ -110,6 +110,37 @@ No study gives these numbers; they are cautious product choices and can be chang
 
 The evidence is group averages, mostly young healthy adults over a few weeks or months. The app does not know effort, sleep, pain or technique. Warm-up sets are not marked, so they count towards weekly sets. This is a hint, not medical or coaching advice.
 
+## Second review (2026-12-27): when the data is clear enough
+
+The rules in use are now in [ADR 114](../adr/114-suggestions-only-when-clear.md). The sources below were read as abstracts or search summaries, not in full.
+
+| Source | What it found | What we take from it |
+|---|---|---|
+| [Mitter 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9070879) | The number of reps at a given weight varies by about one between tests | ±1 rep is the same result; one weaker session is not a trend |
+| [1RM reliability review](https://pubmed.ncbi.nlm.nih.gov/32681399/) | A repeated 1RM test differs by a median of 4.2% | A drop under 5% is noise; the base for the margin of a ratio |
+| [Prediction formulas](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf) | 1RM formulas get worse above 10 reps | No rep goal from a formula above 10 reps |
+| [Chaves 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/), with Plotkin 2022 | Adding load and adding reps gave similar gains | Weight and reps are equal ways forward; the user may switch either off |
+| [Hickmott 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8762534) | Autoregulated and fixed plans gave broadly similar strength and size | A simple rule is enough; no complex model |
+| [Halperin 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/) | People misjudge the reps left by about one, more in long sets | Effort is not asked for |
+| [Bosquet 2013](https://pubmed.ncbi.nlm.nih.gov/23529287/) and [Halonen 2024](https://pubmed.ncbi.nlm.nih.gov/39364857/) | Strength holds for about four weeks without training, then falls; after ten weeks off it returned in about five | Lighter only after more than 28 days, and the usual rules lead back |
+| [NASM on the 2-for-2 rule](https://www.nasm.org/resource-center/blog/training/progressive-overload-explained-programming-progress-for-every-client) (practice, not a study) | Two extra reps in two sessions running, then more weight | The default pace waits for two sessions |
+
+Assumptions without a study: four level sessions before trying more weight, 10% lighter after a break, the pace "Częściej", six sessions to learn a range, the 60% limit for a warm-up set, and the constants of the margin (6% swing per pair, 20% limit).
+
+### Simulation
+
+A made-up lifter trained 40 sessions, 300 times, with random day-to-day form. The number is the strength reached as a share of what was possible. It checks that the rules do no harm; it is not evidence about people.
+
+| Case | Old rules | Tylko pewne | Częściej |
+|---|---|---|---|
+| Beginner, barbell | 89% | 89% | 95% |
+| Intermediate, barbell | 95% | 95% | 96% |
+| Machine with a 5 kg stack | 84% | 87% | 85% |
+| Light dumbbells | 97% | 97% | 98% |
+| No progress possible | 97% | 98% | 98% |
+
+"Częściej" costs more missed sets: 12% against almost none for the beginner. The real ratio of two machines lay inside the shown margin in 89–99% of the runs, with a margin of ±12% after one pair and ±3% after twelve.
+
 ---
 
 <!-- PL -->
@@ -223,3 +254,34 @@ Obowiązująca reguła jest w [ADR 020](../adr/020-progression-assistant-only-wh
 ### Ograniczenia
 
 Badania opisują średnie dla grup, głównie młodych zdrowych dorosłych, przez kilka tygodni lub miesięcy. Aplikacja nie zna wysiłku, snu, bólu ani techniki. Serie rozgrzewkowe nie są oznaczone, więc liczą się do serii w tygodniu. To wskazówka, a nie porada medyczna ani trenerska.
+
+## Drugi przegląd (2026-12-27): kiedy dane są wystarczająco jasne
+
+Obowiązujące reguły są teraz w [ADR 114](../adr/114-suggestions-only-when-clear.md). Źródła poniżej czytano w streszczeniach albo opisach z wyszukiwarki, nie w całości.
+
+| Źródło | Co ustalono | Co z tego bierzemy |
+|---|---|---|
+| [Mitter 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9070879) | Liczba powtórzeń przy danym ciężarze waha się między testami o około jedno | ±1 powtórzenie to ten sam wynik; jeden słabszy trening to nie trend |
+| [Przegląd powtarzalności 1RM](https://pubmed.ncbi.nlm.nih.gov/32681399/) | Powtórzony test 1RM różni się średnio (mediana) o 4,2% | Spadek poniżej 5% to szum; podstawa marginesu przełożenia |
+| [Wzory na 1RM](https://www.unm.edu/~rrobergs/478RMStrengthPrediction.pdf) | Powyżej 10 powtórzeń wzory są gorsze | Powyżej 10 powtórzeń wzór nie wyznacza celu |
+| [Chaves 2024](https://pubmed.ncbi.nlm.nih.gov/38286426/), razem z Plotkin 2022 | Dokładanie ciężaru i powtórzeń dało podobny efekt | Obie drogi są równe; użytkownik może każdą wyłączyć |
+| [Hickmott 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC8762534) | Plany dopasowywane na bieżąco i stałe dały zbliżoną siłę i masę | Wystarczy prosta reguła, bez złożonego modelu |
+| [Halperin 2022](https://pubmed.ncbi.nlm.nih.gov/34542869/) | Ludzie mylą się o około jedno co do powtórzeń w zapasie, w długich seriach bardziej | Nie pytamy o wysiłek |
+| [Bosquet 2013](https://pubmed.ncbi.nlm.nih.gov/23529287/) i [Halonen 2024](https://pubmed.ncbi.nlm.nih.gov/39364857/) | Siła trzyma się około czterech tygodni bez treningu, potem spada; po dziesięciu tygodniach przerwy wróciła w około pięć | Lżej dopiero po ponad 28 dniach, a z powrotem prowadzą zwykłe reguły |
+| [NASM o regule 2 na 2](https://www.nasm.org/resource-center/blog/training/progressive-overload-explained-programming-progress-for-every-client) (praktyka, nie badanie) | Dwa dodatkowe powtórzenia w dwóch treningach z rzędu, potem większy ciężar | Domyślne tempo czeka na dwa treningi |
+
+Założenia bez badań: cztery równe treningi przed próbą większego ciężaru, 10% lżej po przerwie, tempo „Częściej”, sześć treningów do poznania zakresu, granica 60% dla serii rozgrzewkowej oraz stałe marginesu (wahanie 6% na parę, limit 20%).
+
+### Symulacja
+
+Wymyślona osoba trenowała 40 razy, w 300 powtórzeniach, z losową formą dnia. Liczba to osiągnięta siła jako część możliwej. To sprawdza, czy reguły nie szkodzą; nie jest dowodem o ludziach.
+
+| Przypadek | Stare reguły | Tylko pewne | Częściej |
+|---|---|---|---|
+| Początkujący, sztanga | 89% | 89% | 95% |
+| Średnio zaawansowany, sztanga | 95% | 95% | 96% |
+| Maszyna ze stosem co 5 kg | 84% | 87% | 85% |
+| Lekkie hantle | 97% | 97% | 98% |
+| Progres niemożliwy | 97% | 98% | 98% |
+
+„Częściej” kosztuje więcej nieudanych serii: 12% wobec prawie zera u początkującego. Prawdziwe przełożenie dwóch maszyn mieściło się w pokazanym marginesie w 89–99% przebiegów, przy marginesie ±12% po jednej parze i ±3% po dwunastu.

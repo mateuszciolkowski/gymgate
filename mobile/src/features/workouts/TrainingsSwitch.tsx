@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, View } from "react-native";
-import { Segments } from "@/ui";
+import { Segments, tourTarget, useTourPress } from "@/ui";
 
 const VIEWS = [
   { id: "trainings", label: "Treningi" },
@@ -13,9 +13,10 @@ const VIEWS = [
  */
 export function TrainingsSwitch({ value }: { value: "trainings" | "stats" }) {
   const router = useRouter();
+  useTourPress("stats", value === "stats" ? null : () => router.navigate("/stats"));
   return (
     <View style={styles.wrap}>
-      <Segments quiet testID="trainings-switch" options={VIEWS} value={value} onChange={(id) => router.navigate(`/${id}`)} />
+      <Segments quiet testID="trainings-switch" options={VIEWS.map((v) => (v.id === "stats" && value !== "stats" ? { ...v, props: tourTarget("stats") } : v))} value={value} onChange={(id) => router.navigate(`/${id}`)} />
     </View>
   );
 }

@@ -1,3 +1,4 @@
+import { usualReps } from "@/domain/progression";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { useCallback } from "react";
 import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStats } from "@/db/repositories";
@@ -59,6 +60,8 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
         const gym = pickedGym !== null && gymKeys.includes(pickedGym) ? pickedGym : null;
         const rows = workoutsAtGym(allRows, exerciseId, gym, home, machineGym);
         const stat = allExerciseStats(rows).find((s) => s.exerciseId === exerciseId) ?? null;
+        /** Moves the default rep range to what the user really does (ADR 114). */
+        const habit = usualReps(allRows, exerciseId);
         const all = listExercises(db);
         const exercise = all.find((e) => e.id === exerciseId) ?? null;
         // Bodyweight exercise (ADR 039): 1RM counts the logged body weight of each workout's day.
@@ -96,7 +99,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
         const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm) };
         return {
           stat,
-          exercise,
+          exercise, habit,
           name: exercise?.name ?? null,
           isAdmin: getProfile(db)?.isAdmin ?? false,
           points: progression(rows, exerciseId),

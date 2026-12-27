@@ -13,13 +13,18 @@ const fresh: TourContext = { place: "home", finished: false, hasPlan: false, sta
 const startWorkout = vi.fn();
 function App({ context = fresh, first = "home" }: { context?: TourContext; first?: TabType }) {
   const [tab, setTab] = useState<TabType>(first);
-  const place = context.place === "workout" ? "workout" : tab === "home" || tab === "plans" ? tab : "tab";
+  const place = context.place === "workout" ? "workout" : tab === "menu" ? "settings" : tab === "clients" ? "tab" : tab;
   const tour = useTour("u1", { ...context, place }, setTab, startWorkout);
   return (
     <>
       <p data-testid="tab">{tab}</p>
       {tab === "home" && !context.hasPlan && <button data-tour="plan">Dobierz plan</button>}
       {tab === "plans" && <button data-tour="ready">Gotowe · 6</button>}
+      {tab === "plans" && <button data-tour="match">Dobierz plan do mnie</button>}
+      {tab === "trainings" && <button data-tour="stats" onClick={() => setTab("stats")}>Statystyki</button>}
+      {tab === "stats" && <button data-tour="streak">1 tydzień z rzędu</button>}
+      {tab === "stats" && <button data-tour="weights">Ciężary na siłowniach</button>}
+      {tab === "menu" && <button data-tour="training">Trening</button>}
       {tab === "plans" && <button data-tour="day">Trening A</button>}
       {tab === "plans" && <button data-tour="use">Dodaj do moich planów</button>}
       {tab === "plans" && <button data-tour="create">+ Nowy plan</button>}
@@ -76,13 +81,29 @@ describe("the guide (ADR 100)", () => {
     expect(step()).toBeNull();
   });
 
-  it("someone who trained before runs a chosen tutorial from Ustawienia", async () => {
+  it("'Historia i postępy' opens Statystyki for the user, 'Podpowiedzi i przerwa' begins in Ustawienia (ADR 116)", async () => {
+    render(<App context={old} />);
+    await tap("Historia i postępy – samouczek");
+    await tap("Historia");
+    expect([step(), tab()]).toEqual(["stats", "trainings"]);
+    await tap("Dalej");
+    expect([step(), tab()]).toEqual(["streak", "stats"]);
+    await tap("Dalej");
+    await tap("Dalej");
+    expect(step()).toBe("home");
+    await tap("Podpowiedzi i przerwa – samouczek");
+    expect([step(), tab()]).toEqual(["training", "menu"]);
+  });
+
+  it("someone who trained before runs a chosen tutorial of the side menu", async () => {
     render(<App context={old} first="menu" />);
     expect(step()).toBeNull();
     await tap("Plany – samouczek");
     expect([step(), tab()]).toEqual(["plans", "home"]);
     await tap("Plany");
     await tap("Gotowe · 6");
+    expect(step()).toBe("match");
+    await tap("Dalej");
     expect(step()).toBe("day");
     await tap("Dalej"); // presses the day for the user, once
     expect(step()).toBe("use");

@@ -1,5 +1,5 @@
 {
- "description": "Ready plans in variants by days a week (ADR 113): planFamilies(groupPlanDays(plans)) as [key, name, day counts of the variants]; familyDays(variants).",
+ "description": "Ready plans in variants (ADR 113, 117): planFamilies(groupPlanDays(plans)) as [key, name, who, day counts of the variants]; shownVariant(family, who, picked).name; familyDays(variants).",
  "plans": [
   {
    "id": "FBW Kobieta 2 dni-0",
@@ -155,21 +155,180 @@
    "id": "one",
    "name": "Plan na 1 dni",
    "programId": null
+  },
+  {
+   "id": "FBW Kobieta 4 dni-0",
+   "name": "FBW Kobieta 4 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 4 dni",
+   "programName": "FBW Kobieta 4 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "FBW Kobieta 4 dni-1",
+   "name": "FBW Kobieta 4 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 4 dni",
+   "programName": "FBW Kobieta 4 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "FBW Kobieta 4 dni-2",
+   "name": "FBW Kobieta 4 dni - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 4 dni",
+   "programName": "FBW Kobieta 4 dni",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "FBW Kobieta 4 dni-3",
+   "name": "FBW Kobieta 4 dni - D3",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 4 dni",
+   "programName": "FBW Kobieta 4 dni",
+   "dayName": "D3",
+   "dayOrder": 3
+  },
+  {
+   "id": "FBW Mężczyzna-0",
+   "name": "FBW Mężczyzna - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "FBW Mężczyzna-1",
+   "name": "FBW Mężczyzna - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "FBW Mężczyzna-2",
+   "name": "FBW Mężczyzna - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna",
+   "programName": "FBW Mężczyzna",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "FBW Mężczyzna 2 dni-0",
+   "name": "FBW Mężczyzna 2 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna 2 dni",
+   "programName": "FBW Mężczyzna 2 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "FBW Mężczyzna 2 dni-1",
+   "name": "FBW Mężczyzna 2 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Mężczyzna 2 dni",
+   "programName": "FBW Mężczyzna 2 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Dół Kobieta-0",
+   "name": "Dół Kobieta - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta",
+   "programName": "Dół Kobieta",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "Dół Kobieta-1",
+   "name": "Dół Kobieta - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta",
+   "programName": "Dół Kobieta",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Dół Kobieta-2",
+   "name": "Dół Kobieta - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta",
+   "programName": "Dół Kobieta",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "Dół Kobieta 4 dni-0",
+   "name": "Dół Kobieta 4 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta 4 dni",
+   "programName": "Dół Kobieta 4 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "Dół Kobieta 4 dni-1",
+   "name": "Dół Kobieta 4 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta 4 dni",
+   "programName": "Dół Kobieta 4 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Dół Kobieta 4 dni-2",
+   "name": "Dół Kobieta 4 dni - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta 4 dni",
+   "programName": "Dół Kobieta 4 dni",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "Dół Kobieta 4 dni-3",
+   "name": "Dół Kobieta 4 dni - D3",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Dół Kobieta 4 dni",
+   "programName": "Dół Kobieta 4 dni",
+   "dayName": "D3",
+   "dayOrder": 3
   }
  ],
  "expected": [
   [
    "p-FBW Kobieta",
-   "FBW Kobieta",
+   "FBW",
+   [
+    "Kobieta",
+    "Mężczyzna"
+   ],
    [
     2,
-    3
-   ]
-  ],
-  [
-   "p-Góra/dół Kobieta 3 dni",
-   "Góra/dół Kobieta",
-   [
+    3,
+    4,
     2,
     3
    ]
@@ -177,6 +336,7 @@
   [
    "p-Plan admina 5 dni",
    "Plan admina 5 dni",
+   [],
    [
     5
    ]
@@ -184,8 +344,31 @@
   [
    "one",
    "Plan na 1 dni",
+   [],
    [
     1
+   ]
+  ],
+  [
+   "p-Góra/dół Kobieta 2 dni",
+   "Góra/dół Kobieta",
+   [
+    "Kobieta"
+   ],
+   [
+    2,
+    3
+   ]
+  ],
+  [
+   "p-Dół Kobieta",
+   "Dół Kobieta",
+   [
+    "Kobieta"
+   ],
+   [
+    3,
+    4
    ]
   ]
  ],
@@ -216,6 +399,51 @@
     4
    ],
    "expected": "2, 3 lub 4 dni"
+  },
+  {
+   "counts": [
+    2,
+    3,
+    2
+   ],
+   "expected": "2 lub 3 dni"
+  }
+ ],
+ "shown": [
+  {
+   "name": "nothing picked: the woman's base plan",
+   "family": "FBW",
+   "who": null,
+   "picked": null,
+   "expected": "FBW Kobieta"
+  },
+  {
+   "name": "days picked",
+   "family": "FBW",
+   "who": null,
+   "picked": "p-FBW Kobieta 2 dni",
+   "expected": "FBW Kobieta 2 dni"
+  },
+  {
+   "name": "another person keeps the number of days",
+   "family": "FBW",
+   "who": "Mężczyzna",
+   "picked": "p-FBW Kobieta 2 dni",
+   "expected": "FBW Mężczyzna 2 dni"
+  },
+  {
+   "name": "no such number of days for this person: the base plan",
+   "family": "FBW",
+   "who": "Mężczyzna",
+   "picked": "p-FBW Kobieta 4 dni",
+   "expected": "FBW Mężczyzna"
+  },
+  {
+   "name": "a plan for women only stays as it is",
+   "family": "Dół Kobieta",
+   "who": "Mężczyzna",
+   "picked": null,
+   "expected": "Dół Kobieta"
   }
  ]
 }

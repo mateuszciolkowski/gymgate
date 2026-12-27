@@ -120,8 +120,12 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 111 | [The Plans Tutorial Says What to Do After Every Tap](111-plans-tutorial-every-tap.md) (extends 100) |
 | 112 | [Start Shows Only What Helps Today; Achievements Move to Statystyki, Articles Come In](112-start-shows-only-what-helps.md) (partly supersedes 056, 061, 062, 100) |
 | 113 | [A Ready Plan Comes in Variants by the Number of Days](113-ready-plans-in-variants.md) (extends 099 and 100) |
+| 114 | [Suggestions Speak Only When the Data Is Clear, and Learn the Rest by Themselves](114-suggestions-only-when-clear.md) (partly supersedes 020, 030, 035, 072 and 101) |
+| 115 | [Every Ready Plan Has Its Variants, and the Survey Fits the Plan to the User](115-plan-fitted-to-the-survey.md) (partly supersedes 099, 100 and 113) |
+| 116 | ["Samouczek" Is a Button of the Side Menu and Covers More of the App](116-tutorials-in-the-side-menu.md) (partly supersedes 100, extends 111) |
+| 117 | [One Card per Ready Plan, with the Person and the Days Switched Inside](117-one-card-per-ready-plan.md) (partly supersedes 058 and 113) |
 
-Next free number: 114
+Next free number: 118
 
 ---
 
@@ -250,5 +254,9 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 111 | [Samouczek planów mówi, co zrobić po każdym dotknięciu](111-plans-tutorial-every-tap.md) (rozszerza 100) |
 | 112 | [Start pokazuje tylko to, co pomaga dziś; osiągnięcia są w Statystykach, a na Start wchodzą artykuły](112-start-shows-only-what-helps.md) (częściowo zastępuje 056, 061, 062, 100) |
 | 113 | [Gotowy plan ma warianty według liczby dni](113-ready-plans-in-variants.md) (rozszerza 099 i 100) |
+| 114 | [Sugestie odzywają się tylko przy jasnych danych, a resztę ustalają same](114-suggestions-only-when-clear.md) (częściowo zastępuje 020, 030, 035, 072 i 101) |
+| 115 | [Każdy gotowy plan ma warianty, a ankieta dopasowuje plan do osoby](115-plan-fitted-to-the-survey.md) (częściowo zastępuje 099, 100 i 113) |
+| 116 | [„Samouczek” to przycisk w bocznym menu i obejmuje więcej aplikacji](116-tutorials-in-the-side-menu.md) (częściowo zastępuje 100, rozszerza 111) |
+| 117 | [Jedna karta na gotowy plan, osoba i dni przełączane w środku](117-one-card-per-ready-plan.md) (częściowo zastępuje 058 i 113) |
 
-Następny wolny numer: 114
+Następny wolny numer: 118

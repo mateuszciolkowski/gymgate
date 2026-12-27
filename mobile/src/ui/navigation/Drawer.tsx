@@ -37,6 +37,8 @@ interface DrawerProps {
   onLogout: () => void;
   /** "Podopieczni" (ADR 074); the item is hidden without it. */
   onClients?: () => void;
+  /** "Samouczek" (ADR 116); the item is hidden without it. */
+  onTutorial?: () => void;
   /** "Zgłoś uwagę"; the item is hidden without it. */
   onFeedback?: () => void;
 }
@@ -53,6 +55,7 @@ export function Drawer({
   onNavigate,
   onLogout,
   onClients,
+  onTutorial,
   onFeedback,
 }: DrawerProps) {
   const { theme, display } = useTheme();
@@ -196,6 +199,7 @@ export function Drawer({
               })}
               {[
                 { id: "clients", label: "Podopieczni", icon: "user" as const, onPress: onClients },
+                { id: "tutorial", label: "Samouczek", icon: "help" as const, onPress: onTutorial },
                 { id: "feedback", label: "Zgłoś uwagę", icon: "feedback" as const, onPress: onFeedback },
               ].map(({ id, label, icon, onPress }) =>
                 onPress ? (

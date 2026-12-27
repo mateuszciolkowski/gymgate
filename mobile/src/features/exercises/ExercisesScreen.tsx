@@ -1,7 +1,7 @@
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Button, Icon } from "@/ui";
+import { Button, Icon, tourTarget } from "@/ui";
 import { pwaBarlow, useTheme } from "@/theme";
 import { ExerciseList } from "./ExerciseList";
 
@@ -24,6 +24,7 @@ export function ExercisesScreen() {
               Ćwiczenia
             </Text>
           </View>
+          <View {...tourTarget("newex")}>
           <Button
             testID="exercise-add"
             variant="secondary"
@@ -33,6 +34,7 @@ export function ExercisesScreen() {
           >
             {width < 360 ? "Nowe" : "Nowe ćwiczenie"}
           </Button>
+          </View>
         </View>
       }
       onSelect={(id) => router.push({ pathname: "/stats-exercise", params: { id } })}

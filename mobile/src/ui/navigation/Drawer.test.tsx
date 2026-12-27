@@ -15,7 +15,7 @@ const frame = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-const renderDrawer = (isOpen: boolean, onClients?: () => void) =>
+const renderDrawer = (isOpen: boolean, onClients?: () => void, onTutorial?: () => void) =>
   renderThemed(
     <SafeAreaProvider initialMetrics={frame}>
       <Drawer
@@ -29,11 +29,19 @@ const renderDrawer = (isOpen: boolean, onClients?: () => void) =>
         onNavigate={() => {}}
         onLogout={() => {}}
         onClients={onClients}
+        onTutorial={onTutorial}
       />
     </SafeAreaProvider>,
   );
 
 describe("Drawer accessibility (#175)", () => {
+  it("'Samouczek' is one of the buttons of the menu (ADR 116)", async () => {
+    const onTutorial = jest.fn();
+    await renderDrawer(true, undefined, onTutorial);
+    await fireEvent.press(screen.getByTestId("drawer-item-tutorial"));
+    expect(onTutorial).toHaveBeenCalledTimes(1);
+  });
+
   it("is hidden from the accessibility tree while closed", async () => {
     await renderDrawer(false);
     const panel = screen.getByTestId("drawer-panel", { includeHiddenElements: true });

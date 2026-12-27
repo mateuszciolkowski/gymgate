@@ -217,8 +217,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   last session on that machine the client asks once per item "To inna maszyna?".
 - The exercise card in a running workout shows the choice before the next set (ADR 101):
   "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
-  more it is (only when the progression assistant proposes more; "Lżej" after a suggested weight
-  got too heavy) save in one tap, nothing is pre-selected; "Wpisz inny wynik" below opens the editor
+  more it is (only when the progression assistant has a clear reason, ADR 114; "Lżej" after a long
+  break, after a raised weight that did not go twice, or after a try below the range) save in one tap, nothing is pre-selected; "Wpisz inny wynik" below opens the editor
   (client-side only, `setChoices` and `progressTip`, fixtures `shared/parity/readySet.json` and
   `progressTip.json`). One plain line under "Seria 2 z 3" gives the last session before the first
   set and how many more after a set done as suggested. For a machine item with a weight hint the
@@ -482,8 +482,8 @@ brakujący 404.
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „To inna maszyna?”.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
   „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile
-  więcej (tylko gdy asystent progresji proponuje więcej; „Lżej”, gdy sugerowany ciężar okazał się
-  za duży) zapisują jednym dotknięciem, nic nie jest zaznaczone; „Wpisz inny wynik” niżej otwiera
+  więcej (tylko gdy asystent progresji ma jasny powód, ADR 114; „Lżej” po długiej przerwie, po
+  podniesionym ciężarze, który dwa razy nie poszedł, albo po próbie poniżej zakresu) zapisują jednym dotknięciem, nic nie jest zaznaczone; „Wpisz inny wynik” niżej otwiera
   edytor (tylko po stronie klienta, `setChoices` i `progressTip`, fixture `shared/parity/readySet.json`
   i `progressTip.json`). Jedna zwykła linijka pod „Seria 2 z 3” podaje ostatni trening przed pierwszą
   serią, a po serii zrobionej jak w propozycji, ile jeszcze razy. Przy pozycji maszynowej z

@@ -23,7 +23,7 @@ vi.mock("@/utils/pwaUpdate", () => ({
 
 const onOpenAdmin = vi.fn();
 const renderMenu = () =>
-  render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={vi.fn()} />);
+  render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} />);
 
 afterEach(() => {
   cleanup();
@@ -52,13 +52,6 @@ describe("MenuScreen (#208)", () => {
     fireEvent.click(screen.getByText("Panel admina"));
     expect(onOpenAdmin).toHaveBeenCalledOnce();
     Object.assign(auth.user, { isAdmin: false });
-  });
-
-  it("„Samouczek” starts the chosen tutorial (ADR 100)", () => {
-    const onRunTour = vi.fn();
-    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={vi.fn()} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={onRunTour} />);
-    for (const name of [/Poznaj aplikację/, /^Plany/, /Pierwszy trening/]) fireEvent.click(screen.getByRole("button", { name }));
-    expect(onRunTour.mock.calls.flat()).toEqual(["app", "plans", "workout"]);
   });
 
   it("cancelling the dialog refreshes nothing", () => {
@@ -128,7 +121,7 @@ describe("MenuScreen: Aplikacja", () => {
 describe("MenuScreen: sections (ADR 054)", () => {
   it("groups preferences, the user's data and the app; no lone Konto row", () => {
     renderMenu();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Trening i wygląd", "Twoje dane", "Samouczek", "Aplikacja"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Trening i wygląd", "Twoje dane", "Aplikacja"]);
     expect(within(screen.getByRole("region", { name: "Trening i wygląd" })).getByText("Trening")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Twoje dane" })).getByText("Pobierz dane od nowa")).toBeTruthy();
     expect(screen.queryByText("Waga")).toBeNull();
@@ -136,7 +129,7 @@ describe("MenuScreen: sections (ADR 054)", () => {
 
   it("the profile card opens the account", () => {
     const onOpenAccount = vi.fn();
-    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} onRunTour={vi.fn()} />);
+    render(<MenuScreen theme="dark" setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={onOpenAccount} onOpenTraining={vi.fn()} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={onOpenAdmin} />);
     fireEvent.click(screen.getByText("Profil, hasło, e-mail"));
     expect(onOpenAccount).toHaveBeenCalledOnce();
   });

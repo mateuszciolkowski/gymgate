@@ -32,7 +32,7 @@ export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typ
           </Text>
           {m.status !== "reference" && m.status !== "usual" && m.factor !== null ? (
             <Text style={[styles.line, { color: c.text }, tabularNums]}>
-              ≈ {m.factor.toFixed(1).replace(".", ",")}× względem {ref}
+              ≈ {m.factor.toFixed(1).replace(".", ",")}× względem {ref}{m.margin !== null && `, ±${Math.ceil(m.margin * 100)}%`}
             </Text>
           ) : null}
           <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Treningi: {m.sessions}</Text>
@@ -46,7 +46,7 @@ export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typ
         </View>
       ))}
       <Text style={[styles.footer, { color: c.textMuted }]}>
-        Przełożenie liczymy z Twoich treningów. Jeden słabszy dzień nic nie zmienia.
+        Przełożenie liczymy z Twoich treningów. ± to możliwy błąd, maleje z kolejnymi treningami.
       </Text>
     </View>
   );

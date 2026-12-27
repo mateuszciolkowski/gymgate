@@ -1,7 +1,7 @@
 import { usePathname, useRouter, useSegments } from "expo-router";
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import type { Workout } from "@/domain/types";
-import { isLastStep, isTabStep, STEP_TAB, TOUR_SKIPPED, tourCount, tourStep, type TourContext, type TourStepId } from "@/domain/tour";
+import { isLastStep, isTabStep, pressedByNext, STEP_TAB, TOUR_SKIPPED, tourCount, tourStep, type TourContext, type TourStepId } from "@/domain/tour";
 import { useHasFinishedWorkout, usePlansForNewWorkout } from "@/features/workouts/queries";
 import { useDb } from "@/providers";
 import { onTourTargetUsed, pressTourTarget, useGoToTab } from "@/ui";
@@ -27,7 +27,9 @@ function Guide({ active, userId, finished }: { active: Workout | null; userId: s
   const hasPlan = usePlansForNewWorkout(userId).some((p) => p.creatorUserId === userId);
   const seen = loadTourSeen(userId);
   let place: TourContext["place"] = "other";
-  if (segments[1] === "(tabs)") place = segments[2] === "home" || segments[2] === "plans" ? segments[2] : "tab";
+  const tab = segments[2];
+  if (segments[1] === "(tabs)") place = tab === "home" || tab === "plans" || tab === "exercises" || tab === "trainings" || tab === "stats" || tab === "settings" ? tab : "tab";
+  else if (pathname === "/training-settings") place = "training";
   else if (active && pathname === `/workout/${active.id}`) place = "workout";
   else if (pathname === "/program-edit") place = "plan";
   else if (pathname === "/plan-form") place = "day";
@@ -48,10 +50,10 @@ function Guide({ active, userId, finished }: { active: Workout | null; userId: s
   useEffect(() => onTourTargetUsed((id) => pressed(id)), []);
   if (!step) return null;
   const last = isLastStep(step, seen);
-  /** "Dalej" presses what only shows something: a tab, the ready plans, a day, the window of a new workout. The rest is left for the user. */
+  /** "Dalej" presses what only shows something: a tab, a list, a screen, the window of a new workout. The rest is left for the user. */
   const next = () => {
     used();
-    if (step === "ready" || step === "day") pressTourTarget(step);
+    if (pressedByNext(step)) pressTourTarget(step);
     if (isTabStep(step)) goToTab(STEP_TAB[step]);
     if (step === "train" && !last) router.push("/workout-new");
   };

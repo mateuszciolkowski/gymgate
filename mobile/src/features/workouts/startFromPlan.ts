@@ -1,17 +1,40 @@
-import { createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
+import { createPlan, createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
 import type { Ctx } from "@/db/types";
-import { activeGroup, planKey } from "@/domain/planDays";
+import { activeGroup, dayRowName, dayTitle, planKey } from "@/domain/planDays";
+import { fittedCopy } from "@/domain/planTailor";
 import { ownCopyOf, starterDays } from "@/domain/starterPlans";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { planLabel } from "@/domain/workoutDates";
 
 /**
  * The user's own copy of a built-in day, with every other day of its plan (ADR 076); also "Wybieram ten plan" (ADR 100). It becomes the active plan when
- * none is. A copy already there gets only the days it lacks; a single copied day (ADR 058) is reused as it is.
+ * none is. A copy already there gets only the days it lacks; a single copied day (ADR 058) is reused as it is. `fitted`: the exercises of each day
+ * changed to the survey's answers (ADR 115); such a copy never mixes with one that has other exercises.
  */
-export function copyBuiltInPlan(ctx: Ctx, template: WorkoutPlan): WorkoutPlan {
+export function copyBuiltInPlan(ctx: Ctx, template: WorkoutPlan, fitted?: ReadonlyMap<string, string[]> | null): WorkoutPlan {
   const all = listAllPlans(ctx.db);
   const own = all.filter((p) => p.creatorUserId === ctx.userId);
+  if (fitted && template.programName) {
+    const days = starterDays(all, template);
+    const { programId, programName, have } = fittedCopy(own, template.programName, days, fitted);
+    const group = { programId: programId ?? ctx.newId(), programName };
+    let first = have.find((p) => p.dayName === template.dayName);
+    for (const day of days) {
+      if (have.some((p) => p.dayName === day.dayName)) continue;
+      const added = createPlan(ctx, {
+        name: dayRowName(programName, dayTitle(day)),
+        exerciseIds: fitted.get(day.id)!,
+        isPublic: false,
+        ...(day.audience && { audience: day.audience }),
+        ...group,
+        dayName: day.dayName ?? null,
+        dayOrder: day.dayOrder ?? null,
+      });
+      if (day.id === template.id) first = added;
+    }
+    if (!activeGroup(own, getProfile(ctx.db)?.activePlanKey)) setActivePlan(ctx, planKey(first!));
+    return first!;
+  }
   const programName = template.programName;
   const mine = programName ? own.filter((p) => p.programId && p.programName === programName) : [];
   let copy = mine.find((p) => p.dayName === template.dayName) ?? (mine.length === 0 ? ownCopyOf(own, template, ctx.userId) : null);

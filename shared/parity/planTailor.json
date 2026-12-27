@@ -1,0 +1,678 @@
+{
+ "description": "A ready plan fitted to the survey (ADR 115). tailorPlan(days, answers, exercises on the device): the exercises of each day, with why when changed; tailorNote: the line under the plan. fittedCopy(own plans, name, days, fitted): the plan to add the days to and the days it has.",
+ "exercises": {
+  "sq": {
+   "name": "Przysiady ze sztangą na plecach",
+   "primaryMuscleGroups": [
+    "GLUTES",
+    "QUADS"
+   ]
+  },
+  "rdl": {
+   "name": "Martwy ciąg rumuński",
+   "primaryMuscleGroups": [
+    "GLUTES",
+    "HAMSTRINGS"
+   ]
+  },
+  "curl": {
+   "name": "Uginanie nóg leżąc",
+   "primaryMuscleGroups": [
+    "HAMSTRINGS"
+   ]
+  },
+  "calf": {
+   "name": "Wspięcia na palce stojąc",
+   "primaryMuscleGroups": [
+    "CALVES"
+   ]
+  },
+  "abs": {
+   "name": "Spięcia brzucha na wyciągu",
+   "primaryMuscleGroups": [
+    "ABS"
+   ]
+  },
+  "bench": {
+   "name": "Wyciskanie sztangi na ławce płaskiej",
+   "primaryMuscleGroups": [
+    "CHEST"
+   ]
+  },
+  "row": {
+   "name": "Wiosłowanie na wyciągu dolnym",
+   "primaryMuscleGroups": [
+    "LATS",
+    "MIDDLE_BACK"
+   ]
+  },
+  "lat": {
+   "name": "Unoszenie hantli bokiem",
+   "primaryMuscleGroups": [
+    "SHOULDERS"
+   ]
+  },
+  "bi": {
+   "name": "Uginanie hantli naprzemiennie",
+   "primaryMuscleGroups": [
+    "BICEPS"
+   ]
+  },
+  "tri": {
+   "name": "Prostowanie ramion na wyciągu z liną",
+   "primaryMuscleGroups": [
+    "TRICEPS"
+   ]
+  },
+  "hack": {
+   "name": "Hack przysiad",
+   "primaryMuscleGroups": [
+    "QUADS"
+   ]
+  },
+  "decl": {
+   "name": "Wyciskanie na maszynie skos w dół",
+   "primaryMuscleGroups": [
+    "CHEST"
+   ]
+  },
+  "latm": {
+   "name": "Unoszenie bokiem na maszynie",
+   "primaryMuscleGroups": [
+    "SHOULDERS"
+   ]
+  },
+  "bic": {
+   "name": "Uginanie na wyciągu dolnym",
+   "primaryMuscleGroups": [
+    "BICEPS"
+   ]
+  },
+  "tric": {
+   "name": "Prostowanie ramion na wyciągu",
+   "primaryMuscleGroups": [
+    "TRICEPS"
+   ]
+  },
+  "abd": {
+   "name": "Odwodzenie nogi na maszynie",
+   "primaryMuscleGroups": [
+    "GLUTES"
+   ]
+  },
+  "kick": {
+   "name": "Kickback na wyciągu",
+   "primaryMuscleGroups": [
+    "GLUTES"
+   ]
+  },
+  "rowm": {
+   "name": "Wiosłowanie na maszynie",
+   "primaryMuscleGroups": [
+    "LATS",
+    "MIDDLE_BACK"
+   ]
+  },
+  "absm": {
+   "name": "Spięcia brzucha na maszynie",
+   "primaryMuscleGroups": [
+    "ABS"
+   ]
+  },
+  "fly": {
+   "name": "Rozpiętki na maszynie",
+   "primaryMuscleGroups": [
+    "CHEST"
+   ]
+  }
+ },
+ "cases": [
+  {
+   "name": "no answers: the plan stays",
+   "answers": {},
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": null
+  },
+  {
+   "name": "one part: an extra exercise after those that train it, only where it is trained",
+   "answers": {
+    "parts": [
+     "GLUTES"
+    ]
+   },
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     [
+      "abd",
+      "focus"
+     ],
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na pośladki."
+  },
+  {
+   "name": "the second workout gets another exercise",
+   "answers": {
+    "parts": [
+     "GLUTES"
+    ]
+   },
+   "days": [
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "sq",
+     "rdl",
+     [
+      "abd",
+      "focus"
+     ],
+     "curl",
+     "calf",
+     "abs"
+    ],
+    [
+     "sq",
+     "rdl",
+     [
+      "kick",
+      "focus"
+     ],
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na pośladki."
+  },
+  {
+   "name": "two parts",
+   "answers": {
+    "parts": [
+     "BACK",
+     "ABS"
+    ]
+   },
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "bench",
+     "row",
+     [
+      "rowm",
+      "focus"
+     ],
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs",
+     [
+      "absm",
+      "focus"
+     ]
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na plecy i brzuch."
+  },
+  {
+   "name": "arms after pulling: biceps, after pressing: triceps",
+   "answers": {
+    "parts": [
+     "ARMS"
+    ]
+   },
+   "days": [
+    [
+     "row",
+     "bi"
+    ],
+    [
+     "bench",
+     "tri"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "row",
+     "bi",
+     [
+      "bic",
+      "focus"
+     ]
+    ],
+    [
+     "bench",
+     "tri",
+     [
+      "tric",
+      "focus"
+     ]
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na ramiona."
+  },
+  {
+   "name": "a part the plan does not train",
+   "answers": {
+    "parts": [
+     "CHEST"
+    ]
+   },
+   "days": [
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs",
+     [
+      "fly",
+      "focus"
+     ]
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na klatkę."
+  },
+  {
+   "name": "little time: the last ones no part needs go, the first two stay",
+   "answers": {
+    "time": "45"
+   },
+   "days": [
+    [
+     "sq",
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "sq",
+     "bench",
+     "row",
+     "lat",
+     "bi"
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: krótsze treningi."
+  },
+  {
+   "name": "little time and a part: it takes the place of another one",
+   "answers": {
+    "time": "45",
+    "parts": [
+     "ARMS"
+    ]
+   },
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "bench",
+     "row",
+     "bi",
+     "tri",
+     [
+      "bic",
+      "focus"
+     ]
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na ramiona."
+  },
+  {
+   "name": "little time and a part: the plan's own exercise for it stays",
+   "answers": {
+    "time": "45",
+    "parts": [
+     "ABS"
+    ]
+   },
+   "days": [
+    [
+     "sq",
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "sq",
+     "bench",
+     "row",
+     "abs",
+     [
+      "absm",
+      "focus"
+     ]
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na brzuch, krótsze treningi."
+  },
+  {
+   "name": "machines; one already in the workout is not repeated",
+   "answers": {
+    "gear": "machines"
+   },
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     [
+      "decl",
+      "machine"
+     ],
+     "row",
+     [
+      "latm",
+      "machine"
+     ],
+     [
+      "bic",
+      "machine"
+     ],
+     "tri"
+    ],
+    [
+     [
+      "hack",
+      "machine"
+     ],
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: maszyny zamiast wolnych ciężarów."
+  },
+  {
+   "name": "exercises not on the device are left out",
+   "answers": {
+    "gear": "machines",
+    "parts": [
+     "GLUTES"
+    ]
+   },
+   "days": [
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [
+    "hack",
+    "abd"
+   ],
+   "expected": [
+    [
+     "sq",
+     "rdl",
+     [
+      "kick",
+      "focus"
+     ],
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": "Dopasowane do Ciebie: więcej na pośladki."
+  },
+  {
+   "name": "free weights and an hour: nothing to change",
+   "answers": {
+    "gear": "free",
+    "time": "60"
+   },
+   "days": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "without": [],
+   "expected": [
+    [
+     "bench",
+     "row",
+     "lat",
+     "bi",
+     "tri"
+    ],
+    [
+     "sq",
+     "rdl",
+     "curl",
+     "calf",
+     "abs"
+    ]
+   ],
+   "note": null
+  }
+ ],
+ "copies": [
+  {
+   "name": "a free name",
+   "own": [],
+   "expected": {
+    "programId": null,
+    "programName": "FBW",
+    "have": []
+   }
+  },
+  {
+   "name": "the name is taken by a plan with other exercises",
+   "own": [
+    [
+     "p1",
+     "FBW",
+     "A",
+     "sq,abs"
+    ],
+    [
+     "p2",
+     "FBW (2)",
+     "A",
+     "bi"
+    ]
+   ],
+   "expected": {
+    "programId": null,
+    "programName": "FBW (3)",
+    "have": []
+   }
+  },
+  {
+   "name": "a retry adds the missing days to the copy already there",
+   "own": [
+    [
+     "p1",
+     "FBW",
+     "A",
+     "sq,abs"
+    ],
+    [
+     "p2",
+     "FBW (2)",
+     "A",
+     "sq,abd"
+    ]
+   ],
+   "expected": {
+    "programId": "p2",
+    "programName": "FBW (2)",
+    "have": [
+     "A"
+    ]
+   }
+  }
+ ],
+ "copyDays": [
+  [
+   "d1",
+   "A",
+   "sq,abd"
+  ],
+  [
+   "d2",
+   "B",
+   "bench,fly"
+  ]
+ ]
+}

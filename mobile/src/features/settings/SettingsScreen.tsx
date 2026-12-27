@@ -5,12 +5,10 @@ import { useRouter } from "expo-router";
 import { BecomeCoachRow, CoachRow } from "@/features/coach";
 import { keepDraftsOf } from "@/features/coach/clientPlanDraft";
 import { logoutWithPrompt } from "@/features/auth/logout";
-import { TOUR_TOPICS } from "@/domain/tour";
-import { useRunTour } from "@/features/tour";
 import { useDb, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
-import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showRetryToast, showToast } from "@/ui";
+import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showRetryToast, showToast, tourTarget, useTourPress } from "@/ui";
 import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
 import { DeleteAccountModal } from "./DeleteAccountModal";
 import { Row, SettingsSection } from "./SettingsRow";
@@ -34,7 +32,6 @@ export function SettingsScreen() {
   const { state, logout, session } = useSession();
   const router = useRouter();
   const { db } = useDb();
-  const runTour = useRunTour();
   // Export, refresh and logout do not go through the outbox, so a failure offers "Ponów" (#208).
   const exportCsv = (): Promise<void> =>
     shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showRetryToast("Nie udało się wyeksportować treningów", () => void exportCsv()));
@@ -60,6 +57,8 @@ export function SettingsScreen() {
   const onLogout = (): Promise<void> =>
     logoutWithPrompt(logout, chooseLogout).catch(() => showRetryToast("Nie udało się wylogować", () => void onLogout()));
 
+  useTourPress("training", () => router.push("/training-settings"));
+
   return (
     <ScreenContainer>
       <ScreenHeader title="Ustawienia" />
@@ -83,7 +82,9 @@ export function SettingsScreen() {
       {/* Preferences, the account, the user's data, the app (ADR 054) */}
       <View style={styles.list}>
         <SettingsSection title="Trening i wygląd">
-          <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel" onPress={() => router.push("/training-settings")} />
+          <View {...tourTarget("training")}>
+            <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel" onPress={() => router.push("/training-settings")} />
+          </View>
           <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
           <Row testID="settings-knowledge" icon={<Icon name="book" color={c.textSub} />} label="Wiedza o treningu" desc="Krótkie artykuły ze źródłami" onPress={() => router.push("/knowledge")} />
         </SettingsSection>
@@ -103,11 +104,6 @@ export function SettingsScreen() {
           <BecomeCoachRow />
           <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz treningi" desc="Plik do Excela" onPress={() => void exportCsv()} />
           <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Pobierz dane od nowa" desc="Gdy coś się nie zgadza" onPress={() => void refresh()} />
-        </SettingsSection>
-        <SettingsSection title="Samouczek">
-          {TOUR_TOPICS.map((t) => (
-            <Row key={t.id} testID={`settings-tour-${t.id}`} icon={<Icon name="eye" color={c.textSub} />} label={t.label} desc={t.desc} onPress={() => runTour(t.id)} />
-          ))}
         </SettingsSection>
         <SettingsSection title="Aplikacja">
           <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />
