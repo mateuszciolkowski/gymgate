@@ -30,6 +30,8 @@ Rules:
 - Do not delete the account.
 - Automated and destructive tests stay on a local throwaway database.
 
+An account with a lot of data: `cd backend && GYMGATE_PASSWORD='…' npx tsx scripts/seed-demo-account.ts --email <account> --api <url> [--weeks 78]` fills one account through the API (plans, gyms, weights, about 280 workouts). It refuses admin accounts and accounts with workouts it did not make; a second run changes nothing.
+
 ## Fragile spots
 
 - The address is on a reserved domain with no mailbox, so password reset and email change do not work. If the password is lost, ask the owner.
@@ -70,6 +72,8 @@ Zasady:
 - Niczego z niego nie publikuj: żadnych planów publicznych (`isPublic: true`), bo zobaczyliby je inni użytkownicy.
 - Nie usuwaj tego konta.
 - Testy automatyczne i destrukcyjne zostają na lokalnej, jednorazowej bazie.
+
+Konto z dużą ilością danych: `cd backend && GYMGATE_PASSWORD='…' npx tsx scripts/seed-demo-account.ts --email <account> --api <url> [--weeks 78]` wypełnia jedno konto przez API (plany, siłownie, wagi, około 280 treningów). Odmawia dla kont admina i kont z treningami, których samo nie zrobiło; drugie uruchomienie niczego nie zmienia.
 
 ## Wrażliwe miejsca
 

@@ -14,7 +14,7 @@ import type { Workout } from "@/domain/types";
 import { groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions } from "@/domain/historyFilter";
-import { recordNames, recordsLabel, workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
+import { recordsLine, workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { goalHistory } from "@/features/settings/progressionStore";
 import { useDb } from "@/providers";
 import { HistoryFilters } from "./HistoryFilters";
@@ -63,25 +63,18 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
         <Text style={[styles.weekday, { color: c.textSub }]}>{row.weekday}</Text>
       </View>
       <View style={styles.workoutMain}>
-        <View style={styles.nameLine}>
-          <Text numberOfLines={1} style={[styles.workoutName, display(700, true), { color: c.text }]}>
-            {workout.workoutName || "Trening"}
-          </Text>
-          {row.records ? (
-            <View testID="workout-records" style={[styles.records, { backgroundColor: c.medalBg }]}>
-              <Icon name="medal" color={c.medal} />
-              <Text style={[styles.recordsText, tabularNums, { color: c.medal }]}>{recordsLabel(row.records.length)}</Text>
-            </View>
-          ) : null}
-        </View>
+        <Text numberOfLines={1} style={[styles.workoutName, display(700, true), { color: c.text }]}>
+          {workout.workoutName || "Trening"}
+        </Text>
         <Text style={[styles.workoutMeta, tabularNums, { color: c.textSub }]}>
           {n} {exercisesWord(n)} · {sets} {setsWord(sets)}{duration ? ` · ${duration}` : ""}
         </Text>
-        {/* Which ones (#501); their results are in the workout. */}
+        {/* One line however many there are (#576); which ones and their results are in the workout. */}
         {row.records ? (
-          <Text testID="workout-record-names" numberOfLines={2} style={[styles.workoutMeta, { color: c.medal }]}>
-            {recordNames(row.records, workout.items)}
-          </Text>
+          <View testID="workout-records" style={styles.gym}>
+            <Icon name="medal" color={c.medal} />
+            <Text numberOfLines={1} style={[styles.workoutMeta, styles.gymName, tabularNums, { color: c.textSub }]}>{recordsLine(row.records, workout.items)}</Text>
+          </View>
         ) : null}
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
         {workout.gymName ? (
@@ -282,10 +275,7 @@ const styles = StyleSheet.create({
   dayNumber: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 22 },
   weekday: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
   workoutMain: { flex: 1, minWidth: 0 },
-  nameLine: { flexDirection: "row", alignItems: "center", gap: 8 },
-  workoutName: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, letterSpacing: -0.15 },
-  records: { flexShrink: 0, flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 8, paddingLeft: 6, paddingRight: 8, paddingVertical: 2 },
-  recordsText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16 },
+  workoutName: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 22, letterSpacing: -0.15 },
   workoutMeta: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
   gym: { flexDirection: "row", alignItems: "center", gap: 4 },
   gymName: { flexShrink: 1 },

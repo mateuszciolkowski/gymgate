@@ -52,7 +52,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    aktywny”, and for a one-day plan also the new version and delete. „Gotowe” has chips „Wszystkie /
    Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): each built-in plan has an audience, shown on its
    card; „Mężczyzna” and „Kobieta” also show unisex plans. Search and sorting show from 6 plans in
-   the tab. A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
+   the tab. A built-in plan that has variants for another number of days („FBW Kobieta” and „FBW Kobieta 2 dni”) is one card with
+   the choice „Ile dni w tygodniu” (ADR 113). A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
    a tap on a day shows its exercises; „Edytuj plan” of an own one opens that screen
    (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” at the bottom saves the name; everything else there is saved at once.
@@ -60,7 +61,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    The PWA asks the server each time; the app shows the plans it downloaded to the phone with the
    last sync, so it works offline.
 2. **Getting an own plan.** Built-in plans are templates (ADR 058): their card's main button is
-   „Zacznij z tym planem”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
+   „Dodaj do moich planów”, which asks for a name (prefilled with the plan's name, or "<name> (kopia)"
    when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
    private copy (of every day, for a plan with days) with the same exercises, order, alternatives and supersets; the user lands on
    „Moje” with „Utworzono plan „…””. The copy becomes the active plan when none is. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
@@ -102,8 +103,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
 6. **Deleting.** The author deletes the plan; it goes at once and "Cofnij" brings it back for 5 s (ADR 023). Workouts done with it stay; they only lose the
    link to the plan.
 7. **Starting a workout.** The active plan has the main button „Rozpocznij <today's day>”
-   („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Zacznij z tym planem” instead, and the new-workout sheet lists
-   only own plans; without any own plan the Start screen asks a few questions and proposes a built-in plan, and „Wybieram ten plan” copies all its days,
+   („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Dodaj do moich planów” instead, and the new-workout sheet lists
+   only own plans; without any own plan the Start screen asks a few questions and proposes a built-in plan (the variant for the chosen number of days; „Pomiń” hides the proposal for good on this device, ADR 112), and „Wybieram ten plan” copies all its days,
    makes it the active plan and does not start a workout yet, ADR 100): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
 
@@ -307,7 +308,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    jako aktywny”, a w planie jednodniowym także nową wersję i usuwanie. „Gotowe” ma chipy „Wszystkie /
    Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na
    karcie; „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Szukanie i sortowanie są od 6 planów w
-   zakładce. Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
+   zakładce. Plan wbudowany, który ma warianty na inną liczbę dni („FBW Kobieta” i „FBW Kobieta 2 dni”), to jedna karta z
+   wyborem „Ile dni w tygodniu” (ADR 113). Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
    stuknięcie w dzień pokazuje jego ćwiczenia; „Edytuj plan” własnego otwiera ten ekran
    (nazwa, dni z przeciąganiem, formularz każdego dnia, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” na dole zapisuje nazwę; reszta zapisuje się od razu.
@@ -315,7 +317,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    PWA pyta serwer za każdym razem; aplikacja pokazuje plany pobrane na telefon
    przy ostatniej synchronizacji, więc działa bez sieci.
 2. **Własny plan.** Plany wbudowane to szablony (ADR 058): główny przycisk ich karty to
-   „Zacznij z tym planem”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
+   „Dodaj do moich planów”, który pyta o nazwę (wpisana nazwa planu albo „<nazwa> (kopia)”, gdy
    użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
    (wszystkich dni, gdy to plan z dniami)
    z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”
@@ -357,8 +359,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
 6. **Usunięcie.** Autor usuwa plan; znika od razu, a „Cofnij” przywraca go przez 5 s (ADR 023). Treningi zrobione z nim zostają; tracą tylko powiązanie z
    planem.
 7. **Rozpoczęcie treningu.** Aktywny plan ma główny przycisk „Rozpocznij <dzisiejszy dzień>”
-   („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Zacznij z tym planem”, a arkusz nowego treningu
-   pokazuje tylko własne plany; bez żadnego własnego planu ekran Start zadaje kilka pytań i proponuje plan wbudowany, a „Wybieram ten plan” kopiuje
+   („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Dodaj do moich planów”, a arkusz nowego treningu
+   pokazuje tylko własne plany; bez żadnego własnego planu ekran Start zadaje kilka pytań i proponuje plan wbudowany (wariant na wybraną liczbę dni; „Pomiń” chowa propozycję na stałe na tym urządzeniu, ADR 112), a „Wybieram ten plan” kopiuje
    wszystkie jego dni, ustawia go jako aktywny i nie zaczyna jeszcze treningu, ADR 100): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.

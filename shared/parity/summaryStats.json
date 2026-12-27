@@ -138,13 +138,13 @@
     "bodyWeight": "Waga ciała"
   },
   "parse": [
-    { "raw": null, "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
+    { "raw": null, "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] },
     { "raw": "[\"lastWorkout\",\"weekStreak\",\"setsThisYear\"]", "expected": ["lastWorkout", "weekStreak", "setsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] },
-    { "raw": "garbage", "expected": ["weekThisGoal", "weekStreak", "workoutsThisYear"] }
+    { "raw": "[\"lastWorkout\",\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] },
+    { "raw": "[\"lastWorkout\",\"volumeThisMonth\",\"setsThisYear\"]", "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] },
+    { "raw": "[\"lastWorkout\",\"nope\",\"setsThisYear\"]", "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] },
+    { "raw": "[\"lastWorkout\",\"setsThisYear\"]", "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] },
+    { "raw": "garbage", "expected": ["weekThisGoal", "recordsThisMonth", "lastRecord"] }
   ],
   "migrate": [
     { "name": "Ten rok is swapped in place", "ids": ["weekThisGoal", "weekStreak", "workoutsThisYear"], "expected": ["weekThisGoal", "weekStreak", "bodyWeight"] },

@@ -189,7 +189,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [x] I22 Nowe ćwiczenie: działa offline i jest od razu używalne w treningu i planie — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [x] I23 Edycja ćwiczenia: pola wypełnione, walidacja, „Zapisz zmiany” — Maestro na symulatorze iOS (Etap 7, wg raportu agenta)
 - [~] I24 Zdjęcie ćwiczenia: modal z tytułem, etykiety etapów przy wielu zdjęciach — brak zdjęć w danych testowych
-- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
+- [~] I25 Zdjęcia dostępne offline po pierwszym pobraniu — pamięć dyskowa expo-image, niesprawdzone; od #143 zdjęcia aktywnego planu, ulubionych planów i aktywnego treningu są pobierane z wyprzedzeniem w obu klientach (apka: po synchronizacji, PWA: Cache Storage + service worker) — testy jednostkowe i fixture `photoCache.json`, offline na urządzeniu niesprawdzone
 - [~] I26 Admin: przełącznik „Globalne ćwiczenie” ze znaczkiem — test komponentu; brak konta admina na symulatorze
 - [x] I27 Admin: edycja i usuwanie cudzych i globalnych ćwiczeń — test jednostkowy/komponentu
 
@@ -941,3 +941,12 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## DV. Trening w toku: zakładki ćwiczeń (ADR 109, D-155)
 
 - [~] DV1 Na ekranie jedno ćwiczenie, pozostałe w zakładkach na górze z postępem serii; superseria wspólnie; niezapisana notatka przetrwa przełączenie (zmienia CX1 i CX4 dla treningu w toku) — fixture `nextExercise.json` (`current`, `banner`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx`, `supersets.test.tsx` (apka)
+
+## DW. Start, wiedza i warianty planów (#576–#580, ADR 112 i 113)
+
+- [~] DW1 „Twoje osiągnięcia” są w Statystykach; Start ma wiersz „Dzisiejsza waga” tylko bez dzisiejszego wpisu i z włączonym zapisywaniem (zmienia CU1–CU3) — `AchievementsSection.test.tsx`, `HomeScreen.test.tsx` w obu klientach
+- [~] DW2 „Warto wiedzieć” na Starcie proponuje pierwszy nieprzeczytany artykuł i znika po ostatnim; „Wiedza o treningu” w Ustawieniach ma wszystkie, działa offline — fixture `articles.json`, `knowledge.test.tsx` w obu klientach
+- [~] DW3 „Pomiń” w ankiecie o plan chowa ją na stałe na urządzeniu — `HomeScreen.test.tsx`, `PlanMatchCard.test.tsx` w obu klientach
+- [~] DW4 „Gotowe” ma jedną kartę na plan z wyborem „Ile dni w tygodniu”, a ankieta dobiera wariant — fixture `planFamilies.json`, `planMatch.json`
+- [~] DW5 Przycisk gotowego planu to „Dodaj do moich planów” (dawniej „Zacznij z tym planem”, zmienia CT2, CP3 i DO3) — testy Planów w obu klientach
+- [~] DW6 Rekordy treningu w Historii w jednej linii z medalem — fixture `workoutRecords.json` (`lines`)

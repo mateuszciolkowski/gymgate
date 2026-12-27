@@ -5,11 +5,12 @@ import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/do
 import { trainedToday } from "@/domain/workoutDates";
 import { AUDIENCE_LABEL, exerciseCountLabel, planMuscles } from "@/domain/planList";
 import { isFavoriteGroup, programLastDone } from "@/domain/planShelf";
+import { familyDays, type PlanFamily } from "@/domain/planFamilies";
 import { supersetLabels } from "@/domain/superset";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
 import { fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Button, Icon, IconButton, Modal, tourTarget, useOpenAfterClose, useTourPress } from "@/ui";
+import { Button, Icon, IconButton, Modal, Segments, tourTarget, useOpenAfterClose, useTourPress } from "@/ui";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
@@ -103,6 +104,9 @@ function DayExercises({ plan }: { plan: WorkoutPlan }) {
 
 export interface PlanCardProps {
   group: PlanGroup<WorkoutPlan>;
+  /** The plan with its variants by days a week (ADR 113); `group` is the one shown. */
+  family: PlanFamily<WorkoutPlan>;
+  onVariant: (key: string) => void;
   /** "Moje": can be started, edited and set active; otherwise a built-in template, which is copied (ADR 058). */
   mine: boolean;
   active: boolean;
@@ -126,7 +130,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, PWA PlanCard). Closed: one row. Open: its days as rows that show their exercises on a tap.
  * The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onVariant, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -138,7 +142,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? `${days.length} ${days.length === 1 ? "dzień" : "dni"}` : exerciseCountLabel(first.items.length),
+    programId ? familyDays(isOpen ? [group] : family.variants) : exerciseCountLabel(first.items.length),
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
@@ -157,7 +161,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
   const title = (
     <View style={styles.flex}>
       <View style={styles.nameLine}>
-        <Text style={[isOpen ? styles.nameOpen : styles.name, display(700, true), { color: c.text }]}>{group.name}</Text>
+        <Text style={[isOpen ? styles.nameOpen : styles.name, display(700, true), { color: c.text }]}>{family.name}</Text>
         {favorite ? (
           <Text accessibilityLabel="Ulubiony" testID={`plan-starred-${key}`} style={{ color: c.textSub, fontSize: 14 }}>
             ★
@@ -195,10 +199,15 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, canE
         {mine && isOpen ? <PlanMenu id={key} title={group.name} actions={ownActions} onNewVersion={programId ? undefined : () => onNewVersion(first)} /> : null}
       </View>
 
+      {isOpen && family.variants.length > 1 ? (
+        <View accessibilityLabel="Ile dni w tygodniu" style={styles.main}>
+          <Segments quiet testID="plan-variant" options={family.variants.map((v) => ({ id: v.key, label: familyDays([v]) }))} value={key} onChange={onVariant} />
+        </View>
+      ) : null}
       {isOpen && !mine ? (
         <View {...tourTarget("use")} style={styles.main}>
           <Button size="lg" fullWidth testID={`plan-copy-${key}`} onPress={onCopy}>
-            Zacznij z tym planem
+            Dodaj do moich planów
           </Button>
         </View>
       ) : isOpen && today ? (

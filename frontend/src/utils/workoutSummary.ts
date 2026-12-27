@@ -146,9 +146,6 @@ export function summaryRecords(
   return result;
 }
 
-/** "2 rekordy" beside a workout on the history list. */
-export const recordsLabel = (n: number): string => `${n} ${plural(n, "rekord", "rekordy", "rekordów")}`;
-
 export interface WorkoutRecord {
   exerciseId: string;
   weight: number;
@@ -161,9 +158,12 @@ export function recordText(r: WorkoutRecord, bodyweight = false): string {
   return `${bodyweight ? "+" : ""}${formatNumber(r.weight)} kg × ${r.reps}`;
 }
 
-/** "Wyciskanie, Wiosłowanie": which exercises the records are in, for the history list (#501). */
-export const recordNames = (records: readonly WorkoutRecord[], items: ReadonlyArray<{ exerciseId: string; exercise: { name: string } }>): string =>
-  records.flatMap((r) => items.find((i) => i.exerciseId === r.exerciseId)?.exercise.name ?? []).join(", ");
+/** "Rekord: Wyciskanie", "3 rekordy: Wyciskanie, Wiosłowanie, Plank": the one line about records on the history list (#501, #576). */
+export function recordsLine(records: readonly WorkoutRecord[], items: ReadonlyArray<{ exerciseId: string; exercise: { name: string } }>): string {
+  const names = records.flatMap((r) => items.find((i) => i.exerciseId === r.exerciseId)?.exercise.name ?? []);
+  const n = records.length;
+  return `${n === 1 ? "Rekord" : `${n} ${plural(n, "rekord", "rekordy", "rekordów")}`}: ${names.join(", ")}`;
+}
 
 /**
  * Records of each finished workout (ADR 093, #501): the exercises whose best set beat every earlier workout, by the rule

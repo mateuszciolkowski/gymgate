@@ -1,5 +1,5 @@
 {
-  "_doc": "workoutRecords(workouts): the records of each COMPLETED workout (ADR 093, #501), in workout order: exercise and the best set. An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordsLabel(n): the badge. recordText(record, bodyweight): the result. recordNames(records, items): the exercises' names.",
+  "_doc": "workoutRecords(workouts): the records of each COMPLETED workout (ADR 093, #501), in workout order: exercise and the best set. An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordText(record, bodyweight): the result. recordsLine(records, items): the one line of a row in the history (#576).",
   "cases": [
     {
       "name": "nothing",
@@ -223,28 +223,6 @@
       }
     }
   ],
-  "labels": [
-    {
-      "n": 1,
-      "expected": "1 rekord"
-    },
-    {
-      "n": 2,
-      "expected": "2 rekordy"
-    },
-    {
-      "n": 5,
-      "expected": "5 rekordów"
-    },
-    {
-      "n": 12,
-      "expected": "12 rekordów"
-    },
-    {
-      "n": 22,
-      "expected": "22 rekordy"
-    }
-  ],
   "texts": [
     {
       "weight": 62.5,
@@ -271,38 +249,157 @@
       "expected": "12 powt."
     }
   ],
-  "names": {
-    "records": [
-      {
-        "exerciseId": "b",
-        "weight": 1,
-        "reps": 1
-      },
-      {
-        "exerciseId": "gone",
-        "weight": 1,
-        "reps": 1
-      },
-      {
-        "exerciseId": "a",
-        "weight": 1,
-        "reps": 1
-      }
-    ],
-    "items": [
-      {
-        "exerciseId": "a",
-        "exercise": {
-          "name": "Przysiad"
+  "lines": [
+    {
+      "records": [
+        {
+          "exerciseId": "b",
+          "weight": 1,
+          "reps": 1
         }
-      },
-      {
-        "exerciseId": "b",
-        "exercise": {
-          "name": "Wyciskanie"
+      ],
+      "items": [
+        {
+          "exerciseId": "a",
+          "exercise": {
+            "name": "Przysiad"
+          }
+        },
+        {
+          "exerciseId": "b",
+          "exercise": {
+            "name": "Wyciskanie"
+          }
+        },
+        {
+          "exerciseId": "c",
+          "exercise": {
+            "name": "Plank"
+          }
+        },
+        {
+          "exerciseId": "d",
+          "exercise": {
+            "name": "Wiosłowanie"
+          }
+        },
+        {
+          "exerciseId": "e",
+          "exercise": {
+            "name": "Dipy"
+          }
         }
-      }
-    ],
-    "expected": "Wyciskanie, Przysiad"
-  }
+      ],
+      "expected": "Rekord: Wyciskanie"
+    },
+    {
+      "records": [
+        {
+          "exerciseId": "b",
+          "weight": 1,
+          "reps": 1
+        },
+        {
+          "exerciseId": "a",
+          "weight": 1,
+          "reps": 1
+        }
+      ],
+      "items": [
+        {
+          "exerciseId": "a",
+          "exercise": {
+            "name": "Przysiad"
+          }
+        },
+        {
+          "exerciseId": "b",
+          "exercise": {
+            "name": "Wyciskanie"
+          }
+        },
+        {
+          "exerciseId": "c",
+          "exercise": {
+            "name": "Plank"
+          }
+        },
+        {
+          "exerciseId": "d",
+          "exercise": {
+            "name": "Wiosłowanie"
+          }
+        },
+        {
+          "exerciseId": "e",
+          "exercise": {
+            "name": "Dipy"
+          }
+        }
+      ],
+      "expected": "2 rekordy: Wyciskanie, Przysiad"
+    },
+    {
+      "records": [
+        {
+          "exerciseId": "a",
+          "weight": 1,
+          "reps": 1
+        },
+        {
+          "exerciseId": "b",
+          "weight": 1,
+          "reps": 1
+        },
+        {
+          "exerciseId": "c",
+          "weight": 1,
+          "reps": 1
+        },
+        {
+          "exerciseId": "d",
+          "weight": 1,
+          "reps": 1
+        },
+        {
+          "exerciseId": "e",
+          "weight": 1,
+          "reps": 1
+        }
+      ],
+      "items": [
+        {
+          "exerciseId": "a",
+          "exercise": {
+            "name": "Przysiad"
+          }
+        },
+        {
+          "exerciseId": "b",
+          "exercise": {
+            "name": "Wyciskanie"
+          }
+        },
+        {
+          "exerciseId": "c",
+          "exercise": {
+            "name": "Plank"
+          }
+        },
+        {
+          "exerciseId": "d",
+          "exercise": {
+            "name": "Wiosłowanie"
+          }
+        },
+        {
+          "exerciseId": "e",
+          "exercise": {
+            "name": "Dipy"
+          }
+        }
+      ],
+      "expected": "5 rekordów: Przysiad, Wyciskanie, Plank, Wiosłowanie, Dipy"
+    }
+  ]
 }

@@ -8,7 +8,7 @@ const day = (programName: string, dayName: string, dayOrder: number): WorkoutPla
   ({ id: `${programName}-${dayName}`, name: `${programName} - ${dayName}`, programId: programName, programName, dayName, dayOrder, creatorUserId: null, isPublic: true, isFavorite: false, items: [{ id: "i", exerciseId: "e", orderInPlan: 0, exercise: { name: `Ćwiczenie ${dayName}`, muscleGroups: ["CHEST"] } }] }) as unknown as WorkoutPlan;
 const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Pośladki i całe ciało Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
 const show = (own = plans) => {
-  const props = { onChoose: vi.fn(), onOpenPlans: vi.fn(), onEmptyWorkout: vi.fn() };
+  const props = { onChoose: vi.fn(), onOpenPlans: vi.fn(), onEmptyWorkout: vi.fn(), onDismiss: vi.fn() };
   render(<PlanMatchCard plans={own} exercises={[{ id: "e", name: "Ze zdjęciem", muscleGroups: ["CHEST"], photos: [{ id: "p", photoStage: "START", photoUrl: "a.jpeg" }] } as unknown as Exercise]} {...props} />);
   return props;
 };
@@ -24,7 +24,7 @@ describe("PlanMatchCard (ADR 100)", () => {
     expect(document.activeElement?.textContent).toBe("Jak długo trenujesz?");
     expect(screen.getByText("Pytanie 2 z 4")).toBeTruthy();
     tap("Dopiero zaczynam");
-    tap("2–3 dni");
+    tap("3 dni");
     expect(screen.queryByText("Pośladki")).toBeNull();
     tap("Siła");
     expect(screen.getByRole("heading").textContent).toBe("FBW Mężczyzna");
@@ -42,7 +42,7 @@ describe("PlanMatchCard (ADR 100)", () => {
     tap("Dobierz plan");
     tap("Damski");
     tap("Dopiero zaczynam");
-    tap("2–3 dni");
+    tap("3 dni");
     tap("Pośladki");
     expect(screen.getByRole("heading").textContent).toBe("Pośladki i całe ciało Kobieta");
     tap("Zobacz też: FBW Kobieta");
@@ -66,9 +66,9 @@ describe("PlanMatchCard (ADR 100)", () => {
   it("another version of the plan starts the focus question over", () => {
     show();
     tap("Dobierz plan");
-    for (const name of ["Damski", "Dopiero zaczynam", "2–3 dni", "Pośladki"]) tap(name);
+    for (const name of ["Damski", "Dopiero zaczynam", "3 dni", "Pośladki"]) tap(name);
     for (let i = 0; i < 4; i++) tap("Wstecz");
-    for (const name of ["Męski", "Dopiero zaczynam", "2–3 dni"]) tap(name);
+    for (const name of ["Męski", "Dopiero zaczynam", "3 dni"]) tap(name);
     for (const name of ["Całe ciało po równo", "Większe mięśnie", "Siła"]) expect(screen.getByRole("button", { name }).getAttribute("aria-pressed")).toBe("false");
   });
 

@@ -21,7 +21,7 @@ function App({ context = fresh, first = "home" }: { context?: TourContext; first
       {tab === "home" && !context.hasPlan && <button data-tour="plan">Dobierz plan</button>}
       {tab === "plans" && <button data-tour="ready">Gotowe · 6</button>}
       {tab === "plans" && <button data-tour="day">Trening A</button>}
-      {tab === "plans" && <button data-tour="use">Zacznij z tym planem</button>}
+      {tab === "plans" && <button data-tour="use">Dodaj do moich planów</button>}
       {tab === "plans" && <button data-tour="create">+ Nowy plan</button>}
       {context.exercises > 0 && <button data-tour="set">Wpisz wynik</button>}
       <BottomNavigation activeTab={tab} onTabChange={setTab} onAddWorkout={startWorkout} />
@@ -86,7 +86,7 @@ describe("the guide (ADR 100)", () => {
     expect(step()).toBe("day");
     await tap("Dalej"); // presses the day for the user, once
     expect(step()).toBe("use");
-    await tap("Zacznij z tym planem");
+    await tap("Dodaj do moich planów");
     expect(step()).toBe("create");
     await tap("Dalej");
     expect(step()).toBe("home");

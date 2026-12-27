@@ -18,10 +18,12 @@ interface PlanMatchCardProps {
   busy?: boolean;
   onOpenPlans: () => void;
   onEmptyWorkout: () => void;
+  /** "Pomiń" (#578): Start proposes no plan any more. */
+  onDismiss: () => void;
 }
 
 /** Start without an own plan (ADR 100): a few questions, one tap each, then the built-in plan that fits and a second one. */
-export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpenPlans, onEmptyWorkout }: PlanMatchCardProps) {
+export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpenPlans, onEmptyWorkout, onDismiss }: PlanMatchCardProps) {
   const [answers, setAnswers] = useState<PlanAnswers>({});
   /** -1 = the invitation, then the questions, then the proposal. */
   const [step, setStep] = useState(-1);
@@ -58,6 +60,9 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
       )}
       <Button variant="ghost" className="flex-1 whitespace-nowrap" onClick={onEmptyWorkout}>
         Pusty trening
+      </Button>
+      <Button variant="ghost" className="flex-1 whitespace-nowrap" onClick={onDismiss}>
+        Pomiń
       </Button>
     </div>
   );

@@ -5,6 +5,7 @@
 import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
+import { ARTICLES, nextArticle } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
@@ -31,7 +32,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, planResult, planResultText, recordNames, recordsLabel, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, planResult, planResultText, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
@@ -39,6 +40,7 @@ import { workoutLine } from "./workoutLine";
 import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, planOptions } from "./planMatch";
+import { familyDays, planFamilies, shownVariant } from "./planFamilies";
 import { bubbleTop, isLastStep, parseTourSeen, tourCount, tourStep } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
@@ -282,6 +284,21 @@ describe("shared parity fixtures", () => {
       for (const name of c.expected) expect([name, aboutPlan(name)]).toEqual([name, { week: expect.any(String), why: expect.any(String) }]);
     }
     for (const c of f.offered) expect([c.name, offeredPlans(f.plans as Parameters<typeof offeredPlans>[0], c.answers).map((g) => g.days.map((d) => d.id))]).toEqual([c.name, c.expected]);
+    for (const c of f.about) expect([c.name, aboutPlan(c.name)?.week]).toEqual([c.name, c.week]);
+  });
+
+  it("articles (ADR 112): the same texts and sources; Start proposes the first unread one", () => {
+    const f = fixture("articles");
+    expect(ARTICLES).toEqual(f.articles);
+    for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
+  });
+  it("planFamilies (ADR 113)", () => {
+    const f = fixture("planFamilies");
+    const families = planFamilies(groupPlanDays(f.plans as Parameters<typeof groupPlanDays>[0]));
+    expect(families.map((x) => [x.key, x.name, x.variants.map((v) => v.days.length)])).toEqual(f.expected);
+    expect(shownVariant(families[0]!, undefined).name).toBe("FBW Kobieta");
+    expect(shownVariant(families[0]!, "p-FBW Kobieta 2 dni").days).toHaveLength(2);
+    for (const c of f.days) expect(familyDays((c.counts as number[]).map((n) => ({ days: Array(n).fill(0) })))).toBe(c.expected);
   });
 
   it("tour (ADR 100)", () => {
@@ -309,9 +326,8 @@ describe("shared parity fixtures", () => {
   it("workoutRecords", () => {
     const f = fixture("workoutRecords");
     for (const c of f.cases) expect([c.name, Object.fromEntries(workoutRecords(c.workouts))]).toEqual([c.name, c.expected]);
-    for (const c of f.labels) expect(recordsLabel(c.n)).toBe(c.expected);
     for (const c of f.texts) expect(recordText({ exerciseId: "x", ...c }, c.bodyweight)).toBe(c.expected);
-    expect(recordNames(f.names.records, f.names.items)).toBe(f.names.expected);
+    for (const c of f.lines) expect(recordsLine(c.records, c.items)).toBe(c.expected);
   });
 
   it("previousSets", () => {

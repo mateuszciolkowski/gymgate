@@ -11,7 +11,9 @@ export type Screen =
   | "admin"
   | "training-settings"
   | "body-weight"
-  | "gym-weights";
+  | "gym-weights"
+  | "knowledge"
+  | "article";
 
 export interface NavItem {
   id: TabType;

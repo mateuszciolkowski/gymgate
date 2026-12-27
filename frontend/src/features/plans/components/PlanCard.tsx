@@ -7,6 +7,7 @@ import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/ut
 import { trainedToday } from "@/utils/workoutDates";
 import { isFavoriteGroup, programLastDone } from "@/utils/planShelf";
 import { AUDIENCE_LABEL } from "@/utils/planTabs";
+import { familyDays, type PlanFamily } from "@/utils/planFamilies";
 import { exercisesWord } from "@/utils/plural";
 import { supersetLabels } from "@/utils/superset";
 import { NewVersionConfirm } from "./NewVersionConfirm";
@@ -94,6 +95,9 @@ function DayExercises({ plan, exercisesById }: { plan: WorkoutPlan; exercisesByI
 
 export interface PlanCardProps {
   group: PlanGroup<WorkoutPlan>;
+  /** The plan with its variants by days a week (ADR 113); `group` is the one shown. */
+  family: PlanFamily<WorkoutPlan>;
+  onVariant: (key: string) => void;
   /** "Moje": can be started, edited and set active; otherwise a built-in template, which is copied (ADR 058). */
   mine: boolean;
   active: boolean;
@@ -118,7 +122,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, the app's PlanCard). Closed: one row. Open: its days as rows that show their exercises on a
  * tap. The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { days, programId } = group;
@@ -128,7 +132,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? `${days.length} ${days.length === 1 ? "dzień" : "dni"}` : `${first.items.length} ${exercisesWord(first.items.length)}`,
+    programId ? familyDays(isOpen ? [group] : family.variants) : `${first.items.length} ${exercisesWord(first.items.length)}`,
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
@@ -159,7 +163,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
   const title = (
     <span className="flex-1 min-w-0">
       <span className="flex items-center gap-2 flex-wrap">
-        <h3 className="font-barlow font-bold leading-tight m-0 min-w-0 break-words" style={{ fontSize: isOpen ? 20 : 16, color: "var(--gg-text)" }}>{group.name}</h3>
+        <h3 className="font-barlow font-bold leading-tight m-0 min-w-0 break-words" style={{ fontSize: isOpen ? 20 : 16, color: "var(--gg-text)" }}>{family.name}</h3>
         {favorite && <span role="img" aria-label="Ulubiony" className="text-[14px] leading-none" style={{ color: "var(--gg-text-sub)" }}>★</span>}
         {active && (
           <span data-testid={`plan-active-label-${group.key}`} className="gg-chip gg-look-fill text-label font-bold px-2 py-0.5 rounded-md" style={{ color: "var(--gg-a2)" }}>Aktywny</span>
@@ -171,8 +175,8 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
 
   return (
     <section
-      aria-label={group.name}
-      data-testid={`program-${group.key}`}
+      aria-label={family.name}
+      data-testid={`program-${family.key}`}
       className={`gg-card gg-look-plan overflow-hidden ${active ? "gg-card-active gg-item-open" : ""}`}
     >
       <div className="flex items-center pr-2">
@@ -197,10 +201,21 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
 
       {isOpen && (
         <>
+          {family.variants.length > 1 && (
+            <div className="px-4 pt-1 pb-3">
+              <div role="group" aria-label="Ile dni w tygodniu" className="gg-tabs gg-tabs-quiet flex">
+                {family.variants.map((v) => (
+                  <button key={v.key} type="button" aria-pressed={v === group} onClick={() => onVariant(v.key)} className="gg-tab flex-1 min-h-11 px-1 text-[14px] font-bold cursor-pointer transition-all">
+                    {familyDays([v])}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           {(!mine || today || !active) && (
             <div className="px-4 pt-1 pb-3.5">
               {!mine ? (
-                <Button size="lg" fullWidth data-tour="use" onClick={onCopy}>Zacznij z tym planem</Button>
+                <Button size="lg" fullWidth data-tour="use" onClick={onCopy}>Dodaj do moich planów</Button>
               ) : today ? (
                 <Button size="lg" fullWidth data-testid="plan-start-today" disabled={starting} onClick={() => void start(today)}>
                   {programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}

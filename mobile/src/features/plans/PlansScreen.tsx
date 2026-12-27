@@ -31,6 +31,7 @@ import {
   type PlanSort,
 } from "@/domain/planList";
 import { openPlans, planToolsShown, shelfOrder } from "@/domain/planShelf";
+import { planFamilies, shownVariant, type PlanFamily } from "@/domain/planFamilies";
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { openOrStartFromPlan } from "@/features/workouts/startFromPlan";
@@ -74,17 +75,19 @@ export function PlansScreen() {
   const [showSort, setShowSort] = useState(false);
   const [audience, setAudience] = useState<AudienceFilter>("all");
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
+  /** The variant shown on a ready plan with several (ADR 113), by the plan's family key. */
+  const [variants, setVariants] = useState<Record<string, string>>({});
   const [copyFrom, setCopyFrom] = useState<PlanGroup<WorkoutPlan> | null>(null);
   /** The plan opened beside the active one (ADR 081): undefined = nothing chosen yet, null = closed. */
   const [pickedPlan, setPickedPlan] = useState<string | null | undefined>(undefined);
-  const listRef = useRef<FlashListRef<PlanGroup<WorkoutPlan>>>(null);
+  const listRef = useRef<FlashListRef<PlanFamily<WorkoutPlan>>>(null);
 
   const tabbed = useMemo(() => planTabs(plans, userId), [plans, userId]);
   // No tab picked yet: open on the first non-empty one (#123). Nothing is remembered.
   const tab = pickedTab ?? defaultPlanTab({ mine: tabbed.mine.length, builtin: tabbed.builtin.length });
   const tabs: { id: PlanListTab; label: string; props?: ReturnType<typeof tourTarget> }[] = [
     { id: "mine", label: `Moje · ${groupPlanDays(tabbed.mine).length}` },
-    { id: "builtin", label: `Gotowe · ${groupPlanDays(tabbed.builtin).length}`, props: tourTarget("ready") },
+    { id: "builtin", label: `Gotowe · ${planFamilies(groupPlanDays(tabbed.builtin)).length}`, props: tourTarget("ready") },
   ];
   const pickTab = (id: PlanListTab) => {
     setPickedTab(id);
@@ -93,14 +96,14 @@ export function PlansScreen() {
   useTourPress("ready", () => pickTab("builtin"));
   const mine = tab === "mine";
   // Hidden tools must not filter: a search typed on a long list does not hide plans on a short one.
-  const toolsShown = planToolsShown(groupPlanDays(tabbed[tab]).length);
+  const toolsShown = planToolsShown((mine ? groupPlanDays(tabbed.mine) : planFamilies(groupPlanDays(tabbed.builtin))).length);
   const searchText = toolsShown ? search : "";
-  const shelf = useMemo(() => {
+  const shelf = useMemo((): PlanFamily<WorkoutPlan>[] => {
     const list = tab === "builtin" ? byAudience(tabbed.builtin, audience) : tabbed.mine;
     // A plan matches when any of its days does, and always shows whole.
     const hits = new Set(visiblePlans(list, searchText, sort).map((p) => p.id));
     const groups = groupPlanDays(visiblePlans(list, "", sort)).filter((g) => g.days.some((d) => hits.has(d.id)));
-    return tab === "mine" ? shelfOrder(groups, activePlanKey) : groups;
+    return tab === "mine" ? shelfOrder(groups, activePlanKey).map((g) => ({ key: g.key, name: g.name, variants: [g] })) : planFamilies(groups);
   }, [tabbed, tab, searchText, sort, audience, activePlanKey]);
   const open = openPlans(shelf.map((g) => g.key), mine ? activePlanKey : null, pickedPlan);
   const filtered = searchText !== "" || (!mine && audience !== "all");
@@ -136,7 +139,7 @@ export function PlansScreen() {
     },
     [act, activeId, router],
   );
-  // "Zacznij z tym planem" (#402, ADR 058, ADR 065): the copy lands in "Moje"; works offline like every local write.
+  // "Dodaj do moich planów" (#402, ADR 058, ADR 065): the copy lands in "Moje"; works offline like every local write.
   const createCopy = (name: string) => {
     const from = copyFrom!;
     const copy = from.programId
@@ -239,7 +242,7 @@ export function PlansScreen() {
       ref={listRef}
       data={shelf}
       keyExtractor={(g) => g.key}
-      extraData={[userId, isAdmin, activePlanKey, doneWorkouts, pickedPlan, start]}
+      extraData={[userId, isAdmin, activePlanKey, doneWorkouts, pickedPlan, variants, start]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         paddingTop: insets.top + 20,
@@ -248,17 +251,20 @@ export function PlansScreen() {
       }}
       ListHeaderComponent={header}
       ListEmptyComponent={<EmptyTab tab={tab} filtered={filtered} />}
-      renderItem={({ item: g }) => {
+      renderItem={({ item: family }) => {
+        const g = shownVariant(family, variants[family.key]);
         const isActive = mine && g.key === activePlanKey;
-        const isOpen = open.includes(g.key);
+        const isOpen = open.includes(family.key);
         return (
           <PlanCard
-            key={g.key} // a recycled row must not keep another plan's open day
+            key={family.key} // a recycled row must not keep another plan's open day
             group={g}
+            family={family}
+            onVariant={(key) => setVariants({ ...variants, [family.key]: key })}
             mine={mine}
             active={isActive}
             isOpen={isOpen}
-            onToggle={isActive ? undefined : () => setPickedPlan(isOpen ? null : g.key)}
+            onToggle={isActive ? undefined : () => setPickedPlan(isOpen ? null : family.key)}
             workouts={doneWorkouts}
             canEdit={canEditPlan(g.days[0]!, userId, isAdmin)}
             onStart={start}
@@ -289,7 +295,7 @@ export function PlansScreen() {
   );
 }
 
-/** "Zacznij z tym planem" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
+/** "Dodaj do moich planów" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
 function CopyPlanModal({
   templateName,
   dayNames,
@@ -318,10 +324,10 @@ function CopyPlanModal({
     }
   };
   return (
-    <Modal isOpen onClose={onClose} title="Zacznij z tym planem" maxWidth="sm">
+    <Modal isOpen onClose={onClose} title="Dodaj do moich planów" maxWidth="sm">
       <View style={styles.menu}>
         <Text style={[styles.emptyHint, { color: c.textSub, textAlign: "left" }]}>
-          Plan trafi do „Moje”. Trenujesz na nim i możesz go zmieniać pod siebie.
+          Powstanie Twój własny plan na podstawie tego. Zmienisz w nim, co chcesz, a gotowy zostanie bez zmian.
         </Text>
         <FormField label="Nazwa planu" error={error}>
           <TextField
@@ -338,7 +344,7 @@ function CopyPlanModal({
           />
         </FormField>
         <Button testID="plan-copy-submit" fullWidth onPress={submit}>
-          Utwórz plan
+          Dodaj plan
         </Button>
       </View>
     </Modal>

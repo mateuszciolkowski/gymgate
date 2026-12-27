@@ -24,10 +24,10 @@ afterAll(() => setProgressionStore(null));
 describe("SummaryStatsCard", () => {
   it("shows the default three stats with their values; Waga third only with weight tracking (ADR 053)", async () => {
     const first = await card(true);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-bodyWeight"]);
     await first.unmount();
     await card(false);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-lastRecord"]);
     expect(screen.getByText("1/3")).toBeOnTheScreen();
     // A screen reader hears the value, not only what the tap does.
     expect(screen.getByLabelText(/: 1\/3 .*\. Zmień statystyki$/)).toBeOnTheScreen();
@@ -35,8 +35,8 @@ describe("SummaryStatsCard", () => {
 
   it("picks exactly 3 in tap order, saves them on the device", async () => {
     await card(false);
-    await fireEvent.press(screen.getByTestId("summary-stat-weekStreak"));
-    for (const id of ["weekThisGoal", "weekStreak", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
+    await fireEvent.press(screen.getByTestId("summary-stat-recordsThisMonth"));
+    for (const id of ["weekThisGoal", "recordsThisMonth", "lastRecord"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
     expect(screen.getByTestId("summary-done")).toBeDisabled();
     expect(screen.getByText(/^1 h/)).toBeOnTheScreen();
     for (const id of ["lastWorkout", "timeThisMonth", "workoutsThisYear"]) await fireEvent.press(screen.getByTestId(`summary-option-${id}`));
@@ -91,11 +91,11 @@ describe("SummaryStatsCard", () => {
   it("without tracking Waga is an optional pick that opens the entry (ADR 061)", async () => {
     const onAddWeight = jest.fn();
     await card(false, { onAddWeight });
-    await fireEvent.press(screen.getByTestId("summary-stat-weekStreak"));
-    await fireEvent.press(screen.getByTestId("summary-option-workoutsThisYear"));
+    await fireEvent.press(screen.getByTestId("summary-stat-recordsThisMonth"));
+    await fireEvent.press(screen.getByTestId("summary-option-lastRecord"));
     await fireEvent.press(screen.getByTestId("summary-option-bodyWeight"));
     await fireEvent.press(screen.getByTestId("summary-done"));
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-bodyWeight"]);
     await fireEvent.press(screen.getByTestId("summary-stat-bodyWeight"));
     expect(onAddWeight).toHaveBeenCalledTimes(1);
   });

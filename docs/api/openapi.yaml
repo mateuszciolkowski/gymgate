@@ -1818,7 +1818,7 @@ paths:
     post:
       tags: [Plans]
       summary: Duplikuj plan (prywatna kopia)
-      description: Bez `name` kopia nazywa się „<nazwa> (kopia)”, „(kopia 2)”… Z `name` (#402, „Zacznij z tym planem” z gotowego) dostaje tę nazwę; zajęta nazwa = 409. Plan z dniami kopiuje się dzień po dniu z tym samym nowym `programId` (ADR 065).
+      description: Bez `name` kopia nazywa się „<nazwa> (kopia)”, „(kopia 2)”… Z `name` (#402, „Dodaj do moich planów” z gotowego) dostaje tę nazwę; zajęta nazwa = 409. Plan z dniami kopiuje się dzień po dniu z tym samym nowym `programId` (ADR 065).
       security:
         - bearerAuth: []
       parameters:
