@@ -30,7 +30,7 @@ The owner wants every ready plan in variants by the days of the week, the new on
 
 ## Consequences
 
-- The migration writes to the shared database as soon as the branch is merged to `dev`. ADR 099 left that moment to the owner, so the owner starts this merge.
+- The migration writes to the shared database as soon as the branch is merged to `dev`. ADR 099 left that moment to the owner, so the owner decides about this merge.
 - Installed app builds know the old name only: their survey finds one plan fewer for women until the update.
 - Point 5 counts exercises, not sets; the number of extra exercises is our own assumption, based on weekly volume mattering most.
 - **Guardrail:** `planMatch.json`, `planTailor.json`, `seedWorkoutPlans.test.ts` (every new plan is in a migration), `PlanMatchCard.test.tsx` and `startFromPlan.test.ts` in both clients.
@@ -64,7 +64,7 @@ Właściciel chce każdy gotowy plan w wariantach według dni w tygodniu, nowe p
 
 ## Konsekwencje
 
-- Migracja pisze do wspólnej bazy od razu po scaleniu gałęzi do `dev`. ADR 099 zostawia ten moment właścicielowi, więc to on uruchamia to scalenie.
+- Migracja pisze do wspólnej bazy od razu po scaleniu gałęzi do `dev`. ADR 099 zostawia ten moment właścicielowi, więc to on decyduje o tym scaleniu.
 - Zainstalowane wersje apki znają tylko starą nazwę: ich ankieta do aktualizacji pokaże kobietom jeden plan mniej.
 - Punkt 5 liczy ćwiczenia, a nie serie; liczba dodatkowych ćwiczeń to nasze założenie, oparte na tym, że najwięcej znaczy tygodniowa objętość.
 - **Zabezpieczenie:** `planMatch.json`, `planTailor.json`, `seedWorkoutPlans.test.ts` (każdy nowy plan jest w migracji), `PlanMatchCard.test.tsx` i `startFromPlan.test.ts` w obu klientach.

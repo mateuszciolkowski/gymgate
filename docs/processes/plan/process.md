@@ -49,11 +49,11 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    the screen opens on the first non-empty one. In „Moje” the active plan is first and always
    open, then favourites, then the rest as rows: name, days, version, when last done (ADR 081).
    A tap opens one more plan; „⋯” of an open plan has „Edytuj plan”, the favourite and „Wyłącz jako
-   aktywny”, and for a one-day plan also the new version and delete. „Gotowe” has chips „Wszystkie /
-   Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): each built-in plan has an audience, shown on its
-   card; „Mężczyzna” and „Kobieta” also show unisex plans. Search and sorting show from 6 plans in
-   the tab. A built-in plan that has variants for another number of days („FBW Kobieta” and „FBW Kobieta 2 dni”) is one card with
-   the choice „Ile dni w tygodniu” (ADR 113). A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
+   aktywny”, and for a one-day plan also the new version and delete. In „Gotowe” each
+   plan is one card, however many variants it has (ADR 117): „Kobieta / Mężczyzna” and „Ile dni w
+   tygodniu” are switched inside it („FBW Kobieta”, „FBW Kobieta 2 dni” and „FBW Mężczyzna” are the
+   card „FBW”). The person picked on one card holds for all of them. Search and sorting show from 6
+   plans in the tab. A plan with days (ADR 065) is one card: its name, „N dni” and its days in order as rows,
    a tap on a day shows its exercises; „Edytuj plan” of an own one opens that screen
    (the name, the days with drag and drop, each day's form, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” at the bottom saves the name; everything else there is saved at once.
@@ -306,11 +306,11 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    („Gotowe”); ekran otwiera się na pierwszej niepustej. W „Moje” aktywny plan jest pierwszy i zawsze
    otwarty, potem ulubione, potem reszta jako wiersze: nazwa, dni, wersja, kiedy ostatnio (ADR 081).
    Stuknięcie otwiera jeszcze jeden plan; „⋯” otwartego planu ma „Edytuj plan”, ulubione i „Wyłącz
-   jako aktywny”, a w planie jednodniowym także nową wersję i usuwanie. „Gotowe” ma chipy „Wszystkie /
-   Kobieta / Mężczyzna / Dla każdego” (#402, ADR 058): każdy plan wbudowany ma odbiorcę, widocznego na
-   karcie; „Mężczyzna” i „Kobieta” pokazują też plany uniseks. Szukanie i sortowanie są od 6 planów w
-   zakładce. Plan wbudowany, który ma warianty na inną liczbę dni („FBW Kobieta” i „FBW Kobieta 2 dni”), to jedna karta z
-   wyborem „Ile dni w tygodniu” (ADR 113). Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
+   jako aktywny”, a w planie jednodniowym także nową wersję i usuwanie. W „Gotowe” każdy
+   plan to jedna karta, bez względu na liczbę wariantów (ADR 117): „Kobieta / Mężczyzna” i „Ile dni w
+   tygodniu” przełącza się w środku („FBW Kobieta”, „FBW Kobieta 2 dni” i „FBW Mężczyzna” to karta
+   „FBW”). Osoba wybrana na jednej karcie obowiązuje na wszystkich. Szukanie i sortowanie są od 6
+   planów w zakładce. Plan z dniami (ADR 065) to jedna karta: nazwa, „N dni” i dni po kolei jako wiersze,
    stuknięcie w dzień pokazuje jego ćwiczenia; „Edytuj plan” własnego otwiera ten ekran
    (nazwa, dni z przeciąganiem, formularz każdego dnia, „+ Dodaj dzień”, „Usuń plan”; ADR 068).
    „Zapisz zmiany” na dole zapisuje nazwę; reszta zapisuje się od razu.

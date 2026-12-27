@@ -964,3 +964,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY2 Ankieta: siedem pytań, do trzech partii, plan dopasowany i zapisany z tymi ćwiczeniami — `planMatch.json`, `planTailor.json`, `PlanMatchCard.test.tsx`, `startFromPlan.test.ts` (oba)
 - [~] DY3 „Dobierz plan do mnie” w „Gotowe” otwiera ankietę w oknie — `PlansScreen` (oba)
 - [~] DY4 „Samouczek” w menu z lewej, sześć samouczków, bez sekcji w Ustawieniach — `tour.json`, `NavigationDrawer.test.tsx`, `Tour.test.tsx` (PWA), `Drawer.test.tsx`, `tour.test.tsx` (apka)
+- [~] DY5 Jedna karta na gotowy plan, osoba i dni przełączane w środku, bez filtra nad listą — `planFamilies.json`, `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka)

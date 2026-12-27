@@ -54,7 +54,7 @@ import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWith
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
-import { audienceFilters, byAudience, copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
+import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
@@ -316,12 +316,11 @@ describe("shared parity fixtures", () => {
     expect(ARTICLES).toEqual(f.articles);
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
   });
-  it("planFamilies (ADR 113)", () => {
+  it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");
     const families = planFamilies(groupPlanDays(f.plans as Parameters<typeof groupPlanDays>[0]));
-    expect(families.map((x) => [x.key, x.name, x.variants.map((v) => v.days.length)])).toEqual(f.expected);
-    expect(shownVariant(families[0]!, undefined).name).toBe("FBW Kobieta");
-    expect(shownVariant(families[0]!, "p-FBW Kobieta 2 dni").days).toHaveLength(2);
+    expect(families.map((x) => [x.key, x.name, x.who, x.variants.map((v) => v.days.length)])).toEqual(f.expected);
+    for (const c of f.shown) expect([c.name, shownVariant(families.find((x) => x.name === c.family)!, c.who, c.picked ?? undefined).name]).toEqual([c.name, c.expected]);
     for (const c of f.days) expect(familyDays((c.counts as number[]).map((n) => ({ days: Array(n).fill(0) })))).toBe(c.expected);
   });
 
@@ -336,10 +335,6 @@ describe("shared parity fixtures", () => {
 
   it("planTemplates (#402)", () => {
     const f = fixture("planTemplates");
-    for (const c of f.audience.cases) expect([c.filter, byAudience(f.audience.plans as { id: string; audience: null }[], c.filter).map((p) => p.id)]).toEqual([c.filter, c.expected]);
-    // "Dla każdego" is offered only when there is such a plan.
-    expect(audienceFilters([{ audience: "MALE" }, { audience: "FEMALE" }]).map(([v]) => v)).toEqual(["all", "FEMALE", "MALE"]);
-    expect(audienceFilters([{ audience: null }]).map(([v]) => v)).toContain("UNISEX");
     for (const c of f.copyName) expect([c.name, copyName(c.template, c.own)]).toEqual([c.name, c.expected]);
     for (const c of f.copyNameError) expect([c.name, copyNameError(c.typed, c.own)]).toEqual([c.name, c.expected]);
   });

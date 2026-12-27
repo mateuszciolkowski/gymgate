@@ -7,7 +7,7 @@ import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/ut
 import { trainedToday } from "@/utils/workoutDates";
 import { isFavoriteGroup, programLastDone } from "@/utils/planShelf";
 import { AUDIENCE_LABEL } from "@/utils/planTabs";
-import { familyDays, type PlanFamily } from "@/utils/planFamilies";
+import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { exercisesWord } from "@/utils/plural";
 import { supersetLabels } from "@/utils/superset";
 import { NewVersionConfirm } from "./NewVersionConfirm";
@@ -60,6 +60,19 @@ function Chevron({ up, size = 16 }: { up: boolean; size?: number }) {
   );
 }
 
+/** One choice of a ready plan: for whom, or how many days a week (ADR 117). */
+function VariantTabs({ label, options, value, onChange }: { label: string; options: [id: string, label: string][]; value: string | null; onChange: (id: string) => void }) {
+  return (
+    <div role="group" aria-label={label} className="gg-tabs gg-tabs-quiet flex wide:flex-1">
+      {options.map(([id, text]) => (
+        <button key={id} type="button" aria-pressed={id === value} onClick={() => onChange(id)} className="gg-tab flex-1 min-h-11 px-1 text-[14px] font-bold cursor-pointer transition-all">
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 /** The day's exercises with superset marks (#341) and alternatives (#295). */
 function DayExercises({ plan, exercisesById }: { plan: WorkoutPlan; exercisesById: Map<string, Exercise> }) {
   const labels = supersetLabels(plan.items);
@@ -95,8 +108,9 @@ function DayExercises({ plan, exercisesById }: { plan: WorkoutPlan; exercisesByI
 
 export interface PlanCardProps {
   group: PlanGroup<WorkoutPlan>;
-  /** The plan with its variants by days a week (ADR 113); `group` is the one shown. */
+  /** The plan with its variants: for whom and how many days a week (ADR 113, 117); `group` is the one shown. */
   family: PlanFamily<WorkoutPlan>;
+  onWho: (who: PlanWho) => void;
   onVariant: (key: string) => void;
   /** "Moje": can be started, edited and set active; otherwise a built-in template, which is copied (ADR 058). */
   mine: boolean;
@@ -122,7 +136,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, the app's PlanCard). Closed: one row. Open: its days as rows that show their exercises on a
  * tap. The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, family, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { days, programId } = group;
@@ -132,11 +146,14 @@ export function PlanCard({ group, family, onVariant, mine, active, isOpen, onTog
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? familyDays(isOpen ? [group] : family.variants) : `${first.items.length} ${exercisesWord(first.items.length)}`,
+    programId ? familyDays(family.variants) : `${first.items.length} ${exercisesWord(first.items.length)}`,
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
-    mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
+    mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
   ].filter(Boolean).join(" · ");
+
+  const who = planWho(group.name);
+  const dayVariants = whoVariants(family, who);
 
   const start = async (plan: WorkoutPlan) => {
     if (starting) return;
@@ -202,14 +219,13 @@ export function PlanCard({ group, family, onVariant, mine, active, isOpen, onTog
       {isOpen && (
         <>
           {family.variants.length > 1 && (
-            <div className="px-4 pt-1 pb-3">
-              <div role="group" aria-label="Ile dni w tygodniu" className="gg-tabs gg-tabs-quiet flex">
-                {family.variants.map((v) => (
-                  <button key={v.key} type="button" aria-pressed={v === group} onClick={() => onVariant(v.key)} className="gg-tab flex-1 min-h-11 px-1 text-[14px] font-bold cursor-pointer transition-all">
-                    {familyDays([v])}
-                  </button>
-                ))}
-              </div>
+            <div className="px-4 pt-1 pb-3 flex flex-col gap-2 wide:flex-row wide:gap-3">
+              {family.who.length > 1 && (
+                <VariantTabs label="Dla kogo" options={family.who.map((w) => [w, w])} value={who} onChange={(w) => onWho(w as PlanWho)} />
+              )}
+              {dayVariants.length > 1 && (
+                <VariantTabs label="Ile dni w tygodniu" options={dayVariants.map((v) => [v.key, familyDays([v])])} value={group.key} onChange={onVariant} />
+              )}
             </div>
           )}
           {(!mine || today || !active) && (

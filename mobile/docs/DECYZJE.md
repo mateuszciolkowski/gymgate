@@ -480,3 +480,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-164 (2026-12-27) Gotowe plany w każdym wariancie i ankieta, która dopasowuje plan (ADR 115).** Oba klienty: 26 planów (nowe przychodzą z migracją), „Pośladki i całe ciało” to „Dół”, siedem pytań i do trzech partii, zmiany w planie są oznaczone. Ankieta otwiera się też z „Gotowe”. Od siebie: skróty 45 i 60 minut to 5 i 7 ćwiczeń. Starsza apka do aktualizacji nie proponuje kobietom planu na pośladki, bo szuka starej nazwy.
 
 **D-165 (2026-12-27) „Samouczek” w menu z lewej (ADR 116).** Oba klienty: przycisk w bocznym menu otwiera listę sześciu samouczków, w tym nowe „Ćwiczenia”, „Historia i postępy” oraz „Podpowiedzi i przerwa”. Sekcja znika z Ustawień. Na komputerze (tylko PWA) przycisk stoi w stałym menu.
+
+**D-166 (2026-12-27) Jedna karta na gotowy plan (ADR 117).** Oba klienty: „Kobieta / Mężczyzna” i liczbę dni przełącza się w karcie, filtr „Dla kogo” nad listą znika. Od siebie: wybrana osoba obowiązuje na wszystkich kartach.

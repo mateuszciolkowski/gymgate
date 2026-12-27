@@ -18,20 +18,17 @@ import {
 import type { Db } from "@/db/types";
 import { activeGroup, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
 import {
-  audienceFilters,
-  byAudience,
   canEditPlan,
   copyName,
   copyNameError,
   defaultPlanTab,
   planTabs,
   visiblePlans,
-  type AudienceFilter,
   type PlanListTab,
   type PlanSort,
 } from "@/domain/planList";
 import { openPlans, planToolsShown, shelfOrder } from "@/domain/planShelf";
-import { planFamilies, shownVariant, type PlanFamily } from "@/domain/planFamilies";
+import { planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/domain/planFamilies";
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { PlanMatchCard } from "@/features/workouts/PlanMatchCard";
@@ -74,7 +71,8 @@ export function PlansScreen() {
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<PlanSort>("az");
   const [showSort, setShowSort] = useState(false);
-  const [audience, setAudience] = useState<AudienceFilter>("all");
+  /** For whom the ready plans are shown, one choice for all of them (ADR 117). */
+  const [who, setWho] = useState<PlanWho | null>(null);
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
   /** The variant shown on a ready plan with several (ADR 113), by the plan's family key. */
   const [variants, setVariants] = useState<Record<string, string>>({});
@@ -100,14 +98,14 @@ export function PlansScreen() {
   const toolsShown = planToolsShown((mine ? groupPlanDays(tabbed.mine) : planFamilies(groupPlanDays(tabbed.builtin))).length);
   const searchText = toolsShown ? search : "";
   const shelf = useMemo((): PlanFamily<WorkoutPlan>[] => {
-    const list = tab === "builtin" ? byAudience(tabbed.builtin, audience) : tabbed.mine;
+    const list = tabbed[tab];
     // A plan matches when any of its days does, and always shows whole.
     const hits = new Set(visiblePlans(list, searchText, sort).map((p) => p.id));
     const groups = groupPlanDays(visiblePlans(list, "", sort)).filter((g) => g.days.some((d) => hits.has(d.id)));
-    return tab === "mine" ? shelfOrder(groups, activePlanKey).map((g) => ({ key: g.key, name: g.name, variants: [g] })) : planFamilies(groups);
-  }, [tabbed, tab, searchText, sort, audience, activePlanKey]);
+    return tab === "mine" ? shelfOrder(groups, activePlanKey).map((g) => ({ key: g.key, name: g.name, who: [], variants: [g] })) : planFamilies(groups);
+  }, [tabbed, tab, searchText, sort, activePlanKey]);
   const open = openPlans(shelf.map((g) => g.key), mine ? activePlanKey : null, pickedPlan);
-  const filtered = searchText !== "" || (!mine && audience !== "all");
+  const filtered = searchText !== "";
 
   // "+ Nowy plan" (ADR 070): a plan is named first and gets its days on "Edytuj plan"; nothing is saved before its first day.
   const [creating, setCreating] = useState(false);
@@ -241,13 +239,6 @@ export function PlansScreen() {
           ))}
         </View>
       ) : null}
-      {!mine ? (
-        <View style={[styles.chips, styles.block]} accessibilityLabel="Dla kogo">
-          {audienceFilters(tabbed.builtin).map(([value, label]) => (
-            <FilterChip key={value} quiet label={label} isActive={audience === value} onPress={() => setAudience(value)} testID={`plans-audience-${value}`} />
-          ))}
-        </View>
-      ) : null}
       {!mine && tabbed.builtin.length > 0 ? (
         <View style={styles.block}>
           <View {...tourTarget("match")}>
@@ -269,7 +260,7 @@ export function PlansScreen() {
       ref={listRef}
       data={shelf}
       keyExtractor={(g) => g.key}
-      extraData={[userId, isAdmin, activePlanKey, doneWorkouts, pickedPlan, variants, start]}
+      extraData={[userId, isAdmin, activePlanKey, doneWorkouts, pickedPlan, who, variants, start]}
       keyboardShouldPersistTaps="handled"
       contentContainerStyle={{
         paddingTop: insets.top + 20,
@@ -279,7 +270,7 @@ export function PlansScreen() {
       ListHeaderComponent={header}
       ListEmptyComponent={<EmptyTab tab={tab} filtered={filtered} />}
       renderItem={({ item: family }) => {
-        const g = shownVariant(family, variants[family.key]);
+        const g = shownVariant(family, who, variants[family.key]);
         const isActive = mine && g.key === activePlanKey;
         const isOpen = open.includes(family.key);
         return (
@@ -287,6 +278,7 @@ export function PlansScreen() {
             key={family.key} // a recycled row must not keep another plan's open day
             group={g}
             family={family}
+            onWho={setWho}
             onVariant={(key) => setVariants({ ...variants, [family.key]: key })}
             mine={mine}
             active={isActive}
