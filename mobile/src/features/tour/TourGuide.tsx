@@ -4,7 +4,7 @@ import type { Workout } from "@/domain/types";
 import { isLastStep, isTabStep, STEP_TAB, TOUR_SKIPPED, tourCount, tourStep, type TourContext, type TourStepId } from "@/domain/tour";
 import { useHasFinishedWorkout, usePlansForNewWorkout } from "@/features/workouts/queries";
 import { useDb } from "@/providers";
-import { onTourTargetUsed, useGoToTab } from "@/ui";
+import { onTourTargetUsed, pressTourTarget, useGoToTab } from "@/ui";
 import { loadTourSeen, saveTourSeen } from "@/features/settings/progressionStore";
 import { TourOverlay } from "./TourOverlay";
 import { subscribeTour, tourChanged, tourVersion } from "./tourStore";
@@ -29,6 +29,8 @@ function Guide({ active, userId, finished }: { active: Workout | null; userId: s
   let place: TourContext["place"] = "other";
   if (segments[1] === "(tabs)") place = segments[2] === "home" || segments[2] === "plans" ? segments[2] : "tab";
   else if (active && pathname === `/workout/${active.id}`) place = "workout";
+  else if (pathname === "/program-edit") place = "plan";
+  else if (pathname === "/plan-form") place = "day";
   const step = tourStep(
     { place, finished, hasPlan, started: finished || active !== null, active: active !== null, exercises: active?.items.length ?? 0, sets: active?.items.reduce((n, i) => n + i.sets.length, 0) ?? 0 },
     seen,
@@ -46,9 +48,10 @@ function Guide({ active, userId, finished }: { active: Workout | null; userId: s
   useEffect(() => onTourTargetUsed((id) => pressed(id)), []);
   if (!step) return null;
   const last = isLastStep(step, seen);
-  /** "Dalej": opens the lit tab, or the window of a new workout, for the user; a button that saves something is left for them to press. */
+  /** "Dalej" presses what only shows something: a tab, the ready plans, a day, the window of a new workout. The rest is left for the user. */
   const next = () => {
     used();
+    if (step === "ready" || step === "day") pressTourTarget(step);
     if (isTabStep(step)) goToTab(STEP_TAB[step]);
     if (step === "train" && !last) router.push("/workout-new");
   };

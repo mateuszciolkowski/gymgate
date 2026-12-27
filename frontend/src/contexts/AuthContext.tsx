@@ -1,3 +1,4 @@
+import { leaveView, viewedUserId } from "@/utils/viewAs";
 import { adminDrafts, keepDraftsOf } from "@/utils/coachDrafts";
 import { clearStartPlan } from "@/utils/workoutPlanSnapshot";
 import { createContext, useContext, useState, useEffect } from "react";
@@ -231,6 +232,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const logout: AuthContextType["logout"] = async (options) => {
+    // Logging out while looking at a person ends the view; the admin stays signed in (ADR 110).
+    if (viewedUserId) return leaveView();
     // Queued reports live in this account's local store, which logout wipes: send them first, count what is left.
     if (navigator.onLine) await flushQueuedFeedback().catch(() => 0);
     const pending = options?.skipUnsyncedPrompt

@@ -8,7 +8,7 @@ import { exerciseCountLabel } from "@/domain/planList";
 import type { WorkoutPlan } from "@/domain/types";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, ScreenHeader, showToast, TextField, useBarClearance, useFormDirty, useLeaveGuard } from "@/ui";
+import { Button, ConfirmModal, FormField, guardWrite, Icon, ScreenContainer, ScreenHeader, showToast, TextField, tourTarget, useBarClearance, useFormDirty, useLeaveGuard } from "@/ui";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { clearDraft } from "./draftStore";
@@ -222,9 +222,13 @@ export function ProgramEditScreen({ programId, draftName }: { programId: string;
           )}
         />
         <View style={styles.section}>
-          <Button testID="program-add-day" variant="secondary" fullWidth onPress={addDay}>
-            + Dodaj dzień
-          </Button>
+          <View {...tourTarget("newday")}>
+            <View {...tourTarget("another")}>
+              <Button testID="program-add-day" variant="secondary" fullWidth onPress={addDay}>
+                + Dodaj dzień
+              </Button>
+            </View>
+          </View>
           {isDraft ? null : (
             <>
               <Button testID="program-name-save" size="lg" fullWidth disabled={!isDirty} onPress={saveName}>

@@ -324,7 +324,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
         {!isNew && (
           <IconButton label="Opcje planu" size={40} onClick={() => setPlanMenu(true)} aria-haspopup="dialog" style={{ color: "var(--gg-text-sub)" }}><Dots /></IconButton>
         )}
-        <Button onClick={() => void save()} loading={saving} loadingText="Zapisywanie…" disabled={!dirty}>{isNew ? "Zapisz plan" : "Zapisz zmiany"}</Button>
+        <Button data-tour="save" onClick={() => void save()} loading={saving} loadingText="Zapisywanie…" disabled={!dirty}>{isNew ? "Zapisz plan" : "Zapisz zmiany"}</Button>
       </div>
       {/* Here, not above the columns: "Zapisz" is pressed from anywhere in a long plan. */}
       {error && (
@@ -356,7 +356,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
                     {days.map((d) => (d.plan ? <SortableDay key={d.key} id={d.key}>{(handle) => dayRow(d, handle)}</SortableDay> : <div key={d.key}>{dayRow(d, null)}</div>))}
                   </SortableContext>
                 </DndContext>
-                <Button variant="ghost" fullWidth onClick={() => addDay()}>+ Dodaj dzień</Button>
+                <Button variant="ghost" fullWidth data-tour="another" onClick={() => addDay()}>+ Dodaj dzień</Button>
               </nav>
             </div>
           )}
@@ -433,7 +433,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
           )}
         </div>
 
-        <aside aria-label="Biblioteka ćwiczeń" className="gg-card gg-look-card hidden wide:flex flex-col overflow-hidden sticky top-[76px] wide:col-start-2 wide:row-start-1 wide:row-span-3 min-[1200px]:!col-start-3 min-[1200px]:!row-span-1" style={{ height: "calc(100dvh - 92px)" }}>
+        <aside data-tour="pick" aria-label="Biblioteka ćwiczeń" className="gg-card gg-look-card hidden wide:flex flex-col overflow-hidden sticky top-[76px] wide:col-start-2 wide:row-start-1 wide:row-span-3 min-[1200px]:!col-start-3 min-[1200px]:!row-span-1" style={{ height: "calc(100dvh - 92px)" }}>
           <div className="px-5 pt-4 flex items-center justify-between gap-3">
             <h2 className="m-0 font-barlow font-bold text-[16px]" style={{ color: "var(--gg-text)" }}>Biblioteka ćwiczeń</h2>
             <Button variant="ghost" size="sm" className="whitespace-nowrap -mr-4" onClick={() => setCreating(true)}>+ Nowe ćwiczenie</Button>

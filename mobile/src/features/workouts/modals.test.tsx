@@ -59,7 +59,7 @@ describe("WorkoutEditModal", () => {
     await fireEvent.press(screen.getByTestId("edit-save"));
     expect(onSave).toHaveBeenCalledWith({ workoutName: "", gymName: "", gymId: null, workoutDate: workout().workoutDate });
   });
-  it("completed workout: start/end derived from createdAt + duration, total sent as durationSeconds", async () => {
+  it("completed workout: start/end derived from createdAt + duration, a new name leaves the duration alone", async () => {
     const onSave = jest.fn();
     await renderThemed(<WorkoutEditModal isOpen workout={workout({ status: "COMPLETED", durationSeconds: 3900 })} onClose={jest.fn()} onSave={onSave} />);
     expect(screen.getByText("Zakończony trening")).toBeOnTheScreen();
@@ -68,7 +68,7 @@ describe("WorkoutEditModal", () => {
     expect(screen.getByTestId("edit-total").props.children.join("")).toBe("Czas całkowity: 1 h 5 min");
     await fireEvent.changeText(screen.getByTestId("edit-name"), "Klatka B");
     await fireEvent.press(screen.getByTestId("edit-save"));
-    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka B", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate, durationSeconds: 3900 });
+    expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka B", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate });
   });
 });
 

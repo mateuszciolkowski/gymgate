@@ -7,6 +7,11 @@ import { useWorkoutActions } from "./useWorkoutActions";
 import { useWorkoutItemActions } from "./useWorkoutItemActions";
 import { useExerciseActions } from "./useExerciseActions";
 import { usePlanActions } from "./usePlanActions";
+import { readOnlyActions, VIEW_REFUSED, viewedUserId } from "@/utils/viewAs";
+import { showToast } from "@/utils/toast";
+
+/** Looking at a person (ADR 110) changes nothing, not even on the screen. */
+const guard = <T extends object>(actions: T): T => (viewedUserId ? readOnlyActions(actions, () => showToast(VIEW_REFUSED)) : actions);
 
 /**
  * DataProvider - Global store for application data
@@ -50,10 +55,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
       failedSyncOperations,
       pendingSyncCount,
       getExerciseProgression,
-      ...workoutActions,
-      ...workoutItemActions,
-      ...exerciseActions,
-      ...planActions,
+      ...guard(workoutActions),
+      ...guard(workoutItemActions),
+      ...guard(exerciseActions),
+      ...guard(planActions),
       ...syncActions,
     }),
     [

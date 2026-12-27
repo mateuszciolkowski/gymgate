@@ -260,6 +260,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       {/* Save button */}
       <div className="pb-6">
         <Button
+          data-tour="save"
           onClick={handleSave}
           loading={saving}
           disabled={!isDirty}

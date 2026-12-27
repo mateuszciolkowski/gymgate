@@ -329,6 +329,7 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
         )}
         {items.length < MAX_PLAN_EXERCISES && (
           <button
+            data-tour="pick"
             onClick={() => setShowExerciseModal(true)}
             className={`${libraryHint ? "wide:hidden " : ""}w-full flex items-center justify-center gap-2 text-[14px] font-medium rounded-[12px] border-none cursor-pointer`}
             style={{

@@ -120,9 +120,9 @@ export const StatsScreen = memo(function StatsScreen({
             data-testid={`stat-card-${card.label}`}
             className="gg-card gg-stat gg-look-card p-3.5 last:col-span-2 wide:last:col-span-1"
           >
-            <div className="flex justify-between items-center mb-1.5">
+            <div className="flex justify-between items-center min-h-[30px] mb-1">
               <span
-                className="text-label font-bold truncate pr-1"
+                className="text-label font-bold leading-tight pr-1"
                 style={{ color: "var(--gg-text-muted)" }}
               >
                 {card.label}

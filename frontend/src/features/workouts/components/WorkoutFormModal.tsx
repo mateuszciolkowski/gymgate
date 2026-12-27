@@ -11,6 +11,8 @@ import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, worko
 
 interface WorkoutFormModalProps {
   onClose: () => void;
+  /** Without a plan: to the ready plans. */
+  onOpenPlans: () => void;
   onSubmit: (data: {
     workoutName?: string;
     gymName?: string;
@@ -20,7 +22,7 @@ interface WorkoutFormModalProps {
   }) => void | Promise<void>;
 }
 
-export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
+export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutFormModalProps) {
   const today = localDayString(new Date());
   const [workoutName, setWorkoutName] = useState("");
   const { user } = useAuth();
@@ -139,9 +141,14 @@ export function WorkoutFormModal({ onClose, onSubmit }: WorkoutFormModalProps) {
 
         <div className="flex flex-col gap-2">
           {!active && favorites.length + others.length === 0 && (
-            <p className="text-[13px] m-0 text-center" style={{ color: "var(--gg-text-muted)" }}>
-              Nie masz jeszcze planu. Gotowe czekają w zakładce „Plany”.
-            </p>
+            <>
+              <p className="text-[13px] m-0 mt-1 text-center" style={{ color: "var(--gg-text-muted)" }}>
+                Nie masz jeszcze planu.
+              </p>
+              <Button variant="secondary" onClick={onOpenPlans}>
+                Zobacz gotowe plany
+              </Button>
+            </>
           )}
           {favorites.map((plan) => (
             <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />

@@ -7,11 +7,11 @@ describe("workout edit times", () => {
     expect(durationBetween("23:00", "01:00")).toBe(7200);
     expect(durationBetween("12:00", "12:00")).toBe(0);
   });
-  it("initial times default to 12:00 / 13:00", () => {
+  it("initial times: without a start 12:00 / 13:00, without a duration the end is the start", () => {
     expect(initialTimes(undefined, null)).toEqual({ start: "12:00", end: "13:00" });
     const created = new Date(2026, 10, 1, 9, 5);
     expect(initialTimes(created.toISOString(), 3900)).toEqual({ start: hhmm(created), end: "10:10" });
-    expect(initialTimes(created.toISOString(), null).end).toBe("13:00");
+    expect(initialTimes(created.toISOString(), null).end).toBe("09:05"); // no made-up duration
   });
   it("moves the date only when the day changes", () => {
     const iso = new Date(2026, 10, 1, 9, 30).toISOString();

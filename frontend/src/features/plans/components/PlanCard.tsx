@@ -200,7 +200,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
           {(!mine || today || !active) && (
             <div className="px-4 pt-1 pb-3.5">
               {!mine ? (
-                <Button size="lg" fullWidth onClick={onCopy}>Zacznij z tym planem</Button>
+                <Button size="lg" fullWidth data-tour="use" onClick={onCopy}>Zacznij z tym planem</Button>
               ) : today ? (
                 <Button size="lg" fullWidth data-testid="plan-start-today" disabled={starting} onClick={() => void start(today)}>
                   {programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}
@@ -221,6 +221,7 @@ export function PlanCard({ group, mine, active, isOpen, onToggle, workouts, exer
                   <button
                     type="button"
                     aria-expanded={shown}
+                    data-tour={mine ? undefined : "day"}
                     onClick={() => setOpenDay(shown ? null : d.id)}
                     className="gg-row flex-1 min-w-0 text-left bg-transparent border-none cursor-pointer py-2 pl-4 pr-2"
                     style={{ minHeight: 60 }}

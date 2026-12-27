@@ -32,7 +32,7 @@ import {
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { AdminPanel } from "@/features/admin";
-import { returnsToPanel, viewedUserId } from "@/utils/viewAs";
+import { returnsToPanel, VIEW_ENDED, viewedUserId } from "@/utils/viewAs";
 import { ViewBanner } from "./ViewBanner";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
@@ -114,7 +114,9 @@ export function AuthenticatedApp({
   } = useData();
   // "Zakończ" of a view as another person ends where it began.
   useEffect(() => {
-    if (returnsToPanel()) setScreen("admin");
+    const back = returnsToPanel();
+    if (back) setScreen("admin");
+    if (back === "ended") showToast(VIEW_ENDED);
   }, [setScreen]);
   useFeedbackQueue(isOnline, lastSync);
   useOfflinePhotos({
@@ -710,7 +712,7 @@ export function AuthenticatedApp({
   const tour = useTour(
     isLoading ? undefined : authUser?.id,
     {
-      place: screen === "home" || screen === "plans" ? screen : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : "other",
+      place: screen === "home" || screen === "plans" ? screen : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : screen === "plan-form" || (planner && screen === "plan-edit") ? "day" : screen === "plan-edit" ? "plan" : "other",
       finished: workouts.some((w) => w.status === "COMPLETED"),
       hasPlan: plans.some((p) => p.creatorUserId === authUser?.id),
       started: workouts.length > 0,
@@ -797,6 +799,11 @@ export function AuthenticatedApp({
       {isWorkoutFormOpen && (
         <WorkoutFormModal
           onClose={() => setIsWorkoutFormOpen(false)}
+          onOpenPlans={() => {
+            setIsWorkoutFormOpen(false);
+            keptState.set("plans.tab", "builtin");
+            changeTab("plans");
+          }}
           onSubmit={handleCreateWorkout}
         />
       )}

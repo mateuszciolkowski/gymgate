@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path, Rect } from "react-native-svg";
 import { bubbleTop, isTabStep, TOUR_TEXT, type TourStepId } from "@/domain/tour";
 import { cardShape, fonts, pwaBarlow, tabularNums, toBoxShadow, useTheme, type Theme } from "@/theme";
-import { Button, CardBand, tourNode } from "@/ui";
+import { Button, CardBand, revealTourTarget, tourNode, useBarClearance } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 
 /** Room between the button and the ring around it. */
@@ -61,14 +61,20 @@ export function TourOverlay({ step, count, last, onNext, onSkip }: Props) {
   const onTabs = isTabStep(step);
   const { title, text } = TOUR_TEXT[step];
   const shown = target !== null;
+  const clearance = useBarClearance();
 
   useEffect(() => {
     let on = true;
+    let revealed = false;
     const read = () => {
       const node = tourNode(step);
       if (!node) return setTarget(null);
       node.measureInWindow((x, y, w, h) => {
         if (!on) return;
+        if (!onTabs && h > 0 && !revealed && y + h > height - clearance) {
+          revealed = true;
+          revealTourTarget(step);
+        }
         const visible = w > 0 && h > 0 && y >= 0 && y + h <= height;
         setTarget((old) => {
           if (!visible) return null;
@@ -82,7 +88,7 @@ export function TourOverlay({ step, count, last, onNext, onSkip }: Props) {
       on = false;
       clearInterval(id);
     };
-  }, [step, height]);
+  }, [step, height, onTabs, clearance]);
 
   useEffect(() => {
     if (shown) AccessibilityInfo.announceForAccessibility(`${title}. ${text}`);

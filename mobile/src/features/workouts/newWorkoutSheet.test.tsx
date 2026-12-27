@@ -6,7 +6,7 @@ import { renderThemed } from "@/ui/testUtils";
 import { NewWorkoutSheet } from "./NewWorkoutSheet";
 
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
-const mockRouter = { replace: jest.fn(), back: jest.fn(), canGoBack: () => true };
+const mockRouter = { replace: jest.fn(), dismissTo: jest.fn(), back: jest.fn(), canGoBack: () => true };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
 jest.mock("react-native-keyboard-controller", () => ({ KeyboardAvoidingView: ({ children }: { children: unknown }) => children }));
@@ -76,5 +76,12 @@ describe("NewWorkoutSheet", () => {
     expect(screen.queryByTestId(`plan-option-${planId}`)).toBeNull();
     await fireEvent.press(screen.getByTestId("plans-show-others"));
     expect(screen.getByTestId(`plan-option-${planId}`)).toBeOnTheScreen();
+  });
+
+  it("without an own plan a button leads to the ready ones", async () => {
+    mockWorld.ctx = setupWorld().ctx;
+    await renderThemed(<NewWorkoutSheet />);
+    await fireEvent.press(screen.getByText("Zobacz gotowe plany"));
+    expect(mockRouter.dismissTo).toHaveBeenCalledWith("/plans");
   });
 });

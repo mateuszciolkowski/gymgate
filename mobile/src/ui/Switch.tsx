@@ -93,7 +93,7 @@ export function Switch({
       style={[
         styles.container,
         {
-          backgroundColor: checked ? mixHex(activeColor, 0.06, c.surface) : c.surface2,
+          backgroundColor: checked ? mixHex(activeColor, 0.06, c.surface) : c.surface,
           borderColor: checked ? activeColor : c.border,
         },
       ]}
@@ -111,7 +111,7 @@ export function Switch({
         ) : null}
         <View style={styles.texts}>
           <View style={styles.titleRow}>
-            <Text numberOfLines={1} style={[styles.label, { color: c.text }]}>
+            <Text style={[styles.label, { color: c.text }]}>
               {label}
             </Text>
             {badge ? (

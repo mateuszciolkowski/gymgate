@@ -416,7 +416,9 @@
    "seen": [
     "topic-plans",
     "plans",
-    "ready"
+    "ready",
+    "day",
+    "use"
    ],
    "expected": "create"
   },
@@ -438,6 +440,277 @@
    "expected": null
   },
   {
+   "name": "Plany: a workout of the ready plan",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready"
+   ],
+   "expected": "day"
+  },
+  {
+   "name": "Plany: take the plan",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day"
+   ],
+   "expected": "use"
+  },
+  {
+   "name": "Plany: back to Start at the end",
+   "context": {
+    "place": "plans",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create"
+   ],
+   "expected": "home"
+  },
+  {
+   "name": "Plany: an own plan, its first day",
+   "context": {
+    "place": "plan",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create"
+   ],
+   "expected": "newday"
+  },
+  {
+   "name": "Plany: exercises of the day",
+   "context": {
+    "place": "day",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create",
+    "newday"
+   ],
+   "expected": "pick"
+  },
+  {
+   "name": "Plany: save the day",
+   "context": {
+    "place": "day",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create",
+    "newday",
+    "pick"
+   ],
+   "expected": "save"
+  },
+  {
+   "name": "Plany: saved, days and exercises on one screen (a computer)",
+   "context": {
+    "place": "day",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create",
+    "newday",
+    "pick",
+    "save"
+   ],
+   "expected": "another"
+  },
+  {
+   "name": "Plany: back on the plan, the next day",
+   "context": {
+    "place": "plan",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create",
+    "newday",
+    "pick",
+    "save"
+   ],
+   "expected": "another"
+  },
+  {
+   "name": "Plany: the next day without hints",
+   "context": {
+    "place": "day",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-plans",
+    "plans",
+    "ready",
+    "day",
+    "use",
+    "create",
+    "newday",
+    "pick",
+    "save",
+    "another"
+   ],
+   "expected": null
+  },
+  {
+   "name": "Poznaj aplikację says nothing in a plan",
+   "context": {
+    "place": "plan",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "topic-app"
+   ],
+   "expected": null
+  },
+  {
+   "name": "a new account making its own plan",
+   "context": {
+    "place": "plan",
+    "finished": false,
+    "hasPlan": false,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home"
+   ],
+   "expected": "newday"
+  },
+  {
+   "name": "someone who knows the app makes a plan",
+   "context": {
+    "place": "plan",
+    "finished": true,
+    "hasPlan": true,
+    "started": true,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [],
+   "expected": null
+  },
+  {
+   "name": "skipped before these steps existed",
+   "context": {
+    "place": "plan",
+    "finished": false,
+    "hasPlan": true,
+    "started": false,
+    "active": false,
+    "exercises": 0,
+    "sets": 0
+   },
+   "seen": [
+    "plans",
+    "exercises",
+    "history",
+    "home",
+    "plan",
+    "start",
+    "train",
+    "add",
+    "set",
+    "finish"
+   ],
+   "expected": null
+  },
+  {
    "name": "Plany: over",
    "context": {
     "place": "plans",
@@ -452,7 +725,10 @@
     "topic-plans",
     "plans",
     "ready",
-    "create"
+    "day",
+    "use",
+    "create",
+    "home"
    ],
    "expected": null
   },
@@ -603,13 +879,29 @@
    "seen": [
     "topic-plans"
    ],
-   "count": "3 z 3",
-   "last": true
+   "count": "5 z 6",
+   "last": false
   },
   {
    "step": "train",
    "seen": [
     "topic-workout"
+   ],
+   "count": null,
+   "last": false
+  },
+  {
+   "step": "home",
+   "seen": [
+    "topic-plans"
+   ],
+   "count": "6 z 6",
+   "last": true
+  },
+  {
+   "step": "pick",
+   "seen": [
+    "topic-plans"
    ],
    "count": null,
    "last": false
