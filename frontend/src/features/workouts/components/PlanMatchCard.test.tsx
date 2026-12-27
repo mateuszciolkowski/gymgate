@@ -6,7 +6,7 @@ import { PlanMatchCard } from "./PlanMatchCard";
 
 const day = (programName: string, dayName: string, dayOrder: number): WorkoutPlan =>
   ({ id: `${programName}-${dayName}`, name: `${programName} - ${dayName}`, programId: programName, programName, dayName, dayOrder, creatorUserId: null, isPublic: true, isFavorite: false, items: [{ id: "i", exerciseId: "e", orderInPlan: 0, exercise: { name: `Ćwiczenie ${dayName}`, muscleGroups: ["CHEST"] } }] }) as unknown as WorkoutPlan;
-const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Mocne pośladki Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
+const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Dół Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
 const show = (own = plans) => {
   const props = { onChoose: vi.fn(), onOpenPlans: vi.fn(), onEmptyWorkout: vi.fn(), onDismiss: vi.fn() };
   render(<PlanMatchCard plans={own} exercises={[{ id: "e", name: "Ze zdjęciem", muscleGroups: ["CHEST"], photos: [{ id: "p", photoStage: "START", photoUrl: "a.jpeg" }] }, { id: "fly", name: "Rozpiętki na maszynie", muscleGroups: ["CHEST"] }] as unknown as Exercise[]} {...props} />);
@@ -64,7 +64,7 @@ describe("PlanMatchCard (ADR 100)", () => {
     REST.forEach(tap);
     tap("Pośladki");
     tap("Dalej");
-    expect(screen.getByRole("heading").textContent).toBe("Mocne pośladki Kobieta");
+    expect(screen.getByRole("heading").textContent).toBe("Dół Kobieta");
     tap("Zobacz też: FBW Kobieta");
     tap("Wybieram ten plan");
     expect(p.onChoose).toHaveBeenCalledWith(expect.objectContaining({ id: "FBW Kobieta-Trening A" }), null);

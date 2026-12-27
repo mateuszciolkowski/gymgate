@@ -454,7 +454,7 @@
     ]
    },
    "expected": [
-    "Mocne pośladki Kobieta 2 dni",
+    "Dół Kobieta 2 dni",
     "FBW Kobieta 2 dni"
    ]
   },
@@ -471,7 +471,7 @@
     ]
    },
    "expected": [
-    "Mocne pośladki Kobieta",
+    "Dół Kobieta",
     "FBW Kobieta"
    ]
   },
@@ -488,7 +488,7 @@
     ]
    },
    "expected": [
-    "Mocne pośladki Kobieta 4 dni",
+    "Dół Kobieta 4 dni",
     "Góra/dół Kobieta"
    ]
   },
@@ -505,7 +505,7 @@
     ]
    },
    "expected": [
-    "Mocne pośladki Kobieta 5 dni",
+    "Dół Kobieta 5 dni",
     "Push-pull-legs Kobieta 5 dni"
    ]
   },
@@ -522,7 +522,7 @@
     ]
    },
    "expected": [
-    "Mocne pośladki Kobieta 5 dni",
+    "Dół Kobieta 5 dni",
     "Push-pull-legs Kobieta 6 dni"
    ]
   },
@@ -669,11 +669,11 @@
    "week": "6 dni w tygodniu"
   },
   {
-   "name": "Mocne pośladki Kobieta 5 dni",
+   "name": "Dół Kobieta 5 dni",
    "week": "5 dni w tygodniu"
   },
   {
-   "name": "Mocne pośladki Kobieta",
+   "name": "Dół Kobieta",
    "week": "3 dni w tygodniu"
   },
   {

@@ -7,7 +7,7 @@ jest.mock("./queries", () => ({ useExercises: () => [{ id: "e", name: "Ze zdjęc
 
 const day = (programName: string, dayName: string, dayOrder: number): WorkoutPlan =>
   ({ id: `${programName}-${dayName}`, name: `${programName} - ${dayName}`, programId: programName, programName, dayName, dayOrder, creatorUserId: null, isPublic: true, isFavorite: false, items: [{ id: "i", exerciseId: "e", orderInPlan: 0, exercise: { name: `Ćwiczenie ${dayName}`, muscleGroups: ["CHEST"] } }] }) as unknown as WorkoutPlan;
-const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Mocne pośladki Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
+const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Dół Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
 const show = async (list = plans) => {
   const props = { onChoose: jest.fn(), onOpenPlans: jest.fn(), onEmptyWorkout: jest.fn(), onDismiss: jest.fn() };
   await renderThemed(<PlanMatchCard plans={list} {...props} />);
@@ -59,7 +59,7 @@ describe("PlanMatchCard (ADR 100)", () => {
   it("the second plan can be seen and chosen", async () => {
     const p = await show();
     await answer("start", "women", ...REST, "GLUTES", "next");
-    expect(screen.getByRole("header")).toHaveTextContent("Mocne pośladki Kobieta");
+    expect(screen.getByRole("header")).toHaveTextContent("Dół Kobieta");
     await answer("other", "choose");
     expect(p.onChoose).toHaveBeenCalledWith(expect.objectContaining({ id: "FBW Kobieta-Trening A" }), null);
   });

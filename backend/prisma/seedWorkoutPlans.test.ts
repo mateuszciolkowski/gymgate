@@ -39,7 +39,7 @@ describe("seedWorkoutPlans", () => {
     expect(["Mężczyzna", "Kobieta"].map((who) => ["FBW", "Góra/dół", "Push-pull-legs"].map((plan) => days(`${plan} ${who}`)))).toEqual(
       Array(2).fill([[2, 3, 4], [2, 3, 4, 5], [3, 4, 5, 6]]),
     );
-    expect(days("Mocne pośladki Kobieta")).toEqual([2, 3, 4, 5]);
+    expect(days("Dół Kobieta")).toEqual([2, 3, 4, 5]);
   });
 
   // The seed never runs on the shared database, so a plan that is only in the code is missing in production (ADR 115).
@@ -49,12 +49,12 @@ describe("seedWorkoutPlans", () => {
       .filter((d) => d.isDirectory())
       .map((d) => readFileSync(new URL(`${d.name}/migration.sql`, dir), "utf8"))
       .join("\n");
-    const first = ["FBW Mężczyzna", "Góra/dół Mężczyzna", "Push-pull-legs Mężczyzna", "FBW Kobieta", "Góra/dół Kobieta", "Mocne pośladki Kobieta"];
+    const first = ["FBW Mężczyzna", "Góra/dół Mężczyzna", "Push-pull-legs Mężczyzna", "FBW Kobieta", "Góra/dół Kobieta", "Dół Kobieta"];
     expect(planPrograms.map((p) => p.name).filter((name) => !first.includes(name) && !sql.includes(`'${name}'`))).toEqual([]);
   });
 
   it("the renamed plan keeps the id made from its old name", () => {
-    const id = builtinDays.find((d) => d.programName === "Mocne pośladki Kobieta")!.programId;
+    const id = builtinDays.find((d) => d.programName === "Dół Kobieta")!.programId;
     expect(id.replaceAll("-", "")).toBe(createHash("md5").update("gymgate-builtin-program:Pośladki i całe ciało Kobieta").digest("hex"));
   });
 

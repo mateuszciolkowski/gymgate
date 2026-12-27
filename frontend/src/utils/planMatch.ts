@@ -90,7 +90,7 @@ export function togglePart(parts: readonly FocusPart[] = [], part: FocusPart): F
 
 type PlanKind = "fbw" | "split" | "ppl" | "glutes";
 
-const PLAN_NAMES: Record<PlanKind, string> = { fbw: "FBW", split: "Góra/dół", ppl: "Push-pull-legs", glutes: "Mocne pośladki" };
+const PLAN_NAMES: Record<PlanKind, string> = { fbw: "FBW", split: "Góra/dół", ppl: "Push-pull-legs", glutes: "Dół" };
 
 /** Days a week of each plan's variants (ADR 113, 115); the first is the base plan, whose name has no number. */
 const VARIANTS: Record<PlanKind, readonly number[]> = { fbw: [3, 2, 4], split: [4, 2, 3, 5], ppl: [3, 4, 5, 6], glutes: [3, 2, 4, 5] };

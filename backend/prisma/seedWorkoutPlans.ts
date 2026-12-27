@@ -311,12 +311,12 @@ const basePrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Mocne pośladki Kobieta",
+    name: "Dół Kobieta",
     audience: "FEMALE",
     days: [
       {
         name: "Dzień 1",
-        shortName: "Pośladki Dzień 1",
+        shortName: "Dół Dzień 1",
         exercises: [
           "Hip thrust ze sztangą",
           "Przysiady bułgarskie",
@@ -329,7 +329,7 @@ const basePrograms: PlanProgram[] = [
       },
       {
         name: "Dzień 2",
-        shortName: "Pośladki Dzień 2",
+        shortName: "Dół Dzień 2",
         exercises: [
           "Martwy ciąg rumuński",
           "Step up",
@@ -342,7 +342,7 @@ const basePrograms: PlanProgram[] = [
       },
       {
         name: "Dzień 3",
-        shortName: "Pośladki Dzień 3",
+        shortName: "Dół Dzień 3",
         exercises: [
           "Wypychanie nóg na suwnicy",
           "Glute bridge",
@@ -574,13 +574,13 @@ const variantPrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Mocne pośladki Kobieta 2 dni",
+    name: "Dół Kobieta 2 dni",
     audience: "FEMALE",
     days: [
-      baseDay("Mocne pośladki Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 1"),
       {
         name: "Dzień 2",
-        shortName: "Pośladki Dzień 2",
+        shortName: "Dół Dzień 2",
         exercises: [
           "Martwy ciąg rumuński",
           "Wypychanie nóg na suwnicy",
@@ -594,15 +594,15 @@ const variantPrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Mocne pośladki Kobieta 4 dni",
+    name: "Dół Kobieta 4 dni",
     audience: "FEMALE",
     days: [
-      baseDay("Mocne pośladki Kobieta", "Dzień 1"),
-      baseDay("Mocne pośladki Kobieta", "Dzień 2"),
-      baseDay("Mocne pośladki Kobieta", "Dzień 3"),
+      baseDay("Dół Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 2"),
+      baseDay("Dół Kobieta", "Dzień 3"),
       {
         name: "Dzień 4",
-        shortName: "Pośladki Dzień 4",
+        shortName: "Dół Dzień 4",
         exercises: [
           "Przysiady ze sztangą na plecach",
           "Martwy ciąg jednonóż",
@@ -827,15 +827,15 @@ const variantPrograms: PlanProgram[] = [
     ],
   },
   {
-    name: "Mocne pośladki Kobieta 5 dni",
+    name: "Dół Kobieta 5 dni",
     audience: "FEMALE",
     days: [
-      baseDay("Mocne pośladki Kobieta", "Dzień 1"),
-      baseDay("Mocne pośladki Kobieta", "Dzień 2"),
-      baseDay("Mocne pośladki Kobieta", "Dzień 3"),
+      baseDay("Dół Kobieta", "Dzień 1"),
+      baseDay("Dół Kobieta", "Dzień 2"),
+      baseDay("Dół Kobieta", "Dzień 3"),
       {
         name: "Dzień 4",
-        shortName: "Pośladki Dzień 4",
+        shortName: "Dół Dzień 4",
         exercises: [
           "Przysiady ze sztangą na plecach",
           "Martwy ciąg jednonóż",
@@ -848,7 +848,7 @@ const variantPrograms: PlanProgram[] = [
       },
       {
         name: "Dzień 5",
-        shortName: "Pośladki Dzień 5",
+        shortName: "Dół Dzień 5",
         exercises: [
           "Wykroki z hantlami",
           "Wznosy tułowia na ławce rzymskiej",
@@ -869,7 +869,7 @@ export const planPrograms: PlanProgram[] = [...basePrograms, ...variantPrograms]
 /** The day rows of all plans, in order. Same programId rule as migration 20261220150000_add_plan_days (md5 of the name read as a UUID). */
 export const builtinDays = planPrograms.flatMap((program) => {
   // The plan had another name when its id was made (ADR 115); the id must stay.
-  const idName = program.name.replace("Mocne pośladki", "Pośladki i całe ciało");
+  const idName = program.name.replace(/^Dół/, "Pośladki i całe ciało");
   const hex = createHash("md5").update(`gymgate-builtin-program:${idName}`).digest("hex");
   const programId = `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
   return program.days.map((day, dayOrder) => ({
