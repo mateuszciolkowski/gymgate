@@ -18,10 +18,12 @@ interface Props {
   onChoose: (firstDay: WorkoutPlan) => void;
   onOpenPlans: () => void;
   onEmptyWorkout: () => void;
+  /** "Pomiń" (#578): Start proposes no plan any more. */
+  onDismiss: () => void;
 }
 
 /** Start without an own plan (ADR 100, PWA PlanMatchCard): a few questions, one tap each, then the built-in plan that fits and a second one. */
-export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: Props) {
+export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, onDismiss }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [answers, setAnswers] = useState<PlanAnswers>({});
@@ -71,6 +73,9 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout }: 
           ) : null}
           <Button variant="ghost" testID="plan-match-empty" onPress={onEmptyWorkout}>
             Pusty trening
+          </Button>
+          <Button variant="ghost" testID="plan-match-dismiss" onPress={onDismiss}>
+            Pomiń
           </Button>
         </View>
       </>

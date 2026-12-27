@@ -3,22 +3,22 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { Button } from "@/components/ui";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
+import { ArticleCard } from "@/features/knowledge";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
 import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
+import { formatNumber } from "@/utils/numberFormat";
 import { exercisesWord } from "@/utils/plural";
 import { setupDue, setupStorageKey } from "@/utils/firstSetup";
-import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
+import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit } from "@/utils/weightUnitStore";
-import { summaryStats } from "@/utils/summaryStats";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
 import { FirstSetupCard } from "./FirstSetupCard";
+import { planMatchSkipKey } from "@/utils/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
-import { SummaryStatsCard } from "./SummaryStatsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
-import { useStatsUnit } from "@/utils/weightUnitStore";
 
 interface HomeScreenProps {
   onSelectWorkout: (workoutId: string) => void;
@@ -29,6 +29,9 @@ interface HomeScreenProps {
   onChoosePlan: (firstDay: WorkoutPlan) => Promise<boolean>;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
+  /** An article of the knowledge base (ADR 112), and the list of all of them. */
+  onOpenArticle: (id: string) => void;
+  onOpenKnowledge: () => void;
   /** "Twój plan się zmienił" (ADR 079). */
   coachNews?: ReactNode;
 }
@@ -64,20 +67,16 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
  * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then the
- * achievements with today's weight and up to two quiet hints from the user's own data. The app's HomeScreen shows the same.
+ * weight entry when today's is missing, up to two quiet hints from the user's own data and one article to read (ADR 112). The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, coachNews }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
   const [weighing, setWeighing] = useState(false);
   const weightLog = useMemo(() => parseBodyWeights(user?.bodyWeights), [user?.bodyWeights]);
   const tracking = loadWeightTracking(weightLog.length > 0);
-  const unit = useStatsUnit();
-  const stats = useMemo(
-    () => summaryStats(workouts, new Date(), { goals: user?.weeklyGoals ?? deviceGoals(), bodyWeights: weightLog, unit }),
-    [workouts, user?.weeklyGoals, weightLog, unit],
-  );
+  const lastKg = weightOn(weightLog, today)?.kg ?? null;
   const draft = workouts.find((w) => w.status === "DRAFT");
   const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
@@ -91,7 +90,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     () => activeGroup(ownPlans, user?.activePlanKey),
     [ownPlans, user?.activePlanKey],
   );
-  const [, settingsAnswered] = useReducer((n: number) => n + 1, 0);
+  // An answer kept on the device changes what Start shows.
+  const [, flagSaved] = useReducer((n: number) => n + 1, 0);
+  const skipKey = planMatchSkipKey(user?.id ?? "");
   const setupKey = setupStorageKey(user?.id ?? "");
   const recommendedId = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommendedId) ?? null) : (quick[0] ?? null);
@@ -143,7 +144,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           <FirstSetupCard
             onDone={() => {
               saveDeviceFlag(setupKey);
-              settingsAnswered();
+              flagSaved();
             }}
           />
         </div>
@@ -152,8 +153,11 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
         </section>
       ) : ownPlans.length === 0 || choosing ? (
-        <div className="mb-6">
-          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} />
+        !loadDeviceFlag(skipKey) && <div className="mb-6">
+          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} onDismiss={() => {
+            saveDeviceFlag(skipKey);
+            flagSaved();
+          }} />
         </div>
       ) : (
         <>
@@ -183,29 +187,32 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
       </div>
 
       <div>
-      <section data-testid="achievements">
-        <div className={sectionLabel} style={{ color: "var(--gg-text-sub)" }}>
-          Twoje osiągnięcia
-        </div>
-        <SummaryStatsCard
-          stats={stats}
-          tracking={tracking}
-          weightDue={!weightLog.some((e) => e.date === today)}
-          onAddWeight={() => setWeighing(true)}
-        />
-        {dip && (
-          <div data-testid="dip-note" className="flex items-start gap-3 rounded-2xl px-4 py-3.5 mb-5 -mt-2" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-strong)", color: "var(--gg-text)" }}>
-            <svg className="gg-icon shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="M3 7l6.5 6.5 4-4L21 17" />
-              <path d="M15 17h6v-6" />
-            </svg>
-            <div className="min-w-0">
-              <div className="text-[14px] font-bold">{dip.title}</div>
-              <div className="text-[13px] leading-5 mt-0.5">{dip.detail}</div>
-            </div>
+      {tracking && !weightLog.some((e) => e.date === today) && (
+        <button
+          type="button"
+          data-testid="weight-due"
+          onClick={() => setWeighing(true)}
+          className="gg-card gg-look-card w-full min-h-14 px-4 py-3 mb-5 flex items-center justify-between gap-3 text-left cursor-pointer transition-transform active:scale-[0.99]"
+        >
+          <span className="min-w-0">
+            <span className="block text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>Dzisiejsza waga</span>
+            {lastKg && <span className="block text-[12px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>Ostatnio {formatNumber(lastKg)} kg</span>}
+          </span>
+          <span className="shrink-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Dodaj</span>
+        </button>
+      )}
+      {dip && (
+        <div data-testid="dip-note" className="flex items-start gap-3 rounded-2xl px-4 py-3.5 mb-5" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-strong)", color: "var(--gg-text)" }}>
+          <svg className="gg-icon shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M3 7l6.5 6.5 4-4L21 17" />
+            <path d="M15 17h6v-6" />
+          </svg>
+          <div className="min-w-0">
+            <div className="text-[14px] font-bold">{dip.title}</div>
+            <div className="text-[13px] leading-5 mt-0.5">{dip.detail}</div>
           </div>
-        )}
-      </section>
+        </div>
+      )}
       {weighing && (
         <BodyWeightDialog
           initialKg={weightOn(weightLog, today)?.kg ?? null}
@@ -218,7 +225,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
       )}
 
       {hints.length > 0 && (
-        <section className="flex flex-col gap-2" data-testid="home-hints">
+        <section className="flex flex-col gap-2 mb-5" data-testid="home-hints">
           <div className={sectionLabel} style={{ color: "var(--gg-text-sub)", marginBottom: 0 }}>
             Podpowiedzi
             {active && nextPlan && <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {dayTitle(nextPlan)}</span>}
@@ -235,6 +242,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           ))}
         </section>
       )}
+      <ArticleCard onOpen={onOpenArticle} onOpenAll={onOpenKnowledge} />
       </div>
       </div>
     </div>

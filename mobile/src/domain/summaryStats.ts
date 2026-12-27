@@ -49,8 +49,8 @@ export const SUMMARY_STAT_NAMES: Record<SummaryStatId, string> = {
 };
 
 export const SUMMARY_STATS_COUNT = 3;
-/** Without "Waga" (ADR 061): with tracking it is appended by `cardStats`, without it only an explicit pick shows it. */
-export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "weekStreak", "workoutsThisYear"];
+/** Not what Statystyki shows right below: the streak and the year (ADR 112). Without "Waga" (ADR 061): with tracking it is appended by `cardStats`, without it only an explicit pick shows it. */
+export const DEFAULT_SUMMARY_STATS: SummaryStatId[] = ["weekThisGoal", "recordsThisMonth", "lastRecord"];
 export const SUMMARY_STATS_STORAGE_KEY = "gymgate-summary-stats";
 /** Set once the saved choice went through `migrateSummaryStats` on this device. */
 export const SUMMARY_STATS_MIGRATED_KEY = "gymgate-summary-stats-migrated";

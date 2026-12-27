@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { saveProgressionSettings, saveWeightTracking } from "@/utils/progressionStore";
+import { ARTICLES, articleReadKey } from "@/utils/articles";
+import { saveDeviceFlag, saveProgressionSettings, saveWeightTracking } from "@/utils/progressionStore";
 import { DEFAULT_PROGRESSION } from "@/utils/progression";
 import fixture from "../../../../../shared/parity/homeHints.json";
 import { HomeScreen } from "./HomeScreen";
@@ -13,108 +14,60 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
 };
 
-const tile = () => screen.getByTestId("summary-stat-bodyWeight");
-
-describe("HomeScreen: Waga tile (ADR 038, 053)", () => {
+describe("HomeScreen: today's weight and an article (ADR 112)", () => {
   beforeEach(() => {
-    saveWeightTracking(true);
-    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date(2026, 11, 18, 10));
     auth.save.mockReset().mockResolvedValue(undefined);
-    auth.bodyWeights = null;
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
     data.workouts = [];
     data.plans = [];
   });
   afterEach(() => {
     cleanup();
     localStorage.clear();
+    auth.bodyWeights = null;
     vi.useRealTimers();
   });
 
-  it("is the third tile; the separate button and the yearly tile are gone", () => {
+  it("no weight today: one row opens the entry; the achievements are in Statystyki", () => {
     renderHome();
-    expect(screen.getAllByTestId(/^summary-stat-/).map((el) => el.dataset.testid)).toEqual([
-      "summary-stat-weekThisGoal",
-      "summary-stat-weekStreak",
-      "summary-stat-bodyWeight",
-    ]);
-    expect(screen.queryByTestId("body-weight-card")).toBeNull();
-    expect(screen.queryByText("Ten rok")).toBeNull();
-    expect(screen.queryByText("Historia")).toBeNull();
-  });
-
-  it("no weight yet: Dodaj / dzisiejszą wagę", () => {
-    renderHome();
-    expect(tile().textContent).toBe("+WagaDodajdzisiejszą wagę");
-  });
-
-  it("weight logged today: the kg and dziś", () => {
-    auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
-    renderHome();
-    expect(tile().textContent).toBe("+Waga82,4 kgdziś");
-  });
-
-  it("older weight: the last kg and its day", () => {
-    auth.bodyWeights = [{ date: "2026-12-01", kg: 83 }, { date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    expect(tile().textContent).toBe("+Waga82,4 kgostatnio 17 gru");
-  });
-
-  it("tapping the tile opens the entry prefilled with the last weight and saves today's kg", () => {
-    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    fireEvent.click(tile());
-    const dialog = within(screen.getByRole("dialog"));
-    expect((dialog.getByLabelText("Waga w kg") as HTMLInputElement).value).toBe("82,4");
-    fireEvent.change(dialog.getByLabelText("Waga w kg"), { target: { value: "82,1" } });
-    fireEvent.click(dialog.getByText("Zapisz"));
-    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.1 });
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
-  it("the same weight as last time can be saved for today (the weight holds)", () => {
-    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    fireEvent.click(tile());
+    expect(screen.queryByText("Twoje osiągnięcia")).toBeNull();
+    expect(screen.getByTestId("weight-due").textContent).toBe("Dzisiejsza wagaOstatnio 82,4 kgDodaj");
+    fireEvent.click(screen.getByTestId("weight-due"));
     fireEvent.click(within(screen.getByRole("dialog")).getByText("Zapisz"));
     expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.4 });
   });
 
-  it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", () => {
-    saveWeightTracking(false);
-    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
-    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
-    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
-    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeTruthy();
-    expect(screen.getByText("Waga ciała")).toBeTruthy();
-  });
-
-  it("tracking on: Waga stays third, the picker picks the other two", () => {
-    renderHome();
-    fireEvent.click(screen.getByTestId("summary-stat-weekThisGoal"));
-    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeTruthy();
-    expect(screen.queryByText("Waga ciała")).toBeNull();
-  });
-
-  it("no entry today: no extra button, the Waga tile is highlighted and opens the entry; not once logged (ADR 061)", () => {
-    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
-    renderHome();
-    expect(screen.getAllByRole("button", { name: /Waga/ })).toEqual([tile()]);
-    expect(tile().dataset.due).toBe("true");
-    fireEvent.click(tile());
-    expect(screen.getByRole("dialog")).toBeTruthy();
-    cleanup();
+  it("weight logged today, or tracking off: no row", () => {
     auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
     renderHome();
-    expect(tile().dataset.due).toBeUndefined();
+    expect(screen.queryByTestId("weight-due")).toBeNull();
+    cleanup();
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 82.4 }];
+    saveWeightTracking(false);
+    renderHome();
+    expect(screen.queryByTestId("weight-due")).toBeNull();
+  });
+
+  it("proposes the first article not read yet, and none once all are read", () => {
+    saveDeviceFlag(articleReadKey(ARTICLES[0].id));
+    const p = renderHome();
+    const card = within(screen.getByTestId("article-card"));
+    fireEvent.click(card.getByText(ARTICLES[1].title));
+    expect(p.onOpenArticle).toHaveBeenCalledWith(ARTICLES[1].id);
+    fireEvent.click(card.getByText("Wszystkie artykuły"));
+    expect(p.onOpenKnowledge).toHaveBeenCalled();
+    cleanup();
+    for (const a of ARTICLES) saveDeviceFlag(articleReadKey(a.id));
+    renderHome();
+    expect(screen.queryByTestId("article-card")).toBeNull();
   });
 });
 
@@ -181,10 +134,9 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.queryByTestId("home-hints")).toBeNull();
   });
 
-  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
+  it("a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
     data.workouts = fixture.dip[0].workouts as never;
     renderHome();
-    expect(within(screen.getByTestId("achievements")).getByText("Twoje osiągnięcia")).toBeTruthy();
     expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżąc75 kg, wcześniej 80 kg.");
     expect(screen.getByTestId("dip-note").outerHTML).not.toContain("--gg-error"); // not an error of the app (ADR 088)
     expect(screen.getByTestId("dip-note").getAttribute("style")).toContain("var(--gg-surface2)"); // stands out from the cards (#511, ADR 096)
@@ -198,7 +150,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
 describe("HomeScreen: a new user (ADR 100)", () => {
   const builtIn = { ...plan("b1", "FBW Mężczyzna - Trening A", false), creatorUserId: null, programId: "fbw", programName: "FBW Mężczyzna", dayName: "Trening A", dayOrder: 0 };
   const own = { ...builtIn, id: "o1", creatorUserId: "u1", programId: "own" };
-  const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "2–3 dni", "Całe ciało po równo", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
+  const chooseFbw = () => ["Dobierz plan", "Męski", "Dopiero zaczynam", "3 dni", "Całe ciało po równo", "Wybieram ten plan"].forEach((name) => fireEvent.click(screen.getByRole("button", { name })));
   beforeEach(() => {
     localStorage.clear();
     data.workouts = [];
@@ -243,6 +195,15 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     renderHome();
     expect(screen.getByTestId("plan-match")).toBeTruthy();
   });
+
+  it("'Pomiń' ends the proposals for good: no plan card and no plan to set (#578)", () => {
+    renderHome();
+    fireEvent.click(screen.getByRole("button", { name: "Pomiń" }));
+    expect(screen.queryByTestId("plan-match")).toBeNull();
+    cleanup();
+    renderHome();
+    for (const id of ["plan-match", "active-plan", "active-plan-hint", "quick-start"]) expect(screen.queryByTestId(id)).toBeNull();
+  });
 });
 
 describe("HomeScreen: active plan (ADR 067)", () => {
@@ -269,13 +230,13 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = null;
   });
 
-  it("the day after the last done has the one big button above the achievements, the plan's other days follow; each starts its day (ADR 076)", () => {
+  it("the day after the last done has the one big button above the rest, the plan's other days follow; each starts its day (ADR 076)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1 ćwiczenie/);
     expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull"]);
-    expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("achievements"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("article-card"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
     fireEvent.click(section.getByText("Pull"));

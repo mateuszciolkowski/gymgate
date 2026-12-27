@@ -11,6 +11,7 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
+import { planFamilies, shownVariant, type PlanFamily } from "@/utils/planFamilies";
 import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -70,7 +71,7 @@ interface CopyPlanModalProps {
   onClose: () => void;
 }
 
-/** "Zacznij z tym planem" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
+/** "Dodaj do moich planów" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
 function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: CopyPlanModalProps) {
   const [name, setName] = useState(() => (dayNames ? programCopyName(templateName, dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
@@ -90,7 +91,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
   };
 
   return (
-    <Modal isOpen onClose={onClose} title="Zacznij z tym planem" maxWidth="sm">
+    <Modal isOpen onClose={onClose} title="Dodaj do moich planów" maxWidth="sm">
       <form
         className="flex flex-col gap-4"
         onSubmit={(e) => {
@@ -99,7 +100,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
         }}
       >
         <p className="text-[13px] m-0" style={{ color: "var(--gg-text-sub)" }}>
-          Plan trafi do „Moje”. Trenujesz na nim i możesz go zmieniać pod siebie.
+          Powstanie Twój własny plan na podstawie tego. Zmienisz w nim, co chcesz, a gotowy zostanie bez zmian.
         </p>
         <FormField label="Nazwa planu" error={error}>
           <TextField
@@ -113,7 +114,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
           />
         </FormField>
         <Button type="submit" fullWidth disabled={busy}>
-          {busy ? "Tworzenie…" : "Utwórz plan"}
+          {busy ? "Dodaję…" : "Dodaj plan"}
         </Button>
       </form>
     </Modal>
@@ -133,6 +134,8 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const topRef = useRef<HTMLDivElement>(null);
   const [audience, setAudience] = useKeptState<AudienceFilter>("plans.audience", "all");
   /** The built-in plan being copied: one plan, or every day of a plan with days (ADR 065). */
+  /** The variant shown on a ready plan with several (ADR 113), by the plan's family key. */
+  const [variants, setVariants] = useState<Record<string, string>>({});
   const [copyFrom, setCopyFrom] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [newPlanOpen, setNewPlanOpen] = useState(false);
 
@@ -152,11 +155,11 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
   const tabs: { id: PlanTab; label: string }[] = [
     { id: "mine", label: `Moje · ${groupPlanDays(tabPlans.mine).length}` },
-    { id: "builtin", label: `Gotowe · ${groupPlanDays(tabPlans.builtin).length}` },
+    { id: "builtin", label: `Gotowe · ${planFamilies(groupPlanDays(tabPlans.builtin)).length}` },
   ];
 
   // Hidden tools must not filter: a search typed on a long list does not hide plans on a short one.
-  const toolsShown = planToolsShown(groupPlanDays(tabPlans[activeTab]).length);
+  const toolsShown = planToolsShown((activeTab === "mine" ? groupPlanDays(tabPlans.mine) : planFamilies(groupPlanDays(tabPlans.builtin))).length);
   const searchText = toolsShown ? search : "";
 
   const sortFn = (a: WorkoutPlan, b: WorkoutPlan) => {
@@ -173,7 +176,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   const activeKey = user?.activePlanKey ?? null;
   const mine = activeTab === "mine";
   const groups = groupPlanDays(visiblePlans).filter((g) => g.days.some(matches));
-  const shelf = mine ? shelfOrder(groups, activeKey) : groups;
+  const shelf: PlanFamily<WorkoutPlan>[] = mine ? shelfOrder(groups, activeKey).map((g) => ({ key: g.key, name: g.name, variants: [g] })) : planFamilies(groups);
   const open = openPlans(shelf.map((g) => g.key), mine ? activeKey : null, pickedPlan);
 
   /** The star of a whole plan (ADR 067): a favourite plan loses it on every day, else every day gets it. */
@@ -276,17 +279,20 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
         </div>
       ) : (
         <div className="flex flex-col gap-3">
-          {shelf.map((g) => {
+          {shelf.map((family) => {
+            const g = shownVariant(family, variants[family.key]);
             const active = mine && g.key === activeKey;
-            const isOpen = open.includes(g.key);
+            const isOpen = open.includes(family.key);
             return (
               <PlanCard
-                key={g.key}
+                key={family.key}
                 group={g}
+                family={family}
+                onVariant={(key) => setVariants({ ...variants, [family.key]: key })}
                 mine={mine}
                 active={active}
                 isOpen={isOpen}
-                onToggle={active ? undefined : () => setPickedPlan(isOpen ? null : g.key)}
+                onToggle={active ? undefined : () => setPickedPlan(isOpen ? null : family.key)}
                 workouts={workouts}
                 exercisesById={exercisesById}
                 canEdit={mine || !!user?.isAdmin}

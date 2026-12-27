@@ -144,7 +144,7 @@ Deletes a plan (cascades `WorkoutPlanItem`). Related `Workout.workoutPlanId` is 
 Creates a private copy of a visible plan (built-in, own, or another user's public).
 Copy name: `<original> (kopia)` or `<original> (kopia N)` on conflict.
 
-**Body (optional, #402):** `{ name?: string, programId?: string, programName?: string | null }` — `name` 3-100 chars, trimmed; the copy gets this name ("Zacznij z tym planem" from a built-in plan, ADR 058, ADR 065). A plan with days is copied day by day: the client sends one request per day with the same new `programId` (a group key of 1-64 chars; clients send a UUID) and `programName`; each copy keeps its source's `dayName` and `dayOrder`. Without `programId` the copy has no day fields.
+**Body (optional, #402):** `{ name?: string, programId?: string, programName?: string | null }` — `name` 3-100 chars, trimmed; the copy gets this name ("Dodaj do moich planów" from a built-in plan, ADR 058, ADR 065). A plan with days is copied day by day: the client sends one request per day with the same new `programId` (a group key of 1-64 chars; clients send a UUID) and `programName`; each copy keeps its source's `dayName` and `dayOrder`. Without `programId` the copy has no day fields.
 
 **Response (201):** `{ success: true, data: WorkoutPlan }` — `isPublic=false`, `creatorUserId=<userId>`.
 

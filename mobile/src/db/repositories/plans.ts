@@ -335,13 +335,13 @@ export function deletePlanRows(tx: Db, id: string): void {
   tx.delete(plans).where(eq(plans.id, id)).run();
 }
 
-/** Private copy named `chosenName` ("Zacznij z tym planem", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
+/** Private copy named `chosenName` ("Dodaj do moich planów", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
 export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): WorkoutPlan {
   return act(ctx, (tx, at) => copyPlan(tx, ctx, at, sourceId, chosenName));
 }
 
 /**
- * "Zacznij z tym planem" on a plan with days (ADR 065): every day copied into one new plan `programName`, each named
+ * "Dodaj do moich planów" on a plan with days (ADR 065): every day copied into one new plan `programName`, each named
  * "<programName> - <day>" and keeping its day name and order. One transaction: all days or none. `programId`: an own plan
  * that is missing these days.
  */

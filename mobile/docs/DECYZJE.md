@@ -464,3 +464,9 @@ Format: numer, data, decyzja, powód, skutek.
 **D-156 (2026-12-26) Reszta panelu admina tylko w PWA (ADR 110).** Podgląd aplikacji jak dana osoba, konta i wspólne siłownie są w przeglądarce (jak D-153). Apka nie wymaga zmian: osoba z zablokowanym kontem dostaje przy logowaniu komunikat z serwera, a otwarta sesja się kończy.
 
 **D-157 (2026-12-27) Samouczek planów prowadzi po każdym dotknięciu (ADR 111) i drugi przegląd aplikacji.** Oba klienty: podpowiedzi przy treningu z planu, „Zacznij z tym planem” i na ekranach własnego planu; „Nowy trening” bez planu ma przycisk „Zobacz gotowe plany”; edycja zakończonego treningu nie dopisuje czasu, którego nikt nie podał. Tylko PWA: zapis w podglądzie „jak dana osoba” jest odrzucany z komunikatem (podgląd jest tylko w PWA, D-156), a nazwy i kafelki mieszczą się na ekranie 320 px.
+
+**D-158 (2026-12-27) Start tylko z tym, co pomaga dziś, i „Wiedza o treningu” (ADR 112).** Oba klienty: „Twoje osiągnięcia” są w Statystykach, o wagę Start pyta jednym wierszem, gdy jej dziś brakuje, ankietę o plan można pominąć, a karta „Warto wiedzieć” proponuje nieprzeczytany artykuł. Teksty są w kodzie (`articles.ts`), więc działają offline.
+
+**D-159 (2026-12-27) Gotowe plany w wariantach dni (ADR 113) i jaśniejszy przycisk.** Oba klienty: jedna karta z wyborem „Ile dni w tygodniu”, ankieta pyta o 2, 3, 4 albo 5–6 dni, przycisk brzmi „Dodaj do moich planów”. Starsza apka pokaże warianty jako osobne plany.
+
+**D-160 (2026-12-27) Rekordy w Historii w jednej linii (#576).** Oba klienty: pod treningiem jest medal i „Rekord: X” albo „3 rekordy: X, Y, Z”, ucięte na końcu, zamiast pigułki i osobnej linii z nazwami.

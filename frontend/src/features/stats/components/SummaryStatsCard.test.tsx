@@ -19,18 +19,18 @@ describe("SummaryStatsCard", () => {
 
   it("shows the default three stats with their values; Waga third only with weight tracking (ADR 053)", () => {
     const first = card(true);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-bodyWeight"]);
     first.unmount();
     card(false);
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-workoutsThisYear"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-lastRecord"]);
     expect(screen.getByTestId("summary-stat-weekThisGoal").textContent).toBe("Ten tydzień1/3treningi");
   });
 
   it("picks exactly 3 in tap order, saves them on the device", () => {
     card(false);
-    fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
+    fireEvent.click(screen.getByTestId("summary-stat-recordsThisMonth"));
     const done = screen.getByText("Gotowe").closest("button") as HTMLButtonElement;
-    for (const label of ["Treningi w tym tygodniu", "Seria tygodni", "Treningi w tym roku"]) fireEvent.click(option(label));
+    for (const label of ["Treningi w tym tygodniu", "Rekordy w tym miesiącu", "Ostatni rekord"]) fireEvent.click(option(label));
     expect(done.disabled).toBe(true);
     expect(option("Czas w tym miesiącu").textContent).toContain("1 h");
     fireEvent.click(option("Ostatni trening"));
@@ -88,11 +88,11 @@ describe("SummaryStatsCard", () => {
   it("without tracking Waga is an optional pick that opens the entry (ADR 061)", () => {
     const onAddWeight = vi.fn();
     card(false, { onAddWeight });
-    fireEvent.click(screen.getByTestId("summary-stat-weekStreak"));
-    fireEvent.click(option("Treningi w tym roku"));
+    fireEvent.click(screen.getByTestId("summary-stat-recordsThisMonth"));
+    fireEvent.click(option("Ostatni rekord"));
     fireEvent.click(option("Waga ciała"));
     fireEvent.click(screen.getByText("Gotowe"));
-    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-weekStreak", "summary-stat-bodyWeight"]);
+    expect(slots()).toEqual(["summary-stat-weekThisGoal", "summary-stat-recordsThisMonth", "summary-stat-bodyWeight"]);
     expect(screen.getByTestId("summary-stat-bodyWeight").dataset.due).toBeUndefined();
     fireEvent.click(screen.getByTestId("summary-stat-bodyWeight"));
     expect(onAddWeight).toHaveBeenCalledTimes(1);

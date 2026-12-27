@@ -71,7 +71,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 062 | ["Twoje osiągnięcia" on Start: achievement stats and a gentle note on a drop](062-start-achievements.md) |
 | 063 | [The second tab is "Historia" with "Treningi | Statystyki", and the workout list has filters](063-historia-tab-and-filters.md) (partly supersedes 057) |
 | 064 | ["Ostatnie sesje" of an exercise is a month timeline](064-exercise-session-timeline.md) |
-| 065 | [Plans with days](065-plans-with-days.md) (the copy button of 058 reads "Zacznij z tym planem") |
+| 065 | [Plans with days](065-plans-with-days.md) (the copy button of 058 reads "Dodaj do moich planów" since 113) |
 | 066 | [The workout list has no visible "Historia" title](066-history-list-without-title.md) (partly supersedes 063) |
 | 067 | [Active plan, recommended day and whole-plan favourites](067-active-plan.md) |
 | 068 | [A plan with days is edited on its own screen](068-plan-edit-screen.md) (the card of 065/067 loses its day actions) |
@@ -118,8 +118,10 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 109 | [A Workout in Progress Shows One Exercise, the Others Are Tabs](109-one-exercise-on-the-screen.md) (supersedes part of 080 and 090) |
 | 110 | [The Admin Sees the App as a Person and Looks After Accounts](110-admin-accounts-and-view.md) (partly supersedes 107) |
 | 111 | [The Plans Tutorial Says What to Do After Every Tap](111-plans-tutorial-every-tap.md) (extends 100) |
+| 112 | [Start Shows Only What Helps Today; Achievements Move to Statystyki, Articles Come In](112-start-shows-only-what-helps.md) (partly supersedes 056, 061, 062, 100) |
+| 113 | [A Ready Plan Comes in Variants by the Number of Days](113-ready-plans-in-variants.md) (extends 099 and 100) |
 
-Next free number: 111
+Next free number: 114
 
 ---
 
@@ -199,7 +201,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 062 | [„Twoje osiągnięcia” na Start: statystyki osiągnięć i łagodna notka przy spadku](062-start-achievements.md) |
 | 063 | [Druga zakładka to „Historia” z „Treningi | Statystyki”, a lista treningów ma filtry](063-historia-tab-and-filters.md) (częściowo zastępuje 057) |
 | 064 | [„Ostatnie sesje” ćwiczenia to oś czasu z miesiącami](064-exercise-session-timeline.md) |
-| 065 | [Plany z dniami](065-plans-with-days.md) (przycisk kopii z 058 brzmi „Zacznij z tym planem”) |
+| 065 | [Plany z dniami](065-plans-with-days.md) (przycisk kopii z 058 brzmi „Dodaj do moich planów” od 113) |
 | 066 | [Lista treningów nie ma widocznego tytułu „Historia”](066-history-list-without-title.md) (częściowo zastępuje 063) |
 | 067 | [Aktywny plan, zalecany dzień i ulubione całe plany](067-active-plan.md) |
 | 068 | [Plan z dniami edytuje się na osobnym ekranie](068-plan-edit-screen.md) (karta z 065/067 traci akcje dni) |
@@ -246,5 +248,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 109 | [Trening w toku pokazuje jedno ćwiczenie, pozostałe są zakładkami](109-one-exercise-on-the-screen.md) (częściowo zastępuje 080 i 090) |
 | 110 | [Admin widzi aplikację jak dana osoba i opiekuje się kontami](110-admin-accounts-and-view.md) (częściowo zastępuje 107) |
 | 111 | [Samouczek planów mówi, co zrobić po każdym dotknięciu](111-plans-tutorial-every-tap.md) (rozszerza 100) |
+| 112 | [Start pokazuje tylko to, co pomaga dziś; osiągnięcia są w Statystykach, a na Start wchodzą artykuły](112-start-shows-only-what-helps.md) (częściowo zastępuje 056, 061, 062, 100) |
+| 113 | [Gotowy plan ma warianty według liczby dni](113-ready-plans-in-variants.md) (rozszerza 099 i 100) |
 
-Następny wolny numer: 111
+Następny wolny numer: 114

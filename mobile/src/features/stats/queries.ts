@@ -6,7 +6,7 @@ import { allExerciseStats, currentFirstSets, overview, progression, setSummaries
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
 import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory, weeklyStreak } from "@/domain/weeklyStreak";
-import { goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
+import { deviceGoals, goalHistory, loadWeightStep } from "@/features/settings/progressionStore";
 import { exerciseMachines } from "@/domain/machineSetups";
 import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
 import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/domain/gymResults";
@@ -29,12 +29,14 @@ export function useStats(active = true) {
           return exercise ? [{ exercise, sets: i.sets }] : [];
         }),
       }));
+      // "Twoje osiągnięcia" (ADR 112): the same workouts with the exercise names.
+      const workouts = rows.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, exercise: exercises.get(i.exerciseId) })) }));
       const muscles = MUSCLE_PERIODS.map((p) => recentMuscleLoad(withExercises, new Date(), p.days));
       const goals = goalHistory(getProfile(db)?.weeklyGoals);
       const stats = allExerciseStats(rows);
       // Exercises done without load: the record is the most reps in one set, not "0 kg" (ADR 039).
       const mostReps = new Map(stats.filter((s) => !Number(s.maxWeight)).map((s) => [s.exerciseId, bodyweightRecord(rows, s.exerciseId)?.reps ?? s.maxWeightReps]));
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats, mostReps, current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()) };
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats, mostReps, current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()), workouts, goals: getProfile(db)?.weeklyGoals ?? deviceGoals() };
     }, []),
     active,
   );

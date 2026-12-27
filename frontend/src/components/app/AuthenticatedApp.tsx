@@ -29,6 +29,7 @@ import {
   exerciseDeleteImpact,
   useOfflinePhotos,
 } from "@/features/exercises";
+import { ArticleScreen, KnowledgeScreen } from "@/features/knowledge";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { AdminPanel } from "@/features/admin";
@@ -183,6 +184,14 @@ export function AuthenticatedApp({
     setBodyWeightOrigin(origin);
     setScreen("body-weight");
   };
+  // Articles (ADR 112): the list opens from Start and Ustawienia, an article from Start or the list.
+  const [articleId, setArticleId] = useState<string | null>(null);
+  const [articleOrigin, setArticleOrigin] = useState<"home" | "knowledge">("home");
+  const openArticle = (id: string, origin: "home" | "knowledge") => {
+    setArticleId(id);
+    setArticleOrigin(origin);
+    setScreen("article");
+  };
   /** "Wróć" of the open sub-screen, also run by the browser's back (ADR 077). Tab screens have none. */
   const goBack = () => {
     switch (screen) {
@@ -202,6 +211,10 @@ export function AuthenticatedApp({
         return setScreen(exerciseDetailOrigin);
       case "gym-weights":
         return setScreen("stats");
+      case "knowledge":
+        return setScreen(activeTab);
+      case "article":
+        return setScreen(articleOrigin);
       case "account":
         return requestLeave(() => setScreen("menu"));
       case "training-settings":
@@ -224,6 +237,7 @@ export function AuthenticatedApp({
       case "workout-detail":
       case "stats-exercise-detail":
       case "gym-weights":
+      case "knowledge":
       case "account":
       case "training-settings":
       case "admin":
@@ -233,6 +247,8 @@ export function AuthenticatedApp({
         return 2;
       case "body-weight":
         return bodyWeightOrigin === "home" ? 1 : 2;
+      case "article":
+        return articleOrigin === "home" ? 1 : 2;
       case "plan-form":
         return planForm;
       case "add-exercise":
@@ -246,7 +262,7 @@ export function AuthenticatedApp({
   useBackLayer(screenDepth >= 2, goBack, "screen");
   useBackLayer(screenDepth >= 3, goBack, "screen");
   useViewScroll(
-    screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen,
+    screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen === "article" ? `${screen}-${articleId}` : screen,
     screenDepth,
   );
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
@@ -516,6 +532,14 @@ export function AuthenticatedApp({
       return <GymWeightsScreen onBack={goBack} onOpenExercise={(id) => openExercise(id, "stats")} />;
     }
 
+    if (screen === "knowledge") {
+      return <KnowledgeScreen onBack={goBack} onOpen={(id) => openArticle(id, "knowledge")} />;
+    }
+
+    if (screen === "article" && articleId) {
+      return <ArticleScreen id={articleId} onBack={goBack} onOpen={(id) => openArticle(id, articleOrigin)} />;
+    }
+
     if (screen === "account") {
       return <AccountScreen onBack={goBack} />;
     }
@@ -622,6 +646,8 @@ export function AuthenticatedApp({
             onStartPlan={(plan) => void handleStartFromPlan(plan)}
             onChoosePlan={handleChoosePlan}
             onOpenPlans={() => changeTab("plans")}
+            onOpenArticle={(id) => openArticle(id, "home")}
+            onOpenKnowledge={() => setScreen("knowledge")}
             coachNews={<PlanChangedCard {...coachNews} />}
           />
         );
@@ -690,6 +716,7 @@ export function AuthenticatedApp({
             onOpenAccount={() => setScreen("account")}
             onOpenTraining={() => setScreen("training-settings")}
             onOpenAdmin={() => setScreen("admin")}
+            onOpenKnowledge={() => setScreen("knowledge")}
             onOpenClients={() => changeTab("clients")}
             onRunTour={tour.run}
           />

@@ -163,7 +163,7 @@ export interface DipNote {
 }
 
 /**
- * A gentle note under "Twoje osiągnięcia" (ADR 062, 088): in the newest completed workout (within 14 days), the exercise
+ * A gentle note on Start (ADR 062, 088): in the newest completed workout (within 14 days), the exercise
  * whose heaviest set is lighter than in its previous session in the same gym (ADR 102), the biggest drop first; null when nothing dropped.
  */
 export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string | null = null): DipNote | null {

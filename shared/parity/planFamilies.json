@@ -1,0 +1,221 @@
+{
+ "description": "Ready plans in variants by days a week (ADR 113): planFamilies(groupPlanDays(plans)) as [key, name, day counts of the variants]; familyDays(variants).",
+ "plans": [
+  {
+   "id": "FBW Kobieta 2 dni-0",
+   "name": "FBW Kobieta 2 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 2 dni",
+   "programName": "FBW Kobieta 2 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "FBW Kobieta 2 dni-1",
+   "name": "FBW Kobieta 2 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta 2 dni",
+   "programName": "FBW Kobieta 2 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Góra/dół Kobieta 3 dni-0",
+   "name": "Góra/dół Kobieta 3 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Kobieta 3 dni",
+   "programName": "Góra/dół Kobieta 3 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "Góra/dół Kobieta 3 dni-1",
+   "name": "Góra/dół Kobieta 3 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Kobieta 3 dni",
+   "programName": "Góra/dół Kobieta 3 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Góra/dół Kobieta 3 dni-2",
+   "name": "Góra/dół Kobieta 3 dni - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Kobieta 3 dni",
+   "programName": "Góra/dół Kobieta 3 dni",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "FBW Kobieta-0",
+   "name": "FBW Kobieta - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta",
+   "programName": "FBW Kobieta",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "FBW Kobieta-1",
+   "name": "FBW Kobieta - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta",
+   "programName": "FBW Kobieta",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "FBW Kobieta-2",
+   "name": "FBW Kobieta - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-FBW Kobieta",
+   "programName": "FBW Kobieta",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "Góra/dół Kobieta 2 dni-0",
+   "name": "Góra/dół Kobieta 2 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Kobieta 2 dni",
+   "programName": "Góra/dół Kobieta 2 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "Góra/dół Kobieta 2 dni-1",
+   "name": "Góra/dół Kobieta 2 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Góra/dół Kobieta 2 dni",
+   "programName": "Góra/dół Kobieta 2 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Plan admina 5 dni-0",
+   "name": "Plan admina 5 dni - D0",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Plan admina 5 dni",
+   "programName": "Plan admina 5 dni",
+   "dayName": "D0",
+   "dayOrder": 0
+  },
+  {
+   "id": "Plan admina 5 dni-1",
+   "name": "Plan admina 5 dni - D1",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Plan admina 5 dni",
+   "programName": "Plan admina 5 dni",
+   "dayName": "D1",
+   "dayOrder": 1
+  },
+  {
+   "id": "Plan admina 5 dni-2",
+   "name": "Plan admina 5 dni - D2",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Plan admina 5 dni",
+   "programName": "Plan admina 5 dni",
+   "dayName": "D2",
+   "dayOrder": 2
+  },
+  {
+   "id": "Plan admina 5 dni-3",
+   "name": "Plan admina 5 dni - D3",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Plan admina 5 dni",
+   "programName": "Plan admina 5 dni",
+   "dayName": "D3",
+   "dayOrder": 3
+  },
+  {
+   "id": "Plan admina 5 dni-4",
+   "name": "Plan admina 5 dni - D4",
+   "isPublic": true,
+   "creatorUserId": null,
+   "programId": "p-Plan admina 5 dni",
+   "programName": "Plan admina 5 dni",
+   "dayName": "D4",
+   "dayOrder": 4
+  },
+  {
+   "id": "one",
+   "name": "Plan na 1 dni",
+   "programId": null
+  }
+ ],
+ "expected": [
+  [
+   "p-FBW Kobieta",
+   "FBW Kobieta",
+   [
+    2,
+    3
+   ]
+  ],
+  [
+   "p-Góra/dół Kobieta 3 dni",
+   "Góra/dół Kobieta",
+   [
+    2,
+    3
+   ]
+  ],
+  [
+   "p-Plan admina 5 dni",
+   "Plan admina 5 dni",
+   [
+    5
+   ]
+  ],
+  [
+   "one",
+   "Plan na 1 dni",
+   [
+    1
+   ]
+  ]
+ ],
+ "days": [
+  {
+   "counts": [
+    1
+   ],
+   "expected": "1 dzień"
+  },
+  {
+   "counts": [
+    3
+   ],
+   "expected": "3 dni"
+  },
+  {
+   "counts": [
+    3,
+    6
+   ],
+   "expected": "3 lub 6 dni"
+  },
+  {
+   "counts": [
+    2,
+    3,
+    4
+   ],
+   "expected": "2, 3 lub 4 dni"
+  }
+ ]
+}
