@@ -39,7 +39,9 @@ import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planSh
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
-import { familyDays, planFamilies, shownVariant } from "./planFamilies";
+import { familyDays, planFamilies, shownVariant, ownPlanName } from "./planFamilies";
+import { bigWeight, liftedKg, liftedTotals, weigh, weighable } from "./liftedKg";
+import { builtInCopy } from "./starterPlans";
 import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourStep, TOUR_TEXT, type TourStepId } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
@@ -209,6 +211,29 @@ describe("shared parity fixtures", () => {
     for (const [raw, expected] of f.bodyGender) expect([raw, parseBodyGender(raw)]).toEqual([raw, expected]);
   });
 
+  it("liftedKg (ADR 119)", () => {
+    const f = fixture("liftedKg");
+    for (const c of f.items) expect([c.name, liftedKg(c.items)]).toEqual([c.name, c.expected]);
+    for (const c of f.weigh) {
+      const w = weigh(c.kg, c.unit, c.picked);
+      expect([c.name, w.thing.id, w.count, Number(w.tilt.toFixed(3)), w.text]).toEqual([c.name, ...c.expected]);
+    }
+    for (const c of f.weighable) expect(weighable(c.kg).map((t) => t.id)).toEqual(c.expected);
+    for (const c of f.big) expect(bigWeight(c.kg, c.unit)).toBe(c.expected);
+    expect(liftedTotals(f.totals.workouts, new Date(f.totals.now))).toEqual(f.totals.expected);
+  });
+
+  it("names and finds the user's copy of a ready plan (#593)", () => {
+    const f = fixture("planFamilies");
+    for (const [name, days, expected] of f.ownName) expect(ownPlanName(name, days)).toBe(expected);
+    const row = ([programId, programName, dayName, audience]: string[]) => ({ id: `${programId}${dayName}`, name: `${programName} - ${dayName}`, creatorUserId: "u", programId: programId!, programName: programName!, dayName: dayName!, audience: audience! });
+    for (const c of f.builtInCopy) {
+      const days = ["A", "B"].map((d) => row(["t", c.audience === "MALE" ? "FBW Mężczyzna 2 dni" : "FBW Kobieta 2 dni", d, c.audience]));
+      const got = builtInCopy((c.own as string[][]).map(row), days[0]!, days);
+      expect([c.name, got.programId, got.programName, got.have.map((p) => p.dayName)]).toEqual([c.name, ...c.expected]);
+    }
+  });
+
   it("workoutSummary", () => {
     for (const c of fixture("workoutSummary").cases) expect([c.name, computeWorkoutSummary(c.items, c.durationSeconds)]).toEqual([c.name, c.expected]);
   });
@@ -295,7 +320,7 @@ describe("shared parity fixtures", () => {
     const fitted = new Map(days.map(([id, , ids]) => [id!, ids!.split(",")]));
     for (const c of f.copies) {
       const own = (c.own as string[][]).map(([programId, programName, dayName, ids]) => ({ programId, programName, dayName, items: items(ids!) }));
-      const got = fittedCopy(own, "FBW", days.map(([id, dayName]) => ({ id: id!, dayName })), fitted);
+      const got = fittedCopy(own, c.program ?? "FBW", days.map(([id, dayName]) => ({ id: id!, dayName })), fitted);
       expect([c.name, { ...got, have: got.have.map((p) => p.dayName) }]).toEqual([c.name, c.expected]);
     }
   });

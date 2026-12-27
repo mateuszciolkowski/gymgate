@@ -8,6 +8,7 @@ import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { AchievementsSection } from "./AchievementsSection";
+import { LiftedButton } from "./LiftedButton";
 import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -107,6 +108,8 @@ export function StatsScreen() {
           </View>
         ))}
       </View>
+
+      <LiftedButton workouts={workouts} unit={unit} />
 
       <WeeklyChartsCard muscles={muscleSets} />
 

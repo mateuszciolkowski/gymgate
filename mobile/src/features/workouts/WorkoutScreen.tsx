@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
 import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from "react-native-keyboard-controller";
@@ -28,7 +28,7 @@ import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { useAction, useDb } from "@/providers";
 import { useTheme } from "@/theme";
-import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance } from "@/ui";
+import { ConfirmModal, guardWrite, LoadingBlock, showToast, tapHaptic, useBarClearance, useScreenAwake } from "@/ui";
 import { useWorkoutScreen } from "./queries";
 import { useShownPanel } from "./NumPad";
 import { WorkoutEditModal } from "./WorkoutEditModal";
@@ -61,6 +61,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const router = useRouter();
   const act = useAction();
   const { workout, records, plan, previous, history, stats, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
+  useScreenAwake(useIsFocused() && !!workout && workout.status !== "COMPLETED");
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,

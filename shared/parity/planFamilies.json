@@ -445,5 +445,7 @@
    "picked": null,
    "expected": "Dół Kobieta"
   }
- ]
+ ],
+ "ownName": [["FBW Kobieta", 3, "FBW 3 dni"], ["FBW Mężczyzna 2 dni", 2, "FBW 2 dni"], ["Dół Kobieta", 4, "Dół 4 dni"], ["Plan admina 5 dni", 5, "Plan admina 5 dni"], ["Góra/dół Kobieta", 1, "Góra/dół 1 dzień"]],
+ "builtInCopy": [{"name": "nothing yet", "audience": "FEMALE", "own": [], "expected": [null, "FBW 2 dni", []]}, {"name": "a day of the copy is missing", "audience": "FEMALE", "own": [["p1", "FBW 2 dni", "A", "FEMALE"]], "expected": ["p1", "FBW 2 dni", ["A"]]}, {"name": "a copy from before #593", "audience": "FEMALE", "own": [["p1", "FBW Kobieta 2 dni", "A", "FEMALE"], ["p1", "FBW Kobieta 2 dni", "B", "FEMALE"]], "expected": ["p1", "FBW Kobieta 2 dni", ["A", "B"]]}, {"name": "the other person's copy has the name", "audience": "MALE", "own": [["p1", "FBW 2 dni", "A", "FEMALE"]], "expected": [null, "FBW 2 dni (kopia)", []]}, {"name": "found again under the second name", "audience": "MALE", "own": [["p1", "FBW 2 dni", "A", "FEMALE"], ["p2", "FBW 2 dni (kopia)", "A", "MALE"]], "expected": ["p2", "FBW 2 dni (kopia)", ["A"]]}]
 }

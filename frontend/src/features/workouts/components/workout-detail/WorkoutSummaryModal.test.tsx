@@ -47,7 +47,7 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeTruthy();
-    expect(screen.queryByText(/730/)).toBeNull();
+    expect(screen.queryByTestId("lifted-scale")).toBeNull(); // behind its button (ADR 119)
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeTruthy();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     expect(screen.queryByTestId("summary-plan")).toBeNull();
@@ -80,5 +80,19 @@ describe("WorkoutSummaryModal", () => {
     render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
+  });
+
+  it("opens the scale with the lifted kilograms from a quiet button, and puts another thing on it (#598)", () => {
+    render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByTestId("lifted-scale")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Przerzucone/ }));
+    expect(screen.getByText("Więcej niż fortepian")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "motocykl" }));
+    expect(screen.getByText("To jak 3 motocykle")).toBeTruthy();
+  });
+
+  it("has no kilograms to show without load (#598)", () => {
+    render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /Przerzucone/ })).toBeNull();
   });
 });

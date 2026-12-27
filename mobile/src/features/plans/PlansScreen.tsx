@@ -28,7 +28,7 @@ import {
   type PlanSort,
 } from "@/domain/planList";
 import { openPlans, planToolsShown, shelfOrder } from "@/domain/planShelf";
-import { planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/domain/planFamilies";
+import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/domain/planFamilies";
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { PlanMatchCard } from "@/features/workouts/PlanMatchCard";
@@ -331,7 +331,7 @@ function CopyPlanModal({
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [name, setName] = useState(() => (dayNames ? programCopyName(templateName, dayNames, ownNames) : copyName(templateName, ownNames)));
+  const [name, setName] = useState(() => (dayNames ? programCopyName(ownPlanName(templateName, dayNames.length), dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
     const invalid = dayNames ? programCopyError(name, dayNames, ownNames) : copyNameError(name, ownNames);

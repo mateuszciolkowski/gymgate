@@ -1,0 +1,298 @@
+{
+ "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). weigh(kg, unit, picked) → [thing id, count, tilt, text]; weighable(kg) → thing ids; totals: liftedTotals(workouts, now).",
+ "items": [
+  {
+   "name": "empty",
+   "items": [],
+   "expected": 0
+  },
+  {
+   "name": "barbell and dumbbells as typed",
+   "items": [
+    {
+     "exercise": {
+      "name": "Wyciskanie leżąc"
+     },
+     "sets": [
+      {
+       "weight": "80",
+       "repetitions": 8
+      },
+      {
+       "weight": "82.5",
+       "repetitions": 4
+      }
+     ]
+    },
+    {
+     "exercise": {
+      "name": "Wyciskanie hantli"
+     },
+     "sets": [
+      {
+       "weight": "20",
+       "repetitions": 10
+      }
+     ]
+    }
+   ],
+   "expected": 1170
+  },
+  {
+   "name": "body weight: only the extra load",
+   "items": [
+    {
+     "exercise": {
+      "name": "Podciąganie na drążku nachwytem"
+     },
+     "sets": [
+      {
+       "weight": "0",
+       "repetitions": 8
+      },
+      {
+       "weight": "10",
+       "repetitions": 8
+      }
+     ]
+    }
+   ],
+   "expected": 80
+  },
+  {
+   "name": "help does not count, a machine that loads does",
+   "items": [
+    {
+     "exercise": {
+      "name": "Podciąganie na maszynie"
+     },
+     "sets": [
+      {
+       "weight": "40",
+       "repetitions": 10
+      }
+     ]
+    },
+    {
+     "exercise": {
+      "name": "Podciąganie z gumą oporową"
+     },
+     "sets": [
+      {
+       "weight": "15",
+       "repetitions": 10
+      }
+     ]
+    },
+    {
+     "exercise": {
+      "name": "Podciąganie wspomagane"
+     },
+     "sets": [
+      {
+       "weight": "20",
+       "repetitions": 5
+      }
+     ]
+    },
+    {
+     "exercise": {
+      "name": "Dipy na maszynie"
+     },
+     "sets": [
+      {
+       "weight": "30",
+       "repetitions": 10
+      }
+     ]
+    }
+   ],
+   "expected": 300
+  },
+  {
+   "name": "unknown exercise",
+   "items": [
+    {
+     "exercise": null,
+     "sets": [
+      {
+       "weight": "50",
+       "repetitions": 2
+      }
+     ]
+    }
+   ],
+   "expected": 100
+  }
+ ],
+ "weigh": [
+  {
+   "name": "below the lightest thing",
+   "kg": 50,
+   "unit": "kg",
+   "expected": [
+    "washer",
+    0,
+    -0.3,
+    "Do pralki brakuje 20 kg"
+   ]
+  },
+  {
+   "name": "heaviest outweighed",
+   "kg": 8400,
+   "unit": "kg",
+   "expected": [
+    "elephant",
+    1,
+    0.4,
+    "Więcej niż słoń"
+   ]
+  },
+  {
+   "name": "many of it",
+   "kg": 320000,
+   "unit": "kg",
+   "picked": "truck",
+   "expected": [
+    "truck",
+    8,
+    0.3,
+    "To jak 8 tirów z ładunkiem"
+   ]
+  },
+  {
+   "name": "few of it",
+   "kg": 320000,
+   "unit": "kg",
+   "picked": "whale",
+   "expected": [
+    "whale",
+    2,
+    0.3,
+    "To jak 2 płetwale błękitne"
+   ]
+  },
+  {
+   "name": "a heavier one picked",
+   "kg": 8400,
+   "unit": "kg",
+   "picked": "bus",
+   "expected": [
+    "bus",
+    0,
+    -0.3,
+    "Do autobusu brakuje 3 600 kg"
+   ]
+  },
+  {
+   "name": "lb",
+   "kg": 0,
+   "unit": "lb",
+   "expected": [
+    "washer",
+    0,
+    -1,
+    "Do pralki brakuje 154 lb"
+   ]
+  }
+ ],
+ "weighable": [
+  {
+   "kg": 10,
+   "expected": [
+    "washer"
+   ]
+  },
+  {
+   "kg": 8400,
+   "expected": [
+    "motorcycle",
+    "piano",
+    "car",
+    "elephant",
+    "bus"
+   ]
+  },
+  {
+   "kg": 9000000,
+   "expected": [
+    "plane",
+    "station",
+    "rocket",
+    "tower"
+   ]
+  }
+ ],
+ "big": [
+  {
+   "kg": 999.6,
+   "unit": "kg",
+   "expected": "1 000 kg"
+  },
+  {
+   "kg": 1234567,
+   "unit": "kg",
+   "expected": "1 234 567 kg"
+  }
+ ],
+ "totals": {
+  "now": "2026-12-27T12:00:00.000Z",
+  "workouts": [
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-10T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "100",
+        "repetitions": 5
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2025-12-10T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "100",
+        "repetitions": 3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "status": "DRAFT",
+    "workoutDate": "2026-12-27T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "100",
+        "repetitions": 9
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "expected": {
+   "month": 500,
+   "all": 800
+  }
+ }
+}

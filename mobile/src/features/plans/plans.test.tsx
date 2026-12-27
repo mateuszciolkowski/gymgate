@@ -135,7 +135,7 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plan-who-Mężczyzna")); // keeps the two days
     expect(screen.getByTestId("plan-variant-FBW Mężczyzna 2 dni")).toBeSelected();
     await fireEvent.press(screen.getByTestId("plan-copy-FBW Mężczyzna 2 dni"));
-    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW Mężczyzna 2 dni");
+    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW 2 dni");
   });
 
   it("an admin can edit and delete a built-in plan", async () => {

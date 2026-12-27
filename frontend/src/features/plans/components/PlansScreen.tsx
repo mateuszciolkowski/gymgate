@@ -11,7 +11,7 @@ import { useUndoableSetDelete } from "@/features/workouts/components/workout-det
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
 import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
-import { planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
+import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
 import { copyBuiltInPlan } from "../startFromPlan";
 import { PlanCard } from "./PlanCard";
@@ -75,7 +75,7 @@ interface CopyPlanModalProps {
 
 /** "Dodaj do moich planów" (#402, ADR 058, ADR 065): the user names their copy of a built-in plan, prefilled with the plan's name. */
 function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: CopyPlanModalProps) {
-  const [name, setName] = useState(() => (dayNames ? programCopyName(templateName, dayNames, ownNames) : copyName(templateName, ownNames)));
+  const [name, setName] = useState(() => (dayNames ? programCopyName(ownPlanName(templateName, dayNames.length), dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 

@@ -125,8 +125,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 116 | ["Samouczek" Is a Button of the Side Menu and Covers More of the App](116-tutorials-in-the-side-menu.md) (partly supersedes 100, extends 111) |
 | 117 | [One Card per Ready Plan, with the Person and the Days Switched Inside](117-one-card-per-ready-plan.md) (partly supersedes 058 and 113) |
 | 118 | [Texts Have No Long Dashes, and a Ready Plan Says "Kilka wariantów"](118-no-long-dashes.md) (partly supersedes 117) |
+| 119 | [Lifted Kilograms Behind a Quiet Button, on a Scale](119-lifted-kilograms.md) (partly supersedes 062) |
 
-Next free number: 119
+Next free number: 120
 
 ---
 
@@ -260,5 +261,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 116 | [„Samouczek” to przycisk w bocznym menu i obejmuje więcej aplikacji](116-tutorials-in-the-side-menu.md) (częściowo zastępuje 100, rozszerza 111) |
 | 117 | [Jedna karta na gotowy plan, osoba i dni przełączane w środku](117-one-card-per-ready-plan.md) (częściowo zastępuje 058 i 113) |
 | 118 | [Teksty bez długich myślników, a gotowy plan mówi „Kilka wariantów”](118-no-long-dashes.md) (częściowo zastępuje 117) |
+| 119 | [Przerzucone kilogramy za dyskretnym przyciskiem, na wadze](119-lifted-kilograms.md) (częściowo zastępuje 062) |
 
-Następny wolny numer: 119
+Następny wolny numer: 120

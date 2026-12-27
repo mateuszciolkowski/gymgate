@@ -50,7 +50,7 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeOnTheScreen();
-    expect(screen.queryByText(/730/)).toBeNull();
+    expect(screen.queryByTestId("lifted-scale")).toBeNull(); // behind its button (ADR 119)
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeOnTheScreen();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     expect(screen.queryByTestId("summary-plan")).toBeNull();
@@ -83,5 +83,19 @@ describe("WorkoutSummaryModal", () => {
     await renderThemed(<WorkoutSummaryModal workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={jest.fn()} onClose={jest.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
+  });
+
+  it("opens the scale with the lifted kilograms from a quiet button, and puts another thing on it (#598)", async () => {
+    await renderThemed(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.queryByTestId("lifted-scale")).toBeNull();
+    await fireEvent.press(screen.getByTestId("lifted-toggle"));
+    expect(screen.getByTestId("lifted-text")).toHaveTextContent("Więcej niż fortepian");
+    await fireEvent.press(screen.getByTestId("lifted-thing-motorcycle"));
+    expect(screen.getByTestId("lifted-text")).toHaveTextContent("To jak 3 motocykle");
+  });
+
+  it("has no kilograms to show without load (#598)", async () => {
+    await renderThemed(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={jest.fn()} onClose={jest.fn()} />);
+    expect(screen.queryByTestId("lifted-toggle")).toBeNull();
   });
 });
