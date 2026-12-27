@@ -94,7 +94,7 @@ describe("PlansScreen", () => {
     expect(listAllPlans(ctx.db)).toHaveLength(5);
   });
 
-  it("a built-in plan is a template: no menu, 'Zacznij z tym planem' names the copy, which lands in 'Moje' (#402)", async () => {
+  it("a built-in plan is a template: no menu, 'Dodaj do moich planów' names the copy, which lands in 'Moje' (#402)", async () => {
     const { ctx } = world();
     const w = { id: "builtin-1" };
     const at = "2026-01-01T00:00:00.000Z";
@@ -127,13 +127,28 @@ describe("PlansScreen", () => {
     for (const [id, audience] of [["m", "MALE"], ["f", "FEMALE"], ["u", null]] as const)
       ctx.db.insert(plans).values({ id, name: `Plan ${id}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience, createdAt: at, updatedAt: at }).run();
     await renderThemed(<PlansScreen />);
-    expect(screen.getAllByText("Zacznij z tym planem")).toHaveLength(1); // one open plan, one green button
+    expect(screen.getAllByText("Dodaj do moich planów")).toHaveLength(1); // one open plan, one green button
     await fireEvent.press(screen.getByTestId("plans-audience-FEMALE"));
     expect(screen.queryByTestId("program-m")).toBeNull();
     expect(screen.getByTestId("program-f")).toBeOnTheScreen();
     expect(screen.getByTestId("program-u")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("plans-audience-all"));
     expect(screen.getByTestId("program-m")).toBeOnTheScreen();
+  });
+
+  it("variants by days a week are one plan: the days are picked in it and the picked variant is copied (ADR 113)", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    for (const [programName, n] of [["FBW Kobieta", 3], ["FBW Kobieta 2 dni", 2]] as const)
+      for (let i = 0; i < n; i++)
+        ctx.db.insert(plans).values({ id: `${n}-${i}`, name: `${programName} - Dzień ${i + 1}`, shortName: null, creatorUserId: null, isPublic: true, isFavorite: false, audience: "FEMALE", programId: `p${n}`, programName, dayName: `Dzień ${i + 1}`, dayOrder: i, createdAt: at, updatedAt: at }).run();
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-variant-p3")).toBeSelected();
+    expect(screen.getByText("Dzień 3")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("plan-variant-p2"));
+    expect(screen.queryByText("Dzień 3")).toBeNull();
+    await fireEvent.press(screen.getByTestId("plan-copy-p2"));
+    expect(screen.getByTestId("plan-copy-name").props.value).toBe("FBW Kobieta 2 dni");
   });
 
   it("an admin can edit and delete a built-in plan", async () => {
@@ -296,7 +311,7 @@ describe("plans with days (ADR 065)", () => {
     expect(mockRouter.push).toHaveBeenLastCalledWith({ pathname: "/program-edit", params: { programId: G } });
   });
 
-  it("'Zacznij z tym planem' on a built-in plan with days copies every day into one new plan", async () => {
+  it("'Dodaj do moich planów' on a built-in plan with days copies every day into one new plan", async () => {
     const { ctx } = world();
     const at = "2026-01-01T00:00:00.000Z";
     for (const [id, day, order] of [["fb", "Trening B", 1], ["fa", "Trening A", 0]] as const) {

@@ -54,6 +54,14 @@ How to find out: Ask the owner when the next built-in plan is added.
 Current interim decision: The audience is set by migration `20261220120000_add_plan_audience` and the seed only; the API reads it but does not write it (ADR 058). Marked `TODO(OQ-5)` in `backend/src/modules/plan/plan.schema.ts`.
 Answer (20.12.2026): yes, and for every plan — the owner wants it as a plain option of each plan. The plan form has "Dla kogo" for own and built-in plans; the API takes an optional `audience` (ADR 060).
 
+## OQ-6 — What should the training articles become?
+Status: open
+Scope: global
+What we don't know: Whether the owner wants more articles in the app, a public blog, or an editor in the admin panel, and who checks the texts (#579).
+Why it matters: Texts in the code need a new app build for every change; a blog or an editor needs someone who writes and checks sources regularly.
+How to find out: Ask the owner after they read the six articles; see whether users open them.
+Current interim decision: Six short articles with sources, kept in both clients (ADR 112).
+
 ---
 
 <!-- PL -->
@@ -113,3 +121,11 @@ Dlaczego to ważne: Plan wbudowany dodany teraz przez admina nie ma odbiorcy i p
 Jak to ustalić: Zapytać właściciela przy dodawaniu kolejnego planu wbudowanego.
 Obecna decyzja tymczasowa: Odbiorcę ustawia tylko migracja `20261220120000_add_plan_audience` i seed; API go czyta, ale nie zapisuje (ADR 058). Oznaczone `TODO(OQ-5)` w `backend/src/modules/plan/plan.schema.ts`.
 Odpowiedź (20.12.2026): tak, i przy każdym planie — właściciel chce tego jako zwykłej opcji każdego planu. Formularz planu ma „Dla kogo” przy planach własnych i wbudowanych; API przyjmuje opcjonalne `audience` (ADR 060).
+
+## OQ-6 — Czym mają się stać artykuły o treningu?
+Status: open
+Zakres: globalny
+Czego nie wiemy: Czy właściciel chce więcej artykułów w aplikacji, publicznego bloga czy edytora w panelu admina i kto sprawdza teksty (#579).
+Dlaczego to ważne: Teksty w kodzie wymagają nowego buildu apki przy każdej zmianie, a blog albo edytor wymaga kogoś, kto regularnie pisze i sprawdza źródła.
+Jak to ustalić: Zapytać właściciela, gdy przeczyta sześć artykułów; zobaczyć, czy użytkownicy je otwierają.
+Obecna decyzja tymczasowa: Sześć krótkich artykułów ze źródłami, w obu klientach (ADR 112).

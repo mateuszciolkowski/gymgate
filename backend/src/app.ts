@@ -52,8 +52,9 @@ export const createApp = (): Express => {
 
   // Exercise photos (backend/uploads) are public files, so any page may read them. This stands before the allowlist
   // below, which answers an unlisted origin with an error: a photo then broke on the dev site and on previews.
+  // A replaced photo always gets a new file name (`-vN`), so a browser may keep each file without asking again.
   const dirname = path.dirname(fileURLToPath(import.meta.url));
-  app.use("/uploads", cors({ origin: "*" }), express.static(path.join(dirname, "..", "uploads")));
+  app.use("/uploads", cors({ origin: "*" }), express.static(path.join(dirname, "..", "uploads"), { immutable: true, maxAge: "365d" }));
 
   app.use(
     cors({

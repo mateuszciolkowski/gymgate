@@ -32,13 +32,14 @@ interface MenuScreenProps {
   setFollowSystem: (on: boolean) => void;
   onOpenAccount: () => void;
   onOpenTraining: () => void;
+  onOpenKnowledge: () => void;
   onOpenClients: () => void;
   onOpenAdmin: () => void;
   /** Starts a tutorial (ADR 100). */
   onRunTour: (topic: TourTopic) => void;
 }
 
-export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenClients, onOpenAdmin, onRunTour }: MenuScreenProps) {
+export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSystem, setFollowSystem, onOpenAccount, onOpenTraining, onOpenKnowledge, onOpenClients, onOpenAdmin, onRunTour }: MenuScreenProps) {
   const { user } = useAuth();
   const { logout, dialog: logoutDialog } = useLogout();
   const { resetLocalCache, workouts, isOnline } = useData();
@@ -136,6 +137,12 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
             label="Wygląd"
             desc={`${themeLabel(theme)}${followSystem ? ", jak telefon" : ""}`}
             onClick={() => setShowThemePicker(true)}
+          />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>}
+            label="Wiedza o treningu"
+            desc="Krótkie artykuły ze źródłami"
+            onClick={onOpenKnowledge}
           />
         </SettingsSection>
 

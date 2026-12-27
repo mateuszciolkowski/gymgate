@@ -9,7 +9,7 @@ const day = (programName: string, dayName: string, dayOrder: number): WorkoutPla
   ({ id: `${programName}-${dayName}`, name: `${programName} - ${dayName}`, programId: programName, programName, dayName, dayOrder, creatorUserId: null, isPublic: true, isFavorite: false, items: [{ id: "i", exerciseId: "e", orderInPlan: 0, exercise: { name: `Ćwiczenie ${dayName}`, muscleGroups: ["CHEST"] } }] }) as unknown as WorkoutPlan;
 const plans = [day("FBW Kobieta", "Trening A", 0), day("Góra/dół Kobieta", "Dół A", 0), day("Pośladki i całe ciało Kobieta", "Dzień 1", 0), day("FBW Mężczyzna", "Trening B", 1), day("FBW Mężczyzna", "Trening A", 0), day("Góra/dół Mężczyzna", "Góra A", 0)];
 const show = async (list = plans) => {
-  const props = { onChoose: jest.fn(), onOpenPlans: jest.fn(), onEmptyWorkout: jest.fn() };
+  const props = { onChoose: jest.fn(), onOpenPlans: jest.fn(), onEmptyWorkout: jest.fn(), onDismiss: jest.fn() };
   await renderThemed(<PlanMatchCard plans={list} {...props} />);
   return props;
 };
@@ -22,7 +22,7 @@ describe("PlanMatchCard (ADR 100)", () => {
     await tap("men");
     expect(screen.getByText("Pytanie 2 z 4")).toBeOnTheScreen();
     await tap("new");
-    await tap("2-3");
+    await tap("3");
     expect(screen.queryByTestId("plan-match-glutes")).toBeNull();
     await tap("strength");
     expect(screen.getByRole("header")).toHaveTextContent("FBW Mężczyzna");
@@ -41,7 +41,7 @@ describe("PlanMatchCard (ADR 100)", () => {
     await tap("start");
     await tap("women");
     await tap("new");
-    await tap("2-3");
+    await tap("3");
     await tap("glutes");
     expect(screen.getByRole("header")).toHaveTextContent("Pośladki i całe ciało Kobieta");
     await tap("other");
@@ -62,7 +62,7 @@ describe("PlanMatchCard (ADR 100)", () => {
 
   it("another version of the plan starts the focus question over", async () => {
     await show();
-    for (const id of ["start", "women", "new", "2-3", "glutes", "back", "back", "back", "back", "men", "new", "2-3"]) await tap(id);
+    for (const id of ["start", "women", "new", "3", "glutes", "back", "back", "back", "back", "men", "new", "3"]) await tap(id);
     for (const id of ["all", "muscle", "strength"]) expect(screen.getByTestId(`plan-match-${id}`)).not.toBeSelected();
   });
 

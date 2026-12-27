@@ -5,6 +5,7 @@ import { planItems, plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import type { CoachNotice } from "@/domain/coachNotice";
+import { ARTICLES, articleReadKey } from "@/domain/articles";
 import { DEFAULT_PROGRESSION } from "@/domain/progression";
 import { setCoachNews } from "@/features/coach/coachStore";
 import { saveProgressionSettings, setProgressionStore } from "@/features/settings/progressionStore";
@@ -35,7 +36,6 @@ jest.mock("./queries", () => ({
 }));
 
 const log = () => getProfile(mockWorld.ctx.db)?.bodyWeights;
-const tile = () => screen.getByTestId("summary-stat-bodyWeight");
 let kv: Map<string, string>;
 
 describe("HomeScreen: a new user (ADR 100)", () => {
@@ -65,7 +65,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
   it("the chosen plan becomes the user's own active plan with every day; no workout starts", async () => {
     const { ctx } = mockWorld;
     await renderThemed(<HomeScreen />);
-    for (const id of ["start", "men", "new", "2-3", "all", "choose"]) await press(`plan-match-${id}`);
+    for (const id of ["start", "men", "new", "3", "all", "choose"]) await press(`plan-match-${id}`);
     const own = listPlans(ctx.db, "mine", ctx.userId);
     expect(own.map((p) => p.name).sort()).toEqual(["FBW Mężczyzna - Trening A", "FBW Mężczyzna - Trening B"]);
     expect(getProfile(ctx.db)?.activePlanKey).toBe(own[0]!.programId);
@@ -88,106 +88,66 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("plan-match")).toBeOnTheScreen();
   });
+
+  it("'Pomiń' ends the proposals for good (#578)", async () => {
+    await renderThemed(<HomeScreen />);
+    await press("plan-match-dismiss");
+    expect(screen.queryByTestId("plan-match")).toBeNull();
+    await screen.unmount();
+    await renderThemed(<HomeScreen />);
+    for (const id of ["plan-match", "home-active-plan", "home-active-hint"]) expect(screen.queryByTestId(id)).toBeNull();
+  });
 });
 
-/** The "Waga" tile of the summary card on Start (ADR 038, 053, 054). */
-describe("HomeScreen: Waga tile", () => {
+describe("HomeScreen: today's weight and an article (ADR 112)", () => {
   beforeEach(() => {
     jest.useFakeTimers({ now: new Date(2026, 11, 18, 12) });
     mockWorld.ctx = setupWorld().ctx;
-    kv = new Map([["gymgate-weight-button", "1"]]);
+    kv = new Map();
     setProgressionStore({ getItemSync: (k) => kv.get(k) ?? null, setItemSync: (k, v) => void kv.set(k, v) });
     mockData.workouts = [];
     mockData.plans = [];
+    mockRouter.push.mockClear();
   });
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
 
-  it("is the third tile; the separate button and the yearly tile are gone", async () => {
-    await renderThemed(<HomeScreen />);
-    expect(screen.getAllByTestId(/^summary-stat-/).map((el) => el.props.testID)).toEqual([
-      "summary-stat-weekThisGoal",
-      "summary-stat-weekStreak",
-      "summary-stat-bodyWeight",
-    ]);
-    expect(screen.queryByTestId("body-weight-card")).toBeNull();
-    expect(screen.queryByText("Ten rok")).toBeNull();
-    expect(screen.queryByText("Dodaj dzisiejszą wagę")).toBeNull();
-  });
-
-  it("no weight yet: Dodaj / dzisiejszą wagę", async () => {
-    await renderThemed(<HomeScreen />);
-    expect(screen.getByText("Waga")).toBeOnTheScreen();
-    expect(screen.getByText("Dodaj")).toBeOnTheScreen();
-    expect(screen.getByText("dzisiejszą wagę")).toBeOnTheScreen();
-  });
-
-  it("weight logged today: the kg and dziś", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
-    await renderThemed(<HomeScreen />);
-    expect(screen.getByText("82,4 kg")).toBeOnTheScreen();
-    expect(screen.getByText("dziś")).toBeOnTheScreen();
-  });
-
-  it("older weight: the last kg and its day", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-01", 83);
+  it("no weight today: one row opens the entry; the achievements are in Statystyki", async () => {
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
-    expect(screen.getByText("82,4 kg")).toBeOnTheScreen();
-    expect(screen.getByText("ostatnio 17 gru")).toBeOnTheScreen();
-  });
-
-  it("tapping the tile opens the entry prefilled with the last weight; Zapisz logs today", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
-    await renderThemed(<HomeScreen />);
-    await fireEvent.press(tile());
-    expect(screen.getByTestId("body-weight-input").props.value).toBe("82,4");
-    await fireEvent.changeText(screen.getByTestId("body-weight-input"), "82,1");
-    await fireEvent.press(screen.getByTestId("body-weight-save"));
-    expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.1 }]);
-  });
-
-  it("the same weight as last time can be saved for today (the weight holds)", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
-    await renderThemed(<HomeScreen />);
-    await fireEvent.press(tile());
+    expect(screen.queryByText("Twoje osiągnięcia")).toBeNull();
+    expect(screen.getByText("Ostatnio 82,4 kg")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("weight-due"));
     await fireEvent.press(screen.getByTestId("body-weight-save"));
     expect(log()).toEqual([{ date: "2026-12-17", kg: 82.4 }, { date: "2026-12-18", kg: 82.4 }]);
   });
 
-  it("tracking off: no Waga tile by default, three picked stats, Waga is an optional pick (ADR 061)", async () => {
+  it("weight logged today: no row", async () => {
+    setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("weight-due")).toBeNull();
+  });
+
+  it("tracking off: no row", async () => {
     kv.set("gymgate-weight-button", "0");
     setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
     await renderThemed(<HomeScreen />);
-    expect(screen.queryByTestId("summary-stat-bodyWeight")).toBeNull();
-    expect(screen.getAllByTestId(/^summary-stat-/)).toHaveLength(3);
-    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
-    expect(screen.getByText("Zaznacz 3, w kolejności na karcie")).toBeOnTheScreen();
-    expect(screen.getByTestId("summary-option-bodyWeight")).toBeOnTheScreen();
+    expect(screen.queryByTestId("weight-due")).toBeNull();
   });
 
-  it("never chosen: tracking follows the log; with a logged weight Waga is third and the picker picks two", async () => {
-    kv.delete("gymgate-weight-button");
-    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+  it("proposes the first article not read yet", async () => {
+    kv.set(articleReadKey(ARTICLES[0].id), "1");
     await renderThemed(<HomeScreen />);
-    expect(screen.getAllByTestId(/^summary-stat-/).at(-1)?.props.testID).toBe("summary-stat-bodyWeight");
-    await fireEvent.press(screen.getByTestId("summary-stat-weekThisGoal"));
-    expect(screen.getByText("Zaznacz 2, w kolejności na karcie. Trzecia jest zawsze waga.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByText(ARTICLES[1].title));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/article", params: { id: ARTICLES[1].id } });
+    await fireEvent.press(screen.getByTestId("article-all"));
+    expect(mockRouter.push).toHaveBeenCalledWith("/knowledge");
   });
 
-  it("no entry today: no extra button, the Waga tile is highlighted and opens the entry (ADR 061)", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-17", 82.4);
+  it("no card once every article is read", async () => {
+    for (const a of ARTICLES) kv.set(articleReadKey(a.id), "1");
     await renderThemed(<HomeScreen />);
-    expect(screen.getAllByLabelText(/Waga: .*Dodaj dzisiejszą wagę/)).toHaveLength(1);
-    expect(tile().props.accessibilityHint).toBe("Brak wagi z dzisiaj");
-    await fireEvent.press(tile());
-    expect(screen.getByTestId("body-weight-input")).toBeOnTheScreen();
-  });
-
-  it("weight logged today: the tile is not highlighted", async () => {
-    setBodyWeight(mockWorld.ctx, "2026-12-18", 82.4);
-    await renderThemed(<HomeScreen />);
-    expect(tile().props.accessibilityHint).toBeUndefined();
+    expect(screen.queryByTestId("article-card")).toBeNull();
   });
 });
 
@@ -213,13 +173,13 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     jest.useRealTimers();
   });
 
-  it("today's day of the plan has the one big button above the achievements, the other days follow; a day starts its workout (ADR 076)", async () => {
+  it("today's day of the plan has the one big button above the rest, the other days follow; a day starts its workout (ADR 076)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie.*Rozpocznij trening$/);
     expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
     expect(screen.getByTestId("other-days")).toHaveTextContent(/^Inny dzień planu.*Góra.*Dół/);
-    expect(screen.root).toHaveTextContent(/Rozpocznij trening.*Twoje osiągnięcia/);
+    expect(screen.root).toHaveTextContent(/Rozpocznij trening.*Warto wiedzieć/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("home-active-hint")).toBeNull();
     const at = "2026-12-01T10:00:00.000Z";
@@ -288,10 +248,9 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
 
-  it("Twoje osiągnięcia: a drop in the last workout shows a gentle note; none without a drop (ADR 062)", async () => {
+  it("a drop in the last workout shows a gentle note; none without a drop (ADR 062)", async () => {
     mockData.workouts = fixture.dip[0].workouts as never;
     const first = await renderThemed(<HomeScreen />);
-    expect(await screen.findByText("Twoje osiągnięcia")).toBeOnTheScreen();
     expect(screen.getByText("Ostatnio słabiej: Wyciskanie leżąc")).toBeOnTheScreen();
     expect(screen.getByText(/^75 kg, wcześniej 80 kg\..*wrócić do 80 kg\.$/)).toBeOnTheScreen();
     const color = (text: string | RegExp) => StyleSheet.flatten(screen.getByText(text).props.style).color;

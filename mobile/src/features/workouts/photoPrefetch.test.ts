@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { addItem, createPlan, createWorkout, setPlanFavorite } from "@/db/repositories";
+import { addItem, createPlan, createWorkout, setActivePlan, setPlanFavorite } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import { createPhotoPrefetcher, offlinePhotoUrls } from "./photoPrefetch";
@@ -32,6 +32,14 @@ describe("offline exercise photos (#143)", () => {
     const w = createWorkout(ctx);
     addItem(ctx, w.id, "row");
     expect(offlinePhotoUrls(db, BASE)[0]).toBe(`${BASE}/uploads/row.jpg`);
+  });
+
+  it("lists the photos of the active plan, also when it is not a favourite", () => {
+    const { db, ctx } = world();
+    const plan = createPlan(ctx, { name: "Aktywny", exerciseIds: ["row"], isPublic: false });
+    createPlan(ctx, { name: "Inny", exerciseIds: ["bench"], isPublic: false });
+    setActivePlan(ctx, plan.id);
+    expect(offlinePhotoUrls(db, BASE)).toEqual([`${BASE}/uploads/row.jpg`]);
   });
 
   it("prefetches each photo once per run and tries a failed batch again", async () => {

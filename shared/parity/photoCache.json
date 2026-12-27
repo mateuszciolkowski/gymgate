@@ -44,6 +44,20 @@
       ]
     },
     {
+      "name": "the active plan comes before the favourite ones, also when it is not a favourite",
+      "plans": [
+        { "isFavorite": true, "exerciseIds": ["squat"] },
+        { "isFavorite": false, "isActive": true, "exerciseIds": ["row"] },
+        { "isFavorite": false, "exerciseIds": ["bench"] }
+      ],
+      "activeExerciseIds": ["press"],
+      "expected": [
+        "https://api.example.com/uploads/press.png",
+        "https://api.example.com/uploads/row.png",
+        "https://cdn.example.com/squat.jpg"
+      ]
+    },
+    {
       "name": "nothing favourite, no active workout",
       "plans": [{ "isFavorite": false, "exerciseIds": ["bench"] }],
       "activeExerciseIds": [],

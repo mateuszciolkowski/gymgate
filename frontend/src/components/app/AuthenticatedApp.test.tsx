@@ -78,6 +78,7 @@ vi.mock("@/features/workouts", () => ({
   WorkoutFormModal: () => null,
   TrainingsSwitch: () => null,
 }));
+vi.mock("@/features/knowledge", () => ({ KnowledgeScreen: stub("knowledge"), ArticleScreen: stub("article") }));
 vi.mock("@/features/exercises", () => ({
   ExercisesScreen: stub("exercises", () => <Filter />),
   AddExerciseScreen: stub("add-exercise"),
@@ -311,6 +312,24 @@ describe("the browser's back (ADR 077)", () => {
     await settle();
     await back();
     expect(main.scrollTop).toBe(900);
+  });
+
+  it("the next article starts at its top; back goes to the list, then to the tab it was opened from (ADR 112)", async () => {
+    await start("menu");
+    act(() => void props.menu.onOpenKnowledge());
+    act(() => void props.knowledge.onOpen("plan" as never));
+    await settle();
+    const main = screen.getByRole("main");
+    main.scrollTop = 900;
+    fireEvent.scroll(main);
+    act(() => void props.article.onOpen("sets" as never));
+    expect(props.article.id).toBe("sets");
+    expect(main.scrollTop).toBe(0);
+    await settle();
+    await back();
+    expect(screen.getByTestId("knowledge")).toBeTruthy();
+    await back();
+    expect(screen.getByTestId("menu")).toBeTruthy();
   });
 
   it("a tab screen has its filters back after a sub-screen; the next login does not", async () => {

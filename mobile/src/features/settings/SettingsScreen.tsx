@@ -85,6 +85,7 @@ export function SettingsScreen() {
         <SettingsSection title="Trening i wygląd">
           <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel" onPress={() => router.push("/training-settings")} />
           <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
+          <Row testID="settings-knowledge" icon={<Icon name="book" color={c.textSub} />} label="Wiedza o treningu" desc="Krótkie artykuły ze źródłami" onPress={() => router.push("/knowledge")} />
         </SettingsSection>
         <SettingsSection title="Konto">
           {offline ? (

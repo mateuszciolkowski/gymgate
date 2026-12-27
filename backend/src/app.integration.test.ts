@@ -52,6 +52,8 @@ describe("app integration", () => {
       const res = await request(app).get(photo).set("Origin", "https://preview.example.com");
       expect(res.status).toBe(200);
       expect(res.headers["access-control-allow-origin"]).toBe("*");
+      // Each photo keeps its file name for good, so a browser never has to ask for it twice.
+      expect(res.headers["cache-control"]).toBe("public, max-age=31536000, immutable");
       const api = await request(app).get("/health").set("Origin", "https://preview.example.com");
       expect(api.headers["access-control-allow-origin"]).toBeUndefined();
     });

@@ -13,7 +13,7 @@ interface Props {
 }
 
 /**
- * Summary card on Start: 3 tiles; a tap opens the picker, a tap on "Waga" the body weight entry. With weight tracking
+ * Card of "Twoje osiągnięcia" in Statystyki (ADR 112): 3 tiles; a tap opens the picker, a tap on "Waga" the body weight entry. With weight tracking
  * (ADR 053) "Waga" is always the third tile, so the user picks two; without it "Waga" is an optional pick (ADR 061).
  * Same as the app's SummaryStatsCard.
  */

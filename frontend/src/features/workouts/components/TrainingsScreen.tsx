@@ -9,7 +9,7 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { fmtDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
-import { recordNames, recordsLabel, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
+import { recordsLine, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions, type HistoryMonth } from "@/utils/historyFilter";
 import { HistoryFilters } from "./HistoryFilters";
 
@@ -54,27 +54,20 @@ const WorkoutRow = memo(function WorkoutRow({
         <span className="text-[12px] leading-4" style={{ color: "var(--gg-text-sub)" }}>{weekday}</span>
       </span>
       <span className="flex-1 min-w-0">
-        <span className="flex items-center gap-2">
-          <span className="min-w-0 font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
-            {workout.workoutName || "Trening"}
-          </span>
-          {records && (
-            <span data-testid="workout-records" className="shrink-0 flex items-center gap-1 rounded-lg pl-1.5 pr-2 py-0.5 text-[12px] leading-4 font-bold num-tabular" style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}>
-              <svg className="gg-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="12" cy="9" r="6" />
-                <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
-              </svg>
-              {recordsLabel(records.length)}
-            </span>
-          )}
+        <span className="block font-barlow font-bold text-[16px] truncate" style={{ color: "var(--gg-text)" }}>
+          {workout.workoutName || "Trening"}
         </span>
         <span className="block text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
           {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}{duration && ` · ${duration}`}
         </span>
-        {/* Which ones (#501); their results are in the workout. */}
+        {/* One line however many there are (#576); which ones and their results are in the workout. */}
         {records && (
-          <span data-testid="workout-record-names" className="text-[13px] leading-[18px] line-clamp-2" style={{ color: "var(--gg-medal)" }}>
-            {recordNames(records, workout.items)}
+          <span data-testid="workout-records" className="flex items-center gap-1 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+            <svg className="gg-icon shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-medal)" }}>
+              <circle cx="12" cy="9" r="6" />
+              <path d="M8.5 14L7 22l5-3 5 3-1.5-8" />
+            </svg>
+            <span className="truncate">{recordsLine(records, workout.items)}</span>
           </span>
         )}
         {/* A line of its own: at the end of the counts a gym's name was cut off (ADR 084). */}
