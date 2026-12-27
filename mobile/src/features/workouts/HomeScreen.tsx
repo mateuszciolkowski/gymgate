@@ -16,12 +16,13 @@ import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
 import { setupDue, setupStorageKey } from "@/domain/firstSetup";
 import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/features/settings/progressionStore";
-import { loadWeightUnit } from "@/features/settings/weightUnitStore";
+import { loadWeightUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { FirstSetupCard } from "./FirstSetupCard";
+import { LiftedFact } from "./LiftedFact";
 import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
@@ -31,7 +32,7 @@ import { ActiveCard } from "./TrainingsScreen";
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
  * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then the weight
- * entry when today's is missing, up to two quiet hints from the user's own data and one article to read (ADR 112). Same as the PWA's HomeScreen.
+ * entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
   const { theme, display } = useTheme();
@@ -45,6 +46,7 @@ export function HomeScreen() {
   const plans = usePlansForNewWorkout(userId);
   const weights = useBodyWeights();
   const [weighing, setWeighing] = useState(false);
+  const statsUnit = useStatsUnit();
   const today = localDayString(new Date());
   const tracking = loadWeightTracking(weights.length > 0);
   const draft = workouts.find((w) => w.status === "DRAFT");
@@ -212,6 +214,7 @@ export function HomeScreen() {
           ))}
         </View>
       ) : null}
+      {draft ? null : <LiftedFact workouts={workouts} unit={statsUnit} />}
       <ArticleCard />
     </ScrollView>
   );

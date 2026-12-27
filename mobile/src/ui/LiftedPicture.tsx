@@ -1,17 +1,17 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { bigWeight, compareLifted } from "@/domain/liftedKg";
+import { bigWeight, compareLifted, type ThingId } from "@/domain/liftedKg";
 import { THING_SHAPES } from "@/domain/thingShapes";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "./icons";
 
 /** The lifted kilograms as one number, one drawing and one sentence (#598, ADR 119, PWA LiftedPicture). */
-export function LiftedPicture({ kg, unit }: { kg: number; unit: WeightUnit }) {
+export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: WeightUnit; thing?: ThingId }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const { thing, text, note } = compareLifted(kg, unit);
+  const { thing, text, note } = compareLifted(kg, unit, id);
   return (
     <View testID="lifted-picture" style={styles.picture}>
       <Text style={[styles.kg, display(900), tabularNums, { color: c.text }]}>{bigWeight(kg, unit)}</Text>

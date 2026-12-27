@@ -45,11 +45,47 @@ export const THINGS = [
 /** "8 400 kg": whole units with a hard space between thousands. */
 export const bigWeight = (kg: number, unit: WeightUnit): string => `${String(Math.round(fromKg(kg, unit))).replace(/\B(?=(\d{3})+$)/g, "\u00a0")}\u00a0${unit}`;
 
-/** The heaviest thing the kilograms outweigh, as the drawing to show, a sentence and what the thing weighs. */
-export function compareLifted(kg: number, unit: WeightUnit): { thing: (typeof THINGS)[number]["id"]; text: string; note: string } {
-  const thing = THINGS.filter((t) => t.kg <= kg).at(-1) ?? THINGS[0];
+export type ThingId = (typeof THINGS)[number]["id"];
+
+/** The heaviest thing the kilograms outweigh (or the given one), as the drawing to show, a sentence and what the thing weighs. */
+export function compareLifted(kg: number, unit: WeightUnit, id?: ThingId): { thing: ThingId; text: string; note: string } {
+  const thing = THINGS.find((t) => t.id === id) ?? THINGS.filter((t) => t.kg <= kg).at(-1) ?? THINGS[0];
   const count = Math.floor(kg / thing.kg);
   const text =
     count === 0 ? `Do wagi ${thing.of} brakuje ${bigWeight(thing.kg - kg, unit)}` : count === 1 ? `To więcej, niż waży ${thing.one}` : `To tyle, co ${count} ${plural(count, thing.one, thing.few, thing.many)}`;
   return { thing: thing.id, text, note: `${thing.one[0]!.toUpperCase()}${thing.one.slice(1)} waży ok. ${bigWeight(thing.kg, unit)}` };
+}
+
+/** The fun fact on Start (ADR 120): periods ending today, and how many of a thing still read well. */
+const FACT_PERIODS = [
+  { days: 7, period: "Ostatnie 7 dni" },
+  { days: 21, period: "Ostatnie 3 tygodnie" },
+  { days: 90, period: "Ostatnie 3 miesiące" },
+  { days: Infinity, period: "Od początku" },
+];
+const FACT_MAX = 30;
+
+/**
+ * One comparison a day. The period changes every day and then the thing, the same on both clients. A longer period that
+ * adds nothing to a shorter one is left out; null when nothing was lifted that outweighs at least the lightest thing.
+ */
+export function liftedFact(workouts: Parameters<typeof liftedTotals>[0], now: Date): { kg: number; thing: ThingId; period: string; text: string } | null {
+  const done = workouts.filter((w) => w.status === "COMPLETED").map((w) => ({ at: new Date(w.workoutDate).getTime(), kg: liftedKg(w.items) }));
+  let last = 0;
+  const facts = FACT_PERIODS.flatMap(({ days, period }) => {
+    const from = days === Infinity ? -Infinity : new Date(now.getFullYear(), now.getMonth(), now.getDate() - days + 1).getTime();
+    const kg = done.reduce((sum, w) => (w.at >= from ? sum + w.kg : sum), 0);
+    const things = THINGS.filter((t) => kg >= t.kg && kg / t.kg < FACT_MAX + 1);
+    if (kg <= last || !things.length) return [];
+    last = kg;
+    return [{ kg, period, things }];
+  });
+  if (!facts.length) return null;
+  const day = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86_400_000);
+  const { kg, period, things } = facts[day % facts.length]!;
+  const thing = things[Math.floor(day / facts.length) % things.length]!;
+  const count = Math.floor(kg / thing.kg);
+  const word = plural(count, thing.one, thing.few, thing.many);
+  const compared = count === 1 ? `więcej, niż waży ${word}` : `tyle, ile ${word === thing.few ? "ważą" : "waży"} ${count} ${word}`;
+  return { kg, thing: thing.id, period, text: `Udało się podnieść ${compared}` };
 }

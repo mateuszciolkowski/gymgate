@@ -1,10 +1,10 @@
-import { bigWeight, compareLifted } from "@/utils/liftedKg";
+import { bigWeight, compareLifted, type ThingId } from "@/utils/liftedKg";
 import { THING_SHAPES } from "@/utils/thingShapes";
 import type { WeightUnit } from "@/utils/weightUnit";
 
-/** The lifted kilograms as one number, one drawing and one sentence (#598, ADR 119). */
-export function LiftedPicture({ kg, unit }: { kg: number; unit: WeightUnit }) {
-  const { thing, text, note } = compareLifted(kg, unit);
+/** The lifted kilograms as one number, one drawing and one sentence (#598, ADR 119); without `thing` the heaviest one outweighed. */
+export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: WeightUnit; thing?: ThingId }) {
+  const { thing, text, note } = compareLifted(kg, unit, id);
   return (
     <div data-testid="lifted-picture" className="flex flex-col items-center text-center">
       <p className="font-barlow font-black text-[36px] leading-none num-tabular m-0" style={{ color: "var(--gg-text)" }}>{bigWeight(kg, unit)}</p>

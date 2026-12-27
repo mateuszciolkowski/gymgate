@@ -490,3 +490,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-169 (2026-12-27) Ekran nie gaśnie w treningu (#586).** Wybór właściciela: zawsze, bez ustawienia. PWA: Screen Wake Lock (`useScreenAwake`), apka: `expo-keep-awake`, które `expo` i tak instaluje. Tylko gdy ekran treningu w toku jest otwarty; po wyjściu i po zakończeniu telefon gaśnie jak zwykle.
 
 **D-170 (2026-12-27) Własna kopia gotowego planu to „FBW 2 dni” (#593).** Wybór właściciela: bez „Kobieta” i „Mężczyzna”, z liczbą dni. Kopie zrobione wcześniej zachowują nazwę i dalej są rozpoznawane. Gdy nazwę ma już kopia drugiej osoby: „FBW 2 dni (kopia)”.
+
+**D-171 (2026-12-27) Ciekawostka na Starcie (ADR 120, zmienia część D-168).** Prośba właściciela: podniesione kilogramy też na ekranie głównym, np. z ostatnich 3 tygodni. Od siebie: codziennie inny okres i inna rzecz, pod podpowiedziami, bez karty przy treningu w toku.
