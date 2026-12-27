@@ -386,7 +386,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
                 const ex = byId.get(id);
                 if (!ex) return {};
                 const range = exerciseRepRange(ex, settings);
-                const text = `${exerciseTargetSets(id, settings).sets} × ${range.repMin}–${range.repMax}`;
+                const text = `${exerciseTargetSets(id, settings).sets} × ${range.repMin}-${range.repMax}`;
                 return {
                   note: lastResult(id),
                   action: (

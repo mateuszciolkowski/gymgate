@@ -128,7 +128,7 @@ export function DayHistoryModal({ day, onClose }: { day: WorkoutPlan; onClose: (
   const edits = loaded?.byDay[day.id]?.find((v) => v.version === version)?.edits ?? [];
   const steps = editSteps(edits);
   return (
-    <Modal isOpen onClose={onClose} title={`Historia dnia – ${dayTitle(day)} (wersja ${version})`}>
+    <Modal isOpen onClose={onClose} title={`Historia dnia: ${dayTitle(day)} (wersja ${version})`}>
       <ScrollView style={styles.scroll} testID="program-day-history">
         <Status loaded={loaded} error={error} />
         {loaded && steps.length === 0 ? <Text style={[styles.note, { color: c.textMuted }]}>Brak zmian w tej wersji</Text> : null}

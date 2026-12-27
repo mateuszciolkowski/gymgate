@@ -122,11 +122,11 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     data.workouts = [day("a", "2026-12-18", "65"), day("b", "2026-12-15", "60"), day("c", "2026-12-08", "60")];
     render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
     const weeks = () => screen.getAllByTestId("history-week").map((w) => within(w).getByRole("heading").parentElement!.textContent);
-    expect(weeks()).toEqual(["Ten tydzień2 z 2, cel zrobiony", "7–13 grudnia1 z 2"]);
+    expect(weeks()).toEqual(["Ten tydzień2 z 2, cel zrobiony", "7-13 grudnia1 z 2"]);
     expect(screen.getAllByTestId("workout-records").map((e) => e.textContent)).toEqual(["Rekord: Ławka"]);
     openFilters();
     fireEvent.click(panel().getByRole("button", { name: "Ten miesiąc" }));
-    expect(weeks()).toEqual(["Ten tydzień", "7–13 grudnia"]);
+    expect(weeks()).toEqual(["Ten tydzień", "7-13 grudnia"]);
     data.goals = null;
   });
 

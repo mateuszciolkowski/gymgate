@@ -22,7 +22,7 @@ export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExerc
   const stats = localExerciseStats(workouts, id);
   if (bodyweight || !stats?.maxWeight) {
     const best = bodyweightRecord(workouts, id);
-    return !best ? "—" : best.weight > 0 ? `+${weightText(best.weight, unit)} × ${best.reps}` : `${best.reps} powt.`;
+    return !best ? "brak" : best.weight > 0 ? `+${weightText(best.weight, unit)} × ${best.reps}` : `${best.reps} powt.`;
   }
   return `${weightText(stats.maxWeight, unit)} × ${stats.maxWeightReps}`;
 }

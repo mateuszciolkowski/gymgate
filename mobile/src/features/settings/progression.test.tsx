@@ -54,7 +54,7 @@ describe("progression settings (#125)", () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("progression-range-exercise").props.accessibilityState).toEqual({ selected: true });
-    await fireEvent.press(screen.getByTestId("progression-range-8–12"));
+    await fireEvent.press(screen.getByTestId("progression-range-8-12"));
     expect(screen.getByTestId("progression-desc-commonRange")).toHaveTextContent("Jeden dla wszystkich ćwiczeń bez własnego zakresu");
     await fireEvent.press(screen.getByTestId("progression-save"));
     expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ commonRange: { repMin: 8, repMax: 12 } }));
@@ -87,7 +87,7 @@ describe("RepRangeModal (#137)", () => {
   it("saves an own range", async () => {
     const onSave = jest.fn();
     await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
-    expect(screen.getByText(/Domyślnie: 3 × 6–8 powt\./)).toBeTruthy();
+    expect(screen.getByText(/Domyślnie: 3 × 6-8 powt\./)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "4");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "6");
     await fireEvent.press(screen.getByTestId("rep-range-save"));

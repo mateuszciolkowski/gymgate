@@ -536,7 +536,7 @@
       "workouts": [],
       "expected": [
         {
-          "label": "11–17 maj",
+          "label": "11-17 maj",
           "count": 0,
           "goal": 1
         }
@@ -570,17 +570,17 @@
       ],
       "expected": [
         {
-          "label": "11–17 maj",
+          "label": "11-17 maj",
           "count": 2,
           "goal": 1
         },
         {
-          "label": "4–10 maj",
+          "label": "4-10 maj",
           "count": 0,
           "goal": 1
         },
         {
-          "label": "27 kwi – 3 maj",
+          "label": "27 kwi do 3 maj",
           "count": 1,
           "goal": 1
         }
@@ -602,12 +602,12 @@
       ],
       "expected": [
         {
-          "label": "29 gru – 4 sty",
+          "label": "29 gru do 4 sty",
           "count": 1,
           "goal": 1
         },
         {
-          "label": "22–28 gru 2025",
+          "label": "22-28 gru 2025",
           "count": 1,
           "goal": 1
         }
@@ -651,17 +651,17 @@
       ],
       "expected": [
         {
-          "label": "11–17 maj",
+          "label": "11-17 maj",
           "count": 1,
           "goal": 3
         },
         {
-          "label": "4–10 maj",
+          "label": "4-10 maj",
           "count": 2,
           "goal": 2
         },
         {
-          "label": "27 kwi – 3 maj",
+          "label": "27 kwi do 3 maj",
           "count": 1,
           "goal": 1
         }

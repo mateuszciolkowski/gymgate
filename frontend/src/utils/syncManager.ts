@@ -349,7 +349,7 @@ class SyncManager {
     const failed: SyncOperation = { ...op, permanentlyFailed: true };
     await localStore.updatePendingSync(failed);
     console.warn(
-      `[SyncManager] Operation ${op.id} permanently failed (${reason}) — kept in queue for manual retry`,
+      `[SyncManager] Operation ${op.id} permanently failed (${reason}), kept in queue for manual retry`,
     );
     return failed;
   }

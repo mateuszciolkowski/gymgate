@@ -129,7 +129,7 @@ export function ExerciseMuscleFields({ equipment, onEquipment, compound, onCompo
               })}
             </div>
             <p data-testid="exercise-kind-hint" className="mt-1.5 m-0 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-              Domyślny zakres: {range.repMin}–{range.repMax}
+              Domyślny zakres: {range.repMin}-{range.repMax}
             </p>
           </div>
           {children}

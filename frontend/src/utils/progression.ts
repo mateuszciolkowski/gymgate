@@ -87,7 +87,7 @@ export const isValidRepRange = (r: RepRange): boolean =>
 
 /** Choices of "Zakres powtórzeń" in "Zasady podpowiedzi" (#432); null = "Auto". */
 export const COMMON_RANGES: Array<RepRange | null> = [null, { repMin: 4, repMax: 6 }, { repMin: 6, repMax: 8 }, { repMin: 8, repMax: 12 }, { repMin: 12, repMax: 15 }];
-export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}–${r.repMax}` : "Auto");
+export const rangeLabel = (r: RepRange | null): string => (r ? `${r.repMin}-${r.repMax}` : "Auto");
 
 function parseRange(raw: unknown): RepRange | null {
   const r = raw as Partial<RepRange> | null | undefined;
@@ -471,6 +471,6 @@ export function progressionSettingDescription(key: ProgressionSettingKey, settin
     case "pace":
       return settings.pace === "sure" ? "Gdy potwierdzą to co najmniej dwa treningi" : "Czasem już po jednym dobrym treningu";
     case "commonRange":
-      return settings.commonRange ? "Jeden dla wszystkich ćwiczeń bez własnego zakresu" : "Dobrany do sprzętu, zwykle 6–8 albo 8–12";
+      return settings.commonRange ? "Jeden dla wszystkich ćwiczeń bez własnego zakresu" : "Dobrany do sprzętu, zwykle 6-8 albo 8-12";
   }
 }

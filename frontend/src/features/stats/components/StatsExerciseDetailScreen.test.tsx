@@ -60,7 +60,7 @@ describe("StatsExerciseDetailScreen", () => {
     const onEdit = vi.fn();
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} onEdit={onEdit} />);
     expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · TricepsTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · TricepsTrójgłowy, głowa długaTrójgłowy, głowa bocznaTrójgłowy, głowa przyśrodkowa");
     // The description sits in the name column, above the series tiles.
     const description = screen.getByText("Łopatki ściągnięte");
     expect(description.compareDocumentPosition(screen.getByTestId("exercise-rep-range")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
@@ -73,7 +73,7 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByRole("heading", { name: "Wyciskanie na maszynie" })).toBeTruthy();
     expect(screen.getByText("Maszyna")).toBeTruthy();
     expect(screen.getByTestId("exercise-main-groups").textContent).toBe("Główne · KlatkaKlatka (środek)");
-    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy – głowa długaTrójgłowy – głowa bocznaTrójgłowy – głowa przyśrodkowa");
+    expect(screen.getByTestId("exercise-secondary-groups").textContent).toBe("Pomocnicze · Barki, TricepsPrzód barkówTrójgłowy, głowa długaTrójgłowy, głowa bocznaTrójgłowy, głowa przyśrodkowa");
     expect(screen.queryByRole("button", { name: "Szczegóły" })).toBeNull();
   });
 
@@ -154,15 +154,15 @@ describe("StatsExerciseDetailScreen", () => {
     localStorage.removeItem("progression");
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const row = screen.getByTestId("exercise-rep-range");
-    expect(row.getAttribute("aria-label")).toBe("Serie i powtórzenia: 3 × 6–8, zmień");
+    expect(row.getAttribute("aria-label")).toBe("Serie i powtórzenia: 3 × 6-8, zmień");
     // Defaults: no "Własne" caption under any tile.
-    expect(row.textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
+    expect(row.textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6-8RodzajWielostawowe");
     fireEvent.click(row);
     expect(screen.getByRole("dialog", { name: "Serie i powtórzenia" })).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia4–6WłasneRodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia4-6WłasneRodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").ranges).toEqual({ ex1: { repMin: 4, repMax: 6 } });
     localStorage.removeItem("progression");
   });
@@ -174,11 +174,11 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie5WłasnePowtórzenia6–8RodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie5WłasnePowtórzenia6-8RodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({ ex1: 5 });
     fireEvent.click(screen.getByTestId("exercise-rep-range"));
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
-    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6–8RodzajWielostawowe");
+    expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6-8RodzajWielostawowe");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({});
     localStorage.removeItem("progression");
   });
@@ -263,8 +263,8 @@ describe("StatsExerciseDetailScreen", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-03-15T12:00:00.000Z"));
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
-    expect(screen.getByTestId("insight-change4w").textContent).toContain("—");
-    expect(screen.getByTestId("insight-change12w").textContent).toContain("—");
+    expect(screen.getByTestId("insight-change4w").textContent).toContain("brak");
+    expect(screen.getByTestId("insight-change12w").textContent).toContain("brak");
     expect(screen.getByTestId("insight-since-record").textContent).toContain("1 trening");
     expect(screen.getByTestId("insight-per-week").textContent).toContain("0,5× / tydz.");
     expect(screen.getByTestId("insight-last").textContent).toContain("7 dni temu");
@@ -411,7 +411,7 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
     expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
     expect(screen.getByTestId("trend-unknown").textContent).toBe(
-      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.",
+      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).",
     );
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
     // Hovering it (the oldest point, at the left edge) names the machine.
@@ -451,7 +451,7 @@ describe("StatsExerciseDetailScreen bodyweight exercise (ADR 039)", () => {
   it("an empty log: 1RM '—' and a hint that opens Waga", () => {
     const onOpenBodyWeight = vi.fn();
     render(<StatsExerciseDetailScreen exerciseId="pu" onBack={() => {}} onOpenBodyWeight={onOpenBodyWeight} />);
-    expect(tile("Szac. 1RM")).toBe("—");
+    expect(tile("Szac. 1RM")).toBe("brak");
     fireEvent.click(screen.getByRole("button", { name: "Dodaj wagę ciała, żeby liczyć 1RM" }));
     expect(onOpenBodyWeight).toHaveBeenCalled();
   });

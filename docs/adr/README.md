@@ -124,8 +124,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 115 | [Every Ready Plan Has Its Variants, and the Survey Fits the Plan to the User](115-plan-fitted-to-the-survey.md) (partly supersedes 099, 100 and 113) |
 | 116 | ["Samouczek" Is a Button of the Side Menu and Covers More of the App](116-tutorials-in-the-side-menu.md) (partly supersedes 100, extends 111) |
 | 117 | [One Card per Ready Plan, with the Person and the Days Switched Inside](117-one-card-per-ready-plan.md) (partly supersedes 058 and 113) |
+| 118 | [Texts Have No Long Dashes, and a Ready Plan Says "Kilka wariantów"](118-no-long-dashes.md) (partly supersedes 117) |
 
-Next free number: 118
+Next free number: 119
 
 ---
 
@@ -258,5 +259,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 115 | [Każdy gotowy plan ma warianty, a ankieta dopasowuje plan do osoby](115-plan-fitted-to-the-survey.md) (częściowo zastępuje 099, 100 i 113) |
 | 116 | [„Samouczek” to przycisk w bocznym menu i obejmuje więcej aplikacji](116-tutorials-in-the-side-menu.md) (częściowo zastępuje 100, rozszerza 111) |
 | 117 | [Jedna karta na gotowy plan, osoba i dni przełączane w środku](117-one-card-per-ready-plan.md) (częściowo zastępuje 058 i 113) |
+| 118 | [Teksty bez długich myślników, a gotowy plan mówi „Kilka wariantów”](118-no-long-dashes.md) (częściowo zastępuje 117) |
 
-Następny wolny numer: 118
+Następny wolny numer: 119

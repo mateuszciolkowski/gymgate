@@ -74,7 +74,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, su
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Domyślnie: {fallbackSets} {setsWord(fallbackSets)} × {fallback.repMin}–{fallback.repMax} powt.
+          Domyślnie: {fallbackSets} {setsWord(fallbackSets)} × {fallback.repMin}-{fallback.repMax} powt.
         </p>
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>

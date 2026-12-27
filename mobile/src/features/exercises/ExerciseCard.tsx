@@ -1,3 +1,4 @@
+import { noDashes } from "@/domain/plainText";
 import { memo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { getAllStats, ExerciseRow } from "@/db/repositories";
@@ -163,7 +164,7 @@ export const Card = memo(function Card({
       </View>
       {e.description ? (
         <Text numberOfLines={2} style={[styles.description, { color: c.textMuted }]}>
-          {e.description}
+          {noDashes(e.description)}
         </Text>
       ) : null}
       {summary ? (

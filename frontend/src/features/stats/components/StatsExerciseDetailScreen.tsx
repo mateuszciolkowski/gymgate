@@ -1,3 +1,4 @@
+import { noDashes } from "@/utils/plainText";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, useStatsData } from "@/contexts/data";
@@ -73,7 +74,7 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
   );
 }
 
-const pct = (v: number | null) => (v === null ? "—" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
+const pct = (v: number | null) => (v === null ? "brak" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 
 /** Trend tiles (same labels and texts as the app's StatsExerciseScreen). */
 function insightCards(i: ExerciseInsights) {
@@ -83,10 +84,10 @@ function insightCards(i: ExerciseInsights) {
     {
       id: "since-record",
       label: "Od rekordu",
-      value: i.sessionsSinceRecord === null ? "—" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "trening", "treningi", "treningów")}`,
+      value: i.sessionsSinceRecord === null ? "brak" : `${i.sessionsSinceRecord} ${plural(i.sessionsSinceRecord, "trening", "treningi", "treningów")}`,
     },
     { id: "per-week", label: "Częstość", value: `${formatNumber(i.perWeek4w)}× / tydz.` },
-    { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "—" : daysAgo(i.daysSinceLast), wide: true },
+    { id: "last", label: "Ostatni raz", value: i.daysSinceLast === null ? "brak" : daysAgo(i.daysSinceLast), wide: true },
   ];
 }
 
@@ -248,14 +249,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
   const local = useMemo(() => localExerciseStats(scoped, exerciseId), [scoped, exerciseId]);
   const record = useMemo(() => (bodyweight ? bodyweightRecord(scoped, exerciseId) : null), [bodyweight, scoped, exerciseId]);
-  const recordText = !record ? "—" : record.weight > 0 ? `+${weightText(record.weight, unit)} × ${record.reps}` : `${record.reps} powt.`;
+  const recordText = !record ? "brak" : record.weight > 0 ? `+${weightText(record.weight, unit)} × ${record.reps}` : `${record.reps} powt.`;
   // The body weight behind the newest session's 1RM, for the "rough" note.
   const lastBody = bodyweight && sessions.length > 0 ? weightOn(log, localDayString(new Date(sessions[sessions.length - 1]!.workoutDate))) : null;
   const statCards = [
     bodyweight
       ? { label: "Rekord", value: recordText, highlight: true }
       : { label: "Maks. ciężar", value: weightText(local?.maxWeight ?? 0, unit), highlight: true },
-    { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "—" : weightText(e1rm, unit) },
+    { label: "Szac. 1RM", value: bodyweight && log.length === 0 ? "brak" : weightText(e1rm, unit) },
     { label: "Powt. w rekordzie", value: String((bodyweight ? record?.reps : local?.maxWeightReps) ?? 0) },
     { label: "Treningi", value: String(local?.totalWorkouts ?? 0) },
     { label: "Ostatnio", value: `${weightText(local?.lastWeight ?? 0, unit)} × ${local?.lastReps ?? 0}`, wide: true },
@@ -319,14 +320,14 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 {exercise.name}
               </h2>
               <EquipmentBadge equipment={exercise.equipment} />
-              {exercise.description && <p className="m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>{exercise.description}</p>}
+              {exercise.description && <p className="m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>{noDashes(exercise.description)}</p>}
             </div>
           </div>
           {repRange && (
             <button
               type="button"
               data-testid="exercise-rep-range"
-              aria-label={`Serie i powtórzenia: ${target.sets} × ${repRange.repMin}–${repRange.repMax}, zmień`}
+              aria-label={`Serie i powtórzenia: ${target.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
               onClick={() => setEditRange(true)}
               className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
             >
@@ -339,7 +340,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               </span>
               <span className="flex gap-1.5">
                 <HeroTile tile={1} label="Serie" value={String(target.sets)} own={target.custom} />
-                <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}–${repRange.repMax}`} own={repRange.custom} />
+                <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}-${repRange.repMax}`} own={repRange.custom} />
                 <HeroTile tile={3} label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
               </span>
             </button>
@@ -509,7 +510,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               />
               {trend.unknown.length > 0 && (
                 <p data-testid="trend-unknown" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-                  Puste kropki: {trend.unknown.length} {plural(trend.unknown.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia — patrz Maszyny.
+                  Puste kropki: {trend.unknown.length} {plural(trend.unknown.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).
                 </p>
               )}
               {trend.skipped > 0 && (

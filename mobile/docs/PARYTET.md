@@ -965,3 +965,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY3 „Dobierz plan do mnie” w „Gotowe” otwiera ankietę w oknie — `PlansScreen` (oba)
 - [~] DY4 „Samouczek” w menu z lewej, sześć samouczków, bez sekcji w Ustawieniach — `tour.json`, `NavigationDrawer.test.tsx`, `Tour.test.tsx` (PWA), `Drawer.test.tsx`, `tour.test.tsx` (apka)
 - [~] DY5 Jedna karta na gotowy plan, osoba i dni przełączane w środku, bez filtra nad listą — `planFamilies.json`, `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka)
+- [~] DY6 Teksty bez długich myślników, „Kilka wariantów”, ćwiczenia dnia ze zdjęciem i partiami: reguła lintu, `plainText.test.ts`, `PlanExerciseRow` (oba)

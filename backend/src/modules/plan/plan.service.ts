@@ -334,7 +334,7 @@ export class PlanService {
     while (await this.repository.findByCreatorAndName(userId, candidate)) {
       if (counter > MAX_COPY_SUFFIX) {
         throw new ConflictError(
-          "Nie można utworzyć unikalnej nazwy kopii planu — zmień nazwę ręcznie",
+          "Nie można utworzyć unikalnej nazwy kopii planu. Zmień nazwę ręcznie",
         );
       }
       candidate = `${baseName} (kopia ${counter})`;

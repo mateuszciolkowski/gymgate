@@ -153,7 +153,7 @@ export function StatsScreen() {
           {list.map((s) => {
             const cur = current.get(s.exerciseId);
             const hasData = !showCurrent || !!cur;
-            const weight = showCurrent ? (cur ? loadText(cur.weight, cur.reps, unit) : "—") : loadText(s.maxWeight, mostReps.get(s.exerciseId) ?? s.maxWeightReps, unit);
+            const weight = showCurrent ? (cur ? loadText(cur.weight, cur.reps, unit) : "brak") : loadText(s.maxWeight, mostReps.get(s.exerciseId) ?? s.maxWeightReps, unit);
             return (
               <Pressable
                 key={s.exerciseId}

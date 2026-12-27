@@ -30,7 +30,7 @@ function App({ context = fresh, first = "home" }: { context?: TourContext; first
       {tab === "plans" && <button data-tour="create">+ Nowy plan</button>}
       {context.exercises > 0 && <button data-tour="set">Wpisz wynik</button>}
       <BottomNavigation activeTab={tab} onTabChange={setTab} onAddWorkout={startWorkout} />
-      {TOUR_TOPICS.map((t) => <button key={t.id} onClick={() => tour.run(t.id)}>{t.label} – samouczek</button>)}
+      {TOUR_TOPICS.map((t) => <button key={t.id} onClick={() => tour.run(t.id)}>{t.label}, samouczek</button>)}
       {tour.step && <Tour step={tour.step} count={tour.count} last={tour.last} onUsed={tour.used} onNext={tour.next} onSkip={tour.skip} />}
     </>
   );
@@ -83,7 +83,7 @@ describe("the guide (ADR 100)", () => {
 
   it("'Historia i postępy' opens Statystyki for the user, 'Podpowiedzi i przerwa' begins in Ustawienia (ADR 116)", async () => {
     render(<App context={old} />);
-    await tap("Historia i postępy – samouczek");
+    await tap("Historia i postępy, samouczek");
     await tap("Historia");
     expect([step(), tab()]).toEqual(["stats", "trainings"]);
     await tap("Dalej");
@@ -91,14 +91,14 @@ describe("the guide (ADR 100)", () => {
     await tap("Dalej");
     await tap("Dalej");
     expect(step()).toBe("home");
-    await tap("Podpowiedzi i przerwa – samouczek");
+    await tap("Podpowiedzi i przerwa, samouczek");
     expect([step(), tab()]).toEqual(["training", "menu"]);
   });
 
   it("someone who trained before runs a chosen tutorial of the side menu", async () => {
     render(<App context={old} first="menu" />);
     expect(step()).toBeNull();
-    await tap("Plany – samouczek");
+    await tap("Plany, samouczek");
     expect([step(), tab()]).toEqual(["plans", "home"]);
     await tap("Plany");
     await tap("Gotowe · 6");
@@ -114,7 +114,7 @@ describe("the guide (ADR 100)", () => {
     expect(screen.queryByRole("button", { name: "Pomiń samouczek" })).toBeNull();
     await tap("Gotowe");
     expect([step(), tab()]).toEqual([null, "home"]);
-    await tap("Poznaj aplikację – samouczek");
+    await tap("Poznaj aplikację, samouczek");
     for (let i = 0; i < 4; i++) await tap("Dalej");
     expect([step(), tab()]).toEqual(["train", "home"]);
     await tap("Gotowe");
@@ -123,12 +123,12 @@ describe("the guide (ADR 100)", () => {
 
   it("'Pierwszy trening' leads to a new workout, or to the one in progress", async () => {
     const view = render(<App context={old} />);
-    await tap("Pierwszy trening – samouczek");
+    await tap("Pierwszy trening, samouczek");
     expect(step()).toBe("train");
     await tap("Dalej");
     expect([step(), startWorkout.mock.calls.length]).toEqual([null, 1]);
     view.rerender(<App context={{ ...old, active: true }} />);
-    await tap("Pierwszy trening – samouczek");
+    await tap("Pierwszy trening, samouczek");
     expect([step(), startWorkout.mock.calls.length]).toEqual([null, 2]);
   });
 

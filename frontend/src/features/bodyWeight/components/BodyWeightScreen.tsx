@@ -58,7 +58,7 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
                   className="flex-1 min-h-11 text-left bg-transparent border-none p-0 cursor-pointer text-[14px] num-tabular"
                   style={{ color: "var(--gg-text)" }}
                 >
-                  {dayLabel(e.date)} — {formatNumber(e.kg, 1)} kg
+                  {dayLabel(e.date)}: {formatNumber(e.kg, 1)} kg
                 </button>
                 <button
                   type="button"

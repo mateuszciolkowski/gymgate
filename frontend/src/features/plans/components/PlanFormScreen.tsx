@@ -203,7 +203,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         <TextField
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder={isDay ? "np. Trening A, Nogi" : "np. Push – klatka, barki i triceps"}
+          placeholder={isDay ? "np. Trening A, Nogi" : "np. Push: klatka, barki i triceps"}
           maxLength={isDay ? 40 : 100}
           aria-label={isDay ? "Nazwa dnia" : "Nazwa planu"}
         />

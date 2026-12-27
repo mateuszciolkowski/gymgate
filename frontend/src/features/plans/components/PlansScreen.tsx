@@ -18,7 +18,7 @@ import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
 
-const SORTS: [SortOption, string][] = [["az", "A–Z"], ["za", "Z–A"], ["newest", "Najnowsze"], ["oldest", "Najstarsze"]];
+const SORTS: [SortOption, string][] = [["az", "A-Z"], ["za", "Z-A"], ["newest", "Najnowsze"], ["oldest", "Najstarsze"]];
 
 interface PlansScreenProps {
   /** "+ Nowy plan" (ADR 070): the name from the "Nowy plan" dialog; the plan's days are added on "Edytuj plan". */
