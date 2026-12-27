@@ -6,7 +6,7 @@ const workout = (weight: string) => [{ status: "COMPLETED", workoutDate: "2026-1
 
 describe("LiftedFact (ADR 120)", () => {
   beforeEach(() => {
-    jest.useFakeTimers({ now: new Date(2026, 11, 27, 12) });
+    jest.useFakeTimers({ now: new Date(2026, 11, 29, 12) });
   });
   afterEach(() => {
     jest.useRealTimers();
@@ -18,6 +18,12 @@ describe("LiftedFact (ADR 120)", () => {
     await fireEvent.press(screen.getByTestId("lifted-fact"));
     expect(screen.getByText("Ostatnie 7 dni")).toBeTruthy();
     expect(screen.getByText("200\u00a0kg")).toBeTruthy();
+  });
+
+  it("only every fourth day", async () => {
+    jest.setSystemTime(new Date(2026, 11, 30, 12));
+    await renderThemed(<LiftedFact workouts={workout("20")} unit="kg" />);
+    expect(screen.queryByTestId("lifted-fact")).toBeNull();
   });
 
   it("nothing without lifted weight", async () => {

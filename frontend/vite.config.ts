@@ -61,7 +61,7 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2}'],
         // The map needs the internet anyway: do not download its library on install.
         globIgnores: ['**/GymMap-*', '**/maplibre-gl*'],
         navigateFallback: '/index.html',

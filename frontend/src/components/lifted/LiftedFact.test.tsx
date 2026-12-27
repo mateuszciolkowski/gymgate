@@ -8,7 +8,7 @@ const workout = (weight: string) => [{ status: "COMPLETED", workoutDate: "2026-1
 describe("LiftedFact (ADR 120)", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    vi.setSystemTime(new Date(2026, 11, 27, 12));
+    vi.setSystemTime(new Date(2026, 11, 29, 12));
   });
   afterEach(() => {
     cleanup();
@@ -23,6 +23,12 @@ describe("LiftedFact (ADR 120)", () => {
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Ostatnie 7 dni")).toBeTruthy();
     expect(dialog.getByText("200 kg")).toBeTruthy();
+  });
+
+  it("only every fourth day", () => {
+    vi.setSystemTime(new Date(2026, 11, 30, 12));
+    render(<LiftedFact workouts={workout("20")} unit="kg" />);
+    expect(screen.queryByTestId("lifted-fact")).toBeNull();
   });
 
   it("nothing without lifted weight", () => {
