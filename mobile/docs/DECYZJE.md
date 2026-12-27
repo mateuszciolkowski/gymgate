@@ -474,3 +474,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-161 (2026-12-27) Zdjęcia aktywnego planu są pobierane z wyprzedzeniem.** Oba klienty (fixture `photoCache.json`): kolejność to trening w toku, aktywny plan, ulubione plany. Wcześniej plan aktywny, ale nie ulubiony, nie miał zdjęć offline przy pierwszym treningu. PWA pokazuje ikonę zamiast zepsutego obrazka; w apce expo-image zostawia puste pole.
 
 **D-162 (2026-12-27) Sugestie tylko przy jasnych danych (ADR 114).** Oba klienty: domyślnie potrzebne są dwa zgodne treningi, każdy rodzaj podpowiedzi ma przełącznik, da się je wyłączyć przy jednym ćwiczeniu, a krok ciężaru i zakres powtórzeń aplikacja poznaje z historii. Przełożenia maszyn mają margines błędu, a wynik z innej siłowni nie ustala ciężaru tutaj. Badania i założenia: `docs/research/progression-suggestions.md`.
+
+**D-163 (2026-12-27) Nagłówek trwającego treningu pokazuje całą nazwę.** Oba klienty: nazwa ma do dwóch linii (dzień planu stoi na jej końcu i był ucięty), a czas i „Zrobione” stoją pod nią. Zmienia układ z ADR 076.

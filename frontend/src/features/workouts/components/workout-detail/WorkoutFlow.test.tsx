@@ -188,6 +188,9 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     renderScreen();
     expect(open()).toEqual([key(1)]);
     expect(screen.getByTestId("workout-progress").textContent).toBe("Zrobione: 1 z 3");
+    // The day stands at the end of the name, so the name may take two lines and nothing stands beside it.
+    expect(screen.getByTestId("workout-title").className).not.toContain("truncate");
+    expect(screen.getByTestId("workout-timer").parentElement).toBe(screen.getByTestId("workout-progress").parentElement);
     expect(screen.getAllByTestId("workout-progress-part")).toHaveLength(3);
   });
 

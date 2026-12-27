@@ -20,7 +20,7 @@ interface Props {
   onDelete: () => void;
 }
 
-/** Top of a workout in progress (ADR 076, PWA ActiveWorkoutBar): name, exercises done and the timer in one row, the rarer actions under "⋯". */
+/** Top of a workout in progress (ADR 076, PWA ActiveWorkoutBar): the whole name, under it the timer and the exercises done, the rarer actions under "⋯". */
 export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpenDetails, onOpenPlanChecklist, onDelete }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -34,18 +34,20 @@ export function ActiveWorkoutBar({ workout, progress, onBack, onOpenNotes, onOpe
           <Icon name="chevronLeft" size={18} strokeWidth={2.5} color={c.textSub} />
         </IconButton>
         <View style={styles.titles}>
-          <Text numberOfLines={1} accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
+          <Text testID="workout-title" numberOfLines={2} accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
             {workout.workoutName || "Trening"}
           </Text>
-          {total > 0 ? (
-            <Text testID="workout-progress" numberOfLines={1} style={[styles.progress, tabularNums, { color: c.textMuted }]}>
-              Zrobione: {done} z {total}
+          <View style={styles.facts}>
+            <Text testID="workout-timer" style={[styles.timer, display(800), tabularNums, { color: c.text }]}>
+              <WorkoutTimerText workout={workout} />
             </Text>
-          ) : null}
+            {total > 0 ? (
+              <Text testID="workout-progress" numberOfLines={1} style={[styles.progress, tabularNums, { color: c.textSub }]}>
+                Zrobione: {done} z {total}
+              </Text>
+            ) : null}
+          </View>
         </View>
-        <Text testID="workout-timer" style={[styles.timer, display(800), tabularNums, { color: c.text }]}>
-          <WorkoutTimerText workout={workout} />
-        </Text>
         <IconButton label="Więcej" testID="workout-more" onPress={() => setMenuOpen(true)}>
           <Icon name="more" size={18} color={c.textSub} />
         </IconButton>
@@ -84,9 +86,10 @@ const styles = StyleSheet.create({
   root: { marginBottom: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   titles: { flex: 1, minWidth: 0 },
-  title: { fontFamily: pwaBarlow[800], fontSize: 17, lineHeight: 22 },
-  progress: { fontFamily: fonts.dmSans[500], fontSize: 12, lineHeight: 18 },
-  timer: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },
+  title: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 23 },
+  facts: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 12, marginTop: 2 },
+  progress: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 20 },
+  timer: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 26 },
   menu: { gap: 10 },
   menuDanger: { marginTop: 12, paddingTop: 20, borderTopWidth: 1 },
 });

@@ -957,3 +957,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DX2 „Podpowiedzi przy tym ćwiczeniu” w oknie zakresu powtórzeń — te same testy
 - [~] DX3 Reguły, krok ciężaru i zakres poznane z historii — fixture `progression.json`, `progressTip.json`, `readySet.json`
 - [~] DX4 „Maszyny” pokazują margines przełożenia („±7%”), a powyżej 20% nie ma podpowiedzi ciężaru — fixture `machineRatio.json`, `machineSetups.json`
+
+## DY. Nagłówek treningu, plany, ankieta i samouczek (D-163 – D-165)
+
+- [~] DY1 Nagłówek treningu: nazwa do dwóch linii, pod nią czas i „Zrobione: x z y” — `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)

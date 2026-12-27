@@ -134,6 +134,8 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     await renderThemed(<WorkoutScreen id={workout.id} />);
     expect([1, 2, 3].map(isOpen)).toEqual([false, true, false]);
     expect(screen.getByTestId("workout-progress")).toHaveTextContent("Zrobione: 1 z 3");
+    // The day stands at the end of the name, so the name may take two lines and nothing stands beside it.
+    expect(screen.getByTestId("workout-title").props.numberOfLines).toBe(2);
   });
 
   it("the last planned set opens the next exercise, a skipped one at the end; the last of all stays open", async () => {

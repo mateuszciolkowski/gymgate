@@ -19,7 +19,7 @@ interface ActiveWorkoutBarProps {
   onDelete: () => void;
 }
 
-/** Top of a workout in progress (ADR 076): name, exercises done and the timer in one row, the rarer actions under "⋯". */
+/** Top of a workout in progress (ADR 076): the whole name, under it the timer and the exercises done, the rarer actions under "⋯". */
 export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNotes, onOpenDetails, onOpenPlanChecklist, onDelete }: ActiveWorkoutBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const run = (action: () => void) => () => {
@@ -38,18 +38,20 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           </ThemedIcon>
         </IconButton>
         <div className="flex-1 min-w-0">
-          <h1 className="gg-screen-title gg-bar-title text-[17px] font-extrabold font-barlow tracking-tight leading-tight truncate m-0" style={{ color: "var(--gg-text)" }}>
+          <h1 data-testid="workout-title" className="gg-screen-title gg-bar-title text-[18px] font-extrabold font-barlow tracking-tight leading-tight line-clamp-2 break-words m-0" style={{ color: "var(--gg-text)" }}>
             {workout.workoutName || "Trening"}
           </h1>
-          {total > 0 && (
-            <p data-testid="workout-progress" className="text-[12px] m-0 num-tabular truncate" style={{ color: "var(--gg-text-muted)" }}>
-              Zrobione: {done} z {total}
-            </p>
-          )}
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
+            <span data-testid="workout-timer" className="gg-timer font-barlow font-extrabold text-[20px] leading-[26px] num-tabular" style={{ color: "var(--gg-text)" }}>
+              {fmtTimer(elapsed)}
+            </span>
+            {total > 0 && (
+              <p data-testid="workout-progress" className="text-[13px] m-0 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+                Zrobione: {done} z {total}
+              </p>
+            )}
+          </div>
         </div>
-        <span data-testid="workout-timer" className="gg-timer font-barlow font-extrabold text-[22px] leading-none num-tabular shrink-0" style={{ color: "var(--gg-text)" }}>
-          {fmtTimer(elapsed)}
-        </span>
         <IconButton label="Więcej" aria-haspopup="dialog" onClick={() => setMenuOpen(true)} style={{ color: "var(--gg-text-sub)" }}>
           <span aria-hidden="true" style={{ fontSize: 20, lineHeight: 1, fontWeight: 700 }}>⋯</span>
         </IconButton>
