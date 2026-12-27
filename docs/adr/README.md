@@ -126,8 +126,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 117 | [One Card per Ready Plan, with the Person and the Days Switched Inside](117-one-card-per-ready-plan.md) (partly supersedes 058 and 113) |
 | 118 | [Texts Have No Long Dashes, and a Ready Plan Says "Kilka wariantów"](118-no-long-dashes.md) (partly supersedes 117) |
 | 119 | [Lifted Kilograms Behind a Quiet Button](119-lifted-kilograms.md) (partly supersedes 062) |
+| 120 | [A Fun Fact with the Lifted Kilograms on Start](120-lifted-fun-fact.md) (partly supersedes 119) |
 
-Next free number: 120
+Next free number: 121
 
 ---
 
@@ -262,5 +263,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 117 | [Jedna karta na gotowy plan, osoba i dni przełączane w środku](117-one-card-per-ready-plan.md) (częściowo zastępuje 058 i 113) |
 | 118 | [Teksty bez długich myślników, a gotowy plan mówi „Kilka wariantów”](118-no-long-dashes.md) (częściowo zastępuje 117) |
 | 119 | [Podniesione kilogramy za dyskretnym przyciskiem](119-lifted-kilograms.md) (częściowo zastępuje 062) |
+| 120 | [Ciekawostka z podniesionymi kilogramami na Starcie](120-lifted-fun-fact.md) (częściowo zastępuje 119) |
 
-Następny wolny numer: 120
+Następny wolny numer: 121

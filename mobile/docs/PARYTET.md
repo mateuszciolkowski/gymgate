@@ -969,3 +969,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY7 Podniesione kilogramy za przyciskiem w podsumowaniu i w Statystykach, z jednym porównaniem: `liftedKg.json`, `WorkoutSummaryModal.test.tsx`, `LiftedButton.test.tsx` (oba); zastępuje BX1
 - [~] DY8 Ekran nie gaśnie w treningu w toku: `useScreenAwake` z testem (oba)
 - [~] DY9 Kopia gotowego planu „FBW 2 dni”: `planFamilies.json`, `planTailor.json`, `startFromPlan.test.ts` (oba)
+- [~] DY10 Ciekawostka z podniesionymi kilogramami na Starcie: `liftedKg.json` (`fact`), `LiftedFact.test.tsx` (oba)

@@ -42,7 +42,7 @@ import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
 import { familyDays, planFamilies, shownVariant, ownPlanName } from "./planFamilies";
-import { bigWeight, compareLifted, liftedKg, liftedTotals } from "./liftedKg";
+import { bigWeight, compareLifted, liftedFact, liftedKg, liftedTotals } from "./liftedKg";
 import { builtInCopy } from "./starterPlans";
 import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourStep, TOUR_TEXT, type TourStepId } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
@@ -230,6 +230,10 @@ describe("shared parity fixtures", () => {
       expect([c.name, got.thing, got.text, got.note]).toEqual([c.name, ...c.expected]);
     }
     for (const c of f.big) expect(bigWeight(c.kg, c.unit)).toBe(c.expected);
+    for (const c of f.fact) {
+      const got = liftedFact(c.workouts.map(([workoutDate, kg, status = "COMPLETED"]: [string, number, string?]) => ({ status, workoutDate, items: [{ sets: [{ weight: kg, repetitions: 1 }] }] })), new Date(c.now));
+      expect([c.name, got && [got.thing, got.kg, got.period, got.text]]).toEqual([c.name, c.expected]);
+    }
     expect(liftedTotals(f.totals.workouts, new Date(f.totals.now))).toEqual(f.totals.expected);
   });
 

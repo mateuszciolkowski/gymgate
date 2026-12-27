@@ -1,5 +1,5 @@
 {
- "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). compareLifted(kg, unit) → [thing id, text, note]; totals: liftedTotals(workouts, now).",
+ "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). compareLifted(kg, unit) → [thing id, text, note]; totals: liftedTotals(workouts, now). fact: liftedFact(workouts [date, kg lifted, status?], now) → [thing id, kg, period, text] or null; one comparison every fourth day (ADR 120).",
  "items": [
   {
    "name": "empty",
@@ -247,6 +247,246 @@
     "To więcej, niż waży motocykl",
     "Motocykl waży ok. 441 lb"
    ]
+  }
+ ],
+ "fact": [
+  {
+   "name": "turn 1",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": [
+    "bus",
+    13000,
+    "Ostatnie 7 dni",
+    "Udało się podnieść więcej, niż waży autobus"
+   ]
+  },
+  {
+   "name": "turn 2",
+   "now": "2027-01-02T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": [
+    "elephant",
+    13000,
+    "Ostatnie 3 tygodnie",
+    "Udało się podnieść tyle, ile ważą 2 słonie"
+   ]
+  },
+  {
+   "name": "turn 3",
+   "now": "2027-01-06T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": [
+    "bus",
+    63000,
+    "Ostatnie 3 miesiące",
+    "Udało się podnieść tyle, ile waży 5 autobusów"
+   ]
+  },
+  {
+   "name": "turn 4",
+   "now": "2027-01-10T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": [
+    "bus",
+    123000,
+    "Od początku",
+    "Udało się podnieść tyle, ile waży 10 autobusów"
+   ]
+  },
+  {
+   "name": "turn 5: another thing",
+   "now": "2027-01-14T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": [
+    "bus",
+    13000,
+    "Ostatnie 3 tygodnie",
+    "Udało się podnieść więcej, niż waży autobus"
+   ]
+  },
+  {
+   "name": "a day in between",
+   "now": "2026-12-30T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     13000
+    ],
+    [
+     "2026-12-10T12:00:00",
+     20000
+    ],
+    [
+     "2026-10-20T12:00:00",
+     30000
+    ],
+    [
+     "2025-05-01T12:00:00",
+     60000
+    ]
+   ],
+   "expected": null
+  },
+  {
+   "name": "only recent workouts: longer periods add nothing",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     7000
+    ]
+   ],
+   "expected": [
+    "car",
+    7000,
+    "Ostatnie 7 dni",
+    "Udało się podnieść tyle, ile ważą 4 samochody"
+   ]
+  },
+  {
+   "name": "first day of the 7 counts",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-12-23T00:30:00",
+     100
+    ],
+    [
+     "2026-12-22T23:30:00",
+     100
+    ]
+   ],
+   "expected": [
+    "washer",
+    100,
+    "Ostatnie 7 dni",
+    "Udało się podnieść więcej, niż waży pralka"
+   ]
+  },
+  {
+   "name": "nothing in the last months",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-01-05T12:00:00",
+     13000
+    ]
+   ],
+   "expected": [
+    "bus",
+    13000,
+    "Od początku",
+    "Udało się podnieść więcej, niż waży autobus"
+   ]
+  },
+  {
+   "name": "too little",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     60
+    ]
+   ],
+   "expected": null
+  },
+  {
+   "name": "not finished",
+   "now": "2026-12-29T12:00:00",
+   "workouts": [
+    [
+     "2026-12-26T12:00:00",
+     9000,
+     "DRAFT"
+    ]
+   ],
+   "expected": null
   }
  ]
 }

@@ -1,25 +1,25 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
-import { bigWeight, compareLifted } from "@/domain/liftedKg";
-import { THING_SHAPES } from "@/domain/thingShapes";
+import { bigWeight, compareLifted, type ThingId } from "@/domain/liftedKg";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "./icons";
+import { ThingPicture } from "./ThingPicture";
 
 /** The lifted kilograms as one number, one drawing and one sentence (#598, ADR 119, PWA LiftedPicture). */
-export function LiftedPicture({ kg, unit }: { kg: number; unit: WeightUnit }) {
+export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: WeightUnit; thing?: ThingId }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
-  const { thing, text, note } = compareLifted(kg, unit);
+  const { thing, text, note, by } = compareLifted(kg, unit, id);
   return (
     <View testID="lifted-picture" style={styles.picture}>
       <Text style={[styles.kg, display(900), tabularNums, { color: c.text }]}>{bigWeight(kg, unit)}</Text>
-      <Svg viewBox="0 0 64 48" width={176} height={132} style={styles.drawing}>
-        <Path d={THING_SHAPES[thing]} fill={c.a1} fillRule="evenodd" />
-      </Svg>
+      <View style={styles.drawing}>
+        <ThingPicture thing={thing} width={232} />
+      </View>
       <Text testID="lifted-text" style={[styles.text, { color: c.text }]}>{text}</Text>
       <Text style={[styles.note, { color: c.textSub }]}>{note}</Text>
+      <Text style={[styles.by, { color: c.textMuted }]}>Model 3D: {by}, CC BY 4.0</Text>
     </View>
   );
 }
@@ -56,9 +56,10 @@ export function LiftedToggle({ kg }: { kg: number }) {
 const styles = StyleSheet.create({
   picture: { alignItems: "center" },
   kg: { fontFamily: pwaBarlow[900], fontSize: 36, lineHeight: 40 },
-  drawing: { marginVertical: 20 },
+  drawing: { marginVertical: 16 },
   text: { fontFamily: fonts.dmSans[700], fontSize: 17, lineHeight: 23, textAlign: "center" },
   note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 4 },
+  by: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 16 },
   toggle: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1 },
   toggleText: { flex: 1, fontFamily: fonts.dmSans[600], fontSize: 14 },
   toggleValue: { fontFamily: fonts.dmSans[600], fontSize: 14 },
