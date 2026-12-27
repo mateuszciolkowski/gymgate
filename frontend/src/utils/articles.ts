@@ -1,3 +1,4 @@
+// TODO(OQ-6): short built-in texts are the interim form of the articles.
 /**
  * "Wiedza o treningu" (#579, ADR 112): short articles kept in the app, so they open without internet. Every claim from
  * research has its source under the article. Same as the app's mobile/src/domain/articles.ts, checked by shared/parity/articles.json.
