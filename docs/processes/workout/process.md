@@ -72,7 +72,7 @@ first and sends its changes when it is online.
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
    is removed and the chosen one takes its place and opens (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA”; both stand on one tab, e.g. „4–5 Superseria”. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual. While it is off, it is offered once per device after a set, in a bar that blocks nothing.
-3. **Exercises and sets.** You add an exercise from the catalogue; it starts without sets. You
+3. **Exercises and sets.** While the workout in progress is open, the screen stays on (#586). You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) in one panel at
    the bottom of the screen with −/+, digits instead of the phone keyboard and "Zapisz serię" (#262, ADR 094; the digits in the PWA on touch screens). "+ Dodaj serię"
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
@@ -97,7 +97,7 @@ first and sends its changes when it is online.
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (for a workout from a plan "1 z 7 ćwiczeń z planu", time, exercises with sets and best
-   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals) computed on the device from the workout's own data; "Gotowe"
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -337,7 +337,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
    „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane wchodzi na jego miejsce i się otwiera (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”; oba są w jednej zakładce, np. „4–5 Superseria”. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Odliczanie przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.
-3. **Ćwiczenia i serie.** Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
+3. **Ćwiczenia i serie.** Gdy trening w toku jest otwarty, ekran nie gaśnie (#586). Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je w jednym panelu
    na dole ekranu z −/+, cyframi zamiast klawiatury telefonu i „Zapisz serię” (#262, ADR 094; cyfry w PWA na ekranach dotykowych). „+ Dodaj serię”
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
@@ -362,7 +362,7 @@ na telefonie i wysyła zmiany, gdy ma sieć.
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (przy treningu z planu „1 z 7 ćwiczeń z planu”, czas, ćwiczenia z seriami i najlepszą serią,
-   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy

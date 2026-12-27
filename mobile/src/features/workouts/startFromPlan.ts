@@ -2,7 +2,7 @@ import { createPlan, createWorkout, duplicatePlan, duplicateProgram, getActiveWo
 import type { Ctx } from "@/db/types";
 import { activeGroup, dayRowName, dayTitle, planKey } from "@/domain/planDays";
 import { fittedCopy } from "@/domain/planTailor";
-import { ownCopyOf, starterDays } from "@/domain/starterPlans";
+import { builtInCopy, ownCopyOf, starterDays } from "@/domain/starterPlans";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { planLabel } from "@/domain/workoutDates";
 
@@ -35,13 +35,14 @@ export function copyBuiltInPlan(ctx: Ctx, template: WorkoutPlan, fitted?: Readon
     if (!activeGroup(own, getProfile(ctx.db)?.activePlanKey)) setActivePlan(ctx, planKey(first!));
     return first!;
   }
-  const programName = template.programName;
-  const mine = programName ? own.filter((p) => p.programId && p.programName === programName) : [];
+  const days = starterDays(all, template);
+  const group = template.programName ? builtInCopy(own, { ...template, programName: template.programName }, days) : null;
+  const mine = group?.have ?? [];
   let copy = mine.find((p) => p.dayName === template.dayName) ?? (mine.length === 0 ? ownCopyOf(own, template, ctx.userId) : null);
   if (!copy || mine.length > 0) {
-    const missing = starterDays(all, template).filter((d) => !mine.some((p) => p.dayName === d.dayName));
-    if (!programName) copy = duplicatePlan(ctx, template.id, template.name);
-    else if (missing.length > 0) copy = duplicateProgram(ctx, missing.map((d) => d.id), programName, mine[0]?.programId ?? undefined).find((p) => p.dayName === template.dayName) ?? copy;
+    const missing = days.filter((d) => !mine.some((p) => p.dayName === d.dayName));
+    if (!group) copy = duplicatePlan(ctx, template.id, template.name);
+    else if (missing.length > 0) copy = duplicateProgram(ctx, missing.map((d) => d.id), group.programName, group.programId ?? undefined).find((p) => p.dayName === template.dayName) ?? copy;
   }
   const result = copy ?? template;
   if (!activeGroup(own, getProfile(ctx.db)?.activePlanKey)) setActivePlan(ctx, planKey(result));

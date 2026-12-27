@@ -966,3 +966,6 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY4 „Samouczek” w menu z lewej, sześć samouczków, bez sekcji w Ustawieniach — `tour.json`, `NavigationDrawer.test.tsx`, `Tour.test.tsx` (PWA), `Drawer.test.tsx`, `tour.test.tsx` (apka)
 - [~] DY5 Jedna karta na gotowy plan, osoba i dni przełączane w środku, bez filtra nad listą — `planFamilies.json`, `PlansScreen.test.tsx` (PWA), `plans.test.tsx` (apka)
 - [~] DY6 Teksty bez długich myślników, „Kilka wariantów”, ćwiczenia dnia ze zdjęciem i partiami: reguła lintu, `plainText.test.ts`, `PlanExerciseRow` (oba)
+- [~] DY7 Podniesione kilogramy za przyciskiem w podsumowaniu i w Statystykach, z jednym porównaniem: `liftedKg.json`, `WorkoutSummaryModal.test.tsx`, `LiftedButton.test.tsx` (oba); zastępuje BX1
+- [~] DY8 Ekran nie gaśnie w treningu w toku: `useScreenAwake` z testem (oba)
+- [~] DY9 Kopia gotowego planu „FBW 2 dni”: `planFamilies.json`, `planTailor.json`, `startFromPlan.test.ts` (oba)

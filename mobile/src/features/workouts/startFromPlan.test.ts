@@ -48,7 +48,7 @@ describe("startFromPlan (ADR 076, 083)", () => {
     const fitted = new Map([["bA", ["e1", "e3"]], ["bB", ["e2"]]]);
     const before = outboxOps(ctx.db).length;
     const first = copyBuiltInPlan(ctx, template, fitted);
-    expect([first.programName, first.dayName, first.items.map((i) => i.exerciseId)]).toEqual(["FBW Mężczyzna (2)", "Trening A", ["e1", "e3"]]);
+    expect([first.programName, first.dayName, first.items.map((i) => i.exerciseId)]).toEqual(["FBW 2 dni (2)", "Trening A", ["e1", "e3"]]);
     expect(outboxOps(ctx.db).slice(before).map((o) => o.type)).toEqual(["plan.create", "plan.create"]);
     // Chosen again: the same plan, no third one.
     expect(copyBuiltInPlan(ctx, template, fitted).id).toBe(first.id);

@@ -20,6 +20,7 @@ import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { useWorkoutHistory } from "./useWorkoutHistory";
 import { ConfirmModal } from "@/components/ui";
+import { useScreenAwake } from "@/hooks/useScreenAwake";
 import { showToast } from "@/utils/toast";
 import { UndoToast } from "./UndoToast";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
@@ -88,6 +89,7 @@ export function WorkoutDetailScreen({
 
   // Seconds elapsed since the workout was created
   const elapsed = useWorkoutTimer(workout);
+  useScreenAwake(!!workout && workout.status !== "COMPLETED");
   const { activePlan, nextFromPlan, planProgress, swapOptionsByExerciseId } = useWorkoutPlan(workout, plans, exercises);
   const remainingFromPlanCount = planProgress ? planProgress.total - planProgress.done : 0;
   const entriesFor = useCallback(

@@ -67,7 +67,7 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     await renderThemed(<HomeScreen />);
     for (const id of ["start", "men", "new", "fit", "3", "60", "free", "next", "choose"]) await press(`plan-match-${id}`);
     const own = listPlans(ctx.db, "mine", ctx.userId);
-    expect(own.map((p) => p.name).sort()).toEqual(["FBW Mężczyzna - Trening A", "FBW Mężczyzna - Trening B"]);
+    expect(own.map((p) => p.name).sort()).toEqual(["FBW 2 dni - Trening A", "FBW 2 dni - Trening B"]);
     expect(getProfile(ctx.db)?.activePlanKey).toBe(own[0]!.programId);
     expect(listWorkouts(ctx.db)).toHaveLength(0);
 

@@ -6,7 +6,7 @@ import { shareCard, type ShareWorkout } from "@/domain/shareCard";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
-import { Button, Modal, MuscleMapToggle, showToast } from "@/ui";
+import { Button, LiftedToggle, Modal, MuscleMapToggle, showToast } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 import { ShareCard, type ShareCardHandle } from "./ShareCard";
 
@@ -66,6 +66,8 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
             </View>
           ))}
         </View>
+
+        <LiftedToggle kg={summary.lifted} />
 
         <MuscleMapToggle load={summary.muscles} gender={loadBodyGender()} />
 

@@ -14,6 +14,9 @@ export const planWho = (name: string): PlanWho | null => (/ (Kobieta|Mężczyzna
 
 const title = (name: string): string => familyName(name).replace(/ (Kobieta|Mężczyzna)$/, "");
 
+/** Name for the user's own copy: "FBW Kobieta" with 3 days → "FBW 3 dni" (#593); a plan not made for one person keeps its name. */
+export const ownPlanName = (name: string, days: number): string => (planWho(name) ? `${title(name)} ${days} ${days === 1 ? "dzień" : "dni"}` : name);
+
 export interface PlanFamily<P extends DayFields> {
   /** Of the base plan (the one without a number of days, a woman's first); stays the same whichever variant is shown. */
   key: string;

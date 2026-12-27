@@ -1,3 +1,4 @@
+import { ownPlanName } from "./planFamilies";
 import { bodyPartOf, exercisePrimaryMuscles } from "./muscles";
 import type { FocusPart, PlanAnswers } from "./planMatch";
 
@@ -157,17 +158,18 @@ export function fittedDays(days: readonly { id: string; items: readonly { exerci
 
 /**
  * Where a fitted copy goes: the own plan already holding these very days (a retry), else a new one under a free name,
- * "FBW Kobieta (2)" when "FBW Kobieta" is taken.
+ * "FBW 3 dni (2)" when "FBW 3 dni" is taken.
  */
 export function fittedCopy<P extends { programId?: string | null; programName?: string | null; dayName?: string | null; name?: string; items: readonly { exerciseId: string }[] }>(own: readonly P[], programName: string, days: readonly { id: string; dayName?: string | null }[], fitted: ReadonlyMap<string, string[]>): { programId: string | null; programName: string; have: P[] } {
   const listOf = new Map(days.map((d) => [d.dayName, fitted.get(d.id)!.join()]));
+  const base = ownPlanName(programName, days.length);
   const taken = (name: string) => own.some((p) => p.programName === name || p.name?.startsWith(`${name} - `));
   for (const id of new Set(own.flatMap((p) => p.programId ?? []))) {
     const have = own.filter((p) => p.programId === id);
     const name = have[0]!.programName!;
-    if ((name === programName || name.startsWith(`${programName} `)) && have.every((p) => listOf.get(p.dayName) === p.items.map((i) => i.exerciseId).join())) return { programId: id, programName: name, have };
+    if ([programName, base].some((n) => name === n || name.startsWith(`${n} `)) && have.every((p) => listOf.get(p.dayName) === p.items.map((i) => i.exerciseId).join())) return { programId: id, programName: name, have };
   }
-  let name = programName;
-  for (let n = 2; taken(name); n++) name = `${programName} (${n})`;
+  let name = base;
+  for (let n = 2; taken(name); n++) name = `${base} (${n})`;
   return { programId: null, programName: name, have: [] };
 }

@@ -290,7 +290,7 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
     fireEvent.click(card.getByRole("button", { name: "Mężczyzna" })); // keeps the two days
     expect(card.getByRole("button", { name: "2 dni" }).getAttribute("aria-pressed")).toBe("true");
     fireEvent.click(card.getByRole("button", { name: "Dodaj do moich planów" }));
-    expect(screen.getByDisplayValue("FBW Mężczyzna 2 dni")).toBeTruthy();
+    expect(screen.getByDisplayValue("FBW 2 dni")).toBeTruthy();
     expect(screen.getByRole("region", { name: "Dół Kobieta" })).toBeTruthy(); // for women only: nothing to switch
   });
 
@@ -421,15 +421,15 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     data.duplicatePlan.mockClear();
     auth.setActivePlanKey.mockClear();
     const builtin = { creatorUserId: null, audience: "FEMALE" };
-    data.plans = [day("fb", "fk", "FBW Kobieta", "Trening B", 1, builtin), day("fa", "fk", "FBW Kobieta", "Trening A", 0, builtin), plan("own", "FBW Kobieta - Trening B")] as never;
+    data.plans = [day("fb", "fk", "FBW Kobieta", "Trening B", 1, builtin), day("fa", "fk", "FBW Kobieta", "Trening A", 0, builtin), plan("own", "FBW 2 dni - Trening B")] as never;
     renderScreen();
     fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
     const card = within(screen.getByTestId("program-fk"));
     expect(card.queryByRole("button", { name: /^(Rozpocznij|Zacznij trening)/ })).toBeNull();
     expect(card.queryByRole("button", { name: "Więcej" })).toBeNull();
     fireEvent.click(card.getByRole("button", { name: "Dodaj do moich planów" }));
-    expect(screen.getByDisplayValue("FBW Kobieta (kopia)")).toBeTruthy();
-    fireEvent.change(screen.getByDisplayValue("FBW Kobieta (kopia)"), { target: { value: "Mój FBW" } });
+    expect(screen.getByDisplayValue("FBW 2 dni (kopia)")).toBeTruthy();
+    fireEvent.change(screen.getByDisplayValue("FBW 2 dni (kopia)"), { target: { value: "Mój FBW" } });
     fireEvent.click(screen.getByRole("button", { name: "Dodaj plan" }));
     await vi.waitFor(() => expect(data.duplicatePlan).toHaveBeenCalledTimes(2));
     const [[idA, nameA, groupA], [idB, nameB, groupB]] = data.duplicatePlan.mock.calls as unknown as [string, string, { programId: string; programName: string }][];
