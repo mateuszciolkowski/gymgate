@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { hasUnsavedForm } from "@/utils/leaveGuard";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false, defaultGymId: null } }) }));
@@ -73,5 +74,19 @@ describe("WorkoutEditModal", () => {
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
     expect(onSave.mock.calls[1][0]).toMatchObject({ gymName: "Zdrofit", gymId: "g1" });
+  });
+
+  it("a finished workout without a duration is not 'unsaved', and a new name does not invent one", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const data = { ...initial(), createdAt: "2026-07-14T22:40:00.000Z", durationSeconds: null };
+    const { rerender } = render(<WorkoutEditModal isOpen={false} onClose={vi.fn()} isCompleted initialData={data as never} onSave={onSave} />);
+    // On a computer another workout takes the place of this one while the window is closed.
+    rerender(<WorkoutEditModal isOpen={false} onClose={vi.fn()} isCompleted initialData={{ ...data, workoutName: "Nogi" } as never} onSave={onSave} />);
+    expect(hasUnsavedForm()).toBe(false);
+    rerender(<WorkoutEditModal isOpen onClose={vi.fn()} isCompleted initialData={{ ...data, workoutName: "Nogi" } as never} onSave={onSave} />);
+    fireEvent.change(screen.getByDisplayValue("Nogi"), { target: { value: "Plecy" } });
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0][0]).not.toHaveProperty("durationSeconds");
   });
 });

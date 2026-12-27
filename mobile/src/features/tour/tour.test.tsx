@@ -14,7 +14,7 @@ const mockRouter = {
   push: jest.fn(),
   navigate: jest.fn((path: string | { params: { id: string } }) => {
     if (typeof path !== "string") return;
-    mockAt.segments = ["(app)", "(tabs)", path.slice(1)];
+    mockAt.segments = /^\/(program-edit|plan-form)$/.test(path) ? ["(app)", path.slice(1)] : ["(app)", "(tabs)", path.slice(1)];
     mockAt.pathname = path;
   }),
 };
@@ -28,7 +28,7 @@ jest.mock("@/features/workouts/queries", () => ({ useHasFinishedWorkout: () => m
 /** Jest has no layout, so the marked views report a place of their own. */
 const place = (id: Parameters<typeof tourTarget>[0]) => tourTarget(id).ref({ measureInWindow: (cb) => cb(100, 700, 50, 44) });
 const workout = (sets: number) => ({ id: "w1", items: [{ sets: Array(sets).fill({}) }] }) as unknown as Workout;
-const step = () => screen.queryByTestId(/^tour-(train|plans|exercises|history|home|ready|create|plan|start|add|set|finish)$/)?.props.testID ?? null;
+const step = () => screen.queryByTestId(/^tour-(train|plans|exercises|history|home|ready|day|use|create|newday|pick|save|another|plan|start|add|set|finish)$/)?.props.testID ?? null;
 // The bubble is modal on a stop, so what lies beside it is hidden from the screen reader.
 const hidden = { includeHiddenElements: true };
 const press = (id: string) => fireEvent.press(screen.getByTestId(id, hidden));
@@ -55,7 +55,7 @@ describe("the guide (ADR 100)", () => {
     Object.assign(mockAt, { segments: ["(app)", "(tabs)", "home"], pathname: "/home" });
     Object.assign(mockData, { finished: false, plans: [] });
     mockActive.id = null;
-    gone = (["train", "plans", "exercises", "history", "home", "ready", "create", "plan", "set"] as const).map((id) => place(id)!);
+    gone = (["train", "plans", "exercises", "history", "home", "ready", "day", "use", "create", "newday", "pick", "save", "another", "plan", "set"] as const).map((id) => place(id)!);
     jest.clearAllMocks();
   });
   afterEach(() => {
@@ -97,7 +97,20 @@ describe("the guide (ADR 100)", () => {
     expect([step(), mockAt.pathname]).toEqual(["tour-plans", "/home"]);
     await pressLit("plans", "/plans");
     await pressLit("ready");
+    expect(step()).toBe("tour-day");
+    await press("tour-next");
+    await pressLit("use");
     expect(step()).toBe("tour-create");
+    await pressLit("create", "/program-edit");
+    expect(step()).toBe("tour-newday");
+    await pressLit("newday", "/plan-form");
+    expect(step()).toBe("tour-pick");
+    await pressLit("pick");
+    expect(step()).toBe("tour-save");
+    await pressLit("save", "/program-edit");
+    expect(step()).toBe("tour-another");
+    await pressLit("another", "/plans");
+    expect(step()).toBe("tour-home");
     expect(screen.queryByTestId("tour-skip", hidden)).toBeNull();
     await press("tour-next");
     expect(step()).toBeNull();

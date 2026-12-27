@@ -38,7 +38,7 @@ import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance } from "@/ui";
+import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance, useTourPress } from "@/ui";
 import { clearDraft } from "./draftStore";
 import { PlanCard } from "./PlanCard";
 
@@ -86,6 +86,11 @@ export function PlansScreen() {
     { id: "mine", label: `Moje · ${groupPlanDays(tabbed.mine).length}` },
     { id: "builtin", label: `Gotowe · ${groupPlanDays(tabbed.builtin).length}`, props: tourTarget("ready") },
   ];
+  const pickTab = (id: PlanListTab) => {
+    setPickedTab(id);
+    setPickedPlan(undefined);
+  };
+  useTourPress("ready", () => pickTab("builtin"));
   const mine = tab === "mine";
   // Hidden tools must not filter: a search typed on a long list does not hide plans on a short one.
   const toolsShown = planToolsShown(groupPlanDays(tabbed[tab]).length);
@@ -191,10 +196,7 @@ export function PlansScreen() {
           testID="plans-tab"
           options={tabs}
           value={tab}
-          onChange={(id) => {
-            setPickedTab(id);
-            setPickedPlan(undefined);
-          }}
+          onChange={pickTab}
         />
       </View>
       {toolsShown ? (

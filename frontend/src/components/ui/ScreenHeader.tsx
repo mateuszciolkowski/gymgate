@@ -22,11 +22,11 @@ export const ScreenHeader = memo(function ScreenHeader({
 }: ScreenHeaderProps) {
   return (
     <div className="flex items-start justify-between mb-5">
-      <div className="flex items-center gap-3 flex-1">
+      <div className="flex items-center gap-3 flex-1 min-w-0">
         {onBack && (
           <button
             onClick={onBack}
-            className="gg-icon-btn gg-look-row flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0"
+            className="gg-icon-btn gg-look-row hit-44 flex items-center justify-center w-[38px] h-[38px] rounded-[12px] flex-shrink-0"
             aria-label="Wróć"
           >
             <ThemedIcon id="chevronLeft" size={18} style={{ color: "var(--gg-text)" }}>
@@ -45,7 +45,7 @@ export const ScreenHeader = memo(function ScreenHeader({
             </ThemedIcon>
           </button>
         )}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {label && (
             <p
               className="gg-section-label text-label font-bold mb-1"

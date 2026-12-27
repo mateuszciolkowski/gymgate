@@ -36,7 +36,7 @@ export const Switch = memo(function Switch({
   };
 
   const getContainerBg = () => {
-    if (!checked) return "var(--gg-surface2)";
+    if (!checked) return "var(--gg-surface)";
     if (variant === "admin") return "color-mix(in srgb, var(--gg-a2) 6%, var(--gg-surface))";
     return "color-mix(in srgb, var(--gg-a1) 6%, var(--gg-surface))";
   };
@@ -106,7 +106,7 @@ export const Switch = memo(function Switch({
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-[14px] font-bold truncate" style={{ color: "var(--gg-text)" }}>
+            <span className="text-[14px] font-bold leading-snug" style={{ color: "var(--gg-text)" }}>
               {label}
             </span>
             {badge && (

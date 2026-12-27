@@ -117,6 +117,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 108 | [An Admin Changes People's Plans With the Coach's Editor](108-admin-changes-plans.md) (partly supersedes 107) |
 | 109 | [A Workout in Progress Shows One Exercise, the Others Are Tabs](109-one-exercise-on-the-screen.md) (supersedes part of 080 and 090) |
 | 110 | [The Admin Sees the App as a Person and Looks After Accounts](110-admin-accounts-and-view.md) (partly supersedes 107) |
+| 111 | [The Plans Tutorial Says What to Do After Every Tap](111-plans-tutorial-every-tap.md) (extends 100) |
 
 Next free number: 111
 
@@ -244,5 +245,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 108 | [Admin zmienia plany innych edytorem trenera](108-admin-changes-plans.md) (częściowo zastępuje 107) |
 | 109 | [Trening w toku pokazuje jedno ćwiczenie, pozostałe są zakładkami](109-one-exercise-on-the-screen.md) (częściowo zastępuje 080 i 090) |
 | 110 | [Admin widzi aplikację jak dana osoba i opiekuje się kontami](110-admin-accounts-and-view.md) (częściowo zastępuje 107) |
+| 111 | [Samouczek planów mówi, co zrobić po każdym dotknięciu](111-plans-tutorial-every-tap.md) (rozszerza 100) |
 
 Następny wolny numer: 111

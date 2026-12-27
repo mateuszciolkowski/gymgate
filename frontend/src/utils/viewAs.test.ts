@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { API_BASE } from "@/config/api";
-import { startView } from "./viewAs";
+import { readOnlyActions, startView, VIEW_REFUSED } from "./viewAs";
 
 const real = window.localStorage;
 const send = vi.fn(async () => new Response("{}", { status: 200 }));
@@ -43,4 +43,16 @@ it("names the person when reading and never sends a change", async () => {
 it("sends other addresses as they are", async () => {
   await fetch("https://example.com/a.jpg");
   expect(send).toHaveBeenCalledWith("https://example.com/a.jpg", undefined);
+});
+
+it("refuses every change before it reaches the store and lets reading through", async () => {
+  vi.useFakeTimers();
+  const [addSet, getWorkout, refused] = [vi.fn(), vi.fn(() => "w"), vi.fn()];
+  const actions = readOnlyActions({ addSet, getWorkout }, refused);
+  await expect(actions.addSet()).rejects.toThrow(VIEW_REFUSED);
+  vi.runAllTimers();
+  expect(refused).toHaveBeenCalledOnce();
+  expect(addSet).not.toHaveBeenCalled();
+  expect(actions.getWorkout()).toBe("w");
+  vi.useRealTimers();
 });

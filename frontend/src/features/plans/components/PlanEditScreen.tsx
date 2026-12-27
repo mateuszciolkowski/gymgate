@@ -261,7 +261,7 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
           </SortableContext>
         </DndContext>
 
-        <Button variant="secondary" fullWidth onClick={addDay}>+ Dodaj dzień</Button>
+        <Button variant="secondary" fullWidth data-tour="newday another" onClick={addDay}>+ Dodaj dzień</Button>
         {!isDraft && (
           <div className="mt-8 flex flex-col gap-3">
             <Button type="submit" form="plan-name-form" size="lg" fullWidth loading={savingName} loadingText="Zapisywanie…" disabled={!isDirty}>

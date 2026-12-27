@@ -17,6 +17,8 @@ interface TourProps {
 /** Room between the button and the ring around it. */
 const RING_GAP = 6;
 const EDGE = 12;
+/** The bottom bar lies over the page: a button under it is not on the screen yet. */
+const BAR = 96;
 const BUBBLE_WIDTH = 300;
 /** Corners of the ring around a button that has none of its own (a tab). */
 const PLAIN_RADIUS = 8;
@@ -33,6 +35,10 @@ interface Place {
   bubbleLeft: number;
 }
 
+/** Another window than the bubble is on the screen; the closed side menu waits left of it. */
+const windowOpen = (bubble: HTMLElement | null) =>
+  [...document.querySelectorAll('[role="dialog"]')].some((d) => d !== bubble && d.getBoundingClientRect().right > 0);
+
 /**
  * The guide's current step (ADR 100): the screen dims, the button marked with `data-tour` stays lit in a ring, a bubble
  * says what it is for. The lit button works as always and pressing it ends the step. While the guide walks through the
@@ -48,21 +54,24 @@ export function Tour({ step, count, last, onUsed, onNext, onSkip }: TourProps) {
 
   useLayoutEffect(() => {
     let frame = 0;
-    let last = "";
+    let last: string | null = null; // null: nothing read yet, so the last step's place still has to go
     let revealed = false;
     // Followed every frame: the button moves with scrolling, a banner or the keyboard. Only while a step is on.
     const follow = () => {
       frame = requestAnimationFrame(follow);
-      const target = document.querySelector<HTMLElement>(`[data-tour="${step}"]`);
+      // The first one on the screen: a phone and a computer may mark different elements.
+      const target = [...document.querySelectorAll<HTMLElement>(`[data-tour~="${step}"]`)].find((el) => el.getBoundingClientRect().width > 0);
       const r = target?.getBoundingClientRect();
-      if (!target || !r || r.width === 0) {
-        if (last) setPlace(null);
+      if (!target || !r) {
+        if (last !== "") setPlace(null);
         last = "";
         return;
       }
-      if (!revealed) {
+      // Once, and again after a window over the screen closes: what was picked there may have moved the button.
+      if (windowOpen(bubble.current)) revealed = false;
+      else if (!revealed) {
         revealed = true;
-        if (r.top < 0 || r.bottom > window.innerHeight) target.scrollIntoView?.({ block: "nearest" });
+        if (!onTabs && (r.top < 0 || r.bottom > window.innerHeight - BAR)) target.scrollIntoView?.({ block: "center" });
       }
       const box = { top: r.top - RING_GAP, left: r.left - RING_GAP, width: r.width + 2 * RING_GAP, height: r.height + 2 * RING_GAP };
       const height = bubble.current?.offsetHeight || BUBBLE_HEIGHT;
@@ -71,7 +80,8 @@ export function Tour({ step, count, last, onUsed, onNext, onSkip }: TourProps) {
         ...box,
         radius: `${(parseFloat(getComputedStyle(target).borderRadius) || PLAIN_RADIUS) + RING_GAP}px`,
         bubbleTop: bubbleTop(box, height, { top: EDGE, bottom: window.innerHeight - EDGE }),
-        bubbleLeft: Math.max(EDGE, Math.min(r.left + r.width / 2 - width / 2, window.innerWidth - EDGE - width)),
+        // Beside a target as tall as the screen (the exercise library), not over it.
+        bubbleLeft: r.height > window.innerHeight / 2 && r.left > width + 2 * EDGE ? box.left - EDGE - width : Math.max(EDGE, Math.min(r.left + r.width / 2 - width / 2, window.innerWidth - EDGE - width)),
       };
       const key = JSON.stringify(next);
       if (key !== last) setPlace(next);
@@ -79,7 +89,7 @@ export function Tour({ step, count, last, onUsed, onNext, onSkip }: TourProps) {
     };
     follow();
     return () => cancelAnimationFrame(frame);
-  }, [step]);
+  }, [step, onTabs]);
 
   const pressed = useRef(onUsed);
   const skip = useRef(onSkip);
@@ -89,7 +99,7 @@ export function Tour({ step, count, last, onUsed, onNext, onSkip }: TourProps) {
   });
   useEffect(() => {
     const used = (e: MouseEvent) => {
-      if (e.target instanceof Element && e.target.closest(`[data-tour="${step}"]`)) pressed.current();
+      if (e.target instanceof Element && e.target.closest(`[data-tour~="${step}"]`)) pressed.current();
     };
     document.addEventListener("click", used, true);
     return () => document.removeEventListener("click", used, true);

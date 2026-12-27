@@ -80,8 +80,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
   });
 
   const [endTime, setEndTime] = useState(() => {
-    if (initialData.createdAt && initialData.durationSeconds) {
-      const end = new Date(new Date(initialData.createdAt).getTime() + initialData.durationSeconds * 1000);
+    if (initialData.createdAt) {
+      const end = new Date(new Date(initialData.createdAt).getTime() + (initialData.durationSeconds ?? 0) * 1000);
       return end.toTimeString().slice(0, 5);
     }
     return "13:00";
@@ -99,10 +99,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
 
       if (initialData.createdAt) {
         setStartTime(new Date(initialData.createdAt).toTimeString().slice(0, 5));
-        if (initialData.durationSeconds) {
-          const end = new Date(new Date(initialData.createdAt).getTime() + initialData.durationSeconds * 1000);
-          setEndTime(end.toTimeString().slice(0, 5));
-        }
+        const end = new Date(new Date(initialData.createdAt).getTime() + (initialData.durationSeconds ?? 0) * 1000);
+        setEndTime(end.toTimeString().slice(0, 5));
       }
     }
   }, [isOpen, initialData]);
@@ -117,7 +115,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     startTime: isCompleted ? (initialTime(0) ?? "12:00") : null,
     endTime: isCompleted ? (initialTime(initialData.durationSeconds ?? 0) ?? "13:00") : null,
   };
-  const { isDirty: dirty } = useFormDirty(initialValues, {
+  const { isDirty: dirty } = useFormDirty(initialValues, !isOpen ? initialValues : {
     workoutName,
     gymId: gym.gymId,
     gymName: gym.gymName,
@@ -145,7 +143,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
         workoutDate: workoutDate ? movedWorkoutDate(initialData.workoutDate, parseDay(workoutDate)) : initialData.workoutDate,
       };
 
-      if (isCompleted && editedDurationSeconds !== null) {
+      // Only a time the person changed: another edit must not invent or round the duration.
+      if (editedDurationSeconds !== null && (startTime !== initialValues.startTime || endTime !== initialValues.endTime)) {
         payload.durationSeconds = editedDurationSeconds;
       }
 

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -20,9 +20,11 @@ import {
   IconButton,
   Switch,
   TextField,
+  tourTarget,
   useBarClearance,
   useFormDirty,
   useLeaveGuard,
+  useTourReveal,
 } from "@/ui";
 import {
   clearDraft,
@@ -63,6 +65,8 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
+  const scroll = useRef<ComponentRef<typeof KeyboardAwareScrollView>>(null);
+  useTourReveal("save", () => scroll.current?.scrollToEnd());
   const router = useRouter();
   const act = useAction();
   const editing = editId !== undefined;
@@ -161,6 +165,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   return (
     <>
       <KeyboardAwareScrollView
+        ref={scroll}
         bottomOffset={120} // keeps the submit button under the focused field in view
         style={{ backgroundColor: c.bg }}
         contentContainerStyle={[
@@ -284,18 +289,19 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
           onAddAlternative={openAlternativePicker}
         />
 
-        <Button
-          testID="plan-submit"
-          size="lg"
-          fullWidth
-          loading={busy}
-          disabled={!isDirty}
-          loadingText="Zapisywanie…"
-          onPress={submit}
-          style={styles.submit}
-        >
-          {editing ? "Zapisz zmiany" : program ? "Zapisz dzień" : "Zapisz plan"}
-        </Button>
+        <View {...tourTarget("save")} style={styles.submit}>
+          <Button
+            testID="plan-submit"
+            size="lg"
+            fullWidth
+            loading={busy}
+            disabled={!isDirty}
+            loadingText="Zapisywanie…"
+            onPress={submit}
+          >
+            {editing ? "Zapisz zmiany" : program ? "Zapisz dzień" : "Zapisz plan"}
+          </Button>
+        </View>
       </KeyboardAwareScrollView>
       <NewVersionConfirm
         isOpen={newVersionOpen && editing}
