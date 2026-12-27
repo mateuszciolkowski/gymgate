@@ -29,6 +29,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
         <Button
           variant="secondary"
           aria-label="Nowe ćwiczenie"
+          data-tour="newex"
           onClick={onAddExercise}
           icon={
             <ThemedIcon id="plus" size={15}>

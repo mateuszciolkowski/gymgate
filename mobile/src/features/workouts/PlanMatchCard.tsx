@@ -2,7 +2,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { dayTitle } from "@/domain/planDays";
 import { mainPartLabels } from "@/domain/exerciseFilter";
-import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, planOptions, type PlanAnswers } from "@/domain/planMatch";
+import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/domain/planMatch";
+import { fittedDays, tailorNote, tailorPlan } from "@/domain/planTailor";
 import type { WorkoutPlan } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, tourTarget } from "@/ui";
@@ -14,21 +15,25 @@ import { useExercises } from "./queries";
 
 interface Props {
   plans: WorkoutPlan[];
-  /** Saves the whole plan as the user's own and makes it active; gets the plan's first day. */
-  onChoose: (firstDay: WorkoutPlan) => void;
+  /** Saves the whole plan as the user's own and makes it active; gets the plan's first day and the exercises changed to the answers, by day (ADR 115). */
+  onChoose: (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => void;
   onOpenPlans: () => void;
-  onEmptyWorkout: () => void;
+  onEmptyWorkout?: () => void;
   /** "Pomiń" (#578): Start proposes no plan any more. */
-  onDismiss: () => void;
+  onDismiss?: () => void;
+  /** Opened from Plany (ADR 115): the questions start at once and "Zamknij" stands in place of "Gotowe plany". */
+  onClose?: () => void;
 }
 
+const WHY_ITEM = { focus: "dodane dla Ciebie", machine: "na maszynie" };
+
 /** Start without an own plan (ADR 100, PWA PlanMatchCard): a few questions, one tap each, then the built-in plan that fits and a second one. */
-export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, onDismiss }: Props) {
+export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, onDismiss, onClose }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [answers, setAnswers] = useState<PlanAnswers>({});
   /** -1 = the invitation, then the questions, then the proposal. */
-  const [step, setStep] = useState(-1);
+  const [step, setStep] = useState(onClose ? 0 : -1);
   const [second, setSecond] = useState(false);
   /** The day of the proposed plan on the screen. */
   const [dayIndex, setDayIndex] = useState(0);
@@ -86,16 +91,20 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
         testIDPrefix="plan-match"
         count={`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}
         heading={title(PLAN_QUESTIONS[question].title)}
-        options={planOptions(question, answers)}
+        hint={PLAN_QUESTIONS[question].hint}
+        options={PLAN_QUESTIONS[question].options}
         value={answers[question]}
         onPick={(value) => {
-          // The focus answers differ between the two versions, so another version starts that one over.
-          setAnswers({ ...answers, ...(question === "who" && value !== answers.who && { focus: undefined }), [question]: value });
-          go(step + 1);
+          if (question === "parts") setAnswers({ ...answers, parts: togglePart(answers.parts, value as FocusPart) });
+          else {
+            setAnswers({ ...answers, [question]: value });
+            go(step + 1);
+          }
         }}
-        onBack={() => go(step - 1)}
+        onNext={question === "parts" ? () => go(step + 1) : undefined}
+        onBack={() => (step === 0 && onClose ? onClose() : go(step - 1))}
         onSkip={
-          question === "who"
+          question === "who" || question === "parts"
             ? undefined
             : () => {
                 setAnswers({ ...answers, [question]: undefined });
@@ -109,7 +118,8 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
     const shown = offered[second ? 1 : 0] ?? offered[0];
     const other = offered.find((g) => g !== shown);
     const about = shown && aboutPlan(shown.name);
-    const day = shown?.days[dayIndex];
+    const tailored = shown ? tailorPlan(shown.days.map((d) => d.items), answers, exercises) : [];
+    const note = shown && tailorNote(answers, tailored, shown.days.map((d) => d.items.length));
     content = (
       <>
         {shown ? (
@@ -121,18 +131,25 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
                 <>
                   <Text style={[styles.week, tabularNums, { color: c.text }]}>{about.week}</Text>
                   {sub(about.why)}
+                  {note ? (
+                    <Text testID="plan-match-note" style={[styles.week, { color: c.text }]}>
+                      {note}
+                    </Text>
+                  ) : null}
                 </>
               ) : null}
             </View>
-            <Button size="lg" fullWidth testID="plan-match-choose" onPress={() => onChoose(shown.days[0]!)}>
+            <Button size="lg" fullWidth testID="plan-match-choose" onPress={() => onChoose(shown.days[0]!, fittedDays(shown.days, tailored))}>
               Wybieram ten plan
             </Button>
             <View>
               <Segments quiet testID="plan-match-day" options={shown.days.map((d, i) => ({ id: String(i), label: dayTitle(d) }))} value={String(dayIndex)} onChange={(i) => setDayIndex(Number(i))} />
-              {day?.items.map((item, i) => {
+              {tailored[dayIndex]?.map((item, i) => {
                 const exercise = exercises.find((e) => e.id === item.exerciseId);
+                const known = exercise ?? shown.days[dayIndex]?.items.find((x) => x.exerciseId === item.exerciseId)?.exercise;
+                const parts = known ? mainPartLabels(known).join(", ") : "";
                 return (
-                  <View key={item.id} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
+                  <View key={item.exerciseId} style={[styles.item, i > 0 && { borderTopWidth: 1, borderTopColor: c.border }]}>
                     {exercise?.photos?.length ? (
                       <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
                     ) : (
@@ -141,8 +158,8 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
                       </View>
                     )}
                     <View style={styles.itemText}>
-                      <Text style={[styles.itemName, { color: c.text }]}>{item.exercise.name}</Text>
-                      <Text style={[styles.itemParts, { color: c.textSub }]}>{mainPartLabels(exercise ?? item.exercise).join(", ")}</Text>
+                      <Text style={[styles.itemName, { color: c.text }]}>{item.name}</Text>
+                      <Text style={[styles.itemParts, { color: c.textSub }]}>{[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")}</Text>
                     </View>
                   </View>
                 );
@@ -167,8 +184,8 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
           <Button variant="ghost" testID="plan-match-back" onPress={() => go(PLAN_QUESTION_ORDER.length - 1)}>
             Wstecz
           </Button>
-          <Button variant="ghost" testID="plan-match-all" onPress={onOpenPlans}>
-            Gotowe plany
+          <Button variant="ghost" testID="plan-match-all" onPress={onClose ?? onOpenPlans}>
+            {onClose ? "Zamknij" : "Gotowe plany"}
           </Button>
         </View>
       </>
@@ -176,7 +193,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
   }
 
   return (
-    <View testID="plan-match" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
+    <View testID="plan-match" style={onClose ? styles.inWindow : [styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
       {content}
     </View>
   );
@@ -184,6 +201,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
 
 const styles = StyleSheet.create({
   card: { borderRadius: 16, borderWidth: 1, padding: 20, gap: 16 },
+  inWindow: { gap: 16 },
   title: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 26 },
   sub: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21, marginTop: 4 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },

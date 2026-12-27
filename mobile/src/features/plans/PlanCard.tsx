@@ -5,7 +5,7 @@ import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/do
 import { trainedToday } from "@/domain/workoutDates";
 import { AUDIENCE_LABEL, exerciseCountLabel, planMuscles } from "@/domain/planList";
 import { isFavoriteGroup, programLastDone } from "@/domain/planShelf";
-import { familyDays, type PlanFamily } from "@/domain/planFamilies";
+import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/domain/planFamilies";
 import { supersetLabels } from "@/domain/superset";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { SupersetChip } from "@/features/workouts/SupersetChip";
@@ -104,8 +104,9 @@ function DayExercises({ plan }: { plan: WorkoutPlan }) {
 
 export interface PlanCardProps {
   group: PlanGroup<WorkoutPlan>;
-  /** The plan with its variants by days a week (ADR 113); `group` is the one shown. */
+  /** The plan with its variants: for whom and how many days a week (ADR 113, 117); `group` is the one shown. */
   family: PlanFamily<WorkoutPlan>;
+  onWho: (who: PlanWho) => void;
   onVariant: (key: string) => void;
   /** "Moje": can be started, edited and set active; otherwise a built-in template, which is copied (ADR 058). */
   mine: boolean;
@@ -130,7 +131,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, PWA PlanCard). Closed: one row. Open: its days as rows that show their exercises on a tap.
  * The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, family, onVariant, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -142,11 +143,14 @@ export function PlanCard({ group, family, onVariant, mine, active, isOpen, onTog
   const version = programVersion(days);
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
-    programId ? familyDays(isOpen ? [group] : family.variants) : exerciseCountLabel(first.items.length),
+    programId ? familyDays(family.variants) : exerciseCountLabel(first.items.length),
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
-    mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
+    mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
   ].filter(Boolean).join(" · ");
+
+  const who = planWho(group.name);
+  const dayVariants = whoVariants(family, who);
 
   const rowActions = (plan: WorkoutPlan): MenuAction[] => [
     { label: "Edytuj plan", testID: `plan-edit-${plan.id}`, onPress: () => onEditPlan(plan) },
@@ -200,8 +204,17 @@ export function PlanCard({ group, family, onVariant, mine, active, isOpen, onTog
       </View>
 
       {isOpen && family.variants.length > 1 ? (
-        <View accessibilityLabel="Ile dni w tygodniu" style={styles.main}>
-          <Segments quiet testID="plan-variant" options={family.variants.map((v) => ({ id: v.key, label: familyDays([v]) }))} value={key} onChange={onVariant} />
+        <View style={[styles.main, styles.variants]}>
+          {who && family.who.length > 1 ? (
+            <View accessibilityLabel="Dla kogo">
+              <Segments quiet testID="plan-who" options={family.who.map((w) => ({ id: w, label: w }))} value={who} onChange={onWho} />
+            </View>
+          ) : null}
+          {dayVariants.length > 1 ? (
+            <View accessibilityLabel="Ile dni w tygodniu">
+              <Segments quiet testID="plan-variant" options={dayVariants.map((v) => ({ id: v.key, label: familyDays([v]) }))} value={key} onChange={onVariant} />
+            </View>
+          ) : null}
         </View>
       ) : null}
       {isOpen && !mine ? (
@@ -289,6 +302,7 @@ const styles = StyleSheet.create({
   activeLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, paddingHorizontal: 8, paddingVertical: 1, borderRadius: 6, overflow: "hidden" },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18, marginTop: 1 },
   main: { paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14 },
+  variants: { gap: 8 },
   day: { borderTopWidth: 1 },
   dayHead: { flex: 1, minWidth: 0, minHeight: 60, justifyContent: "center", paddingVertical: 8, paddingLeft: 16, paddingRight: 8 },
   dayNameLine: { flexDirection: "row", alignItems: "center", gap: 6 },

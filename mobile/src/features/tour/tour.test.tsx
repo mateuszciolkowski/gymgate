@@ -7,7 +7,7 @@ import { THEME_NAMES } from "@/theme";
 import { onTourTargetUsed, tourTarget } from "@/ui";
 import { BottomBar } from "@/ui/navigation/BottomBar";
 import { renderThemed } from "@/ui/testUtils";
-import { TourGuide, useRunTour } from ".";
+import { TourGuide, TutorialModal, useRunTour } from ".";
 
 const mockAt = { segments: ["(app)", "(tabs)", "home"], pathname: "/home" };
 const mockRouter = {
@@ -28,7 +28,7 @@ jest.mock("@/features/workouts/queries", () => ({ useHasFinishedWorkout: () => m
 /** Jest has no layout, so the marked views report a place of their own. */
 const place = (id: Parameters<typeof tourTarget>[0]) => tourTarget(id).ref({ measureInWindow: (cb) => cb(100, 700, 50, 44) });
 const workout = (sets: number) => ({ id: "w1", items: [{ sets: Array(sets).fill({}) }] }) as unknown as Workout;
-const step = () => screen.queryByTestId(/^tour-(train|plans|exercises|history|home|ready|day|use|create|newday|pick|save|another|plan|start|add|set|finish)$/)?.props.testID ?? null;
+const step = () => screen.queryByTestId(/^tour-(train|plans|exercises|history|home|ready|day|use|create|newday|pick|save|another|plan|start|add|set|finish|match|search|parts|open|newex|stats|streak|weights|training|hints|rest)$/)?.props.testID ?? null;
 // The bubble is modal on a stop, so what lies beside it is hidden from the screen reader.
 const hidden = { includeHiddenElements: true };
 const press = (id: string) => fireEvent.press(screen.getByTestId(id, hidden));
@@ -55,7 +55,7 @@ describe("the guide (ADR 100)", () => {
     Object.assign(mockAt, { segments: ["(app)", "(tabs)", "home"], pathname: "/home" });
     Object.assign(mockData, { finished: false, plans: [] });
     mockActive.id = null;
-    gone = (["train", "plans", "exercises", "history", "home", "ready", "day", "use", "create", "newday", "pick", "save", "another", "plan", "set"] as const).map((id) => place(id)!);
+    gone = (["train", "plans", "exercises", "history", "home", "ready", "day", "use", "create", "newday", "pick", "save", "another", "plan", "match", "training", "hints", "rest", "stats", "streak", "weights", "set"] as const).map((id) => place(id)!);
     jest.clearAllMocks();
   });
   afterEach(() => {
@@ -88,7 +88,7 @@ describe("the guide (ADR 100)", () => {
     expect(step()).toBeNull();
   });
 
-  it("someone who trained before runs a chosen tutorial from Ustawienia", async () => {
+  it("someone who trained before runs a chosen tutorial of the side menu", async () => {
     mockData.finished = true;
     Object.assign(mockAt, { segments: ["(app)", "(tabs)", "settings"], pathname: "/settings" });
     await renderThemed(<Guide active={null} />);
@@ -97,6 +97,8 @@ describe("the guide (ADR 100)", () => {
     expect([step(), mockAt.pathname]).toEqual(["tour-plans", "/home"]);
     await pressLit("plans", "/plans");
     await pressLit("ready");
+    expect(step()).toBe("tour-match");
+    await press("tour-next");
     expect(step()).toBe("tour-day");
     await press("tour-next");
     await pressLit("use");
@@ -117,6 +119,36 @@ describe("the guide (ADR 100)", () => {
     await act(async () => run("workout"));
     await press("tour-next");
     expect(mockRouter.push).toHaveBeenCalledWith("/workout-new");
+  });
+
+  it("'Samouczek' lists the tutorials; the one about hints begins in Ustawienia and goes into its screen (ADR 116)", async () => {
+    mockData.finished = true;
+    const close = jest.fn();
+    await renderThemed(<><TutorialModal isOpen onClose={close} /><Guide active={null} /></>);
+    for (const id of ["app", "plans", "workout", "exercises", "progress"]) expect(screen.getByTestId(`tutorial-${id}`)).toBeOnTheScreen();
+    await press("tutorial-hints");
+    expect(close).toHaveBeenCalledTimes(1);
+    expect([step(), mockAt.pathname]).toEqual(["tour-training", "/settings"]);
+    Object.assign(mockAt, { segments: ["(app)", "training-settings"], pathname: "/training-settings" });
+    await pressLit("training");
+    expect(step()).toBe("tour-hints");
+    await press("tour-next");
+    expect(step()).toBe("tour-rest");
+    await press("tour-next");
+    expect(step()).toBeNull();
+  });
+
+  it("'Historia i postępy' goes from Historia to Statystyki", async () => {
+    mockData.finished = true;
+    await renderThemed(<Guide active={null} />);
+    await act(async () => run("progress"));
+    await pressLit("history", "/trainings");
+    expect(step()).toBe("tour-stats");
+    await pressLit("stats", "/stats");
+    expect(step()).toBe("tour-streak");
+    await press("tour-next");
+    await press("tour-next");
+    expect(step()).toBe("tour-home");
   });
 
   it("'Pierwszy trening' goes to the workout in progress", async () => {

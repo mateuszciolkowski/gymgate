@@ -751,6 +751,31 @@
         },
         "suggested": null
       }
+    },
+    {
+      "name": "nothing known, but the range is: the editor opens with its bottom (ADR 114)",
+      "input": {
+        "sets": [],
+        "nextSetNumber": 1,
+        "previousSet": null,
+        "stats": null,
+        "advice": null,
+        "lastSession": null,
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "countedSets": "heaviest"
+        },
+        "machine": null
+      },
+      "editor": {
+        "weight": "",
+        "reps": "8"
+      },
+      "choices": {
+        "last": null,
+        "suggested": null
+      }
     }
   ]
 }

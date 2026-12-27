@@ -2,7 +2,7 @@ import { createPlan, getProfile, getWorkout, listPlans, setActivePlan } from "@/
 import { planItems, plans } from "@/db/schema";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx } from "@/db/types";
-import { startFromPlan } from "./startFromPlan";
+import { copyBuiltInPlan, startFromPlan } from "./startFromPlan";
 
 const AT = "2026-01-01T00:00:00.000Z";
 const G = "bbbbbbbb-0000-4000-8000-000000000001";
@@ -39,6 +39,20 @@ describe("startFromPlan (ADR 076, 083)", () => {
     expect(getWorkout(ctx.db, first.id)!.workoutPlanId).toBe(mine().find((p) => p.dayName === "Trening A")!.id);
     startFromPlan(ctx, template);
     expect(mine()).toHaveLength(2);
+  });
+
+  it("a plan fitted to the survey is saved with its exercises, beside an own plan of the same name (ADR 115)", () => {
+    const { ctx } = setupWorld();
+    const template = seedStarter(ctx);
+    copyBuiltInPlan(ctx, template);
+    const fitted = new Map([["bA", ["e1", "e3"]], ["bB", ["e2"]]]);
+    const before = outboxOps(ctx.db).length;
+    const first = copyBuiltInPlan(ctx, template, fitted);
+    expect([first.programName, first.dayName, first.items.map((i) => i.exerciseId)]).toEqual(["FBW Mężczyzna (2)", "Trening A", ["e1", "e3"]]);
+    expect(outboxOps(ctx.db).slice(before).map((o) => o.type)).toEqual(["plan.create", "plan.create"]);
+    // Chosen again: the same plan, no third one.
+    expect(copyBuiltInPlan(ctx, template, fitted).id).toBe(first.id);
+    expect(listPlans(ctx.db, "mine", ctx.userId)).toHaveLength(4);
   });
 
   it("a copy missing a day gets only that day; another active plan stays active", () => {

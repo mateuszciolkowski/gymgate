@@ -11,9 +11,20 @@ describe("ProgressionSettingsModal (#125)", () => {
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
     expect(screen.queryByLabelText("Od (powt.)")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
-    fireEvent.click(screen.getByRole("switch"));
+    fireEvent.click(screen.getByRole("switch", { name: /Dodatkowa seria/ }));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", extraSets: false, defaultSets: 3, commonRange: null });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", pace: "sure", addWeight: true, addReps: true, extraSets: false, lighter: true, defaultSets: 3, commonRange: null });
+  });
+
+  it("how sure and which kinds (ADR 114)", () => {
+    const onSave = vi.fn();
+    render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
+    expect(screen.getByRole("button", { name: "Tylko pewne" }).getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Częściej" }));
+    expect(screen.getByTestId("desc-pace").textContent).toContain("po jednym dobrym treningu");
+    fireEvent.click(screen.getByRole("switch", { name: /Powrót i lżejszy start/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ pace: "often", lighter: false, addWeight: true, addReps: true }));
   });
 
   it("saves the default number of sets; a stored count outside the chips shows as its own chip (#304)", () => {
@@ -72,41 +83,52 @@ describe("RepRangeModal (#137)", () => {
 
   it("saves an own range", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
     expect(screen.getByText(/Domyślnie: 3 serie × 6–8 powt\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 }, null);
+    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 }, null, true);
   });
 
   it("the default range, typed or by the button, clears the own one", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={4} fallbackSets={3} onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={4} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
-    expect(onSave).toHaveBeenLastCalledWith(null, null);
+    expect(onSave).toHaveBeenLastCalledWith(null, null, true);
     fireEvent.click(screen.getByLabelText("Mniej serii"));
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "6" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "8" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenLastCalledWith(null, null);
+    expect(onSave).toHaveBeenLastCalledWith(null, null, true);
   });
 
   it("saves an own number of sets (#304)", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     expect(screen.getByTestId("rep-range-sets").textContent).toContain("4 serie");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith(null, 4);
+    expect(onSave).toHaveBeenCalledWith(null, 4, true);
   });
 
   it("refuses a range whose bottom is above the top", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(screen.getByRole("alert").textContent).toMatch(/dolna granica nie większa niż górna/);
     expect(onSave).not.toHaveBeenCalled();
+  });
+
+  it("switches suggestions off for one exercise; not asked when they are off everywhere (ADR 114)", () => {
+    const onSave = vi.fn();
+    const props = { initial: fallback, fallback, initialSets: 3, fallbackSets: 3, onSave, onClose: () => {} };
+    const { rerender } = render(<RepRangeModal {...props} suggests />);
+    fireEvent.click(screen.getByRole("switch", { name: "Podpowiedzi przy tym ćwiczeniu" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(onSave).toHaveBeenCalledWith(null, null, false);
+    rerender(<RepRangeModal {...props} suggests={null} />);
+    expect(screen.queryByRole("switch")).toBeNull();
   });
 });

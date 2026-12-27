@@ -9,6 +9,7 @@ import {
   OWN_HISTORY_DAYS,
   ratioSessions,
   setupKey,
+  strengthElsewhere,
   withMachinePriors,
   type MachineHint,
   type RatioStatus,
@@ -101,6 +102,12 @@ export function machineContext(a: {
     return item ? setupOf(a.workout, item) : "all";
   };
 
+  /** What the other gyms say about this exercise since it was last done on the current setup (ADR 114). */
+  const elsewhereOf = (exerciseId: string) => {
+    const r = ratios[exerciseId];
+    return r ? strengthElsewhere(sessions[exerciseId]!.filter((s) => s.workoutId !== a.workout.id), r, currentSetupOf(exerciseId), a.now) : null;
+  };
+
   const label = (key: SetupKey) => setupLabel(key, a.machines, a.gymNames);
   const choices: MachineChoice[] = [
     { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: label(`g:${gymId ?? "none"}`), name: null },
@@ -140,7 +147,7 @@ export function machineContext(a: {
       ratios: r,
     });
   }
-  return { setupOf, currentSetupOf, items, gymId };
+  return { setupOf, currentSetupOf, elsewhereOf, items, gymId };
 }
 
 /**
@@ -160,6 +167,8 @@ export interface MachineCard {
   status: RatioStatus;
   /** Converts a value here to the reference; null when unknown. */
   factor: number | null;
+  /** How far off the factor may be (0.07 = ±7 %); null when nothing was measured. */
+  margin: number | null;
   /** Completed sessions of the exercise on this setup. */
   sessions: number;
   /** Sets of the newest session here, only the items on this setup ("Ostatnio"): "15 kg × 10, 17,5 kg × 8". */
@@ -235,6 +244,7 @@ export function exerciseMachines(a: {
       label: setupLabel(key, a.machines, a.gymNames),
       status: key === reference ? "reference" : (ratio?.status ?? "unknown"),
       factor,
+      margin: key === reference ? null : (ratio?.margin ?? null),
       sessions: here.length,
       last: itemsOn(here[here.length - 1]!.workoutId, (w, i) => rawKey(w, i) === key)
         .map((s) => `${weightText(s.weight, unit)} × ${s.repetitions}`)

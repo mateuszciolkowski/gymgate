@@ -472,3 +472,13 @@ Format: numer, data, decyzja, powód, skutek.
 **D-160 (2026-12-27) Rekordy w Historii w jednej linii (#576).** Oba klienty: pod treningiem jest medal i „Rekord: X” albo „3 rekordy: X, Y, Z”, ucięte na końcu, zamiast pigułki i osobnej linii z nazwami.
 
 **D-161 (2026-12-27) Zdjęcia aktywnego planu są pobierane z wyprzedzeniem.** Oba klienty (fixture `photoCache.json`): kolejność to trening w toku, aktywny plan, ulubione plany. Wcześniej plan aktywny, ale nie ulubiony, nie miał zdjęć offline przy pierwszym treningu. PWA pokazuje ikonę zamiast zepsutego obrazka; w apce expo-image zostawia puste pole.
+
+**D-162 (2026-12-27) Sugestie tylko przy jasnych danych (ADR 114).** Oba klienty: domyślnie potrzebne są dwa zgodne treningi, każdy rodzaj podpowiedzi ma przełącznik, da się je wyłączyć przy jednym ćwiczeniu, a krok ciężaru i zakres powtórzeń aplikacja poznaje z historii. Przełożenia maszyn mają margines błędu, a wynik z innej siłowni nie ustala ciężaru tutaj. Badania i założenia: `docs/research/progression-suggestions.md`.
+
+**D-163 (2026-12-27) Nagłówek trwającego treningu pokazuje całą nazwę.** Oba klienty: nazwa ma do dwóch linii (dzień planu stoi na jej końcu i był ucięty), a czas i „Zrobione” stoją pod nią. Zmienia układ z ADR 076.
+
+**D-164 (2026-12-27) Gotowe plany w każdym wariancie i ankieta, która dopasowuje plan (ADR 115).** Oba klienty: 26 planów (nowe przychodzą z migracją), „Pośladki i całe ciało” to „Dół”, siedem pytań i do trzech partii, zmiany w planie są oznaczone. Ankieta otwiera się też z „Gotowe”. Od siebie: skróty 45 i 60 minut to 5 i 7 ćwiczeń. Starsza apka do aktualizacji nie proponuje kobietom planu na pośladki, bo szuka starej nazwy.
+
+**D-165 (2026-12-27) „Samouczek” w menu z lewej (ADR 116).** Oba klienty: przycisk w bocznym menu otwiera listę sześciu samouczków, w tym nowe „Ćwiczenia”, „Historia i postępy” oraz „Podpowiedzi i przerwa”. Sekcja znika z Ustawień. Na komputerze (tylko PWA) przycisk stoi w stałym menu.
+
+**D-166 (2026-12-27) Jedna karta na gotowy plan (ADR 117).** Oba klienty: „Kobieta / Mężczyzna” i liczbę dni przełącza się w karcie, filtr „Dla kogo” nad listą znika. Od siebie: wybrana osoba obowiązuje na wszystkich kartach.

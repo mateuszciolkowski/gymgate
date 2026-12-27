@@ -1,9 +1,9 @@
 import { useIsFocused, useRouter } from "expo-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ComponentRef } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Icon, useBarClearance } from "@/ui";
+import { Icon, tourTarget, useBarClearance, useTourReveal } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
@@ -52,8 +52,12 @@ export function StatsScreen() {
       { label: "Łącznie", value: overview.totalSets, sub: "wykonanych serii", icon: "statLines" },
     ];
 
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  useTourReveal("weights", () => scroll.current?.scrollToEnd());
+
   return (
     <ScrollView
+      ref={scroll}
       contentContainerStyle={[
         styles.content,
         { paddingTop: insets.top + 24, paddingBottom: clearance },
@@ -68,7 +72,9 @@ export function StatsScreen() {
 
       <AchievementsSection workouts={workouts} goals={goals} />
 
-      <StreakButton streak={streak} weeks={weeks} />
+      <View {...tourTarget("streak")}>
+        <StreakButton streak={streak} weeks={weeks} />
+      </View>
 
       <View style={styles.grid}>
         {cards.map((card) => (
@@ -188,6 +194,7 @@ export function StatsScreen() {
       {/* "Ciężary na siłowniach" (#335): a quiet row under the list since #401 (PWA StatsScreen). */}
       <Pressable
         accessibilityRole="button"
+        {...tourTarget("weights")}
         testID="open-gym-weights"
         hitSlop={HIT_SLOP_Y}
         onPress={() => router.push("/gym-weights")}

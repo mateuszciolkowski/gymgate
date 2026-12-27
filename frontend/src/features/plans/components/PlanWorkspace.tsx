@@ -16,8 +16,8 @@ import { exerciseResult } from "@/utils/exerciseResult";
 import { dayOrderChanges, dayRowName, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { AUDIENCE_FILTERS, planTabs } from "@/utils/planTabs";
 import { dayMinutes, lateCompound, plannedSets, planVolume, secondsPerSet } from "@/utils/planVolume";
-import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
-import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
+import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/utils/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/utils/progressionStore";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { EMPTY_PLAN_DRAFT, MAX_PLAN_EXERCISES, appendExercise, draftFromPlan, formValues, planDraftError, planPayload, type PlanDraft } from "../planDraft";
@@ -471,8 +471,10 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
             fallback={exerciseRepRange(rangeExercise, { ...settings, ranges: {} })}
             initialSets={exerciseTargetSets(rangeExercise.id, settings).sets}
             fallbackSets={settings.defaultSets}
+            suggests={settings.enabled ? suggestsFor(rangeExercise.id, settings) : null}
             onClose={() => setRangeFor(null)}
-            onSave={(next, sets) => {
+            onSave={(next, sets, suggests) => {
+              saveExerciseSuggests(rangeExercise.id, suggests);
               saveExerciseRange(rangeExercise.id, next);
               saveExerciseSets(rangeExercise.id, sets);
               setSettings(loadProgressionSettings());

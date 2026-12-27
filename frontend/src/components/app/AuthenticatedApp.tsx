@@ -111,6 +111,7 @@ export function AuthenticatedApp({
     exercises,
     workouts,
     lastSync,
+    createPlan,
     duplicatePlan,
   } = useData();
   // "Zakończ" of a view as another person ends where it began.
@@ -362,7 +363,7 @@ export function AuthenticatedApp({
   // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
   // is opened instead of starting a second one. Default date = now, no gym.
   // A built-in plan (the starter card) is a template: the workout runs on the user's own copy (ADR 058).
-  const copyDeps = { plans, userId: authUser?.id ?? "", duplicatePlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey };
+  const copyDeps = { plans, userId: authUser?.id ?? "", duplicatePlan, createPlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey };
   const handleStartFromPlan = async (plan: WorkoutPlan) => {
     try {
       const id = await startWorkoutFromPlan(plan, {
@@ -378,9 +379,9 @@ export function AuthenticatedApp({
   };
 
   // "Wybieram ten plan" (ADR 100): the whole plan becomes the user's own and active; no workout starts.
-  const handleChoosePlan = async (firstDay: WorkoutPlan) => {
+  const handleChoosePlan = async (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
     try {
-      await copyBuiltInPlan(firstDay, copyDeps);
+      await copyBuiltInPlan(firstDay, copyDeps, fitted);
       return true;
     } catch {
       showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
@@ -719,7 +720,6 @@ export function AuthenticatedApp({
             onOpenAdmin={() => setScreen("admin")}
             onOpenKnowledge={() => setScreen("knowledge")}
             onOpenClients={() => changeTab("clients")}
-            onRunTour={tour.run}
           />
         );
       case "clients":
@@ -740,7 +740,7 @@ export function AuthenticatedApp({
   const tour = useTour(
     isLoading ? undefined : authUser?.id,
     {
-      place: screen === "home" || screen === "plans" ? screen : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : screen === "plan-form" || (planner && screen === "plan-edit") ? "day" : screen === "plan-edit" ? "plan" : "other",
+      place: screen === "home" || screen === "plans" || screen === "exercises" || screen === "trainings" || screen === "stats" ? screen : screen === "menu" ? "settings" : screen === "training-settings" ? "training" : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : screen === "plan-form" || (planner && screen === "plan-edit") ? "day" : screen === "plan-edit" ? "plan" : "other",
       finished: workouts.some((w) => w.status === "COMPLETED"),
       hasPlan: plans.some((p) => p.creatorUserId === authUser?.id),
       started: workouts.length > 0,
@@ -793,6 +793,7 @@ export function AuthenticatedApp({
             activeWorkout={activeWorkout}
             status={syncChip}
             synced={isOnline && pendingSyncCount === 0}
+            onRunTour={tour.run}
           />
         )
       }
@@ -806,6 +807,7 @@ export function AuthenticatedApp({
           onNavigate={changeTab}
           theme={theme}
           setTheme={setTheme}
+          onRunTour={tour.run}
         />
       }
       bottomBar={

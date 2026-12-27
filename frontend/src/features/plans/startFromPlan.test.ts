@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { WorkoutPlan } from "@/types";
-import { startWorkoutFromPlan } from "./startFromPlan";
+import { copyBuiltInPlan, startWorkoutFromPlan } from "./startFromPlan";
 
 const item = (exerciseId: string, orderInPlan: number, supersetGroup: string | null = null) => ({ exerciseId, orderInPlan, supersetGroup });
 const plan = { id: "p1", name: "Push dzień", shortName: "Push", items: [item("c", 3), item("a", 1, "g"), item("b", 2, "g")] } as unknown as WorkoutPlan;
@@ -92,5 +92,35 @@ describe("startWorkoutFromPlan on a built-in plan (#402, ADR 058)", () => {
     expect(duplicatePlan).toHaveBeenCalledExactlyOnceWith("b", "FBW - B", { programId: "mine", programName: "FBW" });
     expect(createWorkout.mock.calls[0][0].workoutPlanId).toBe("own-a");
     expect(setActivePlanKey).not.toHaveBeenCalled();
+  });
+});
+
+describe("copyBuiltInPlan with a plan fitted to the survey (ADR 115)", () => {
+  const day = (id: string, n: number, extra: object = {}) =>
+    ({ id, name: `FBW - Trening ${n}`, programId: "b", programName: "FBW", dayName: `Trening ${n}`, dayOrder: n - 1, creatorUserId: null, isPublic: true, items: [item("a", 0)], ...extra }) as unknown as WorkoutPlan;
+  const builtIn = [day("b1", 1), day("b2", 2)];
+  const fitted = new Map([["b1", ["a", "x"]], ["b2", ["a"]]]);
+  const create = () => vi.fn(async (data: { dayName: string | null }) => ({ id: `new-${data.dayName}`, ...data }) as unknown as WorkoutPlan);
+
+  it("creates every day with its exercises in one plan and makes it active", async () => {
+    const createPlan = create();
+    const setActivePlanKey = vi.fn(async () => undefined);
+    const duplicatePlan = vi.fn();
+    const first = await copyBuiltInPlan(builtIn[0]!, { plans: builtIn, userId: "u1", duplicatePlan, createPlan, activePlanKey: null, setActivePlanKey }, fitted);
+    expect(first.id).toBe("new-Trening 1");
+    expect(createPlan.mock.calls.map(([d]) => d)).toMatchObject([
+      { name: "FBW - Trening 1", exerciseIds: ["a", "x"], isPublic: false, programName: "FBW", dayOrder: 0 },
+      { name: "FBW - Trening 2", exerciseIds: ["a"], dayOrder: 1 },
+    ]);
+    expect(setActivePlanKey).toHaveBeenCalledWith(first.programId);
+    expect(duplicatePlan).not.toHaveBeenCalled();
+  });
+
+  it("after a failure in the middle the next try adds only the missing day", async () => {
+    const createPlan = create();
+    const own = day("o1", 1, { creatorUserId: "u1", programId: "mine", items: [item("a", 0), item("x", 1)] });
+    const first = await copyBuiltInPlan(builtIn[0]!, { plans: [...builtIn, own], userId: "u1", duplicatePlan: vi.fn(), createPlan }, fitted);
+    expect(first.id).toBe("o1");
+    expect(createPlan.mock.calls.map(([d]) => d)).toMatchObject([{ programId: "mine", dayName: "Trening 2" }]);
   });
 });

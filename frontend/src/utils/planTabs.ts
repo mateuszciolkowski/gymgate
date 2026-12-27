@@ -25,7 +25,7 @@ export function planSections<P extends { isFavorite?: boolean }>(list: readonly 
   return { favorites: list.filter((p) => p.isFavorite), others: list.filter((p) => !p.isFavorite) };
 }
 
-/** "Gotowe" filter (#402, fixture `planTemplates.json`): a chip per audience; men and women also see unisex plans, a missing audience is unisex. */
+/** For whom a plan is (#402, ADR 060); a missing audience is unisex. */
 export type AudienceFilter = "all" | PlanAudience;
 
 export const AUDIENCE_LABEL: Record<PlanAudience, string> = { MALE: "Mężczyzna", FEMALE: "Kobieta", UNISEX: "Dla każdego" };
@@ -36,18 +36,6 @@ export const AUDIENCE_FILTERS: [AudienceFilter, string][] = [
   ["MALE", AUDIENCE_LABEL.MALE],
   ["UNISEX", AUDIENCE_LABEL.UNISEX],
 ];
-
-/** The chips to show: "Dla każdego" only when there is such a plan. */
-export const audienceFilters = (plans: readonly { audience?: PlanAudience | null }[]): [AudienceFilter, string][] =>
-  AUDIENCE_FILTERS.filter(([value]) => value !== "UNISEX" || plans.some((p) => (p.audience ?? "UNISEX") === "UNISEX"));
-
-export function byAudience<P extends { audience?: PlanAudience | null }>(plans: readonly P[], filter: AudienceFilter): P[] {
-  if (filter === "all") return [...plans];
-  return plans.filter((p) => {
-    const audience = p.audience ?? "UNISEX";
-    return audience === filter || (filter !== "UNISEX" && audience === "UNISEX");
-  });
-}
 
 /** Name offered for the user's own copy of a built-in plan (ADR 058): the plan's name, or "<name> (kopia N)" when the user already has it. */
 export function copyName(templateName: string, ownNames: readonly string[]): string {

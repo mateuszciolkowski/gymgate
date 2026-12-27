@@ -7,26 +7,32 @@ import type { Exercise, WorkoutPlan } from "@/types";
 import { QuestionStep } from "./QuestionStep";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle } from "@/utils/planDays";
-import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, planOptions, type PlanAnswers } from "@/utils/planMatch";
+import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/utils/planMatch";
+import { fittedDays, tailorNote, tailorPlan } from "@/utils/planTailor";
 
 interface PlanMatchCardProps {
   plans: WorkoutPlan[];
   /** For the photos of the proposed plan; a plan row only has names. */
   exercises?: Exercise[];
-  /** Saves the whole plan as the user's own and makes it active; gets the plan's first day. */
-  onChoose: (firstDay: WorkoutPlan) => void;
+  /** Opened from Plany (ADR 115): the questions start at once and "Zamknij" stands in place of "Pomiń". */
+  onClose?: () => void;
+  /** Saves the whole plan as the user's own and makes it active; gets the plan's first day and the exercises changed to the answers, by day (ADR 115). */
+  onChoose: (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => void;
   busy?: boolean;
   onOpenPlans: () => void;
-  onEmptyWorkout: () => void;
+  onEmptyWorkout?: () => void;
   /** "Pomiń" (#578): Start proposes no plan any more. */
-  onDismiss: () => void;
+  onDismiss?: () => void;
 }
 
+const NONE: Exercise[] = [];
+const WHY_ITEM = { focus: "dodane dla Ciebie", machine: "na maszynie" };
+
 /** Start without an own plan (ADR 100): a few questions, one tap each, then the built-in plan that fits and a second one. */
-export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpenPlans, onEmptyWorkout, onDismiss }: PlanMatchCardProps) {
+export function PlanMatchCard({ plans, exercises = NONE, onChoose, busy = false, onOpenPlans, onEmptyWorkout, onDismiss, onClose }: PlanMatchCardProps) {
   const [answers, setAnswers] = useState<PlanAnswers>({});
   /** -1 = the invitation, then the questions, then the proposal. */
-  const [step, setStep] = useState(-1);
+  const [step, setStep] = useState(onClose ? 0 : -1);
   const [second, setSecond] = useState(false);
   /** The day of the proposed plan on the screen. */
   const [dayIndex, setDayIndex] = useState(0);
@@ -90,16 +96,20 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
       <QuestionStep
         count={`Pytanie ${step + 1} z ${PLAN_QUESTION_ORDER.length}`}
         heading={title(PLAN_QUESTIONS[question].title)}
-        options={planOptions(question, answers)}
+        hint={PLAN_QUESTIONS[question].hint}
+        options={PLAN_QUESTIONS[question].options}
         value={answers[question]}
         onPick={(value) => {
-          // The focus answers differ between the two versions, so another version starts that one over.
-          setAnswers({ ...answers, ...(question === "who" && value !== answers.who && { focus: undefined }), [question]: value });
-          go(step + 1);
+          if (question === "parts") setAnswers({ ...answers, parts: togglePart(answers.parts, value as FocusPart) });
+          else {
+            setAnswers({ ...answers, [question]: value });
+            go(step + 1);
+          }
         }}
-        onBack={() => go(step - 1)}
+        onNext={question === "parts" ? () => go(step + 1) : undefined}
+        onBack={() => (step === 0 && onClose ? onClose() : go(step - 1))}
         onSkip={
-          question === "who"
+          question === "who" || question === "parts"
             ? undefined
             : () => {
                 setAnswers({ ...answers, [question]: undefined });
@@ -113,7 +123,8 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
     const shown = offered[second ? 1 : 0] ?? offered[0];
     const other = offered.find((g) => g !== shown);
     const about = shown && aboutPlan(shown.name);
-    const day = shown?.days[dayIndex];
+    const tailored = shown ? tailorPlan(shown.days.map((d) => d.items), answers, exercises) : [];
+    const note = shown && tailorNote(answers, tailored, shown.days.map((d) => d.items.length));
     content = (
       <>
         {shown ? (
@@ -131,10 +142,15 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
                   <p className="text-[14px] m-0 mt-1" style={{ color: "var(--gg-text-sub)" }}>
                     {about.why}
                   </p>
+                  {note && (
+                    <p data-testid="plan-match-note" className="text-[14px] font-semibold m-0 mt-1" style={{ color: "var(--gg-text)" }}>
+                      {note}
+                    </p>
+                  )}
                 </>
               )}
             </div>
-            <Button size="lg" fullWidth loading={busy} loadingText="Zapisuję plan" onClick={() => onChoose(shown.days[0]!)}>
+            <Button size="lg" fullWidth loading={busy} loadingText="Zapisuję plan" onClick={() => onChoose(shown.days[0]!, fittedDays(shown.days, tailored))}>
               Wybieram ten plan
             </Button>
             <div>
@@ -146,10 +162,12 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
                 ))}
               </div>
               <ol className="list-none m-0 mt-1 p-0 flex flex-col" data-testid="plan-match-day">
-                {day?.items.map((item, i) => {
-                  const exercise = exercises?.find((e) => e.id === item.exerciseId);
+                {tailored[dayIndex]?.map((item, i) => {
+                  const exercise = exercises.find((e) => e.id === item.exerciseId);
+                  const known = exercise ?? shown.days[dayIndex]?.items.find((x) => x.exerciseId === item.exerciseId)?.exercise;
+                  const parts = known ? mainParts(known).map(bodyPartLabel).join(", ") : "";
                   return (
-                    <li key={item.id} className="min-h-[64px] py-2.5 flex items-center gap-3" style={i > 0 ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
+                    <li key={item.exerciseId} className="min-h-[64px] py-2.5 flex items-center gap-3" style={i > 0 ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
                       {exercise?.photos?.length ? (
                         <ExercisePhotoButton photos={exercise.photos} exerciseName={exercise.name} thumbnail size={44} />
                       ) : (
@@ -159,10 +177,10 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
                       )}
                       <div className="min-w-0">
                         <div className="text-[15px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>
-                          {item.exercise.name}
+                          {item.name}
                         </div>
                         <div className="text-[13px] leading-[18px]" style={{ color: "var(--gg-text-sub)" }}>
-                          {mainParts(exercise ?? item.exercise).map(bodyPartLabel).join(", ")}
+                          {[parts, item.why && WHY_ITEM[item.why]].filter(Boolean).join(" · ")}
                         </div>
                       </div>
                     </li>
@@ -191,8 +209,8 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
           <Button variant="ghost" disabled={busy} onClick={() => go(PLAN_QUESTION_ORDER.length - 1)}>
             Wstecz
           </Button>
-          <Button variant="ghost" disabled={busy} onClick={onOpenPlans}>
-            Gotowe plany
+          <Button variant="ghost" disabled={busy} onClick={onClose ?? onOpenPlans}>
+            {onClose ? "Zamknij" : "Gotowe plany"}
           </Button>
         </div>
       </>
@@ -200,7 +218,7 @@ export function PlanMatchCard({ plans, exercises, onChoose, busy = false, onOpen
   }
 
   return (
-    <section className="gg-card gg-look-card p-5 flex flex-col gap-4" data-testid="plan-match">
+    <section className={onClose ? "flex flex-col gap-4" : "gg-card gg-look-card p-5 flex flex-col gap-4"} data-testid="plan-match">
       {content}
     </section>
   );

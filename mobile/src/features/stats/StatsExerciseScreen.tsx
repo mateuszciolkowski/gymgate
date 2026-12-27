@@ -31,8 +31,8 @@ import { SessionHistoryCard } from "./SessionHistoryCard";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/domain/numberFormat";
 import { HIT_SLOP_Y } from "@/ui/touch";
-import { exerciseRepRange, exerciseTargetSets } from "@/domain/progression";
-import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/features/settings/progressionStore";
+import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/domain/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/features/settings/progressionStore";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
 import { saveStatsUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
 import { pointsInUnit, weightText, type WeightUnit } from "@/domain/weightUnit";
@@ -97,7 +97,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const router = useRouter();
   // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
   const [pickedGym, setPickedGym] = useState<string | null>(null);
-  const { stat, exercise, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+  const { stat, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
     useExerciseHistory(exerciseId, pickedGym, unit);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
@@ -120,7 +120,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   );
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, progression) : null;
+  const repRange = exercise ? exerciseRepRange(exercise, progression, habit) : null;
   // Planned working sets (#304): shown with the range and edited in the same window.
   const targetSets = exercise ? exerciseTargetSets(exercise.id, progression) : null;
   const { width: windowWidth } = useWindowDimensions();
@@ -528,11 +528,13 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       {editRange && exercise && repRange && targetSets ? (
         <RepRangeModal
           initial={repRange}
-          fallback={exerciseRepRange(exercise, { ...progression, ranges: {} })}
+          fallback={exerciseRepRange(exercise, { ...progression, ranges: {} }, habit)}
           initialSets={targetSets.sets}
           defaultSets={progression.defaultSets}
+          suggests={progression.enabled ? suggestsFor(exercise.id, progression) : null}
           onClose={() => setEditRange(false)}
-          onSave={(next, sets) => {
+          onSave={(next, sets, suggests) => {
+            saveExerciseSuggests(exercise.id, suggests);
             saveExerciseRange(exercise.id, next);
             saveExerciseSets(exercise.id, sets);
             setProgression(loadProgressionSettings());

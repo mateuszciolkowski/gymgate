@@ -14,8 +14,8 @@ import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
 import { formatNumber } from "@/utils/numberFormat";
-import { exerciseRepRange, exerciseTargetSets } from "@/utils/progression";
-import { loadProgressionSettings, saveExerciseRange, saveExerciseSets } from "@/utils/progressionStore";
+import { exerciseRepRange, exerciseTargetSets, suggestsFor, usualReps } from "@/utils/progression";
+import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/utils/progressionStore";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { exerciseMachines } from "@/utils/machineSetups";
@@ -153,8 +153,10 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const [progression, setProgression] = useState(loadProgressionSettings);
   const [editRange, setEditRange] = useState(false);
-  const repRange = exercise ? exerciseRepRange(exercise, progression) : null;
-  const defaultRange = exercise ? exerciseRepRange(exercise, { ...progression, ranges: {} }) : null;
+  // The same range as during a workout: it follows what the user really does (ADR 114).
+  const habit = useMemo(() => usualReps(workouts, exerciseId), [workouts, exerciseId]);
+  const repRange = exercise ? exerciseRepRange(exercise, progression, habit) : null;
+  const defaultRange = exercise ? exerciseRepRange(exercise, { ...progression, ranges: {} }, habit) : null;
   const target = exerciseTargetSets(exerciseId, progression);
 
   // Bodyweight exercise (ADR 039): 1RM counts the body weight logged for the workout's day; sets hold the added load.
@@ -351,8 +353,10 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           fallback={defaultRange!}
           initialSets={target.sets}
           fallbackSets={progression.defaultSets}
+          suggests={progression.enabled ? suggestsFor(exercise.id, progression) : null}
           onClose={() => setEditRange(false)}
-          onSave={(next, sets) => {
+          onSave={(next, sets, suggests) => {
+            saveExerciseSuggests(exercise.id, suggests);
             saveExerciseRange(exercise.id, next);
             saveExerciseSets(exercise.id, sets);
             setProgression(loadProgressionSettings());

@@ -26,7 +26,7 @@ interface HomeScreenProps {
   onNewWorkout: () => void;
   onStartPlan: (plan: WorkoutPlan) => void;
   /** Saves a built-in plan as the user's own, active one (ADR 100); false when it failed. */
-  onChoosePlan: (firstDay: WorkoutPlan) => Promise<boolean>;
+  onChoosePlan: (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => Promise<boolean>;
   /** The Plany tab, where a plan is set as active. */
   onOpenPlans: () => void;
   /** An article of the knowledge base (ADR 112), and the list of all of them. */
@@ -82,9 +82,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
   // The plan is saved day by day: the survey stays until all of it is there, also after a failure, so it can be tried again.
   const [choosing, setChoosing] = useState<"saving" | "failed" | null>(null);
-  const choosePlan = async (firstDay: WorkoutPlan) => {
+  const choosePlan = async (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
     setChoosing("saving");
-    setChoosing((await onChoosePlan(firstDay)) ? null : "failed");
+    setChoosing((await onChoosePlan(firstDay, fitted)) ? null : "failed");
   };
   const active = useMemo(
     () => activeGroup(ownPlans, user?.activePlanKey),
@@ -154,7 +154,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </section>
       ) : ownPlans.length === 0 || choosing ? (
         !loadDeviceFlag(skipKey) && <div className="mb-6">
-          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day) => void choosePlan(day)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} onDismiss={() => {
+          <PlanMatchCard plans={plans} exercises={exercises} busy={choosing === "saving"} onChoose={(day, fitted) => void choosePlan(day, fitted)} onOpenPlans={onOpenPlans} onEmptyWorkout={onNewWorkout} onDismiss={() => {
             saveDeviceFlag(skipKey);
             flagSaved();
           }} />

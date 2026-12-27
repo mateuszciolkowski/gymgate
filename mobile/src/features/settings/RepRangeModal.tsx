@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidRepRange, MAX_REPS_SETTING, type RepRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, TextField, useFormDirty } from "@/ui";
+import { Button, FormField, Modal, Switch, TextField, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
 const SET_CHOICES = [1, 2, 3, 4, 5, 6];
@@ -13,6 +13,7 @@ export function RepRangeModal({
   fallback,
   initialSets,
   defaultSets,
+  suggests,
   onSave,
   onClose,
 }: {
@@ -22,8 +23,10 @@ export function RepRangeModal({
   /** Planned working sets of the exercise now, and the user's default (#304). */
   initialSets: number;
   defaultSets: number;
+  /** Whether this exercise gets suggestions (ADR 114); null = they are off for every exercise, so nothing is asked here. */
+  suggests: boolean | null;
   /** null = use the default again. */
-  onSave: (range: RepRange | null, sets: number | null) => void;
+  onSave: (range: RepRange | null, sets: number | null, suggests: boolean) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
@@ -31,8 +34,9 @@ export function RepRangeModal({
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
+  const [on, setOn] = useState(suggests ?? true);
   const [error, setError] = useState("");
-  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets }, { repMin, repMax, sets });
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true }, { repMin, repMax, sets, on });
   // An own count above the chips (1–10 is valid) still shows as selected.
   const setChoices = SET_CHOICES.includes(initialSets) ? SET_CHOICES : [...SET_CHOICES, initialSets];
 
@@ -42,7 +46,7 @@ export function RepRangeModal({
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
     }
-    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === defaultSets ? null : sets);
+    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === defaultSets ? null : sets, on);
   };
 
   return (
@@ -84,8 +88,9 @@ export function RepRangeModal({
           </FormField>
         </View>
       </View>
+      {suggests !== null && <Switch testID="rep-range-suggests" checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
       <View style={styles.buttons}>
-        <Button variant="secondary" onPress={() => onSave(null, null)} testID="rep-range-default" style={styles.flex}>
+        <Button variant="secondary" onPress={() => onSave(null, null, true)} testID="rep-range-default" style={styles.flex}>
           Domyślny
         </Button>
         <Button onPress={save} disabled={!isDirty} testID="rep-range-save" style={styles.flex}>

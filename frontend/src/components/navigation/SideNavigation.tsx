@@ -1,4 +1,4 @@
-import { stepOfTab } from "@/utils/tour";
+import { stepOfTab, type TourTopic } from "@/utils/tour";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/Button";
@@ -9,7 +9,8 @@ import { FeedbackModal } from "@/features/feedback";
 import { coachApi, useIsCoach } from "@/features/coach/coachApi";
 import type { TabType, Workout } from "@/types";
 import { computeWorkoutElapsed } from "@/utils/workoutTimer";
-import { menuItems } from "./menuItems";
+import { menuItems, tutorialIcon } from "./menuItems";
+import { TutorialModal } from "./TutorialModal";
 
 interface SideNavigationProps {
   activeTab: TabType;
@@ -20,6 +21,8 @@ interface SideNavigationProps {
   /** The sync chip, which has no strip of its own here; shown only when changes wait or there is no internet. */
   status?: ReactNode;
   synced?: boolean;
+  /** Starts a tutorial of "Samouczek" (ADR 116). */
+  onRunTour: (topic: TourTopic) => void;
 }
 
 /** Short names: they also stand under the icons on a narrower screen. */
@@ -49,7 +52,7 @@ function TrainButton({ workout, onClick }: { workout?: Workout | null; onClick: 
 }
 
 /** The menu of the computer layout (ADR 095): always visible, in place of the drawer and the tab bar. */
-export const SideNavigation = memo(function SideNavigation({ activeTab, onNavigate, onTrain, activeWorkout, status, synced = true }: SideNavigationProps) {
+export const SideNavigation = memo(function SideNavigation({ activeTab, onNavigate, onTrain, activeWorkout, status, synced = true, onRunTour }: SideNavigationProps) {
   const { user } = useAuth();
   const isCoach = useIsCoach();
   useEffect(() => {
@@ -57,6 +60,7 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
   }, []);
   const { logout, dialog } = useLogout();
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
   const items = [...menuItems(isCoach)].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   const row = "gg-side-item w-full min-h-11 py-1.5 min-[1400px]:py-0 px-1 min-[1400px]:px-3 flex flex-col min-[1400px]:flex-row justify-center min-[1400px]:justify-start items-center gap-1 min-[1400px]:gap-3 rounded-xl border-none cursor-pointer text-center min-[1400px]:text-left text-[12.5px] min-[1400px]:text-[15px] font-semibold transition-colors";
 
@@ -73,7 +77,7 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
           return (
             <button
               key={item.id}
-              data-tour={stepOfTab(item.id)}
+              data-tour={item.id === "stats" ? "stats" : stepOfTab(item.id)}
               type="button"
               aria-current={active ? "page" : undefined}
               onClick={() => onNavigate(item.id)}
@@ -87,6 +91,10 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
         })}
       </nav>
       <div className="flex-1 min-h-6" />
+      <button type="button" onClick={() => setTutorialOpen(true)} className={row} style={{ background: "transparent", color: "var(--gg-text-muted)" }}>
+        <span className="flex shrink-0">{tutorialIcon}</span>
+        Samouczek
+      </button>
       <button type="button" onClick={() => setFeedbackOpen(true)} className={row} style={{ background: "transparent", color: "var(--gg-text-muted)" }}>
         <span className="flex shrink-0">
           <svg className="gg-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -107,6 +115,7 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
           </svg>
         </IconButton>
       </div>
+      <TutorialModal isOpen={tutorialOpen} onClose={() => setTutorialOpen(false)} onRun={onRunTour} />
       <FeedbackModal isOpen={feedbackOpen} onClose={() => setFeedbackOpen(false)} screen={activeTab} />
       {dialog}
     </aside>

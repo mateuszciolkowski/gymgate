@@ -21,6 +21,7 @@ export function StreakButton({ workouts }: { workouts: StreakWorkout[] }) {
       <button
         type="button"
         data-testid="stat-card-Seria"
+        data-tour="streak"
         onClick={() => setOpen(true)}
         className="gg-card gg-stat gg-look-panel gg-look-shadow w-full rounded-2xl p-4 mb-2.5 text-left cursor-pointer transition-transform active:scale-[0.98]"
       >

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Button, Modal } from "@/components/ui";
+import { Button, Modal, Switch } from "@/components/ui";
 import { isValidRepRange, MAX_REPS_SETTING, MAX_SETS_SETTING, type RepRange } from "@/utils/progression";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { setsWord } from "@/utils/plural";
@@ -11,8 +11,10 @@ interface RepRangeModalProps {
   /** Planned working sets of the exercise (#304) and the user's default for them. */
   initialSets: number;
   fallbackSets: number;
+  /** Whether this exercise gets suggestions (ADR 114); null = they are off for every exercise, so nothing is asked here. */
+  suggests: boolean | null;
   /** null = use the default again (each one separately). */
-  onSave: (range: RepRange | null, sets: number | null) => void;
+  onSave: (range: RepRange | null, sets: number | null, suggests: boolean) => void;
   onClose: () => void;
 }
 
@@ -23,12 +25,13 @@ const inputStyle = {
 };
 
 /** "Serie i powtórzenia" of one exercise (#137; app RepRangeModal): the assistant suggests within it. */
-export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, onSave, onClose }: RepRangeModalProps) {
+export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, suggests, onSave, onClose }: RepRangeModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
+  const [on, setOn] = useState(suggests ?? true);
   const [error, setError] = useState<string | null>(null);
-  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets }, { repMin, repMax, sets });
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true }, { repMin, repMax, sets, on });
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -37,7 +40,7 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
     }
-    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === fallbackSets ? null : sets);
+    onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === fallbackSets ? null : sets, on);
   };
 
   const field = (label: string, value: string, set: (v: string) => void) => (
@@ -98,8 +101,9 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, on
             {error}
           </p>
         )}
+        {suggests !== null && <Switch checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
         <div className="flex gap-2.5">
-          <Button type="button" variant="secondary" fullWidth onClick={() => onSave(null, null)}>
+          <Button type="button" variant="secondary" fullWidth onClick={() => onSave(null, null, true)}>
             Domyślny
           </Button>
           <Button type="submit" fullWidth disabled={!isDirty}>

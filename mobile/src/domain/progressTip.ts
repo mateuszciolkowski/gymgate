@@ -1,5 +1,5 @@
 import { formatNumber } from "./numberFormat";
-import { suggestedSet, type LoggedSet, type ProgressionAdvice, type ProgressionRange } from "./progression";
+import { firstWorkingSet, suggestedSet, type LoggedSet, type ProgressionAdvice, type ProgressionRange } from "./progression";
 import type { ReadyValues } from "./readySet";
 import { fromKg, settableWeight, weightText, type WeightUnit } from "./weightUnit";
 
@@ -9,7 +9,7 @@ import { fromKg, settableWeight, weightText, type WeightUnit } from "./weightUni
  */
 export interface ProgressTip {
   line: string | null;
-  /** "Spróbuj" with how much more it is, or "Lżej" after a suggested weight got too heavy. */
+  /** "Spróbuj" with how much more it is, or "Lżej" after a suggested weight got too heavy or when the assistant starts lighter. */
   second: { label: "Spróbuj" | "Lżej"; more: string | null; values: ReadyValues } | null;
 }
 
@@ -47,6 +47,17 @@ function sessionText(sets: LoggedSet[], unit: WeightUnit, stepKg: number): strin
   return groups.map((g) => (Number(g.weight) > 0 ? `${weightText(g.weight, unit).replace(" ", "\u00a0")}\u00a0×\u00a0${g.reps.join(", ")}` : `${g.reps.join(", ")}\u00a0powt.`)).join(", ");
 }
 
+/** "62,5 kg × 9", without a load "9 powt.". */
+const valuesText = (v: ReadyValues, unit: WeightUnit): string => (Number(v.weight) > 0 ? `${weightText(v.weight, unit).replace(" ", "\u00a0")}\u00a0×\u00a0${v.reps}` : `${v.reps}\u00a0powt.`);
+
+/** Why this is proposed, in facts only (ADR 101, 114). */
+function reasonLine(advice: ProgressionAdvice, lastSession: LoggedSet[], unit: WeightUnit, stepKg: number): string {
+  if (advice.kind === "back") return `Wcześniej ${sessionText(advice.goal, unit, stepKg)}`;
+  if (advice.kind === "less" && advice.why === "break") return "Po przerwie zacznij lżej";
+  if (advice.kind === "weight" && advice.why) return "Od 4 treningów bez zmian, czas na większy ciężar";
+  return `Ostatnio ${sessionText(lastSession, unit, stepKg)}`;
+}
+
 /** "+2,5 kg", "+1 powt."; null when `next` is not more than `last`. */
 function moreText(next: ReadyValues, last: ReadyValues, unit: WeightUnit): string | null {
   const kg = Number(next.weight) - Number(last.weight);
@@ -58,21 +69,29 @@ function moreText(next: ReadyValues, last: ReadyValues, unit: WeightUnit): strin
 
 export function progressTip({ advice, lastSession, progression, sets, last, suggested, limit, unit, stepKg }: ProgressTipInput): ProgressTip {
   if (!advice || !progression || !lastSession?.length || sets.length >= limit) return NOTHING;
+  const goalOf = (setNumber: number) => {
+    const goal = suggestedSet(advice, lastSession, setNumber, progression) ?? suggestedSet(advice, lastSession, firstWorkingSet(lastSession, progression.countedSets), progression);
+    return goal && { weight: settableWeight(goal.weight, unit, stepKg), reps: String(goal.reps) };
+  };
   const more = suggested && last && moreText(suggested, last, unit);
-  const attempt: ProgressTip["second"] = suggested && { label: "Spróbuj", more, values: suggested };
+  const attempt: ProgressTip["second"] = suggested && { label: advice.kind === "less" ? "Lżej" : "Spróbuj", more, values: suggested };
 
   if (sets.length === 0) {
     if (advice.kind === "set") return { line: `Dziś ${advice.sets} ${advice.sets >= 5 ? "serii" : "serie"} zamiast ${advice.sets - 1}`, second: null };
-    return attempt ? { line: `Ostatnio ${sessionText(lastSession, unit, stepKg)}`, second: attempt } : NOTHING;
+    if (attempt) return { line: reasonLine(advice, lastSession, unit, stepKg), second: attempt };
+    // A warm-up comes first: only say what to aim for after it.
+    const goal = last && firstWorkingSet(lastSession, progression.countedSets) > 1 ? goalOf(1) : null;
+    return goal ? { line: `Po rozgrzewce ${valuesText(goal, unit)}`, second: null } : NOTHING;
   }
   if (advice.kind === "set") return NOTHING;
 
   // Decided by the numbers, not by the button: the same values typed by hand count, and it survives a reload.
-  const done = sets.map((s, i) => {
-    const goal = suggestedSet(advice, lastSession, i + 1, progression)!;
-    return Number(s.weight) >= Number(settableWeight(goal.weight, unit, stepKg)) - 0.01 && s.repetitions >= goal.reps;
-  });
-  if (!done[done.length - 1] && done.includes(true) && advice.kind === "weight") {
+  const goals = sets.map((_, i) => goalOf(i + 1)!);
+  const reached = (i: number) => Number(sets[i]!.weight) >= Number(goals[i]!.weight) - 0.01;
+  const done = sets.map((s, i) => reached(i) && s.repetitions >= Number(goals[i]!.reps));
+  const now = sets.length - 1;
+  const tooHeavy = reached(now) && sets[now]!.repetitions < progression.repMin;
+  if (advice.kind === "weight" && !done[now] && (done.includes(true) || tooHeavy)) {
     // Tried the suggestion and it got too heavy: back to the weight of the last session, once.
     const top = Math.max(...lastSession.map((s) => Number(s.weight)));
     const weight = settableWeight(String(top), unit, stepKg);
@@ -81,8 +100,10 @@ export function progressTip({ advice, lastSession, progression, sets, last, sugg
     const same = atTop.find((s) => s.setNumber === sets.length + 1) ?? atTop[atTop.length - 1]!;
     return { line: null, second: { label: "Lżej", more: null, values: { weight, reps: String(same.repetitions) } } };
   }
-  // Nothing below what was just done.
-  if (more) return { line: null, second: attempt };
+  if (advice.kind === "less" && !done[now] && attempt && last && Number(attempt.values.weight) < Number(last.weight) - 0.01) return { line: null, second: attempt };
+  // Nothing below what was just done, and no jump of reps after a set at the same weight that already fell short.
+  const missed = reached(now) && Number(suggested?.reps) - sets[now]!.repetitions > 1;
+  if (more && !missed) return { line: null, second: attempt };
   const left = limit - sets.length;
-  return { line: done[done.length - 1] ? (left === 1 ? "Jeszcze raz to samo" : `Jeszcze ${left} razy to samo`) : null, second: null };
+  return { line: done[now] ? (left === 1 ? "Jeszcze raz to samo" : `Jeszcze ${left} razy to samo`) : null, second: null };
 }
