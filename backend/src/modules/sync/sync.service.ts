@@ -5,6 +5,7 @@ import { AppError, BadRequestError, ForbiddenError, NotFoundError } from "../../
 import { runInUserTx } from "../../config/txContext.js";
 import * as workoutService from "../workout/workout.service.js";
 import * as workoutRepo from "../workout/workout.repository.js";
+import { followMerges, isMerged } from "../exercise/exerciseMerges.js";
 import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService, canModify, dayFieldsOf } from "../plan/plan.service.js";
 import * as gymService from "../gym/gym.service.js";
@@ -334,6 +335,7 @@ const exerciseHandlers = {
 
   "exercise.update": async (op: OpOf<"exercise.update">, c: Ctx): Promise<Outcome> => {
     const head = await repo.findExerciseHead(op.id);
+    if (!head && (await isMerged(op.id))) return "superseded"; // merged by an admin meanwhile (ADR 123)
     if (!head) throw new NotFoundError("Nie znaleziono ćwiczenia");
     if (!c.isAdmin && head.creatorUserId !== c.userId) {
       throw new ForbiddenError("Możesz edytować tylko własne ćwiczenia");
@@ -605,7 +607,7 @@ const processOne = async (
         return replayOf(stored);
       }
 
-      const parsed = operationSchema.parse(raw) as Operation; // ZodError -> rejected (validation)
+      const parsed = operationSchema.parse(await followMerges(raw)) as Operation; // ZodError -> rejected (validation)
       const at = clampAt(new Date(parsed.at), serverNow);
       const outcome = await run(parsed, { userId, isAdmin, at, serverNow });
 

@@ -8,7 +8,7 @@ const FOLDER = "exercise-photos/";
 const include = {
   photos: photosByStage,
   creator: { select: { id: true, firstName: true, lastName: true } },
-  _count: { select: { workoutItems: true } },
+  _count: { select: { workoutItems: true, planItems: true } },
 } as const;
 
 export const findAll = () => db().exercise.findMany({ include, orderBy: [{ createdAt: "desc" }, { id: "asc" }] });

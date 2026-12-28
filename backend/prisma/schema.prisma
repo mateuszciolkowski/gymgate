@@ -111,6 +111,7 @@ model Exercise {
   planItems    WorkoutPlanItem[]
   gymPhotos ExerciseGymPhoto[]
   photoFiles ExercisePhotoFile[]
+  mergedFrom ExerciseMerge[]
 
   @@index([creatorUserId])
   @@index([familyId])
@@ -141,6 +142,18 @@ model ExercisePhotoFile {
 
   @@index([exerciseId])
   @@map("exercise_photo_files")
+}
+
+/// An exercise merged into another one in the admin panel (ADR 123). `fromId` no longer exists; devices that were offline still send it.
+model ExerciseMerge {
+  fromId    String   @id
+  intoId    String
+  createdAt DateTime @default(now())
+
+  into Exercise @relation(fields: [intoId], references: [id], onDelete: Cascade)
+
+  @@index([intoId])
+  @@map("exercise_merges")
 }
 
 model User {
