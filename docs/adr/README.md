@@ -128,8 +128,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 119 | [Lifted Kilograms Behind a Quiet Button](119-lifted-kilograms.md) (partly supersedes 062) |
 | 120 | [A Fun Fact with the Lifted Kilograms on Start](120-lifted-fun-fact.md) (partly supersedes 119) |
 | 121 | [The Things Are Cartoons in One Palette](121-cartoon-things.md) (partly supersedes 120) |
+| 122 | [The Admin Looks After Every Exercise and Makes a Person's One Shared](122-admin-exercises.md) |
 
-Next free number: 122
+Next free number: 123
 
 ---
 
@@ -266,5 +267,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 119 | [Podniesione kilogramy za dyskretnym przyciskiem](119-lifted-kilograms.md) (częściowo zastępuje 062) |
 | 120 | [Ciekawostka z podniesionymi kilogramami na Starcie](120-lifted-fun-fact.md) (częściowo zastępuje 119) |
 | 121 | [Rzeczy to kreskówki w jednej palecie](121-cartoon-things.md) (częściowo zastępuje 120) |
+| 122 | [Admin opiekuje się wszystkimi ćwiczeniami i zmienia ćwiczenie osoby na wspólne](122-admin-exercises.md) |
 
-Następny wolny numer: 122
+Następny wolny numer: 123

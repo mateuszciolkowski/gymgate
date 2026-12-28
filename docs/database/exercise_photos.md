@@ -1,13 +1,13 @@
 # exercise_photos
 
-Purpose: One row is one photo of an exercise at one stage of the movement. Created through the exercise API together with the exercise, or by `backend/scripts/exercise-photos.ts`.
+Purpose: One row is one photo of an exercise at one stage of the movement. Created through the exercise API together with the exercise, by `backend/scripts/exercise-photos.ts`, or in the admin panel (ADR 122).
 
 ## Columns
 
 - `id` — primary key (UUID).
 - `exerciseId` — the exercise (`exercises.id`).
 - `photoStage` — `PhotoStage`: `START`, `MIDDLE` or `END`.
-- `photoUrl` — URL or local path of the image.
+- `photoUrl` — URL or local path of the image; the file is in `backend/uploads` or, added in the panel, in `exercise_photo_files`.
 - `createdAt` — when the row was created.
 
 ## Invariants
@@ -22,14 +22,14 @@ Purpose: One row is one photo of an exercise at one stage of the movement. Creat
 
 # exercise_photos
 
-Cel: Jeden wiersz to jedno zdjęcie ćwiczenia w jednej fazie ruchu. Powstaje przez API ćwiczeń razem z ćwiczeniem albo przez `backend/scripts/exercise-photos.ts`.
+Cel: Jeden wiersz to jedno zdjęcie ćwiczenia w jednej fazie ruchu. Powstaje przez API ćwiczeń razem z ćwiczeniem przez `backend/scripts/exercise-photos.ts` albo w panelu admina (ADR 122).
 
 ## Kolumny
 
 - `id` — klucz główny (UUID).
 - `exerciseId` — ćwiczenie (`exercises.id`).
 - `photoStage` — `PhotoStage`: `START`, `MIDDLE` albo `END`.
-- `photoUrl` — adres URL albo lokalna ścieżka obrazu.
+- `photoUrl` — adres URL albo lokalna ścieżka obrazu; plik leży w `backend/uploads` albo, dodany w panelu, w `exercise_photo_files`.
 - `createdAt` — kiedy wiersz został utworzony.
 
 ## Niezmienniki

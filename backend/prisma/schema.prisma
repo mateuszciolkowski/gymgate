@@ -110,6 +110,7 @@ model Exercise {
   pendingNotes ExercisePendingNote[]
   planItems    WorkoutPlanItem[]
   gymPhotos ExerciseGymPhoto[]
+  photoFiles ExercisePhotoFile[]
 
   @@index([creatorUserId])
   @@index([familyId])
@@ -126,6 +127,20 @@ model ExercisePhoto {
   exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
 
   @@map("exercise_photos")
+}
+
+/// File of a photo added in the admin panel (ADR 122), served as /uploads/exercise-photos/<name>.
+model ExercisePhotoFile {
+  name       String   @id
+  exerciseId String
+  /// JPEG, base64, made small on the device.
+  image      String
+  createdAt  DateTime @default(now())
+
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@index([exerciseId])
+  @@map("exercise_photo_files")
 }
 
 model User {
@@ -574,7 +589,7 @@ model AdminLog {
   id            String   @id @default(uuid())
   adminUserId   String
   subjectUserId String
-  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108); "VIEWED" and "ACCOUNT_…" (ADR 110).
+  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108); "VIEWED" and "ACCOUNT_…" (ADR 110); "EXERCISE_…" (ADR 122).
   action        String
   /// `{ planName, before, after }` of a plan change, days with their exercises; NULL for "OPENED".
   details       Json?

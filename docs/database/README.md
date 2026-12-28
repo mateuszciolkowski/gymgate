@@ -11,6 +11,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`users`](users.md) | accounts |
 | [`exercises`](exercises.md) | exercise catalogue: global and user-created |
 | [`exercise_photos`](exercise_photos.md) | photos of an exercise by stage of the movement |
+| [`exercise_photo_files`](exercise_photo_files.md) | files of the photos added in the admin panel |
 | [`workouts`](workouts.md) | training sessions |
 | [`gyms`](gyms.md) | gyms a workout can be linked to |
 | [`gym_machines`](gym_machines.md) | a user's own machines in a gym |
@@ -59,6 +60,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`users`](users.md) | konta |
 | [`exercises`](exercises.md) | katalog ćwiczeń: globalne i użytkowników |
 | [`exercise_photos`](exercise_photos.md) | zdjęcia ćwiczenia według fazy ruchu |
+| [`exercise_photo_files`](exercise_photo_files.md) | pliki zdjęć dodanych w panelu admina |
 | [`workouts`](workouts.md) | sesje treningowe |
 | [`gyms`](gyms.md) | siłownie, z którymi można powiązać trening |
 | [`gym_machines`](gym_machines.md) | własne maszyny użytkownika na siłowni |

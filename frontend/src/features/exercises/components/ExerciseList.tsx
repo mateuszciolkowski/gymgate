@@ -1,5 +1,4 @@
-import { Fragment, useState, useMemo, type ReactNode } from "react";
-import type { TourStepId } from "@/utils/tour";
+import { Fragment, useState, useMemo } from "react";
 import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
@@ -11,6 +10,7 @@ import { useKeptState } from "@/hooks/useKeptState";
 import { ExerciseItem } from "./ExerciseItem";
 import { ExerciseRow } from "./ExerciseRow";
 import { MusclePickerModal } from "./MusclePickerModal";
+import { FilterPill } from "./FilterPill";
 
 const NO_STATS: ExerciseStats[] = [];
 const NO_WORKOUTS: Workout[] = [];
@@ -207,35 +207,5 @@ function SectionLabel({ children }: { children: string }) {
     <h2 className="gg-section-label text-label font-bold mt-1" style={{ color: "var(--gg-text-sub)" }}>
       {children}
     </h2>
-  );
-}
-
-interface FilterPillProps {
-  active: boolean;
-  pressed?: boolean;
-  hasPopup?: boolean;
-  /** Marks the button for the guide. */
-  tour?: TourStepId;
-  onClick: () => void;
-  children: ReactNode;
-}
-
-function FilterPill({ active, pressed, hasPopup, tour, onClick, children }: FilterPillProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={pressed}
-      data-tour={tour}
-      aria-haspopup={hasPopup ? "dialog" : undefined}
-      onClick={onClick}
-      className="gg-chip min-h-11 leading-tight px-3.5 rounded-lg text-[13px] font-bold cursor-pointer transition-colors flex items-center gap-1.5"
-      style={{
-        background: active ? "var(--gg-surface)" : "var(--gg-surface2)",
-        color: active ? "var(--gg-a2)" : "var(--gg-text-sub)",
-        border: active ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border)",
-      }}
-    >
-      {children}
-    </button>
   );
 }

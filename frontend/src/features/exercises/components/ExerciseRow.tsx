@@ -16,13 +16,15 @@ interface ExerciseRowProps {
   onSelect?: (exerciseId: string) => void;
   /** The library beside a plan (ADR 095): a click adds the exercise, `note` takes the place of the result. */
   adds?: { note?: string };
+  /** A line in the place of the result (admin panel, ADR 122). */
+  note?: string;
 }
 
 /**
  * One line of the Ćwiczenia tab (ADR 078): photo, name, body part and equipment, the last result and the record. The
  * name is the button and covers the row; the photo lies over it with a button of its own.
  */
-export function ExerciseRow({ exercise, stats, divided, onSelect, adds }: ExerciseRowProps) {
+export function ExerciseRow({ exercise, stats, divided, onSelect, adds, note = adds?.note }: ExerciseRowProps) {
   const id = useId();
   const unit = useStatsUnit();
   const result = !adds && stats && exerciseResult(stats, unit);
@@ -54,7 +56,7 @@ export function ExerciseRow({ exercise, stats, divided, onSelect, adds }: Exerci
           </button>
         </h3>
         <p id={`${id}-about`} className="m-0 text-[13px] leading-[18px] truncate" style={{ color: "var(--gg-text-muted)" }}>{about}</p>
-        {adds?.note && <p id={`${id}-result`} className="m-0 text-[13px] leading-[18px] truncate num-tabular" style={{ color: "var(--gg-text-sub)" }}>{adds.note}</p>}
+        {note && <p id={`${id}-result`} className="m-0 text-[13px] leading-[18px] truncate num-tabular" style={{ color: "var(--gg-text-sub)" }}>{note}</p>}
       </div>
       {adds && (
         <svg className="gg-icon shrink-0" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
