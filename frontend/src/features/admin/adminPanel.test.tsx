@@ -7,7 +7,7 @@ const api = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/utils/account")>()), apiRequest: api }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "boss", isAdmin: true } }) }));
-const data = vi.hoisted(() => ({ exercises: [] as unknown[], plans: [] as unknown[], isLoading: false, isOnline: true }));
+const data = vi.hoisted(() => ({ exercises: [] as unknown[], plans: [] as unknown[], isLoading: false, isOnline: true, syncNow: vi.fn(async () => undefined) }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 
 const anna = { userId: "a", firstName: "Anna", lastName: "Kowalska", email: "anna@example.com", isAdmin: false, lastWorkoutAt: "2026-12-20T10:00:00.000Z", workoutCount: 3, activePlanName: "FBW", deletionRequestedAt: null as string | null };
@@ -20,11 +20,20 @@ const ready = { ...plan, id: "r", name: "Góra dół", creatorUserId: null, audi
 
 const opened = vi.fn();
 const view = vi.hoisted(() => vi.fn());
+vi.mock("@/utils/gymPhoto", async (load) => ({ ...(await load<typeof import("@/utils/gymPhoto")>()), shrinkPhoto: vi.fn(async () => "/9j/abc") }));
 vi.mock("@/utils/viewAs", () => ({ openView: view, DB_NAME: "x", viewedUserId: null }));
 const gyms = vi.hoisted(() => ({ saveGym: vi.fn(async () => undefined), deleteGym: vi.fn(async () => undefined), addGym: vi.fn(async () => undefined) }));
 vi.mock("@/utils/gyms", () => ({ ...gyms, refreshGyms: vi.fn(), useGyms: () => [{ id: "g", name: "Siła", city: "Łódź", creatorUserId: null }, { id: "own", name: "Siła domowa", creatorUserId: "boss" }] }));
 
 let people: () => Promise<unknown>;
+const hack = { ...exercise, id: "h", name: "Hack przysiad", photos: [] as object[], creatorUserId: "a" as string | null, author: { userId: "a", name: "Kacper Nowak" } as object | null, workoutCount: 12 };
+const squat = { ...exercise, photos: [{ id: "f", photoStage: "START", photoUrl: "exercise-photos/s.jpeg" }], author: null, workoutCount: 90 };
+const exercisesAnswer = (url: string) => {
+  if (url.endsWith("/exercises")) return { exercises: [hack, squat] };
+  if (url.endsWith("/share")) return { ...hack, author: null, creatorUserId: null };
+  if (url.endsWith("/photos/START")) return { ...hack, photos: [{ id: "n", photoStage: "START", photoUrl: "exercise-photos/h.jpeg" }] };
+  return { ...hack, name: "Hack squat" };
+};
 const calls = () => api.mock.calls.map(([url]) => String(url).split("/api/admin")[1]);
 
 beforeEach(() => {
@@ -38,6 +47,7 @@ beforeEach(() => {
     if (url.endsWith("/users/a")) return { user: anna, plans: [plan, solo], activePlanKey: "p", exercises: [], changedByClient: {}, workouts: [workout] };
     if (url.endsWith("/publish")) return { planKey: "p", version: null, noticeId: "n" };
     if (url.includes("/users/a/")) return null;
+    if (url.includes("/exercises")) return exercisesAnswer(url);
     return { entries: [{ id: "l", action: "PLAN_DELETED", planName: "FBW", createdAt: "2026-12-20T10:00:00.000Z", adminName: "Mateusz C", subjectName: null }] };
   });
 });
@@ -184,4 +194,53 @@ it("leads to ready plans and changes only shared gyms", async () => {
   type("Nazwa", "Siła Plus");
   fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
   await waitFor(() => expect(gyms.saveGym).toHaveBeenCalledWith("g", { name: "Siła Plus", street: "", city: "Łódź" }));
+});
+
+const openExercises = async () => {
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  fireEvent.click(screen.getByRole("button", { name: "Ćwiczenia" }));
+  await screen.findByRole("button", { name: "Hack przysiad" });
+};
+
+it("lists what people added with the author, and finds by the exercise, the author and a filter (ADR 122)", async () => {
+  await openExercises();
+  expect(screen.getByText("Autor: Kacper Nowak · 12 treningów")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Przysiad" })).toBeNull();
+  type("Ćwiczenie lub autor", "kacper");
+  expect(screen.getByRole("button", { name: "Hack przysiad" })).toBeTruthy();
+  type("Ćwiczenie lub autor", "");
+  fireEvent.click(screen.getByRole("button", { name: "Globalne" }));
+  expect(screen.getByRole("button", { name: "Przysiad" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Hack przysiad" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Bez zdjęcia" }));
+  expect(screen.queryByRole("button", { name: "Przysiad" })).toBeNull();
+});
+
+it("edits a person's exercise and adds the start photo", async () => {
+  await openExercises();
+  fireEvent.click(screen.getByRole("button", { name: "Hack przysiad" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Edytuj ćwiczenie/ }));
+  type("Nazwa ćwiczenia", "Hack squat");
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
+  await screen.findByRole("heading", { name: "Hack squat" });
+  fireEvent.change(screen.getByLabelText("Plik: pozycja startowa"), { target: { files: [new File(["x"], "a.png")] } });
+  expect(await screen.findByAltText("Hack przysiad, pozycja startowa")).toBeTruthy();
+  expect(sent()).toEqual([
+    ["PATCH", "/exercises/h", expect.objectContaining({ name: "Hack squat" })],
+    ["PUT", "/exercises/h/photos/START", { image: "/9j/abc" }],
+  ]);
+  expect(data.syncNow).toHaveBeenCalled();
+});
+
+it("makes an exercise shared only after a question that says what the author keeps", async () => {
+  await openExercises();
+  fireEvent.click(screen.getByRole("button", { name: "Hack przysiad" }));
+  fireEvent.click(screen.getByRole("button", { name: "Zrób ćwiczenie globalnym" }));
+  expect(sent()).toEqual([]);
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText(/Kacper Nowak zachowa treningi, rekordy i plany/)).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Zrób globalnym" }));
+  await screen.findByText("Globalne · 12 treningów");
+  expect(sent()).toEqual([["POST", "/exercises/h/share", undefined]]);
+  expect(screen.queryByRole("button", { name: "Zrób ćwiczenie globalnym" })).toBeNull();
 });

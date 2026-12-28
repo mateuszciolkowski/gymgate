@@ -22,6 +22,7 @@ import authRouter from "./modules/auth/auth.routes.js";
 import { planRouter } from "./modules/plan/plan.routes.js";
 import { syncRouter } from "./modules/sync/sync.routes.js";
 import { feedbackRouter } from "./modules/feedback/feedback.routes.js";
+import { sendPhotoFile } from "./modules/admin/adminExercise.controller.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
 import { coachRouter } from "./modules/coach/coach.routes.js";
 
@@ -55,6 +56,8 @@ export const createApp = (): Express => {
   // A replaced photo always gets a new file name (`-vN`), so a browser may keep each file without asking again.
   const dirname = path.dirname(fileURLToPath(import.meta.url));
   app.use("/uploads", cors({ origin: "*" }), express.static(path.join(dirname, "..", "uploads"), { immutable: true, maxAge: "365d" }));
+  // Photos added in the admin panel are kept in the database (ADR 122); same address, asked for only when there is no such file.
+  app.get("/uploads/exercise-photos/:name", cors({ origin: "*" }), sendPhotoFile);
 
   app.use(
     cors({

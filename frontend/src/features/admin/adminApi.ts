@@ -1,5 +1,5 @@
 import { API_BASE } from "@/config/api";
-import type { Workout } from "@/types";
+import type { Exercise, Workout } from "@/types";
 import type { ClientPlans, PersonApi } from "@/features/coach/coachApi";
 import { apiRequest } from "@/utils/account";
 
@@ -30,10 +30,20 @@ export interface AdminLogEntry {
   action: string;
   /** null = the entry is not about a plan. */
   planName: string | null;
+  /** null = the entry is not about an exercise. */
+  exerciseName?: string | null;
   createdAt: string;
   /** null = the account is gone. */
   adminName: string | null;
   subjectName: string | null;
+}
+
+export type PhotoStage = "START" | "END";
+
+export interface AdminExercise extends Exercise {
+  /** null = a shared exercise. */
+  author: { userId: string; name: string } | null;
+  workoutCount: number;
 }
 
 const URL = `${API_BASE}/api/admin`;
@@ -59,5 +69,10 @@ export const adminApi = {
   block: (id: string, body: Confirmation) => apiRequest(`${URL}/users/${id}/deletion`, "POST", body),
   restore: (id: string) => apiRequest(`${URL}/users/${id}/deletion`, "DELETE"),
   erase: (id: string, body: Confirmation) => apiRequest(`${URL}/users/${id}`, "DELETE", body),
+  exercises: async () => (await apiRequest<{ exercises: AdminExercise[] }>(`${URL}/exercises`, "GET")).exercises,
+  updateExercise: (id: string, body: object) => apiRequest<AdminExercise>(`${URL}/exercises/${id}`, "PATCH", body),
+  shareExercise: (id: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/share`, "POST"),
+  savePhoto: (id: string, stage: PhotoStage, image: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "PUT", { image }),
+  deletePhoto: (id: string, stage: PhotoStage) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "DELETE"),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,
 };

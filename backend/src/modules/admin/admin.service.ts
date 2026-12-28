@@ -170,5 +170,5 @@ export const listLog = async () => {
     const person = people.find((p) => p.id === id);
     return person ? `${person.firstName} ${person.lastName}`.trim() : null;
   };
-  return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
+  return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, exerciseName: (e.details as { exerciseName?: string } | null)?.exerciseName ?? null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
 };

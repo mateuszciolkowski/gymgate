@@ -1,9 +1,12 @@
 import { Router, type NextFunction, type Response } from "express";
+import type { PhotoStage } from "@prisma/client";
 import { ForbiddenError, sendError } from "../../common/errors.js";
 import { authMiddleware, type AuthRequest } from "../../common/middleware/auth.js";
 import { authRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as service from "./admin.service.js";
+import * as exercises from "./adminExercise.service.js";
+import { exerciseSchema, exerciseUpdateSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
 import { accountSchema, activePlanSchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema } from "./admin.schema.js";
 
 const router = Router();
@@ -37,6 +40,11 @@ router.post("/users/:userId/logout", validate(userSchema), handle((req) => servi
 router.post("/users/:userId/deletion", authRateLimiter, validate(deletionSchema), handle((req) => service.requestDeletion(...subject(req), req.body)));
 router.delete("/users/:userId/deletion", validate(userSchema), handle((req) => service.cancelDeletion(...subject(req))));
 router.delete("/users/:userId", authRateLimiter, validate(deletionSchema), handle((req) => service.deleteForGood(...subject(req), req.body)));
+router.get("/exercises", handle(() => exercises.listExercises()));
+router.patch("/exercises/:id", validate(exerciseUpdateSchema), handle((req) => exercises.updateExercise(req.userId!, req.params.id as string, req.body)));
+router.post("/exercises/:id/share", validate(exerciseSchema), handle((req) => exercises.shareExercise(req.userId!, req.params.id as string)));
+router.put("/exercises/:id/photos/:stage", validate(photoSchema), handle((req) => exercises.savePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage, req.body.image)));
+router.delete("/exercises/:id/photos/:stage", validate(photoKeySchema), handle((req) => exercises.deletePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage)));
 router.get("/log", handle(() => service.listLog()));
 
 export { router as adminRouter };
