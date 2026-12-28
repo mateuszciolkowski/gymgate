@@ -6,7 +6,8 @@ import { authRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as service from "./admin.service.js";
 import * as exercises from "./adminExercise.service.js";
-import { exerciseSchema, exerciseUpdateSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
+import { mergeExercises } from "./exerciseMerge.service.js";
+import { exerciseSchema, exerciseUpdateSchema, mergeSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
 import { accountSchema, activePlanSchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema } from "./admin.schema.js";
 
 const router = Router();
@@ -43,6 +44,7 @@ router.delete("/users/:userId", authRateLimiter, validate(deletionSchema), handl
 router.get("/exercises", handle(() => exercises.listExercises()));
 router.patch("/exercises/:id", validate(exerciseUpdateSchema), handle((req) => exercises.updateExercise(req.userId!, req.params.id as string, req.body)));
 router.post("/exercises/:id/share", validate(exerciseSchema), handle((req) => exercises.shareExercise(req.userId!, req.params.id as string)));
+router.post("/exercises/:id/merge", validate(mergeSchema), handle((req) => mergeExercises(req.userId!, req.params.id as string, req.body.intoId)));
 router.put("/exercises/:id/photos/:stage", validate(photoSchema), handle((req) => exercises.savePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage, req.body.image)));
 router.delete("/exercises/:id/photos/:stage", validate(photoKeySchema), handle((req) => exercises.deletePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage)));
 router.get("/log", handle(() => service.listLog()));

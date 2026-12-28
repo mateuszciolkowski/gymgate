@@ -23,6 +23,7 @@ import { planRouter } from "./modules/plan/plan.routes.js";
 import { syncRouter } from "./modules/sync/sync.routes.js";
 import { feedbackRouter } from "./modules/feedback/feedback.routes.js";
 import { sendPhotoFile } from "./modules/admin/adminExercise.controller.js";
+import { followMerges } from "./modules/exercise/exerciseMerges.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
 import { coachRouter } from "./modules/coach/coach.routes.js";
 
@@ -88,6 +89,12 @@ export const createApp = (): Express => {
   // 1 MB: a full sync push (100 operations with notes) must fit; the 100 kb default
   // would answer 413 forever and block the app's outbox.
   app.use(express.json({ limit: "1mb" }));
+
+  // PWA writes made offline before a merge of two exercises (ADR 123). Sync push does it per operation, under the account's lock.
+  app.use(["/api/workouts", "/api/plans", "/api/coach"], async (req: Request, _res: Response, next: NextFunction) => {
+    if (req.body) req.body = await followMerges(req.body);
+    next();
+  });
 
   // Health checks
   app.get("/", (_req: Request, res: Response) => {

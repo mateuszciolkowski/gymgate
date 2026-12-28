@@ -163,6 +163,7 @@ components:
           properties:
             author: { type: [object, "null"], description: "Null, gdy ćwiczenie jest wspólne", properties: { userId: { type: string }, name: { type: string } } }
             workoutCount: { type: integer }
+            planCount: { type: integer }
 
     Exercise:
       type: object
@@ -2531,6 +2532,31 @@ paths:
         "404": { description: "Nie znaleziono ćwiczenia" }
         "409": { description: "To ćwiczenie jest już globalne" }
 
+  /api/admin/exercises/{id}/merge:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Scal to ćwiczenie z innym; treningi, notatki i plany przechodzą na `intoId`, a to ćwiczenie znika
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [intoId], properties: { intoId: { type: string, format: uuid } } }
+      responses:
+        "200":
+          description: Ćwiczenie, które zostaje
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/AdminExercise" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono ćwiczenia" }
+        "400": { description: "To samo ćwiczenie albo prywatne ćwiczenie innej osoby" }
+
   /api/admin/exercises/{id}/photos/{stage}:
     parameters:
       - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -2585,7 +2611,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED, EXERCISE_UPDATED, EXERCISE_PHOTO, EXERCISE_SHARED] }, exerciseName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy ćwiczenia" }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED, EXERCISE_UPDATED, EXERCISE_PHOTO, EXERCISE_SHARED, EXERCISE_MERGED] }, exerciseName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy ćwiczenia" }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/feedback:

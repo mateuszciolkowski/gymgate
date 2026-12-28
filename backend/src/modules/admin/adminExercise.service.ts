@@ -15,17 +15,18 @@ const exerciseService = new ExerciseService();
 type Row = NonNullable<Awaited<ReturnType<typeof repo.find>>>;
 
 /** `author`: null = a shared exercise. */
-const toEntry = ({ _count, creator, creatorUserId, ...exercise }: Row) => {
+export const toEntry = ({ _count, creator, creatorUserId, ...exercise }: Row) => {
   const shared = isGlobalCreatorId(creatorUserId);
   return {
     ...exercise,
     creatorUserId: shared ? null : creatorUserId,
     author: shared || !creator ? null : { userId: creator.id, name: `${creator.firstName} ${creator.lastName}`.trim() },
     workoutCount: _count.workoutItems,
+    planCount: _count.planItems,
   };
 };
 
-const find = async (id: string) => {
+export const find = async (id: string) => {
   const exercise = await repo.find(id);
   if (!exercise) throw new NotFoundError("Nie znaleziono ćwiczenia");
   return exercise;
