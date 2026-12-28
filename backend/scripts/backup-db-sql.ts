@@ -60,11 +60,15 @@ async function createSqlBackup() {
   const [gymPhoto] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('exercise_gym_photos') IS NOT NULL AS "exists"`);
   const exerciseGymPhotos = gymPhoto?.exists ? await all("exercise_gym_photos") : [];
 
+  // Missing until the migration of ADR 122 runs.
+  const [photoFile] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('exercise_photo_files') IS NOT NULL AS "exists"`);
+  const exercisePhotoFiles = photoFile?.exists ? await all("exercise_photo_files") : [];
+
   const sqlStatements: string[] = [
     `-- ==========================================================`,
     `-- GymGate Supabase PostgreSQL Backup`,
     `-- Exported at: ${new Date().toISOString()}`,
-    `-- Total tables: 17`,
+    `-- Total tables: 18`,
     `-- ==========================================================`,
     ``,
     `SET statement_timeout = 0;`,
@@ -85,6 +89,7 @@ async function createSqlBackup() {
     ...generateTableInserts("exercises", exercises),
     ...generateTableInserts("exercise_photos", exercisePhotos),
     ...generateTableInserts("exercise_gym_photos", exerciseGymPhotos),
+    ...generateTableInserts("exercise_photo_files", exercisePhotoFiles),
     ...generateTableInserts("workout_plans", workoutPlans),
     ...generateTableInserts("workout_plan_items", workoutPlanItems),
     ...generateTableInserts("workouts", workouts),

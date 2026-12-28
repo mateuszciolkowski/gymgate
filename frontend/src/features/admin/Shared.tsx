@@ -51,8 +51,8 @@ function GymForm({ gym, onClose }: { gym: Gym | null; onClose: () => void }) {
   );
 }
 
-/** "Gotowe": what everybody sees (ADR 110). Plans and exercises are changed on their own screens, gyms here. */
-export function Shared({ onOpen }: { onOpen: (tab: "plans" | "exercises") => void }) {
+/** "Gotowe": what everybody sees (ADR 110). Plans are changed on their own screen, gyms here, exercises in their tab. */
+export function Shared({ onOpen }: { onOpen: (tab: "plans") => void }) {
   const gyms = useGyms();
   const [query, setQuery] = useState("");
   /** undefined = closed, null = a new one. */
@@ -62,7 +62,6 @@ export function Shared({ onOpen }: { onOpen: (tab: "plans" | "exercises") => voi
   return (
     <div className="flex flex-col gap-2.5">
       <Row label="Gotowe plany" desc="Otwórz plan i zmień go dla wszystkich" onClick={() => onOpen("plans")} />
-      <Row label="Wspólne ćwiczenia" desc="Otwórz ćwiczenie i zmień je dla wszystkich" onClick={() => onOpen("exercises")} />
       <h2 className="m-0 mt-4 font-barlow font-bold text-[19px]" style={text}>Siłownie</h2>
       <SearchField value={query} onChange={setQuery} placeholder="Nazwa, ulica lub miasto" />
       {found.map((g) => <Row key={g.id} label={g.name} desc={gymAddress(g) || "Bez adresu"} onClick={() => setGym(g)} />)}

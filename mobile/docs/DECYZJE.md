@@ -494,3 +494,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-171 (2026-12-27) Ciekawostka na Starcie (ADR 120, zmienia część D-168).** Prośba właściciela: podniesione kilogramy też na ekranie głównym, np. z ostatnich 3 tygodni. Karta tylko co jakiś czas i rysunki w jednym stylu zamiast sylwetek: też prośba właściciela. Od siebie: co czwarty dzień, za każdym razem inny okres, potem inna rzecz, pod podpowiedziami, bez karty przy treningu w toku; rysunki powstały z modeli 3D na CC BY 4.0 z podpisem autora.
 
 **D-172 (2026-12-27) Rzeczy to kreskówki w jednej palecie (ADR 121, zmienia część D-171).** Prośba właściciela: nie pod realistyczne, w jednej kolorystyce. Zielenie aplikacji, Fluent Emoji (MIT) plus własna pralka i wieża Eiffla, bez podpisu autora.
+
+**D-173 (2026-12-28) Ćwiczenia w panelu admina (ADR 122), tylko PWA.** Prośba właściciela: widzieć wszystkie ćwiczenia, edytować je, dodawać zdjęcie początkowe i końcowe i zmieniać ćwiczenie osoby na wspólne z zachowaniem jej historii. Panel jest tylko w PWA (ADR 107); apka dostaje zmienione ćwiczenie i zdjęcia przez synchronizację, bez nowego buildu.

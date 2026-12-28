@@ -156,6 +156,14 @@ components:
         photoUrl: { type: string }
         createdAt: { type: string, format: date-time }
 
+    AdminExercise:
+      allOf:
+        - $ref: "#/components/schemas/Exercise"
+        - type: object
+          properties:
+            author: { type: [object, "null"], description: "Null, gdy ćwiczenie jest wspólne", properties: { userId: { type: string }, name: { type: string } } }
+            workoutCount: { type: integer }
+
     Exercise:
       type: object
       properties:
@@ -2463,6 +2471,107 @@ paths:
         "404": { description: "Nie ma takiego konta" }
         "409": { description: "Konto nie czeka na usunięcie" }
 
+  /api/admin/exercises:
+    get:
+      tags: [Admin]
+      summary: Wszystkie ćwiczenia, wspólne i dodane przez ludzi, najnowsze najpierw
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { exercises: { type: array, items: { $ref: "#/components/schemas/AdminExercise" } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+
+  /api/admin/exercises/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Admin]
+      summary: Zmień dowolne ćwiczenie; ciało jak w PATCH /api/exercises/{id}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object }
+      responses:
+        "200":
+          description: Ćwiczenie po zmianie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/AdminExercise" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono ćwiczenia" }
+
+  /api/admin/exercises/{id}/share:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Zmień ćwiczenie osoby na wspólne (to samo id, historia zostaje)
+      responses:
+        "200":
+          description: Ćwiczenie po zmianie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/AdminExercise" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono ćwiczenia" }
+        "409": { description: "To ćwiczenie jest już wspólne" }
+
+  /api/admin/exercises/{id}/photos/{stage}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: stage, required: true, schema: { $ref: "#/components/schemas/PhotoStage" } }
+    put:
+      tags: [Admin]
+      summary: Dodaj albo zastąp zdjęcie pozycji
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [image], properties: { image: { type: string, maxLength: 500000, description: JPEG w base64 } } }
+      responses:
+        "200":
+          description: Ćwiczenie po zmianie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/AdminExercise" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono ćwiczenia" }
+        "400": { description: "To nie JPEG albo zdjęcie jest za duże" }
+    delete:
+      tags: [Admin]
+      summary: Usuń zdjęcie pozycji
+      responses:
+        "200":
+          description: Ćwiczenie po zmianie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/AdminExercise" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono ćwiczenia" }
+
   /api/admin/log:
     get:
       tags: [Admin]
@@ -2476,7 +2585,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED] }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED, EXERCISE_UPDATED, EXERCISE_PHOTO, EXERCISE_SHARED] }, exerciseName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy ćwiczenia" }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/feedback:

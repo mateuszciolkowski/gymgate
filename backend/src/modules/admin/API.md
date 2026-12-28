@@ -1,6 +1,6 @@
 # Admin API
 
-Admin panel (ADR 107, 108, 110). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
+Admin panel (ADR 107, 108, 110, 122). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
 
 | Endpoint | Answer |
 |---|---|
@@ -17,10 +17,17 @@ Admin panel (ADR 107, 108, 110). Base path `/api/admin`, every endpoint needs `A
 | `POST /users/:userId/deletion` | `{ email, password }`; blocks the account, ends its sessions, mails the person. 409: already blocked |
 | `DELETE /users/:userId/deletion` | Restores a blocked account |
 | `DELETE /users/:userId` | `{ email, password }`; erases the account for good. 409: earlier than 14 days after blocking |
-| `GET /log` | `{ entries: [{ id, action, planName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
+| `GET /exercises` | `{ exercises: [...] }`: every exercise with all its fields and `photos`, plus `author` `{ userId, name }` (`null` = shared) and `workoutCount`; newest first |
+| `PATCH /exercises/:id` | Body as in `PATCH /api/exercises/:id`, any exercise |
+| `POST /exercises/:id/share` | Makes a person's exercise shared: the same id, no owner. 409: already shared |
+| `PUT /exercises/:id/photos/:stage` | `{ image }`, JPEG in base64, at most 500 000 characters; `stage` is `START`, `MIDDLE` or `END`. Replaces the photo of that stage under a new address |
+| `DELETE /exercises/:id/photos/:stage` | Removes the photo of that stage |
+| `GET /log` | `{ entries: [{ id, action, planName, exerciseName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
 
 Each change leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
 
 Account changes answer `null` and write `ACCOUNT_RENAMED`, `ACCOUNT_EMAIL_LINK`, `ACCOUNT_PASSWORD_LINK`, `ACCOUNT_LOGGED_OUT`, `ACCOUNT_DELETION_REQUESTED`, `ACCOUNT_DELETION_CANCELLED` or `ACCOUNT_DELETED`. The account of an admin or of the built-in catalogue's owner: 403.
+
+The four exercise changes answer the exercise as in the list. When it belongs to a person they write `EXERCISE_UPDATED`, `EXERCISE_PHOTO` or `EXERCISE_SHARED` with the exercise's name. The image is stored in `exercise_photo_files` and served without a login at `/uploads/exercise-photos/<name>`, like the files of the repository.
 
 `X-View-As: <userId>` on a `GET` of `/api/auth/me`, `/api/exercises`, `/api/workouts`, `/api/plans`, `/api/gyms` or `/api/gym-machines` answers as that person would see it, with phone, body weight and notes as `null`. Any other method or address, a caller who is not an admin, or no `VIEWED` entry from the last hour: 403.

@@ -552,7 +552,7 @@ export function AuthenticatedApp({
           requestLeave={requestLeave}
           onBack={goBack}
           onOpen={(tab) => {
-            if (tab === "plans") keptState.set("plans.tab", "builtin");
+            keptState.set("plans.tab", "builtin");
             changeTab(tab);
           }}
         />

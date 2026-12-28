@@ -1,16 +1,18 @@
-import { useEffect, useState } from "react";
-import { Button, EmptyState, ScreenHeader, SearchField } from "@/components/ui";
+import { useEffect, useState, type ReactNode } from "react";
+import { EmptyState, ScreenHeader, SearchField } from "@/components/ui";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import { message } from "@/features/coach/coachText";
 import { workoutsWord } from "@/utils/plural";
 import { ClientScreen } from "@/features/coach/ClientScreen";
 import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
+import { Exercises, type ExerciseFilter } from "./Exercises";
+import { Failed } from "./Failed";
 import { PersonAccount } from "./PersonAccount";
 import { Shared } from "./Shared";
 import { Tabs } from "./Tabs";
 
-const TABS = [["people", "Osoby"], ["shared", "Gotowe"], ["log", "Dziennik"]] as const;
+const TABS = [["people", "Osoby"], ["exercises", "Ćwiczenia"], ["shared", "Gotowe"], ["log", "Dziennik"]] as const;
 const SEARCH_DELAY = 300;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
@@ -19,15 +21,6 @@ const time = (iso: string) => new Date(iso).toLocaleString("pl-PL", { day: "nume
 
 const activity = (u: AdminUser) =>
   u.lastWorkoutAt ? `${u.workoutCount} ${workoutsWord(u.workoutCount)}, ostatni ${day(u.lastWorkoutAt)}` : "Jeszcze bez treningu";
-
-function Failed({ error, onRetry }: { error: string; onRetry: () => void }) {
-  return (
-    <div role="alert">
-      <EmptyState title={error} />
-      <Button variant="secondary" fullWidth onClick={onRetry}>Spróbuj ponownie</Button>
-    </div>
-  );
-}
 
 function People({ query, setQuery, onOpen }: { query: string; setQuery: (q: string) => void; onOpen: (user: AdminUser) => void }) {
   const [list, setList] = useState<{ users: AdminUser[]; more: boolean } | null>(null);
@@ -93,6 +86,9 @@ const ACTIONS: Record<string, string> = {
   ACCOUNT_DELETION_REQUESTED: "Zablokowane konto",
   ACCOUNT_DELETION_CANCELLED: "Przywrócone konto",
   ACCOUNT_DELETED: "Usunięte konto na zawsze",
+  EXERCISE_UPDATED: "Zmienione ćwiczenie",
+  EXERCISE_PHOTO: "Zdjęcie ćwiczenia",
+  EXERCISE_SHARED: "Ćwiczenie udostępnione wszystkim",
 };
 
 function Log() {
@@ -111,7 +107,7 @@ function Log() {
       {entries.map((e, i) => (
         <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
           <span className="block text-[14px] font-bold" style={text}>{e.subjectName ?? "Usunięte konto"}</span>
-          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{e.planName && `: ${e.planName}`}</span>
+          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{(e.planName ?? e.exerciseName) && `: ${e.planName ?? e.exerciseName}`}</span>
           <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
         </li>
       ))}
@@ -119,20 +115,26 @@ function Log() {
   );
 }
 
-/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108) and account, and look after what everybody sees (ADR 110). PWA only. */
+/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108) and account, and look after what everybody sees (ADR 110), exercises included (ADR 122). PWA only. */
 interface Props {
   requestLeave: (action: () => void) => void;
   onBack: () => void;
-  onOpen: (tab: "plans" | "exercises") => void;
+  onOpen: (tab: "plans") => void;
 }
 
 export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number][0]>("people");
   const [query, setQuery] = useState("");
   const [person, setPerson] = useState<AdminUser | null>(null);
-  const close = () => setPerson(null);
-  useBackLayer(person !== null, close, "inner");
-  useViewScroll(person ? `admin-${person.userId}` : "admin", person ? 1 : 0);
+  const [exerciseQuery, setExerciseQuery] = useState("");
+  const [exerciseFilter, setExerciseFilter] = useState<ExerciseFilter>("users");
+  const [exerciseId, setExerciseId] = useState<string | null>(null);
+  const close = () => {
+    setPerson(null);
+    setExerciseId(null);
+  };
+  useBackLayer(person !== null || exerciseId !== null, close, "inner");
+  useViewScroll(person ? `admin-${person.userId}` : exerciseId ? `admin-${exerciseId}` : "admin", person || exerciseId ? 1 : 0);
 
   if (person) {
     const { userId, firstName, lastName, email } = person;
@@ -148,11 +150,26 @@ export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
       />
     );
   }
-  return (
+  const frame = (content: ReactNode) => (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Panel admina" onBack={onBack} />
       <Tabs label="Widok panelu" options={TABS} value={tab} onChange={setTab} />
-      {tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpen={onOpen} /> : <Log />}
+      {content}
     </div>
   );
+  if (tab === "exercises") {
+    return (
+      <Exercises
+        query={exerciseQuery}
+        setQuery={setExerciseQuery}
+        filter={exerciseFilter}
+        setFilter={setExerciseFilter}
+        openId={exerciseId}
+        onOpen={setExerciseId}
+        requestLeave={requestLeave}
+        frame={frame}
+      />
+    );
+  }
+  return frame(tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpen={onOpen} /> : <Log />);
 }
