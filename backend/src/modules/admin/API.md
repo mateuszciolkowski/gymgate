@@ -1,6 +1,6 @@
 # Admin API
 
-Admin panel (ADR 107, 108, 110, 122). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
+Admin panel (ADR 107, 108, 110, 122, 123). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
 
 | Endpoint | Answer |
 |---|---|
@@ -17,9 +17,10 @@ Admin panel (ADR 107, 108, 110, 122). Base path `/api/admin`, every endpoint nee
 | `POST /users/:userId/deletion` | `{ email, password }`; blocks the account, ends its sessions, mails the person. 409: already blocked |
 | `DELETE /users/:userId/deletion` | Restores a blocked account |
 | `DELETE /users/:userId` | `{ email, password }`; erases the account for good. 409: earlier than 14 days after blocking |
-| `GET /exercises` | `{ exercises: [...] }`: every exercise with all its fields and `photos`, plus `author` `{ userId, name }` (`null` = shared) and `workoutCount`; newest first |
+| `GET /exercises` | `{ exercises: [...] }`: every exercise with all its fields and `photos`, plus `author` `{ userId, name }` (`null` = shared) `workoutCount` and `planCount`; newest first |
 | `PATCH /exercises/:id` | Body as in `PATCH /api/exercises/:id`, any exercise |
 | `POST /exercises/:id/share` | Makes a person's exercise shared: the same id, no owner. 409: already shared |
+| `POST /exercises/:id/merge` | `{ intoId }`: workouts, statistics, notes, photos and plans of `:id` move to `intoId` and `:id` is deleted; answers the exercise that stays. 400: the same exercise, or `intoId` is a private exercise of another person. Entry `EXERCISE_MERGED` with both names |
 | `PUT /exercises/:id/photos/:stage` | `{ image }`, JPEG in base64, at most 500 000 characters; `stage` is `START`, `MIDDLE` or `END`. Replaces the photo of that stage under a new address |
 | `DELETE /exercises/:id/photos/:stage` | Removes the photo of that stage |
 | `GET /log` | `{ entries: [{ id, action, planName, exerciseName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |

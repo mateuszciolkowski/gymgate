@@ -44,6 +44,8 @@ export interface AdminExercise extends Exercise {
   /** null = a shared exercise. */
   author: { userId: string; name: string } | null;
   workoutCount: number;
+  /** Plans it is in; absent from an older server. */
+  planCount?: number;
 }
 
 const URL = `${API_BASE}/api/admin`;
@@ -72,6 +74,8 @@ export const adminApi = {
   exercises: async () => (await apiRequest<{ exercises: AdminExercise[] }>(`${URL}/exercises`, "GET")).exercises,
   updateExercise: (id: string, body: object) => apiRequest<AdminExercise>(`${URL}/exercises/${id}`, "PATCH", body),
   shareExercise: (id: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/share`, "POST"),
+  /** Answers the exercise that stays. */
+  mergeExercise: (id: string, intoId: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/merge`, "POST", { intoId }),
   savePhoto: (id: string, stage: PhotoStage, image: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "PUT", { image }),
   deletePhoto: (id: string, stage: PhotoStage) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "DELETE"),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,

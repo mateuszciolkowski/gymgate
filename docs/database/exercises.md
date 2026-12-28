@@ -14,7 +14,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
 - `compound` — boolean or NULL: multi-joint (`true`) or single-joint (`false`), sets the default rep range (ADR 030); NULL = derived from the muscles.
 - `description` — optional free text.
-- `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone. An admin can clear it on a user's exercise, which makes it global with its history kept (ADR 122).
+- `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone. An admin can clear it on a user's exercise, which makes it global with its history kept (ADR 122). A double can be merged into another exercise, which deletes its row (ADR 123, `exercise_merges`).
 - `createdAt` — when the row was created.
 - `updatedAt` — when the row was last changed; set by Prisma.
 
@@ -48,7 +48,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.
 - `compound` — boolean albo NULL: ćwiczenie wielostawowe (`true`) albo izolowane (`false`), ustala domyślny zakres powtórzeń (ADR 030); NULL = wyliczane z mięśni.
 - `description` — opcjonalny dowolny opis.
-- `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich. Admin może je wyczyścić w ćwiczeniu użytkownika, a wtedy staje się ono globalne i zachowuje historię (ADR 122).
+- `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich. Admin może je wyczyścić w ćwiczeniu użytkownika, a wtedy staje się ono globalne i zachowuje historię (ADR 122). Duplikat można scalić z innym ćwiczeniem, co usuwa jego wiersz (ADR 123, `exercise_merges`).
 - `createdAt` — kiedy wiersz został utworzony.
 - `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
 

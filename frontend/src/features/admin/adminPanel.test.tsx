@@ -26,10 +26,11 @@ const gyms = vi.hoisted(() => ({ saveGym: vi.fn(async () => undefined), deleteGy
 vi.mock("@/utils/gyms", () => ({ ...gyms, refreshGyms: vi.fn(), useGyms: () => [{ id: "g", name: "Siła", city: "Łódź", creatorUserId: null }, { id: "own", name: "Siła domowa", creatorUserId: "boss" }] }));
 
 let people: () => Promise<unknown>;
-const hack = { ...exercise, id: "h", name: "Hack przysiad", photos: [] as object[], creatorUserId: "a" as string | null, author: { userId: "a", name: "Kacper Nowak" } as object | null, workoutCount: 12 };
+const hack = { ...exercise, id: "h", name: "Hack przysiad", photos: [] as object[], creatorUserId: "a" as string | null, author: { userId: "a", name: "Jan Nowak" } as object | null, workoutCount: 12, planCount: 2 };
 const squat = { ...exercise, photos: [{ id: "f", photoStage: "START", photoUrl: "exercise-photos/s.jpeg" }], author: null, workoutCount: 90 };
 const exercisesAnswer = (url: string) => {
   if (url.endsWith("/exercises")) return { exercises: [hack, squat] };
+  if (url.endsWith("/merge")) return { ...squat, workoutCount: 102 };
   if (url.endsWith("/share")) return { ...hack, author: null, creatorUserId: null };
   if (url.endsWith("/photos/START")) return { ...hack, photos: [{ id: "n", photoStage: "START", photoUrl: "exercise-photos/h.jpeg" }] };
   return { ...hack, name: "Hack squat" };
@@ -204,9 +205,9 @@ const openExercises = async () => {
 
 it("lists what people added with the author, and finds by the exercise, the author and a filter (ADR 122)", async () => {
   await openExercises();
-  expect(screen.getByText("Autor: Kacper Nowak · 12 treningów")).toBeTruthy();
+  expect(screen.getByText("Autor: Jan Nowak · 12 treningów")).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Przysiad" })).toBeNull();
-  type("Ćwiczenie lub autor", "kacper");
+  type("Ćwiczenie lub autor", "nowak");
   expect(screen.getByRole("button", { name: "Hack przysiad" })).toBeTruthy();
   type("Ćwiczenie lub autor", "");
   fireEvent.click(screen.getByRole("button", { name: "Globalne" }));
@@ -238,9 +239,35 @@ it("makes an exercise shared only after a question that says what the author kee
   fireEvent.click(screen.getByRole("button", { name: "Zrób ćwiczenie globalnym" }));
   expect(sent()).toEqual([]);
   const dialog = within(screen.getByRole("dialog"));
-  expect(dialog.getByText(/Kacper Nowak zachowa treningi, rekordy i plany/)).toBeTruthy();
+  expect(dialog.getByText(/Jan Nowak zachowa treningi, rekordy i plany/)).toBeTruthy();
   fireEvent.click(dialog.getByRole("button", { name: "Zrób globalnym" }));
   await screen.findByText("Globalne · 12 treningów");
   expect(sent()).toEqual([["POST", "/exercises/h/share", undefined]]);
   expect(screen.queryByRole("button", { name: "Zrób ćwiczenie globalnym" })).toBeNull();
+});
+
+it("merges a double into the right exercise after a summary, and opens the one that stays (ADR 123)", async () => {
+  await openExercises();
+  fireEvent.click(screen.getByRole("button", { name: "Hack przysiad" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Scal z innym ćwiczeniem/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Przysiad" }));
+  expect(sent()).toEqual([]);
+  const dialog = within(screen.getByRole("dialog"));
+  expect(dialog.getByText(/Zostanie „Przysiad”, a „Hack przysiad” zniknie\. Przejdzie na nie: 12 treningów i 2 plany/)).toBeTruthy();
+  fireEvent.click(dialog.getByRole("button", { name: "Scal" }));
+  await screen.findByText("Globalne · 102 treningi");
+  expect(sent()).toEqual([["POST", "/exercises/h/merge", { intoId: "s" }]]);
+  fireEvent.click(screen.getByRole("button", { name: /^Wróć/ }));
+  expect(screen.queryByRole("button", { name: "Hack przysiad" })).toBeNull();
+});
+
+it("keeps the choice open when the server refuses the merge", async () => {
+  await openExercises();
+  fireEvent.click(screen.getByRole("button", { name: "Hack przysiad" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Scal z innym ćwiczeniem/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Przysiad" }));
+  api.mockRejectedValueOnce(new Error("Nie udało się"));
+  fireEvent.click(screen.getByRole("button", { name: "Scal" }));
+  expect(await screen.findByRole("alert")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Przysiad" })).toBeTruthy();
 });

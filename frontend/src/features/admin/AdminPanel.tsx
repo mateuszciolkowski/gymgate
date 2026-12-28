@@ -89,6 +89,7 @@ const ACTIONS: Record<string, string> = {
   EXERCISE_UPDATED: "Zmienione ćwiczenie",
   EXERCISE_PHOTO: "Zdjęcie ćwiczenia",
   EXERCISE_SHARED: "Ćwiczenie zmienione na globalne",
+  EXERCISE_MERGED: "Scalone ćwiczenia",
 };
 
 function Log() {

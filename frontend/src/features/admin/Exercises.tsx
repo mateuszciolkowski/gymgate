@@ -13,6 +13,7 @@ import { workoutsWord } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { adminApi, type AdminExercise, type PhotoStage } from "./adminApi";
 import { Failed } from "./Failed";
+import { MergeExercise } from "./MergeExercise";
 import { Row } from "./Row";
 
 const FILTERS = [["users", "Prywatne"], ["shared", "Globalne"], ["noPhoto", "Bez zdjęcia"]] as const;
@@ -57,19 +58,24 @@ interface DetailProps {
   exercise: AdminExercise;
   /** A shared exercise with the same name exists. */
   isDouble: boolean;
+  all: AdminExercise[];
   requestLeave: (action: () => void) => void;
   onChange: (exercise: AdminExercise) => void;
+  /** The exercise is gone, `into` stays. */
+  onMerged: (into: AdminExercise) => void;
   onBack: () => void;
 }
 
-function ExerciseDetail({ exercise, isDouble, requestLeave, onChange, onBack }: DetailProps) {
+function ExerciseDetail({ exercise, isDouble, all, requestLeave, onChange, onMerged, onBack }: DetailProps) {
   const [editing, setEditing] = useState(false);
+  const [merging, setMerging] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const stopEditing = () => requestLeave(() => setEditing(false));
   useBackLayer(editing, stopEditing, "inner");
-  useViewScroll(`admin-exercise-${exercise.id}`, editing ? 1 : 0);
+  useBackLayer(merging, () => setMerging(false), "inner");
+  useViewScroll(`admin-exercise-${exercise.id}`, editing ? 1 : merging ? 2 : 0);
 
   const run = async (work: () => Promise<AdminExercise>, done: string) => {
     setBusy(true);
@@ -86,12 +92,14 @@ function ExerciseDetail({ exercise, isDouble, requestLeave, onChange, onBack }: 
   if (editing) {
     return <EditExerciseScreen exercise={exercise} onBack={stopEditing} onUpdate={async (id, data) => onChange(await adminApi.updateExercise(id, data))} />;
   }
+  if (merging) return <MergeExercise double={exercise} all={all} about={about} onMerged={onMerged} onBack={() => setMerging(false)} />;
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title={exercise.name} onBack={onBack} />
       <p className="m-0 -mt-2 mb-4 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{about(exercise)}</p>
       <div className="flex flex-col gap-3">
         <Row label="Edytuj ćwiczenie" desc="Nazwa, partie, sprzęt i opis" onClick={() => setEditing(true)} />
+        <Row label="Scal z innym ćwiczeniem" desc="Gdy to samo ćwiczenie jest już pod inną nazwą" onClick={() => setMerging(true)} />
         <div className="grid grid-cols-2 gap-3">
           {STAGES.map(([stage, label]) => <Photo key={stage} exercise={exercise} stage={stage} label={label} busy={busy} onChange={(work, done) => void run(work, done)} />)}
         </div>
@@ -99,7 +107,7 @@ function ExerciseDetail({ exercise, isDouble, requestLeave, onChange, onBack }: 
         {exercise.author ? (
           <>
             <Button size="lg" fullWidth disabled={busy} onClick={() => setSharing(true)}>Zrób ćwiczenie globalnym</Button>
-            {isDouble && <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Globalne ćwiczenie o tej nazwie już jest. Po zmianie będą dwa takie same.</p>}
+            {isDouble && <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Globalne ćwiczenie o tej nazwie już jest. Zamiast robić drugie, scal je.</p>}
           </>
         ) : (
           <p className="m-0 text-[13px]" style={muted}>To ćwiczenie jest globalne: każdą zmianę zobaczą wszyscy.</p>
@@ -154,10 +162,17 @@ export function Exercises({ query, setQuery, filter, setFilter, openId, onOpen, 
         key={open.id}
         exercise={open}
         isDouble={!!open.author && list!.some((e) => !e.author && sameName(e.name, open.name))}
+        all={list!}
         requestLeave={requestLeave}
         onChange={(changed) => {
           setList((all) => all!.map((e) => (e.id === changed.id ? changed : e)));
           // The admin's own app shows the change without waiting for the next sync.
+          void syncNow();
+        }}
+        onMerged={(into) => {
+          setList((all) => all!.filter((e) => e.id !== open.id).map((e) => (e.id === into.id ? into : e)));
+          onOpen(into.id);
+          showToast("Ćwiczenia scalone");
           void syncNow();
         }}
         onBack={() => onOpen(null)}

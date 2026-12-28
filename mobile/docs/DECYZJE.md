@@ -496,3 +496,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-172 (2026-12-27) Rzeczy to kreskówki w jednej palecie (ADR 121, zmienia część D-171).** Prośba właściciela: nie pod realistyczne, w jednej kolorystyce. Zielenie aplikacji, Fluent Emoji (MIT) plus własna pralka i wieża Eiffla, bez podpisu autora.
 
 **D-173 (2026-12-28) Ćwiczenia w panelu admina (ADR 122), tylko PWA.** Prośba właściciela: widzieć wszystkie ćwiczenia, edytować je, dodawać zdjęcie początkowe i końcowe i zmieniać ćwiczenie osoby na wspólne z zachowaniem jej historii. Panel jest tylko w PWA (ADR 107); apka dostaje zmienione ćwiczenie i zdjęcia przez synchronizację, bez nowego buildu.
+
+**D-174 (2026-12-28) Scalanie duplikatów ćwiczeń (ADR 123), panel tylko w PWA.** Prośba właściciela: gdy ktoś doda to samo ćwiczenie pod inną nazwą, admin scala je z właściwym, a historia przechodzi. Apka dostaje przeniesione pozycje i plany przez synchronizację, zanim usunie duplikat. Operacje wysłane po pracy offline ze starym id serwer kieruje na właściwe ćwiczenie, więc nie potrzeba nowego buildu.
