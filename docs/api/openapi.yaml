@@ -2529,7 +2529,7 @@ paths:
                   data: { $ref: "#/components/schemas/AdminExercise" }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono ćwiczenia" }
-        "409": { description: "To ćwiczenie jest już wspólne" }
+        "409": { description: "To ćwiczenie jest już globalne" }
 
   /api/admin/exercises/{id}/photos/{stage}:
     parameters:

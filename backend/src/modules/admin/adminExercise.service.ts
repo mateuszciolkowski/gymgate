@@ -50,7 +50,7 @@ export const updateExercise = (adminId: string, id: string, data: UpdateExercise
 
 export const shareExercise = (adminId: string, id: string) =>
   change(adminId, id, "SHARED", async (exercise) => {
-    if (isGlobalCreatorId(exercise.creatorUserId)) throw new ConflictError("To ćwiczenie jest już wspólne");
+    if (isGlobalCreatorId(exercise.creatorUserId)) throw new ConflictError("To ćwiczenie jest już globalne");
     await repo.removeOwner(id);
   });
 

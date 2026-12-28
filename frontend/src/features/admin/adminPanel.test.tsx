@@ -209,7 +209,7 @@ it("lists what people added with the author, and finds by the exercise, the auth
   type("Ćwiczenie lub autor", "kacper");
   expect(screen.getByRole("button", { name: "Hack przysiad" })).toBeTruthy();
   type("Ćwiczenie lub autor", "");
-  fireEvent.click(screen.getByRole("button", { name: "Wspólne" }));
+  fireEvent.click(screen.getByRole("button", { name: "Globalne" }));
   expect(screen.getByRole("button", { name: "Przysiad" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Hack przysiad" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Bez zdjęcia" }));
@@ -235,12 +235,12 @@ it("edits a person's exercise and adds the start photo", async () => {
 it("makes an exercise shared only after a question that says what the author keeps", async () => {
   await openExercises();
   fireEvent.click(screen.getByRole("button", { name: "Hack przysiad" }));
-  fireEvent.click(screen.getByRole("button", { name: "Udostępnij wszystkim" }));
+  fireEvent.click(screen.getByRole("button", { name: "Zrób ćwiczenie globalnym" }));
   expect(sent()).toEqual([]);
   const dialog = within(screen.getByRole("dialog"));
   expect(dialog.getByText(/Kacper Nowak zachowa treningi, rekordy i plany/)).toBeTruthy();
-  fireEvent.click(dialog.getByRole("button", { name: "Udostępnij" }));
-  await screen.findByText("Wspólne · 12 treningów");
+  fireEvent.click(dialog.getByRole("button", { name: "Zrób globalnym" }));
+  await screen.findByText("Globalne · 12 treningów");
   expect(sent()).toEqual([["POST", "/exercises/h/share", undefined]]);
-  expect(screen.queryByRole("button", { name: "Udostępnij wszystkim" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Zrób ćwiczenie globalnym" })).toBeNull();
 });

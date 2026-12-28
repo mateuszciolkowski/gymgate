@@ -15,13 +15,13 @@ import { adminApi, type AdminExercise, type PhotoStage } from "./adminApi";
 import { Failed } from "./Failed";
 import { Row } from "./Row";
 
-const FILTERS = [["users", "Prywatne"], ["shared", "Wspólne"], ["noPhoto", "Bez zdjęcia"]] as const;
+const FILTERS = [["users", "Prywatne"], ["shared", "Globalne"], ["noPhoto", "Bez zdjęcia"]] as const;
 export type ExerciseFilter = (typeof FILTERS)[number][0] | null;
 const STAGES = [["START", "Pozycja startowa"], ["END", "Pozycja końcowa"]] as const;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
 
-const about = (e: AdminExercise) => `${e.author ? `Autor: ${e.author.name}` : "Wspólne"} · ${e.workoutCount} ${workoutsWord(e.workoutCount)}`;
+const about = (e: AdminExercise) => `${e.author ? `Autor: ${e.author.name}` : "Globalne"} · ${e.workoutCount} ${workoutsWord(e.workoutCount)}`;
 const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase("pl") === b.trim().toLocaleLowerCase("pl");
 
 function Photo({ exercise, stage, label, busy, onChange }: { exercise: AdminExercise; stage: PhotoStage; label: string; busy: boolean; onChange: (work: () => Promise<AdminExercise>, done: string) => void }) {
@@ -98,20 +98,20 @@ function ExerciseDetail({ exercise, isDouble, requestLeave, onChange, onBack }: 
         {error && <p role="alert" className="m-0 text-[13px] font-semibold" style={{ color: "var(--gg-error)" }}>{error}</p>}
         {exercise.author ? (
           <>
-            <Button size="lg" fullWidth disabled={busy} onClick={() => setSharing(true)}>Udostępnij wszystkim</Button>
-            {isDouble && <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Wspólne ćwiczenie o tej nazwie już jest. Po udostępnieniu będą dwa takie same.</p>}
+            <Button size="lg" fullWidth disabled={busy} onClick={() => setSharing(true)}>Zrób ćwiczenie globalnym</Button>
+            {isDouble && <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Globalne ćwiczenie o tej nazwie już jest. Po zmianie będą dwa takie same.</p>}
           </>
         ) : (
-          <p className="m-0 text-[13px]" style={muted}>To ćwiczenie widzą wszyscy, więc każdą zmianę też.</p>
+          <p className="m-0 text-[13px]" style={muted}>To ćwiczenie jest globalne: każdą zmianę zobaczą wszyscy.</p>
         )}
       </div>
       <ConfirmModal
-        title="Udostępnić wszystkim?"
+        title="Zrobić ćwiczenie globalnym?"
         message={sharing && exercise.author ? `„${exercise.name}” zobaczą wszyscy, razem z opisem i zdjęciami, bez imienia autora. ${exercise.author.name} zachowa treningi, rekordy i plany z tym ćwiczeniem, ale nie zmieni go już ani nie usunie. Tego nie da się cofnąć.` : null}
-        confirmLabel="Udostępnij"
+        confirmLabel="Zrób globalnym"
         confirmVariant="primary"
         onClose={() => setSharing(false)}
-        onConfirm={() => { setSharing(false); void run(() => adminApi.shareExercise(exercise.id), "Ćwiczenie jest wspólne"); }}
+        onConfirm={() => { setSharing(false); void run(() => adminApi.shareExercise(exercise.id), "Ćwiczenie jest globalne"); }}
       />
     </div>
   );

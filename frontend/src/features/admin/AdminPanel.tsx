@@ -88,7 +88,7 @@ const ACTIONS: Record<string, string> = {
   ACCOUNT_DELETED: "Usunięte konto na zawsze",
   EXERCISE_UPDATED: "Zmienione ćwiczenie",
   EXERCISE_PHOTO: "Zdjęcie ćwiczenia",
-  EXERCISE_SHARED: "Ćwiczenie udostępnione wszystkim",
+  EXERCISE_SHARED: "Ćwiczenie zmienione na globalne",
 };
 
 function Log() {

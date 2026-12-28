@@ -16,7 +16,7 @@ The owner wants to see what people add, correct it, add the start and end photo,
 ## Decision
 
 1. **Tab "Ćwiczenia"** in the panel lists all exercises with the author and the number of workouts, and opens on those added by people.
-2. **Shared = the same row without an owner** (`creatorUserId` NULL). Workouts, records, notes and plans keep pointing at the same id, and the sync trigger sends the change to every device. The author can no longer edit or delete it. There is no way back in the panel, because others may already use it.
+2. **Shared ("globalne" in the app) = the same row without an owner** (`creatorUserId` NULL). Workouts, records, notes and plans keep pointing at the same id, and the sync trigger sends the change to every device. The author can no longer edit or delete it. There is no way back in the panel, because others may already use it.
 3. **Photos added in the panel are stored in the database** (`exercise_photo_files`) and served under `/uploads/exercise-photos/`, the address of the committed ones, so installed app builds show them. A replaced photo gets a new name, because both clients keep a photo by its address.
 4. A change of a person's exercise leaves an entry in the log. The name of the author is not shown to other people.
 
@@ -47,7 +47,7 @@ Właściciel chce widzieć, co dodają ludzie, poprawiać to, dodawać zdjęcie 
 ## Decyzja
 
 1. **Zakładka „Ćwiczenia”** w panelu pokazuje wszystkie ćwiczenia z autorem i liczbą treningów, a otwiera się na tych dodanych przez ludzi.
-2. **Wspólne = ten sam wiersz bez właściciela** (`creatorUserId` NULL). Treningi, rekordy, notatki i plany dalej wskazują to samo id, a wyzwalacz synchronizacji wysyła zmianę na każde urządzenie. Autor nie może go już edytować ani usunąć. W panelu nie ma powrotu, bo mogą go już używać inni.
+2. **Wspólne (w aplikacji „globalne”) = ten sam wiersz bez właściciela** (`creatorUserId` NULL). Treningi, rekordy, notatki i plany dalej wskazują to samo id, a wyzwalacz synchronizacji wysyła zmianę na każde urządzenie. Autor nie może go już edytować ani usunąć. W panelu nie ma powrotu, bo mogą go już używać inni.
 3. **Zdjęcia dodane w panelu leżą w bazie** (`exercise_photo_files`) i są podawane pod `/uploads/exercise-photos/`, czyli pod adresem zdjęć z repozytorium, więc pokażą je też zainstalowane wersje apki. Zastąpione zdjęcie dostaje nową nazwę, bo oba klienty zapamiętują zdjęcie po adresie.
 4. Zmiana ćwiczenia osoby zostawia wpis w dzienniku. Inni nie widzą imienia autora.
 
