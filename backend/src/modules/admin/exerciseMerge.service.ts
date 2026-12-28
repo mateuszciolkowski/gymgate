@@ -38,7 +38,8 @@ const mergedList = (list: Named[], fromId: string, into: Named): Named[] => {
 };
 
 const movePlans = async (fromId: string, into: { id: string; name: string }) => {
-  const plans = Map.groupBy(await repo.findPlanItems(fromId), (i) => i.planId);
+  const plans = new Map<string, PlanItem[]>();
+  for (const item of await repo.findPlanItems(fromId)) plans.set(item.planId, [...(plans.get(item.planId) ?? []), item]);
   for (const items of plans.values()) {
     const { removed, kept } = mergedPlanItems(items, fromId, into.id);
     for (const item of removed) await repo.deletePlanItem(item.id);
