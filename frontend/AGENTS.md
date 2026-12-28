@@ -16,7 +16,7 @@ The typescript / react component of GymGate, rooted at `frontend/`.
 - typecheck: `npm run typecheck`
 - test: `npm test`
 - Node 20; `DataContext` (`src/contexts/data`) is the only global store, and new global state goes only there
-- Every mutation is optimistic: UI and IndexedDB first, then the API call; a network error queues it, a server error rolls it back
+- Every workout change goes through `sendChange` (ADR 124): UI, then IndexedDB with its queue entry in one transaction, then the API call; the entry goes away only after our API answered, a refusal (4xx) rolls back everything but sets
 - Feature UI lives in `features/`, shared UI in `components/`; imports from `src/` use the `@/` alias
 - The React Compiler lint rules are `warn` on purpose; CI fails on lint errors only
 

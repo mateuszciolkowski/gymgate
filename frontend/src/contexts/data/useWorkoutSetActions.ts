@@ -1,13 +1,10 @@
 import { useCallback, useMemo } from "react";
-import { localStore } from "@/utils/localStore";
-import { authFetch, getAuthHeaders } from "@/utils/auth";
-import { API_BASE } from "@/config/api";
-import { WorkoutNotFoundError } from "./types";
+import { newTempId } from "@/utils/tempId";
 import type { DataStore } from "./useDataStore";
 
 /**
- * Set actions of a workout item (add, update, delete) - optimistic UI + IndexedDB
- * updates and an offline sync queue.
+ * Set actions of a workout item (add, update, delete): the screen at once, then `sendChange`, which keeps the change
+ * on the device until the server has answered (ADR 124). A refused set stays too, so nothing is rolled back here.
  */
 export function useWorkoutSetActions(store: DataStore) {
   const {
@@ -15,9 +12,7 @@ export function useWorkoutSetActions(store: DataStore) {
     idMappingRef,
     applyWorkoutUpdate,
     getRealId,
-    isOfflineError,
-    mustQueue,
-    queueSyncOperation,
+    sendChange,
     invalidateProgressionCache,
     refreshStatsData,
     refreshWorkout,
@@ -26,6 +21,19 @@ export function useWorkoutSetActions(store: DataStore) {
   // A card may still hold the temp id of an item or set the server has just numbered (#507).
   const same = useCallback((id: string, given: string) => id === given || id === getRealId(given), [getRealId]);
 
+  /** After the server's answer: a set gone there reconciles THIS workout (never purges it), a finished workout has new stats. */
+  const afterAnswer = useCallback(
+    async (realWorkoutId: string, status: number, completed: boolean, exerciseId: string | undefined) => {
+      if (status === 404) {
+        await refreshWorkout(realWorkoutId);
+      } else if (completed) {
+        await refreshStatsData();
+        await invalidateProgressionCache(exerciseId);
+      }
+    },
+    [invalidateProgressionCache, refreshStatsData, refreshWorkout],
+  );
+
   const addSet = useCallback(
     async (
       workoutId: string,
@@ -33,142 +41,51 @@ export function useWorkoutSetActions(store: DataStore) {
       data: { weight: number; repetitions: number; setNumber: number },
     ) => {
       const realWorkoutId = getRealId(workoutId);
-      const shouldRefreshStats =
-        workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
-        "COMPLETED";
-      const exerciseId = workoutsRef.current
-        .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => same(item.id, itemId))?.exerciseId;
-      // Temporary ID
-      const tempSetId = `temp_set_${Date.now()}`;
+      const workout = workoutsRef.current.find((w) => same(w.id, workoutId));
+      const exerciseId = workout?.items.find((item) => same(item.id, itemId))?.exerciseId;
+      const tempSetId = newTempId("set");
+      const now = new Date().toISOString();
 
-      // Optimistic update
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
-        items: w.items.map((item) => {
-          if (!same(item.id, itemId)) return item;
-          return {
-            ...item,
-            sets: [
-              ...item.sets,
-              {
-                id: tempSetId,
-                clientId: tempSetId,
-                itemId,
-                setNumber: data.setNumber,
-                weight: String(data.weight),
-                repetitions: data.repetitions,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-              },
-            ],
-          };
-        }),
+        items: w.items.map((item) =>
+          same(item.id, itemId)
+            ? {
+                ...item,
+                sets: [
+                  ...item.sets,
+                  {
+                    id: tempSetId,
+                    clientId: tempSetId,
+                    itemId,
+                    setNumber: data.setNumber,
+                    weight: String(data.weight),
+                    repetitions: data.repetitions,
+                    createdAt: now,
+                    updatedAt: now,
+                  },
+                ],
+              }
+            : item,
+        ),
       }));
-      if (updatedWorkout) {
-        await localStore.put("workouts", updatedWorkout);
-      }
 
-      // Send to the server in the background
-      // Use the real ID if we have a mapping, otherwise check whether it is a temp ID
-      const realItemId = getRealId(itemId);
-
-      const syncPayload = {
-        ...data,
-        clientTempSetId: tempSetId,
-      };
-
-      if (realItemId.startsWith("temp_") || (await mustQueue(realWorkoutId))) {
-        await queueSyncOperation({
+      const answer = await sendChange(
+        {
           type: "create",
           entity: "set",
           workoutId: realWorkoutId,
-          endpoint: `/api/workouts/items/${realItemId}/sets`,
+          endpoint: `/api/workouts/items/${getRealId(itemId)}/sets`,
           method: "POST",
-          data: syncPayload,
-        });
-        return;
-      }
-
-      try {
-        const response = await authFetch(
-          `${API_BASE}/api/workouts/items/${realItemId}/sets`,
-          {
-            method: "POST",
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ ...data, clientId: tempSetId }),
-          },
-        );
-        if (response.status === 404) {
-          // The item/set no longer exists on the server — reconcile THIS workout (do not purge the whole one).
-          await refreshWorkout(realWorkoutId);
-          return;
-        }
-        if (!response.ok) {
-          await queueSyncOperation({
-            type: "create",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/items/${realItemId}/sets`,
-            method: "POST",
-            data: syncPayload,
-          });
-          return;
-        }
-        const result = await response.json();
-        if (result.data) {
-          idMappingRef.current.set(tempSetId, result.data.id);
-          await localStore.addIdMappings({ [tempSetId]: result.data.id });
-        }
-        if (shouldRefreshStats) {
-          await refreshStatsData();
-          await invalidateProgressionCache(exerciseId);
-        }
-      } catch (error) {
-        if (error instanceof WorkoutNotFoundError) {
-          throw error;
-        }
-
-        if (isOfflineError(error)) {
-          await queueSyncOperation({
-            type: "create",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/items/${realItemId}/sets`,
-            method: "POST",
-            data: syncPayload,
-          });
-          return;
-        }
-
-        const rolledBackWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-          ...w,
-          items: w.items.map((item) => {
-            if (!same(item.id, itemId)) return item;
-            return {
-              ...item,
-              sets: item.sets.filter((s) => s.id !== tempSetId),
-            };
-          }),
-        }));
-        if (rolledBackWorkout) {
-          await localStore.put("workouts", rolledBackWorkout);
-        }
-      }
+          data: { ...data, clientTempSetId: tempSetId },
+        },
+        { workout: updatedWorkout },
+      );
+      if (!answer) return;
+      if (answer.body?.data?.id) idMappingRef.current.set(tempSetId, answer.body.data.id);
+      await afterAnswer(realWorkoutId, answer.status, workout?.status === "COMPLETED", exerciseId);
     },
-    [
-      applyWorkoutUpdate,
-      getRealId,
-      idMappingRef,
-      invalidateProgressionCache,
-      isOfflineError,
-      mustQueue,
-      queueSyncOperation,
-      refreshStatsData,
-      refreshWorkout,
-      same,
-      workoutsRef,
-    ],
+    [afterAnswer, applyWorkoutUpdate, getRealId, idMappingRef, same, sendChange, workoutsRef],
   );
 
   const updateSet = useCallback(
@@ -178,20 +95,9 @@ export function useWorkoutSetActions(store: DataStore) {
       data: { weight?: number; repetitions?: number },
     ) => {
       const realWorkoutId = getRealId(workoutId);
-      const shouldRefreshStats =
-        workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
-        "COMPLETED";
-      const exerciseId = workoutsRef.current
-        .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => item.sets.some((set) => same(set.id, setId)))?.exerciseId;
-      // Find the original for rollback (from the ref, synchronously)
-      const foundOriginalSet = workoutsRef.current
-        .flatMap((w) => w.items)
-        .flatMap((item) => item.sets)
-        .find((s) => same(s.id, setId));
-      const originalSet = foundOriginalSet ? { ...foundOriginalSet } : null;
+      const workout = workoutsRef.current.find((w) => same(w.id, workoutId));
+      const exerciseId = workout?.items.find((item) => item.sets.some((set) => same(set.id, setId)))?.exerciseId;
 
-      // Optimistic update
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
         items: w.items.map((item) => ({
@@ -200,231 +106,58 @@ export function useWorkoutSetActions(store: DataStore) {
             same(s.id, setId)
               ? {
                   ...s,
-                  weight:
-                    data.weight !== undefined
-                      ? String(data.weight)
-                      : s.weight,
-                  repetitions:
-                    data.repetitions !== undefined
-                      ? data.repetitions
-                      : s.repetitions,
+                  weight: data.weight !== undefined ? String(data.weight) : s.weight,
+                  repetitions: data.repetitions !== undefined ? data.repetitions : s.repetitions,
                 }
               : s,
           ),
         })),
       }));
-      if (updatedWorkout) {
-        await localStore.put("workouts", updatedWorkout);
-      }
 
-      // Send to the server in the background - use the real ID if we have a mapping
-      const realSetId = getRealId(setId);
-
-      if (realSetId.startsWith("temp_") || (await mustQueue(realWorkoutId))) {
-        await queueSyncOperation({
+      const answer = await sendChange(
+        {
           type: "update",
           entity: "set",
           workoutId: realWorkoutId,
-          endpoint: `/api/workouts/sets/${realSetId}`,
+          endpoint: `/api/workouts/sets/${getRealId(setId)}`,
           method: "PATCH",
           data,
-        });
-        return;
-      }
-
-      try {
-        const response = await authFetch(`${API_BASE}/api/workouts/sets/${realSetId}`, {
-          method: "PATCH",
-          headers: getAuthHeaders(),
-          body: JSON.stringify(data),
-        });
-        if (response.status === 404) {
-          // The set no longer exists on the server — reconcile THIS workout (do not purge the whole one).
-          await refreshWorkout(realWorkoutId);
-          return;
-        }
-        if (!response.ok) {
-          await queueSyncOperation({
-            type: "update",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/sets/${realSetId}`,
-            method: "PATCH",
-            data,
-          });
-          return;
-        }
-        if (shouldRefreshStats) {
-          await refreshStatsData();
-          await invalidateProgressionCache(exerciseId);
-        }
-      } catch (error) {
-        if (error instanceof WorkoutNotFoundError) {
-          throw error;
-        }
-
-        if (isOfflineError(error)) {
-          await queueSyncOperation({
-            type: "update",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/sets/${realSetId}`,
-            method: "PATCH",
-            data,
-          });
-          return;
-        }
-
-        if (originalSet) {
-          const restoredWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-            ...w,
-            items: w.items.map((item) => ({
-              ...item,
-              sets: item.sets.map((s) => (same(s.id, setId) ? originalSet : s)),
-            })),
-          }));
-          if (restoredWorkout) {
-            await localStore.put("workouts", restoredWorkout);
-          }
-        }
-      }
+        },
+        { workout: updatedWorkout },
+      );
+      if (answer) await afterAnswer(realWorkoutId, answer.status, workout?.status === "COMPLETED", exerciseId);
     },
-    [
-      applyWorkoutUpdate,
-      getRealId,
-      invalidateProgressionCache,
-      isOfflineError,
-      mustQueue,
-      queueSyncOperation,
-      refreshStatsData,
-      refreshWorkout,
-      same,
-      workoutsRef,
-    ],
+    [afterAnswer, applyWorkoutUpdate, getRealId, same, sendChange, workoutsRef],
   );
 
   const deleteSet = useCallback(
     async (workoutId: string, itemId: string, setId: string) => {
       const realWorkoutId = getRealId(workoutId);
-      // Ids may already be the server ones (sync swapped them during the undo window, #146).
-      const isItem = (id: string) => same(id, itemId);
-      const isSet = (id: string) => same(id, setId);
-      const shouldRefreshStats =
-        workoutsRef.current.find((workout) => workout.id === workoutId)?.status ===
-        "COMPLETED";
-      const exerciseId = workoutsRef.current
-        .find((workout) => workout.id === workoutId)
-        ?.items.find((item) => isItem(item.id))?.exerciseId;
-      // Find the original for rollback (from the ref, synchronously)
-      const foundOriginalSet = workoutsRef.current
-        .flatMap((w) => w.items)
-        .flatMap((item) => item.sets)
-        .find((s) => isSet(s.id));
-      const originalSet = foundOriginalSet ? { ...foundOriginalSet } : null;
+      const workout = workoutsRef.current.find((w) => same(w.id, workoutId));
+      const exerciseId = workout?.items.find((item) => same(item.id, itemId))?.exerciseId;
 
-      // Optimistic update
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
-        items: w.items.map((item) => {
-          if (!isItem(item.id)) return item;
-          return {
-            ...item,
-            sets: item.sets.filter((s) => !isSet(s.id)),
-          };
-        }),
+        items: w.items.map((item) =>
+          same(item.id, itemId) ? { ...item, sets: item.sets.filter((s) => !same(s.id, setId)) } : item,
+        ),
       }));
-      if (updatedWorkout) {
-        await localStore.put("workouts", updatedWorkout);
-      }
 
-      // Send to the server in the background - use the real ID if we have a mapping
-      const realSetId = getRealId(setId);
-
-      // Temp set: do NOT drop its pending create. With request timeouts the POST
-      // may already have reached the server (response lost), so cancelling the
-      // create would leave a zombie set. Queue the delete behind it - SyncManager
-      // resolves the temp id after the (idempotent, clientId-deduped) create.
-      if (realSetId.startsWith("temp_") || (await mustQueue(realWorkoutId))) {
-        await queueSyncOperation({
+      // A set the server has not numbered yet: its create stays in the queue (it may have reached the server with the
+      // answer lost) and the delete goes behind it, or a zombie set would be left there.
+      const answer = await sendChange(
+        {
           type: "delete",
           entity: "set",
           workoutId: realWorkoutId,
-          endpoint: `/api/workouts/sets/${realSetId}`,
+          endpoint: `/api/workouts/sets/${getRealId(setId)}`,
           method: "DELETE",
-        });
-        return;
-      }
-
-      try {
-        const response = await authFetch(`${API_BASE}/api/workouts/sets/${realSetId}`, {
-          method: "DELETE",
-        });
-        if (response.status === 404) {
-          // The set no longer exists on the server — reconcile THIS workout (do not purge the whole one).
-          await refreshWorkout(realWorkoutId);
-          return;
-        }
-        if (!response.ok) {
-          await queueSyncOperation({
-            type: "delete",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/sets/${realSetId}`,
-            method: "DELETE",
-          });
-          return;
-        }
-      } catch (error) {
-        if (error instanceof WorkoutNotFoundError) {
-          throw error;
-        }
-
-        if (isOfflineError(error)) {
-          await queueSyncOperation({
-            type: "delete",
-            entity: "set",
-            workoutId: realWorkoutId,
-            endpoint: `/api/workouts/sets/${realSetId}`,
-            method: "DELETE",
-          });
-          return;
-        }
-
-        if (originalSet) {
-          const restoredWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-            ...w,
-            items: w.items.map((item) => {
-              if (!isItem(item.id)) return item;
-              return {
-                ...item,
-                sets: [...item.sets, originalSet].sort(
-                  (a, b) => a.setNumber - b.setNumber,
-                ),
-              };
-            }),
-          }));
-          if (restoredWorkout) {
-            await localStore.put("workouts", restoredWorkout);
-          }
-        }
-      }
-      if (shouldRefreshStats) {
-        await refreshStatsData();
-        await invalidateProgressionCache(exerciseId);
-      }
+        },
+        { workout: updatedWorkout },
+      );
+      if (answer) await afterAnswer(realWorkoutId, answer.status, workout?.status === "COMPLETED", exerciseId);
     },
-    [
-      applyWorkoutUpdate,
-      getRealId,
-      invalidateProgressionCache,
-      isOfflineError,
-      mustQueue,
-      queueSyncOperation,
-      refreshStatsData,
-      refreshWorkout,
-      same,
-      workoutsRef,
-    ],
+    [afterAnswer, applyWorkoutUpdate, getRealId, same, sendChange, workoutsRef],
   );
 
   return useMemo(

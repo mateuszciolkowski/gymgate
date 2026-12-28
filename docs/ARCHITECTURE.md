@@ -129,10 +129,10 @@ localStore    – IndexedDB wrapper (stores: workouts, exercises, stats, plans, 
 ### Update Pattern (optimistic update)
 
 ```
-1. Update UI immediately (setState + localStore)
-2. Send request to API in background
-3. On network error → add to pendingSync in IndexedDB
-4. On server error → rollback
+1. Update UI immediately (setState)
+2. Save the change and its pendingSync entry in IndexedDB, one transaction (ADR 124)
+3. Send request to API; the entry is removed only after our API answered
+4. Refused by the API (4xx) → rollback; sets stay in the queue
 5. SyncManager replays pendingSync on reconnect (max 3 retries)
 ```
 

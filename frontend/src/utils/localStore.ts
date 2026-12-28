@@ -30,6 +30,8 @@ export interface SyncOperation {
   failureReason?: "not_found";
   timestamp: number;
   retries: number;
+  /** When the last retry was counted. */
+  retriedAt?: number;
   /**
    * Operacja wyczerpała limit prób (albo od zbyt wielu cykli czeka na
    * nierozwiązane temp-ID). NIE jest kasowana z IndexedDB — pomijamy ją tylko
@@ -39,6 +41,14 @@ export interface SyncOperation {
   permanentlyFailed?: boolean;
   /** Ile cykli synchronizacji operacja przeczekała z nierozwiązanym temp-ID. */
   unresolvedCycles?: number;
+}
+
+/** What a change does to the device's own copy; saved together with its queued operation. */
+export interface LocalChange {
+  workout?: { id: string } | null;
+  removeWorkoutId?: string;
+  /** undefined leaves the pointer as it is. */
+  activeWorkoutId?: string | null;
 }
 
 const ALL_STORES: Array<keyof StoreConfig> = [
@@ -162,15 +172,16 @@ const openDB = (): Promise<IDBDatabase> => {
 // Starts a transaction, transparently reopening the DB once if the cached
 // connection was closed by the browser.
 const openTx = async (
-  storeName: keyof StoreConfig,
+  storeName: keyof StoreConfig | Array<keyof StoreConfig>,
   mode: IDBTransactionMode,
+  options?: IDBTransactionOptions,
 ): Promise<IDBTransaction> => {
   try {
-    return (await openDB()).transaction(storeName, mode);
+    return (await openDB()).transaction(storeName, mode, options);
   } catch (error) {
     if (error instanceof DOMException && error.name === "InvalidStateError") {
       db = null;
-      return (await openDB()).transaction(storeName, mode);
+      return (await openDB()).transaction(storeName, mode, options);
     }
     throw error;
   }
@@ -224,6 +235,26 @@ export const localStore = {
 
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
+    });
+  },
+
+  /**
+   * Saves a change of a workout and the operations that send it in ONE transaction, flushed to the disk before it
+   * resolves: whenever the app is killed, either both are there or neither (ADR 124).
+   */
+  async saveChange(operations: SyncOperation[], local: LocalChange = {}): Promise<void> {
+    workoutWriteEpoch++;
+    const transaction = await openTx(["workouts", "activeWorkout", "pendingSync"], "readwrite", { durability: "strict" });
+    return new Promise((resolve, reject) => {
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+      for (const operation of operations) transaction.objectStore("pendingSync").put(operation);
+      if (local.removeWorkoutId) transaction.objectStore("workouts").delete(local.removeWorkoutId);
+      if (local.workout) transaction.objectStore("workouts").put(local.workout);
+      if (local.activeWorkoutId !== undefined) {
+        transaction.objectStore("activeWorkout").put({ key: "current", workoutId: local.activeWorkoutId });
+      }
     });
   },
 
@@ -299,19 +330,27 @@ export const localStore = {
   },
 
   /**
-   * Offline-created workouts whose create was rejected by the server (the
-   * create op is kept as permanently failed). They exist only locally, so a
-   * server refresh must not erase them.
+   * Workouts with a change the server refused for good (kept in the queue for "Ponów"). The server does not know that
+   * change, so its copy must not replace the one on this device. A workout the server has numbered meanwhile is
+   * returned under the server's id.
    */
-  async getWorkoutsWithFailedCreate<T extends { id: string }>(): Promise<T[]> {
-    const tempIds = (await this.getPendingSyncOperations())
-      .filter(
-        (op) => op.permanentlyFailed && op.type === "create" && op.entity === "workout",
-      )
-      .map((op) => (op.data as { clientTempId?: string } | undefined)?.clientTempId);
-    if (tempIds.length === 0) return [];
-    const workouts = await this.getAll<T>("workouts");
-    return workouts.filter((workout) => tempIds.includes(workout.id));
+  async getWorkoutsWithFailedChanges<T extends { id: string }>(): Promise<T[]> {
+    const failed = (await this.getPendingSyncOperations()).filter((op) => op.permanentlyFailed);
+    if (failed.length === 0) return [];
+    const mappings = await this.getIdMappings();
+    const realId = (id: string) => mappings[id] ?? id;
+    const ids = new Set(
+      failed
+        .map((op) =>
+          op.entity === "workout" && op.type === "create"
+            ? (op.data as { clientTempId?: string } | undefined)?.clientTempId
+            : op.workoutId,
+        )
+        .flatMap((id) => (id ? [realId(id)] : [])),
+    );
+    return (await this.getAll<T>("workouts"))
+      .filter((workout) => ids.has(realId(workout.id)))
+      .map((workout) => ({ ...workout, id: realId(workout.id) }));
   },
 
   // Pending sync operations

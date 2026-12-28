@@ -10,7 +10,7 @@ owner: @mateuszciolkowski
 Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (no Redux/Zustand) · IndexedDB for offline · `@dnd-kit` for drag-and-drop · Vitest (unit) + Playwright (e2e). Path alias `@/` → `src/`.
 
 - **Single global store.** `DataContext` holds `workouts[]`, `exercises[]`, `stats[]`, `plans[]`, `activeWorkoutId`. Nothing else is global. `stats[]` contains `ExerciseUserStats` per exercise; `lastWeight` and `lastReps` come from the last completed workout for that exercise.
-- **Optimistic update.** Every mutation: (1) update UI + IndexedDB immediately, (2) fire the API call, (3) on network error queue it in `pendingSync`, (4) on server error roll back. `SyncManager` replays the queue on reconnect.
+- **Optimistic update.** Every change of a workout goes through `sendChange` (ADR 124): (1) update the UI, (2) save the workout and its `pendingSync` entry in one transaction, (3) call the API, (4) remove the entry only after our API answered. No connection, a foreign page or a 5xx leaves it in the queue; a refusal (4xx) rolls back, except for sets, which stay. Never call `authFetch` for a workout write directly.
 - **Temp IDs.** Offline-created entities get a `temp_*` id; `idMappingRef` / `SyncManager` remap them to real server IDs after a successful response.
 - **Refs mirror state.** Action callbacks read from `*Ref.current` (not state) to stay dependency-free and read values synchronously.
 - **SPA router without a library.** `useNavigation` + `useState<Screen>` (screens: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
@@ -30,7 +30,7 @@ Workout plans:
 - Two tabs: `mine` (own) and `builtin` (`creatorUserId=null`). Other users' plans never show, even public ones (ADR 055).
 - Creating a workout from a plan: the user selects a plan in `WorkoutFormModal`; the list shows only own plans, favorites first; built-in plans are templates the user copies first (ADR 058). `workoutPlanId` goes in the `POST /api/workouts` body. The client then adds every exercise of the plan (`startFromPlan.ts`, one queued request each, ADR 076); `workoutPlanId` is a live reference, not a snapshot.
 - Plan suggestion in `WorkoutDetailScreen` (DRAFT only): `nextFromPlan` is computed on the frontend from `DataContext.plans`, with no extra API call: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: the "Kolejne z planu" banner, only when a plan exercise is missing from the workout; `⏭` calls `skipPlanExercise(workoutId, exerciseId)`. The manual `ExerciseSelectionModal` works in parallel.
-- `skipPlanExercise` is optimistic: it updates `workout.skippedPlanExerciseIds` locally + IndexedDB, then `POST /api/workouts/:id/skip-plan-exercise`, and rolls back on API failure.
+- `skipPlanExercise` is optimistic: it updates `workout.skippedPlanExerciseIds` locally + IndexedDB, then `POST /api/workouts/:id/skip-plan-exercise`, and rolls back when the API refuses it.
 
 ## Fragile spots
 
@@ -102,7 +102,7 @@ npm run test:layout  # window and computer layout in a real browser, needs the l
 Stack: React 19 · Vite 7 · TypeScript · Tailwind CSS 4 · Context API (bez Redux/Zustand) · IndexedDB do pracy offline · `@dnd-kit` do drag-and-drop · Vitest (testy jednostkowe) + Playwright (e2e). Alias ścieżek `@/` → `src/`.
 
 - **Jeden globalny store.** `DataContext` przechowuje `workouts[]`, `exercises[]`, `stats[]`, `plans[]`, `activeWorkoutId`. Nic poza tym nie jest globalne. `stats[]` zawiera `ExerciseUserStats` dla każdego ćwiczenia; `lastWeight` i `lastReps` pochodzą z ostatniego ukończonego treningu z tym ćwiczeniem.
-- **Optymistyczna aktualizacja.** Każda mutacja: (1) od razu aktualizuje UI + IndexedDB, (2) wysyła wywołanie API, (3) przy błędzie sieci dodaje je do kolejki `pendingSync`, (4) przy błędzie serwera wycofuje zmianę. `SyncManager` odtwarza kolejkę po odzyskaniu połączenia.
+- **Optymistyczna aktualizacja.** Każda zmiana treningu idzie przez `sendChange` (ADR 124): (1) aktualizuje UI, (2) zapisuje trening i wpis w `pendingSync` w jednej transakcji, (3) wywołuje API, (4) usuwa wpis dopiero po odpowiedzi naszego API. Brak połączenia, obca strona albo 5xx zostawiają go w kolejce; odmowa (4xx) wycofuje zmianę, poza seriami, które zostają. Nigdy nie wołaj `authFetch` wprost do zapisu treningu.
 - **Tymczasowe ID.** Encje utworzone offline dostają id `temp_*`; `idMappingRef` / `SyncManager` mapują je na prawdziwe ID z serwera po udanej odpowiedzi.
 - **Refy odzwierciedlają stan.** Callbacki akcji czytają z `*Ref.current` (nie ze stanu), żeby nie mieć zależności i odczytywać wartości synchronicznie.
 - **Router SPA bez biblioteki.** `useNavigation` + `useState<Screen>` (ekrany: trainings, workout-detail, exercises, add/edit-exercise, stats, stats-exercise-detail, menu).
@@ -122,7 +122,7 @@ Plany treningowe:
 - Dwie zakładki: `mine` (własne) i `builtin` (`creatorUserId=null`). Cudze plany nigdy się nie pokazują, nawet publiczne (ADR 055).
 - Tworzenie treningu z planu: użytkownik wybiera plan w `WorkoutFormModal`; lista pokazuje tylko własne plany, ulubione na początku; plany wbudowane to szablony, które użytkownik najpierw kopiuje (ADR 058). `workoutPlanId` trafia do body żądania `POST /api/workouts`. Klient dodaje potem wszystkie ćwiczenia planu (`startFromPlan.ts`, po jednym żądaniu w kolejce, ADR 076); `workoutPlanId` to żywa referencja, a nie snapshot.
 - Podpowiedź z planu w `WorkoutDetailScreen` (tylko DRAFT): `nextFromPlan` jest wyliczane na frontendzie z `DataContext.plans`, bez dodatkowego wywołania API: `plan.items.sort(orderInPlan).filter(!added && !skipped).first()`. UI: baner „Kolejne z planu”, tylko gdy w treningu brakuje ćwiczenia z planu; `⏭` wywołuje `skipPlanExercise(workoutId, exerciseId)`. Ręczny `ExerciseSelectionModal` działa równolegle.
-- `skipPlanExercise` jest optymistyczne: aktualizuje `workout.skippedPlanExerciseIds` lokalnie + w IndexedDB, potem `POST /api/workouts/:id/skip-plan-exercise`, a przy błędzie API wycofuje zmianę.
+- `skipPlanExercise` jest optymistyczne: aktualizuje `workout.skippedPlanExerciseIds` lokalnie + w IndexedDB, potem `POST /api/workouts/:id/skip-plan-exercise`, a gdy API odmówi, wycofuje zmianę.
 
 ## Wrażliwe miejsca
 

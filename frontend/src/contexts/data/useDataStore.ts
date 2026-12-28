@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { localStore } from "@/utils/localStore";
 import type { SyncOperation } from "@/utils/localStore";
-import { syncManager, hasPendingWorkoutMutationsNow } from "@/utils/syncManager";
+import { syncManager, hasPendingWorkoutMutationsNow, keepLocalWorkouts, keepsLocalActive } from "@/utils/syncManager";
 import { authFetch } from "@/utils/auth";
 import { refreshGymsIfStale } from "@/utils/gyms";
 import { refreshGymMachines } from "@/utils/gymMachines";
@@ -74,16 +74,6 @@ export function useDataStore() {
     [],
   );
 
-  // True when a mutation of this workout must go through the queue instead of
-  // straight to the server: offline, temp workout id, or earlier changes are
-  // still queued. Sending directly past the queue would let the queued (older)
-  // operation replay later and overwrite the newer value / complete a
-  // workout before its sets arrive.
-  const mustQueue = useCallback(async (realWorkoutId: string): Promise<boolean> => {
-    if (!navigator.onLine || realWorkoutId.startsWith("temp_")) return true;
-    return hasPendingWorkoutMutationsNow(realWorkoutId);
-  }, []);
-
   // Compute the new state synchronously from the ref, NOT inside the setState
   // updater - React does not guarantee the updater runs synchronously, so a
   // value captured inside it could still be null and the optimistic change
@@ -154,10 +144,22 @@ export function useDataStore() {
     [refreshPendingSyncCount],
   );
 
+  /** A change of a workout: on the device and in the queue first, then sent; null = it waits in the queue (ADR 124). */
+  const sendChange = useCallback(
+    async (...args: Parameters<typeof syncManager.sendChange>) => {
+      try {
+        return await syncManager.sendChange(...args);
+      } finally {
+        void refreshPendingSyncCount();
+      }
+    },
+    [refreshPendingSyncCount],
+  );
+
   /** Several operations at once, sent in order in one pass (a plan's exercises at the start of a workout, ADR 076). */
   const queueSyncOperations = useCallback(
-    async (operations: Parameters<typeof syncManager.queueOperations>[0]) => {
-      await syncManager.queueOperations(operations);
+    async (...args: Parameters<typeof syncManager.queueOperations>) => {
+      await syncManager.queueOperations(...args);
       void refreshPendingSyncCount();
     },
     [refreshPendingSyncCount],
@@ -300,7 +302,9 @@ export function useDataStore() {
           // w kolejce czeka niezsynchronizowana zmiana tego treningu, dane
           // z serwera są starsze — nadpisanie skasowałoby serie/ćwiczenia
           // czekające na wysłanie.
-          if ((await hasPendingWorkoutMutationsNow(id)) || localStore.workoutsChangedSince(workoutEpochBefore)) {
+          // The same goes for a change the server refused: only this device has it.
+          const refused = (await localStore.getWorkoutsWithFailedChanges()).some((w) => w.id === id);
+          if (refused || (await hasPendingWorkoutMutationsNow(id)) || localStore.workoutsChangedSince(workoutEpochBefore)) {
             return;
           }
           setWorkouts((prev) => prev.map((w) => (w.id === id ? result.data : w)));
@@ -435,9 +439,9 @@ export function useDataStore() {
 
       const persistenceJobs: Array<Promise<void>> = [];
 
-      // Workouts whose create the server rejected exist only locally - a
-      // refresh must keep them (and keep one of them active).
-      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedCreate<Workout>();
+      // Workouts with a change the server refused are newer on this device - a
+      // refresh must keep them (and what they say about the active one).
+      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedChanges<Workout>();
       const data = workoutsRes?.ok ? await workoutsRes.json() : null;
       const activeData = activeRes?.ok ? await activeRes.json() : null;
       const localActiveId = localOnlyWorkouts.length > 0 ? await localStore.getActiveWorkoutId() : null;
@@ -446,7 +450,7 @@ export function useDataStore() {
       const workoutDataIsStale = hasPending || localStore.workoutsChangedSince(workoutEpochBefore);
 
       if (data && !workoutDataIsStale) {
-        const newWorkouts = [...localOnlyWorkouts, ...(data.data || [])];
+        const newWorkouts = keepLocalWorkouts<Workout>(localOnlyWorkouts, data.data || []);
         setWorkouts(newWorkouts);
         persistenceJobs.push(
           (async () => {
@@ -457,7 +461,7 @@ export function useDataStore() {
 
       if (activeData && !workoutDataIsStale) {
         const id = activeData.data?.activeWorkoutId || null;
-        if (id || !localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+        if (!keepsLocalActive(localOnlyWorkouts, id, localActiveId)) {
           setActiveWorkoutId(id);
           persistenceJobs.push(localStore.setActiveWorkoutId(id));
         }
@@ -556,11 +560,11 @@ export function useDataStore() {
     // helpers
     getRealId,
     isOfflineError,
-    mustQueue,
     applyWorkoutUpdate,
     applyExerciseUpdate,
     queueSyncOperation,
     queueSyncOperations,
+    sendChange,
     removePendingOperationsReferencingIds,
     removePendingOperationsReferencingTempId,
     purgeLocalWorkout,
