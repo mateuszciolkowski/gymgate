@@ -9,7 +9,8 @@
  * Connects with DATABASE_URL from the environment (the skill passes the prod URL per command).
  *
  * Manifest entries, one of:
- *   insert:  { "exerciseId", "photoUrl": "exercise-photos/<slug>_<exerciseId>[-start|-end][-vN].jpeg", "photoStage"?: "START" | "END" }  (default START)
+ *   insert:  { "exerciseId", "photoUrl": "exercise-photos/<slug>_<exerciseId>[-start|-end][-vN].jpeg", "photoStage"?: "START" | "END", "newId"? }
+ *            (default START; newId = the photo id in builtinExercises.json, so a later seed does not add the photo twice)
  *   replace: { "exerciseId", "photoUrl", "replacesPhotoId" }   (same stage, new file name)
  *   relabel: { "exerciseId", "photoId", "setStage": "START" | "END" }   (no file)
  * One exercise never ends up with two photos of the same stage. Every file must exist in backend/uploads and already
@@ -24,7 +25,7 @@ const PUBLIC_API_BASE = process.env.PUBLIC_API_BASE ?? "https://gymgate-api.mate
 
 type Stage = "START" | "MIDDLE" | "END";
 export type ManifestEntry =
-  | { exerciseId: string; photoUrl: string; photoStage?: Stage; replacesPhotoId?: undefined; photoId?: undefined; setStage?: undefined }
+  | { exerciseId: string; photoUrl: string; photoStage?: Stage; newId?: string; replacesPhotoId?: undefined; photoId?: undefined; setStage?: undefined }
   | { exerciseId: string; photoUrl: string; replacesPhotoId: string; photoStage?: undefined; photoId?: undefined; setStage?: undefined }
   | { exerciseId: string; photoId: string; setStage: Stage; photoUrl?: undefined; replacesPhotoId?: undefined; photoStage?: undefined };
 
@@ -128,7 +129,7 @@ async function apply(manifestPath: string, commit: boolean) {
         ? prisma.exercisePhoto.update({ where: { id: e.photoId }, data: { photoStage: e.setStage } })
         : e.replacesPhotoId !== undefined
           ? prisma.exercisePhoto.update({ where: { id: e.replacesPhotoId }, data: { photoUrl: e.photoUrl } })
-          : prisma.exercisePhoto.create({ data: { exerciseId: e.exerciseId, photoStage: e.photoStage ?? "START", photoUrl: e.photoUrl } }),
+          : prisma.exercisePhoto.create({ data: { ...(e.newId ? { id: e.newId } : {}), exerciseId: e.exerciseId, photoStage: e.photoStage ?? "START", photoUrl: e.photoUrl } }),
     ),
   );
   console.error(`✅ Written ${rows.length} photo rows (ids for rollback):`);
