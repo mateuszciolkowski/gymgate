@@ -1,5 +1,5 @@
 import { API_BASE } from "@/config/api";
-import { authFetch } from "./auth";
+import { authFetch, ForeignResponseError } from "./auth";
 import { serverErrorText } from "./serverMessages";
 
 // Account self-service calls (backend/src/modules/auth/API.md). Plain functions,
@@ -25,10 +25,12 @@ export function clearEmailLinkToken(): void {
   window.history.replaceState(null, "", window.location.pathname);
 }
 
+const SERVER_DOWN = "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę.";
+
 /** No answer from the server (offline, timeout): the request may be retried later. */
 export class OfflineError extends Error {
-  constructor() {
-    super("Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.");
+  constructor(message = "Brak połączenia z serwerem. Sprawdź internet i spróbuj ponownie.") {
+    super(message);
     this.name = "OfflineError";
   }
 }
@@ -77,6 +79,7 @@ export async function apiRequest<T = null>(
   } catch (error) {
     // Network failures and timeouts are TypeErrors; anything else (the
     // "session expired" error of authFetch) already carries its message.
+    if (error instanceof ForeignResponseError && error.status >= 500) throw new OfflineError(SERVER_DOWN);
     if (error instanceof TypeError) throw new OfflineError();
     throw error;
   }
@@ -86,7 +89,7 @@ export async function apiRequest<T = null>(
   if (!response.ok || !result?.success) {
     throw new ApiResponseError(
       // Field validation errors carry the readable text in `details`.
-      serverErrorText(result, "Serwer jest chwilowo niedostępny. Spróbuj ponownie za chwilę."),
+      serverErrorText(result, SERVER_DOWN),
       response.status,
     );
   }

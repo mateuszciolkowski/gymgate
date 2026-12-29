@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { authFetch, FETCH_TIMEOUT_MS, isSessionRejected, RequestTimeoutError } from "./auth";
+import { authFetch, BODY_TIMEOUT_MS, FETCH_TIMEOUT_MS, ForeignResponseError, isSessionRejected, RequestTimeoutError } from "./auth";
 import { localStore } from "./localStore";
 
 describe("authFetch timeout", () => {
@@ -90,15 +90,43 @@ describe("authFetch session handling", () => {
   });
 
   it.each([
-    ["a 403 from a captive portal / proxy", 403, JSON.stringify({ success: false })],
-    ["a 401 with an HTML body", 401, "<html>Login to Wi-Fi</html>"],
+    ["a 403 from a proxy", 403, JSON.stringify({ success: false })],
     ["a 401 with foreign JSON", 401, JSON.stringify({ message: "proxy auth required" })],
-    ["a 502 HTML page", 502, "<html>Bad Gateway</html>"],
   ])("keeps the session on %s", async (_name, status, body) => {
-    respond(status, body, "text/html");
+    respond(status, body);
     const res = await authFetch("http://x/api/test");
     expect(res.status).toBe(status);
     expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
+  });
+
+  it.each([
+    ["a Wi-Fi login page", 200, "text/html"],
+    ["a 401 page", 401, "text/html"],
+    ["the hosting's 404", 404, "text/plain; charset=utf-8"],
+    ["a 502 page", 502, "text/html"],
+  ])("%s is no answer of the API: like no connection, the session stays", async (_name, status, type) => {
+    respond(status, "<html>", type);
+    const request = authFetch("http://x/api/test");
+    await expect(request).rejects.toBeInstanceOf(ForeignResponseError);
+    await expect(request).rejects.toBeInstanceOf(TypeError);
+    expect(localStorage.getItem(TOKEN_KEY)).toBe("tok");
+  });
+
+  it("gives up on a body that never ends", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.stubGlobal("fetch", async (_url: string, init: RequestInit) =>
+        new Response(
+          new ReadableStream({ start: (c) => init.signal?.addEventListener("abort", () => c.error(new DOMException("aborted", "AbortError"))) }),
+          { headers: { "Content-Type": "application/json" } },
+        ));
+      const read = (await authFetch("http://x/api/test")).json();
+      const assertion = expect(read).rejects.toThrow("aborted");
+      await vi.advanceTimersByTimeAsync(BODY_TIMEOUT_MS + 1);
+      await assertion;
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

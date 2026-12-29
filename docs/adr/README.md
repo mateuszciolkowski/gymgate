@@ -130,8 +130,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 121 | [The Things Are Cartoons in One Palette](121-cartoon-things.md) (partly supersedes 120) |
 | 122 | [The Admin Looks After Every Exercise and Makes a Person's One Shared](122-admin-exercises.md) |
 | 123 | [The Admin Merges a Double Into the Right Exercise](123-merge-exercises.md) |
+| 124 | [The PWA Saves a Change Before It Sends It](124-pwa-change-saved-before-sent.md) |
 
-Next free number: 124
+Next free number: 125
 
 ---
 
@@ -270,5 +271,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 121 | [Rzeczy to kreskówki w jednej palecie](121-cartoon-things.md) (częściowo zastępuje 120) |
 | 122 | [Admin opiekuje się wszystkimi ćwiczeniami i zmienia ćwiczenie osoby na wspólne](122-admin-exercises.md) |
 | 123 | [Admin scala duplikat z właściwym ćwiczeniem](123-merge-exercises.md) |
+| 124 | [PWA zapisuje zmianę, zanim ją wyśle](124-pwa-change-saved-before-sent.md) |
 
-Następny wolny numer: 124
+Następny wolny numer: 125

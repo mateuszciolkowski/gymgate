@@ -49,6 +49,19 @@ describe("pushAll", () => {
     expect(JSON.parse(issues[0]!.current!)).toEqual({ id: "w4" });
   });
 
+  it.each([
+    ["a Wi-Fi login page answered instead of the server", async () => "<html>Zaloguj do Wi-Fi</html>"],
+    ["the hosting's own 404", async () => { throw new HttpError(404, "HTTP 404", "404 page not found"); }],
+    ["no connection", async () => { throw new NetworkError("Network request failed"); }],
+  ])("keeps every operation when %s (ADR 124)", async (_name, answer) => {
+    const { db } = setupWorld();
+    queue(db, 3);
+    const api = { get: answer, post: answer } as never;
+    await expect(pushAll({ db, api, deviceId: "d", now })).rejects.toThrow();
+    expect(nextBatch(db).map((r) => r.opId)).toEqual(["op1", "op2", "op3"]);
+    expect(db.select().from(syncIssues).all()).toHaveLength(0);
+  });
+
   it("stores an English rejection text of an older server as Polish", async () => {
     const { db } = setupWorld();
     queue(db, 1);

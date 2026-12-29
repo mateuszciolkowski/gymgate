@@ -71,14 +71,14 @@ Every mutation (adding a set, changing weight, etc.) follows a fixed pattern:
 
 ```
 1. Immediate React state update (UI responds in <1ms)
-2. Save to IndexedDB (offline persistence)
-3. Attempt API call:
-   a) Online success  → remap temp IDs to real ones, update IDB
-   b) Offline error   → add to pendingSync queue
-   c) Server error    → rollback (restore previous state)
+2. Save the workout AND its pendingSync entry to IndexedDB, in one transaction
+3. Attempt API call (syncManager.sendChange):
+   a) Our API said yes            → remove the entry, remap temp IDs to real ones
+   b) No answer of our API, 5xx   → the entry stays, the queue sends it later
+   c) Our API refused it (4xx)    → remove the entry, rollback; a set stays in the queue instead
 ```
 
-The user never waits. If the server fails, data reverts to the pre-action state.
+The user never waits, and an app killed at any moment loses nothing (ADR 124). A page that is not JSON (Wi-Fi login, hosting 404) is not an answer of our API.
 
 ---
 
@@ -172,8 +172,8 @@ Both `useEffect`s start together. SyncManager starts asynchronously and its list
 
 ## Data Loss Notification
 
-If a queued operation exceeds 3 attempts (`MAX_RETRIES = 3`), SyncManager:
-1. Removes it from `pendingSync`
+A 5xx ends the pass and uses up at most one attempt a minute. If a queued operation exceeds 3 attempts (`MAX_RETRIES = 3`), SyncManager:
+1. Keeps it in `pendingSync`, marked `permanentlyFailed`: it is skipped until "Ponów", and a refresh keeps this device's copy of the workout
 2. Calls `onSyncFailure` callbacks with the list of failed operations
 
 `DataContext` subscribes to these events and sets `failedSyncOperations[]`.

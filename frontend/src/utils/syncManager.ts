@@ -3,12 +3,14 @@
  * Synchronizes local data with the server in the background.
  */
 
-import { localStore, type SyncOperation } from "./localStore";
+import { localStore, type LocalChange, type SyncOperation } from "./localStore";
 import { authFetch, getAuthHeaders } from "./auth";
 import { API_BASE } from "@/config/api";
 
 const SYNC_INTERVAL = 2 * 60 * 1000; // 2 minutes
 const MAX_RETRIES = 3;
+/** A 5xx uses up at most one retry in this time. */
+const RETRY_COUNT_INTERVAL_MS = 60 * 1000;
 const TRANSIENT_STATUSES = new Set([408, 425, 429, 502, 503, 504]);
 // How many sync cycles an operation may wait for its parent temp-ID to resolve.
 // Same value as MAX_RETRIES — at a 2 min sync interval that's ~6 minutes of
@@ -22,6 +24,17 @@ type SyncCallback = () => void;
 type SyncFailureCallback = (operations: SyncOperation[]) => void;
 type WorkoutNotFoundCallback = (workoutId: string) => void;
 type TempIdMap = Map<string, string>;
+export type QueuedChange = Omit<SyncOperation, "id" | "timestamp" | "retries">;
+/** The answer of our API to a change, body already read. */
+export interface ServerAnswer {
+  ok: boolean;
+  status: number;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  body: any;
+}
+
+// Records other changes may refer to by an id made on this device: those wait until the record itself is sent.
+const REFERENCED_ENTITIES = new Set<SyncOperation["entity"]>(["gym", "gymMachine", "exercise"]);
 
 const TEMP_ID_GLOBAL_PATTERN = /temp_[a-z]+_[a-z0-9_]+/gi;
 const TEMP_ID_PATTERN = /temp_[a-z]+_[a-z0-9_]+/i;
@@ -140,6 +153,7 @@ export const hasPendingWorkoutMutationsNow = async (
   workoutId?: string,
 ): Promise<boolean> => {
   const operations = await localStore.getPendingSyncOperations();
+  const mappings = workoutId ? await localStore.getIdMappings() : {};
   return operations.some((operation) => {
     if (operation.permanentlyFailed) return false;
     if (
@@ -150,14 +164,31 @@ export const hasPendingWorkoutMutationsNow = async (
       return false;
     }
     if (!workoutId) return true;
-    return (
-      operation.workoutId === workoutId ||
-      operation.endpoint.includes(workoutId)
-    );
+    return concernsWorkout(operation, workoutId, mappings);
   });
 };
 
+/** Also for an operation queued under the temp id of a workout the server has numbered meanwhile. */
+const concernsWorkout = (operation: SyncOperation, workoutId: string, mappings: Record<string, string>): boolean =>
+  operation.endpoint.includes(workoutId) ||
+  (!!operation.workoutId && (mappings[operation.workoutId] ?? operation.workoutId) === (mappings[workoutId] ?? workoutId));
+
+/** The server's workouts, with the given local ones in place of the server's copy. */
+export const keepLocalWorkouts = <T extends { id: string }>(local: T[], server: T[]): T[] => [
+  ...local,
+  ...server.filter((workout) => !local.some((kept) => kept.id === workout.id)),
+];
+
+/** Whether the active workout stays as on this device: one of the kept workouts is active, or was finished only here. */
+export const keepsLocalActive = (local: { id: string }[], serverActiveId: string | null, localActiveId: string | null): boolean =>
+  local.some((workout) => workout.id === (serverActiveId ?? localActiveId));
+
 class SyncManager {
+  // Changes sendChange() is sending right now: they are in the queue too, but a pass must not send them a second time.
+  private beingSent = new Set<string>();
+  // Changes sendChange() got an answer to: a pass that read the queue before that must skip its old copy.
+  private answered = new Set<string>();
+  private lastTimestamp = 0;
   private syncInterval: number | null = null;
   private isSyncing = false;
   private listeners: Set<SyncCallback> = new Set();
@@ -375,7 +406,8 @@ class SyncManager {
   private async processPendingOperations(): Promise<void> {
     const operations = await localStore.getPendingSyncOperations();
     const tempIdMap: TempIdMap = new Map();
-    const permanentlyFailed: SyncOperation[] = [];
+    // Reported even when the pass ends early, or the banner would disappear.
+    const permanentlyFailed = operations.filter((op) => op.permanentlyFailed);
 
     if (operations.length === 0) {
       this.emitFailures([]);
@@ -402,8 +434,12 @@ class SyncManager {
 
       // Trwale nieudana — nie ponawiamy automatycznie, ale nadal raportujemy
       // ją do banera (i trzymamy w IndexedDB) aż do ręcznego "Ponów".
-      if (op.permanentlyFailed) {
-        permanentlyFailed.push(op);
+      if (op.permanentlyFailed) continue;
+
+      // Later changes may depend on it: end the pass, sendChange() starts another one when the answer is in.
+      if (this.beingSent.has(op.id)) break;
+      if (this.answered.has(op.id)) {
+        for (const [tempId, realId] of Object.entries(await localStore.getIdMappings())) tempIdMap.set(tempId, realId);
         continue;
       }
 
@@ -478,7 +514,10 @@ class SyncManager {
           const responseBody = await response
             .clone()
             .json()
-            .catch(() => null);
+            .catch(() => undefined);
+          // The connection broke while the answer was coming. Without the new id the changes that refer to this record
+          // could never be sent, so keep it: the server recognises a repeated create by its clientId.
+          if (responseBody === undefined && op.type === "create" && response.status !== 204) break;
           await this.captureTempIdMappings(
             isPlainObject(resolvedData) ? resolvedData : null,
             responseBody?.data,
@@ -533,12 +572,19 @@ class SyncManager {
             `[SyncManager] Transient ${response.status} for operation ${op.id}, will retry`,
           );
           break;
+        } else if (response.status >= 500 && Date.now() - (op.retriedAt ?? 0) < RETRY_COUNT_INTERVAL_MS) {
+          // Every tap starts a pass: a server that is down for a moment must not use up all the retries at once.
+          console.warn(`[SyncManager] ${response.status} for operation ${op.id} again, not counted`);
+          break;
         } else if (op.retries < MAX_RETRIES) {
           // Increment the retry counter
           await localStore.updatePendingSync({
             ...op,
             retries: op.retries + 1,
+            retriedAt: Date.now(),
           });
+          // A server that is down: the changes behind may depend on this one and must not use up their attempts.
+          if (response.status >= 500) break;
         } else {
           permanentlyFailed.push(
             await this.markPermanentlyFailed(
@@ -663,9 +709,9 @@ class SyncManager {
       // (np. zakończony trening wracałby do DRAFT).
       const workoutsData = workoutsRes?.ok ? await workoutsRes.json() : null;
       const activeData = activeRes?.ok ? await activeRes.json() : null;
-      // Workouts whose create the server rejected exist only locally - a
-      // refresh must keep them (and keep one of them active).
-      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedCreate();
+      // Workouts with a change the server refused are newer on this device - a
+      // refresh must keep them (and what they say about the active one).
+      const localOnlyWorkouts = await localStore.getWorkoutsWithFailedChanges();
       const localActiveId = localOnlyWorkouts.length > 0 ? await localStore.getActiveWorkoutId() : null;
       const hasPending = await hasPendingWorkoutMutationsNow();
       // Last, with no await before the writes: a set added while the answers were being read must not be lost (#507).
@@ -674,11 +720,11 @@ class SyncManager {
       if (!workoutDataIsStale) {
         const writes: Promise<void>[] = [];
         if (workoutsData?.data) {
-          writes.push(localStore.replaceAll("workouts", [...localOnlyWorkouts, ...workoutsData.data]));
+          writes.push(localStore.replaceAll("workouts", keepLocalWorkouts(localOnlyWorkouts, workoutsData.data)));
         }
         if (activeData) {
           const serverActiveId = activeData.data?.activeWorkoutId || null;
-          if (serverActiveId || !localOnlyWorkouts.some((workout) => workout.id === localActiveId)) {
+          if (!keepsLocalActive(localOnlyWorkouts, serverActiveId, localActiveId)) {
             writes.push(localStore.setActiveWorkoutId(serverActiveId));
           }
         }
@@ -716,30 +762,107 @@ class SyncManager {
   async queueOperation(
     operation: Omit<SyncOperation, "id" | "timestamp" | "retries">,
   ): Promise<string> {
-    const id = await localStore.addPendingSync({
-      ...operation,
-      timestamp: Date.now(),
-      retries: 0,
-    });
-
-    // If online, try to sync immediately
-    if (this.isOnline) {
-      this.syncNow();
-    }
-
+    const { timestamp } = this.toOperation(operation);
+    const id = await localStore.addPendingSync({ ...operation, timestamp, retries: 0 });
+    this.sendQueue();
     return id;
   }
 
   /** Queues several operations in order, then sends them in one pass: all are stored before the first is sent. */
-  async queueOperations(
-    operations: Omit<SyncOperation, "id" | "timestamp" | "retries">[],
-  ): Promise<void> {
-    const now = Date.now();
-    for (const [i, operation] of operations.entries()) {
-      await localStore.addPendingSync({ ...operation, timestamp: now + i, retries: 0 });
+  async queueOperations(operations: QueuedChange[], local: LocalChange = {}): Promise<void> {
+    await localStore.saveChange(operations.map((operation) => this.toOperation(operation)), local);
+    this.sendQueue();
+  }
+
+  /**
+   * Every change of a workout goes through here (ADR 124): it is saved on the device, together with its place in the
+   * queue, BEFORE anything is sent, and leaves the queue only after our API answered. So the app may be killed, the
+   * connection may break or the server may be down at any moment.
+   *
+   * Returns the server's answer, or null when the change waits in the queue. Throws only when it could be neither
+   * saved nor sent.
+   */
+  async sendChange(change: QueuedChange, local: LocalChange = {}): Promise<ServerAnswer | null> {
+    const op = this.toOperation(change);
+    let answer: ServerAnswer | null = null;
+    this.beingSent.add(op.id);
+    try {
+      let notSaved: unknown = null;
+      try {
+        await localStore.saveChange([op], local);
+      } catch (error) {
+        // Storage full or blocked: sending it now is the only way left to keep it.
+        console.error("[SyncManager] Failed to save a change on the device:", error);
+        notSaved = error ?? new Error("IndexedDB write failed");
+      }
+      if (notSaved || (await this.canSendNow(op))) answer = await this.sendOnce(op);
+      if (answer) {
+        this.answered.add(op.id);
+        if (!notSaved) await localStore.removePendingSync(op.id);
+      } else if (notSaved) {
+        throw notSaved;
+      }
+      return answer;
+    } finally {
+      this.beingSent.delete(op.id);
+      // This change, or the ones made while it was being sent.
+      void localStore
+        .getPendingSyncOperations()
+        .then((left) => {
+          if (left.some((other) => !other.permanentlyFailed)) this.sendQueue();
+        })
+        .catch(() => {});
     }
+  }
+
+  /** Not when it is offline, refers to a record the server has not numbered yet, or an earlier change still waits. */
+  private async canSendNow(op: SyncOperation): Promise<boolean> {
+    if (!navigator.onLine) return false;
+    if (hasUnresolvedTempIds(op.endpoint)) return false;
+    if (isPlainObject(op.data) && hasUnresolvedTempIds(omitInternalSyncFields(op.data))) return false;
+    const mappings = await localStore.getIdMappings();
+    return !(await localStore.getPendingSyncOperations()).some(
+      (other) =>
+        !other.permanentlyFailed &&
+        other.timestamp < op.timestamp &&
+        (REFERENCED_ENTITIES.has(other.entity) || (!!op.workoutId && concernsWorkout(other, op.workoutId, mappings))),
+    );
+  }
+
+  /** One request; null when there is no final answer of our API and the change has to stay in the queue. */
+  private async sendOnce(op: SyncOperation): Promise<ServerAnswer | null> {
+    try {
+      const response = await authFetch(`${API_BASE}${op.endpoint}`, {
+        method: op.method,
+        ...(op.data ? { headers: getAuthHeaders(), body: JSON.stringify(mapInternalSyncFieldsToClientId(op.data as Record<string, unknown>)) } : {}),
+      });
+      if (response.status >= 500 || TRANSIENT_STATUSES.has(response.status)) return null;
+      // A refused set is never dropped: the queue retries it and then shows it in the banner.
+      if (op.entity === "set" && !response.ok && response.status !== 404) return null;
+      const body = response.status === 204 ? null : await response.json().catch(() => undefined);
+      if (response.ok && body === undefined) return null;
+      if (response.ok) await this.captureTempIdMappings(isPlainObject(op.data) ? op.data : null, body?.data, new Map());
+      return { ok: response.ok, status: response.status, body };
+    } catch (error) {
+      console.warn(`[SyncManager] Operation ${op.id} not answered, stays in the queue:`, error);
+      return null;
+    }
+  }
+
+  /** Timestamps give the order of the queue, so no two may be equal. */
+  private toOperation(change: QueuedChange): SyncOperation {
+    this.lastTimestamp = Math.max(Date.now(), this.lastTimestamp + 1);
+    return {
+      ...change,
+      id: `sync_${this.lastTimestamp}_${Math.random().toString(36).slice(2, 11)}`,
+      timestamp: this.lastTimestamp,
+      retries: 0,
+    };
+  }
+
+  /** Sends the queue in the background; a pass already running may have read it too early, so one more follows it. */
+  private sendQueue(): void {
     if (!navigator.onLine) return;
-    // A pass already running read the queue before these were added: run one more after it.
     const running = this.isSyncing;
     void this.syncNow().then(() => (running ? this.syncNow() : undefined));
   }

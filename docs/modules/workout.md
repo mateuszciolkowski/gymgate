@@ -137,7 +137,7 @@ WorkoutDetailScreen (DRAFT + workoutPlanId != null):
   3b. Click [⏭] → skipPlanExercise(workoutId, exerciseId)
        ← optimistic: adds to skippedPlanExerciseIds in state + IndexedDB
        ← POST /api/workouts/:id/skip-plan-exercise
-       ← rollback (state + IndexedDB) on API error
+       ← rollback (state + IndexedDB) only when the API refuses it (4xx)
   4. No nextFromPlan → "Plan completed"
   5. Manual ExerciseSelectionModal works in parallel without changes
 ```

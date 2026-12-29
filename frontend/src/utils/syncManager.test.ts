@@ -8,6 +8,7 @@ vi.mock("./localStore", () => {
     getIdMappings: vi.fn(),
     addIdMappings: vi.fn(),
     addPendingSync: vi.fn(),
+    saveChange: vi.fn(),
     removePendingSync: vi.fn(),
     updatePendingSync: vi.fn(),
     setLastSync: vi.fn(),
@@ -18,7 +19,7 @@ vi.mock("./localStore", () => {
     replaceAll: vi.fn(),
     getWorkoutWriteEpoch: vi.fn(() => 0),
     workoutsChangedSince: vi.fn((before: number) => localStore.getWorkoutWriteEpoch() !== before),
-    getWorkoutsWithFailedCreate: vi.fn(),
+    getWorkoutsWithFailedChanges: vi.fn(),
     getActiveWorkoutId: vi.fn(),
   };
   return { localStore, default: localStore };
@@ -83,7 +84,7 @@ describe("syncManager", () => {
     (syncManager as unknown as { lastFailureSignature: string }).lastFailureSignature = "";
     // Sync runs only between start() and stop(); tests drive syncNow() directly.
     (syncManager as unknown as { stopped: boolean }).stopped = false;
-    mockedStore.getWorkoutsWithFailedCreate.mockResolvedValue([]);
+    mockedStore.getWorkoutsWithFailedChanges.mockResolvedValue([]);
     mockedStore.getActiveWorkoutId.mockResolvedValue(null);
     // Sensible defaults — overridden per test.
     mockedStore.getPendingSyncOperations.mockResolvedValue([]);
@@ -464,7 +465,7 @@ describe("syncManager", () => {
 
   it("queueOperations stores all operations in order before the first is sent, in one pass", async () => {
     const stored: number[] = [];
-    mockedStore.addPendingSync.mockImplementation(async (op: { timestamp: number }) => void stored.push(op.timestamp));
+    mockedStore.saveChange.mockImplementation(async (ops: { timestamp: number }[]) => void stored.push(...ops.map((op) => op.timestamp)));
     let atFirstRead = -1;
     mockedStore.getPendingSyncOperations.mockImplementation(async () => {
       if (atFirstRead < 0) atFirstRead = stored.length;
@@ -610,7 +611,7 @@ describe("syncManager", () => {
 
   it("a server refresh keeps local-only workouts whose create failed, and keeps one active", async () => {
     const localOnly = { id: "temp_workout_1", items: [] };
-    mockedStore.getWorkoutsWithFailedCreate.mockResolvedValue([localOnly]);
+    mockedStore.getWorkoutsWithFailedChanges.mockResolvedValue([localOnly]);
     mockedStore.getActiveWorkoutId.mockResolvedValue("temp_workout_1");
     mockedFetch.mockImplementation(async (url: unknown) => {
       const u = String(url);
