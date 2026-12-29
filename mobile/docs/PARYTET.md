@@ -994,4 +994,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EC1 Statystyki bez „Twoich osiągnięć” i wyboru trzech kafelków (#635, zmienia CU1–CU3 i DW1): `StatsScreen` (oba), `bodyWeight.json` (`tracking`)
 - [~] EC2 Większy ciężar po trzech seriach u góry zakresu w jednym treningu; bez „Które serie liczyć” (#638): `progression.json`, `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx` (apka)
-- [~] EC3 „Kg czy funty na maszynach”: wszystkie zrobione ćwiczenia z przełącznikiem kg/lb (#640): `unitPlaces.json`, `UnitsSection.test.tsx` (PWA), `unitsSection.test.tsx` (apka)
+- [~] EC3 Kg albo lb tylko w edytorze serii, bez okna w ustawieniach; jednostka osobna dla siłowni i maszyny, odczytana też z historii (#640, ADR 137, zmienia listę z ADR 086): `weightUnit.json` (`history`, `picked`), `UnitsSection.test.tsx` (PWA), `unitsSection.test.tsx` (apka)

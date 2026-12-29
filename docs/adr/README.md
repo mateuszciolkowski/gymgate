@@ -143,6 +143,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 134 | [Three Full Sets Earn More Weight at Once](134-three-full-sets-earn-more-weight.md) (partly supersedes 020, 114) |
 | 135 | [Kg or Lb Is Picked in the Settings for Every Exercise](135-kg-or-lb-picked-in-settings.md) (partly supersedes 086) |
 | 136 | [Exercise Photos Go Out as WebP Under Their JPEG Address](136-webp-photos-under-the-same-address.md) |
+| 137 | [Kg or Lb Is Switched Only in the Workout, and Remembered From the History](137-machine-units-from-history.md) (partly supersedes 086) |
 
 Next free number: 133
 
@@ -296,5 +297,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 134 | [Trzy pełne serie od razu dają większy ciężar](134-three-full-sets-earn-more-weight.md) (częściowo zastępuje 020, 114) |
 | 135 | [Kg albo funty wybiera się w ustawieniach przy każdym ćwiczeniu](135-kg-or-lb-picked-in-settings.md) (częściowo zastępuje 086) |
 | 136 | [Zdjęcia ćwiczeń wychodzą jako WebP pod adresem JPEG](136-webp-photos-under-the-same-address.md) |
+| 137 | [Kg albo funty przełącza się tylko w treningu, a aplikacja pamięta je z historii](137-machine-units-from-history.md) (częściowo zastępuje 086) |
 
 Następny wolny numer: 133

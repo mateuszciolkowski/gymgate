@@ -1,7 +1,7 @@
 ---
 paths: [frontend/src/features/menu/components/UnitsSection.tsx, mobile/src/features/settings/UnitsSection.tsx, frontend/src/utils/unitPlaces.ts, mobile/src/domain/unitPlaces.ts, shared/parity/unitPlaces.json]
 owner: "@mateuszciolkowski"
-status: accepted
+status: superseded
 date: 2026-12-29
 ---
 
