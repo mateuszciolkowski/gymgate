@@ -33,7 +33,7 @@ import { ActiveCard } from "./TrainingsScreen";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then "Poza planem" (ADR 129), the weight
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then "Luźny trening" (ADR 129), the weight
  * entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {

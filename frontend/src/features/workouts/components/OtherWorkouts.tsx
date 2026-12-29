@@ -20,13 +20,13 @@ export function OtherWorkouts({ rows, disabled = false, onStart }: OtherWorkouts
   );
 }
 
-/** "Poza planem" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
+/** "Luźny trening" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
 export function ExtraWorkouts({ rows, onStart }: OtherWorkoutsProps) {
   if (rows.length === 0) return null;
   return (
     <section className="gg-card gg-look-card p-4 mb-6" data-testid="extra-workouts">
-      <h2 className="font-barlow font-extrabold text-[18px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>Poza planem</h2>
-      <p className="text-[13px] m-0 mt-0.5 mb-3" style={{ color: "var(--gg-text-muted)" }}>Gdy masz ochotę na coś innego</p>
+      <h2 className="font-barlow font-extrabold text-[18px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>Luźny trening</h2>
+      <p className="text-[13px] m-0 mt-0.5 mb-3" style={{ color: "var(--gg-text-muted)" }}>Wybierz, na co masz dziś ochotę</p>
       <div className="flex flex-col gap-2">
         {rows.map(({ day, name, sub }) => (
           <StartRow key={day.id} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={false} onClick={() => onStart(day)} />

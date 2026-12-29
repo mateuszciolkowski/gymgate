@@ -507,4 +507,4 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-178 (2026-12-29) Timer ustawiany ręcznie w treningu (#607, ADR 127).** Prośba właściciela: jeden mały, widoczny przycisk, dowolny czas, niezależnie od serii, z gotowymi 1, 2, 3, 4 min. Oba klienty działają tak samo; różnica jak przy przerwie: dźwięk tylko w PWA, bo apka nie ma modułu audio, w apce wibracja i haptyk. Od siebie: sygnał słucha ustawienia „Dźwięk na koniec”, które w PWA widać teraz zawsze; czas końca zapisany na urządzeniu; bez powiadomienia i bez odliczania w Live Activity, jak przerwa (nowa zależność albo zmiana widgetu).
 
-**D-179 (2026-12-29) Karta „Poza planem” na Starcie (ADR 129).** Prośba właściciela: treningi dodatkowe, poza celem tygodnia, w osobnym polu na Starcie, z chwytliwą nazwą, także po skończonym treningu. Od siebie: taki trening zrobiony jako pierwszy nie chowa już głównego planu na dziś.
+**D-179 (2026-12-29) Karta „Luźny trening” na Starcie (ADR 129).** Prośba właściciela: treningi dodatkowe, poza celem tygodnia, w osobnym polu na Starcie, z chwytliwą nazwą, także po skończonym treningu. Od siebie: taki trening zrobiony jako pierwszy nie chowa już głównego planu na dziś.

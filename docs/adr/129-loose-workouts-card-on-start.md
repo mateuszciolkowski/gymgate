@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-29
 ---
 
-# ADR 129 — Extra Workouts Have Their Own Card on Start: "Poza planem"
+# ADR 129 — Extra Workouts Have Their Own Card on Start: "Luźny trening"
 
 Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and ADR 098 (nothing is offered after today's workout).
 
@@ -15,7 +15,7 @@ Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and 
 
 ## Decision
 
-1. **A card of its own, "Poza planem",** with the line "Gdy masz ochotę na coś innego", lists the user's plans outside the weekly goal, at most three, each started with one tap. Without such plans there is no card.
+1. **A card of its own, "Luźny trening",** with the line "Wybierz, na co masz dziś ochotę", lists the user's plans outside the weekly goal, at most three, each started with one tap. Without such plans there is no card.
 2. **It stays after today's workout.** It is hidden only during a workout. The main plan is still not offered again the same day.
 3. **An extra workout is not today's training.** A workout outside the goal does not turn Start to "Trening zrobiony" or the plan's day to "Następny", unless it is of the active plan itself.
 4. **Favourites are not extras.** With an active plan they are in "Trenuj", where "Inne treningi" stays as it was. Without one, an extra stands in its card only, not in "Zacznij trening".
@@ -35,7 +35,7 @@ Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and 
 
 <!-- PL -->
 
-# ADR 129 — Treningi dodatkowe mają własną kartę na Starcie: „Poza planem”
+# ADR 129 — Treningi dodatkowe mają własną kartę na Starcie: „Luźny trening”
 
 Częściowo zastępuje ADR 125 (punkt 3 o „Trening zrobiony”, punkt 7 o Starcie) i ADR 098 (po dzisiejszym treningu nic nie jest proponowane).
 
@@ -45,7 +45,7 @@ Częściowo zastępuje ADR 125 (punkt 3 o „Trening zrobiony”, punkt 7 o Star
 
 ## Decyzja
 
-1. **Osobna karta „Poza planem”** z linią „Gdy masz ochotę na coś innego” pokazuje plany użytkownika poza celem tygodnia, najwyżej trzy, każdy zaczynany jednym dotknięciem. Bez takich planów karty nie ma.
+1. **Osobna karta „Luźny trening”** z linią „Wybierz, na co masz dziś ochotę” pokazuje plany użytkownika poza celem tygodnia, najwyżej trzy, każdy zaczynany jednym dotknięciem. Bez takich planów karty nie ma.
 2. **Zostaje po dzisiejszym treningu.** Znika tylko w trakcie treningu. Główny plan dalej nie jest tego dnia proponowany drugi raz.
 3. **Trening dodatkowy to nie dzisiejszy trening.** Trening poza celem nie zmienia Startu na „Trening zrobiony” ani dnia planu na „Następny”, chyba że jest z samego aktywnego planu.
 4. **Ulubione to nie dodatki.** Przy aktywnym planie są w „Trenuj”, gdzie „Inne treningi” zostają jak były. Bez aktywnego planu dodatek stoi tylko w swojej karcie, a nie w „Zacznij trening”.

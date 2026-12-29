@@ -26,7 +26,7 @@ export function otherPlans<G extends ShelfGroup>(groups: readonly G[], activeKey
   return [...rest.filter(isOutsideGoal), ...rest.filter((g) => !isOutsideGoal(g) && isFavoriteGroup(g))].slice(0, SHOWN_MAX);
 }
 
-/** "Poza planem" on Start (ADR 129): only plans outside the weekly goal, never the active one, at most three. */
+/** "Luźny trening" on Start (ADR 129): only plans outside the weekly goal, never the active one, at most three. */
 export const extraPlans = <G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] =>
   groups.filter((g) => g.key !== activeKey && isOutsideGoal(g)).slice(0, SHOWN_MAX);
 
@@ -46,7 +46,7 @@ export const otherWorkouts = <P extends OwnPlan>(own: readonly P[], activeKey: s
     return { ...row, sub: [row.sub, isOutsideGoal(g) && "poza celem"].filter(Boolean).join(" · ") };
   });
 
-/** The rows of "Poza planem". */
+/** The rows of "Luźny trening". */
 export const extraWorkouts = <P extends OwnPlan>(own: readonly P[], activeKey: string | null, workouts: Done) =>
   extraPlans(groupPlanDays(own), activeKey).map((g) => rowOf(g, workouts));
 

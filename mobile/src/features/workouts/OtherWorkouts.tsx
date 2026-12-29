@@ -26,15 +26,15 @@ export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }:
   );
 }
 
-/** "Poza planem" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
+/** "Luźny trening" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
 export function ExtraWorkouts({ rows, testIDPrefix, onStart }: OtherWorkoutsProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   if (rows.length === 0) return null;
   return (
     <View testID="extra-workouts" style={[styles.extra, { backgroundColor: c.surface, borderColor: c.border }]}>
-      <Text accessibilityRole="header" style={[styles.extraTitle, display(800, true), { color: c.text }]}>Poza planem</Text>
-      <Text style={[styles.extraNote, { color: c.textMuted }]}>Gdy masz ochotę na coś innego</Text>
+      <Text accessibilityRole="header" style={[styles.extraTitle, display(800, true), { color: c.text }]}>Luźny trening</Text>
+      <Text style={[styles.extraNote, { color: c.textMuted }]}>Wybierz, na co masz dziś ochotę</Text>
       <View style={styles.rows}>
         {rows.map(({ day, name, sub }) => (
           <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={false} onPress={() => onStart(day)} />

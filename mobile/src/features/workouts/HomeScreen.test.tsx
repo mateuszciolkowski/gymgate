@@ -204,11 +204,11 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
-  it("'Poza planem' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", async () => {
+  it("'Luźny trening' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", async () => {
     mockData.plans = [day("d1", "Góra", 0), plan("fav", "Ulubiony", true), { ...plan("abs", "Brzuch", false), outsideGoal: true }];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("extra-workouts")).toHaveTextContent(/^Poza planem.*Gdy masz ochotę na coś innego.*Brzuch.*1 ćw\.$/);
+    expect(screen.getByTestId("extra-workouts")).toHaveTextContent(/^Luźny trening.*Wybierz, na co masz dziś ochotę.*Brzuch.*1 ćw\.$/);
     expect(screen.getByTestId("quick-plan-abs")).toBeOnTheScreen();
     expect(screen.queryByTestId("quick-plan-fav")).toBeNull();
     await screen.unmount();

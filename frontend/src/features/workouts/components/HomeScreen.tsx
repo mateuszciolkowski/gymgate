@@ -69,7 +69,7 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
- * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then "Poza planem" (ADR 129), the
+ * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then "Luźny trening" (ADR 129), the
  * weight entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). The app's HomeScreen shows the same.
  */
 export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, coachNews }: HomeScreenProps) {

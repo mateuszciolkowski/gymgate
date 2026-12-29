@@ -245,12 +245,12 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
   });
 
-  it("'Poza planem' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", () => {
+  it("'Luźny trening' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", () => {
     auth.activePlanKey = "g";
     data.plans = [...data.plans, { ...plan("abs", "Brzuch", false), outsideGoal: true }];
     const p = renderHome();
     const card = within(screen.getByTestId("extra-workouts"));
-    expect(screen.getByTestId("extra-workouts").textContent).toMatch(/^Poza planemGdy masz ochotę na coś innego/);
+    expect(screen.getByTestId("extra-workouts").textContent).toMatch(/^Luźny treningWybierz, na co masz dziś ochotę/);
     expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Brzuch1 ćw."]);
     expect(within(screen.getByTestId("active-plan")).queryByText("Brzuch")).toBeNull();
     fireEvent.click(card.getByText("Brzuch"));
