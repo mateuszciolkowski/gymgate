@@ -74,7 +74,7 @@
   },
   {
     "id": "06ec7e10-8ac2-4291-b825-ec92589e4616",
-    "name": "Plank boczny",
+    "name": "Deska bokiem (side plank)",
     "muscleGroups": [
       "ABS",
       "OBLIQUES"
@@ -563,7 +563,7 @@
   },
   {
     "id": "2b90ac24-c32d-44f4-99b4-b8fbdc453c08",
-    "name": "Dead bug",
+    "name": "Martwy robak (dead bug)",
     "muscleGroups": [
       "ABS",
       "HIP_FLEXORS",
@@ -682,6 +682,38 @@
         "photoUrl": "exercise-photos/dumbbell-row_2d55a1a4-6500-4b80-988f-fb104ae1bb82.jpeg"
       }
     ]
+  },
+  {
+    "id": "2f011617-bee7-5bf0-a145-1c148c236d93",
+    "name": "Wspinaczka w podporze (mountain climbers)",
+    "muscleGroups": [
+      "ABS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS",
+      "SHOULDERS"
+    ],
+    "primaryMuscleGroups": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "muscles": [
+      "ABS",
+      "FRONT_DELTS",
+      "HIP_FLEXORS",
+      "OBLIQUES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "ABS",
+      "HIP_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "description": "Podpór na prostych rękach; na zmianę szybko przyciągaj kolana do klatki",
+    "creatorUserId": null,
+    "photos": []
   },
   {
     "id": "2f923c0f-f555-4aee-a55d-5b8b396ee931",
@@ -981,6 +1013,31 @@
         "photoUrl": "exercise-photos/lying-leg-raise_3c463d87-237f-580c-bbb9-89845a2e7db6-end.jpeg"
       }
     ]
+  },
+  {
+    "id": "3c690d65-4caf-5f66-a654-ff80ad4e4c21",
+    "name": "Krzesełko przy ścianie (wall sit)",
+    "muscleGroups": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "primaryMuscleGroups": [
+      "QUADS"
+    ],
+    "muscles": [
+      "GLUTES",
+      "QUADS"
+    ],
+    "primaryMuscles": [
+      "QUADS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "timed": true,
+    "description": "Plecy oparte o ścianę, kolana zgięte pod kątem prostym; trzymaj jak na krześle",
+    "creatorUserId": null,
+    "photos": []
   },
   {
     "id": "3d1e5a8d-6651-4581-b2e7-9d0b97448adc",
@@ -1792,7 +1849,7 @@
   },
   {
     "id": "708ca767-dbcc-44bf-b798-10d760f0fdef",
-    "name": "Plank",
+    "name": "Deska (plank)",
     "muscleGroups": [
       "ABS",
       "OBLIQUES"
@@ -1862,7 +1919,7 @@
   },
   {
     "id": "750b36c9-354d-40f7-81c6-75c31a929157",
-    "name": "Farmer walk",
+    "name": "Spacer farmera",
     "muscleGroups": [
       "ABS",
       "FOREARMS",
@@ -1946,7 +2003,7 @@
   },
   {
     "id": "8034089f-0867-4fae-8cbc-375452531fa0",
-    "name": "Hollow body hold",
+    "name": "Łódka na plecach (hollow hold)",
     "muscleGroups": [
       "ABS",
       "HIP_FLEXORS",
@@ -2058,6 +2115,35 @@
         "photoUrl": "exercise-photos/decline-barbell-bench-press_88bd7054-5bd7-426a-b26e-fc5d4cd7c8bf.jpeg"
       }
     ]
+  },
+  {
+    "id": "8b465f09-47a2-552f-9f98-93f832f15770",
+    "name": "Superman",
+    "muscleGroups": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscleGroups": [
+      "GLUTES",
+      "LOWER_BACK"
+    ],
+    "muscles": [
+      "GLUTES",
+      "HAMSTRINGS",
+      "LOWER_BACK"
+    ],
+    "primaryMuscles": [
+      "GLUTES",
+      "LOWER_BACK"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "timed": true,
+    "description": "Leżenie przodem; unieś proste ręce i nogi nad podłogę i trzymaj",
+    "creatorUserId": null,
+    "photos": []
   },
   {
     "id": "8bab07b5-b4ff-4571-a4c8-36710e24f69c",
@@ -2873,6 +2959,31 @@
         "photoUrl": "exercise-photos/assisted-pull-up-band_be30d020-d45d-469c-813a-1e6a016a6745.jpeg"
       }
     ]
+  },
+  {
+    "id": "bfd76f4d-5d7d-54fb-8730-d16d86240713",
+    "name": "Zwis na drążku (dead hang)",
+    "muscleGroups": [
+      "FOREARMS",
+      "LATS"
+    ],
+    "primaryMuscleGroups": [
+      "FOREARMS"
+    ],
+    "muscles": [
+      "LATS",
+      "WRIST_FLEXORS"
+    ],
+    "primaryMuscles": [
+      "WRIST_FLEXORS"
+    ],
+    "equipment": "BODYWEIGHT",
+    "familyId": null,
+    "compound": false,
+    "timed": true,
+    "description": "Zwis na wyprostowanych rękach; mocny chwyt, bez bujania",
+    "creatorUserId": null,
+    "photos": []
   },
   {
     "id": "c112422a-619e-4f96-8ec1-2849eb6f49ed",

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { exercises } from "../../../prisma/seedExercises.js";
 import { loadBuiltinSnapshot } from "../../../prisma/builtinSnapshot.js";
+import { OLD_NAMES } from "../../../scripts/rename-builtin-exercises.js";
 import { builtinEquipmentForName, NAME_OVERRIDES } from "./builtinEquipment.js";
 
 const migration = readFileSync(
@@ -80,7 +81,9 @@ describe("migration fill_builtin_exercise_equipment", () => {
     const all = pairs(migration);
     const valid = new Set<string>(Object.values(Equipment));
     for (const [id, kind] of all.filter(([key]) => isId(key!))) expect(valid.has(kind!), id).toBe(true);
-    const got = new Map(all.filter(([key]) => !isId(key!)) as [string, string][]);
+    // An applied migration keeps the names it was written with; five got Polish ones later (ADR 131).
+    const newName = new Map(loadBuiltinSnapshot()!.map((e) => [OLD_NAMES[e.id], e.name]));
+    const got = new Map(all.filter(([key]) => !isId(key!)).map(([name, kind]) => [newName.get(name!) ?? name!, kind!]));
     for (const e of exercises) {
       const kind = builtinEquipmentForName(e.name);
       if (kind) expect(got.get(e.name), e.name).toBe(kind);

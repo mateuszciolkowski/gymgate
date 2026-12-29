@@ -1,5 +1,5 @@
 {
-  "_comment": "Exercise search box: the query matches the name, another name of the exercise (aliases, #497: 'rdl', 'ohp', English names), a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, the most done first (uses: finished workouts per name, #505), then A-Z, but those whose name (or another name) holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them. tags: every built-in exercise with its English name, which must find it. moreTags: further English names and plurals, which must find it too. tagSearch: all built-ins found by another name. Another name belongs to the same exercise only, never to a similar one.",
+  "_comment": "Exercise search box: the query matches the name, another name of the exercise (aliases, #497: 'rdl', 'ohp', English names), a detailed muscle's enum value or Polish label, or its body part's label (D-18, ADR 029); rows without detailed muscles use fromLegacy(muscleGroups). ranking: the listed exercises, the most done first (uses: finished workouts per name, #505), then A-Z, but those whose name (or another name) holds the query's words come first, then those found by a primary muscle (or by a name with a typo) before those found only by a secondary one, for the query and for the muscle filter alike. The muscle filter ('muscles', a set of detailed muscles; tapping a body part selects all of its muscles) lists an exercise that has any of them. tags: every built-in exercise with its English name, which must find it. moreTags: further English names and plurals, which must find it too. tagSearch: all built-ins found by another name. Another name belongs to the same exercise only, never to a similar one. The last cases: a person's own exercise under a former name of a built-in one is still found by the new name (ADR 131).",
   "cases": [
     {
       "name": "Podciąganie",
@@ -184,6 +184,110 @@
       ],
       "query": "bicpes",
       "expected": true
+    },
+    {
+      "name": "Plank",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "deska",
+      "expected": true
+    },
+    {
+      "name": "Plank boczny",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "side plank",
+      "expected": true
+    },
+    {
+      "name": "Plank boczny",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "deska bokiem",
+      "expected": true
+    },
+    {
+      "name": "Hollow body hold",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "łódka na plecach",
+      "expected": true
+    },
+    {
+      "name": "Farmer walk",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "spacer farmera",
+      "expected": true
+    },
+    {
+      "name": "Dead bug",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "martwy robak",
+      "expected": true
+    },
+    {
+      "name": "Mountain climbers",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "wspinaczka w podporze",
+      "expected": true
+    },
+    {
+      "name": "Wall sit",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "krzesełko przy ścianie",
+      "expected": true
+    },
+    {
+      "name": "Dead hang",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "zwis na drążku",
+      "expected": true
+    },
+    {
+      "name": "Unoszenie nóg w zwisie",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "dead hang",
+      "expected": false
+    },
+    {
+      "name": "Podciąganie na drążku nachwytem",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "dead hang",
+      "expected": false
+    },
+    {
+      "name": "Deska (plank)",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "side plank",
+      "expected": false
+    },
+    {
+      "name": "Martwy ciąg klasyczny",
+      "muscleGroups": [
+        "ABS"
+      ],
+      "query": "martwy robak",
+      "expected": false
     }
   ],
   "ranking": [
@@ -563,23 +667,24 @@
     "Bayesian curl": "bayesian curl",
     "Brzuszki klasyczne": "crunch",
     "Brzuszki na ławce skośnej głową w dół": "decline sit up",
-    "Dead bug": "dead bug",
+    "Deska (plank)": "plank",
+    "Deska bokiem (side plank)": "side plank",
     "Dipy na maszynie": "machine dips",
     "Dipy na poręczach": "parallel bar dips",
     "Face pulls": "face pulls",
-    "Farmer walk": "farmers walk",
     "Francuskie wyciskanie hantli nad głowę": "dumbbell overhead triceps extension",
     "Glute bridge": "glute bridge",
     "Good morning": "good morning",
     "Hack przysiad": "hack squat",
     "Hip thrust ze sztangą": "barbell hip thrust",
-    "Hollow body hold": "hollow body hold",
     "Kickback na wyciągu": "cable kickback",
+    "Krzesełko przy ścianie (wall sit)": "wall sit",
     "Krzyżowanie linek wyciągu": "cable crossover",
     "Martwy ciąg jednonóż": "single leg deadlift",
     "Martwy ciąg klasyczny": "deadlift conventional",
     "Martwy ciąg rumuński": "romanian deadlift",
     "Martwy ciąg sumo": "sumo deadlift",
+    "Martwy robak (dead bug)": "dead bug",
     "Nordic curls": "nordic curls",
     "Nożyce": "leg scissors",
     "Odwodzenie linki wyciągu jednorącz na tył barku": "single arm cable rear delt fly",
@@ -587,8 +692,6 @@
     "Odwrotne brzuszki": "reverse crunch",
     "Pallof press na wyciągu": "pallof press",
     "Peck deck (motylek)": "peck deck",
-    "Plank": "plank",
-    "Plank boczny": "side plank",
     "Podciąganie na drążku nachwytem": "overhand pull up",
     "Podciąganie na drążku podchwytem": "chin ups",
     "Podciąganie na maszynie": "machine assisted pull up",
@@ -616,9 +719,11 @@
     "Scyzoryki": "v up",
     "Skręty tułowia na wyciągu": "cable woodchopper",
     "Skłony boczne z hantlem": "dumbbell side bend",
+    "Spacer farmera": "farmers walk",
     "Spięcia brzucha na maszynie": "ab crunch machine",
     "Spięcia brzucha na wyciągu": "cable crunch",
     "Step up": "step up",
+    "Superman": "superman",
     "Uginanie hantli młotkowe": "hammer curl",
     "Uginanie hantli na ławce skośnej": "incline dumbbell curl",
     "Uginanie hantli naprzemiennie": "alternating dumbbell curl",
@@ -644,6 +749,7 @@
     "Wiosłowanie na maszynie": "seated machine row",
     "Wiosłowanie na wyciągu dolnym": "seated cable row",
     "Wiosłowanie sztangą": "underhand barbell row",
+    "Wspinaczka w podporze (mountain climbers)": "mountain climbers",
     "Wspięcia na palce siedząc": "seated calf raise",
     "Wspięcia na palce stojąc": "standing calf raise",
     "Wyciskanie francuskie hantlem": "dumbbell french press",
@@ -667,6 +773,8 @@
     "Wznosy barków z hantlami": "dumbbell shrugs",
     "Wznosy tułowia na ławce rzymskiej": "hyperextension",
     "Zwijanie nadgarstków ze sztangą": "wrist curls",
+    "Zwis na drążku (dead hang)": "dead hang",
+    "Łódka na plecach (hollow hold)": "hollow body hold",
     "Ściąganie drążka wyciągu górnego": "lat pulldown",
     "Ściąganie drążka wyciągu wąskim chwytem": "close grip lat pulldown",
     "Ściąganie na maszynie (lat pulldown)": "machine lat pulldown"
@@ -685,9 +793,18 @@
       "decline sit ups",
       "decline crunches"
     ],
-    "Dead bug": [
-      "dead bugs",
-      "deadbugs"
+    "Deska (plank)": [
+      "planks",
+      "front plank",
+      "forearm plank",
+      "plank"
+    ],
+    "Deska bokiem (side plank)": [
+      "side planks",
+      "plank boczny",
+      "deska boczna",
+      "deska bokiem",
+      "plank bokiem"
     ],
     "Dipy na maszynie": [
       "dip machine",
@@ -702,11 +819,6 @@
       "face pull",
       "facepulls",
       "cable face pull"
-    ],
-    "Farmer walk": [
-      "farmers carry",
-      "farmer carries",
-      "loaded carry"
     ],
     "Francuskie wyciskanie hantli nad głowę": [
       "overhead triceps extensions"
@@ -725,13 +837,14 @@
       "hip thrusts",
       "hip thruster"
     ],
-    "Hollow body hold": [
-      "hollow hold",
-      "hollow body"
-    ],
     "Kickback na wyciągu": [
       "glute kickback",
       "cable glute kickbacks"
+    ],
+    "Krzesełko przy ścianie (wall sit)": [
+      "wall sits",
+      "krzesełko",
+      "krzesło przy ścianie"
     ],
     "Krzyżowanie linek wyciągu": [
       "cable crossovers",
@@ -752,6 +865,12 @@
     ],
     "Martwy ciąg sumo": [
       "sumo deadlifts"
+    ],
+    "Martwy robak (dead bug)": [
+      "dead bugs",
+      "deadbugs",
+      "dead bug",
+      "martwy robak"
     ],
     "Nordic curls": [
       "nordic hamstring curls",
@@ -780,14 +899,6 @@
       "pec deck fly",
       "pec fly",
       "chest fly machine"
-    ],
-    "Plank": [
-      "planks",
-      "front plank",
-      "forearm plank"
-    ],
-    "Plank boczny": [
-      "side planks"
     ],
     "Podciąganie na drążku nachwytem": [
       "pull ups",
@@ -901,6 +1012,15 @@
     "Skłony boczne z hantlem": [
       "side bends"
     ],
+    "Spacer farmera": [
+      "farmers carry",
+      "farmer carries",
+      "loaded carry",
+      "farmer walk",
+      "farmer walks",
+      "farmers walks",
+      "spacer farmera"
+    ],
     "Spięcia brzucha na maszynie": [
       "machine crunches",
       "ab machine"
@@ -913,6 +1033,11 @@
       "step ups",
       "box step up",
       "dumbbell step ups"
+    ],
+    "Superman": [
+      "supermans",
+      "superman hold",
+      "superman holds"
     ],
     "Uginanie hantli młotkowe": [
       "hammer curls"
@@ -1009,6 +1134,13 @@
       "barbell rows",
       "bent over rows"
     ],
+    "Wspinaczka w podporze (mountain climbers)": [
+      "mountain climber",
+      "mountain climbing",
+      "wspinaczka górska",
+      "bieg w podporze",
+      "biegi w podporze"
+    ],
     "Wspięcia na palce siedząc": [
       "seated calf raises"
     ],
@@ -1099,6 +1231,19 @@
       "barbell wrist curl",
       "forearm curls"
     ],
+    "Zwis na drążku (dead hang)": [
+      "dead hangs",
+      "deadhang",
+      "bar hang",
+      "zwis",
+      "wiszenie na drążku"
+    ],
+    "Łódka na plecach (hollow hold)": [
+      "hollow hold",
+      "hollow body",
+      "hollow body holds",
+      "łódka"
+    ],
     "Ściąganie drążka wyciągu górnego": [
       "lat pulldowns",
       "wide grip lat pulldown",
@@ -1138,8 +1283,8 @@
       "Wyciskanie sztangi wąsko na ławce płaskiej"
     ],
     "deska": [
-      "Plank",
-      "Plank boczny"
+      "Deska (plank)",
+      "Deska bokiem (side plank)"
     ],
     "szrugsy": [
       "Wznosy barków (shrugs) ze sztangą",
@@ -1172,6 +1317,39 @@
     ],
     "polsztanga": [
       "Wiosłowanie T-bar (landmine)"
+    ],
+    "plank boczny": [
+      "Deska bokiem (side plank)"
+    ],
+    "deska boczna": [
+      "Deska bokiem (side plank)"
+    ],
+    "side planks": [
+      "Deska bokiem (side plank)"
+    ],
+    "hollow body hold": [
+      "Łódka na plecach (hollow hold)"
+    ],
+    "farmer walk": [
+      "Spacer farmera"
+    ],
+    "dead bug": [
+      "Martwy robak (dead bug)"
+    ],
+    "wspinaczka górska": [
+      "Wspinaczka w podporze (mountain climbers)"
+    ],
+    "krzesełko": [
+      "Krzesełko przy ścianie (wall sit)"
+    ],
+    "wall sits": [
+      "Krzesełko przy ścianie (wall sit)"
+    ],
+    "dead hang": [
+      "Zwis na drążku (dead hang)"
+    ],
+    "superman hold": [
+      "Superman"
     ]
   }
 }

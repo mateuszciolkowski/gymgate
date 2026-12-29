@@ -198,6 +198,15 @@ const RULES: ReadonlyArray<{ all: string[]; not?: string[]; aliases: string }> =
   { all: ["zwijanie", "nadgarst"], aliases: "forearm" },
   { all: ["sciaganie", "drazka"], not: ["waskim"], aliases: "wide grip" },
   { all: ["sciaganie", "waskim"], aliases: "narrow" },
+  // The Polish names of ADR 131 and the exercises added with them.
+  { all: ["plank", "side"], aliases: "bokiem" },
+  { all: ["hollow"], aliases: "na plecach" },
+  { all: ["mountain", "climb"], aliases: "climbing wspinaczka gorska w podporze bieg biegi" },
+  { all: ["superman"], aliases: "hold" },
+  { all: ["wall", "sit"], aliases: "krzeselko krzeslo przy scianie" },
+  { all: ["krzesel", "scian"], aliases: "wall sit" },
+  { all: ["dead", "hang"], aliases: "dead hang deadhang bar zwis wiszenie na drazku" },
+  { all: ["zwis", "drazku"], not: ["unoszenie", "podcia"], aliases: "dead hang deadhang bar wiszenie" },
 ];
 
 const words = (text: string) => normalize(text).split(/[^a-z0-9]+/).filter(Boolean);

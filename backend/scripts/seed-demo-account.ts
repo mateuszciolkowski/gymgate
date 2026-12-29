@@ -97,7 +97,7 @@ const DAYS: { name: string; lifts: Lift[] }[] = [
     ],
   },
 ];
-const HOME_PLAN = { name: "Dom, bez sprzętu", exercises: ["Pompki klasyczne", "Przysiady bułgarskie", "Glute bridge", "Plank", "Dead bug"] };
+const HOME_PLAN = { name: "Dom, bez sprzętu", exercises: ["Pompki klasyczne", "Przysiady bułgarskie", "Glute bridge", "Deska (plank)", "Martwy robak (dead bug)"] };
 const PLAN_NAME = "Góra/dół 4 dni";
 const NOTES = ["Łokcie bliżej tułowia", "Następnym razem dołożyć", "Dłuższa przerwa pomogła", "Siedzisko na 4", "Czułem lewy bark, lżej na rozgrzewce", "Pełny zakres, wolno w dół"];
 /** Monday, Tuesday, Thursday, Saturday. */
