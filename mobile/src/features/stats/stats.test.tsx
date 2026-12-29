@@ -279,6 +279,7 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("exercise-time")).toHaveTextContent("ok. 6 min · 3 serie", { exact: true });
       // "Twoje ustawienia treningowe · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
       expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8-12", { exact: true });
@@ -292,6 +293,7 @@ describe("StatsExerciseScreen", () => {
       await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
       await fireEvent.press(screen.getByTestId("rep-range-save"));
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie4Własne", { exact: true });
+      expect(screen.getByTestId("exercise-time")).toHaveTextContent("ok. 8 min · 4 serie", { exact: true });
       expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10-15Własne", { exact: true });
       expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
       const stored = JSON.parse(data.get("progression") ?? "{}");

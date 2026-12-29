@@ -150,6 +150,8 @@ export interface WorkoutPlanItem {
     primaryMuscleGroups?: string[];
     muscles?: string[];
     primaryMuscles?: string[];
+    /** Stored kind (ADR 030), for the time of a day; missing on server plan rows. */
+    compound?: boolean | null;
   };
 }
 

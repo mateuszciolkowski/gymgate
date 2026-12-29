@@ -234,7 +234,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1 ćwiczenie/);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1\sćwiczenie/);
     expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull"]);
     expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("article-card"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
@@ -263,6 +263,17 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     renderHome();
     expect(screen.queryByTestId("done-today")).toBeNull();
     expect(screen.getByText("Trening w toku")).toBeTruthy();
+  });
+
+  it("says roughly how long today's day takes, nothing for an empty day (#612)", () => {
+    auth.activePlanKey = "g";
+    data.plans = [withSquat(day("a", "Nogi", 0))];
+    renderHome();
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 2\sćwiczenia · ok\.\s10\smin/);
+    cleanup();
+    data.plans = [day("a", "Nogi", 0, { items: [] })];
+    renderHome();
+    expect(screen.getByTestId("today-plan").textContent).not.toContain("ok.");
   });
 
   it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never today's day", () => {
