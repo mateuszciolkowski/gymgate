@@ -10,6 +10,7 @@ import { signAccessToken } from "./auth.service.js";
 import { ACCESS_TTL_SECONDS } from "./auth.mobile.service.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
+import { saveTimedExercise } from "../user/timedExercises.js";
 import { runInUserTx } from "../../config/txContext.js";
 import type { ChangePasswordDto, UpdateProfileDto } from "./auth.schema.js";
 
@@ -159,6 +160,7 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
   // Same merge as the sync push, under the same user-row lock (ADR 026).
   if (data.weeklyGoals !== undefined) await runInUserTx(userId, () => saveWeeklyGoals(userId, data.weeklyGoals!));
   if (data.bodyWeight !== undefined) await runInUserTx(userId, () => saveBodyWeight(userId, data.bodyWeight!));
+  if (data.exerciseTimed !== undefined) await runInUserTx(userId, () => saveTimedExercise(userId, data.exerciseTimed!));
   return withoutPassword(
     await userRepo.updateUser(userId, {
       ...(data.firstName !== undefined && { firstName: data.firstName }),

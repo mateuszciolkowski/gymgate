@@ -51,6 +51,9 @@ describe("parseSnapshot / loadBuiltinSnapshot", () => {
   it("returns null when the file does not exist", () => {
     expect(loadBuiltinSnapshot(path.join(os.tmpdir(), "nope-builtin.json"))).toBeNull();
   });
+  it("marks exactly the exercises that are timed by default (ADR 128)", () => {
+    expect(loadBuiltinSnapshot()!.filter((e) => e.timed).map((e) => e.name).sort()).toEqual(["Farmer walk", "Hollow body hold", "Plank", "Plank boczny"]);
+  });
   it("reads an existing file", () => {
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "snap-")), "s.json");
     fs.writeFileSync(f, serializeSnapshot(snapshotFromRows([row({ id: "a" })])));

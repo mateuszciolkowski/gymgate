@@ -154,6 +154,7 @@
   equipment: Equipment | null
   familyId: string | null              // same value = versions of one movement
   compound: boolean | null             // multi-joint / single-joint (ADR 030)
+  timed: boolean                       // measured in time by default (ADR 128); read only
   description: string | null
   creatorUserId: string
   createdAt: string

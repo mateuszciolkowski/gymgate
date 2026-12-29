@@ -15,6 +15,7 @@ export const findUserIds = async (id: string): Promise<string[]> => {
       UNION SELECT "userId" FROM "exercise_pending_notes" WHERE "exerciseId" = ${id}
       UNION SELECT "userId" FROM "exercise_gym_photos" WHERE "exerciseId" = ${id}
       UNION SELECT p."creatorUserId" FROM "workout_plan_items" i JOIN "workout_plans" p ON p."id" = i."planId" WHERE i."exerciseId" = ${id} OR ${id} = ANY(i."alternativeExerciseIds")
+      UNION SELECT "id" FROM "users" WHERE "timedExercises" ? ${id}
       UNION SELECT "creatorUserId" FROM "exercises" WHERE "id" = ${id}
     )`;
   return rows.map((r) => r.id);
@@ -52,6 +53,13 @@ export const movePhotos = async (fromId: string, intoId: string) => {
   if ((await db().exercisePhoto.count({ where: { exerciseId: intoId } })) > 0) return;
   await db().exercisePhoto.updateMany({ where: { exerciseId: fromId }, data: { exerciseId: intoId } });
   await db().exercisePhotoFile.updateMany({ where: { exerciseId: fromId }, data: { exerciseId: intoId } });
+};
+
+/** The measure people chose (ADR 128); what they chose for the right exercise wins. */
+export const moveTimed = async (fromId: string, intoId: string) => {
+  await db().$executeRaw`
+    UPDATE "users" SET "timedExercises" = jsonb_build_object(${intoId}::text, "timedExercises" -> ${fromId}::text) || ("timedExercises" - ${fromId}::text)
+    WHERE "timedExercises" ? ${fromId}`;
 };
 
 /** Items of every plan that names the exercise, also as an alternative. */

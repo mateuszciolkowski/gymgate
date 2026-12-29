@@ -22,6 +22,7 @@ async function main() {
       equipment: true,
       familyId: true,
       compound: true,
+      timed: true,
       description: true,
       creatorUserId: true,
       photos: { select: { id: true, photoStage: true, photoUrl: true } },

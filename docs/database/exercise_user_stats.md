@@ -22,6 +22,7 @@ Purpose: One row is the cached statistics of one user for one exercise. Written 
 
 - `userId` with `exerciseId` is unique (unique index).
 - Never updated incrementally: rebuilt in full after a workout is completed or deleted, or a set of a completed workout is edited (`docs/adr/005-stats-rebuild.md`): application code.
+- Timed sets (ADR 128) give no weight or repetitions; `totalWorkouts` and `lastWorkoutDate` count their workouts. With only timed sets the weights and repetitions are 0.
 - Deleted together with the user or with the exercise (`onDelete: Cascade`).
 - Not in the sync log: the table has no trigger; the native app computes the same numbers locally (`mobile/src/domain/stats.ts`).
 
@@ -53,5 +54,6 @@ Cel: Jeden wiersz to zapamiętane statystyki jednego użytkownika dla jednego ć
 
 - `userId` razem z `exerciseId` jest unikalne (indeks unikalny).
 - Nigdy nie jest aktualizowana przyrostowo: przebudowywana w całości po zakończeniu albo usunięciu treningu, albo po edycji serii w zakończonym treningu (`docs/adr/005-stats-rebuild.md`): kod aplikacji.
+- Serie na czas (ADR 128) nie dają ciężaru ani powtórzeń; `totalWorkouts` i `lastWorkoutDate` liczą ich treningi. Przy samych seriach na czas ciężary i powtórzenia to 0.
 - Usuwane razem z użytkownikiem albo z ćwiczeniem (`onDelete: Cascade`).
 - Nie trafia do sync logu: tabela nie ma wyzwalacza; aplikacja natywna liczy te same wartości lokalnie (`mobile/src/domain/stats.ts`).
