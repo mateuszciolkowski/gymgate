@@ -1,9 +1,9 @@
-// End-of-rest beep (#339 follow-up), generated with the Web Audio API: no audio file, no dependency.
+// End-of-countdown beep (#339 follow-up; rest and the timer of #607), generated with the Web Audio API: no audio file, no dependency.
 // The app has no audio module (mobile/docs/DECYZJE.md), so this is PWA-only and not a parity fixture.
 
 export const REST_SOUND_STORAGE_KEY = "gymgate-rest-sound";
 
-/** The sound is on unless the device says "0" (it only matters while the timer itself is on). */
+/** The sound is on unless the device says "0". */
 export const parseRestSound = (raw: string | null): boolean => raw !== "0";
 
 type AudioCtor = typeof AudioContext;

@@ -4,6 +4,7 @@ import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/querie
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
 import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
+import { useTimerOfWorkout } from "@/features/workouts/customTimerStore";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
 import { useCoachNews, useIsCoach } from "@/features/coach";
@@ -46,6 +47,7 @@ function Shell() {
   const segments = useSegments() as string[];
   const pathname = usePathname();
   useLiveActivity();
+  useTimerOfWorkout();
   useCoachNews(!!active);
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
   useShake(() => setFeedbackScreen((segments[1] === "(tabs)" ? segments[2] : segments[1]) ?? ""), feedbackScreen === null);

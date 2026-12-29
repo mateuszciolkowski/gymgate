@@ -6,6 +6,7 @@ import type { WorkoutItem } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { useCustomTimer } from "./customTimerStore";
 import { useRestOffer, useRestTimer } from "./restTimerStore";
 
 interface Props {
@@ -99,8 +100,8 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: Props) {
   );
 }
 
-/** Room under the buttons for what floats above the action bar: the rest countdown, or the offer to turn it on. */
-const REST_ROOM = 60;
+/** Room under the exercise for what floats above the action bar: a countdown (rest and timer, one above the other), or the offer to turn the rest on. */
+const CHIP_ROOM = 60;
 const REST_OFFER_ROOM = 160;
 
 /**
@@ -110,10 +111,12 @@ const REST_OFFER_ROOM = 160;
 export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
   const resting = useRestTimer();
   const offered = useRestOffer();
+  const timer = useCustomTimer();
+  const room = (resting ? CHIP_ROOM : offered ? REST_OFFER_ROOM : 0) + (timer ? CHIP_ROOM : 0);
   const c = useTheme().theme.colors;
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
-  if (at < 0 || tabs.length < 2) return null;
+  if (at < 0 || tabs.length < 2) return <View style={{ height: room }} />;
   const step = (next: boolean) => {
     const tab = tabs[next ? at + 1 : at - 1];
     if (!tab) return <View style={styles.half} />;
@@ -149,7 +152,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
     );
   };
   return (
-    <View testID="workout-steps" style={[styles.steps, { marginBottom: resting ? REST_ROOM : offered ? REST_OFFER_ROOM : 0 }]}>
+    <View testID="workout-steps" style={[styles.steps, { marginBottom: room }]}>
       {step(false)}
       {step(true)}
     </View>

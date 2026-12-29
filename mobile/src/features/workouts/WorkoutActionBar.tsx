@@ -4,13 +4,14 @@ import { useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon, tourTarget } from "@/ui";
+import { CustomTimerChip } from "./CustomTimerChip";
 import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
 
 interface Props {
   isCompleted: boolean;
   editMode: boolean;
-  /** Active workout: the rest timer (#339) shows above the bar for this workout. */
+  /** Active workout: the rest timer (#339) and the user's own (#607) show above the bar for this workout. */
   workoutId?: string;
   /** Every exercise has its planned sets: "Zakończ trening" becomes the main action (ADR 076). */
   allDone?: boolean;
@@ -48,6 +49,7 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, allDone = f
   if (keyboard) return null;
   return (
     <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}>
+      {workoutId ? <CustomTimerChip workoutId={workoutId} /> : null}
       {workoutId ? <RestOfferBar workoutId={workoutId} /> : null}
       {workoutId ? <RestTimerChip workoutId={workoutId} /> : null}
       <View

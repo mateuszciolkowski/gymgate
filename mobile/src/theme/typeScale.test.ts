@@ -32,6 +32,7 @@ const CAPPED = [
   "EmptyExercisesModal", "ExercisePhotoButton", "NumPad", "PlanBanner", "PlanChecklistModal", "SetEditor",
   "StepField", "SetChoiceRow", "UndoToast", "WorkoutActionBar", "WorkoutEditModal", "WorkoutExerciseList",
   "WorkoutNotesModal", "WorkoutSummaryCard", "WorkoutSummaryModal", "ActiveWorkoutBar", "WorkoutTopBar",
+  "CountdownChip", "CustomTimerSheet",
 ];
 
 function luminance(hex: string) {

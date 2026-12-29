@@ -67,6 +67,7 @@ vi.mock("@/components", () => ({
   SideNavigation: ({ onNavigate }: { onNavigate: (tab: string) => void }) => <aside data-testid="side"><button onClick={() => onNavigate("trainings")}>side history</button><button onClick={() => onNavigate("plans")}>side plans</button></aside>,
 }));
 vi.mock("@/features/workouts", () => ({
+  useTimerOfWorkout: () => undefined,
   HomeScreen: stub("home", (p) => p.coachNews as unknown as ReactNode),
   TrainingsScreen: stub("trainings", (p) => (
     <>
