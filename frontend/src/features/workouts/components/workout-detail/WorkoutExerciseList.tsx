@@ -26,6 +26,11 @@ interface WorkoutExerciseListProps {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** Exercises measured in time, with the timed sets of the last workout and the records (#591). */
+  timedExerciseIds?: ReadonlySet<string>;
+  previousTimesByExerciseId?: Map<string, NonNullable<CardProps["previousTimes"]>>;
+  timesByExerciseId?: Map<string, { best: NonNullable<CardProps["bestTime"]> }>;
+  onSetTimed?: CardProps["onSetTimed"];
   /** Machine of each machine-type item, by item id (#304). */
   machineByItemId?: Map<string, NonNullable<CardProps["machine"]>>;
   /** Plan swap choices per exercise id (#295); empty without a plan. */
@@ -66,6 +71,10 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  timedExerciseIds,
+  previousTimesByExerciseId,
+  timesByExerciseId,
+  onSetTimed,
   machineByItemId,
   swapOptionsByExerciseId,
   onSwapExercise,
@@ -114,6 +123,10 @@ export function WorkoutExerciseList({
           lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
           lastExerciseNote={item.previousNote ?? undefined}
           previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+          timed={timedExerciseIds?.has(item.exerciseId)}
+          previousTimes={previousTimesByExerciseId?.get(item.exerciseId)}
+          bestTime={timesByExerciseId?.get(item.exerciseId)?.best}
+          onSetTimed={onSetTimed}
           history={historyByExerciseId?.get(item.exerciseId)}
           machine={machineByItemId?.get(item.id)}
           gymId={gymId}

@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type ComponentRef } from "rea
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
+import { pressTimeKey, secondsToDigits, stepTime, TIME_STEP, timeDigits, timeFieldError, timeFieldSeconds, timeFieldText } from "@/domain/setCount";
 import { emptyWeightError, validateSet, ValidationError } from "@/domain/validation";
 import { fonts, typeScale, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button } from "@/ui";
@@ -25,6 +26,8 @@ interface SetEditorProps {
   testIDPrefix: string;
   /** Bodyweight exercise (ADR 039): the weight is the added load. */
   bodyweight?: boolean;
+  /** A set done for time (#591): seconds in the place of repetitions, in `initialReps` and `onConfirm`; the weight may stay empty. */
+  timed?: boolean;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
   /** "kg | lb" in the panel; without it there is no switch. */
@@ -45,6 +48,7 @@ export function SetEditor({
   initialReps,
   testIDPrefix,
   bodyweight = false,
+  timed = false,
   unit = "kg",
   onUnitChange,
   onDelete,
@@ -62,10 +66,12 @@ export function SetEditor({
     setShownUnit(unit);
     if (weight.trim() !== "" && origin !== "typed") setWeight(inUnit(origin === "given" ? initialWeight : String(toKg(Number(weight), shownUnit)), unit));
   }
-  const [reps, setReps] = useState(initialReps);
+  // Seconds are kept as the digits typed: "130" is 1:30.
+  const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(initialReps)) : initialReps));
+  const shownReps = timed ? timeFieldText(reps) : reps;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
-  const [active, setActive] = useState<Field>("weight");
+  const [active, setActive] = useState<Field>(timed ? "reps" : "weight");
   // The value is selected on entry, so the first key replaces it.
   const [selected, setSelected] = useState(true);
   const row = useRef<ComponentRef<typeof View>>(null);
@@ -75,7 +81,13 @@ export function SetEditor({
   const id = useId();
 
   // State keeps a dot (as the API does), the field shows a comma.
+  const changeTime = (digits: string) => {
+    setReps(digits);
+    setSelected(false);
+    setError(null);
+  };
   const change = (field: Field, text: string) => {
+    if (timed && field === "reps") return changeTime(timeDigits(text));
     const shown = text.replace(".", ",");
     if (!isTypedSetValue(shown, field === "weight")) return;
     (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
@@ -85,6 +97,7 @@ export function SetEditor({
   };
 
   const press = (key: string) => {
+    if (timed && active === "reps") return changeTime(pressTimeKey(reps, key, selected));
     const text = (active === "weight" ? weight : reps).replace(".", ",");
     const next = pressPadKey(text, key, selected ? 0 : text.length, text.length, active === "weight");
     if (next) change(active, next.text);
@@ -104,25 +117,28 @@ export function SetEditor({
   });
 
   const confirm = () => {
-    const missing = emptyWeightError(weight, bodyweight);
+    const missing = emptyWeightError(weight, bodyweight || timed);
     if (missing) {
       setError(missing);
       weightInput.current?.focus();
       return;
     }
     const w = parseWeight(weight);
-    const r = reps.trim() === "" ? NaN : Number(reps);
+    const r = timed ? timeFieldSeconds(reps) : reps.trim() === "" ? NaN : Number(reps);
     try {
-      validateSet(w, r);
+      validateSet(w, timed ? 1 : r);
     } catch (e) {
       setError(
         e instanceof ValidationError ? e.message : "Wpisz ciężar od 0 do 9999,99 kg i co najmniej 1 powtórzenie",
       );
       return;
     }
+    const badTime = timed && timeFieldError(reps);
+    if (badTime) return setError(badTime);
     onConfirm(origin === "given" ? parseWeight(initialWeight) : toKg(w, unit), r);
   };
 
+  const repsLabel = timed ? "Czas (min:s)" : "Powtórzenia";
   const weightLabel = bodyweight ? `+ obciążenie (${unit})` : `Ciężar (${unit})`;
   const input = [
     styles.input,
@@ -169,31 +185,32 @@ export function SetEditor({
             {...fieldProps("weight", weight.length)}
             value={weight.replace(".", ",")}
             keyboardType="decimal-pad"
-            placeholder={bodyweight ? "0" : "?"}
+            placeholder={bodyweight || timed ? "0" : "?"}
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
             style={input}
           />
         </StepField>
         <StepField
-          label="Powtórzenia"
-          what="powtórzenia"
-          step={1}
+          label={repsLabel}
+          what={timed ? "czas" : "powtórzenia"}
+          step={timed ? TIME_STEP : 1}
+          unit={timed ? " s" : ""}
           testID={`${testIDPrefix}-reps-step`}
           active={active === "reps"}
           onStep={(d) => {
-            setReps((v) => String(stepSetValue(v, d, 1)));
+            setReps((v) => (timed ? stepTime(v, d) : String(stepSetValue(v, d, 1))));
             setError(null);
           }}
         >
           <TextInput
             maxFontSizeMultiplier={1}
-            accessibilityLabel="Powtórzenia"
+            accessibilityLabel={repsLabel}
             testID={`${testIDPrefix}-reps`}
-            {...fieldProps("reps", reps.length)}
-            value={reps}
+            {...fieldProps("reps", shownReps.length)}
+            value={shownReps}
             keyboardType="number-pad"
-            placeholder="1"
+            placeholder={timed ? "0:00" : "1"}
             placeholderTextColor={c.textMuted}
             selectionColor={c.a1}
             style={input}
@@ -232,9 +249,13 @@ export function SetEditor({
         style={[styles.row, { backgroundColor: c.recordBg }]}
       >
         <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowTitle, { color: c.a2 }]}>Seria {setNumber}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowUnit, { color: c.textMuted }]}>{unit} ×</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{reps.trim() === "" ? "?" : reps}</Text>
+        {!timed || Number(weight) > 0 ? (
+          <>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowUnit, { color: c.textMuted }]}>{`${unit} ${timed ? "·" : "×"}`}</Text>
+          </>
+        ) : null}
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{shownReps.trim() || "?"}</Text>
       </View>
       {host ? null : panel}
     </>

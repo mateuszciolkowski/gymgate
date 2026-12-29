@@ -37,6 +37,10 @@ interface Props {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** Timed sets of the last workout and the records (#591). */
+  previousTimesByExerciseId?: Map<string, NonNullable<ItemCardProps["previousTimes"]>>;
+  timesByExerciseId?: Map<string, { best: NonNullable<ItemCardProps["bestTime"]> }>;
+  onSetTimed?: ItemCardProps["onSetTimed"];
   bodyKg?: ItemCardProps["bodyKg"];
   gymId?: ItemCardProps["gymId"];
   /** Machine of each machine-type item (#304). */
@@ -77,6 +81,9 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  previousTimesByExerciseId,
+  timesByExerciseId,
+  onSetTimed,
   bodyKg,
   gymId,
   machineByItemId,
@@ -161,6 +168,9 @@ export function WorkoutExerciseList({
                     stats={stats.get(item.exerciseId)}
                     lastSetsSummary={latestSetsByExerciseId.get(item.exerciseId)}
                     previousSets={previousSetsByExerciseId.get(item.exerciseId)}
+                    previousTimes={previousTimesByExerciseId?.get(item.exerciseId)}
+                    bestTime={timesByExerciseId?.get(item.exerciseId)?.best}
+                    onSetTimed={onSetTimed}
                     history={historyByExerciseId?.get(item.exerciseId)}
                     bodyKg={bodyKg}
                     gymId={gymId}

@@ -59,7 +59,7 @@ const newDay = (name: string): { key: string; draft: PlanDraft } => ({ key: `new
  */
 export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWorkout }: PlanWorkspaceProps) {
   const { plans, exercises, stats, workouts, createPlan, updatePlan, deletePlan, createPlanVersion, createExercise } = useData();
-  const { user } = useAuth();
+  const { user, saveExerciseTimed } = useAuth();
   const isAdmin = !!user?.isAdmin;
   const unit = useStatsUnit();
   const programId = "programId" in target ? target.programId : null;
@@ -392,13 +392,13 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
                 const ex = byId.get(id);
                 if (!ex) return {};
                 const range = exerciseRepRange(ex, settings);
-                const text = `${exerciseTargetSets(id, settings).sets} × ${range.repMin}-${range.repMax}`;
+                const text = `${exerciseTargetSets(id, settings).sets} × ${ex.timed ? "czas" : `${range.repMin}-${range.repMax}`}`;
                 return {
                   note: lastResult(id),
                   action: (
                     <button
                       type="button"
-                      aria-label={`Serie i powtórzenia: ${text}, zmień`}
+                      aria-label={`Serie i ${ex.timed ? "czas" : "powtórzenia"}: ${text}, zmień`}
                       onClick={() => setRangeFor(id)}
                       className="hit-44 shrink-0 min-w-[84px] text-center px-2 py-1.5 rounded-lg text-[14px] font-bold num-tabular whitespace-nowrap cursor-pointer"
                       style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
@@ -478,6 +478,8 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
             initialSets={exerciseTargetSets(rangeExercise.id, settings).sets}
             fallbackSets={settings.defaultSets}
             suggests={settings.enabled ? suggestsFor(rangeExercise.id, settings) : null}
+            timed={rangeExercise.timed}
+            onSetTimed={(timed) => void saveExerciseTimed(rangeExercise.id, timed).catch(() => showToast("Nie udało się zapisać zmian"))}
             onClose={() => setRangeFor(null)}
             onSave={(next, sets, suggests) => {
               saveExerciseSuggests(rangeExercise.id, suggests);

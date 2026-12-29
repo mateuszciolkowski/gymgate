@@ -394,4 +394,25 @@ describe("AuthContext body weight (ADR 038)", () => {
     });
     expect(result.current.user?.bodyWeights).toEqual([{ date: "2026-12-10", kg: 80 }]);
   });
+
+  it("keeps the measure of an exercise the server took, and puts it back when it did not (#591)", async () => {
+    seedLog();
+    let refuse = false;
+    let patch: unknown = null;
+    stubFetch(async (_url, init) => {
+      if (init?.method !== "PATCH") return response(200, JSON.stringify({ success: true, data: withLog }));
+      if (refuse) throw new TypeError("Failed to fetch");
+      patch = JSON.parse(String(init.body));
+      return response(200, JSON.stringify({ success: true, data: { ...withLog, timedExercises: { plank: true } } }));
+    });
+    const { result } = await renderAuth();
+    await act(() => result.current.saveExerciseTimed("plank", true));
+    expect(patch).toEqual({ exerciseTimed: { exerciseId: "plank", timed: true } });
+    refuse = true;
+    await act(async () => {
+      await expect(result.current.saveExerciseTimed("plank", false)).rejects.toThrow();
+      await expect(result.current.saveExerciseTimed("bench", true)).rejects.toThrow();
+    });
+    expect(result.current.user?.timedExercises).toEqual({ plank: true });
+  });
 });

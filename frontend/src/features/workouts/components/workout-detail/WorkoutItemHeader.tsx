@@ -43,6 +43,9 @@ interface WorkoutItemHeaderProps {
   onOpenSuperset?: () => void;
   /** "Rozłącz superserię" in the menu; undefined hides the entry. */
   onUnlinkSuperset?: () => void;
+  /** Measured in time (#591); the switch in the menu says what a tap changes. */
+  timed?: boolean;
+  onToggleTimed?: () => void;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
 }
@@ -79,6 +82,8 @@ export function WorkoutItemHeader({
   onTab,
   onOpenSuperset,
   onUnlinkSuperset,
+  timed = false,
+  onToggleTimed,
   unit,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
@@ -193,6 +198,11 @@ export function WorkoutItemHeader({
                 <span>Wybierz maszynę</span>
                 {machineLabel && <span className="text-[12px] font-medium opacity-70">{machineLabel}</span>}
               </span>
+            </Button>
+          )}
+          {onToggleTimed && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)}>
+              {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
             </Button>
           )}
           {canEdit && onOpenSuperset && (

@@ -13,6 +13,10 @@ interface RepRangeModalProps {
   fallbackSets: number;
   /** Whether this exercise gets suggestions (ADR 114); null = they are off for every exercise, so nothing is asked here. */
   suggests: boolean | null;
+  /** Measured in time (#591): no rep range and no suggestions then. */
+  timed?: boolean;
+  /** Called on "Zapisz" when the choice between time and repetitions changed. */
+  onSetTimed: (timed: boolean) => void;
   /** null = use the default again (each one separately). */
   onSave: (range: RepRange | null, sets: number | null, suggests: boolean) => void;
   onClose: () => void;
@@ -25,21 +29,24 @@ const inputStyle = {
 };
 
 /** "Serie i powtórzenia" of one exercise (#137; app RepRangeModal): the assistant suggests within it. */
-export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, suggests, onSave, onClose }: RepRangeModalProps) {
+export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, suggests, timed = false, onSetTimed, onSave, onClose }: RepRangeModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
   const [on, setOn] = useState(suggests ?? true);
+  const [inTime, setInTime] = useState(timed);
   const [error, setError] = useState<string | null>(null);
-  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true }, { repMin, repMax, sets, on });
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true, inTime: timed }, { repMin, repMax, sets, on, inTime });
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
-    const next = { repMin: Number(repMin), repMax: Number(repMax) };
+    // A range that is not on the screen stays as it was.
+    const next = inTime ? initial : { repMin: Number(repMin), repMax: Number(repMax) };
     if (!isValidRepRange(next)) {
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
     }
+    if (inTime !== timed) onSetTimed(inTime);
     onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === fallbackSets ? null : sets, on);
   };
 
@@ -68,13 +75,25 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, su
       onClose={onClose}
       dirty={isDirty}
       onSave={() => submit()}
-      title="Serie i powtórzenia"
-      subtitle="Według nich działają sugestie"
+      title={inTime ? "Serie i czas" : "Serie i powtórzenia"}
+      subtitle={inTime ? undefined : "Według nich działają sugestie"}
       maxWidth="md"
     >
       <form onSubmit={submit} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
+            Co zapisujesz w serii
+          </span>
+          <div role="group" aria-label="Co zapisujesz w serii" className="gg-tabs flex">
+            {([[false, "Powtórzenia"], [true, "Czas"]] as const).map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={inTime === value} onClick={() => setInTime(value)} className="gg-tab flex-1 min-h-11 px-2 text-[14px] font-bold cursor-pointer transition-all">
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
         <p className="text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-          Domyślnie: {fallbackSets} {setsWord(fallbackSets)} × {fallback.repMin}-{fallback.repMax} powt.
+          Domyślnie: {fallbackSets} {setsWord(fallbackSets)}{!inTime && ` × ${fallback.repMin}-${fallback.repMax} powt.`}
         </p>
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
@@ -92,16 +111,18 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, su
             </Button>
           </div>
         </div>
-        <div className="flex items-end gap-3">
-          {field("Od (powt.)", repMin, setRepMin)}
-          {field("Do (powt.)", repMax, setRepMax)}
-        </div>
+        {!inTime && (
+          <div className="flex items-end gap-3">
+            {field("Od (powt.)", repMin, setRepMin)}
+            {field("Do (powt.)", repMax, setRepMax)}
+          </div>
+        )}
         {error && (
           <p role="alert" className="text-[13px]" style={{ color: "var(--gg-error)" }}>
             {error}
           </p>
         )}
-        {suggests !== null && <Switch checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
+        {suggests !== null && !inTime && <Switch checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
         <div className="flex gap-2.5">
           <Button type="button" variant="secondary" fullWidth onClick={() => onSave(null, null, true)}>
             Domyślny

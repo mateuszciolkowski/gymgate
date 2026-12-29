@@ -59,6 +59,8 @@ interface AuthContextType {
    * day is put back when the request fails; the error is rethrown for the caller's retry toast.
    */
   saveBodyWeight: (change: { date: string; kg: number | null }) => Promise<void>;
+  /** Measures an exercise in time or in repetitions for this person (ADR 128). Optimistic like saveBodyWeight. */
+  saveExerciseTimed: (exerciseId: string, timed: boolean) => Promise<void>;
   /** Sets the active plan (null clears it). Optimistic like saveBodyWeight: put back and rethrown when the request fails. */
   setActivePlanKey: (key: string | null) => Promise<void>;
   /** Changes the password; this session continues on the token the server returns. */
@@ -292,6 +294,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const changeTimedExercises = (change: (own: Record<string, boolean>) => Record<string, boolean>) =>
+    setUser((current) => {
+      if (!current) return current;
+      const next = { ...current, timedExercises: change({ ...current.timedExercises }) };
+      localStorage.setItem(USER_KEY, JSON.stringify(next));
+      return next;
+    });
+
+  const saveExerciseTimed = async (exerciseId: string, timed: boolean) => {
+    const previous = user?.timedExercises?.[exerciseId];
+    changeTimedExercises((own) => ({ ...own, [exerciseId]: timed }));
+    try {
+      const fresh = await accountRequest<User>("/me", "PATCH", { exerciseTimed: { exerciseId, timed } });
+      localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+      setUser(fresh);
+    } catch (error) {
+      changeTimedExercises((own) => {
+        if (previous === undefined) delete own[exerciseId];
+        else own[exerciseId] = previous;
+        return own;
+      });
+      throw error;
+    }
+  };
+
   const changeActivePlanKey = (activePlanKey: string | null) =>
     setUser((current) => {
       if (!current) return current;
@@ -334,6 +361,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         logout,
         refreshUser,
         saveBodyWeight,
+        saveExerciseTimed,
         setActivePlanKey,
         changePassword,
         deleteAccount,

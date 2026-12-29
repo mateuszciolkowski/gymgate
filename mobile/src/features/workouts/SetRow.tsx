@@ -29,7 +29,7 @@ export function SetRow({
   /** How this machine is measured (ADR 085); the set itself is in kg. */
   unit?: WeightUnit;
   onUnitChange?: (unit: WeightUnit) => void;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
   onDelete: (id: string) => void;
 }) {
   const { theme, display } = useTheme();
@@ -42,7 +42,8 @@ export function SetRow({
       <SetEditor
         setNumber={position}
         initialWeight={set.weight}
-        initialReps={String(set.repetitions)}
+        timed={timed}
+        initialReps={String(timed ? set.durationSeconds : set.repetitions)}
         testIDPrefix={`set-${position}`}
         bodyweight={bodyweight}
         unit={unit}
@@ -52,11 +53,12 @@ export function SetRow({
           onDelete(set.id);
         }}
         onCancel={() => setEditing(false)}
-        onConfirm={(weight, repetitions) => {
-          // Only what changed; no write at all when nothing did (PWA).
+        onConfirm={(weight, value) => {
+          // Only what changed; no write at all when nothing did (PWA). An edit keeps the kind of the set (ADR 128).
           const patch = {
             ...(weight !== Number(set.weight) && { weight }),
-            ...(repetitions !== set.repetitions && { repetitions }),
+            ...(timed && value !== set.durationSeconds && { durationSeconds: value }),
+            ...(!timed && value !== set.repetitions && { repetitions: value }),
           };
           if (Object.keys(patch).length > 0) onSave(set.id, patch);
           setEditing(false);
@@ -91,7 +93,6 @@ export function SetRow({
           accessibilityRole="button"
           accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
           testID={`set-edit-${position}`}
-          disabled={timed}
           onPress={() => setEditing(true)}
           style={styles.line}
         >

@@ -11,7 +11,7 @@ const REPEAT_MS = 100;
 const MAX_REPEATS = 30;
 
 /** A tap fires once; holding fires again every 100 ms after 400 ms (#207, PWA StepField). Any end of the touch stops it. */
-function HoldButton({ label, text, testID, onFire }: { label: string; text: string; testID: string; onFire: () => void }) {
+export function HoldButton({ label, text, testID, onFire }: { label: string; text: string; testID: string; onFire: () => void }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);

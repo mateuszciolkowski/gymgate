@@ -3,6 +3,7 @@ import type { Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGymMachines } from "@/utils/gymMachines";
 import { useGyms } from "@/utils/gyms";
+import { timedStats } from "@/utils/timedSets";
 import { computePreviousSets } from "@/utils/previousSets";
 import { exerciseHistory } from "@/utils/progression";
 import { loadWeightStep } from "@/utils/progressionStore";
@@ -22,15 +23,16 @@ export function useWorkoutHistory(workouts: Workout[], workoutId: string, workou
     if (workout.gymId && workout.gymName && !gymNames[workout.gymId]) gymNames[workout.gymId] = workout.gymName;
     return machineContext({ workout, workouts, machines, gymNames, defaultGymId, step: loadWeightStep(), now: new Date().toISOString() });
   }, [workout, workouts, machines, gyms, defaultGymId]);
-  const { latestSetsByExerciseId, previousSetsByExerciseId } = useMemo(
+  const { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId } = useMemo(
     () => computePreviousSets(workouts, workoutId, machine?.setupOf, machine?.currentSetupOf),
     [workouts, workoutId, machine],
   );
+  const timesByExerciseId = useMemo(() => timedStats(workouts), [workouts]);
   const draftDate = workout?.status === "DRAFT" ? workout.workoutDate : null;
   const historyByExerciseId = useMemo(
     () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }, machine?.setupOf, machine?.currentSetupOf, machine?.elsewhereOf) : null),
     [workouts, workoutId, draftDate, machine],
   );
   const machineByItemId = machine?.items ?? new Map<string, ItemMachineView>();
-  return { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId, gymId: machine?.gymId ?? null };
+  return { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, machineByItemId, gymId: machine?.gymId ?? null };
 }

@@ -35,6 +35,8 @@ export function WorkoutItemHeader({
   onTab,
   onLinkSuperset,
   onUnlink,
+  timed = false,
+  onToggleTimed,
   unit,
 }: {
   item: WorkoutItem;
@@ -68,6 +70,9 @@ export function WorkoutItemHeader({
   onLinkSuperset?: () => void;
   /** "Rozłącz superserię": set only for an exercise in a pair. */
   onUnlink?: () => void;
+  /** Measured in time (#591); the switch in the menu says what a tap changes. */
+  timed?: boolean;
+  onToggleTimed?: () => void;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
 }) {
@@ -207,6 +212,11 @@ export function WorkoutItemHeader({
               onPress={() => openAfterClose(onOpenMachine)}
             >
               {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
+            </Button>
+          ) : null}
+          {onToggleTimed ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
+              {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
             </Button>
           ) : null}
           {canEdit && onLinkSuperset ? (

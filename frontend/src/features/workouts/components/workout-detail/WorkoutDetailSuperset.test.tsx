@@ -29,6 +29,7 @@ const planItem = (exerciseId: string, order: number, supersetGroup: string | nul
 const pushPlan = { id: "p1", name: "Push", creatorUserId: "1", isPublic: false, isFavorite: false, createdAt: "", updatedAt: "", items: [planItem("bench", 1, "gp"), planItem("fly", 2, "gp"), planItem("squat", 3, null)] };
 const otherPlan = { ...pushPlan, id: "p2", name: "Nogi", items: [{ ...planItem("squat", 1, null), planId: "p2" }] };
 
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null, saveExerciseTimed: vi.fn() }) }));
 vi.mock("@/contexts/data", () => ({
   WorkoutNotFoundError: fake.NotFound,
   useData: () => ({

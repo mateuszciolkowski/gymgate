@@ -56,6 +56,7 @@ import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistor
 import { parseWeightStep, pressPadKey, stepSetValue, WEIGHT_STEPS } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
 import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, parseStoredTimer, parseTimerInput, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest, TIMER_PRESET_MINUTES } from "./restTimer";
+import { countedSeconds, countView, firstGoal, goalFieldError, MIN_GOAL_SECONDS, parseStoredSetCount, pressTimeKey, secondsToDigits, stepTime, timeFieldError, timeFieldSeconds, timeFieldText } from "./setCount";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
@@ -736,6 +737,26 @@ describe("shared parity fixtures", () => {
     expect(exerciseSeconds({ id: "plank", muscleGroups: ["ABS"], timed: true }, { defaultSets: 3, sets: {} })).toBe(f.planSeconds);
     const card = summaryStats(f.workouts, new Date("2026-12-10T12:00:00Z"), { goals: [], timeZone: f.timeZone, bodyWeights: [] });
     expect([card.lastRecord.value, card.recordsThisMonth.value]).toEqual([f.lastRecord, f.recordsThisMonth]);
+  });
+
+  it("setCount", () => {
+    const f = fixture("setCount");
+    for (const c of f.stored) expect([c.raw, parseStoredSetCount(c.raw)]).toEqual([c.raw, c.expected]);
+    for (const c of f.view) {
+      const count = { workoutId: "w", exerciseId: "x", startedAt: 1_000_000, goal: c.goal, weight: 0 };
+      const { fill, ...view } = countView(count, 1_000_000 + c.ms);
+      expect([c.ms, { ...view, fill: Math.round(fill * 1e4) / 1e4 }]).toEqual([c.ms, c.expected]);
+      expect([c.ms, countedSeconds(count, 1_000_000 + c.ms)]).toEqual([c.ms, c.seconds]);
+    }
+    for (const c of f.typed) {
+      const digits = c.keys.reduce((d: string, key: string) => pressTimeKey(d, key, false), "");
+      expect([c.keys, timeFieldText(digits), timeFieldSeconds(digits), timeFieldError(digits)]).toEqual([c.keys, c.text, c.seconds, c.error]);
+    }
+    expect(timeFieldText(pressTimeKey(secondsToDigits(f.replaced.from), f.replaced.key, true))).toBe(f.replaced.text);
+    for (const c of f.step) expect(timeFieldText(stepTime(secondsToDigits(c.from), c.delta))).toBe(c.text);
+    for (const c of f.firstGoal) expect([c.last, firstGoal(c.last)]).toEqual([c.last, c.expected]);
+    for (const c of f.goalStep) expect([c.from, timeFieldText(stepTime(secondsToDigits(c.from), c.delta, MIN_GOAL_SECONDS))]).toEqual([c.from, c.text]);
+    for (const c of f.goalError) expect([c.digits, goalFieldError(c.digits)]).toEqual([c.digits, c.error]);
   });
 
   it("sessionTimeline", () => {
