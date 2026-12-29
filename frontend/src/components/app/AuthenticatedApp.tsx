@@ -331,6 +331,9 @@ export function AuthenticatedApp({
 
   const storedActive = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
   const activeWorkout = storedActive && storedActive.status !== "COMPLETED" ? storedActive : null;
+  // The check above reads the data kept on the device; a refresh may say the workout was finished or continued on another one (#628).
+  const staleNow = staleWorkout && getWorkout(staleWorkout.id);
+  const askAboutStale = !!staleNow && staleNow.status !== "COMPLETED" && Date.now() - computeWorkoutLastActivity(staleNow) > STALE_WORKOUT_MS;
   const coachNews = useCoachNotices({
     isOnline,
     // Until the local data is read a running workout is not known yet.
@@ -925,7 +928,7 @@ export function AuthenticatedApp({
 
       <CoachInviteLink />
 
-      {staleWorkout && (
+      {staleWorkout && askAboutStale && (
         <StaleWorkoutDialog
           workout={staleWorkout}
           onComplete={handleCompleteStaleWorkout}
