@@ -7,17 +7,20 @@ import { PartTags } from "./ExerciseMusclesInfo";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { weightText } from "@/utils/weightUnit";
+import { timeText, type TimedStats } from "@/utils/timedSets";
 
 interface ExerciseItemProps {
   exercise: Exercise;
   stats?: ExerciseStats;
+  /** Results in time (ADR 128), shown in place of `stats`. */
+  times?: TimedStats;
   /** What was logged in the last workout ("60 kg × 8 × 3", #340); shown in place of the stats line. */
   summary?: string;
   onSelect?: (exerciseId: string) => void;
 }
 
 /** A card of the exercise picker; a tap picks it. The Ćwiczenia tab shows `ExerciseRow` (ADR 078). */
-export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseItemProps) {
+export function ExerciseItem({ exercise, stats, times, summary, onSelect }: ExerciseItemProps) {
   const unit = useStatsUnit();
   return (
     <div
@@ -75,16 +78,16 @@ export function ExerciseItem({ exercise, stats, summary, onSelect }: ExerciseIte
         <div className="gg-record gg-look-row rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]">
           <strong style={{ color: "var(--gg-text)" }}>{summary}</strong>
         </div>
-      ) : stats && (
+      ) : (times || !!stats?.lastReps) && (
         <div
           className="gg-record gg-look-row flex items-center gap-3 rounded-xl px-3 py-2 mt-2 num-tabular text-[12px]"
         >
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{weightText(stats.lastWeight, unit)} × {stats.lastReps}</strong>
+            Ostatnio: <strong style={{ color: "var(--gg-text)" }}>{times ? timeText(times.last, unit) : `${weightText(stats!.lastWeight, unit)} × ${stats!.lastReps}`}</strong>
           </span>
           <div className="w-[1px] h-3" style={{ background: "var(--gg-border)" }} />
           <span style={{ color: "var(--gg-text-muted)" }}>
-            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{weightText(stats.maxWeight, unit)} × {stats.maxWeightReps}</strong>
+            Rekord: <strong style={{ color: "var(--gg-a2)" }}>{times ? timeText(times.best, unit) : `${weightText(stats!.maxWeight, unit)} × ${stats!.maxWeightReps}`}</strong>
           </span>
         </div>
       )}

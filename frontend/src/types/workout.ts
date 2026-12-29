@@ -30,7 +30,10 @@ export interface WorkoutSet {
   itemId: string;
   setNumber: number;
   weight: string; // Decimal from backend comes as string
+  /** 0 in a timed set. */
   repetitions: number;
+  /** Seconds of a timed set (ADR 128); null or missing = repetitions. */
+  durationSeconds?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -230,10 +233,12 @@ export interface AddExerciseToWorkoutDto {
 export interface CreateWorkoutSetDto {
   weight: number;
   repetitions: number;
+  durationSeconds?: number;
   setNumber?: number;
 }
 
 export interface UpdateWorkoutSetDto {
   weight?: number;
   repetitions?: number;
+  durationSeconds?: number;
 }

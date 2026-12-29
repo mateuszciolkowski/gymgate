@@ -7,6 +7,8 @@ export interface TimedExercise {
   id: string;
   muscleGroups: readonly string[];
   compound?: boolean | null;
+  /** Measured in time (ADR 128). */
+  timed?: boolean | null;
 }
 
 export interface TimedItem {
@@ -26,13 +28,15 @@ type Targets = Pick<ProgressionSettings, "defaultSets" | "sets">;
 /** One set with the rest after it. */
 const COMPOUND_SET_SECONDS = 180;
 const ISOLATION_SET_SECONDS = 120;
+/** 45 seconds of work and a minute of rest. */
+const TIMED_SET_SECONDS = 105;
 /** A set of a superset with no rest after it. */
 const NO_REST_SET_SECONDS = 45;
 /** Workouts the pace is read from, and how many it needs. */
 const PACE_WORKOUTS = 20;
 const PACE_MIN_WORKOUTS = 3;
 
-const setSeconds = (e: TimedExercise): number => ((e.compound ?? isCompound(e.muscleGroups)) ? COMPOUND_SET_SECONDS : ISOLATION_SET_SECONDS);
+const setSeconds = (e: TimedExercise): number => (e.timed ? TIMED_SET_SECONDS : (e.compound ?? isCompound(e.muscleGroups)) ? COMPOUND_SET_SECONDS : ISOLATION_SET_SECONDS);
 
 /** Seconds of the items at the general times; a round of a superset has one rest, the longer one. */
 function generalSeconds(items: readonly TimedItem[], sets: readonly number[]): number {

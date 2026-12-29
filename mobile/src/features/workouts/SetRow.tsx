@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { WorkoutSet } from "@/domain/types";
 import { formatNumber } from "@/domain/numberFormat";
+import { formatRest } from "@/domain/restTimer";
+import { isTimedSet, timeResult, timeText } from "@/domain/timedSets";
 import { fromKg, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
@@ -33,6 +35,7 @@ export function SetRow({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [editing, setEditing] = useState(false);
+  const timed = isTimedSet(set);
 
   if (editing) {
     return (
@@ -70,10 +73,14 @@ export function SetRow({
       </View>
       <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
       <View style={styles.setValues}>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{unit}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>×</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{set.repetitions}</Text>
+        {!timed || Number(set.weight) > 0 ? (
+          <>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{unit}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>{timed ? "·" : "×"}</Text>
+          </>
+        ) : null}
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{timed ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</Text>
       </View>
     </>
   );
@@ -82,8 +89,9 @@ export function SetRow({
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
+          accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
           testID={`set-edit-${position}`}
+          disabled={timed}
           onPress={() => setEditing(true)}
           style={styles.line}
         >

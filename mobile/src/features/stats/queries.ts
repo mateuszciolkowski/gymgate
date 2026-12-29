@@ -12,6 +12,7 @@ import { exerciseMachines } from "@/domain/machineSetups";
 import { convertSeries, homeGymId, isMachineExercise } from "@/domain/machineRatio";
 import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/domain/gymResults";
 import { bestE1RM, bodyweightRecord, sessionSeries } from "@/domain/strengthMetrics";
+import { shownTimes, timedStats } from "@/domain/timedSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { localDayString } from "@/domain/workoutDates";
 import { useDbQuery } from "@/providers";
@@ -37,7 +38,10 @@ export function useStats(active = true) {
       const stats = allExerciseStats(rows);
       // Exercises done without load: the record is the most reps in one set, not "0 kg" (ADR 039).
       const mostReps = new Map(stats.filter((s) => !Number(s.maxWeight)).map((s) => [s.exerciseId, bodyweightRecord(rows, s.exerciseId)?.reps ?? s.maxWeightReps]));
-      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats, mostReps, current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()), workouts, goals: getProfile(db)?.weeklyGoals ?? deviceGoals() };
+      // Shown in time (ADR 128) in place of the weight.
+      const timed = timedStats(rows);
+      const times = new Map(stats.flatMap((s) => { const t = shownTimes(timed.get(s.exerciseId), exercises.get(s.exerciseId)?.timed, s.lastReps > 0); return t ? [[s.exerciseId, t] as const] : []; }));
+      return { overview: overview(rows), streak: weeklyStreak(rows, new Date(), undefined, goals), weeks: weeklyHistory(rows, new Date(), undefined, goals), stats, times, mostReps, current: currentFirstSets(rows), names, muscles, muscleSets: weeklyMuscleSets(withExercises, new Date()), workouts, goals: getProfile(db)?.weeklyGoals ?? deviceGoals() };
     }, []),
     active,
   );
@@ -72,6 +76,8 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
           weight: sessionSeries(rows, exerciseId, "weight"),
           e1rm: sessionSeries(rows, exerciseId, "e1rm", bodyKgOn),
         };
+        // Measured in time (ADR 128): the longest time in place of weight and 1RM. The repetitions stay until the first timed set.
+        const times = shownTimes(timedStats(rows).get(exerciseId), exercise?.timed, series.weight.length > 0);
         const equipment = new Map(all.map((e) => [e.id, e.equipment]));
         const gymNames = Object.fromEntries(gymList.map((g) => [g.id, g.name]));
         const machinesOf = (list: typeof rows) =>
@@ -99,14 +105,15 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
         const trend = { weight: convert(series.weight), e1rm: convert(series.e1rm) };
         return {
           stat,
+          times,
           exercise, habit,
           name: exercise?.name ?? null,
           isAdmin: getProfile(db)?.isAdmin ?? false,
           points: progression(rows, exerciseId),
           series,
-          trend: { weight: trend.weight.points, e1rm: trend.e1rm.points },
-          unknown: { weight: trend.weight.unknown, e1rm: trend.e1rm.unknown },
-          skipped: trend.weight.skipped,
+          trend: { weight: times?.points ?? trend.weight.points, e1rm: times?.points ?? trend.e1rm.points },
+          unknown: { weight: times ? [] : trend.weight.unknown, e1rm: times ? [] : trend.e1rm.unknown },
+          skipped: times ? 0 : trend.weight.skipped,
           machines,
           machinesAll,
           gym,

@@ -14,7 +14,8 @@ interface StatsProgressChartProps {
   label: string;
   height?: number;
   ySuffix?: string;
-  latestFormatter?: (value: number) => string;
+  /** Text of a value in place of the number and `ySuffix`, e.g. "0:45" (ADR 128). */
+  formatter?: (value: number) => string;
   emptyText?: string;
 }
 
@@ -24,14 +25,13 @@ const TOP = 8;
 // Expanded view shows point values when there are few enough points to keep them legible.
 const MAX_VALUE_LABELS = 15;
 
-const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}${suffix}`;
-
 function ChartSvg({
   points,
   unknown,
   label,
   height,
-  ySuffix,
+  tickLabel,
+  pointLabel,
   expanded,
   formatValue,
 }: {
@@ -39,7 +39,8 @@ function ChartSvg({
   unknown: UnknownTrendPoint[];
   label: string;
   height: number;
-  ySuffix: string;
+  tickLabel: (value: number) => string;
+  pointLabel: (value: number) => string;
   expanded: boolean;
   formatValue: (value: number) => string;
 }) {
@@ -116,7 +117,7 @@ function ChartSvg({
             stroke="var(--gg-border)" strokeWidth="0.45" strokeDasharray="1.5 1.5"
           />
           <text x="1" y={plotY(tick) + 1.2} fontSize="3.4" fill="var(--gg-text-muted)">
-            {tickLabel(tick, ySuffix)}
+            {tickLabel(tick)}
           </text>
         </g>
       ))}
@@ -154,7 +155,7 @@ function ChartSvg({
             x={plotX(times[i]!)} y={plotY(point.value) - 2.5}
             fontSize="3" fill="var(--gg-text)" textAnchor={anchor(i, points.length)}
           >
-            {formatNumber(point.value, 1)}
+            {pointLabel(point.value)}
           </text>
         ))}
       {scrubPoint && (
@@ -189,7 +190,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   label,
   height = 200,
   ySuffix = "",
-  latestFormatter,
+  formatter,
   emptyText = "Wykres pojawi się po pierwszych treningach",
 }: StatsProgressChartProps) {
   const [expanded, setExpanded] = useState(false);
@@ -212,7 +213,15 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   }
 
   const latestValue = points.at(-1)?.value;
-  const formatValue = (value: number) => (latestFormatter ? latestFormatter(value) : `${formatNumber(value, 1)}${ySuffix}`);
+  const formatValue = (value: number) => (formatter ? formatter(value) : `${formatNumber(value, 1)}${ySuffix}`);
+  const svg = {
+    points,
+    unknown,
+    label,
+    formatValue,
+    tickLabel: formatter ?? ((value: number) => `${formatNumber(value, 2)}${ySuffix}`),
+    pointLabel: formatter ?? ((value: number) => formatNumber(value, 1)),
+  };
 
   return (
     <div
@@ -240,11 +249,11 @@ export const StatsProgressChart = memo(function StatsProgressChart({
         onClick={() => setExpanded(true)}
         className="block w-full p-0 bg-transparent border-none cursor-zoom-in"
       >
-        <ChartSvg points={points} unknown={unknown} label={label} height={height} ySuffix={ySuffix} expanded={false} formatValue={formatValue} />
+        <ChartSvg {...svg} height={height} expanded={false} />
       </button>
 
       <Modal isOpen={expanded} onClose={() => setExpanded(false)} title={label} maxWidth="xl">
-        <ChartSvg points={points} unknown={unknown} label={label} height={420} ySuffix={ySuffix} expanded formatValue={formatValue} />
+        <ChartSvg {...svg} height={420} expanded />
       </Modal>
     </div>
   );

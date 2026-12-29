@@ -9,6 +9,7 @@ import { StreakButton } from "./StreakButton";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { weightText, type WeightUnit } from "@/utils/weightUnit";
+import { repSets, shownTimes, timedStats, timeText } from "@/utils/timedSets";
 import { bodyweightRecord } from "@/utils/strengthMetrics";
 
 interface StatsScreenProps {
@@ -26,7 +27,8 @@ function computeFirstSetWeightMap(workouts: Workout[]): Map<string, { weight: st
   for (const workout of completed) {
     for (const item of workout.items) {
       if (map.has(item.exerciseId)) continue;
-      const firstSet = item.sets.find((s) => s.setNumber === 1) ?? item.sets[0];
+      const counted = repSets(item.sets);
+      const firstSet = counted.find((s) => s.setNumber === 1) ?? counted[0];
       if (firstSet) {
         map.set(item.exerciseId, { weight: firstSet.weight, reps: firstSet.repetitions });
       }
@@ -42,9 +44,12 @@ export const StatsScreen = memo(function StatsScreen({
   onOpenExerciseDetails,
   onOpenGymWeights,
 }: StatsScreenProps) {
-  const { stats, overview, workouts } = useStatsData();
+  const { exercises, stats, overview, workouts } = useStatsData();
   const unit = useStatsUnit();
   const [showCurrent, setShowCurrent] = useState(false);
+
+  const timedMap = useMemo(() => timedStats(workouts), [workouts]);
+  const timedIds = useMemo(() => new Set(exercises.filter((e) => e.timed).map((e) => e.id)), [exercises]);
 
   const firstSetMap = useMemo(() => computeFirstSetWeightMap(workouts), [workouts]);
 
@@ -206,10 +211,13 @@ export const StatsScreen = memo(function StatsScreen({
         ) : (
           sortedStats.map((entry) => {
             const current = firstSetMap.get(entry.exerciseId);
-            const displayWeight = showCurrent
+            const times = shownTimes(timedMap.get(entry.exerciseId), timedIds.has(entry.exerciseId), entry.lastReps > 0);
+            const displayWeight = times
+              ? timeText(showCurrent ? times.last : times.best, unit)
+              : showCurrent
               ? (current ? loadText(current.weight, current.reps, unit) : "brak")
               : loadText(entry.maxWeight, bodyweightRecord(workouts, entry.exerciseId)?.reps ?? entry.maxWeightReps, unit);
-            const hasData = !showCurrent || !!current;
+            const hasData = !showCurrent || !!current || !!times;
 
             return (
               <button

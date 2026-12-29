@@ -5,16 +5,19 @@ import { SessionHistoryCard } from "@/features/stats/components/SessionHistoryCa
 import { StatsProgressChart } from "@/features/stats/components/StatsProgressChart";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { bestE1RM, localExerciseStats, sessionSeries } from "@/utils/strengthMetrics";
+import { formatRest } from "@/utils/restTimer";
+import { timedStats } from "@/utils/timedSets";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { pointsInUnit, weightText } from "@/utils/weightUnit";
 
-type Metric = "weight" | "added" | "e1rm" | "reps";
+type Metric = "weight" | "added" | "e1rm" | "reps" | "time";
 const LABELS: Record<Metric, { button: string; label: string }> = {
   weight: { button: "Ciężar", label: "Ciężar podnoszony w czasie" },
   added: { button: "Dołożony ciężar", label: "Dołożony ciężar w czasie" },
   e1rm: { button: "1RM", label: "Szac. 1RM w czasie" },
   reps: { button: "Powtórzenia", label: "Powtórzenia w czasie" },
+  time: { button: "Czas", label: "Najdłuższy czas na treningu" },
 };
 const noGym = () => null; // the coach never gets the gyms
 
@@ -35,19 +38,20 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
   const { id, name, bodyweight } = exercise;
   const unit = useStatsUnit();
   const stats = localExerciseStats(workouts, id);
+  const times = useMemo(() => (exercise.timed ? timedStats(workouts).get(id) : undefined), [exercise.timed, workouts, id]);
   const loaded = (stats?.maxWeight ?? 0) > 0;
-  const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
+  const metrics: Metric[] = times ? ["time"] : !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
+  const all = useMemo(() => (times ? times.points : metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric, times]);
   const points = useMemo(() => {
     const shown = filterByRange(all, range.key, range.now);
-    return metric === "reps" ? shown : pointsInUnit(shown, unit);
+    return metric === "reps" || metric === "time" ? shown : pointsInUnit(shown, unit);
   }, [all, range, metric, unit]);
   const tiles = [
     { label: "Rekord", value: recordText(workouts, exercise, unit) },
-    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
-    { label: "Treningi", value: String(stats?.totalWorkouts ?? 0) },
+    ...(times || bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
+    { label: "Treningi", value: String(times?.workouts ?? stats?.totalWorkouts ?? 0) },
   ];
 
   return (
@@ -63,10 +67,10 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
       </div>
       {metrics.length > 1 && <Choice options={metrics.map((key) => ({ key, label: LABELS[key].button }))} value={metric} onChange={setMetric} />}
       <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
-      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
-      <p className="m-0 mt-2 mb-5 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+      <StatsProgressChart points={points} label={LABELS[metric].label} height={180} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
+      {!times && <p className="m-0 mt-2 mb-5 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.
-      </p>
+      </p>}
       <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} />
     </div>
   );

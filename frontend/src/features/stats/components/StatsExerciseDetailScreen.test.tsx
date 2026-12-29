@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { StatsExerciseDetailScreen } from "./StatsExerciseDetailScreen";
 
+// A plank measured in time (ADR 128): one old workout with repetitions, two with seconds.
+const plank = (id: string, day: string, sets: object[]) => ({ id, status: "COMPLETED", workoutDate: day, createdAt: day, items: [{ exerciseId: "plank", sets }] });
 const set = (weight: string, repetitions: number, setNumber: number) => ({ weight, repetitions, setNumber });
 const workout = (id: string, workoutDate: string, status: string, sets: ReturnType<typeof set>[]) => ({
   id, status, workoutDate, createdAt: workoutDate, items: [{ exerciseId: "ex1", sets }],
@@ -14,6 +16,9 @@ const workouts = [
   // Bodyweight exercises (ADR 039): the weight is the added load.
   { ...workout("b1", "2026-03-01T12:00:00.000Z", "COMPLETED", [set("0", 8, 1)]), items: [{ exerciseId: "pu", sets: [set("0", 8, 1)] }] },
   { ...workout("b2", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "pu", sets: [set("10", 8, 1), set("0", 12, 2)] }] },
+  plank("p0", "2026-03-01T12:00:00.000Z", [{ weight: "0", repetitions: 45, setNumber: 1 }]),
+  plank("p1", "2026-03-05T12:00:00.000Z", [{ weight: "0", repetitions: 0, durationSeconds: 75, setNumber: 1 }]),
+  plank("p2", "2026-03-08T12:00:00.000Z", [{ weight: "0", repetitions: 0, durationSeconds: 60, setNumber: 1 }]),
   { ...workout("b3", "2026-03-08T12:00:00.000Z", "COMPLETED", []), items: [{ exerciseId: "dip", sets: [set("0", 8, 1), set("0", 12, 2)] }] },
 ];
 
@@ -24,6 +29,7 @@ const exercises = [
   { id: "ex2", name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"], description: null, creatorUserId: null, photos: [] },
   { id: "ex5", name: "Rozpiętki", muscleGroups: ["CHEST"], photos: [] },
   { id: "pu", name: "Podciąganie", muscleGroups: ["BACK"], equipment: "BODYWEIGHT", photos: [] },
+  { id: "plank", name: "Plank", muscleGroups: ["ABS"], equipment: "BODYWEIGHT", timed: true, photos: [] },
   { id: "dip", name: "Pompki na poręczach", muscleGroups: ["TRICEPS"], equipment: "BODYWEIGHT", photos: [] },
 ];
 const auth: { user: { id: string; isAdmin: boolean; bodyWeights?: Array<{ date: string; kg: number }> } } = { user: { id: "u1", isAdmin: false } };
@@ -88,6 +94,15 @@ describe("StatsExerciseDetailScreen", () => {
     expect(screen.getByRole("region", { name: "Trend" }).textContent).not.toContain(" kg");
     fireEvent.click(unit.getByRole("button", { name: "Kilogramy" }));
     expect(screen.getByTestId("chart-latest").textContent).toBe("60 kg");
+  });
+
+  it("an exercise measured in time shows its longest time and a chart of times, the old repetitions stay in the history (ADR 128)", () => {
+    render(<StatsExerciseDetailScreen exerciseId="plank" onBack={() => {}} />);
+    expect(screen.getByRole("region", { name: "Osiągnięcia" }).textContent).toBe("Najdłuższy czas1:15Treningi2Ostatnio1:00");
+    expect(screen.getByTestId("chart-latest").textContent).toBe("1:00");
+    expect(screen.getByRole("region", { name: "Trend" }).textContent).toContain("Najdłuższy czas na treningu");
+    expect(screen.queryByRole("button", { name: "1RM" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Historia" }).textContent).toContain("45 powt.");
   });
 
   it("tabs: 'Osiągnięcia' first; a tap selects a tab and scrolls to its page (#304)", () => {

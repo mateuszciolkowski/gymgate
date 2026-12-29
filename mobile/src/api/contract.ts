@@ -24,7 +24,7 @@ export interface PushResponse {
   data: { serverTime: string; results: PushResult[] };
 }
 
-// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038; activePlanKey: older than ADR 067.
+// gymId, gyms and defaultGymId: absent from servers older than ADR 018; weeklyGoals: older than ADR 022; bodyWeights: older than ADR 038; activePlanKey: older than ADR 067; timedExercises: older than ADR 128.
 // workoutPlanVersion: older than ADR 046, outsideGoal: older than ADR 125 (the local value then stays).
 export type WireWorkout = Omit<typeof workouts.$inferSelect, "gymId" | "workoutPlanVersion" | "startPlan" | "outsideGoal"> & {
   gymId?: string | null;
@@ -38,8 +38,8 @@ export type WireGymMachine = typeof gymMachines.$inferSelect;
 export type WireItem = Omit<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup"> &
   Partial<Pick<typeof workoutItems.$inferSelect, "gymMachineId" | "usualRatio" | "supersetGroup">>;
 export type WireSet = typeof workoutSets.$inferSelect;
-// Absent from older servers (primaryMuscleGroups before ADR 017, muscles, equipment and family before ADR 029, compound before ADR 030); the column default then stays.
-type Optional = "primaryMuscleGroups" | "muscles" | "primaryMuscles" | "equipment" | "familyId" | "compound";
+// Absent from older servers (primaryMuscleGroups before ADR 017, muscles, equipment and family before ADR 029, compound before ADR 030, timed before ADR 128); the column default then stays.
+type Optional = "primaryMuscleGroups" | "muscles" | "primaryMuscles" | "equipment" | "familyId" | "compound" | "timed";
 export type WireExercise = Omit<typeof exercises.$inferSelect, Optional> & Partial<Pick<typeof exercises.$inferSelect, Optional>>;
 export interface WirePlan {
   id: string;
@@ -71,7 +71,7 @@ export interface WirePendingNote {
   note: string;
   updatedAt: string;
 }
-type ProfileSetting = "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey";
+type ProfileSetting = "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises";
 export type WireProfile = Omit<Profile, ProfileSetting> & Partial<Pick<Profile, ProfileSetting>>;
 
 export type DeleteEntity = "workout" | "workoutItem" | "workoutSet" | "exercise" | "plan" | "pendingNote" | "gym" | "gymMachine";

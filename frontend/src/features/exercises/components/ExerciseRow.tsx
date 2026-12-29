@@ -2,6 +2,7 @@ import { useId } from "react";
 import type { Exercise, ExerciseStats } from "@/types";
 import { DumbbellIcon } from "@/components/icons";
 import { exerciseResult } from "@/utils/exerciseResult";
+import { timedResult, type TimedStats } from "@/utils/timedSets";
 import { bodyPartLabel, equipmentLabel } from "@/utils/muscles";
 import { mainParts } from "../musclePick";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
@@ -11,6 +12,8 @@ import { useStatsUnit } from "@/utils/weightUnitStore";
 interface ExerciseRowProps {
   exercise: Exercise;
   stats?: ExerciseStats;
+  /** Results in time (ADR 128), shown in place of `stats`. */
+  times?: TimedStats;
   /** Not the first row of its card. */
   divided: boolean;
   onSelect?: (exerciseId: string) => void;
@@ -24,10 +27,10 @@ interface ExerciseRowProps {
  * One line of the Ćwiczenia tab (ADR 078): photo, name, body part and equipment, the last result and the record. The
  * name is the button and covers the row; the photo lies over it with a button of its own.
  */
-export function ExerciseRow({ exercise, stats, divided, onSelect, adds, note = adds?.note }: ExerciseRowProps) {
+export function ExerciseRow({ exercise, stats, times, divided, onSelect, adds, note = adds?.note }: ExerciseRowProps) {
   const id = useId();
   const unit = useStatsUnit();
-  const result = !adds && stats && exerciseResult(stats, unit);
+  const result = adds ? undefined : times ? timedResult(times, unit) : stats?.lastReps ? exerciseResult(stats, unit) : undefined;
   const about = [mainParts(exercise).map(bodyPartLabel).join(", "), exercise.equipment && equipmentLabel(exercise.equipment)].filter(Boolean).join(" · ");
 
   return (

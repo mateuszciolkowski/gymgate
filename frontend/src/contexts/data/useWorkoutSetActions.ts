@@ -38,7 +38,7 @@ export function useWorkoutSetActions(store: DataStore) {
     async (
       workoutId: string,
       itemId: string,
-      data: { weight: number; repetitions: number; setNumber: number },
+      data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number },
     ) => {
       const realWorkoutId = getRealId(workoutId);
       const workout = workoutsRef.current.find((w) => same(w.id, workoutId));
@@ -61,6 +61,7 @@ export function useWorkoutSetActions(store: DataStore) {
                     setNumber: data.setNumber,
                     weight: String(data.weight),
                     repetitions: data.repetitions,
+                    durationSeconds: data.durationSeconds ?? null,
                     createdAt: now,
                     updatedAt: now,
                   },
@@ -92,7 +93,7 @@ export function useWorkoutSetActions(store: DataStore) {
     async (
       workoutId: string,
       setId: string,
-      data: { weight?: number; repetitions?: number },
+      data: { weight?: number; repetitions?: number; durationSeconds?: number },
     ) => {
       const realWorkoutId = getRealId(workoutId);
       const workout = workoutsRef.current.find((w) => same(w.id, workoutId));
@@ -108,6 +109,7 @@ export function useWorkoutSetActions(store: DataStore) {
                   ...s,
                   weight: data.weight !== undefined ? String(data.weight) : s.weight,
                   repetitions: data.repetitions !== undefined ? data.repetitions : s.repetitions,
+                  durationSeconds: data.durationSeconds !== undefined ? data.durationSeconds : s.durationSeconds,
                 }
               : s,
           ),

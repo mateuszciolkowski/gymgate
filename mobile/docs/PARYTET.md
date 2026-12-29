@@ -978,3 +978,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DZ1 Każdy ukończony trening liczy się do celu i serii; „poza celem” usunięte (ADR 130): `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
 - [~] DZ3 „Inne treningi” w „Trenuj”: `planShelf.json`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`
 - [~] DZ4 Karta „Luźny trening” na Starcie z innymi własnymi planami, także po dzisiejszym treningu; trening z innego planu nie chowa głównego (ADR 130): `planShelf.json`, `workoutDates.json`, `HomeScreen.test.tsx` (oba)
+
+## EA. Ćwiczenia na czas (#591, ADR 128, D-180)
+
+- [~] EA1 Seria na czas we wszystkich wyliczeniach: rekord, wykres, poprzednie serie, historia, podsumowanie, obrazek, CSV, trener, szacowany czas: `timedSets.json`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx`, `trainedExercises.test.ts` (apka)
+- [~] EA2 Własny wybór „czas albo powtórzenia” dla ćwiczenia, ten sam na każdym urządzeniu: `timedSets.json` (oba), `timedSets.test.ts` (apka)

@@ -36,6 +36,13 @@ export function validateReps(repetitions: number): void {
   if (!Number.isInteger(repetitions) || repetitions < 1 || repetitions > 10_000) fail(SET_MESSAGE);
 }
 
+const TIME_MESSAGE = "Wpisz czas od 1 sekundy do 60 minut";
+
+/** Whole seconds of a timed set (ADR 128). The counter and the field both end at an hour. */
+export function validateSeconds(seconds: number): void {
+  if (!Number.isInteger(seconds) || seconds < 1 || seconds > 3600) fail(TIME_MESSAGE);
+}
+
 export function validateSet(weight: string | number, repetitions: number): void {
   validateWeight(weight);
   validateReps(repetitions);

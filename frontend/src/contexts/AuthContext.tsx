@@ -33,6 +33,8 @@ interface User {
   bodyWeights?: BodyWeight[] | null;
   /** The active plan's key (ADR 067, `planKey`): its days show on Start; null = none, absent on an older server. */
   activePlanKey?: string | null;
+  /** How this person measures an exercise (ADR 128): true = time, false = repetitions; absent on an older server. */
+  timedExercises?: Record<string, boolean> | null;
 }
 
 interface AuthContextType {

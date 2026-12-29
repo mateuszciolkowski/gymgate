@@ -3,6 +3,8 @@
  * ("3 × 8 · 90 kg"), the heaviest set compared with the session before, and the gym (ADR 084).
  * Same module as `mobile/src/domain/sessionTimeline.ts`; fixture `shared/parity/sessionTimeline.json`.
  */
+import { formatRest } from "./restTimer";
+import { isTimedSet, mainSets, timeText } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 import { localDayString } from "./workoutDates";
 
@@ -11,7 +13,7 @@ interface TimelineWorkout {
   status: string;
   workoutDate: string;
   createdAt: string;
-  items: Array<{ exerciseId: string; orderInWorkout?: number | null; sets: Array<{ setNumber?: number | null; weight: string | number; repetitions: number }> }>;
+  items: Array<{ exerciseId: string; orderInWorkout?: number | null; sets: Array<{ setNumber?: number | null; weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
 }
 
 export interface TimelineSession {
@@ -19,7 +21,7 @@ export interface TimelineSession {
   /** "17 gru". */
   day: string;
   sets: string;
-  /** The heaviest set against the previous (older) session; null for the first one. */
+  /** The heaviest (or longest) set against the previous (older) session of that kind; null for the first one. */
   change: "up" | "down" | "same" | null;
   /** The session's gym (ADR 084). */
   gym: string | null;
@@ -34,18 +36,27 @@ export interface TimelineMonth {
 const MONTHS = ["Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec", "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"];
 const SHORT = ["sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru"];
 
-const setText = (weight: number, reps: number, unit: WeightUnit) => (weight > 0 ? `${weightText(weight, unit)} × ${reps}` : `${reps} powt.`);
+/** One set to show: `seconds` for a timed one (ADR 128). */
+export interface ShownSet {
+  weight: number;
+  reps: number;
+  seconds?: number;
+}
 
-/** Sets in order, a run of identical ones folded: "3 × 8 · 90 kg", "2 × 10 powt.", "85 kg × 6". */
-export function foldSets(sets: ReadonlyArray<{ weight: number; reps: number }>, unit: WeightUnit = "kg"): string {
-  const runs: Array<{ weight: number; reps: number; n: number }> = [];
+export const shownSet = (s: { weight: string | number; repetitions: number; durationSeconds?: number | null }): ShownSet => ({ weight: Number(s.weight), reps: s.repetitions, ...(s.durationSeconds != null && { seconds: s.durationSeconds }) });
+
+const setText = ({ weight, reps, seconds }: ShownSet, unit: WeightUnit) => (seconds !== undefined ? timeText({ seconds, weight }, unit) : weight > 0 ? `${weightText(weight, unit)} × ${reps}` : `${reps} powt.`);
+
+/** Sets in order, a run of identical ones folded: "3 × 8 · 90 kg", "2 × 10 powt.", "85 kg × 6", "3 × 0:45". */
+export function foldSets(sets: readonly ShownSet[], unit: WeightUnit = "kg"): string {
+  const runs: Array<ShownSet & { n: number }> = [];
   for (const s of sets) {
     const last = runs.at(-1);
-    if (last && last.weight === s.weight && last.reps === s.reps) last.n++;
+    if (last && last.weight === s.weight && last.reps === s.reps && last.seconds === s.seconds) last.n++;
     else runs.push({ ...s, n: 1 });
   }
   return runs
-    .map((r) => (r.n === 1 ? setText(r.weight, r.reps, unit) : r.weight > 0 ? `${r.n} × ${r.reps} · ${weightText(r.weight, unit)}` : `${r.n} × ${r.reps} powt.`))
+    .map((r) => (r.n === 1 ? setText(r, unit) : r.seconds !== undefined ? `${r.n} × ${formatRest(r.seconds)}${r.weight > 0 ? ` · ${weightText(r.weight, unit)}` : ""}` : r.weight > 0 ? `${r.n} × ${r.reps} · ${weightText(r.weight, unit)}` : `${r.n} × ${r.reps} powt.`))
     .join(", ");
 }
 
@@ -67,11 +78,14 @@ export function sessionTimeline(
         .filter((i) => i.exerciseId === exerciseId)
         .sort((a, b) => (a.orderInWorkout ?? 0) - (b.orderInWorkout ?? 0))
         .flatMap((i) => [...i.sets].sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)))
-        .map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
-      return sets.length ? [{ w, sets, top: Math.max(...sets.map((s) => s.weight)) }] : [];
+        .map((s) => ({ ...shownSet(s), durationSeconds: s.durationSeconds }));
+      const main = mainSets(sets);
+      const timed = main.length > 0 && isTimedSet(main[0]!);
+      return sets.length ? [{ w, sets, timed, top: Math.max(...main.map((s) => s.seconds ?? s.weight)) }] : [];
     });
-  const sessions = all.map(({ w, sets, top }, i) => {
-    const before = all[i - 1]?.top;
+  const sessions = all.map(({ w, sets, timed, top }, i) => {
+    // Time is compared with time only, weight with weight.
+    const before = all.slice(0, i).reverse().find((s) => s.timed === timed)?.top;
     return {
       workoutId: w.id,
       date: localDayString(new Date(w.workoutDate), timeZone),

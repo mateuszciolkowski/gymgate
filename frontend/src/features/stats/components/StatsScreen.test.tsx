@@ -12,6 +12,7 @@ let weeklyGoals: GoalPeriod[] | null = null;
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { weeklyGoals } }) }));
 vi.mock("@/contexts/data", () => ({
   useStatsData: () => ({
+    exercises: [],
     stats,
     overview: { workoutsLastMonth: 4, workoutsLastYear: 20, totalSets: 100 },
     workouts,

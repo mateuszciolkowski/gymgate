@@ -6,6 +6,7 @@ import { fmtDuration, plural, setsWord, workoutsWord } from "./formatters";
 import { weightOn, weightTile, type BodyWeight } from "./bodyWeight";
 import { formatNumber } from "./numberFormat";
 import { estimate1RM } from "./strengthMetrics";
+import { timeText } from "./timedSets";
 import { fromKg, type WeightUnit } from "./weightUnit";
 import { localDayString } from "./workoutDates";
 import { goalOfWeek, localDayNumber, weekIndex, weeklyStreak, type GoalPeriod } from "./weeklyStreak";
@@ -101,7 +102,7 @@ interface StatsWorkout {
   workoutDate: string;
   createdAt: string;
   durationSeconds?: number | null;
-  items: Array<{ exerciseId: string; exercise?: { name: string } | null; sets: Array<{ weight: string | number; repetitions: number }> }>;
+  items: Array<{ exerciseId: string; exercise?: { name: string } | null; sets: Array<{ weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
 }
 
 export interface SummarySettings {
@@ -163,24 +164,27 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
   for (const { w } of done) for (const i of w.items) if (i.exercise?.name) names.set(i.exerciseId, i.exercise.name);
   const nameOf = (id: string) => names.get(id) ?? "Ćwiczenie";
 
-  // Best e1RM per exercise before each workout; a workout beating it counts once per exercise.
+  // Best e1RM (or time, ADR 128) per exercise before each workout; a workout beating it counts once per exercise.
   const best = new Map<string, number>();
   let records = 0;
-  let lastRecord: { day: number; exerciseId: string; weight: number; reps: number } | null = null;
+  let lastRecord: { day: number; exerciseId: string; weight: number; reps: number; seconds?: number } | null = null;
   for (const { w, day } of done) {
-    const sessionBest = new Map<string, { e1rm: number; weight: number; reps: number }>();
+    const sessionBest = new Map<string, { exerciseId: string; value: number; weight: number; reps: number; seconds?: number }>();
     for (const i of w.items)
       for (const s of i.sets) {
-        const e1rm = estimate1RM(s.weight, s.repetitions);
-        if (e1rm > (sessionBest.get(i.exerciseId)?.e1rm ?? 0)) sessionBest.set(i.exerciseId, { e1rm, weight: Number(s.weight), reps: s.repetitions });
+        const seconds = s.durationSeconds ?? undefined;
+        const key = seconds === undefined ? i.exerciseId : `${i.exerciseId}:time`;
+        // Equal times: the heavier one, as `beatsTime` has it.
+        const value = seconds !== undefined ? seconds + Number(s.weight) / 1e5 : estimate1RM(s.weight, s.repetitions);
+        if (value > (sessionBest.get(key)?.value ?? 0)) sessionBest.set(key, { exerciseId: i.exerciseId, value, weight: Number(s.weight), reps: s.repetitions, ...(seconds !== undefined && { seconds }) });
       }
-    for (const [exerciseId, top] of sessionBest) {
-      const before = best.get(exerciseId);
-      if (before !== undefined && top.e1rm > before) {
+    for (const [key, top] of sessionBest) {
+      const before = best.get(key);
+      if (before !== undefined && top.value > before) {
         if (inMonth(day)) records++;
-        lastRecord = { day, exerciseId, weight: top.weight, reps: top.reps };
+        lastRecord = { day, exerciseId: top.exerciseId, weight: top.weight, reps: top.reps, seconds: top.seconds };
       }
-      best.set(exerciseId, Math.max(before ?? 0, top.e1rm));
+      best.set(key, Math.max(before ?? 0, top.value));
     }
   }
 
@@ -227,7 +231,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
     lastRecord: lastRecord
       ? {
           label: "Rekord",
-          value: lastRecord.weight > 0 ? `${formatNumber(fromKg(lastRecord.weight, unit), 1)} ${unit} × ${lastRecord.reps}` : `${lastRecord.reps} powt.`,
+          value: lastRecord.seconds !== undefined ? timeText({ seconds: lastRecord.seconds, weight: lastRecord.weight }, unit) : lastRecord.weight > 0 ? `${formatNumber(fromKg(lastRecord.weight, unit), 1)} ${unit} × ${lastRecord.reps}` : `${lastRecord.reps} powt.`,
           unit: `${nameOf(lastRecord.exerciseId)} · ${daysAgoWord(today - lastRecord.day)}`,
         }
       : { label: "Rekord", value: "Jeszcze", unit: "przed Tobą" },

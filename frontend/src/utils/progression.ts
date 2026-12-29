@@ -1,5 +1,6 @@
 import type { Elsewhere, SetupKey } from "./machineRatio";
 import { primaryMuscles } from "./primaryMuscles";
+import { repSets } from "./timedSets";
 
 /**
  * Progression assistant (ADR 020, 114, #125): speaks up only when this workout should differ from the last one.
@@ -59,6 +60,8 @@ export interface LoggedSet {
   setNumber: number;
   weight: string;
   repetitions: number;
+  /** A timed set (ADR 128): the assistant leaves it out. */
+  durationSeconds?: number | null;
 }
 
 export const DEFAULT_SETS = 3;
@@ -286,9 +289,10 @@ export function exerciseHistory(
   const daysSinceLastWorkout = past.length > 0 ? Math.floor((now - Date.parse(past[0]!.workoutDate)) / DAY_MS) : 0;
   for (const w of past) {
     for (const item of w.items) {
-      if (item.sets.length === 0) continue;
+      const counted = repSets(item.sets);
+      if (counted.length === 0) continue;
       if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) continue;
-      const sets = [...item.sets]
+      const sets = counted
         .sort((a, b) => a.setNumber - b.setNumber)
         .map(({ weight, repetitions }, i) => ({ setNumber: i + 1, weight, repetitions }));
       const u = used.get(item.exerciseId) ?? { sessions: 0, weights: [], reps: [], stack: LIGHT_EQUIPMENT.has(item.exercise.equipment ?? "") };
@@ -423,9 +427,9 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
 }
 
 /** The user's usual reps in one exercise, for `exerciseRepRange` outside a workout. */
-export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number }> }> }>, exerciseId: string): number | undefined =>
+export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number; durationSeconds?: number | null }> }> }>, exerciseId: string): number | undefined =>
   exerciseHistory(
-    workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId).map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions })) })) })),
+    workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId).map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions, durationSeconds: s.durationSeconds })) })) })),
     { id: "", workoutDate: new Date().toISOString() },
   ).get(exerciseId)?.usualReps;
 

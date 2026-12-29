@@ -161,7 +161,7 @@ describe("Settings: Pobierz treningi (#210)", () => {
     });
     // FileReader drops the BOM while decoding; the blob is one byte group longer than the text for it.
     expect((blob as unknown as Blob).size).toBe(new TextEncoder().encode("\uFEFF" + text).length);
-    expect(text).toBe("Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n");
+    expect(text).toBe("Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu;Czas (s)\r\n");
   });
 });
 

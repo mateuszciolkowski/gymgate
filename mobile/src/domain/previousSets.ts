@@ -1,6 +1,7 @@
 import type { Workout } from "./types";
 import type { SetupKey } from "./machineRatio";
 import { formatNumber } from "./numberFormat";
+import { repSets, timedSets, timeResult, type TimeResult } from "./timedSets";
 
 export interface PreviousSetData {
   setNumber: number;
@@ -11,6 +12,8 @@ export interface PreviousSetData {
 interface PreviousSetsResult {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
+  /** The same for timed sets (ADR 128), from the last workout that has them. */
+  previousTimesByExerciseId: Map<string, TimeResult[]>;
 }
 
 /**
@@ -29,6 +32,7 @@ export function computePreviousSets(
 ): PreviousSetsResult {
   const latestSetsByExerciseId = new Map<string, string>();
   const previousSetsByExerciseId = new Map<string, PreviousSetData[]>();
+  const previousTimesByExerciseId = new Map<string, TimeResult[]>();
 
   const sorted = [...workouts]
     .filter((w) => w.id !== excludeWorkoutId)
@@ -36,9 +40,12 @@ export function computePreviousSets(
 
   sorted.forEach((w) => {
     w.items.forEach((item) => {
-      if (previousSetsByExerciseId.has(item.exerciseId) || item.sets.length === 0) return;
       if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) return;
-      const sortedSets = [...item.sets]
+      const times = timedSets(item.sets);
+      if (times.length > 0 && !previousTimesByExerciseId.has(item.exerciseId)) previousTimesByExerciseId.set(item.exerciseId, times.sort((a, b) => a.setNumber - b.setNumber).map(timeResult));
+      const counted = repSets(item.sets);
+      if (previousSetsByExerciseId.has(item.exerciseId) || counted.length === 0) return;
+      const sortedSets = counted
         .sort((a, b) => a.setNumber - b.setNumber)
         .map((set, i) => ({
           setNumber: i + 1,
@@ -53,5 +60,5 @@ export function computePreviousSets(
     });
   });
 
-  return { latestSetsByExerciseId, previousSetsByExerciseId };
+  return { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId };
 }

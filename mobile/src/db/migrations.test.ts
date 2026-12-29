@@ -153,6 +153,18 @@ describe("migrations", () => {
     expect(db.all(sql`SELECT outside_goal AS o FROM plans UNION ALL SELECT outside_goal FROM workouts`)).toEqual([{ o: 0 }, { o: 0 }]);
   });
 
+  it("0019 adds the seconds of a set and the measure of an exercise, empty for the rows there are, and clears the cursor (ADR 128)", () => {
+    const db = drizzle(new Database(":memory:"));
+    for (const m of migrations.slice(0, 19)) for (const s of m.sql) db.run(sql.raw(s));
+    db.run(sql`INSERT INTO sync_state (id, cursor, initial_pull_at) VALUES (1, 'c9', 't')`);
+    db.run(sql`INSERT INTO exercises (id, name, muscle_groups, created_at, updated_at) VALUES ('e1','Plank','["ABS"]','t','t')`);
+    db.run(sql`INSERT INTO workout_sets (id, item_id, set_number, weight, repetitions, created_at, updated_at) VALUES ('s1','i1',1,'0',45,'t','t')`);
+    for (const s of migrations[19]!.sql) db.run(sql.raw(s));
+    expect(db.all(sql`SELECT cursor FROM sync_state`)).toEqual([{ cursor: null }]);
+    expect(db.all(sql`SELECT timed FROM exercises`)).toEqual([{ timed: 0 }]);
+    expect(db.all(sql`SELECT repetitions AS r, duration_seconds AS d FROM workout_sets`)).toEqual([{ r: 45, d: null }]);
+  });
+
   it("upgrades a database of the build on main (0000-0001): rows kept, new columns defaulted", () => {
     const db = drizzle(new Database(":memory:"), { schema });
     applyMigrations(db, migrations.slice(0, 2)); // what main ships, recorded in __drizzle_migrations like on a phone

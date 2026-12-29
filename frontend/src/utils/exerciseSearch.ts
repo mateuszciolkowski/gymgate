@@ -2,6 +2,7 @@ import { aliasMatch } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, MUSCLES } from "./muscles";
 import { formatNumber } from "./numberFormat";
+import { timeText } from "./timedSets";
 import { localDayString } from "./workoutDates";
 
 type SearchableExercise = {
@@ -79,7 +80,7 @@ export interface LastWorkoutPick {
 interface PickWorkout {
   status: string;
   workoutDate: string;
-  items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number }> }>;
+  items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
 }
 
 const WEEKDAYS = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];
@@ -118,16 +119,16 @@ export function lastWorkoutPicks(
   const picks: LastWorkoutPick[] = [];
   for (const item of [...(last?.items ?? [])].sort((a, b) => a.orderInWorkout - b.orderInWorkout)) {
     if (exclude.has(item.exerciseId) || item.sets.length === 0 || picks.some((p) => p.exerciseId === item.exerciseId)) continue;
-    const groups: Array<{ weight: number; reps: number; count: number }> = [];
+    const groups: Array<{ weight: number; reps: number; count: number; seconds?: number }> = [];
     for (const s of [...item.sets].sort((a, b) => a.setNumber - b.setNumber)) {
       const prev = groups[groups.length - 1];
-      if (prev && prev.weight === Number(s.weight) && prev.reps === s.repetitions) prev.count++;
-      else groups.push({ weight: Number(s.weight), reps: s.repetitions, count: 1 });
+      if (prev && prev.weight === Number(s.weight) && prev.reps === s.repetitions && prev.seconds === (s.durationSeconds ?? undefined)) prev.count++;
+      else groups.push({ weight: Number(s.weight), reps: s.repetitions, count: 1, seconds: s.durationSeconds ?? undefined });
     }
     const body = bodyweight.has(item.exerciseId);
     const summary = groups
       .map((g) => {
-        const set = body ? (g.weight > 0 ? `+${formatNumber(g.weight)} kg × ${g.reps}` : `${g.reps} powt.`) : `${formatNumber(g.weight)} kg × ${g.reps}`;
+        const set = g.seconds !== undefined ? `${body && g.weight > 0 ? "+" : ""}${timeText({ seconds: g.seconds, weight: g.weight })}` : body ? (g.weight > 0 ? `+${formatNumber(g.weight)} kg × ${g.reps}` : `${g.reps} powt.`) : `${formatNumber(g.weight)} kg × ${g.reps}`;
         return g.count > 1 ? `${set} × ${g.count}` : set;
       })
       .join(", ");

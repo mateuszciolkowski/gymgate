@@ -9,6 +9,7 @@ import { setsWord } from "./formatters";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ProgressionSettings } from "./progression";
 import { homeGymId, isMachineExercise } from "./machineRatio";
 import { exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { isTimedSet, repSets } from "./timedSets";
 import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
 import { startPlans } from "./workoutDates";
 
@@ -59,13 +60,17 @@ interface HintWorkout {
     exerciseId: string;
     gymMachineId?: string | null;
     exercise: { id: string; name: string; muscleGroups: string[]; primaryMuscleGroups?: string[] | null; compound?: boolean | null; equipment?: string | null };
-    sets: Array<{ setNumber: number; weight: string; repetitions: number }>;
+    sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null }>;
   }>;
 }
 
 interface HintPlan {
   items: Array<{ exerciseId: string; orderInPlan: number; exercise: { name: string } }>;
 }
+
+/** Finished workouts without their timed sets (ADR 128): hints and drops are about weight and repetitions. */
+const countedOnly = (workouts: HintWorkout[]): HintWorkout[] =>
+  workouts.filter((w) => w.status === "COMPLETED").map((w) => (w.items.some((i) => i.sets.some(isTimedSet)) ? { ...w, items: w.items.map((i) => ({ ...i, sets: repSets(i.sets) })) } : w));
 
 /** The unit remembered for a machine (`unitKey`, ADR 085). */
 type UnitOf = (key: string) => WeightUnit;
@@ -150,7 +155,7 @@ function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null, hom
  * `bodyKg`: today's body weight when weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
  */
 export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg", defaultGymId: string | null = null): HomeHint[] {
-  const done = workouts.filter((w) => w.status === "COMPLETED");
+  const done = countedOnly(workouts);
   const home = homeGymId(defaultGymId, done);
   const target = targetHint(done, now, plan, settings, step, bodyKg, unitOf, home);
   const progress = progressHint(done, now, plan, home);
@@ -168,7 +173,7 @@ export interface DipNote {
  * whose heaviest set is lighter than in its previous session in the same gym (ADR 102), the biggest drop first; null when nothing dropped.
  */
 export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string | null = null): DipNote | null {
-  const done = workouts.filter((w) => w.status === "COMPLETED");
+  const done = countedOnly(workouts);
   const home = homeGymId(defaultGymId, done);
   const last = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate))[0];
   if (!last || now.getTime() - Date.parse(last.workoutDate) > PROGRESS_RECENT_DAYS * 86_400_000) return null;

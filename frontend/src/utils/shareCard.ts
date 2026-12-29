@@ -49,7 +49,7 @@ export function shareCard(workout: ShareWorkout, summary: Pick<WorkoutSummary, "
     ...rows.flatMap((e, i): ShareShape[] => {
       const y = 560 + i * 96;
       const record = isRecord(e.exerciseId);
-      const best = recordText({ exerciseId: e.exerciseId, weight: e.bestWeight ?? 0, reps: e.bestReps ?? 0 });
+      const best = recordText({ exerciseId: e.exerciseId, weight: e.bestWeight ?? 0, reps: e.bestReps ?? 0, seconds: e.bestSeconds });
       return [
         text(72, y, 36, COLORS.text, cut(e.name, 33)),
         ...(record ? [text(72, y + 34, 24, COLORS.record, "Rekord", { bold: true })] : []),

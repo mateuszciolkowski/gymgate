@@ -37,6 +37,8 @@ import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/domain/prog
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/features/settings/progressionStore";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
 import { saveStatsUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
+import { formatRest } from "@/domain/restTimer";
+import { timeText } from "@/domain/timedSets";
 import { pointsInUnit, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { UnitSwitch } from "@/features/workouts/UnitSwitch";
 
@@ -62,10 +64,10 @@ const bodyweightRecordText = (r: { weight: number; reps: number } | null, unit: 
   !r ? "brak" : r.weight > 0 ? `+${weightText(r.weight, unit)} × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
-function insightCards(i: ExerciseInsights) {
+function insightCards(i: ExerciseInsights, what: "1RM" | "Czas" = "1RM") {
   return [
-    { id: "change4w", label: "1RM · 4 tyg.", value: pct(i.e1rmChange4w) },
-    { id: "change12w", label: "1RM · 12 tyg.", value: pct(i.e1rmChange12w) },
+    { id: "change4w", label: `${what} · 4 tyg.`, value: pct(i.e1rmChange4w) },
+    { id: "change12w", label: `${what} · 12 tyg.`, value: pct(i.e1rmChange12w) },
     {
       id: "since-record",
       label: "Od rekordu",
@@ -99,13 +101,13 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const router = useRouter();
   // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
   const [pickedGym, setPickedGym] = useState<string | null>(null);
-  const { stat, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+  const { stat, times, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
     useExerciseHistory(exerciseId, pickedGym, unit);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
-  const hasHistory = series.weight.length > 0;
+  const hasHistory = series.weight.length > 0 || !!times;
   const [gymOpen, setGymOpen] = useState(false);
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({
@@ -113,8 +115,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     now: Date.now(),
   }));
   const chartPoints = useMemo(
-    () => pointsInUnit(filterByRange(trend[metric], range.key, range.now), unit),
-    [trend, metric, range, unit],
+    () => {
+      const points = filterByRange(trend[metric], range.key, range.now);
+      return times ? points : pointsInUnit(points, unit);
+    },
+    [trend, metric, range, unit, times],
   );
   const chartUnknown = useMemo(
     () => pointsInUnit(filterByRange(unknown[metric], range.key, range.now), unit),
@@ -139,10 +144,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
+    if (times) return insightCards(exerciseInsights(times.points, now), "Czas");
     return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.weight, now).daysSinceLast });
-  }, [series, trend]);
+  }, [series, trend, times]);
 
-  const cards = [
+  const cards = times ? [
+    { label: "Najdłuższy czas", value: timeText(times.best, unit), hi: true },
+    { label: "Treningi", value: String(times.workouts) },
+    { label: "Ostatnio", value: timeText(times.last, unit), wide: true },
+  ] : [
     bodyweight
       ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record, unit), hi: true }
       : { label: "Maks. ciężar", value: weightText(stat?.maxWeight ?? 0, unit), hi: true },
@@ -181,7 +191,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </Text>
           </View>
         ))}
-        {bodyweight?.empty ? (
+        {times ? null : bodyweight?.empty ? (
           <Pressable
             hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
@@ -200,7 +210,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     ) : (
       noHistory("exercise-no-history")
     )}
-    {gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
+    {!times && gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
     </>,
     hasHistory ? (
       <>
@@ -223,7 +233,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
         </View>
 
         <View style={styles.chart}>
-          <View style={styles.metricRow}>
+          {times ? null : <View style={styles.metricRow}>
             <View style={[styles.sort, styles.metrics, { backgroundColor: c.surface2 }]}>
               {METRICS.map((m) => (
                 <Pressable
@@ -248,7 +258,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               ))}
             </View>
             <UnitSwitch unit={unit} onChange={saveStatsUnit} label="Jednostka statystyk" testID="stats-unit" />
-          </View>
+          </View>}
           <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
             {CHART_RANGES.map((r) => (
               <Pressable
@@ -275,7 +285,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <StatsProgressChart
             points={chartPoints}
             unknown={chartUnknown}
-            label={METRICS.find((m) => m.key === metric)!.label}
+            label={times ? "Najdłuższy czas na treningu" : METRICS.find((m) => m.key === metric)!.label}
+            formatter={times && formatRest}
             height={180}
             ySuffix={` ${unit}`}
             emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak treningów w tym okresie" : undefined}

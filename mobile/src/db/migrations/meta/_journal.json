@@ -134,6 +134,13 @@
       "when": 1798537283726,
       "tag": "0018_outside_goal",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1798540821197,
+      "tag": "0019_timed_exercises",
+      "breakpoints": true
     }
   ]
 }

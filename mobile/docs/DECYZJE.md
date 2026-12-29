@@ -509,4 +509,6 @@ Format: numer, data, decyzja, powód, skutek.
 
 **D-179 (2026-12-29) Karta „Luźny trening” na Starcie (ADR 129).** Prośba właściciela: treningi dodatkowe, poza celem tygodnia, w osobnym polu na Starcie, z chwytliwą nazwą, także po skończonym treningu. Od siebie: taki trening zrobiony jako pierwszy nie chowa już głównego planu na dziś.
 
+**D-180 (2026-12-29) Ćwiczenia na czas (#591, ADR 128).** Prośba właściciela: plank i podobne liczą się czasem, każdy może przełączyć dowolne ćwiczenie u siebie, stare serie zostają powtórzeniami. Oba klienty liczą tak samo (`timedSets.json`). Od siebie: dopóki nie ma żadnej serii na czas, szczegóły ćwiczenia pokazują dalej stare wyniki z powtórzeń. Po aktualizacji apka raz pobiera wszystko od nowa, bo starsza wersja gubiła nowe pola.
+
 **D-181 (2026-12-29) Liczy się każdy ukończony trening (ADR 130, uchyla D-176).** Prośba właściciela: bez „poza celem tygodnia”, każdy trening wchodzi do licznika tygodnia i serii. Od siebie: karta „Luźny trening” pokazuje teraz inne własne plany, najpierw ulubione; kolumna `outside_goal` zostaje nieużywana.

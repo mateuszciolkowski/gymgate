@@ -3,6 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
 import { exerciseStats } from "@/domain/stats";
 import { bestE1RM, sessionSeries } from "@/domain/strengthMetrics";
+import { formatRest } from "@/domain/restTimer";
+import { timedStats } from "@/domain/timedSets";
 import type { Workout } from "@/domain/types";
 import { SessionHistoryCard } from "@/features/stats/SessionHistoryCard";
 import { StatsProgressChart } from "@/features/stats/StatsProgressChart";
@@ -18,6 +20,7 @@ const METRICS = {
   added: { id: "added", label: "Dołożony ciężar", title: "Dołożony ciężar w czasie" },
   e1rm: { id: "e1rm", label: "1RM", title: "Szac. 1RM w czasie" },
   reps: { id: "reps", label: "Powtórzenia", title: "Powtórzenia w czasie" },
+  time: { id: "time", label: "Czas", title: "Najdłuższy czas na treningu" },
 } as const;
 type Metric = keyof typeof METRICS;
 const RANGES = CHART_RANGES.map((r) => ({ id: r.key, label: r.label }));
@@ -31,19 +34,20 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
   const { id, name, bodyweight } = exercise;
   const unit = useStatsUnit();
   const stats = useMemo(() => exerciseStats(workouts, id), [workouts, id]);
+  const times = useMemo(() => (exercise.timed ? timedStats(workouts).get(id) : undefined), [exercise.timed, workouts, id]);
   const loaded = Number(stats?.maxWeight ?? 0) > 0;
-  const metrics: Metric[] = !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
+  const metrics: Metric[] = times ? ["time"] : !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
-  const all = useMemo(() => (metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric]);
+  const all = useMemo(() => (times ? times.points : metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric, times]);
   const points = useMemo(() => {
     const shown = filterByRange(all, range.key, range.now);
-    return metric === "reps" ? shown : pointsInUnit(shown, unit);
+    return metric === "reps" || metric === "time" ? shown : pointsInUnit(shown, unit);
   }, [all, range, metric, unit]);
   const tiles = [
     { label: "Rekord", value: recordText(workouts, exercise, unit) },
-    ...(bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
-    { label: "Treningi", value: String(stats?.totalWorkouts ?? 0) },
+    ...(times || bodyweight || !loaded ? [] : [{ label: "Szac. 1RM", value: weightText(bestE1RM(workouts, id), unit) }]),
+    { label: "Treningi", value: String(times?.workouts ?? stats?.totalWorkouts ?? 0) },
   ];
 
   return (
@@ -61,11 +65,11 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
         {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
         <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
       </View>
-      <StatsProgressChart points={points} label={METRICS[metric].title} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
+      <StatsProgressChart points={points} label={METRICS[metric].title} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       <View style={styles.hint}>
-        <Note>
+        {times ? null : <Note>
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}
-        </Note>
+        </Note>}
       </View>
       <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
     </ScreenContainer>

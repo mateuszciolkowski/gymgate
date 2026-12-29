@@ -2,11 +2,13 @@ import { formatNumber } from "./numberFormat";
 import { plural } from "./formatters";
 import { isPlanItemAdded } from "./planNext";
 import { liftedKg } from "./liftedKg";
+import { beatsTime, longestSet, mainSets, repSets, timeText, timedSets, timeResult } from "./timedSets";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
   weight: string;
   repetitions: number;
+  durationSeconds?: number | null;
 }
 interface SummaryItem {
   exerciseId: string;
@@ -23,6 +25,8 @@ export interface ExerciseSummary {
   /** Best set = highest weight, ties by reps; null when the exercise has no sets. */
   bestWeight: number | null;
   bestReps: number | null;
+  /** The longest set of a timed exercise (ADR 128), with its weight in `bestWeight`. */
+  bestSeconds?: number;
 }
 
 export interface WorkoutSummary {
@@ -46,7 +50,10 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
     let reps = 0;
     let bestWeight: number | null = null;
     let bestReps: number | null = null;
-    for (const s of item.sets) {
+    const main = mainSets(item.sets);
+    const time = longestSet(main);
+    if (time) return { exerciseId: item.exerciseId, name: item.exercise.name, sets: item.sets.length, reps: 0, bestWeight: time.weight, bestReps: 0, bestSeconds: time.seconds };
+    for (const s of main) {
       const weight = Number(s.weight) || 0;
       reps += s.repetitions;
       if (bestWeight === null || weight > bestWeight || (weight === bestWeight && s.repetitions > (bestReps ?? 0))) {
@@ -134,11 +141,16 @@ export function summaryRecords(
   const result: Record<string, ExerciseComparison> = {};
   for (const e of exercises) {
     if (e.sets === 0 || e.bestWeight === null) continue;
+    if (e.bestSeconds !== undefined) {
+      const before = longestSet(history.flatMap((w) => w.items.filter((i) => i.exerciseId === e.exerciseId).flatMap((i) => i.sets)));
+      result[e.exerciseId] = { record: !!before && beatsTime({ seconds: e.bestSeconds, weight: e.bestWeight }, before) };
+      continue;
+    }
     let best: { weight: number; reps: number } | null = null;
     for (const w of history) {
       for (const item of w.items) {
         if (item.exerciseId !== e.exerciseId || item.sets.length === 0) continue;
-        for (const s of item.sets) {
+        for (const s of repSets(item.sets)) {
           const weight = Number(s.weight) || 0;
           if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
         }
@@ -154,10 +166,13 @@ export interface WorkoutRecord {
   exerciseId: string;
   weight: number;
   reps: number;
+  /** The longest time of a timed exercise (ADR 128). */
+  seconds?: number;
 }
 
-/** "62,5 kg × 3"; a bodyweight exercise shows the added load ("+10 kg × 8") or just the reps ("12 powt."). */
+/** "62,5 kg × 3"; a bodyweight exercise shows the added load ("+10 kg × 8") or just the reps ("12 powt."); a timed set its time ("0:45", "30 kg · 0:45"). */
 export function recordText(r: WorkoutRecord, bodyweight = false): string {
+  if (r.seconds !== undefined) return `${bodyweight && r.weight > 0 ? "+" : ""}${timeText({ seconds: r.seconds, weight: r.weight })}`;
   if (r.weight <= 0) return `${r.reps} powt.`;
   return `${bodyweight ? "+" : ""}${formatNumber(r.weight)} kg × ${r.reps}`;
 }
@@ -174,25 +189,31 @@ export function recordsLine(records: readonly WorkoutRecord[], items: ReadonlyAr
  * of `summaryRecords`, with that set, in workout order. Workouts without a record are left out.
  */
 export function workoutRecords(workouts: readonly HistoryWorkout[]): Map<string, WorkoutRecord[]> {
-  const best = new Map<string, { weight: number; reps: number }>();
-  const beats = (a: { weight: number; reps: number }, b: { weight: number; reps: number }) => a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps);
+  type Best = { weight: number; reps: number; seconds?: number };
+  // Weights and times are two separate lists of bests, so one never beats the other (ADR 128).
+  const best = { reps: new Map<string, Best>(), time: new Map<string, Best>() };
+  const beats = (a: Best, b: Best) =>
+    a.seconds !== undefined && b.seconds !== undefined ? beatsTime({ seconds: a.seconds, weight: a.weight }, { seconds: b.seconds, weight: b.weight }) : a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps);
   const records = new Map<string, WorkoutRecord[]>();
   const done = workouts.filter((w) => w.status === "COMPLETED").sort((a, b) => Date.parse(a.workoutDate) - Date.parse(b.workoutDate));
   for (const w of done) {
-    const today = new Map<string, { weight: number; reps: number }>();
-    for (const item of w.items)
-      for (const s of item.sets) {
-        const set = { weight: Number(s.weight) || 0, reps: s.repetitions };
-        const top = today.get(item.exerciseId);
-        if (!top || beats(set, top)) today.set(item.exerciseId, set);
-      }
     const beaten: WorkoutRecord[] = [];
-    for (const [id, set] of today) {
-      const before = best.get(id);
-      if (before && beats(set, before)) beaten.push({ exerciseId: id, ...set });
-      if (!before || beats(set, before)) best.set(id, set);
+    for (const kind of ["reps", "time"] as const) {
+      const today = new Map<string, Best>();
+      for (const item of w.items)
+        for (const s of kind === "time" ? timedSets(item.sets) : repSets(item.sets)) {
+          const set = kind === "time" ? { ...timeResult(s), reps: 0 } : { weight: Number(s.weight) || 0, reps: s.repetitions };
+          const top = today.get(item.exerciseId);
+          if (!top || beats(set, top)) today.set(item.exerciseId, set);
+        }
+      for (const [id, set] of today) {
+        const before = best[kind].get(id);
+        if (before && beats(set, before)) beaten.push({ exerciseId: id, ...set });
+        if (!before || beats(set, before)) best[kind].set(id, set);
+      }
     }
-    if (beaten.length > 0) records.set(w.id, beaten);
+    const place = (r: WorkoutRecord) => w.items.findIndex((i) => i.exerciseId === r.exerciseId);
+    if (beaten.length > 0) records.set(w.id, beaten.sort((a, b) => place(a) - place(b)));
   }
   return records;
 }

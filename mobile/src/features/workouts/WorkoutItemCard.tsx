@@ -87,7 +87,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   paged = false,
   joinedAbove = false,
   joinedBelow = false,
-  stats,
+  stats: allStats,
   lastSetsSummary,
   previousSets,
   history,
@@ -109,6 +109,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onLinkSuperset,
   onUnlink,
 }: ItemCardProps) {
+  // An exercise done only for time (ADR 128) has no weight and repetitions to repeat.
+  const stats = allStats?.lastReps ? allStats : undefined;
   const { theme } = useTheme();
   const c = theme.colors;
   const poundKey = unitKey(item.exerciseId, item.gymMachineId, gymId);
