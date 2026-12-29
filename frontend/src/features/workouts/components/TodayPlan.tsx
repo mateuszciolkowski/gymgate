@@ -1,14 +1,14 @@
 import { useMemo } from "react";
 import { Button } from "@/components/ui";
-import { planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
-import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/utils/planDays";
 import { fmtDuration } from "@/utils/formatDuration";
 import { daySeconds, userPace } from "@/utils/planTime";
 import { exercisesWord } from "@/utils/plural";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
+import { StartRow } from "./OtherWorkouts";
+import { PhotoStrip } from "./PhotoStrip";
 
 interface TodayPlanProps {
   /** The active plan (ADR 067). */
@@ -20,12 +20,21 @@ interface TodayPlanProps {
 }
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+/** Under the name of another day: what is in it and when it was done last. */
+const dayNote = (day: WorkoutPlan, workouts: Workout[]) => {
+  const last = lastDoneDate(day.id, workouts);
+  return [
+    day.dayOptional && "dodatkowy",
+    `${day.items.length} ${exercisesWord(day.items.length)}`,
+    last && `ostatnio ${new Date(last).toLocaleDateString("pl-PL", { day: "numeric", month: "long" })}`,
+  ].filter(Boolean).join(", ");
+};
 /** The small line may wrap on a narrow phone, but only between its parts. */
 const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
 
 /**
  * The active plan as a start (ADR 076), the same on Start and in "Nowy trening": the day whose turn it is with one big
- * button, the plan's other days as quiet rows under it (extra days last, ADR 070).
+ * button and its exercises in pictures (ADR 141), the plan's other days as quiet rows under it (extra days last, ADR 070).
  */
 export function TodayPlan({ group, workouts, exercises, disabled, onStart }: TodayPlanProps) {
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
@@ -39,7 +48,6 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
   const seconds = today
     ? daySeconds(today.items.map((i) => ({ exercise: exercisesById.get(i.exerciseId) ?? i.exercise, supersetGroup: i.supersetGroup })), loadProgressionSettings(), pace)
     : 0;
-  const parts = today ? planParts(today, exercisesById, 4) : [];
   return (
     <div className="flex flex-col gap-2.5">
       {today && (
@@ -57,16 +65,8 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
                 lastDone && unbroken(`ostatnio ${dayMonth(lastDone)}`),
               ].filter(Boolean).join(" · ")}
             </p>
-            {parts.length > 0 && (
-              <div className="flex flex-wrap gap-1 mt-2">
-                {parts.map((p) => (
-                  <span key={p} className="gg-chip gg-look-row text-label font-medium px-2 py-0.5 rounded-full" style={{ color: "var(--gg-text-sub)" }}>
-                    {bodyPartLabel(p)}
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
+          <PhotoStrip exercises={today.items.map((i) => exercisesById.get(i.exerciseId)).filter((e) => e !== undefined)} total={today.items.length} />
           <Button size="lg" fullWidth data-tour="start" disabled={disabled} onClick={() => onStart(today)}>
             Rozpocznij trening
           </Button>
@@ -78,25 +78,7 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
             {today ? "Inny dzień planu" : group.name}
           </div>
           {others.map((day) => (
-            <button
-              key={day.id}
-              type="button"
-              disabled={disabled}
-              onClick={() => onStart(day)}
-              className="gg-list-row gg-look-row w-full min-h-[52px] px-3.5 py-2 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
-              style={{ color: "var(--gg-text)" }}
-            >
-              <span className="flex-1 min-w-0 text-[15px] font-bold truncate">{dayTitle(day)}</span>
-              {day.dayOptional && (
-                <span data-testid={`home-extra-${day.id}`} className="gg-chip shrink-0 text-label font-bold px-2 py-0.5 rounded-full" style={{ color: "var(--gg-text-muted)" }}>
-                  Dodatkowy
-                </span>
-              )}
-              <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{day.items.length} ćw.</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron shrink-0" style={{ color: "var(--gg-text-muted)" }}>
-                <polyline points="9 6 15 12 9 18" />
-              </svg>
-            </button>
+            <StartRow key={day.id} label={dayTitle(day)} subLabel={dayNote(day, workouts)} disabled={!!disabled} onClick={() => onStart(day)} />
           ))}
         </div>
       )}

@@ -205,7 +205,7 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex2" onBack={() => {}} onEdit={vi.fn()} />);
     expect(screen.queryByLabelText("Edytuj ćwiczenie")).toBeNull();
     // Osiągnięcia, Trend and Historia each say so.
-    expect(screen.getAllByTestId("exercise-no-history").map((p) => p.textContent)).toEqual(Array(3).fill("Brak treningów z tym ćwiczeniem."));
+    expect(screen.getAllByTestId("exercise-no-history").map((p) => p.textContent)).toEqual(Array(3).fill("Dodaj to ćwiczenie do treningu, a zobaczysz tu rekord i wykres."));
     expect(screen.queryByText("Maks. ciężar")).toBeNull();
   });
 

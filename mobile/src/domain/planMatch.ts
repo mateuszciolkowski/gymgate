@@ -153,6 +153,10 @@ const VARIANT_WHY: Partial<Record<PlanKind, Record<number, string>>> = {
   },
 };
 
+/** There are ready plans the survey can propose. */
+export const canMatchPlan = (plans: readonly { creatorUserId: string | null; programName?: string | null }[]): boolean =>
+  plans.some((p) => p.creatorUserId === null && !!p.programName && !!aboutPlan(p.programName));
+
 /** How often and why, for a built-in plan's name. */
 export function aboutPlan(name: string): { week: string; why: string } | null {
   const kind = (Object.keys(PLAN_NAMES) as PlanKind[]).find((k) => name.startsWith(PLAN_NAMES[k]));

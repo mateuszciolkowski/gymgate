@@ -36,8 +36,10 @@ import { copyBuiltInPlan, openOrStartFromPlan } from "@/features/workouts/startF
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
-import { fonts, pwaBarlow, useTheme } from "@/theme";
-import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance, useTourPress } from "@/ui";
+import { cardShape, fonts, pwaBarlow, useTheme } from "@/theme";
+import { Button, FilterChip, FormField, guardWrite, Icon, Invite, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance, useTourPress } from "@/ui";
+import { canMatchPlan } from "@/domain/planMatch";
+import { Row, SettingsSection } from "@/features/settings/SettingsRow";
 import { clearDraft } from "./draftStore";
 import { PlanCard } from "./PlanCard";
 
@@ -246,9 +248,6 @@ export function PlansScreen() {
               Dobierz plan do mnie
             </Button>
           </View>
-          <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" scroll>
-            <PlanMatchCard plans={tabbed.builtin} onChoose={chooseMatched} onOpenPlans={() => setMatching(false)} onClose={() => setMatching(false)} />
-          </Modal>
         </View>
       ) : null}
     </View>
@@ -256,6 +255,9 @@ export function PlansScreen() {
 
   return (
     <View style={styles.flex}>
+    <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" scroll>
+      <PlanMatchCard plans={tabbed.builtin} onChoose={chooseMatched} onOpenPlans={() => setMatching(false)} onClose={() => setMatching(false)} />
+    </Modal>
     <FlashList
       ref={listRef}
       data={shelf}
@@ -268,7 +270,29 @@ export function PlansScreen() {
         paddingBottom: clearance,
       }}
       ListHeaderComponent={header}
-      ListEmptyComponent={<EmptyTab tab={tab} filtered={filtered} />}
+      ListEmptyComponent={
+        mine && !filtered ? (
+          <View testID="plans-empty-mine" style={styles.first}>
+            {canMatchPlan(tabbed.builtin) ? (
+              <View style={[styles.invite, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
+                <Invite title="Pierwszy plan w minutę" text="Odpowiedz na 7 pytań, a dni i ćwiczenia ułożą się same.">
+                  <Button size="lg" fullWidth testID="first-plan-match" onPress={() => setMatching(true)}>
+                    Dobierz plan do mnie
+                  </Button>
+                </Invite>
+              </View>
+            ) : null}
+            <SettingsSection>
+              <Row icon={<Icon name="plans" size={19} color={c.textSub} />} label="Wybierz gotowy plan" desc="FBW, góra/dół i inne" testID="first-plan-ready" onPress={() => pickTab("builtin")} />
+              <Row icon={<Icon name="plus" size={19} color={c.textSub} />} label="Ułóż własny" desc="Sam wybierasz dni i ćwiczenia" testID="first-plan-own" onPress={() => setCreating(true)} />
+            </SettingsSection>
+          </View>
+        ) : (
+          <View testID={`plans-empty-${tab}`} style={styles.empty}>
+            <Text style={[styles.emptyTitle, { color: c.textMuted }]}>{filtered ? "Nic nie pasuje" : "Brak wbudowanych planów"}</Text>
+          </View>
+        )
+      }
       renderItem={({ item: family }) => {
         const g = shownVariant(family, who, variants[family.key]);
         const isActive = mine && g.key === activePlanKey;
@@ -345,7 +369,7 @@ function CopyPlanModal({
   return (
     <Modal isOpen onClose={onClose} title="Dodaj do moich planów" maxWidth="sm">
       <View style={styles.menu}>
-        <Text style={[styles.emptyHint, { color: c.textSub, textAlign: "left" }]}>
+        <Text style={[styles.copyHint, { color: c.textSub }]}>
           Powstanie Twój własny plan na podstawie tego. Zmienisz w nim, co chcesz, a gotowy zostanie bez zmian.
         </Text>
         <FormField label="Nazwa planu" error={error}>
@@ -405,21 +429,6 @@ function NewPlanModal({ own, onCreate, onClose }: { own: WorkoutPlan[]; onCreate
   );
 }
 
-function EmptyTab({ tab, filtered }: { tab: PlanListTab; filtered: boolean }) {
-  const { theme } = useTheme();
-  const c = theme.colors;
-  const [title, hint] = filtered ? ["Nic nie pasuje", null] : {
-    mine: ["Brak planów", "Stwórz swój pierwszy plan treningowy"],
-    builtin: ["Brak wbudowanych planów", null],
-  }[tab];
-  return (
-    <View testID={`plans-empty-${tab}`} style={styles.empty}>
-      <Text style={[styles.emptyTitle, { color: c.textMuted }]}>{title}</Text>
-      {hint ? <Text style={[styles.emptyHint, { color: c.textMuted }]}>{hint}</Text> : null}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   flex: { flex: 1, minWidth: 0 },
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75 },
@@ -431,6 +440,8 @@ const styles = StyleSheet.create({
   sortText: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   empty: { alignItems: "center", paddingVertical: 48 },
+  copyHint: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 20 },
+  first: { gap: 4 },
+  invite: { borderRadius: 16, borderWidth: 1, padding: 16 },
   emptyTitle: { fontFamily: fonts.dmSans[500], fontSize: 15, lineHeight: 22.5, textAlign: "center", marginBottom: 4 },
-  emptyHint: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

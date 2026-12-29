@@ -91,7 +91,7 @@ describe("StatsScreen muscle map (#239)", () => {
     day(ctx, ago(20), BENCH, [[60, 8]]);
     await renderThemed(<StatsScreen />);
     await fireEvent.press(screen.getByTestId("muscle-map-toggle"));
-    expect(screen.getByText("Brak treningów w ostatnich 7 dniach.")).toBeOnTheScreen();
+    expect(screen.getByText("W ostatnich 7 dniach bez treningu.")).toBeOnTheScreen();
   });
 });
 
@@ -191,15 +191,14 @@ describe("StatsScreen", () => {
     await fireEvent.press(entry);
     expect(mockRouter.push).toHaveBeenCalledWith("/gym-weights");
   });
-  it("shows the empty state and zero tiles without completed workouts", async () => {
+  it("before the first workout: the week to fill, no zeros, the gym row stays (ADR 141)", async () => {
     world();
     await renderThemed(<StatsScreen />);
     expect(screen.getByRole("header", { name: "Statystyki" })).toBeOnTheScreen();
-    expect(
-      screen.getByText("Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy."),
-    ).toBeOnTheScreen();
-    expect(screen.getByText("Twoje rekordy")).toBeOnTheScreen();
-    expect(screen.getByText("wykonanych serii")).toBeOnTheScreen();
+    expect(screen.getByTestId("first-week-start")).toBeOnTheScreen();
+    expect(screen.queryByText("Twoje rekordy")).toBeNull();
+    expect(screen.queryByText("wykonanych serii")).toBeNull();
+    expect(screen.getByTestId("open-gym-weights")).toBeOnTheScreen();
   });
   it("shows repetitions instead of 0 kg for an exercise without load; the tiles say what they count", async () => {
     const { db, ctx } = world();
@@ -407,7 +406,7 @@ describe("StatsExerciseScreen", () => {
     world();
     await renderThemed(<StatsExerciseScreen exerciseId="missing" />);
     expect(screen.getByText("Szczegóły ćwiczenia")).toBeOnTheScreen();
-    expect(screen.getByTestId("exercise-no-history")).toHaveTextContent("Brak treningów z tym ćwiczeniem.");
+    expect(screen.getByTestId("exercise-no-history")).toHaveTextContent("Dodaj to ćwiczenie do treningu, a zobaczysz tu rekord i wykres.");
     expect(screen.queryByText("Maks. ciężar")).toBeNull();
     expect(screen.queryByTestId("exercise-open-edit")).toBeNull();
   });
@@ -856,6 +855,6 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
   it("GymWeightsScreen without workouts says so", async () => {
     gymWorld();
     await renderThemed(<GymWeightsScreen />);
-    expect(screen.getByText("Nie masz jeszcze zakończonych treningów.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu zobaczysz swoje ciężary")).toBeOnTheScreen();
   });
 });

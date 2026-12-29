@@ -12,11 +12,12 @@ import {
 } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { EmptyState, Icon, PulseDot, useBarClearance } from "@/ui";
+import { Icon, PulseDot, useBarClearance } from "@/ui";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions } from "@/domain/historyFilter";
 import { recordsLine, workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { goalHistory } from "@/features/settings/progressionStore";
 import { useDb } from "@/providers";
+import { FirstWeekCard } from "./FirstWeekCard";
 import { HistoryFilters } from "./HistoryFilters";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 
@@ -242,13 +243,7 @@ export function TrainingsScreen() {
             </Pressable>
           </View>
         ) : (
-        <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
-          <EmptyState
-            title="Brak ukończonych treningów"
-            description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
-            icon={<Icon name="emptyHistory" color={c.textMuted} />}
-          />
-        </View>
+        <FirstWeekCard onStart={drafts.length > 0 ? undefined : () => router.push("/workout-new")} />
         )
       }
       showsVerticalScrollIndicator={false}

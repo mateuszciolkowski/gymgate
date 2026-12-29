@@ -1,5 +1,6 @@
 export { ConfirmModal } from "./ConfirmModal";
 export { EmptyState } from "./EmptyState";
+export { Invite } from "./Invite";
 export { FilterChip } from "./FilterChip";
 export { ScreenContainer } from "./ScreenContainer";
 export { ScreenHeader } from "./ScreenHeader";

@@ -436,6 +436,7 @@ export function AuthenticatedApp({
 
   const renderTrainingsScreen = () => (
     <TrainingsScreen
+      onNewWorkout={handleAddWorkoutClick}
       onSelectWorkout={(workoutId) => {
         setSelectedWorkoutId(workoutId);
         setScreen("workout-detail");
@@ -451,6 +452,7 @@ export function AuthenticatedApp({
       <div className="grid grid-cols-[minmax(340px,440px)_minmax(0,1fr)] h-full">
         <div className="min-h-0 overflow-y-auto gg-scroll" style={{ borderRight: "1px solid var(--gg-border)" }}>
           <TrainingsScreen
+            onNewWorkout={handleAddWorkoutClick}
             selectedId={shown?.id}
             onSelectWorkout={(id) => {
               if (getWorkout(id)?.status === "COMPLETED") return setHistoryPick(id);
@@ -777,6 +779,7 @@ export function AuthenticatedApp({
           <>
             <TrainingsSwitch value="stats" onChange={changeTab} />
             <StatsScreen
+              onNewWorkout={handleAddWorkoutClick}
               onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
               onOpenGymWeights={() => setScreen("gym-weights")}
             />
@@ -930,6 +933,7 @@ export function AuthenticatedApp({
             keptState.set("plans.tab", "builtin");
             changeTab("plans");
           }}
+          onChoosePlan={handleChoosePlan}
           onSubmit={handleCreateWorkout}
         />
       )}

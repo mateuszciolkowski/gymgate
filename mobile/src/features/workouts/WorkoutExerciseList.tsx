@@ -66,6 +66,8 @@ interface Props {
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
   planRemaining?: { count: number; nextName?: string };
+  /** An empty workout in progress without a plan: what to begin with (ADR 141). */
+  firstExercise?: ReactNode;
   onAddNext?: () => void;
   onAddAll?: () => void;
   /** The next plan exercise, under the exercise with this id; a superset pair is not split (ADR 090). */
@@ -105,6 +107,7 @@ export function WorkoutExerciseList({
   onDeleteItem,
   onUpdateNotes,
   planRemaining,
+  firstExercise,
   onAddNext,
   onAddAll,
   planBanner,
@@ -114,7 +117,9 @@ export function WorkoutExerciseList({
   const labels = supersetLabels(items);
   return (
     <View style={styles.list}>
-      {items.length === 0 ? (
+      {items.length === 0 && firstExercise && !(planRemaining && planRemaining.count > 0) ? (
+        firstExercise
+      ) : items.length === 0 ? (
         <View style={[styles.none, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.noneTitle, { color: c.text }]}>Ten trening jest jeszcze pusty</Text>
           {!isCompleted && planRemaining && planRemaining.count > 0 ? (
@@ -134,11 +139,6 @@ export function WorkoutExerciseList({
                 ) : null}
               </View>
             </>
-          ) : null}
-          {!isCompleted && !(planRemaining && planRemaining.count > 0) ? (
-            <Text style={[styles.noneHint, { color: c.textMuted }]}>
-              Dotknij „Dodaj ćwiczenie” na dole ekranu
-            </Text>
           ) : null}
         </View>
       ) : (

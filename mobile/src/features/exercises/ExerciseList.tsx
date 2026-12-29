@@ -12,7 +12,7 @@ import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { SearchField, tourTarget, useBarClearance } from "@/ui";
+import { Button, SearchField, tourTarget, useBarClearance } from "@/ui";
 import { Card, ExerciseLine, Pill } from "./ExerciseCard";
 import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
 
@@ -165,13 +165,30 @@ export function ExerciseList({
       ItemSeparatorComponent={mode === "select" ? () => <View style={{ height: 10 }} /> : undefined}
       ListHeaderComponent={top}
       ListEmptyComponent={
-        <Text style={[styles.none, { color: c.textMuted }]}>
-          {onlyDone && !query.trim() && picked.length === 0 && !onlyMine
-            ? "Nie masz jeszcze wykonanych ćwiczeń."
-            : mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && picked.length === 0
-              ? "Wszystkie ćwiczenia zostały już dodane"
-              : "Nie znaleziono ćwiczeń"}
-        </Text>
+        <View>
+          <Text style={[styles.none, { color: c.textMuted }]}>
+            {onlyDone && !query.trim() && picked.length === 0 && !onlyMine
+              ? "Tu pojawią się ćwiczenia z Twoich treningów."
+              : mode === "select" && excludeIds && excludeIds.size > 0 && !query.trim() && picked.length === 0
+                ? "Wszystkie ćwiczenia zostały już dodane"
+                : "Nie znaleziono ćwiczeń"}
+          </Text>
+          {onlyDone || onlyMine || picked.length > 0 || query.trim() !== "" ? (
+            <Button
+              variant="secondary"
+              testID="exercises-show-all"
+              style={styles.showAll}
+              onPress={() => {
+                setOnlyDone(false);
+                setOnlyMine(false);
+                setPicked([]);
+                setQuery("");
+              }}
+            >
+              Pokaż wszystkie ćwiczenia
+            </Button>
+          ) : null}
+        </View>
       }
       renderItem={({ item: { e, section, summary }, index }) => (
         <View style={styles.cardWrap}>
@@ -196,6 +213,7 @@ const styles = StyleSheet.create({
   pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
   nextSection: { marginTop: 20 },
+  showAll: { alignSelf: "center" },
   none: {
     fontFamily: fonts.dmSans[400],
     fontSize: 13,

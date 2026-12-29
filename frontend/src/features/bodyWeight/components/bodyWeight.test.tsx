@@ -22,10 +22,19 @@ afterEach(() => {
 });
 
 describe("BodyWeightScreen", () => {
-  it("empty log: the empty state and the add button", () => {
+  it("empty log: the first weight is set right there, with − and + or typed (ADR 141)", () => {
     render(<BodyWeightScreen onBack={vi.fn()} />);
-    expect(screen.getByText("Nie masz jeszcze wpisów wagi.")).toBeTruthy();
-    expect(screen.getByText("Dodaj dzisiejszą wagę")).toBeTruthy();
+    const input = screen.getByLabelText("Waga w kg") as HTMLInputElement;
+    const plus = screen.getByRole("button", { name: "Zwiększ wagę o 0,5 kg" });
+    fireEvent.click(plus);
+    expect(input.value).toBe("75,5");
+    fireEvent.change(input, { target: { value: "8" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz wagę" }));
+    expect(screen.getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeTruthy();
+    expect(auth.save).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "82,3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz wagę" }));
+    expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.3 });
   });
 
   it("old last entry: the stale note; entries newest first; a dot on each entry only", () => {

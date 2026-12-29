@@ -9,6 +9,7 @@ import { useStats } from "./queries";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
 import { LiftedButton } from "./LiftedButton";
 import { MusclesCard } from "./MusclesCard";
+import { FirstWeekCard } from "@/features/workouts/FirstWeekCard";
 import { StreakButton } from "./StreakButton";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
@@ -29,6 +30,8 @@ export function StatsScreen() {
   const { overview, streak, weeks, stats, times, mostReps, current, names, muscles, muscleSets, workouts } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
+  // Before the first finished workout there is nothing to count (ADR 141).
+  const empty = stats.length === 0 && !workouts.some((w) => w.status === "COMPLETED");
   const list = useMemo(
     () =>
       showCurrent
@@ -75,6 +78,7 @@ export function StatsScreen() {
         <StreakButton streak={streak} weeks={weeks} />
       </View>
 
+      {empty ? <FirstWeekCard onStart={workouts.some((w) => w.status === "DRAFT") ? undefined : () => router.push("/workout-new")} /> : <>
       <View style={styles.grid}>
         {cards.map((card) => (
           <View
@@ -143,13 +147,6 @@ export function StatsScreen() {
         </View>
       </View>
 
-      {list.length === 0 ? (
-        <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.emptyText, { color: c.textMuted }]}>
-            Brak statystyk. Zakończ pierwszy trening, aby zobaczyć rekordy.
-          </Text>
-        </View>
-      ) : (
         <View style={styles.list}>
           {list.map((s) => {
             const cur = current.get(s.exerciseId);
@@ -191,7 +188,7 @@ export function StatsScreen() {
             );
           })}
         </View>
-      )}
+      </>}
 
       {/* "Ciężary na siłowniach" (#335): a quiet row under the list since #401 (PWA StatsScreen). */}
       <Pressable
@@ -286,16 +283,8 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     alignItems: "center",
     justifyContent: "center",
   },
-  empty: {
-    borderRadius: 16,
-    borderWidth: 1,
-    borderStyle: "dashed",
-    paddingVertical: 40,
-    paddingHorizontal: 16,
-  },
   gymWeights: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 24, paddingHorizontal: 4, paddingVertical: 8, minHeight: 44 },
   gymWeightsText: { flex: 1, minWidth: 0 },
   gymWeightsTitle: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19 },
   gymWeightsHint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  emptyText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, textAlign: "center" },
 });

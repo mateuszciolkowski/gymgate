@@ -95,7 +95,7 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(quick.queryByText("Plan B")).toBeNull();
     fireEvent.click(quick.getByText("Plan C"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "c" }));
-    expect(quick.queryByText("Pusty trening")).toBeNull();
+    expect(quick.queryByText("Trenuj bez planu")).toBeNull();
     expect(quick.queryByText("Wszystkie plany")).toBeNull();
   });
 
@@ -196,9 +196,9 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     expect(screen.getByTestId("plan-match")).toBeTruthy();
   });
 
-  it("'Pomiń' ends the proposals for good: no plan card and no plan to set (#578)", () => {
+  it("The X ends the proposals for good: no plan card and no plan to set (#578)", () => {
     renderHome();
-    fireEvent.click(screen.getByRole("button", { name: "Pomiń" }));
+    fireEvent.click(screen.getByRole("button", { name: "Nie proponuj planu" }));
     expect(screen.queryByTestId("plan-match")).toBeNull();
     cleanup();
     renderHome();
@@ -318,17 +318,15 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(screen.getByTestId("today-plan").textContent).not.toContain("ok.");
   });
 
-  it("an extra day (ADR 070) comes last, marked 'Dodatkowy', and is never today's day", () => {
+  it("an extra day (ADR 070) comes last, marked 'dodatkowy', and is never today's day", () => {
     auth.activePlanKey = "g";
     data.plans = [day("x", "Ekstra", 0, { dayOptional: true }), day("a", "Push", 1), day("b", "Pull", 2)];
     // The extra day was done last: the rotation goes on from Pull to Push.
     data.workouts = [done("b", "2026-12-10T10:00:00.000Z"), done("x", "2026-12-12T10:00:00.000Z")];
     renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Pull", "EkstraDodatkowy"]);
-    expect(screen.getByTestId("home-extra-x").textContent).toBe("Dodatkowy");
+    expect(section.getAllByRole("button").map((b) => b.textContent)).toEqual(["Rozpocznij trening", expect.stringMatching(/^Pull\d/), expect.stringMatching(/^Ekstradodatkowy, /)]);
     expect(within(screen.getByTestId("today-plan")).getByText("Push")).toBeTruthy();
-    expect(screen.queryByTestId("home-extra-a")).toBeNull();
   });
 
   it("no active plan, or it was deleted: the hint above the favourites' quick start", () => {
