@@ -51,8 +51,8 @@ Pictures: [`overview`](diagrams/en/overview.svg) for the whole process, then one
 [`stage-reopen`](diagrams/en/stage-reopen.svg)
 (Polish: the same names under [pl](diagrams/pl/overview.svg)). A workout has one of two
 statuses: **in progress** or **finished**. It moves from in progress to finished, and back only with "Wróć do treningu" in the summary.
-Both clients do the same steps; the PWA talks to the server at once, the app saves on the phone
-first and sends its changes when it is online.
+Both clients do the same steps and save every change on the device before sending it (ADR 124);
+the PWA then sends it at once over REST, the app in its next sync. What could not be sent waits in a queue.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
    built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076), its other days, "Pusty trening" and your starred plans;
@@ -317,8 +317,8 @@ Rysunki: [`overview`](diagrams/pl/overview.svg) dla całego procesu, potem po je
 [`stage-reopen`](diagrams/pl/stage-reopen.svg)
 (po angielsku: te same nazwy w [en](diagrams/en/overview.svg)). Trening ma jeden z dwóch
 statusów: **w trakcie** albo **zakończony**. Przechodzi z „w trakcie” do „zakończony”, a z powrotem tylko przez „Wróć do treningu” w podsumowaniu.
-Oba klienty robią te same kroki; PWA rozmawia z serwerem od razu, aplikacja zapisuje najpierw
-na telefonie i wysyła zmiany, gdy ma sieć.
+Oba klienty robią te same kroki i zapisują każdą zmianę na urządzeniu, zanim ją wyślą (ADR 124);
+PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacji. Co się nie wysłało, czeka w kolejce.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
    wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076), „Pusty trening” oraz plany z gwiazdką;

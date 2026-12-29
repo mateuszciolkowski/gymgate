@@ -2,12 +2,12 @@ import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
 import { saveStartPlan } from "@/utils/workoutPlanSnapshot";
 import { localStore } from "@/utils/localStore";
-import { authFetch, getAuthHeaders } from "@/utils/auth";
 import { serverErrorText } from "@/utils/serverMessages";
-import { API_BASE } from "@/config/api";
 import type { Workout } from "@/types";
-import { sendQueuedGym, type Gym } from "@/utils/gyms";
+import type { Gym } from "@/utils/gyms";
+import { newTempId } from "@/utils/tempId";
 import { showToast } from "@/utils/toast";
+import { hasPendingWorkoutMutationsNow } from "@/utils/syncManager";
 import { WorkoutNotFoundError } from "./types";
 import type { DataStore } from "./useDataStore";
 
@@ -19,16 +19,15 @@ export function useWorkoutActions(store: DataStore) {
     setWorkouts,
     setActiveWorkoutId,
     getRealId,
-    isOfflineError,
-    mustQueue,
     applyWorkoutUpdate,
-    queueSyncOperation,
+    sendChange,
     purgeLocalWorkout,
     invalidateProgressionCache,
     refreshStatsData,
     refreshWorkout,
     fetchAllFromServer,
     createWorkoutInFlightRef,
+    idMappingRef,
     plansRef,
   } = store;
 
@@ -52,70 +51,39 @@ export function useWorkoutActions(store: DataStore) {
             ? await localStore.get<Gym>("gyms", user.defaultGymId).catch(() => null)
             : null;
         const data = defaultGym ? { ...input, gymId: defaultGym.id, gymName: defaultGym.name } : input;
-        // Generated up front and sent as `clientId` on the direct call AND on
-        // the queued fallback: if the request reached the server but the
-        // response was lost (timeout), the replay is deduplicated instead of
-        // creating a second workout.
-        const tempWorkoutId = `temp_workout_${Date.now()}`;
-        await sendQueuedGym(data.gymId).catch(() => {});
-        try {
-          const response = await authFetch(`${API_BASE}/api/workouts`, {
-            method: "POST",
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ ...data, clientId: tempWorkoutId }),
-          });
-
-          if (!response.ok) {
-            if (response.status === 404) {
-              // Plan ID may be stale — refresh plans and surface a clear message
-              fetchAllFromServer().catch(() => {});
-              throw new Error(PLAN_GONE);
-            }
-            throw new Error("Nie udało się utworzyć treningu");
-          }
-
-          const result = await response.json();
-          const newWorkout = result.data;
-          saveStartPlan(newWorkout, plansRef.current);
-
+        // Sent as `clientId`: if the request reached the server but the answer
+        // was lost, sending it again gives the same workout, not a second one.
+        const tempWorkoutId = newTempId("workout");
+        const nowIso = new Date().toISOString();
+        const tempWorkout: Workout = {
+          id: tempWorkoutId,
+          userId: user?.id || "offline-user",
+          workoutDate: data.workoutDate || nowIso,
+          status: "DRAFT",
+          workoutName: data.workoutName || null,
+          gymName: data.gymName || null,
+          gymId: data.gymId ?? null,
+          location: null,
+          workoutNotes: null,
+          workoutPlanId: data.workoutPlanId ?? null,
+          skippedPlanExerciseIds: [],
+          items: [],
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        const show = (workout: Workout) => {
+          saveStartPlan(workout, plansRef.current);
+          // A sync that ended meanwhile may already show the workout from the device.
+          const others = (list: Workout[]) => list.filter((w) => w.id !== tempWorkoutId && w.id !== workout.id);
           // The ref too: the plan's exercises are added before the next render (ADR 076).
-          workoutsRef.current = [newWorkout, ...workoutsRef.current];
-          setWorkouts((prev) => [newWorkout, ...prev]);
-          setActiveWorkoutId(newWorkout.id);
-          await localStore.put("workouts", newWorkout);
-          await localStore.setActiveWorkoutId(newWorkout.id);
+          workoutsRef.current = [workout, ...others(workoutsRef.current)];
+          setWorkouts((prev) => [workout, ...others(prev)]);
+          setActiveWorkoutId(workout.id);
+        };
 
-          return newWorkout;
-        } catch (error) {
-          if (!isOfflineError(error)) throw error;
-
-          const nowIso = new Date().toISOString();
-          const tempWorkout: Workout = {
-            id: tempWorkoutId,
-            userId: user?.id || "offline-user",
-            workoutDate: data.workoutDate || nowIso,
-            status: "DRAFT",
-            workoutName: data.workoutName || null,
-            gymName: data.gymName || null,
-            gymId: data.gymId ?? null,
-            location: null,
-            workoutNotes: null,
-            workoutPlanId: data.workoutPlanId ?? null,
-            skippedPlanExerciseIds: [],
-            items: [],
-            createdAt: nowIso,
-            updatedAt: nowIso,
-          };
-
-          saveStartPlan(tempWorkout, plansRef.current);
-          // The ref too: the plan's exercises are added before the next render (ADR 076).
-          workoutsRef.current = [tempWorkout, ...workoutsRef.current];
-          setWorkouts((prev) => [tempWorkout, ...prev]);
-          setActiveWorkoutId(tempWorkoutId);
-          await localStore.put("workouts", tempWorkout);
-          await localStore.setActiveWorkoutId(tempWorkoutId);
-
-          await queueSyncOperation({
+        const activeBefore = await localStore.getActiveWorkoutId().catch(() => null);
+        const answer = await sendChange(
+          {
             type: "create",
             entity: "workout",
             endpoint: "/api/workouts",
@@ -125,10 +93,31 @@ export function useWorkoutActions(store: DataStore) {
               startedAt: nowIso, // the timer keeps counting from here after the sync
               clientTempId: tempWorkoutId,
             },
-          });
+          },
+          { workout: tempWorkout, activeWorkoutId: tempWorkoutId },
+        );
 
+        if (!answer) {
+          show(tempWorkout);
           return tempWorkout;
         }
+        if (!answer.ok) {
+          await localStore.saveChange([], { removeWorkoutId: tempWorkoutId, activeWorkoutId: activeBefore });
+          setWorkouts((prev) => prev.filter((w) => w.id !== tempWorkoutId));
+          setActiveWorkoutId((current) => (current === tempWorkoutId ? activeBefore : current));
+          if (answer.status === 404) {
+            // Plan ID may be stale — refresh plans and surface a clear message
+            fetchAllFromServer().catch(() => {});
+            throw new Error(PLAN_GONE);
+          }
+          throw new Error("Nie udało się utworzyć treningu");
+        }
+
+        const newWorkout: Workout = answer.body.data;
+        idMappingRef.current.set(tempWorkoutId, newWorkout.id);
+        show(newWorkout);
+        await localStore.saveChange([], { workout: newWorkout, removeWorkoutId: tempWorkoutId, activeWorkoutId: newWorkout.id });
+        return newWorkout;
       };
 
       const promise = run();
@@ -142,13 +131,14 @@ export function useWorkoutActions(store: DataStore) {
     [
       createWorkoutInFlightRef,
       fetchAllFromServer,
-      isOfflineError,
+      idMappingRef,
       plansRef,
-      queueSyncOperation,
+      sendChange,
       setActiveWorkoutId,
       setWorkouts,
       user?.id,
       user?.defaultGymId,
+      workoutsRef,
     ],
   );
 
@@ -158,133 +148,77 @@ export function useWorkoutActions(store: DataStore) {
       // The open screen may still hold the temp id of a workout started offline.
       const isThis = (other: string | null) => other === id || other === realWorkoutId;
 
-      try {
-        // Temp id, offline, or earlier changes still queued (sets, exercises):
-        // go through the queue so the workout is completed AFTER its sets land.
-        if (await mustQueue(realWorkoutId)) {
-          throw new TypeError("Workout changes must be synced through the queue");
-        }
-        await sendQueuedGym(data.gymId as string | null | undefined).catch(() => {});
+      const completes = data.status === "COMPLETED";
+      const change = (w: Workout) => ({ ...w, ...data, updatedAt: new Date().toISOString() }) as Workout;
+      const before = workoutsRef.current.find((w) => isThis(w.id)) ?? null;
+      const activeBefore = completes ? await localStore.getActiveWorkoutId().catch(() => null) : null;
 
-        const response = await authFetch(
-          API_BASE + "/api/workouts/" + realWorkoutId,
-          {
-            method: "PATCH",
-            headers: getAuthHeaders(),
-            body: JSON.stringify(data),
-          },
-        );
-
-        if (response.status === 404) {
-          await purgeLocalWorkout(realWorkoutId);
-          showToast("Tego treningu już nie ma. Zniknął też z tego urządzenia.");
-          throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
-        }
-
-        if (!response.ok) {
-          const err = await response.json().catch(() => ({}));
-          throw new Error(serverErrorText(err, "Nie udało się zapisać treningu"));
-        }
-
-        const result = await response.json();
-        setWorkouts((prev) => prev.map((w) => (isThis(w.id) ? result.data : w)));
-        await localStore.put("workouts", result.data);
-
-        if (data.status === "COMPLETED") {
-          setActiveWorkoutId((current) => (isThis(current) ? null : current));
-          const storedActiveWorkoutId = await localStore.getActiveWorkoutId();
-          if (storedActiveWorkoutId === id || storedActiveWorkoutId === realWorkoutId) {
-            await localStore.setActiveWorkoutId(null);
-          }
-        }
-      } catch (error) {
-        if (!isOfflineError(error)) throw error;
-
-        // Queue BEFORE the optimistic local write: if the order were
-        // reversed, an in-flight server refresh could see the server data
-        // as current in the window between the write and the queueing,
-        // and revert the change (e.g. a completed workout reverting to DRAFT).
-        await queueSyncOperation({
+      const answer = await sendChange(
+        {
           type: "update",
           entity: "workout",
           workoutId: realWorkoutId,
           endpoint: "/api/workouts/" + realWorkoutId,
           method: "PATCH",
           data,
-        });
+        },
+        { workout: before && change(before), ...(completes && isThis(activeBefore) ? { activeWorkoutId: null } : {}) },
+      );
 
-        const update = (w: Workout) => ({ ...w, ...data, updatedAt: new Date().toISOString() }) as Workout;
-        const updatedWorkout = applyWorkoutUpdate(id, update) ?? applyWorkoutUpdate(realWorkoutId, update);
-
-        if (updatedWorkout) {
-          await localStore.put("workouts", updatedWorkout);
+      if (answer && !answer.ok) {
+        if (answer.status === 404) {
+          await purgeLocalWorkout(realWorkoutId);
+          showToast("Tego treningu już nie ma. Zniknął też z tego urządzenia.");
+          throw new WorkoutNotFoundError(`Workout ${realWorkoutId} no longer exists`);
         }
-
-        if (data.status === "COMPLETED") {
-          setActiveWorkoutId((current) => (isThis(current) ? null : current));
-          await localStore.setActiveWorkoutId(null);
+        // The device goes back to what the screen shows, with everything added to the workout meanwhile.
+        if (before) {
+          const undo = Object.fromEntries(Object.keys(data).map((key) => [key, before[key as keyof Workout]]));
+          const restored = applyWorkoutUpdate(before.id, (w) => ({ ...w, ...undo }) as Workout);
+          await localStore.saveChange([], { workout: restored, ...(completes ? { activeWorkoutId: activeBefore } : {}) });
         }
+        throw new Error(serverErrorText(answer.body, "Nie udało się zapisać treningu"));
       }
+
+      // A change made while this one was being sent is not in the server's answer yet: keep the device's copy then.
+      const serverCopy: Workout | undefined = answer?.body?.data;
+      const changedMeanwhile = !serverCopy || (await hasPendingWorkoutMutationsNow(realWorkoutId));
+      const saved = applyWorkoutUpdate(before?.id ?? id, (w) => (changedMeanwhile ? change(w) : serverCopy));
+      if (saved) await localStore.put("workouts", saved);
+      if (completes) setActiveWorkoutId((current) => (isThis(current) ? null : current));
     },
-    [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, purgeLocalWorkout, queueSyncOperation, setActiveWorkoutId, setWorkouts],
+    [applyWorkoutUpdate, getRealId, purgeLocalWorkout, sendChange, setActiveWorkoutId, workoutsRef],
   );
 
   const deleteWorkout = useCallback(
     async (id: string) => {
       const realWorkoutId = getRealId(id);
-      let deletedOnServer = false;
-
-      if (!realWorkoutId.startsWith("temp_")) {
-        try {
-          const response = await authFetch(
-            API_BASE + "/api/workouts/" + realWorkoutId,
-            {
-              method: "DELETE",
-            },
-          );
-
-          if (response.status === 404) {
-            await purgeLocalWorkout(realWorkoutId);
-            return;
-          }
-
-          if (!response.ok) throw new Error("Nie udało się usunąć treningu");
-          deletedOnServer = true;
-        } catch (error) {
-          if (!isOfflineError(error)) throw error;
-          await queueSyncOperation({
-            type: "delete",
-            entity: "workout",
-            workoutId: realWorkoutId,
-            endpoint: "/api/workouts/" + realWorkoutId,
-            method: "DELETE",
-          });
-        }
+      // A workout the server has not numbered yet: its create stays in the queue (the POST may have reached the server
+      // with the answer lost) and the delete goes behind it, or a zombie workout would be left there.
+      const answer = await sendChange({
+        type: "delete",
+        entity: "workout",
+        workoutId: realWorkoutId,
+        endpoint: "/api/workouts/" + realWorkoutId,
+        method: "DELETE",
+      });
+      if (answer?.status === 404) {
+        await purgeLocalWorkout(realWorkoutId);
+        return;
       }
+      if (answer && !answer.ok) throw new Error("Nie udało się usunąć treningu");
 
-      if (realWorkoutId.startsWith("temp_")) {
-        // Keep the pending create (the POST may already have reached the server
-        // with the response lost) and queue the delete behind it - cancelling
-        // it could leave a zombie workout on the server.
-        await queueSyncOperation({
-          type: "delete",
-          entity: "workout",
-          workoutId: realWorkoutId,
-          endpoint: "/api/workouts/" + realWorkoutId,
-          method: "DELETE",
-        });
-      }
-
-      setWorkouts((prev) => prev.filter((w) => w.id !== id));
+      setWorkouts((prev) => prev.filter((w) => w.id !== id && w.id !== realWorkoutId));
       await localStore.delete("workouts", id);
+      if (realWorkoutId !== id) await localStore.delete("workouts", realWorkoutId);
 
-      setActiveWorkoutId((current) => (current === id ? null : current));
+      setActiveWorkoutId((current) => (current === id || current === realWorkoutId ? null : current));
       const storedActiveWorkoutId = await localStore.getActiveWorkoutId();
       if (storedActiveWorkoutId === id || storedActiveWorkoutId === realWorkoutId) {
         await localStore.setActiveWorkoutId(null);
       }
 
-      if (deletedOnServer) {
+      if (answer) {
         await refreshStatsData();
         await invalidateProgressionCache();
       }
@@ -292,10 +226,9 @@ export function useWorkoutActions(store: DataStore) {
     [
       getRealId,
       invalidateProgressionCache,
-      isOfflineError,
       purgeLocalWorkout,
-      queueSyncOperation,
       refreshStatsData,
+      sendChange,
       setActiveWorkoutId,
       setWorkouts,
     ],
@@ -345,49 +278,26 @@ export function useWorkoutActions(store: DataStore) {
         exerciseId,
       );
 
-      if (previousWorkout && !alreadySkipped) {
-        const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
-          ...w,
-          skippedPlanExerciseIds: [...(w.skippedPlanExerciseIds ?? []), exerciseId],
-        }));
-        if (updatedWorkout) {
-          await localStore.put("workouts", updatedWorkout);
-        }
-      }
+      const updatedWorkout =
+        previousWorkout && !alreadySkipped
+          ? applyWorkoutUpdate(workoutId, (w) => ({
+              ...w,
+              skippedPlanExerciseIds: [...(w.skippedPlanExerciseIds ?? []), exerciseId],
+            }))
+          : null;
 
-      // Same queue path as the other workout mutations: offline, on a temp
-      // workout or behind earlier queued changes the skip is replayed by the
-      // SyncManager (which resolves the temp workout id) instead of being lost.
-      const queueSkip = () =>
-        queueSyncOperation({
+      const answer = await sendChange(
+        {
           type: "update",
           entity: "workout",
           workoutId: realWorkoutId,
           endpoint: `/api/workouts/${realWorkoutId}/skip-plan-exercise`,
           method: "POST",
           data: { exerciseId },
-        });
-
-      if (await mustQueue(realWorkoutId)) {
-        await queueSkip();
-        return;
-      }
-
-      try {
-        const response = await authFetch(
-          `${API_BASE}/api/workouts/${realWorkoutId}/skip-plan-exercise`,
-          {
-            method: "POST",
-            headers: getAuthHeaders(),
-            body: JSON.stringify({ exerciseId }),
-          },
-        );
-        if (!response.ok) throw new Error("Nie udało się pominąć ćwiczenia");
-      } catch (error) {
-        if (isOfflineError(error)) {
-          await queueSkip();
-          return;
-        }
+        },
+        { workout: updatedWorkout },
+      );
+      if (answer && !answer.ok) {
         // Cofamy WYŁĄCZNIE to, co dodała ta operacja (jedno exerciseId).
         // Przywrócenie całego snapshotu `previousWorkout` skasowałoby
         // zmiany zrobione w międzyczasie (np. równolegle pominięte inne
@@ -406,7 +316,7 @@ export function useWorkoutActions(store: DataStore) {
         }
       }
     },
-    [applyWorkoutUpdate, getRealId, isOfflineError, mustQueue, queueSyncOperation, workoutsRef],
+    [applyWorkoutUpdate, getRealId, sendChange, workoutsRef],
   );
 
   return useMemo(

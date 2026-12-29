@@ -64,7 +64,8 @@ syncNow()   (a pass already running → waits for it and returns)
      │   ├─ check if all temp IDs are resolved → skip if not
      │   ├─ send request (authFetch)
      │   ├─ success → remove from pendingSync, save temp→real ID mapping
-     │   └─ error → retries++; if >= 3 → permanentlyFailed[]
+     │   ├─ no answer or 5xx → end the pass, nothing may overtake it (a 5xx counts one attempt a minute)
+     │   └─ error → retries++; if >= 3 → permanentlyFailed[] (kept in the queue)
      └─ notify failureListeners if there are permanently failed ops
 
   2. fetchFreshData()
@@ -83,12 +84,13 @@ syncNow()   (a pass already running → waits for it and returns)
 Every mutation in `DataContext` performs:
 
 ```
-1. setState(...)           ← immediate UI update
-2. localStore.put(...)     ← save to IndexedDB
-3. authFetch(...)          ← request to API
-   ├─ success → idMapping: temp_* → real UUID
-   └─ isOfflineError → queueSyncOperation(...)  ← add to queue
-       └─ rollback setState() if server error (not offline)
+1. setState(...)                 ← immediate UI update
+2. syncManager.sendChange(...)   (workouts, items, sets; ADR 124)
+   ├─ localStore.saveChange(...) ← workout + pendingSync entry, one transaction
+   ├─ authFetch(...)             ← unless offline or an earlier change still waits
+   ├─ our API answered → idMapping: temp_* → real UUID, entry removed
+   └─ no answer, a page that is not JSON, 5xx → the entry stays in the queue
+3. rollback setState() only when our API refused the change (4xx); sets stay
 ```
 
 ## Temporary IDs (temp IDs)

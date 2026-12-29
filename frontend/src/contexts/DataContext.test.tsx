@@ -6,11 +6,9 @@ import { renderHook, waitFor, act } from "@testing-library/react";
 import { subscribeToast } from "@/utils/toast";
 
 // --- Mock collaborators -----------------------------------------------------
-vi.mock("../utils/syncManager", async () => {
-  // Prawdziwa implementacja helpera (czyta kolejkę z fake-indexeddb) — testy
-  // sprawdzają realne zachowanie guardu chroniącego przed nadpisaniem
-  // lokalnych zmian treningu danymi z serwera.
-  const { localStore } = await import("../utils/localStore");
+vi.mock("../utils/syncManager", async (importOriginal) => {
+  // Changes of a workout take the real path (real queue in fake-indexeddb); only the background passes are cut off.
+  const actual = await importOriginal<typeof import("../utils/syncManager")>();
   const syncManager = {
     start: vi.fn(),
     stop: vi.fn(),
@@ -19,28 +17,11 @@ vi.mock("../utils/syncManager", async () => {
     onWorkoutNotFound: vi.fn(() => () => {}),
     queueOperation: vi.fn(async () => "op-x"),
     queueOperations: vi.fn(async () => undefined),
+    sendChange: (...args: Parameters<typeof actual.syncManager.sendChange>) => actual.syncManager.sendChange(...args),
     syncNow: vi.fn(async () => {}),
     getIsOnline: vi.fn(() => true),
   };
-  return {
-    syncManager,
-    default: syncManager,
-    hasPendingWorkoutMutationsNow: async (workoutId?: string) => {
-      const ops = await localStore.getPendingSyncOperations();
-      return ops.some((op) => {
-        if (op.permanentlyFailed) return false;
-        if (
-          op.entity !== "workout" &&
-          op.entity !== "workoutItem" &&
-          op.entity !== "set"
-        ) {
-          return false;
-        }
-        if (!workoutId) return true;
-        return op.workoutId === workoutId || op.endpoint.includes(workoutId);
-      });
-    },
-  };
+  return { ...actual, syncManager, default: syncManager };
 });
 
 vi.mock("../utils/auth", () => ({
@@ -65,6 +46,8 @@ const makeRes = (status: number, body: unknown = {}) => ({
   clone: () => ({ json: async () => body }),
   json: async () => body,
 });
+
+const queued = () => localStore.getPendingSyncOperations();
 
 const isWorkoutPost = (url: unknown, opts: unknown) =>
   String(url).endsWith("/api/workouts") &&
@@ -165,11 +148,9 @@ describe("DataContext.createWorkout", () => {
     expect(created.id).toMatch(/^temp_workout_/);
     expect(created.status).toBe("DRAFT");
 
-    const createOps = mockedSync.queueOperation.mock.calls.filter(
-      ([op]) => op.entity === "workout" && op.type === "create",
-    );
+    const createOps = (await queued()).filter((op) => op.entity === "workout" && op.type === "create");
     expect(createOps.length).toBe(1);
-    expect(createOps[0][0].data).toEqual(
+    expect(createOps[0].data).toEqual(
       expect.objectContaining({ workoutName: "Offline", clientTempId: created.id, startedAt: created.createdAt }),
     );
   });
@@ -282,8 +263,7 @@ describe("DataContext.addSet 404 handling (data-loss fix)", () => {
     expect(refreshCalls.length).toBeGreaterThanOrEqual(1);
 
     // No sync op queued for a 404 set.
-    const setOps = mockedSync.queueOperation.mock.calls.filter(([op]) => op.entity === "set");
-    expect(setOps.length).toBe(0);
+    expect(await queued()).toEqual([]);
   });
 
   it("on set success the optimistic set is kept and no reconcile/queue happens", async () => {
@@ -486,9 +466,9 @@ describe("DataContext.skipPlanExercise rollback", () => {
   };
 
   it("rolls back only the failed skip, keeping a skip added meanwhile", async () => {
-    let rejectFirst: (e: unknown) => void = () => {};
-    const firstSkip = new Promise((_, reject) => {
-      rejectFirst = reject;
+    let refuseFirst: (response: unknown) => void = () => {};
+    const firstSkip = new Promise((resolve) => {
+      refuseFirst = resolve;
     });
 
     mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
@@ -516,7 +496,7 @@ describe("DataContext.skipPlanExercise rollback", () => {
     await act(async () => {
       const p1 = result.current.skipPlanExercise("w1", "e1");
       await result.current.skipPlanExercise("w1", "e2");
-      rejectFirst(new Error("server error"));
+      refuseFirst(makeRes(400, { success: false }));
       await p1;
     });
 
@@ -750,7 +730,7 @@ describe("DataContext.addExerciseToWorkout", () => {
     mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
       const u = String(url);
       const method = (opts as RequestInit | undefined)?.method ?? "GET";
-      if (method === "PATCH") return Promise.resolve(makeRes(500, { error: "x" }));
+      if (method === "PATCH") return Promise.resolve(makeRes(400, { error: "x" }));
       if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
       if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: paired }));
       if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [paired] }));
@@ -1106,10 +1086,7 @@ describe("DataContext.resetLocalCache (must not destroy unsynced work)", () => {
 });
 
 describe("DataContext.skipPlanExercise queueing", () => {
-  const skipOps = () =>
-    mockedSync.queueOperation.mock.calls
-      .map(([op]) => op)
-      .filter((op) => String(op.endpoint).endsWith("/skip-plan-exercise"));
+  const skipOps = async () => (await queued()).filter((op) => op.endpoint.endsWith("/skip-plan-exercise"));
   const skipped = (result: { current: ReturnType<typeof useData> }) =>
     result.current.workouts.find((w) => w.id === "w1")?.skippedPlanExerciseIds;
 
@@ -1127,7 +1104,7 @@ describe("DataContext.skipPlanExercise queueing", () => {
       setOnline(true);
     }
 
-    expect(skipOps()).toEqual([
+    expect(await skipOps()).toEqual([
       expect.objectContaining({
         entity: "workout",
         workoutId: "w1",
@@ -1152,7 +1129,7 @@ describe("DataContext.skipPlanExercise queueing", () => {
       await result.current.skipPlanExercise("w1", "e1");
     });
 
-    expect(skipOps().length).toBe(1);
+    expect((await skipOps()).length).toBe(1);
     expect(skipped(result)).toEqual(["e1"]);
   });
 
@@ -1169,7 +1146,7 @@ describe("DataContext.skipPlanExercise queueing", () => {
       await result.current.skipPlanExercise("w1", "e1");
     });
 
-    expect(skipOps()).toEqual([]);
+    expect(await skipOps()).toEqual([]);
     expect(skipped(result)).toEqual([]);
   });
 });
@@ -1189,12 +1166,10 @@ describe("DataContext.createWorkout idempotency", () => {
 
     const postCall = mockedFetch.mock.calls.find(([url, opts]) => isWorkoutPost(url, opts));
     const directBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
-    const queued = mockedSync.queueOperation.mock.calls
-      .map(([op]) => op)
-      .find((op) => op.entity === "workout" && op.type === "create");
+    const create = (await queued()).find((op) => op.entity === "workout" && op.type === "create");
 
     expect(directBody.clientId).toMatch(/^temp_workout_/);
-    expect(queued.data.clientTempId).toBe(directBody.clientId);
+    expect((create?.data as { clientTempId: string }).clientTempId).toBe(directBody.clientId);
   });
 });
 
@@ -1307,7 +1282,7 @@ describe("DataContext.getWorkout id mapping", () => {
     expect(result.current.getWorkout("w1")?.status).toBe("DRAFT");
     expect(result.current.activeWorkoutId).toBe("w1");
     expect(await localStore.getActiveWorkoutId()).toBe("w1");
-    expect(mockedSync.queueOperation).not.toHaveBeenCalled();
+    expect(await queued()).toEqual([]);
   });
 
   it("reopening offline is queued and shown at once (ADR 089)", async () => {
@@ -1319,7 +1294,7 @@ describe("DataContext.getWorkout id mapping", () => {
     await act(() => result.current.reopenWorkout("w1"));
     expect(result.current.workouts[0]?.status).toBe("DRAFT");
     expect(result.current.activeWorkoutId).toBe("w1");
-    expect(mockedSync.queueOperation).toHaveBeenCalledWith(expect.objectContaining({ method: "PATCH", endpoint: "/api/workouts/w1", data: { status: "DRAFT" } }));
+    expect(await queued()).toEqual([expect.objectContaining({ method: "PATCH", endpoint: "/api/workouts/w1", data: { status: "DRAFT" } })]);
   });
 });
 
