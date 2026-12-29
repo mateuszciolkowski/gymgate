@@ -985,3 +985,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] EA2 Własny wybór „czas albo powtórzenia” dla ćwiczenia, ten sam na każdym urządzeniu: `timedSets.json` (oba), `timedSets.test.ts` (apka)
 - [~] EA3 „Licz czas” w treningu otwiera cel (ostatni czas albo 0:30), „Start” liczy w górę: pasek ze znakiem celu, sygnał, „+0:10”, „Stop” zapisuje wytrzymany czas; cel i licznik wracają po zamknięciu aplikacji; bez „0 kg” przy czasie; „Wpisz czas” i edycja serii: `setCount.json`, `TimedSet.test.tsx` (PWA), `timedSet.test.tsx` (apka)
 - [~] EA4 Przełącznik „Powtórzenia / Czas” w menu ćwiczenia w treningu i w ustawieniach ćwiczenia: `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx`, `timedSet.test.tsx` (apka)
+
+## EB. Polskie nazwy ćwiczeń (ADR 131, D-182)
+
+- [~] EB1 Wyszukiwarka znajduje ćwiczenie po dawnej, angielskiej i potocznej nazwie, także własne ćwiczenie ze starą nazwą: `exerciseSearch.json` (oba)

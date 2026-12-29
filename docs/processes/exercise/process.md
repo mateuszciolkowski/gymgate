@@ -45,7 +45,7 @@ exercises, which only their author sees.
 
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
-   (up to 8) on top, then the rest with the most often done first (#505). They search by name, by another name of the exercise ("rdl", "ohp", English names; `exerciseAliases.ts`, #497), muscle or body part and filter by
+   (up to 8) on top, then the rest with the most often done first (#505). They search by name, by another name of the exercise ("rdl", "ohp", English and former names; `exerciseAliases.ts`, #497), muscle or body part and filter by
    muscles: the "Partia" filter shows the body parts as chips; a tap on a part opens its detailed
    muscles (one part at a time) with "Wszystkie mięśnie: <part>" picking the whole part, and a part with
    one muscle toggles it directly (ADR 029, ADR 034); search and
@@ -240,7 +240,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 ćwiczenia użytkownika, które widzi tylko ich autor.
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
-   ostatnio używane (do 8), potem reszta od najczęściej robionych (#505). Szuka po nazwie, po innej nazwie ćwiczenia („rdl”, „ohp”, nazwy angielskie; `exerciseAliases.ts`, #497), mięśniu albo partii i filtruje po
+   ostatnio używane (do 8), potem reszta od najczęściej robionych (#505). Szuka po nazwie, po innej nazwie ćwiczenia („rdl”, „ohp”, nazwy angielskie i dawne; `exerciseAliases.ts`, #497), mięśniu albo partii i filtruje po
    mięśniach: filtr „Partia” pokazuje partie jako chipy; dotknięcie partii otwiera jej szczegółowe
    mięśnie (jedna partia naraz), „Wszystkie mięśnie: <partia>” zaznacza całą partię, a partia z jednym
    mięśniem przełącza go od razu (ADR 029, ADR 034); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
