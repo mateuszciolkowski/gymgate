@@ -217,3 +217,18 @@ export function workoutRecords(workouts: readonly HistoryWorkout[]): Map<string,
   }
   return records;
 }
+
+/**
+ * The place of the set that is a record in a workout still in progress, or -1 (#613): the exercise's best set so far, when
+ * it beats every finished workout by the rule of `workoutRecords` (fixture `recordSet.json`). Only one set carries it.
+ */
+export function recordSetIndex(exerciseId: string, sets: readonly SummarySet[], workouts: readonly HistoryWorkout[]): number {
+  if (sets.length === 0) return -1;
+  const now = { id: "", status: "COMPLETED", workoutDate: "9999-12-31T00:00:00Z", items: [{ exerciseId, sets: [...sets] }] };
+  const earlier = workouts.filter((w) => w.items.some((i) => i.exerciseId === exerciseId));
+  const record = workoutRecords([...earlier, now]).get("")?.[0];
+  if (!record) return -1;
+  const { seconds } = record;
+  if (seconds !== undefined) return sets.findIndex((s) => s.durationSeconds === seconds && (Number(s.weight) || 0) === record.weight);
+  return sets.findIndex((s) => !s.durationSeconds && (Number(s.weight) || 0) === record.weight && s.repetitions === record.reps);
+}
