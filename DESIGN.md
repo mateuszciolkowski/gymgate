@@ -128,7 +128,9 @@ Promienie: 8 (drobne), 12 (przyciski, pola), 16 (karty, duże przyciski), pełny
 
 ## Components
 
-Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, IconButton, FilterChip, TextField, Switch, Modal, ConfirmModal, EmptyState, ScreenHeader. Nowy ekran składa się z nich.
+Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, IconButton, FilterChip, TextField, Switch, Modal, ConfirmModal, EmptyState, Invite, ScreenHeader. Nowy ekran składa się z nich.
+
+Puste miejsce nie mówi, czego brakuje, tylko co da dotknięcie, i ma jeden główny przycisk (`Invite`, ADR 141).
 
 - **Button:** primary, secondary, danger, ghost. Wciśnięty zmniejsza się do 0,98, wyłączony ma 50% krycia, ładowanie pokazuje kółko z tekstem.
 - **Karta głównego wyboru** („Dziś: Trening B”): ramka w akcencie i jedyny wypełniony przycisk na ekranie (ADR 073, 076).

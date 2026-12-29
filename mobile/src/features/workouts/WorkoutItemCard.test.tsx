@@ -1,4 +1,4 @@
-import { StyleSheet } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import { fireEvent, screen, within } from "@testing-library/react-native";
 import type { WorkoutItem, WorkoutPlan } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -529,8 +529,12 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     await renderThemed(list({ planRemaining: { count: 1 }, onAddAll: jest.fn(), onAddNext: jest.fn() }));
     expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
   });
-  it("keeps the hint without a plan", async () => {
-    await renderThemed(list({}));
-    expect(screen.getByText("Dotknij „Dodaj ćwiczenie” na dole ekranu")).toBeOnTheScreen();
+  it("without a plan it suggests the first exercise; a plan with exercises left goes first (ADR 141)", async () => {
+    const firstExercise = <Text>Od czego zaczynasz?</Text>;
+    const view = await renderThemed(list({ firstExercise }));
+    expect(screen.getByText("Od czego zaczynasz?")).toBeOnTheScreen();
+    await view.unmount();
+    await renderThemed(list({ firstExercise, planRemaining: { count: 2 }, onAddAll: jest.fn(), onAddNext: jest.fn() }));
+    expect(screen.queryByText("Od czego zaczynasz?")).toBeNull();
   });
 });

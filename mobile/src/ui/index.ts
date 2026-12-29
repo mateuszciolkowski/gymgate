@@ -11,6 +11,7 @@ export type { TextFieldProps } from "./FormField";
 export { IconButton } from "./IconButton";
 export type { IconButtonProps } from "./IconButton";
 export { Icon } from "./icons";
+export { Invite } from "./Invite";
 export { LoadingBlock } from "./LoadingBlock";
 export { Modal } from "./Modal";
 export { useOpenAfterClose } from "./useOpenAfterClose";

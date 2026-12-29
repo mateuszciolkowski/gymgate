@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/ui";
+import { Button, IconButton, Invite } from "@/components/ui";
 import { mainParts } from "@/features/exercises/musclePick";
 import { PlanExerciseRow } from "@/features/plans/components/PlanExerciseRow";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { QuestionStep } from "./QuestionStep";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle } from "@/utils/planDays";
-import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/utils/planMatch";
+import { aboutPlan, canMatchPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/utils/planMatch";
 import { fittedDays, tailorNote, tailorPlan } from "@/utils/planTailor";
 
 interface PlanMatchCardProps {
@@ -20,7 +20,7 @@ interface PlanMatchCardProps {
   busy?: boolean;
   onOpenPlans: () => void;
   onEmptyWorkout?: () => void;
-  /** "Pomiń" (#578): Start proposes no plan any more. */
+  /** The X in the corner (#578): Start proposes no plan any more. */
   onDismiss?: () => void;
 }
 
@@ -49,46 +49,34 @@ export function PlanMatchCard({ plans, exercises = NONE, onChoose, busy = false,
     setStep(to);
   };
   const question = step >= 0 ? PLAN_QUESTION_ORDER[step] : undefined;
-  const available = plans.some((p) => p.creatorUserId === null && p.programName && aboutPlan(p.programName));
+  const available = canMatchPlan(plans);
 
   const title = (text: string) => (
     <h2 ref={heading} tabIndex={-1} className="font-barlow font-extrabold text-[20px] leading-tight m-0 outline-none" style={{ color: "var(--gg-text)" }}>
       {text}
     </h2>
   );
-  const quietActions = (
-    <div className="flex flex-wrap gap-2">
-      {available && (
-        <Button variant="ghost" className="flex-1 whitespace-nowrap" onClick={onOpenPlans}>
-          Gotowe plany
-        </Button>
-      )}
-      <Button variant="ghost" className="flex-1 whitespace-nowrap" onClick={onEmptyWorkout}>
-        Pusty trening
-      </Button>
-      <Button variant="ghost" className="flex-1 whitespace-nowrap" onClick={onDismiss}>
-        Pomiń
-      </Button>
-    </div>
-  );
-
   let content;
   if (step < 0) {
     content = (
-      <>
-        <div>
-          {title("Nie masz jeszcze planu")}
-          <p className="text-[14px] m-0 mt-1" style={{ color: "var(--gg-text-sub)" }}>
-            {available ? "Kilka pytań i dobierzemy plan dla Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu."}
-          </p>
-        </div>
-        {available && (
-          <Button data-tour="plan" size="lg" fullWidth onClick={() => go(0)}>
-            Dobierz plan
-          </Button>
+      <div className="relative">
+        <Invite photo={available ? "hip" : undefined} title={title(available ? "Znajdźmy plan dla Ciebie" : "Zacznij od treningu bez planu")} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
+          {available ? (
+            <div className="flex flex-col gap-1">
+              <Button data-tour="plan" size="lg" fullWidth onClick={() => go(0)}>Dobierz plan</Button>
+              <Button variant="ghost" fullWidth onClick={onOpenPlans}>Zobacz gotowe plany</Button>
+            </div>
+          ) : (
+            <Button size="lg" fullWidth onClick={onEmptyWorkout}>Trenuj bez planu</Button>
+          )}
+        </Invite>
+        {/* Its own background: some themes have none, and the photo under it is white. */}
+        {onDismiss && (
+          <IconButton label="Nie proponuj planu" size={32} className="!absolute top-2 right-2 !rounded-full" style={{ background: "var(--gg-surface)" }} onClick={onDismiss}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
+          </IconButton>
         )}
-        {quietActions}
-      </>
+      </div>
     );
   } else if (question) {
     content = (

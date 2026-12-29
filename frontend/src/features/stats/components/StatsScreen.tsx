@@ -4,6 +4,7 @@ import type { Workout } from "@/types/workout";
 import { LiftedButton } from "./LiftedButton";
 import { MusclesCard } from "./MusclesCard";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
+import { FirstWeekCard } from "@/features/workouts/components/FirstWeekCard";
 import { StreakButton } from "./StreakButton";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { useStatsUnit } from "@/utils/weightUnitStore";
@@ -15,6 +16,8 @@ interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
   /** Opens "Ciężary na siłowniach" (#335): a quiet row under the list since #401. */
   onOpenGymWeights?: () => void;
+  /** Opens the new-workout window, or the workout in progress. */
+  onNewWorkout: () => void;
 }
 
 function computeFirstSetWeightMap(workouts: Workout[]): Map<string, { weight: string; reps: number }> {
@@ -42,6 +45,7 @@ const loadText = (weight: string, reps: number, unit: WeightUnit) => (Number(wei
 export const StatsScreen = memo(function StatsScreen({
   onOpenExerciseDetails,
   onOpenGymWeights,
+  onNewWorkout,
 }: StatsScreenProps) {
   const { exercises, stats, overview, workouts } = useStatsData();
   const unit = useStatsUnit();
@@ -102,6 +106,24 @@ export const StatsScreen = memo(function StatsScreen({
     },
   ];
 
+  const gymRow = onOpenGymWeights && (
+        <button
+          type="button"
+          data-testid="open-gym-weights"
+          data-tour="weights"
+          onClick={onOpenGymWeights}
+          className="hit-44 mt-6 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
+        >
+          <span className="min-w-0">
+            <span className="block text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>Ciężary na siłowniach</span>
+            <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Ostatnie ciężary na każdej siłowni i maszynie</span>
+          </span>
+          <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
+        </button>
+      );
+  // Before the first finished workout there is nothing to count (ADR 141).
+  const empty = stats.length === 0 && !workouts.some((w) => w.status === "COMPLETED");
+
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-[1240px] wide:px-8 wide:pb-10">
       {/* Header */}
@@ -119,6 +141,7 @@ export const StatsScreen = memo(function StatsScreen({
       <StreakButton workouts={workouts} />
 
       {/* Stats grid */}
+      {!empty && (
       <div className="grid grid-cols-2 gap-2.5 mb-6 wide:contents">
         {statCards.map((card, i) => (
           <div
@@ -155,9 +178,12 @@ export const StatsScreen = memo(function StatsScreen({
           </div>
         ))}
       </div>
+      )}
 
       </div>
 
+      {empty ? <FirstWeekCard onStart={workouts.some((w) => w.status === "DRAFT") ? undefined : onNewWorkout} /> : null}
+      {empty ? gymRow : <>
       <LiftedButton workouts={workouts} unit={unit} />
 
       <div className="wide:grid wide:grid-cols-2 wide:gap-6 wide:items-start">
@@ -253,23 +279,10 @@ export const StatsScreen = memo(function StatsScreen({
         )}
       </div>
 
-      {onOpenGymWeights && (
-        <button
-          type="button"
-          data-testid="open-gym-weights"
-          data-tour="weights"
-          onClick={onOpenGymWeights}
-          className="hit-44 mt-6 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
-        >
-          <span className="min-w-0">
-            <span className="block text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>Ciężary na siłowniach</span>
-            <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Ostatnie ciężary na każdej siłowni i maszynie</span>
-          </span>
-          <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
-        </button>
-      )}
+      {gymRow}
       </div>
       </div>
+      </>}
     </div>
   );
 });

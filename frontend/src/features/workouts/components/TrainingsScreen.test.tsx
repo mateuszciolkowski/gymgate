@@ -33,7 +33,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
   };
 
   it("no visible title (the switch names it); every filter sits in one window (ADR 063, 078)", () => {
-    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Historia" })).toBeTruthy();
     expect(cards()).toHaveLength(5);
     expect(screen.queryByLabelText("Szukaj treningu")).toBeNull();
@@ -51,8 +51,20 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     expect(cards()).toEqual(["Push A", "Push A", "Push A"]);
   });
 
+  it("before the first workout: the week to fill and a start; without the button while one is in progress (ADR 141)", () => {
+    data.workouts = [];
+    const start = vi.fn();
+    render(<TrainingsScreen onNewWorkout={start} onSelectWorkout={vi.fn()} />);
+    fireEvent.click(within(screen.getByTestId("first-week")).getByRole("button", { name: "Zacznij pierwszy trening" }));
+    expect(start).toHaveBeenCalledOnce();
+    cleanup();
+    data.workouts = [{ ...workouts[0]!, status: "DRAFT" }];
+    render(<TrainingsScreen onNewWorkout={start} onSelectWorkout={vi.fn()} />);
+    expect(within(screen.getByTestId("first-week")).queryByRole("button")).toBeNull();
+  });
+
   it("set filters are chips above the list; a tap removes one, 'Wyczyść' all", () => {
-    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
     openFilters();
     pick("Plan", "Bez planu");
     pick("Ćwiczenie", "Przysiad");
@@ -69,7 +81,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("filters stay after a workout was open", () => {
     const store = new Map<string, unknown>();
-    const list = () => render(<KeptStateContext.Provider value={store}><TrainingsScreen onSelectWorkout={vi.fn()} /></KeptStateContext.Provider>);
+    const list = () => render(<KeptStateContext.Provider value={store}><TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} /></KeptStateContext.Provider>);
     const first = list();
     openFilters();
     pick("Ćwiczenie", "Przysiad");
@@ -80,7 +92,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
   });
 
   it("a list is a second step: the arrow and Escape go back to the filters, 'Dowolne' clears it", () => {
-    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
     openFilters();
     pick("Ćwiczenie", "Przysiad");
     fireEvent.click(panel().getByRole("button", { name: /^Ćwiczenie/ }));
@@ -96,7 +108,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("the gym row shows only with more than one gym", () => {
     data.workouts = workouts.filter((w) => w.gymId !== "g2");
-    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
     openFilters();
     expect(panel().queryByRole("button", { name: /^Siłownia/ })).toBeNull();
     expect(panel().getByRole("button", { name: /^Plan/ })).toBeTruthy();
@@ -104,7 +116,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("workouts are grouped by month, in the chosen order; a tap opens one (ADR 078)", () => {
     const open = vi.fn();
-    render(<TrainingsScreen onSelectWorkout={open} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={open} />);
     const months = () => screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
     expect(months()).toEqual(["Grudzień 2026 · 1 trening", "Listopad 2026 · 1 trening", "Październik 2026 · 1 trening", "Czerwiec 2026 · 1 trening", "Grudzień 2025 · 1 trening"]);
     const row = within(screen.getByRole("region", { name: "Listopad 2026" })).getByRole("button");
@@ -120,7 +132,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     data.goals = [{ week: 0, goal: 2 }];
     const day = (id: string, date: string, weight: string) => ({ ...workouts[0], id, workoutDate: `${date}T10:00:00.000Z`, items: [{ exerciseId: "bench", exercise: { name: "Ławka" }, sets: [{ weight, repetitions: 5 }] }] });
     data.workouts = [day("a", "2026-12-18", "65"), day("b", "2026-12-15", "60"), day("c", "2026-12-08", "60")];
-    render(<TrainingsScreen onSelectWorkout={vi.fn()} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
     const weeks = () => screen.getAllByTestId("history-week").map((w) => within(w).getByRole("heading").parentElement!.textContent);
     expect(weeks()).toEqual(["Ten tydzień2 z 2, cel zrobiony", "7-13 grudnia1 z 2"]);
     expect(screen.getAllByTestId("workout-records").map((e) => e.textContent)).toEqual(["Rekord: Ławka"]);
@@ -132,7 +144,7 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
 
   it("the workout in progress is one line that goes back to it", () => {
     const open = vi.fn();
-    render(<TrainingsScreen onSelectWorkout={open} />);
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={open} />);
     fireEvent.click(screen.getByRole("button", { name: /w toku ?, 0 serii/ }));
     expect(open).toHaveBeenCalledWith("h6");
   });

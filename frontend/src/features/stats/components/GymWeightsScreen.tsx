@@ -47,7 +47,7 @@ export function GymWeightsScreen({ onBack, onOpenExercise }: { onBack: () => voi
       <ScreenHeader title="Ciężary na siłowniach" onBack={onBack} />
       {gym === null ? (
         <div className="gg-empty rounded-2xl p-6 text-center" style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}>
-          <EmptyState title="Nie masz jeszcze zakończonych treningów." />
+          <EmptyState title="Tu zobaczysz swoje ciężary" description="Po pierwszym treningu pokażemy, ile dźwigasz na każdej siłowni i maszynie." />
         </div>
       ) : (
         <>

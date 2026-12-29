@@ -377,7 +377,7 @@ describe("ExerciseList", () => {
     seedExercise(db, "a", "Arnoldki", null);
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
     await fireEvent.press(screen.getByTestId("exercise-filter-done"));
-    expect(screen.getByText("Nie masz jeszcze wykonanych ćwiczeń.")).toBeOnTheScreen();
+    expect(screen.getByText("Tu pojawią się ćwiczenia z Twoich treningów.")).toBeOnTheScreen();
   });
   it("Ćwiczenia: one line with the part, the equipment, the last result and the record (ADR 078)", async () => {
     const { db, ctx } = world();

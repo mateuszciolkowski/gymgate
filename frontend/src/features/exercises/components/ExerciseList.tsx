@@ -6,7 +6,7 @@ import { byUse, doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exercise
 import { shownTimes, timedStats } from "@/utils/timedSets";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
-import { SearchField } from "@/components/ui";
+import { Button, SearchField } from "@/components/ui";
 import { useKeptState } from "@/hooks/useKeptState";
 import { ExerciseItem } from "./ExerciseItem";
 import { ExerciseRow } from "./ExerciseRow";
@@ -169,10 +169,25 @@ export function ExerciseList({
         ) : filtered.length === 0 ? (
           <div className="gg-empty text-center py-12 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
             {onlyDone && !searchQuery.trim() && picked.length === 0 && !showOnlyMyExercises
-              ? "Nie masz jeszcze wykonanych ćwiczeń."
+              ? "Tu pojawią się ćwiczenia z Twoich treningów."
               : mode === "select" && excludeExerciseIds.length > 0 && !searchQuery.trim() && picked.length === 0
                 ? "Wszystkie ćwiczenia zostały już dodane"
                 : "Nie znaleziono ćwiczeń"}
+            {(onlyDone || showOnlyMyExercises || picked.length > 0 || searchQuery.trim() !== "") && (
+              <div className="mt-3 flex justify-center">
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    setOnlyDone(false);
+                    setShowOnlyMyExercises(false);
+                    setPicked([]);
+                    setSearchQuery("");
+                  }}
+                >
+                  Pokaż wszystkie ćwiczenia
+                </Button>
+              </div>
+            )}
           </div>
         ) : (
           sections.map((section) => (

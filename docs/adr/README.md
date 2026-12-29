@@ -147,6 +147,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 138 | [Motion Says What Changed](138-motion-says-what-changed.md) |
 | 139 | [Settings in Three Short Screens, Vibration Only When Switched On](139-settings-in-short-screens.md) |
 | 140 | [The server keeps a journal of what people do, for the admin](140-journal-of-what-people-do.md) |
+| 141 | [An Empty Place Invites Instead of Saying What Is Missing](141-empty-places-invite.md) (partly supersedes 067, 070, 076, 100, 112) |
 
 Next free number: 133
 
@@ -304,5 +305,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 138 | [Ruch mówi, co się zmieniło](138-motion-says-what-changed.md) |
 | 139 | [Ustawienia w trzech krótkich ekranach, wibracja tylko po włączeniu](139-settings-in-short-screens.md) |
 | 140 | [Serwer prowadzi dziennik tego, co robią ludzie, dla admina](140-journal-of-what-people-do.md) |
+| 141 | [Puste miejsce zachęca, zamiast mówić, czego brakuje](141-empty-places-invite.md) (częściowo zastępuje 067, 070, 076, 100, 112) |
 
 Następny wolny numer: 133

@@ -56,7 +56,7 @@ export function GymWeightsScreen() {
       <ScreenHeader title="Ciężary na siłowniach" onBack={() => router.back()} />
       {gym === null ? (
         <View style={[styles.empty, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
-          <EmptyState title="Nie masz jeszcze zakończonych treningów." />
+          <EmptyState title="Tu zobaczysz swoje ciężary" description="Po pierwszym treningu pokażemy, ile dźwigasz na każdej siłowni i maszynie." />
         </View>
       ) : (
         <>

@@ -42,6 +42,7 @@ import { dismissRestOffer, startRest } from "./restTimerStore";
 import { countedExerciseId } from "./setCountStore";
 import { revealDelta } from "./revealDelta";
 import { SupersetDialog } from "./SupersetDialog";
+import { FirstExercise } from "./FirstExercise";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import type { ViewHandle } from "./WorkoutItemCard";
@@ -310,6 +311,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           expanded={openId}
           paged={inProgress}
           stats={stats}
+          firstExercise={isCompleted ? undefined : <FirstExercise stats={stats} lastSets={previous.latestSetsByExerciseId} onAdd={(exerciseId) => guardWrite(() => act((ctx) => (inWorkout(ctx).includes(exerciseId) ? undefined : addExerciseWithPair(ctx, id, exerciseId))))} onOpenAll={addExercise} />}
           latestSetsByExerciseId={previous.latestSetsByExerciseId}
           previousSetsByExerciseId={previous.previousSetsByExerciseId}
           previousTimesByExerciseId={previous.previousTimesByExerciseId}

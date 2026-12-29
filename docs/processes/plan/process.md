@@ -107,7 +107,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    link to the plan.
 7. **Starting a workout.** The active plan has the main button „Rozpocznij <today's day>”
    („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Dodaj do moich planów” instead, and the new-workout sheet lists
-   only own plans; without any own plan the Start screen asks a few questions and proposes a built-in plan (the variant for the chosen number of days; „Pomiń” hides the proposal for good on this device, ADR 112), and „Wybieram ten plan” copies all its days,
+   only own plans; without any own plan the Start screen and the new-workout sheet ask a few questions and propose a built-in plan (the variant for the chosen number of days; the X on Start, „Nie proponuj planu”, hides the proposal for good on this device, ADR 141), and „Wybieram ten plan” copies all its days,
    makes it the active plan and does not start a workout yet, ADR 100): one tap creates a draft workout with the plan and its short name, or the full one when there is no
    short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
 
@@ -370,7 +370,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    planem.
 7. **Rozpoczęcie treningu.** Aktywny plan ma główny przycisk „Rozpocznij <dzisiejszy dzień>”
    („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Dodaj do moich planów”, a arkusz nowego treningu
-   pokazuje tylko własne plany; bez żadnego własnego planu ekran Start zadaje kilka pytań i proponuje plan wbudowany (wariant na wybraną liczbę dni; „Pomiń” chowa propozycję na stałe na tym urządzeniu, ADR 112), a „Wybieram ten plan” kopiuje
+   pokazuje tylko własne plany; bez żadnego własnego planu ekran Start i arkusz nowego treningu zadają kilka pytań i proponują plan wbudowany (wariant na wybraną liczbę dni; X na Starcie, „Nie proponuj planu”, chowa propozycję na stałe na tym urządzeniu, ADR 141), a „Wybieram ten plan” kopiuje
    wszystkie jego dni, ustawia go jako aktywny i nie zaczyna jeszcze treningu, ADR 100): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
    skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.

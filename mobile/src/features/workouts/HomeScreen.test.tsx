@@ -247,15 +247,13 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(screen.queryByTestId("quick-start")).toBeNull();
   });
 
-  it("an extra day (ADR 070) comes last with 'Dodatkowy' and is never today's day", async () => {
+  it("an extra day (ADR 070) comes last with 'dodatkowy' and is never today's day", async () => {
     // Ręce is extra and first in day order: Góra, Dół, then Ręce; after Dół the rotation wraps to Góra.
     mockData.plans = [{ ...day("d3", "Ręce", 0), dayOptional: true }, day("d1", "Góra", 1), day("d2", "Dół", 2)];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("today-plan")).toHaveTextContent(/Góra/);
-    expect(screen.getByTestId("other-days")).toHaveTextContent(/Dół.*Ręce.*Dodatkowy/);
-    expect(screen.getByTestId("quick-plan-d3")).toContainElement(screen.getByTestId("home-extra-d3"));
-    expect(screen.queryByTestId("home-extra-d2")).toBeNull();
+    expect(screen.getByTestId("other-days")).toHaveTextContent(/Dół.*Ręce.*dodatkowy, /);
   });
 
   it("no active plan (or it is gone): the hint above the favourites' quick start", async () => {
@@ -297,14 +295,14 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.queryByTestId("dip-note")).toBeNull();
   });
 
-  it("favourite plans start with one tap; no Pusty trening or Wszystkie plany there", async () => {
+  it("favourite plans start with one tap; no Trenuj bez planu or Wszystkie plany there", async () => {
     const at = "2026-12-01T10:00:00.000Z";
     mockWorld.ctx.db.insert(plans).values({ id: "c", name: "Plan C", creatorUserId: "u1", isPublic: false, isFavorite: true, createdAt: at, updatedAt: at }).run();
     await renderThemed(<HomeScreen />);
     expect(screen.queryByText("Plan B")).toBeNull();
     await fireEvent.press(screen.getByTestId("quick-plan-c"));
     expect(mockRouter.navigate).toHaveBeenCalledWith(expect.objectContaining({ pathname: "/workout/[id]" }));
-    expect(screen.queryByText("Pusty trening")).toBeNull();
+    expect(screen.queryByText("Trenuj bez planu")).toBeNull();
     expect(screen.queryByText("Wszystkie plany")).toBeNull();
   });
 

@@ -53,6 +53,8 @@ interface WorkoutExerciseListProps {
   planItems?: Array<{ exerciseId: string; orderInPlan: number; alternativeExerciseIds?: string[]; supersetGroup?: string | null }>;
   /** Plan exercises still to add; with a plan the empty state offers all at once or one by one (ADR 083). */
   planRemaining?: { count: number; nextName?: string };
+  /** An empty workout in progress without a plan: what to begin with (ADR 141). */
+  firstExercise?: ReactNode;
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
   /** The next plan exercise, under the exercise with this key; a superset pair is not split (ADR 090). */
@@ -93,6 +95,7 @@ export function WorkoutExerciseList({
   onUnlinkSuperset,
   onPlannedSetsDone,
   planItems,
+  firstExercise,
   planRemaining,
   onAddNextFromPlan,
   onAddAllFromPlan,
@@ -161,7 +164,9 @@ export function WorkoutExerciseList({
   };
   return (
     <div className="flex flex-col gap-3">
-      {items.length === 0 ? (
+      {items.length === 0 && firstExercise && !(planRemaining && planRemaining.count > 0) ? (
+        firstExercise
+      ) : items.length === 0 ? (
         <div
           className="flex flex-col items-center py-12 px-4 text-center rounded-2xl"
           style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border)" }}
@@ -188,11 +193,6 @@ export function WorkoutExerciseList({
                 )}
               </div>
             </>
-          )}
-          {!isCompleted && !(planRemaining && planRemaining.count > 0) && (
-            <p className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
-              Dotknij „Dodaj ćwiczenie” na dole ekranu
-            </p>
           )}
         </div>
       ) : (

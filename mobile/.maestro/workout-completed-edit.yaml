@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 - runFlow:
     when:
       visible:
@@ -20,7 +20,7 @@ appId: com.gymgate.app
       - tapOn:
           id: "workout-delete"
       - tapOn: "Usuń"
-      - assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+      - assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 - tapOn:
     id: "bar-new-workout"
 - tapOn:
@@ -66,7 +66,7 @@ appId: com.gymgate.app
     direction: UP
 - tapOn:
     id: "finish-workout"
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 # read-only view
 - tapOn: "Edycja zakonczonego.*"
 - assertVisible: "Czas treningu"
@@ -115,7 +115,7 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 - assertNotVisible: "Edycja zakonczonego.*"
 - tapOn:
     id: "bar-new-workout"
@@ -135,4 +135,4 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"

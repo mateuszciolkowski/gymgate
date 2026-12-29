@@ -1,5 +1,7 @@
+import { eq } from "drizzle-orm";
 import { fireEvent, screen } from "@testing-library/react-native";
 import { createPlan, getActiveWorkout, setActivePlan, setPlanFavorite } from "@/db/repositories";
+import { plans } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -39,11 +41,11 @@ describe("NewWorkoutSheet", () => {
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
   });
 
-  it("'Pusty trening' starts without a plan and uses the name from 'Data i siłownia'", async () => {
+  it("'Trenuj bez planu' starts without a plan and uses the name from 'Zmień'", async () => {
     await renderThemed(<NewWorkoutSheet />);
     await fireEvent.press(screen.getByTestId("workout-options"));
     await fireEvent.changeText(screen.getByTestId("workout-name"), "Moja nazwa");
-    await fireEvent.press(screen.getByText("Pusty trening"));
+    await fireEvent.press(screen.getByText("Trenuj bez planu"));
     expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: null, workoutName: "Moja nazwa" });
   });
 
@@ -80,10 +82,26 @@ describe("NewWorkoutSheet", () => {
     expect(screen.getByTestId(`plan-option-${planId}`)).toBeOnTheScreen();
   });
 
-  it("without an own plan a button leads to the ready ones", async () => {
+  it("without an own plan it offers the survey, the ready plans and a workout without one (ADR 141)", async () => {
     mockWorld.ctx = setupWorld().ctx;
-    await renderThemed(<NewWorkoutSheet />);
-    await fireEvent.press(screen.getByText("Zobacz gotowe plany"));
+    const view = await renderThemed(<NewWorkoutSheet />);
+    // Ready plans not on the device yet: no survey to offer.
+    expect(screen.queryByTestId("workout-match")).toBeNull();
+    await fireEvent.press(screen.getByTestId("workout-open-plans"));
     expect(mockRouter.dismissTo).toHaveBeenCalledWith("/plans");
+    await view.unmount();
+
+    seedExercise(mockWorld.ctx.db, "e1", "Wyciskanie");
+    const ready = createPlan(mockWorld.ctx, { name: "FBW Kobieta - Trening A", exerciseIds: ["e1"], isPublic: true, programId: G, programName: "FBW Kobieta", dayName: "Trening A", dayOrder: 0 }).id;
+    mockWorld.ctx.db.update(plans).set({ creatorUserId: null }).where(eq(plans.id, ready)).run();
+    const again = await renderThemed(<NewWorkoutSheet />);
+    // The survey runs in the same sheet, saves the plan and makes it active.
+    await fireEvent.press(screen.getByTestId("workout-match"));
+    for (const id of ["women", "new", "strength", "3", "60", "free", "next", "choose"]) await fireEvent.press(screen.getByTestId(`plan-match-${id}`));
+    await again.unmount();
+    await renderThemed(<NewWorkoutSheet />);
+    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/Trening A/);
+    await fireEvent.press(screen.getByTestId("workout-submit"));
+    expect(getActiveWorkout(mockWorld.ctx.db)).toMatchObject({ workoutPlanId: null });
   });
 });

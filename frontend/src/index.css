@@ -1468,6 +1468,8 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 
 /* Keyboard focus in the theme's accent instead of the browser's blue; `:where` lets every rule of its own win. */
 :where(button, a, summary, select, input, [tabindex], [role="button"]):focus-visible { outline: 2px solid var(--gg-a1); outline-offset: 2px; }
+/* A window takes the focus when it opens, but it is not something to press (ADR 141). */
+[role="dialog"]:focus-visible { outline: none; }
 
 /* Focus in a text field (WCAG 2.4.7). The fields and their .gg-input wrappers turn the browser's outline off, so this
    ring is the only sign of focus in the classic themes; unlayered, so it wins over the outline-none utility. */

@@ -16,7 +16,7 @@ export const ExercisesScreen = memo(function ExercisesScreen({
   return (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-3xl wide:px-8 wide:pb-10">
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4">
         <div>
           <h1
             className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none"

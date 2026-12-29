@@ -2,11 +2,11 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { dayTitle } from "@/domain/planDays";
 import { mainPartLabels } from "@/domain/exerciseFilter";
-import { aboutPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/domain/planMatch";
+import { aboutPlan, canMatchPlan, offeredPlans, PLAN_QUESTION_ORDER, PLAN_QUESTIONS, togglePart, type FocusPart, type PlanAnswers } from "@/domain/planMatch";
 import { fittedDays, tailorNote, tailorPlan } from "@/domain/planTailor";
 import type { WorkoutPlan } from "@/domain/types";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, tourTarget } from "@/ui";
+import { Button, Icon, IconButton, Invite, tourTarget } from "@/ui";
 import { Segments } from "@/ui/Segments";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { PlanExerciseRow } from "@/features/plans/PlanExerciseRow";
@@ -19,7 +19,7 @@ interface Props {
   onChoose: (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => void;
   onOpenPlans: () => void;
   onEmptyWorkout?: () => void;
-  /** "Pomiń" (#578): Start proposes no plan any more. */
+  /** The X in the corner (#578): Start proposes no plan any more. */
   onDismiss?: () => void;
   /** Opened from Plany (ADR 115): the questions start at once and "Zamknij" stands in place of "Gotowe plany". */
   onClose?: () => void;
@@ -46,7 +46,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
     setStep(to);
   };
   const question = step >= 0 ? PLAN_QUESTION_ORDER[step] : undefined;
-  const available = plans.some((p) => p.creatorUserId === null && p.programName && aboutPlan(p.programName));
+  const available = canMatchPlan(plans);
 
   const title = (text: string) => (
     <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
@@ -58,32 +58,33 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
   let content;
   if (step < 0) {
     content = (
-      <>
-        <View>
-          {title("Nie masz jeszcze planu")}
-          {sub(available ? "Kilka pytań i dobierzemy plan dla Ciebie." : "Gotowe plany pobiorą się po połączeniu z internetem. Możesz zacząć od pustego treningu.")}
-        </View>
-        {available ? (
-          <View {...tourTarget("plan")}>
-            <Button size="lg" fullWidth testID="plan-match-start" onPress={() => go(0)}>
-              Dobierz plan
+      <View>
+        <Invite photo={available ? "hip" : undefined} title={available ? "Znajdźmy plan dla Ciebie" : "Zacznij od treningu bez planu"} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
+          {available ? (
+            <View style={styles.invite}>
+              <View {...tourTarget("plan")}>
+                <Button size="lg" fullWidth testID="plan-match-start" onPress={() => go(0)}>
+                  Dobierz plan
+                </Button>
+              </View>
+              <Button variant="ghost" fullWidth testID="plan-match-all" onPress={onOpenPlans}>
+                Zobacz gotowe plany
+              </Button>
+            </View>
+          ) : (
+            <Button size="lg" fullWidth testID="plan-match-empty" onPress={onEmptyWorkout}>
+              Trenuj bez planu
             </Button>
+          )}
+        </Invite>
+        {onDismiss ? (
+          <View style={styles.dismiss}>
+            <IconButton label="Nie proponuj planu" size={32} testID="plan-match-dismiss" style={{ borderRadius: 16, backgroundColor: c.surface }} onPress={onDismiss}>
+              <Icon name="close" size={15} color={c.text} />
+            </IconButton>
           </View>
         ) : null}
-        <View style={styles.links}>
-          {available ? (
-            <Button variant="ghost" testID="plan-match-all" onPress={onOpenPlans}>
-              Gotowe plany
-            </Button>
-          ) : null}
-          <Button variant="ghost" testID="plan-match-empty" onPress={onEmptyWorkout}>
-            Pusty trening
-          </Button>
-          <Button variant="ghost" testID="plan-match-dismiss" onPress={onDismiss}>
-            Pomiń
-          </Button>
-        </View>
-      </>
+      </View>
     );
   } else if (question) {
     content = (
@@ -194,6 +195,8 @@ const styles = StyleSheet.create({
   sub: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21, marginTop: 4 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   week: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21, marginTop: 4 },
+  invite: { gap: 4 },
+  dismiss: { position: "absolute", top: 8, right: 8 },
   links: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   nav: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },
 });

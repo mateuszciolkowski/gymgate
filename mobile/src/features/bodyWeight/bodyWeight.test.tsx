@@ -68,9 +68,18 @@ describe("body weight", () => {
     expect(log()).toEqual([{ date: "2026-12-01", kg: 90 }]);
   });
 
-  it("weight screen: empty note, stale note, list newest first, delete with Cofnij", async () => {
+  it("weight screen: the first weight set right there (ADR 141), stale note, list newest first, delete with Cofnij", async () => {
     const view = await renderThemed(<WeightScreen />);
-    expect(screen.getByText("Nie masz jeszcze wpisów wagi.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("first-weight-plus"));
+    expect(screen.getByTestId("first-weight-input").props.value).toBe("75,5");
+    await fireEvent.changeText(screen.getByTestId("first-weight-input"), "8");
+    await fireEvent.press(screen.getByTestId("first-weight-save"));
+    expect(screen.getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeOnTheScreen();
+    expect(log()).toBeNull();
+    await fireEvent.changeText(screen.getByTestId("first-weight-input"), "82,3");
+    await fireEvent.press(screen.getByTestId("first-weight-save"));
+    expect(log()).toEqual([expect.objectContaining({ kg: 82.3 })]);
+    mockWorld.ctx = setupWorld().ctx;
     await view.unmount();
 
     setBodyWeight(mockWorld.ctx, "2026-10-01", 82);

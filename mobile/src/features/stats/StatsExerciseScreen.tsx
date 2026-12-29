@@ -170,7 +170,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
 
   const noHistory = (testID?: string) => (
     <Text testID={testID} style={[styles.none, { color: c.textMuted }]}>
-      Brak treningów z tym ćwiczeniem.
+      Dodaj to ćwiczenie do treningu, a zobaczysz tu rekord i wykres.
     </Text>
   );
   const pages = [

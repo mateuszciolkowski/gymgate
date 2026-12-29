@@ -58,9 +58,11 @@ describe("PlansScreen", () => {
   it("shows the empty state of each tab", async () => {
     world();
     await renderThemed(<PlansScreen />);
-    expect(screen.getByText("Stwórz swój pierwszy plan treningowy")).toBeOnTheScreen(); // nothing at all: opens on Moje
+    // Nothing at all: opens on Moje, with the ways to a plan (ADR 141); the survey waits for the ready plans.
+    expect(screen.queryByTestId("first-plan-match")).toBeNull();
+    expect(screen.getByTestId("first-plan-own")).toBeOnTheScreen();
     expect(screen.getByTestId("plans-tab-builtin")).toHaveTextContent("Gotowe · 0"); // Polish label, not "Built-in"
-    await fireEvent.press(screen.getByTestId("plans-tab-builtin"));
+    await fireEvent.press(screen.getByTestId("first-plan-ready"));
     expect(screen.getByText("Brak wbudowanych planów")).toBeOnTheScreen();
     expect(screen.queryByTestId("plans-tab-community")).toBeNull(); // community plans removed (#403)
   });

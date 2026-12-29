@@ -188,7 +188,7 @@ describe("GymWeightsScreen (#335)", () => {
   it("without completed workouts it says so", () => {
     setup([]);
     render(<GymWeightsScreen onBack={() => {}} />);
-    expect(screen.getByText("Nie masz jeszcze zakończonych treningów.")).toBeTruthy();
+    expect(screen.getByText("Tu zobaczysz swoje ciężary")).toBeTruthy();
   });
 });
 

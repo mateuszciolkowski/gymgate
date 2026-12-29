@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { MuscleMap, MusclesToggle } from "@/components/muscles/MuscleMap";
+import { Button } from "@/components/ui";
 import { useWide } from "@/hooks/useWide";
 import type { Workout } from "@/types/workout";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/utils/muscleLoad";
@@ -31,7 +32,10 @@ export function MusclesCard({ workouts }: { workouts: Workout[] }) {
       {load.groups.length > 0 ? (
         <MuscleMap load={load} full={MUSCLE_PERIODS[index].full} />
       ) : (
-        <p className="m-0 py-6 text-[13px] text-center" style={{ color: "var(--gg-text-muted)" }}>Brak treningów w ostatnich 7 dniach.</p>
+        <div className="py-4 flex flex-col items-center text-center">
+          <p className="m-0 mb-2 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>W ostatnich 7 dniach bez treningu.</p>
+          <Button variant="secondary" onClick={() => setIndex(1)}>Pokaż 30 dni</Button>
+        </div>
       )}
     </MusclesToggle>
   );
