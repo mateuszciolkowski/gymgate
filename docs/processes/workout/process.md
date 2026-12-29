@@ -97,7 +97,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (for a workout from a plan "1 z 7 ćwiczeń z planu", time, exercises with sets and best
-   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; "Gotowe"
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; a line „Liczy się do celu tygodnia. Nie licz” that takes the workout out of the weekly goal (ADR 125); "Gotowe"
    goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -174,6 +174,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
   offline before that deploy) links to the merged plan and that plan's version N instead.
   A sent `workoutPlanVersion` above the plan's `currentVersion` is capped at it.
+- `outsideGoal` (optional, ADR 125): the workout does not count towards the weekly goal, the week streak and the coach's
+  week. Omitted on create = the plan's value (false without a plan), omitted on `PATCH` / `workout.update` = unchanged.
 - `gymId` links a gym the user can see and copies its name to `gymName`; any other gym is not
   linked, but the workout is saved. A changed `gymName` without `gymId` drops the link (ADR 018).
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
@@ -362,7 +364,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (przy treningu z planu „1 z 7 ćwiczeń z planu”, czas, ćwiczenia z seriami i najlepszą serią,
-   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; linia „Liczy się do celu tygodnia. Nie licz” wyłącza trening z celu tygodnia (ADR 125); „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
@@ -439,6 +441,8 @@ brakujący 404.
   Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający
   offline z sprzed tego wdrożenia) wiąże trening ze scalonym planem i jego wersją N.
   Wysłane `workoutPlanVersion` wyższe niż `currentVersion` planu jest do niego przycinane.
+- `outsideGoal` (opcjonalne, ADR 125): trening nie liczy się do celu tygodnia, serii tygodni i tygodnia u trenera.
+  Pominięte przy tworzeniu = wartość z planu (bez planu false), pominięte w `PATCH` / `workout.update` = bez zmian.
 - `gymId` wiąże trening z siłownią widoczną dla użytkownika i kopiuje jej nazwę do `gymName`; inna
   siłownia nie jest podpinana, ale trening się zapisuje. Zmienione `gymName` bez `gymId` usuwa
   powiązanie (ADR 018).

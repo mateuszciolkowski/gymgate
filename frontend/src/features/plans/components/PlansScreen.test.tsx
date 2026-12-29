@@ -307,7 +307,7 @@ describe("PlansScreen built-in plans are templates (#402, ADR 058)", () => {
 
     fireEvent.change(input, { target: { value: "  Mój FBW  " } });
     fireEvent.click(screen.getByRole("button", { name: "Dodaj plan" }));
-    await vi.waitFor(() => expect(data.duplicatePlan).toHaveBeenCalledExactlyOnceWith("f", "Mój FBW"));
+    await vi.waitFor(() => expect(data.duplicatePlan).toHaveBeenCalledExactlyOnceWith("f", "Mój FBW", undefined, false));
     // Back on "Moje", the dialog closed.
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
@@ -453,6 +453,49 @@ describe("PlansScreen plans with days (ADR 065)", () => {
     expect(data.duplicatePlan).toHaveBeenCalledOnce();
     expect(auth.setActivePlanKey).not.toHaveBeenCalled();
     auth.user = { ...auth.user, activePlanKey: null };
+  });
+});
+
+describe("PlansScreen: 'Licz do celu tygodnia' (ADR 125)", () => {
+  afterEach(() => {
+    cleanup();
+    auth.user.activePlanKey = null;
+  });
+  const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) =>
+    plan(id, `Split - ${dayName}`, { programId: "g", programName: "Split", dayName, dayOrder, ...over });
+
+  it("the switch in '⋯' changes the whole plan with one write; the plan says 'poza celem' and the active one what it means", () => {
+    data.updatePlan.mockClear();
+    auth.user.activePlanKey = "g";
+    data.plans = [day("a", "Góra", 0), day("b", "Dół", 1)] as never;
+    const { unmount } = renderScreen();
+    expect(screen.getByTestId("plan-meta-g").textContent).not.toContain("poza celem");
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    const goal = screen.getByRole("switch", { name: "Licz do celu tygodnia" });
+    expect(goal.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(goal);
+    expect(data.updatePlan.mock.calls).toEqual([["a", { outsideGoal: true }]]);
+    unmount();
+
+    data.plans = [day("a", "Góra", 0, { outsideGoal: true }), day("b", "Dół", 1, { outsideGoal: true })] as never;
+    renderScreen();
+    expect(screen.getByTestId("plan-meta-g").textContent).toContain("poza celem");
+    fireEvent.click(screen.getByRole("button", { name: "Więcej" }));
+    expect(screen.getByText("To Twój aktywny plan, a nowe treningi z niego nie zaliczą tygodnia.")).toBeTruthy();
+  });
+
+  it("a plan copied outside the goal does not become active by itself", async () => {
+    data.duplicatePlan.mockClear();
+    auth.setActivePlanKey.mockClear();
+    data.plans = [plan("f", "Brzuch", { creatorUserId: null })] as never;
+    renderScreen();
+    fireEvent.click(screen.getByRole("button", { name: /Gotowe/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj do moich planów" }));
+    fireEvent.click(screen.getByRole("switch", { name: "Licz do celu tygodnia" }));
+    fireEvent.click(screen.getByRole("button", { name: "Dodaj plan" }));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(data.duplicatePlan).toHaveBeenCalledExactlyOnceWith("f", "Brzuch", undefined, true);
+    expect(auth.setActivePlanKey).not.toHaveBeenCalled();
   });
 });
 

@@ -17,6 +17,7 @@ Purpose: One row is one workout plan the user can see; the local copy of the ser
 - `day_name` — the day's own name ("Trening A"); NULL on a one-day plan.
 - `day_order` — 0-based order of the day in its plan; NULL on a one-day plan.
 - `day_optional` — an extra day (ADR 070): outside the rotation, never recommended on Start; default false.
+- `outside_goal` — new workouts of the plan do not count towards the weekly goal (ADR 125); the same on every day of a plan with days; default false.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -48,6 +49,7 @@ Cel: Jeden wiersz to jeden plan treningowy widoczny dla użytkownika; lokalna ko
 - `day_name` — własna nazwa dnia („Trening A”); NULL w planie jednodniowym.
 - `day_order` — kolejność dnia w planie, od 0; NULL w planie jednodniowym.
 - `day_optional` — dzień dodatkowy (ADR 070): poza kolejką, nigdy nie jest zalecany na Starcie; domyślnie false.
+- `outside_goal` — nowe treningi z planu nie liczą się do celu tygodnia (ADR 125); takie samo w każdym dniu planu z dniami; domyślnie false.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 

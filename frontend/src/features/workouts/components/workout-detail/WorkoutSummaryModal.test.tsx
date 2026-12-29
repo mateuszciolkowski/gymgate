@@ -93,4 +93,17 @@ describe("WorkoutSummaryModal", () => {
     render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /Podniesione kilogramy/ })).toBeNull();
   });
+
+  it("a quiet line says whether the workout counts to the week and changes it with one tap (ADR 125)", () => {
+    const onOutsideGoal = vi.fn();
+    const props = { workout, summary, onReopen: vi.fn(), onClose: vi.fn(), onOutsideGoal };
+    const { rerender } = render(<WorkoutSummaryModal {...props} />);
+    expect(screen.getByTestId("summary-goal").textContent).toBe("Liczy się do celu tygodnia.Nie licz");
+    fireEvent.click(screen.getByRole("button", { name: "Nie licz" }));
+    expect(onOutsideGoal).toHaveBeenLastCalledWith(true);
+    rerender(<WorkoutSummaryModal {...props} outsideGoal />);
+    expect(screen.getByTestId("summary-goal").textContent).toBe("Ten trening jest poza celem tygodnia.Licz");
+    fireEvent.click(screen.getByRole("button", { name: "Licz" }));
+    expect(onOutsideGoal).toHaveBeenLastCalledWith(false);
+  });
 });

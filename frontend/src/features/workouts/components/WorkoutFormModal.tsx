@@ -6,6 +6,8 @@ import { useGyms, type GymChoice } from "@/utils/gyms";
 import { Button, FormField, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
 import { activeGroup } from "@/utils/planDays";
+import { otherWorkouts } from "@/utils/planShelf";
+import { OtherWorkouts, StartRow } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
@@ -35,8 +37,14 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
 
   const { plans, workouts, exercises } = useData();
   // The active plan comes first, as on Start (ADR 073, 076); the rest without its days.
-  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === user?.id), user?.activePlanKey), [plans, user?.id, user?.activePlanKey]);
-  const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), user?.id), [plans, active, user?.id]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
+  const active = useMemo(() => activeGroup(ownPlans, user?.activePlanKey), [ownPlans, user?.activePlanKey]);
+  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
+  const { favorites, others } = useMemo(() => {
+    const rest = startPlans(plans.filter((p) => !active?.days.includes(p) && !otherRows.some((r) => r.day.id === p.id)), user?.id);
+    // Under an active plan "Inne treningi" holds the favourites (ADR 125); what is not there folds away.
+    return active ? { favorites: [], others: [...rest.favorites, ...rest.others] } : rest;
+  }, [plans, active, otherRows, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
@@ -74,6 +82,7 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
             <TodayPlan group={active} workouts={workouts} exercises={exercises ?? []} disabled={isSubmitting} onStart={(day) => void start(day)} />
           </div>
         )}
+        <OtherWorkouts rows={otherRows} disabled={isSubmitting} onStart={(day) => void start(day)} />
 
         {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
         <div className="flex gap-2">
@@ -172,36 +181,5 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
         </div>
       </div>
     </Modal>
-  );
-}
-
-interface StartRowProps {
-  label: string;
-  subLabel?: string;
-  detail?: string;
-  favorite?: boolean;
-  disabled: boolean;
-  onClick: () => void;
-}
-
-function StartRow({ label, subLabel, detail, favorite, disabled, onClick }: StartRowProps) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className="gg-list-row gg-look-row w-full min-h-[52px] px-3.5 py-2.5 rounded-xl text-left flex items-center gap-2 cursor-pointer transition-transform active:scale-[0.98] disabled:opacity-50"
-      style={{ color: "var(--gg-text)" }}
-    >
-      {favorite && <span role="img" aria-label="Ulubiony" className="gg-row-marker" style={{ color: "var(--gg-a1)" }}>★</span>}
-      <span className="flex-1 min-w-0 leading-snug">
-        <span className="block text-[15px] font-bold">{label}</span>
-        {subLabel && <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{subLabel}</span>}
-      </span>
-      {detail && <span className="text-[12px] shrink-0 num-tabular" style={{ color: "var(--gg-text-muted)" }}>{detail}</span>}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="gg-icon gg-row-chevron shrink-0" style={{ color: "var(--gg-a2)" }}>
-        <polyline points="9 6 15 12 9 18"/>
-      </svg>
-    </button>
   );
 }

@@ -20,6 +20,8 @@ export const planDayFields = {
   dayOrder: z.number().int().min(0).max(50).nullable().optional(),
   // ADR 070: an extra day, outside the rotation; omitted keeps the stored value.
   dayOptional: z.boolean().optional(),
+  // ADR 125: new workouts do not count towards the weekly goal; stored on every day of the plan. Omitted keeps the stored value.
+  outsideGoal: z.boolean().optional(),
 };
 
 /**
@@ -164,6 +166,8 @@ export const duplicatePlanSchema = z.object({
       /** Copying a whole plan with days (ADR 065): the copy's group and its name; the day name and order are copied. */
       programId: z.string().min(1).max(64).optional(),
       programName: planDayFields.programName,
+      /** ADR 125; omitted, the copy has the source's value. */
+      outsideGoal: planDayFields.outsideGoal,
     })
     .optional(),
 });

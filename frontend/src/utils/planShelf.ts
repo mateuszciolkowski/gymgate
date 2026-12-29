@@ -1,10 +1,10 @@
-import { lastDoneDate } from "./planDays";
+import { dayTitle, groupPlanDays, lastDoneDate, recommendedDayId, type DayFields } from "./planDays";
 
 /** The Plany list (ADR 081, fixture `planShelf.json`): what is on top, what is open, when search shows. Same as the app's planShelf. */
 
 interface ShelfGroup {
   key: string;
-  days: readonly { isFavorite?: boolean }[];
+  days: readonly { isFavorite?: boolean; outsideGoal?: boolean }[];
 }
 
 export const isFavoriteGroup = (g: Pick<ShelfGroup, "days">): boolean => g.days.some((d) => !!d.isFavorite);
@@ -13,6 +13,23 @@ export const isFavoriteGroup = (g: Pick<ShelfGroup, "days">): boolean => g.days.
 export function shelfOrder<G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] {
   const rank = (g: G) => (g.key === activeKey ? 0 : isFavoriteGroup(g) ? 1 : 2);
   return [0, 1, 2].flatMap((r) => groups.filter((g) => rank(g) === r));
+}
+
+/** The value is the same on every day of a plan (ADR 125). */
+export const isOutsideGoal = (g: Pick<ShelfGroup, "days">): boolean => g.days.some((d) => !!d.outsideGoal);
+
+/** "Inne treningi" under the active plan (ADR 125): plans outside the weekly goal, then favourites, at most three. */
+export function otherPlans<G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] {
+  const rest = groups.filter((g) => g.key !== activeKey);
+  return [...rest.filter(isOutsideGoal), ...rest.filter((g) => !isOutsideGoal(g) && isFavoriteGroup(g))].slice(0, 3);
+}
+
+/** The rows of "Inne treningi": each plan with the day whose turn it is, which a tap starts. */
+export function otherWorkouts<P extends DayFields & { isFavorite?: boolean; outsideGoal?: boolean }>(own: readonly P[], activeKey: string, workouts: Parameters<typeof lastDoneDate>[1]) {
+  return otherPlans(groupPlanDays(own), activeKey).map((g) => {
+    const day = g.days.find((d) => d.id === recommendedDayId(g.days, workouts)) ?? g.days[0]!;
+    return { day, name: g.name, sub: [g.programId && dayTitle(day), isOutsideGoal(g) && "poza celem"].filter(Boolean).join(" · ") };
+  });
 }
 
 /**

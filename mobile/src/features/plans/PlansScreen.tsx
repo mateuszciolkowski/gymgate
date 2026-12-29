@@ -14,6 +14,7 @@ import {
   setActivePlan,
   setPlanFavorite,
   startPlanVersion,
+  updatePlan,
 } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { activeGroup, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/domain/planDays";
@@ -39,6 +40,7 @@ import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Button, FilterChip, FormField, guardWrite, Icon, Modal, SearchField, Segments, showToast, TextField, tourTarget, useBarClearance, useTourPress } from "@/ui";
 import { clearDraft } from "./draftStore";
+import { GoalSwitch } from "./GoalSwitch";
 import { PlanCard } from "./PlanCard";
 
 const SORTS: [PlanSort, string][] = [
@@ -139,13 +141,14 @@ export function PlansScreen() {
     [act, activeId, router],
   );
   // "Dodaj do moich planów" (#402, ADR 058, ADR 065): the copy lands in "Moje"; works offline like every local write.
-  const createCopy = (name: string) => {
+  const createCopy = (name: string, outsideGoal: boolean) => {
     const from = copyFrom!;
     const copy = from.programId
-      ? act((ctx) => duplicateProgram(ctx, from.days.map((d) => d.id), name))[0]!
-      : act((ctx) => duplicatePlan(ctx, from.days[0]!.id, name));
+      ? act((ctx) => duplicateProgram(ctx, from.days.map((d) => d.id), name, undefined, outsideGoal))[0]!
+      : act((ctx) => duplicatePlan(ctx, from.days[0]!.id, name, outsideGoal));
     // Like the starter plan (ADR 076): the first plan shows on Start at once; a plan already active stays.
-    if (!activeGroup(tabbed.mine, activePlanKey)) act((ctx) => setActivePlan(ctx, planKey(copy)));
+    // A plan outside the weekly goal is an extra one, never active by itself (ADR 125).
+    if (!outsideGoal && !activeGroup(tabbed.mine, activePlanKey)) act((ctx) => setActivePlan(ctx, planKey(copy)));
     setPickedPlan(planKey(copy));
     setCopyFrom(null);
     setSearch("");
@@ -292,6 +295,7 @@ export function PlansScreen() {
             onEditProgram={(programId) => router.push({ pathname: "/program-edit", params: { programId } })}
             onActivate={(on) => activate(g.key, on)}
             onFavorite={() => favoriteGroup(g)}
+            onOutsideGoal={(outsideGoal) => guardWrite(() => act((ctx) => updatePlan(ctx, g.days[0]!.id, { outsideGoal })))}
             onNewVersion={newVersion}
             onDelete={remove}
           />
@@ -326,18 +330,19 @@ function CopyPlanModal({
   /** Plan with days: its day names; every "<name> - <day>" must be free. Null = a one-day plan. */
   dayNames: string[] | null;
   ownNames: string[];
-  onCreate: (name: string) => void;
+  onCreate: (name: string, outsideGoal: boolean) => void;
   onClose: () => void;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const [name, setName] = useState(() => (dayNames ? programCopyName(ownPlanName(templateName, dayNames.length), dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
+  const [outsideGoal, setOutsideGoal] = useState(false);
   const submit = () => {
     const invalid = dayNames ? programCopyError(name, dayNames, ownNames) : copyNameError(name, ownNames);
     if (invalid) return setError(invalid);
     try {
-      onCreate(name.trim());
+      onCreate(name.trim(), outsideGoal);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Nie udało się utworzyć planu");
     }
@@ -362,6 +367,7 @@ function CopyPlanModal({
             onSubmitEditing={submit}
           />
         </FormField>
+        <GoalSwitch outsideGoal={outsideGoal} onChange={setOutsideGoal} />
         <Button testID="plan-copy-submit" fullWidth onPress={submit}>
           Dodaj plan
         </Button>

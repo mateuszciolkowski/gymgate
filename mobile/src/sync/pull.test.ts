@@ -257,6 +257,21 @@ describe("plan days (ADR 065)", () => {
   });
 });
 
+describe("outside the weekly goal (ADR 125)", () => {
+  it("stores outsideGoal of plans and workouts; an older server without it leaves the local values", async () => {
+    const { db } = setupWorld();
+    const plan = (over: object = {}) => ({ id: "p1", name: "Brzuch", shortName: null, creatorUserId: "u1", isPublic: false, isFavorite: false, createdAt: stamp, updatedAt: stamp, items: [], ...over });
+    const pull = (workout: object, planRow: object) => emptyPull({ upserts: { ...emptyPull().upserts, workouts: [workout], plans: [planRow] } as never });
+    const stored = () => [...db.select().from(plans).all(), ...db.select().from(workouts).all()].map((r) => r.outsideGoal);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W), plan())) });
+    expect(stored()).toEqual([false, false]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W, { outsideGoal: true }), plan({ outsideGoal: true }))) });
+    expect(stored()).toEqual([true, true]);
+    await pullAll({ db, api: fakeApi(() => pull(wRow(W), plan())) });
+    expect(stored()).toEqual([true, true]);
+  });
+});
+
 describe("extra day (ADR 070)", () => {
   it("stores dayOptional; an older server without it leaves the local value", async () => {
     const { db } = setupWorld();

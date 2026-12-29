@@ -125,8 +125,14 @@ export class PlanRepository {
     dayName?: string | null | undefined;
     dayOrder?: number | null | undefined;
     dayOptional?: boolean | undefined;
+    outsideGoal?: boolean | undefined;
   }, stamp?: WriteStamp) {
     const plan = await runInTx(async (tx) => {
+      // A day joining a plan has the plan's value (ADR 125), whatever the client sent: older ones send none.
+      const sibling = data.programId
+        ? await tx.workoutPlan.findFirst({ where: { programId: data.programId, creatorUserId: data.creatorUserId }, select: { outsideGoal: true } })
+        : null;
+      const outsideGoal = sibling?.outsideGoal ?? data.outsideGoal;
       const created = await tx.workoutPlan.create({
         data: {
           name: data.name,
@@ -139,6 +145,7 @@ export class PlanRepository {
           ...(data.dayName !== undefined && { dayName: data.dayName }),
           ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
           ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
+          ...(outsideGoal !== undefined && { outsideGoal }),
           ...(stamp?.id !== undefined && { id: stamp.id }),
           ...(stamp?.createdAt !== undefined && { createdAt: stamp.createdAt }),
           ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
@@ -178,6 +185,7 @@ export class PlanRepository {
       dayName?: string | null | undefined;
       dayOrder?: number | null | undefined;
       dayOptional?: boolean | undefined;
+      outsideGoal?: boolean | undefined;
     },
     userId: string,
     stamp?: WriteStamp,
@@ -226,12 +234,21 @@ export class PlanRepository {
           ...(data.dayName !== undefined && { dayName: data.dayName }),
           ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
           ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
+          ...(data.outsideGoal !== undefined && { outsideGoal: data.outsideGoal }),
           // Always written: Prisma leaves @updatedAt alone when only the items change, and sync and a coach's
           // conflict check (ADR 074) compare this time.
           updatedAt: stamp?.updatedAt ?? new Date(),
         },
         include: { ...itemsInclude, ...favoritedByInclude(userId) },
       });
+
+      // One value for the whole plan (ADR 125). Raw SQL leaves the other days' updatedAt alone, so an offline edit of
+      // one of them is not refused as older.
+      if (data.outsideGoal !== undefined && updated.programId) {
+        await tx.$executeRaw`UPDATE "workout_plans" SET "outsideGoal" = ${data.outsideGoal}
+          WHERE "programId" = ${updated.programId} AND "creatorUserId" IS NOT DISTINCT FROM ${updated.creatorUserId}
+            AND "outsideGoal" <> ${data.outsideGoal}`;
+      }
 
       // A normal edit corrects the current version (ADR 046): its snapshot row follows the plan.
       // ADR 069: a change of its exercises is also logged in the version's edit log.

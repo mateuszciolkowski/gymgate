@@ -5,7 +5,7 @@ import { fmtDuration } from "@/domain/formatters";
 import { durationBetween, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
-import { Button, FormField, Modal, showToast, useFormDirty } from "@/ui";
+import { Button, FormField, Modal, showToast, Switch, useFormDirty } from "@/ui";
 import { GymField } from "@/features/gyms/GymField";
 import { PickerField } from "./PickerField";
 
@@ -15,6 +15,7 @@ export interface WorkoutDetailsPatch {
   gymId: string | null;
   workoutDate: string;
   durationSeconds?: number;
+  outsideGoal?: boolean;
 }
 
 interface Props {
@@ -41,6 +42,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
     name: workout.workoutName ?? "",
     gym: { gymId: workout.gymId ?? null, gymName: workout.gymName ?? "" },
     day: new Date(workout.workoutDate),
+    outsideGoal: !!workout.outsideGoal,
     ...initialTimes(workout.createdAt, workout.durationSeconds),
   });
   const [form, setForm] = useState(load);
@@ -63,6 +65,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
         workoutDate: movedWorkoutDate(workout.workoutDate, form.day),
         // Only a time the person changed: another edit must not invent or round the duration.
         ...(completed && (form.start !== before.start || form.end !== before.end) && { durationSeconds: total }),
+        ...(form.outsideGoal !== before.outsideGoal && { outsideGoal: form.outsideGoal }),
       });
       onClose();
     } catch {
@@ -103,6 +106,14 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
           </View>
         ) : null}
 
+        <Switch
+          testID="edit-goal"
+          checked={!form.outsideGoal}
+          onChange={(on) => setForm((f) => ({ ...f, outsideGoal: !on }))}
+          label="Licz do celu tygodnia"
+          description={form.outsideGoal ? "Ten trening nie zalicza tygodnia. W statystykach zostaje." : "Ten trening zalicza tydzień."}
+        />
+
         <View style={[styles.buttons, { borderTopColor: c.border }]}>
           <Button variant="secondary" testID="edit-cancel" onPress={onClose}>
             Anuluj
@@ -119,7 +130,7 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0 },
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
-  times: { borderTopWidth: 1, paddingTop: 12, marginBottom: 4 },
+  times: { borderTopWidth: 1, paddingTop: 12, marginBottom: 14 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 8 },
   timeRow: { flexDirection: "row", gap: 12 },
   timeCol: { flex: 1, minWidth: 0 },

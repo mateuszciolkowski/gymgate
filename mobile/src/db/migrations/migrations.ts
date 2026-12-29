@@ -174,5 +174,14 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1797923318782,
     "hash": "0017_start_plan"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `plans` ADD `outside_goal` integer DEFAULT false NOT NULL;",
+      "ALTER TABLE `workouts` ADD `outside_goal` integer DEFAULT false NOT NULL;",
+      "-- Builds before ADR 125 dropped the outsideGoal of pulled plans and workouts: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798537283726,
+    "hash": "0018_outside_goal"
   }
 ];

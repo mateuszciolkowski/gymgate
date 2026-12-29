@@ -1,5 +1,5 @@
 {
-  "_doc": "ADR 063. filterHistory(workouts, filter, now, timeZone) -> ids of the COMPLETED workouts passing every set filter, in input order. period: 'all'; 'month' / 'year' = the local calendar month / year of now; '3months' = the last 91 local days up to today. planId: a plan id or 'none' (no workoutPlanId). exerciseId: any item with it. gym: gymId, else gymName. query: every word (lower case, Polish marks dropped, ł = l) found in the workout name, gym name or exercise names. options = historyOptions(workouts, planNames): plans (name from planNames, else the newest workout's name; 'Bez planu' last), exercises and gyms by use (distinct per workout), ties by Polish name. months = historyMonths(workouts in the given order, timeZone): one group per run of the same local month, with its Polish label, and rows {id, day, weekday}. chips = filterChips(filter, options): the set filters as removable labels, in the order period, exercise, plan, gym, search; name = the option's name. search = searchOptions(items, query): every option in order whose name has all the words (marks ignored), all of them for an empty query. resultsLabel(n): the button that closes the filter window.",
+  "_doc": "ADR 063. filterHistory(workouts, filter, now, timeZone) -> ids of the COMPLETED workouts passing every set filter, in input order. period: 'all'; 'month' / 'year' = the local calendar month / year of now; '3months' = the last 91 local days up to today. planId: a plan id or 'none' (no workoutPlanId). exerciseId: any item with it. gym: gymId, else gymName. query: every word (lower case, Polish marks dropped, ł = l) found in the workout name, gym name or exercise names. options = historyOptions(workouts, planNames): plans (name from planNames, else the newest workout's name; 'Bez planu' last), exercises and gyms by use (distinct per workout), ties by Polish name. months = historyMonths(workouts in the given order, timeZone): one group per run of the same local month, with its Polish label, and rows {id, day, weekday}. chips = filterChips(filter, options): the set filters as removable labels, in the order period, exercise, plan, gym, search; name = the option's name. search = searchOptions(items, query): every option in order whose name has all the words (marks ignored), all of them for an empty query. resultsLabel(n): the button that closes the filter window. A row with outsideGoal stays in the list and in the month's count, not in the week's result (ADR 125).",
   "timeZone": "Europe/Warsaw",
   "now": "2026-12-20T12:00:00.000Z",
   "workouts": [
@@ -603,6 +603,55 @@
         }
       ],
       "expected": []
+    },
+    {
+      "name": "a workout outside the goal is a row, but not in the result of the week",
+      "workouts": [
+        {
+          "id": "p",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-16T10:00:00.000Z",
+          "outsideGoal": true
+        },
+        {
+          "id": "q",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z"
+        }
+      ],
+      "goals": [
+        {
+          "week": 0,
+          "goal": 2
+        }
+      ],
+      "expected": [
+        {
+          "key": "2026-12",
+          "label": "Grudzień 2026",
+          "count": 2,
+          "weeks": [
+            {
+              "key": "2026-12-2972",
+              "label": "Ten tydzień",
+              "result": "1 z 2",
+              "goalDone": false,
+              "rows": [
+                {
+                  "id": "p",
+                  "day": 16,
+                  "weekday": "śr"
+                },
+                {
+                  "id": "q",
+                  "day": 15,
+                  "weekday": "wt"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ],
   "chips": [

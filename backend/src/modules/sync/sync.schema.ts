@@ -68,6 +68,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
     workoutPlanVersion: int4.positive().nullish(),
+    // ADR 125; omitted (older builds) = the plan's value.
+    outsideGoal: z.boolean().optional(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -78,6 +80,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymId: id.nullable().optional(),
     workoutNotes: z.string().nullable().optional(),
     durationSeconds: int4.nonnegative().optional(),
+    outsideGoal: z.boolean().optional(),
   }),
   op("workout.complete", { id, durationSeconds: int4.nonnegative() }),
   op("workout.reopen", { id }),
@@ -159,6 +162,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     // Copying a whole plan with days (ADR 065).
     programId: z.string().min(1).max(64).optional(),
     programName: planDayFields.programName,
+    outsideGoal: planDayFields.outsideGoal,
   }),
   op("plan.favorite", { id }),
   op("plan.unfavorite", { id }),

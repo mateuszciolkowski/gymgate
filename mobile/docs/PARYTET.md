@@ -972,3 +972,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY10 Ciekawostka z podniesionymi kilogramami na Starcie: `liftedKg.json` (`fact`), `LiftedFact.test.tsx` (oba)
 - [~] DY12 Szacowany czas dzisiejszego treningu na Starcie i w „Trenuj” oraz pojedynczego ćwiczenia w jego szczegółach: `planTime.json`, `HomeScreen.test.tsx`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka)
 - [~] DY13 (#607, ADR 127) Czas treningu ze stoperem otwiera timer: 1, 2, 3, 4 min od razu albo „Własny czas”; pastylka „Timer 4:32 ✕” nad dolnym paskiem, na końcu wibracja (w PWA też dźwięk) i „Koniec czasu”; działa obok przerwy i przy wyłączonej, wraca po zamknięciu aplikacji, kończy się z treningiem — fixture `restTimer.json`, `CustomTimer.test.tsx` w obu klientach
+
+## DZ. Trening poza celem tygodnia (#611, ADR 125, D-176)
+
+- [~] DZ1 Cel, seria i tygodnie w Historii pomijają taki trening, reszta liczy go dalej: `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
+- [~] DZ2 „Licz do celu tygodnia” w menu planu, w „Dodaj do moich planów”, w szczegółach treningu i w podsumowaniu; napis „poza celem”: `PlansScreen.test.tsx`, `WorkoutEditModal.test.tsx`, `WorkoutSummaryModal.test.tsx`, `plans.test.tsx`, `modals.test.tsx`
+- [~] DZ3 „Inne treningi” na Starcie i w „Trenuj”: `planShelf.json`, `HomeScreen.test.tsx`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`

@@ -14,10 +14,12 @@ import { setupDue, setupStorageKey } from "@/utils/firstSetup";
 import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
+import { otherWorkouts } from "@/utils/planShelf";
 import { planLabel, trainedToday } from "@/utils/workoutDates";
 import { FirstSetupCard } from "./FirstSetupCard";
 import { planMatchSkipKey } from "@/utils/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
+import { OtherWorkouts } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 
@@ -92,6 +94,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     () => activeGroup(ownPlans, user?.activePlanKey),
     [ownPlans, user?.activePlanKey],
   );
+  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
   // An answer kept on the device changes what Start shows.
   const [, flagSaved] = useReducer((n: number) => n + 1, 0);
   const skipKey = planMatchSkipKey(user?.id ?? "");
@@ -151,8 +154,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           />
         </div>
       ) : active && !choosing ? (
-        <section className="mb-6" data-testid="active-plan">
+        <section className="mb-6 flex flex-col gap-4" data-testid="active-plan">
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
+          <OtherWorkouts rows={otherRows} onStart={onStartPlan} />
         </section>
       ) : ownPlans.length === 0 || choosing ? (
         !loadDeviceFlag(skipKey) && <div className="mb-6">
