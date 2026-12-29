@@ -81,19 +81,19 @@ export const Switch = memo(function Switch({
     // The whole row takes the tap; the keyboard and screen readers have the button.
     <div
       onClick={disabled ? undefined : () => onChange(!checked)}
-      className={`${disabled ? "" : "cursor-pointer "}flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
+      className={`${disabled ? "" : "cursor-pointer "}gg-switch-row flex items-center justify-between rounded-[12px] px-4 py-3.5 transition-all duration-200 ${className}`}
       style={{
         background: getContainerBg(),
         border: getContainerBorder(),
       }}
     >
-      <div className="flex items-center gap-3 min-w-0 pr-3">
+      <div className="flex items-center gap-3.5 min-w-0 pr-3">
         {icon && (
           <div
             className="flex items-center justify-center flex-shrink-0 rounded-[12px]"
             style={{
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               background: checked
                 ? variant === "admin"
                   ? "color-mix(in srgb, var(--gg-a2) 15%, transparent)"

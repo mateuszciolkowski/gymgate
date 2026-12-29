@@ -89,7 +89,7 @@ export const TOUR_TEXT: Record<TourStepId, { title: string; text: string }> = {
   stats: { title: "Dotknij „Statystyki”", text: "Twoje rekordy, partie i ciężary." },
   streak: { title: "Tygodnie z rzędu", text: "Liczą się tygodnie, w których masz swój cel." },
   weights: { title: "Ćwiczysz w różnych miejscach?", text: "Tu są Twoje ciężary na każdej siłowni i maszynie." },
-  training: { title: "Dotknij „Trening”", text: "Ustawisz tu podpowiedzi i przerwę." },
+  training: { title: "Dotknij „Podpowiedzi i przerwa”", text: "Tu je włączysz i ustawisz." },
   hints: { title: "Podpowiedzi ciężaru", text: "Gdy są włączone, aplikacja mówi, kiedy dołożyć. Tylko gdy ma pewność." },
   rest: { title: "Odliczanie przerwy", text: "Rusza samo po zapisanej serii." },
 };

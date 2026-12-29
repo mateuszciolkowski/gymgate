@@ -31,7 +31,7 @@ describe("weekly goals", () => {
   afterEach(() => setProgressionStore(null));
 
   it("defaults to 1; picking 3 is saved on the account and sent by sync", async () => {
-    await renderThemed(<TrainingSettingsScreen />);
+    await renderThemed(<TrainingSettingsScreen part="goal" />);
     expect(screen.getByText("1 trening w tygodniu")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("settings-weekly-goal"));
     await fireEvent.press(screen.getByTestId("weekly-goal-3"));

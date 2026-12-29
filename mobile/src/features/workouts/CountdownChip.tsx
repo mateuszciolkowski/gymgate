@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useReducer, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
@@ -6,13 +6,19 @@ import { Drain, Enter, Pulse } from "@/ui/motion";
 import { ScaledText as Text } from "@/ui/ScaledText";
 
 const TICK_MS = 250;
+const readClock = () => Date.now();
 
 /** The current time while something counts down to `endAt`; the caller computes what is left, so a paused app catches up by itself. */
 export function useCountdownClock(endAt: number | null): number {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, tick] = useReducer(readClock, undefined, readClock);
+  // A new countdown starts from the time it is now, not from the last tick, which may be minutes old.
+  const [counted, setCounted] = useState(endAt);
+  if (endAt !== counted) {
+    setCounted(endAt);
+    tick();
+  }
   useEffect(() => {
     if (endAt === null) return;
-    const tick = () => setNow(Date.now());
     tick();
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
@@ -27,7 +33,7 @@ interface Props {
   time?: string;
   done: boolean;
   /** Draws the time left as a shrinking line. */
-  endAt?: number;
+  leftMs?: number;
   closeLabel: string;
   onClose: () => void;
   /** More buttons before the ✕. */
@@ -35,7 +41,7 @@ interface Props {
 }
 
 /** The small pill above the action bar, shared by the rest (#339) and the timer started by hand (#607, PWA CountdownChip). */
-export function CountdownChip({ testID, label, time, done, endAt, closeLabel, onClose, children }: Props) {
+export function CountdownChip({ testID, label, time, done, leftMs, closeLabel, onClose, children }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   const fg = done ? c.onAccent : c.text;
@@ -54,7 +60,7 @@ export function CountdownChip({ testID, label, time, done, endAt, closeLabel, on
       <Pressable testID={`${testID}-dismiss`} accessibilityRole="button" accessibilityLabel={closeLabel} onPress={onClose} hitSlop={6} style={chipStyles.button}>
         <Icon name="close" size={14} color={fg} />
       </Pressable>
-      {endAt !== undefined && !done ? <Drain endAt={endAt} color={c.a1} style={styles.drain} /> : null}
+      {leftMs !== undefined && !done ? <Drain ms={leftMs} color={c.a1} style={styles.drain} /> : null}
     </View>
     </Pulse>
     </Enter>

@@ -18,7 +18,7 @@ const mockRouter = {
     mockAt.pathname = path;
   }),
 };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useSegments: () => mockAt.segments, usePathname: () => mockAt.pathname }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useSegments: () => mockAt.segments, useGlobalSearchParams: () => ({}), usePathname: () => mockAt.pathname }));
 jest.mock("@/providers", () => ({ useDb: () => ({ db: null, userId: "u1" }) }));
 const mockActive: { id: string | null } = { id: null };
 jest.mock("@/db/repositories", () => ({ getActiveWorkoutId: () => mockActive.id }));

@@ -1,14 +1,21 @@
-import { loadRestSound } from "./progressionStore";
+import { loadRestSound, loadRestVibration } from "./progressionStore";
 import { playRestSound } from "./restSound";
 
 const VIBRATION = [200, 100, 200];
 
-/** The end of a countdown: a pulse where the browser allows it (not iOS Safari) and a beep, unless "Dźwięk na koniec" is off. */
-export function signalEnd(): void {
+/** Safari on iPhone never lets a page vibrate, also one added to the home screen. */
+export const canVibrate = (): boolean => typeof navigator.vibrate === "function";
+
+export function vibrateEnd(): void {
   try {
     navigator.vibrate?.(VIBRATION);
   } catch {
-    // a browser without vibration, or one that refuses it before a tap
+    // a browser that refuses it before a tap
   }
+}
+
+/** The end of a countdown: a vibration if "Wibracja na koniec" is on (#639) and a beep unless "Dźwięk na koniec" is off. */
+export function signalEnd(): void {
+  if (loadRestVibration()) vibrateEnd();
   if (loadRestSound()) playRestSound();
 }

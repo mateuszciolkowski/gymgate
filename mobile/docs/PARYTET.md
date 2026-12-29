@@ -1001,3 +1001,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] ED1 Zapis serii, skończone ćwiczenie, rekord przy serii w trakcie treningu, koniec treningu, przerwa, − i +, kg/lb: `recordSet.json` (oba), `motion.test.tsx` (oba), `WorkoutItemCard.test.tsx` (apka)
 - [~] ED2 Cel tygodnia raz na tydzień: `motion.test.tsx` (PWA), `StreakButton.test.tsx` (apka)
 - [~] ED3 Ekrany, okienka, usuwanie i „Cofnij”, Start, paski partii, podniesione kilogramy, dolny pasek w każdym motywie, przeciąganie; ograniczony ruch wyłącza wszystko: `motion.test.tsx` (oba)
+
+## EE. Ustawienia i wibracja (ADR 139, D-187, #636, #639)
+
+- [~] EE1 Grupy „Trening”, „Aplikacja”, „Trener”, „Twoje dane”; w „Trening” trzy wiersze z bieżącymi wartościami i trzy krótkie ekrany; karta profilu otwiera konto (zmienia układ z ADR 054 i 106): `MenuScreen.test.tsx`, `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka)
+- [~] EE2 „Wibracja na koniec” wyłączona, dopóki się jej nie włączy; działa dla przerwy, timera i serii na czas; w PWA bez śladu tam, gdzie przeglądarka nie wibruje: `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka), `CustomTimer.test.tsx`, `RestTimerChip.test.tsx` (oba)

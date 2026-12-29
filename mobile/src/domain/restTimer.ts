@@ -1,6 +1,8 @@
 // Identical in the PWA (frontend/src/utils/restTimer.ts); fixture shared/parity/restTimer.json.
 
 export const REST_TIMER_STORAGE_KEY = "gymgate-rest-timer";
+/** Vibration at the end of the rest, the timer and a timed set (#639): only for someone who switched it on; read like the timer's own switch. */
+export const REST_VIBRATION_STORAGE_KEY = "gymgate-rest-vibration";
 export const REST_SECONDS_STORAGE_KEY = "gymgate-rest-seconds";
 export const REST_DURATIONS = [60, 90, 120, 180] as const;
 export const DEFAULT_REST_SECONDS = 90;

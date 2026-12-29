@@ -1,4 +1,6 @@
 export type TabType = "home" | "trainings" | "exercises" | "stats" | "plans" | "menu" | "clients";
+/** The short screens of Ustawienia → "Trening" (ADR 139). */
+export type SettingsPart = "hints" | "goal" | "gym";
 export type Screen =
   | TabType
   | "add-exercise"

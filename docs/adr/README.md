@@ -145,6 +145,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 136 | [Exercise Photos Go Out as WebP Under Their JPEG Address](136-webp-photos-under-the-same-address.md) |
 | 137 | [Kg or Lb Is Switched Only in the Workout, and Remembered From the History](137-machine-units-from-history.md) (supersedes 135, partly 086) |
 | 138 | [Motion Says What Changed](138-motion-says-what-changed.md) |
+| 139 | [Settings in Three Short Screens, Vibration Only When Switched On](139-settings-in-short-screens.md) |
 
 Next free number: 133
 
@@ -300,5 +301,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 136 | [Zdjęcia ćwiczeń wychodzą jako WebP pod adresem JPEG](136-webp-photos-under-the-same-address.md) |
 | 137 | [Kg albo funty przełącza się tylko w treningu, a aplikacja pamięta je z historii](137-machine-units-from-history.md) (zastępuje 135, częściowo 086) |
 | 138 | [Ruch mówi, co się zmieniło](138-motion-says-what-changed.md) |
+| 139 | [Ustawienia w trzech krótkich ekranach, wibracja tylko po włączeniu](139-settings-in-short-screens.md) |
 
 Następny wolny numer: 133
