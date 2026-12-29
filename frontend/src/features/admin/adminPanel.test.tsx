@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { AdminBar } from "@/components/app/AdminBar";
 import { AdminPanel } from "./AdminPanel";
 
 const api = vi.hoisted(() => vi.fn());
@@ -55,7 +56,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 const openAnna = async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   fireEvent.click(await screen.findByText("Anna Kowalska"));
   await screen.findByRole("heading", { name: "FBW" });
 };
@@ -102,7 +103,7 @@ it("gives a ready plan, sets another one active and deletes after a question", a
 });
 
 it("searches after typing and says when nobody matches", async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   await screen.findByText("Anna Kowalska");
   people = async () => ({ users: [], more: false });
   fireEvent.change(screen.getByLabelText("Imię, nazwisko lub e-mail"), { target: { value: "zen & x" } });
@@ -112,7 +113,7 @@ it("searches after typing and says when nobody matches", async () => {
 
 it("an error can be tried again", async () => {
   people = async () => { throw new Error("Brak internetu"); };
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   expect(await screen.findByText("Brak internetu")).toBeTruthy();
   people = async () => ({ users: [anna], more: true });
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
@@ -120,7 +121,7 @@ it("an error can be tried again", async () => {
 });
 
 it("the log names a deleted account", async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
   await waitFor(() => expect(screen.getByText("Usunięty plan: FBW")).toBeTruthy());
   await waitFor(() => expect(screen.getByText("Usunięte konto")).toBeTruthy());
@@ -128,7 +129,7 @@ it("the log names a deleted account", async () => {
 
 const openAccount = async (person = anna) => {
   people = async () => ({ users: [person], more: false });
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   fireEvent.click(await screen.findByText("Anna Kowalska"));
   fireEvent.click(await screen.findByRole("button", { name: "Konto" }));
 };
@@ -184,11 +185,13 @@ it("does not offer changes of an admin's account", async () => {
   expect(screen.queryByRole("button", { name: /^Usuń konto/ })).toBeNull();
 });
 
-it("leads to ready plans and changes only shared gyms", async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+it("opens a ready plan's editor and changes only shared gyms", async () => {
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
   fireEvent.click(screen.getByRole("button", { name: /^Gotowe plany/ }));
-  expect(opened).toHaveBeenCalledWith("plans");
+  fireEvent.click(screen.getByRole("button", { name: /^Góra dół/ }));
+  expect(opened).toHaveBeenCalledWith(expect.objectContaining({ key: "r" }));
+  fireEvent.click(screen.getByRole("button", { name: /^Wróć/ }));
   type("Nazwa, ulica lub miasto", "sil");
   expect(screen.queryByText("Siła domowa")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /^Siła/ }));
@@ -198,7 +201,7 @@ it("leads to ready plans and changes only shared gyms", async () => {
 });
 
 const openExercises = async () => {
-  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onOpen={opened} />);
+  render(<AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} />);
   fireEvent.click(screen.getByRole("button", { name: "Ćwiczenia" }));
   await screen.findByRole("button", { name: "Hack przysiad" });
 };
@@ -270,4 +273,40 @@ it("keeps the choice open when the server refuses the merge", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Scal" }));
   expect(await screen.findByRole("alert")).toBeTruthy();
   expect(screen.getByRole("button", { name: "Przysiad" })).toBeTruthy();
+});
+
+const bar = () => screen.queryByTestId("admin-bar")?.textContent ?? null;
+const withBar = (personId?: string) =>
+  render(<><AdminBar /><AdminPanel requestLeave={(go) => go()} onBack={vi.fn()} onEditPlan={opened} openPersonId={personId} /></>);
+
+it("says where the admin is, whether they look or edit, and what is not saved (ADR 132)", async () => {
+  withBar();
+  expect(bar()).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Ćwiczenia" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Hack przysiad" }));
+  expect(bar()).toBe("Panel admina › ĆwiczeniaOglądasz: Hack przysiad");
+  fireEvent.click(screen.getByRole("button", { name: /^Edytuj ćwiczenie/ }));
+  expect(bar()).toBe("Panel admina › ĆwiczeniaEdytujesz: Hack przysiadBez zmian");
+  type("Nazwa ćwiczenia", "Hack squat");
+  expect(bar()).toContain("Niezapisane zmiany");
+  fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
+  await waitFor(() => expect(bar()).toBe("Panel admina › ĆwiczeniaOglądasz: Hack squat"));
+  fireEvent.click(screen.getByRole("button", { name: /^Wróć/ }));
+  expect(bar()).toBeNull();
+});
+
+it("names the person whose plan is edited, and calls a kept draft not sent", async () => {
+  withBar();
+  fireEvent.click(await screen.findByText("Anna Kowalska"));
+  await screen.findByRole("heading", { name: "FBW" });
+  expect(bar()).toBe("Panel admina › OsobyOglądasz: Anna Kowalska");
+  fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
+  type("Nazwa planu", "FBW Ania");
+  expect(bar()).toBe("Panel admina › Osoby › Anna KowalskaEdytujesz: plan FBWNiewysłane zmiany");
+});
+
+it("opens on the person whose view just ended", async () => {
+  withBar("a");
+  await screen.findByRole("heading", { name: "Anna Kowalska" });
+  expect(screen.getByRole("button", { name: "Konto" }).getAttribute("aria-pressed")).toBe("true");
 });

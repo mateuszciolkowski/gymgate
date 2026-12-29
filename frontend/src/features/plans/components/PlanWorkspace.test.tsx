@@ -27,7 +27,8 @@ const data = vi.hoisted(() => ({
   ],
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u", isAdmin: false } }) }));
+const auth = vi.hoisted(() => ({ user: { id: "u", isAdmin: false } }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
 vi.mock("@/features/exercises", () => ({
   ExerciseSelectionModal: () => null,
   AddExerciseScreen: ({ onBack }: { onBack: () => void }) => <button onClick={onBack}>Wróć do planu</button>,
@@ -65,6 +66,21 @@ describe("PlanWorkspace (ADR 095)", () => {
     await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(2));
     expect(data.updatePlan.mock.calls.map(([id, d]) => [id, d.exerciseIds])).toEqual([["d1", ["bench", "calf"]], ["d2", ["row", "calf"]]]);
     expect(data.updatePlan.mock.calls[0]![1]).toMatchObject({ name: "Split - Dzień 1", programId: "p", dayOrder: 0 });
+  });
+
+  it("a ready plan keeps its name and stays ready, a new day too (ADR 132)", async () => {
+    auth.user = { id: "u", isAdmin: true };
+    data.plans = data.plans.map((p) => ({ ...(p as object), creatorUserId: null, audience: "FEMALE" }));
+    open();
+    expect(screen.queryByText("Globalny plan treningowy")).toBeNull();
+    fireEvent.click(screen.getByText("Dodaj wspięcia"));
+    fireEvent.click(screen.getByText("+ Dodaj dzień"));
+    fireEvent.click(screen.getByText("Dodaj wspięcia"));
+    fireEvent.click(save());
+    await waitFor(() => expect(data.createPlan).toHaveBeenCalledOnce());
+    expect(data.updatePlan.mock.calls.map(([, d]) => d)).toEqual([expect.objectContaining({ name: "Split - Dzień 1", isGlobal: true })]);
+    expect(data.createPlan.mock.calls[0]![0]).toMatchObject({ programId: "p", isGlobal: true, audience: "FEMALE" });
+    auth.user = { id: "u", isAdmin: false };
   });
 
   it("renames the plan on every day, also the unchanged ones", async () => {

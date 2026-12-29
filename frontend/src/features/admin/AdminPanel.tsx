@@ -1,14 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { EmptyState, ScreenHeader, SearchField } from "@/components/ui";
+import { useKeptState } from "@/hooks/useKeptState";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import { message } from "@/features/coach/coachText";
+import type { WorkoutPlan } from "@/types";
+import type { PlanGroup } from "@/utils/planDays";
+import { showToast } from "@/utils/toast";
 import { workoutsWord } from "@/utils/plural";
 import { ClientScreen } from "@/features/coach/ClientScreen";
 import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
 import { Exercises, type ExerciseFilter } from "./Exercises";
 import { Failed } from "./Failed";
 import { PersonAccount } from "./PersonAccount";
+import { ReadyPlans } from "./ReadyPlans";
 import { Shared } from "./Shared";
 import { Tabs } from "./Tabs";
 
@@ -120,22 +125,44 @@ function Log() {
 interface Props {
   requestLeave: (action: () => void) => void;
   onBack: () => void;
-  onOpen: (tab: "plans") => void;
+  /** Opens a ready plan's editor; its way back leads here. */
+  onEditPlan: (plan: PlanGroup<WorkoutPlan>) => void;
+  /** The person to open at once, after "Zobacz jak ta osoba". */
+  openPersonId?: string | null;
+  onPersonOpened?: () => void;
 }
 
-export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>("people");
-  const [query, setQuery] = useState("");
+export function AdminPanel({ requestLeave, onBack, onEditPlan, openPersonId, onPersonOpened }: Props) {
+  const [tab, setTab] = useKeptState<(typeof TABS)[number][0]>("admin.tab", "people");
+  const [query, setQuery] = useKeptState("admin.people", "");
   const [person, setPerson] = useState<AdminUser | null>(null);
-  const [exerciseQuery, setExerciseQuery] = useState("");
-  const [exerciseFilter, setExerciseFilter] = useState<ExerciseFilter>("users");
+  // Kept, so a plan's editor comes back to the list.
+  const [plansOpen, setPlansOpen] = useKeptState("admin.plansOpen", false);
+  const [returned, setReturned] = useState(false);
+  const [exerciseQuery, setExerciseQuery] = useKeptState("admin.exercises", "");
+  const [exerciseFilter, setExerciseFilter] = useKeptState<ExerciseFilter>("admin.exerciseFilter", "users");
   const [exerciseId, setExerciseId] = useState<string | null>(null);
+  useEffect(() => {
+    if (!openPersonId) return;
+    adminApi.user(openPersonId).then(
+      (user) => {
+        setReturned(true);
+        setPerson(user);
+      },
+      (e) => showToast(message(e)),
+    ).finally(onPersonOpened);
+    // Once per return from the view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openPersonId]);
   const close = () => {
+    setReturned(false);
     setPerson(null);
     setExerciseId(null);
   };
   useBackLayer(person !== null || exerciseId !== null, close, "inner");
-  useViewScroll(person ? `admin-${person.userId}` : exerciseId ? `admin-${exerciseId}` : "admin", person || exerciseId ? 1 : 0);
+  const closePlans = () => setPlansOpen(false);
+  useBackLayer(plansOpen && !person, closePlans, "inner");
+  useViewScroll(person ? `admin-${person.userId}` : exerciseId ? `admin-${exerciseId}` : plansOpen ? "admin-plans" : "admin", person || exerciseId || plansOpen ? 1 : 0);
 
   if (person) {
     const { userId, firstName, lastName, email } = person;
@@ -144,6 +171,7 @@ export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
         client={{ userId, firstName, lastName }}
         api={personApi}
         role="admin"
+        initialView={returned ? "account" : undefined}
         intro={<p className="m-0 -mt-2 mb-4 text-[13px] break-all" style={muted}>{email}</p>}
         account={<PersonAccount person={person} onChange={setPerson} />}
         requestLeave={requestLeave}
@@ -151,6 +179,7 @@ export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
       />
     );
   }
+  if (plansOpen) return <ReadyPlans onEditPlan={onEditPlan} onBack={closePlans} />;
   const frame = (content: ReactNode) => (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Panel admina" onBack={onBack} />
@@ -172,5 +201,5 @@ export function AdminPanel({ requestLeave, onBack, onOpen }: Props) {
       />
     );
   }
-  return frame(tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpen={onOpen} /> : <Log />);
+  return frame(tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpenPlans={() => setPlansOpen(true)} /> : <Log />);
 }

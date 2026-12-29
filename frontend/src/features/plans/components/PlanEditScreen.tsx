@@ -93,7 +93,9 @@ function DayRow({ day, handle, onEdit, onDelete, onToggleOptional }: { day: Work
 export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
   const { plans: allPlans, deletePlan, createPlanVersion, updatePlan } = useData();
   const { user } = useAuth();
-  const own = planTabs(allPlans, user?.id ?? "").mine;
+  // An admin's edit of a ready plan (ADR 132).
+  const ready = allPlans.some((p) => p.programId === programId && p.creatorUserId === null);
+  const own = planTabs(allPlans, user?.id ?? "")[ready ? "builtin" : "mine"];
   const saved = groupPlanDays(own.filter((p) => p.programId === programId))[0] ?? null;
   // A new plan without days yet (ADR 070) shows as an empty plan; renaming it only changes the name kept here.
   const isDraft = !saved && draftName != null;
@@ -267,7 +269,7 @@ export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCre
             <Button type="submit" form="plan-name-form" size="lg" fullWidth loading={savingName} loadingText="Zapisywanie…" disabled={!isDirty}>
               Zapisz zmiany
             </Button>
-            <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>
+            {!ready && <Button variant="danger" fullWidth onClick={() => setDeleteOpen(true)}>Usuń plan</Button>}
           </div>
         )}
       </div>

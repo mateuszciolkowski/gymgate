@@ -12,6 +12,8 @@ const day = (ms: number) => new Date(ms).toLocaleDateString("pl-PL", { day: "num
 const muted = { color: "var(--gg-text-muted)" } as const;
 
 interface FormProps {
+  /** Whose account it is. */
+  who: string;
   title: string;
   text?: string;
   submit: string;
@@ -24,7 +26,7 @@ interface FormProps {
   onClose: () => void;
 }
 
-function ActionForm({ title, text, submit, danger, withPassword, disabled, children, onSubmit, onClose }: FormProps) {
+function ActionForm({ who, title, text, submit, danger, withPassword, disabled, children, onSubmit, onClose }: FormProps) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,7 @@ function ActionForm({ title, text, submit, danger, withPassword, disabled, child
     }
   };
   return (
-    <Modal isOpen onClose={onClose} title={title} maxWidth="sm">
+    <Modal isOpen onClose={onClose} title={title} subtitle={who} maxWidth="sm">
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void run(); }}>
         {text && <p className="m-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{text}</p>}
         {children}
@@ -70,6 +72,7 @@ export function PersonAccount({ person, onChange }: { person: AdminUser; onChang
     setEmail("");
     setAction(a);
   };
+  const who = `${person.firstName} ${person.lastName}`.trim();
   const close = () => setAction(null);
   const done = (text: string, next: AdminUser | null = person) => {
     setAction(null);
@@ -120,7 +123,7 @@ export function PersonAccount({ person, onChange }: { person: AdminUser; onChang
       )}
 
       {action === "name" && (
-        <ActionForm title="Zmień imię i nazwisko" submit="Zapisz" withPassword disabled={!firstName.trim()} onClose={close}
+        <ActionForm who={who} title="Zmień imię i nazwisko" submit="Zapisz" withPassword disabled={!firstName.trim()} onClose={close}
           onSubmit={async (password) => {
             const names = { firstName: firstName.trim(), lastName: lastName.trim() };
             await adminApi.rename(id, { ...names, password });
@@ -131,7 +134,7 @@ export function PersonAccount({ person, onChange }: { person: AdminUser; onChang
         </ActionForm>
       )}
       {action === "email" && (
-        <ActionForm title="Zmień e-mail" text="Na nowy adres wyślemy link. E-mail zmieni się, gdy ta osoba go otworzy." submit="Wyślij link" withPassword disabled={!email.trim()} onClose={close}
+        <ActionForm who={who} title="Zmień e-mail" text="Na nowy adres wyślemy link. E-mail zmieni się, gdy ta osoba go otworzy." submit="Wyślij link" withPassword disabled={!email.trim()} onClose={close}
           onSubmit={async (password) => {
             await adminApi.emailLink(id, { newEmail: email.trim(), password });
             done("Link wysłany");
@@ -140,15 +143,15 @@ export function PersonAccount({ person, onChange }: { person: AdminUser; onChang
         </ActionForm>
       )}
       {action === "password" && (
-        <ActionForm title="Wyślij link do nowego hasła" text={`Link przyjdzie na ${person.email} i będzie ważny godzinę.`} submit="Wyślij link" onClose={close}
+        <ActionForm who={who} title="Wyślij link do nowego hasła" text={`Link przyjdzie na ${person.email} i będzie ważny godzinę.`} submit="Wyślij link" onClose={close}
           onSubmit={async () => { await adminApi.passwordLink(id); done("Link wysłany"); }} />
       )}
       {action === "logout" && (
-        <ActionForm title="Wyloguj wszędzie" text="Ta osoba będzie musiała zalogować się jeszcze raz." submit="Wyloguj" onClose={close}
+        <ActionForm who={who} title="Wyloguj wszędzie" text="Ta osoba będzie musiała zalogować się jeszcze raz." submit="Wyloguj" onClose={close}
           onSubmit={async () => { await adminApi.logout(id); done("Wylogowano"); }} />
       )}
       {action === "block" && (
-        <ActionForm danger title="Usuń konto" text="Teraz tylko zablokujemy konto. Dane zostają, a Ty możesz je przywrócić. Na zawsze usuniesz je najwcześniej za 14 dni. Ta osoba dostanie e-mail." submit="Zablokuj konto" withPassword disabled={!emailMatches} onClose={close}
+        <ActionForm danger who={who} title="Usuń konto" text="Teraz tylko zablokujemy konto. Dane zostają, a Ty możesz je przywrócić. Na zawsze usuniesz je najwcześniej za 14 dni. Ta osoba dostanie e-mail." submit="Zablokuj konto" withPassword disabled={!emailMatches} onClose={close}
           onSubmit={async (password) => {
             await adminApi.block(id, { email: email.trim(), password });
             done("Konto zablokowane", { ...person, deletionRequestedAt: new Date().toISOString() });
@@ -157,7 +160,7 @@ export function PersonAccount({ person, onChange }: { person: AdminUser; onChang
         </ActionForm>
       )}
       {action === "erase" && (
-        <ActionForm danger title="Usuń na zawsze" text="Znikną treningi, plany i wszystkie dane tej osoby. Tego nie da się cofnąć." submit="Usuń na zawsze" withPassword disabled={!emailMatches} onClose={close}
+        <ActionForm danger who={who} title="Usuń na zawsze" text="Znikną treningi, plany i wszystkie dane tej osoby. Tego nie da się cofnąć." submit="Usuń na zawsze" withPassword disabled={!emailMatches} onClose={close}
           onSubmit={async (password) => { await adminApi.erase(id, { email: email.trim(), password }); done("Konto usunięte", null); }}>
           {typedEmail}
         </ActionForm>

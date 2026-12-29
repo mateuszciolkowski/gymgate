@@ -43,7 +43,7 @@ const { props, stub, data } = vi.hoisted(() => {
     syncNow: vi.fn(),
     isOnline: true,
     pendingSyncCount: 0,
-    plans: [],
+    plans: [] as unknown[],
     exercises: [],
     workouts: [],
     lastSync: null,
@@ -51,7 +51,9 @@ const { props, stub, data } = vi.hoisted(() => {
   return { props, stub, data };
 });
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "u1", isAdmin: false } }) }));
+const auth = vi.hoisted(() => ({ user: { id: "u1", isAdmin: false } }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => auth }));
+vi.mock("@/features/admin", () => ({ AdminPanel: stub("admin") }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 vi.mock("@/components", () => ({
   MainLayout: ({ children, bottomBar, topBanner, sidebar }: { children: ReactNode; bottomBar: ReactNode; topBanner: ReactNode; sidebar: ReactNode }) => (
@@ -153,6 +155,13 @@ describe("AuthenticatedApp on a computer (ADR 095)", () => {
     fireEvent.click(screen.getByText("open active"));
     expect(screen.queryByTestId("trainings")).toBeNull();
     expect(props["workout-detail"].workoutId).toBe("w1");
+  });
+
+  it("one day of a ready plan opens the whole plan, so its name is kept (ADR 132)", () => {
+    desktop();
+    render(<App tab="plans" />);
+    act(() => void props.plans.onEditPlan({ id: "d1", programId: "p1", creatorUserId: null } as never));
+    expect(props["plan-workspace"].target).toEqual({ programId: "p1" });
   });
 
   it("a plan opened in the planner stays there when the window gets narrow", () => {
@@ -344,5 +353,41 @@ describe("the browser's back (ADR 077)", () => {
     cleanup();
     await start("exercises");
     expect(screen.getByText("filter").getAttribute("aria-pressed")).toBe("false");
+  });
+});
+
+describe("a ready plan opened in the admin panel (ADR 132)", () => {
+  const ready = { id: "d1", name: "FBW - A", programId: "p1", programName: "FBW", creatorUserId: null };
+  afterEach(() => {
+    data.plans = [];
+    auth.user = { id: "u1", isAdmin: false };
+  });
+
+  it("says that everybody sees the change and goes back to the panel, from a day too", () => {
+    auth.user = { id: "u1", isAdmin: true };
+    data.plans = [ready];
+    render(<App tab="menu" />);
+    act(() => void props.menu.onOpenAdmin());
+    expect(screen.queryByTestId("admin-bar")).toBeNull();
+    act(() => void props.admin.onEditPlan({ programId: "p1", days: [ready] } as never));
+    expect(screen.getByTestId("admin-bar").textContent).toBe("Panel admina › Gotowe planyEdytujesz: plan FBWZmianę zobaczą wszyscyBez zmian");
+    act(() => void props["plan-edit"].onEditPlan(ready as never));
+    expect(screen.getByTestId("plan-form")).toBeTruthy();
+    act(() => void props["plan-form"].onSaved());
+    expect(screen.getByTestId("plan-edit")).toBeTruthy();
+    act(() => void props["plan-edit"].onBack());
+    expect(screen.getByTestId("admin")).toBeTruthy();
+    expect(screen.getByTestId("tabs").textContent).toBe("menu");
+    expect(screen.queryByTestId("admin-bar")).toBeNull();
+  });
+
+  it("the same plan opened from Plany goes back to Plany", () => {
+    auth.user = { id: "u1", isAdmin: true };
+    data.plans = [ready];
+    render(<App tab="plans" />);
+    act(() => void props.plans.onEditPlan(ready as never));
+    expect(screen.getByTestId("admin-bar").textContent).toContain("Plany › Gotowe");
+    act(() => void props["plan-form"].onBack());
+    expect(screen.getByTestId("plans")).toBeTruthy();
   });
 });

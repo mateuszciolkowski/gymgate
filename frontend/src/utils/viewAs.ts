@@ -8,6 +8,7 @@ import { TOUR_SKIPPED, tourStorageKey } from "./tour";
  */
 const PARAM = "podglad";
 const OPEN_PANEL = "gymgate-open-admin";
+const PANEL_PERSON = "gymgate-open-admin-person";
 const TOKEN_KEY = "gymgate_token";
 const VIEW_DB = "gymgate_view";
 export const VIEW_REFUSED = "To tylko podgląd. Tu niczego nie zmienisz.";
@@ -24,6 +25,7 @@ export const openView = (userId: string) => location.assign(`/?${PARAM}=${userId
 /** Back to the panel, as oneself; `ended` = the view ran out by itself, so the panel says why. */
 export const leaveView = (ended = false) => {
   sessionStorage.setItem(OPEN_PANEL, ended ? "ended" : "1");
+  if (viewedUserId) sessionStorage.setItem(PANEL_PERSON, viewedUserId);
   // Later than a menu that closes in the same tap: its step back in the history would cancel this.
   setTimeout(() => location.replace("/"), 50);
 };
@@ -37,6 +39,13 @@ export const returnsToPanel = (): "left" | "ended" | null => {
     indexedDB.deleteDatabase(VIEW_DB);
   }
   return back;
+};
+
+/** The person whose view just ended, once: the panel opens on them again (ADR 132). */
+export const personToReopen = (): string | null => {
+  const id = viewedUserId ? null : sessionStorage.getItem(PANEL_PERSON);
+  if (id) sessionStorage.removeItem(PANEL_PERSON);
+  return id;
 };
 
 /** The same actions with every change refused before it reaches the screen or the offline queue. */

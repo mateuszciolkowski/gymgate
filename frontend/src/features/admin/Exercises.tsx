@@ -6,6 +6,7 @@ import { message } from "@/features/coach/coachText";
 import { EditExerciseScreen, ExerciseRow, FilterPill } from "@/features/exercises";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
+import { useAdminPlace } from "@/utils/adminPlace";
 import { exerciseMatchesQuery } from "@/utils/exerciseSearch";
 import { shrinkPhoto } from "@/utils/gymPhoto";
 import { resolvePhotoUrl } from "@/utils/photoCache";
@@ -77,6 +78,8 @@ function ExerciseDetail({ exercise, isDouble, all, requestLeave, onChange, onMer
   useBackLayer(merging, () => setMerging(false), "inner");
   useViewScroll(`admin-exercise-${exercise.id}`, editing ? 1 : merging ? 2 : 0);
 
+  useAdminPlace({ path: "Panel admina › Ćwiczenia", name: exercise.name, editing: editing || merging, doing: merging ? "Scalasz" : undefined, forAll: !exercise.author });
+
   const run = async (work: () => Promise<AdminExercise>, done: string) => {
     setBusy(true);
     setError(null);
@@ -90,7 +93,10 @@ function ExerciseDetail({ exercise, isDouble, all, requestLeave, onChange, onMer
   };
 
   if (editing) {
-    return <EditExerciseScreen exercise={exercise} onBack={stopEditing} onUpdate={async (id, data) => onChange(await adminApi.updateExercise(id, data))} />;
+    return <EditExerciseScreen exercise={exercise} onBack={stopEditing} onUpdate={async (id, data) => {
+      onChange(await adminApi.updateExercise(id, data));
+      showToast("Zapisano ćwiczenie");
+    }} />;
   }
   if (merging) return <MergeExercise double={exercise} all={all} about={about} onMerged={onMerged} onBack={() => setMerging(false)} />;
   return (

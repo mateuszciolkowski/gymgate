@@ -64,7 +64,9 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
   const unit = useStatsUnit();
   const programId = "programId" in target ? target.programId : null;
 
-  const own = planTabs(plans, user?.id ?? "").mine;
+  // An admin's edit of a ready plan (ADR 132).
+  const ready = programId ? plans.find((p) => p.programId === programId && p.creatorUserId === null) : undefined;
+  const own = planTabs(plans, user?.id ?? "")[ready ? "builtin" : "mine"];
   const savedDays = programId
     ? (groupPlanDays(own.filter((p) => p.programId === programId))[0]?.days ?? [])
     : plans.filter((p) => "planId" in target && p.id === target.planId);
@@ -220,6 +222,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
     const base = draft ? draft.name.trim().slice(0, 36) : "Dzień";
     while (names.has(`${base} ${n}`)) n++;
     const day = { ...newDay(`${base} ${n}`) };
+    if (ready) day.draft = { ...day.draft, isGlobal: true, audience: ready.audience ?? "UNISEX" };
     if (draft) day.draft = { ...draft, name: day.draft.name, shortName: "" };
     setAdded((all) => [...all, day]);
     setPicked(day.key);
@@ -426,7 +429,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
               )}
             </div>
           </div>
-          {isAdmin && (
+          {isAdmin && !ready && (
             <Switch
               checked={current.draft.isGlobal}
               onChange={(on) => change(current.key, (d) => ({ ...d, isGlobal: on }))}
@@ -513,7 +516,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
           <Button variant="secondary" fullWidth onClick={() => { setPlanMenu(false); setVersionsOpen(true); }}>Wersje planu</Button>
           <Button variant="secondary" fullWidth disabled={dirty} onClick={() => { setPlanMenu(false); setVersionTarget(version + 1); }}>Utwórz nową wersję</Button>
           {dirty && <p className="m-0 text-[13px] text-center" style={{ color: "var(--gg-text-muted)" }}>Najpierw zapisz zmiany</p>}
-          <Button variant="danger" fullWidth onClick={() => { setPlanMenu(false); setDeleteOpen(true); }}>Usuń plan</Button>
+          {!ready && <Button variant="danger" fullWidth onClick={() => { setPlanMenu(false); setDeleteOpen(true); }}>Usuń plan</Button>}
         </div>
       </Modal>
       <NewVersionConfirm isOpen={versionTarget !== null} onConfirm={createVersion} onClose={() => setVersionTarget(null)} />
