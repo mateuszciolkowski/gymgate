@@ -8,7 +8,7 @@ import * as service from "./admin.service.js";
 import * as exercises from "./adminExercise.service.js";
 import { mergeExercises } from "./exerciseMerge.service.js";
 import { exerciseSchema, exerciseUpdateSchema, mergeSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
-import { accountSchema, activePlanSchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema } from "./admin.schema.js";
+import { accountSchema, activePlanSchema, activitySchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema, type ActivityQuery } from "./admin.schema.js";
 
 const router = Router();
 
@@ -47,6 +47,7 @@ router.post("/exercises/:id/share", validate(exerciseSchema), handle((req) => ex
 router.post("/exercises/:id/merge", validate(mergeSchema), handle((req) => mergeExercises(req.userId!, req.params.id as string, req.body.intoId)));
 router.put("/exercises/:id/photos/:stage", validate(photoSchema), handle((req) => exercises.savePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage, req.body.image)));
 router.delete("/exercises/:id/photos/:stage", validate(photoKeySchema), handle((req) => exercises.deletePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage)));
+router.get("/activity", validate(activitySchema), handle((req) => service.listActivity(req.query as ActivityQuery)));
 router.get("/log", handle(() => service.listLog()));
 
 export { router as adminRouter };

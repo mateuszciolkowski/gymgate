@@ -59,6 +59,17 @@ describe("authMiddleware", () => {
     expect(next).not.toHaveBeenCalled();
   });
 
+  it("a failure of the activity journal does not sign the person out (ADR 140)", async () => {
+    const { authMiddleware } = await loadMiddleware(SECRET);
+    const { req, res, next } = makeReqRes(`Bearer ${jwt.sign({ userId: "u1", email: "a@a.com" }, SECRET)}`);
+    // Without a method and with a broken address the journal cannot read the request.
+    req.originalUrl = { toString: () => { throw new Error("journal"); } };
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await authMiddleware(req, res, next);
+    log.mockRestore();
+    expect([next.mock.calls.length, res.statusCode]).toEqual([1, 0]);
+  });
+
   it("401 gdy brak tokenu", async () => {
     const { authMiddleware } = await loadMiddleware(SECRET);
     const { req, res, next } = makeReqRes();

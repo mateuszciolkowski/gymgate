@@ -9,15 +9,17 @@ const personSelect = { id: true, firstName: true, lastName: true, email: true, i
 export const VIEW_MS = 60 * 60 * 1000;
 
 /** Every word has to be in the name or the e-mail, so "anna kow" finds Anna Kowalska. */
+export const matchesWords = (words: string[]): Prisma.UserWhereInput => ({
+  AND: words.map((word): Prisma.UserWhereInput => {
+    // Prisma leaves % and _ as wildcards.
+    const contains = { contains: word.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
+    return { OR: [{ firstName: contains }, { lastName: contains }, { email: contains }] };
+  }),
+});
+
 export const findUsers = (words: string[], take: number) =>
   db().user.findMany({
-    where: {
-      AND: words.map((word): Prisma.UserWhereInput => {
-        // Prisma leaves % and _ as wildcards.
-        const contains = { contains: word.replace(/[\\%_]/g, "\\$&"), mode: "insensitive" as const };
-        return { OR: [{ firstName: contains }, { lastName: contains }, { email: contains }] };
-      }),
-    },
+    where: matchesWords(words),
     select: personSelect,
     orderBy: [{ firstName: "asc" }, { lastName: "asc" }, { id: "asc" }],
     take,

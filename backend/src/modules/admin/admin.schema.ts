@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { KINDS, type Kind } from "../activity/activity.actions.js";
 import { planKey, publishBodySchema } from "../coach/coach.schema.js";
 
 export const usersSchema = z.object({ query: z.object({ q: z.string().trim().max(100).optional() }) });
@@ -15,3 +16,15 @@ export const emailSchema = z.object({ params, body: z.object({ newEmail: z.strin
 /** `email` = the person's address typed by the admin, so the wrong account is not deleted by a slip. */
 export const deletionSchema = z.object({ params, body: z.object({ email: z.string().trim().max(255), password }) });
 export const userPlanSchema = z.object({ params: params.extend({ planKey }) });
+/** The activity journal's filters (ADR 140); `after` = the last entry already shown. */
+export const activitySchema = z.object({
+  query: z.object({
+    q: z.string().trim().max(100).optional(),
+    kind: z.enum(Object.keys(KINDS) as [Kind, ...Kind[]]).optional(),
+    client: z.enum(["PWA", "APP"]).optional(),
+    from: z.string().datetime({ offset: true }).optional(),
+    to: z.string().datetime({ offset: true }).optional(),
+    after: z.string().uuid().optional(),
+  }),
+});
+export type ActivityQuery = z.infer<typeof activitySchema>["query"];

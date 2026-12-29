@@ -69,6 +69,7 @@ export const resetPassword = async (token: string, password: string) => {
   if (!row) throw new BadRequestError(INVALID_LINK);
   const user = await tokenRepo.setPasswordAndRevokeSessions(row.userId, await bcrypt.hash(password, 10), null, new Date());
   sendInBackground(passwordChangedMail(user));
+  return row.userId;
 };
 
 export const requirePassword = async (userId: string, password: string) => {
@@ -153,7 +154,7 @@ export const confirmEmailChange = async (token: string) => {
       note: "Jeśli zmiana była Twoja, nic nie musisz robić.",
     }),
   });
-  return { email: row.newEmail };
+  return { userId: row.userId, email: row.newEmail };
 };
 
 export const updateProfile = async (userId: string, data: UpdateProfileDto) => {

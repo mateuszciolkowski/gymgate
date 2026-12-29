@@ -204,6 +204,7 @@ model User {
   sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
   coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
   gymPhotos ExerciseGymPhoto[]
+  activities ActivityLog[]
 
   @@map("users")
 }
@@ -621,4 +622,24 @@ model AdminLog {
 
   @@index([createdAt])
   @@map("admin_log")
+}
+
+/// What people do in both clients, for the admin's journal (#637, ADR 140). Kept for 90 days, gone with the account, not synced.
+model ActivityLog {
+  id      String   @id @default(uuid())
+  userId  String
+  /// Type of a sync operation ("set.add") or "app.open", "account.…", "coach.…", "gymPhoto.…", "feedback.send".
+  action  String
+  /// "PWA" or "APP".
+  client  String
+  /// `{ name, weight, repetitions, durationSeconds }`, only what applies; NULL = nothing to add. Never notes or body weight.
+  details Json?
+  /// When the person did it, also offline.
+  at      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([at])
+  @@index([userId, at])
+  @@map("activity_log")
 }
