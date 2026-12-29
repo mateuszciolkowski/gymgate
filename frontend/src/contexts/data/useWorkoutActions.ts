@@ -21,6 +21,7 @@ export function useWorkoutActions(store: DataStore) {
     getRealId,
     applyWorkoutUpdate,
     sendChange,
+    queueSyncOperations,
     purgeLocalWorkout,
     invalidateProgressionCache,
     refreshStatsData,
@@ -71,53 +72,72 @@ export function useWorkoutActions(store: DataStore) {
           createdAt: nowIso,
           updatedAt: nowIso,
         };
-        const show = (workout: Workout) => {
-          saveStartPlan(workout, plansRef.current);
-          // A sync that ended meanwhile may already show the workout from the device.
-          const others = (list: Workout[]) => list.filter((w) => w.id !== tempWorkoutId && w.id !== workout.id);
-          // The ref too: the plan's exercises are added before the next render (ADR 076).
-          workoutsRef.current = [workout, ...others(workoutsRef.current)];
-          setWorkouts((prev) => [workout, ...others(prev)]);
-          setActiveWorkoutId(workout.id);
-        };
+        const activeBefore = localStore.getActiveWorkoutId().catch(() => null);
 
-        const activeBefore = await localStore.getActiveWorkoutId().catch(() => null);
-        const answer = await sendChange(
-          {
-            type: "create",
-            entity: "workout",
-            endpoint: "/api/workouts",
-            method: "POST",
-            data: {
-              ...data,
-              startedAt: nowIso, // the timer keeps counting from here after the sync
-              clientTempId: tempWorkoutId,
-            },
+        // The screen first (ADR 124): the tap must not wait for the server. The ref too: the plan's exercises are added
+        // before the next render (ADR 076).
+        saveStartPlan(tempWorkout, plansRef.current);
+        workoutsRef.current = [tempWorkout, ...workoutsRef.current];
+        setWorkouts((prev) => [tempWorkout, ...prev]);
+        setActiveWorkoutId(tempWorkoutId);
+        void send(data, tempWorkout, activeBefore).catch((error) => {
+          // Neither saved on the device nor sent: it stays on the screen, but the user must know.
+          console.error("[DataProvider] Failed to save a new workout:", error);
+          showToast("Nie udało się zapisać treningu");
+        });
+        return tempWorkout;
+      };
+
+      /** In the background: the workout gets its server id, whatever was added to it meanwhile waits in the queue. */
+      const send = async (data: typeof input, tempWorkout: Workout, activeBefore: Promise<string | null>) => {
+        const tempWorkoutId = tempWorkout.id;
+        const change = {
+          type: "create" as const,
+          entity: "workout" as const,
+          endpoint: "/api/workouts",
+          method: "POST",
+          data: {
+            ...data,
+            startedAt: tempWorkout.createdAt, // the timer keeps counting from here after the sync
+            clientTempId: tempWorkoutId,
           },
-          { workout: tempWorkout, activeWorkoutId: tempWorkoutId },
-        );
+        };
+        const answer = await sendChange(change, { workout: tempWorkout, activeWorkoutId: tempWorkoutId });
+        if (!answer) return;
 
-        if (!answer) {
-          show(tempWorkout);
-          return tempWorkout;
-        }
+        const current = workoutsRef.current.find((w) => w.id === tempWorkoutId);
         if (!answer.ok) {
-          await localStore.saveChange([], { removeWorkoutId: tempWorkoutId, activeWorkoutId: activeBefore });
-          setWorkouts((prev) => prev.filter((w) => w.id !== tempWorkoutId));
-          setActiveWorkoutId((current) => (current === tempWorkoutId ? activeBefore : current));
-          if (answer.status === 404) {
-            // Plan ID may be stale — refresh plans and surface a clear message
-            fetchAllFromServer().catch(() => {});
-            throw new Error(PLAN_GONE);
+          const planGone = answer.status === 404;
+          if (planGone) fetchAllFromServer().catch(() => {}); // the plan list on this device is old
+          if (current?.items.length) {
+            // The user is training already: nothing entered may be lost. Without the plan the server takes it.
+            const kept = planGone ? applyWorkoutUpdate(tempWorkoutId, (w) => ({ ...w, workoutPlanId: null })) : current;
+            if (kept) await localStore.put("workouts", kept);
+            await queueSyncOperations([{ ...change, data: { ...change.data, ...(planGone && { workoutPlanId: undefined }) } }]);
+            return;
           }
-          throw new Error("Nie udało się utworzyć treningu");
+          await purgeLocalWorkout(tempWorkoutId);
+          const previous = await activeBefore;
+          if (previous) {
+            setActiveWorkoutId(previous);
+            await localStore.setActiveWorkoutId(previous);
+          }
+          showToast(planGone ? PLAN_GONE : "Nie udało się utworzyć treningu");
+          return;
         }
 
-        const newWorkout: Workout = answer.body.data;
-        idMappingRef.current.set(tempWorkoutId, newWorkout.id);
-        show(newWorkout);
-        await localStore.saveChange([], { workout: newWorkout, removeWorkoutId: tempWorkoutId, activeWorkoutId: newWorkout.id });
-        return newWorkout;
+        const created: Workout = answer.body.data;
+        idMappingRef.current.set(tempWorkoutId, created.id);
+        if (!current) return; // a sync that ended meanwhile already shows it under the server's id
+        // The server does not know yet what changed on this device since the tap.
+        const changed = Object.fromEntries(Object.entries(current).filter(([key, value]) => value !== tempWorkout[key as keyof Workout]));
+        const workout = applyWorkoutUpdate(tempWorkoutId, () => ({ ...created, ...changed, id: created.id }))!;
+        setActiveWorkoutId((active) => (active === tempWorkoutId ? created.id : active));
+        await localStore.saveChange([], {
+          workout,
+          removeWorkoutId: tempWorkoutId,
+          ...(workout.status === "COMPLETED" ? {} : { activeWorkoutId: created.id }),
+        });
       };
 
       const promise = run();
@@ -129,10 +149,13 @@ export function useWorkoutActions(store: DataStore) {
       }
     },
     [
+      applyWorkoutUpdate,
       createWorkoutInFlightRef,
       fetchAllFromServer,
       idMappingRef,
       plansRef,
+      purgeLocalWorkout,
+      queueSyncOperations,
       sendChange,
       setActiveWorkoutId,
       setWorkouts,
@@ -190,6 +213,11 @@ export function useWorkoutActions(store: DataStore) {
     [applyWorkoutUpdate, getRealId, purgeLocalWorkout, sendChange, setActiveWorkoutId, workoutsRef],
   );
 
+  /** Two more requests: in the background, nobody waits for them on the screen. */
+  const refreshStatsLater = useCallback(() => {
+    void refreshStatsData().then(() => invalidateProgressionCache());
+  }, [invalidateProgressionCache, refreshStatsData]);
+
   const deleteWorkout = useCallback(
     async (id: string) => {
       const realWorkoutId = getRealId(id);
@@ -218,16 +246,12 @@ export function useWorkoutActions(store: DataStore) {
         await localStore.setActiveWorkoutId(null);
       }
 
-      if (answer) {
-        await refreshStatsData();
-        await invalidateProgressionCache();
-      }
+      if (answer) refreshStatsLater();
     },
     [
       getRealId,
-      invalidateProgressionCache,
       purgeLocalWorkout,
-      refreshStatsData,
+      refreshStatsLater,
       sendChange,
       setActiveWorkoutId,
       setWorkouts,
@@ -250,10 +274,9 @@ export function useWorkoutActions(store: DataStore) {
         status: "COMPLETED",
         ...(durationSeconds !== undefined && { durationSeconds }),
       });
-      await refreshStatsData();
-      await invalidateProgressionCache();
+      refreshStatsLater();
     },
-    [invalidateProgressionCache, refreshStatsData, updateWorkout],
+    [refreshStatsLater, updateWorkout],
   );
 
   /** "Wróć do treningu" (ADR 089): the finished workout is the one in progress again. */
@@ -263,10 +286,9 @@ export function useWorkoutActions(store: DataStore) {
       const realWorkoutId = getRealId(id);
       setActiveWorkoutId(realWorkoutId);
       await localStore.setActiveWorkoutId(realWorkoutId);
-      await refreshStatsData();
-      await invalidateProgressionCache();
+      refreshStatsLater();
     },
-    [getRealId, invalidateProgressionCache, refreshStatsData, setActiveWorkoutId, updateWorkout],
+    [getRealId, refreshStatsLater, setActiveWorkoutId, updateWorkout],
   );
 
   const skipPlanExercise = useCallback(

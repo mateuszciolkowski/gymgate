@@ -97,10 +97,9 @@ describe("DataContext.createWorkout", () => {
       await Promise.all([p1, p2]);
     });
 
-    const postCalls = mockedFetch.mock.calls.filter(([url, opts]) =>
-      isWorkoutPost(url, opts),
-    );
-    expect(postCalls.length).toBe(1);
+    // Sent in the background; both taps are over, so a second POST would be here too.
+    await waitFor(() => expect(result.current.workouts.map((w) => w.id)).toEqual(["w-real"]));
+    expect(mockedFetch.mock.calls.filter(([url, opts]) => isWorkoutPost(url, opts))).toHaveLength(1);
   });
 
   it("returns the same workout object to both concurrent callers", async () => {
@@ -125,8 +124,8 @@ describe("DataContext.createWorkout", () => {
       r2 = b;
     });
 
-    expect(r1.id).toBe("w-real");
-    expect(r2.id).toBe("w-real");
+    expect(r1).toBe(r2);
+    await waitFor(() => expect(result.current.getWorkout(r1.id)?.id).toBe("w-real"));
   });
 
   it("offline create produces a temp workout and queues exactly one sync op", async () => {
@@ -148,6 +147,7 @@ describe("DataContext.createWorkout", () => {
     expect(created.id).toMatch(/^temp_workout_/);
     expect(created.status).toBe("DRAFT");
 
+    await waitFor(async () => expect(await queued()).toHaveLength(1));
     const createOps = (await queued()).filter((op) => op.entity === "workout" && op.type === "create");
     expect(createOps.length).toBe(1);
     expect(createOps[0].data).toEqual(
@@ -174,11 +174,54 @@ describe("DataContext.createWorkout", () => {
       await result.current.createWorkout({ workoutName: "second" });
     });
 
-    const postCalls = mockedFetch.mock.calls.filter(([url, opts]) =>
-      isWorkoutPost(url, opts),
-    );
     // Two sequential (non-overlapping) creates => two POSTs.
-    expect(postCalls.length).toBe(2);
+    await waitFor(() => expect(mockedFetch.mock.calls.filter(([url, opts]) => isWorkoutPost(url, opts))).toHaveLength(2));
+  });
+
+  describe("the plan is gone on the server", () => {
+    const refuse = () => {
+      let answer: () => void = () => {};
+      const gate = new Promise<void>((resolve) => (answer = resolve));
+      mockedFetch.mockImplementation(async (url: unknown, opts: unknown) => {
+        if (isWorkoutPost(url, opts)) {
+          await gate;
+          return makeRes(404, { success: false });
+        }
+        return makeRes(200, { data: String(url).endsWith("/api/exercises") ? [{ id: "e1", name: "Przysiad", muscleGroups: [], photos: [] }] : [] });
+      });
+      return () => act(async () => answer());
+    };
+
+    it("the empty workout goes away with a message", async () => {
+      const toast = vi.fn();
+      const unsubscribe = subscribeToast(toast);
+      const answer = refuse();
+      const { result } = await renderData();
+      await act(async () => void (await result.current.createWorkout({ workoutPlanId: "p1" })));
+      expect(result.current.workouts).toHaveLength(1);
+      await answer();
+      await waitFor(() => expect(result.current.workouts).toEqual([]));
+      await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ message: "Tego planu już nie ma. Wybierz inny." })));
+      expect(result.current.activeWorkoutId).toBeNull();
+      expect(await localStore.getAll("workouts")).toEqual([]);
+      expect(await queued()).toEqual([]);
+      unsubscribe();
+    });
+
+    it("a workout with an exercise stays and is sent again without the plan", async () => {
+      const answer = refuse();
+      const { result } = await renderData();
+      await waitFor(() => expect(result.current.exercises).toHaveLength(1));
+      let id = "";
+      await act(async () => void (id = (await result.current.createWorkout({ workoutPlanId: "p1" })).id));
+      await act(() => result.current.addExerciseToWorkout(id, "e1"));
+      await answer();
+      await waitFor(() => expect(mockedSync.queueOperations).toHaveBeenCalled());
+      const [[operation]] = mockedSync.queueOperations.mock.calls[0];
+      expect(operation.data).toMatchObject({ clientTempId: id });
+      expect(operation.data.workoutPlanId).toBeUndefined();
+      expect(result.current.getWorkout(id)).toMatchObject({ workoutPlanId: null, items: [expect.objectContaining({ exerciseId: "e1" })] });
+    });
   });
 });
 
@@ -1164,7 +1207,12 @@ describe("DataContext.createWorkout idempotency", () => {
       await result.current.createWorkout({ workoutName: "A" });
     });
 
-    const postCall = mockedFetch.mock.calls.find(([url, opts]) => isWorkoutPost(url, opts));
+    await waitFor(async () => expect(await queued()).toHaveLength(1));
+    const postCall = await waitFor(() => {
+      const call = mockedFetch.mock.calls.find(([url, opts]) => isWorkoutPost(url, opts));
+      expect(call).toBeTruthy();
+      return call;
+    });
     const directBody = JSON.parse((postCall?.[1] as RequestInit).body as string);
     const create = (await queued()).find((op) => op.entity === "workout" && op.type === "create");
 
