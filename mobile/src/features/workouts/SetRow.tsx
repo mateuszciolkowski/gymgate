@@ -7,6 +7,8 @@ import { isTimedSet, timeResult, timeText } from "@/domain/timedSets";
 import { fromKg, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
+import { Enter, Glow } from "@/ui/motion";
+import { RecordBadge } from "./RecordBadge";
 import { SetEditor } from "./SetEditor";
 import { SwipeToDelete } from "./SwipeToDelete";
 
@@ -20,6 +22,8 @@ export function SetRow({
   onSave,
   onDelete,
   position,
+  fresh = false,
+  record = false,
 }: {
   set: WorkoutSet;
   /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
@@ -30,11 +34,18 @@ export function SetRow({
   unit?: WeightUnit;
   onUnitChange?: (unit: WeightUnit) => void;
   onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
-  onDelete: (id: string) => void;
+  /** `fromEditor`: "Usuń serię" in the panel; a swipe already moved the row away itself. */
+  onDelete: (id: string, fromEditor?: boolean) => void;
+  /** Saved just now: a glow and a tick that lands (#613). */
+  fresh?: boolean;
+  /** Beats every earlier workout, shown while the workout is in progress. */
+  record?: boolean;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [editing, setEditing] = useState(false);
+  // Read once, and over after an edit, so the row does not celebrate again.
+  const [isNew, setIsNew] = useState(fresh);
   const timed = isTimedSet(set);
 
   if (editing) {
@@ -50,7 +61,7 @@ export function SetRow({
         onUnitChange={onUnitChange}
         onDelete={() => {
           setEditing(false);
-          onDelete(set.id);
+          onDelete(set.id, true);
         }}
         onCancel={() => setEditing(false)}
         onConfirm={(weight, value) => {
@@ -71,9 +82,12 @@ export function SetRow({
   const values = (
     <>
       <View style={styles.check}>
-        <Icon name="check" size={16} strokeWidth={3} color={c.a2} />
+        <Enter from={{ scale: 0.2 }} ms={300} fade={90} delay={70} spring play={isNew}>
+          <Icon name="check" size={16} strokeWidth={3} color={c.a2} />
+        </Enter>
       </View>
       <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
+      {record ? <RecordBadge testID={`set-record-${position}`} play={isNew} delay={180} /> : null}
       <View style={styles.setValues}>
         {!timed || Number(set.weight) > 0 ? (
           <>
@@ -91,9 +105,12 @@ export function SetRow({
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
+          accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
           testID={`set-edit-${position}`}
-          onPress={() => setEditing(true)}
+          onPress={() => {
+            setIsNew(false);
+            setEditing(true);
+          }}
           style={styles.line}
         >
           {values}
@@ -102,6 +119,7 @@ export function SetRow({
       ) : (
         <View style={styles.line}>{values}</View>
       )}
+      {isNew ? <Glow color={c.a1} /> : null}
     </View>
   );
   return canEdit ? <SwipeToDelete onDelete={() => onDelete(set.id)}>{row}</SwipeToDelete> : row;

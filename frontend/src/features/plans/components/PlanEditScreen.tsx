@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
-import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { useSortableRow } from "@/hooks/useSortableRow";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
@@ -32,7 +32,7 @@ const exerciseCount = (n: number) => `${n} ${n === 1 ? "Ä‡wiczenie" : n < 5 ? "Ä
 
 /** A day row, reordered by its handle (ADR 067). Also in the coach's editor (ADR 074). */
 export function SortableDay({ id, children }: { id: string; children: (handle: ReactNode) => ReactNode }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const { attributes, listeners, ref, style } = useSortableRow(id);
   const handle = (
     <button
       type="button"
@@ -46,7 +46,7 @@ export function SortableDay({ id, children }: { id: string; children: (handle: R
     </button>
   );
   return (
-    <div ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 }}>
+    <div ref={ref} style={style}>
       {children(handle)}
     </div>
   );

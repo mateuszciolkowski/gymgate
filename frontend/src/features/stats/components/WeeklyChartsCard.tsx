@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 import type { Workout } from "@/types/workout";
 import { MUSCLE_WEEKS, weeklyMuscleSets } from "@/utils/weeklyCharts";
 
@@ -16,11 +16,11 @@ export function WeeklyChartsCard({ workouts, now }: { workouts: Workout[]; now?:
         <p className="m-0 py-4 text-[13px] text-center" style={muted}>Brak treningów w ostatnich {MUSCLE_WEEKS} tygodniach.</p>
       ) : (
         <ul className="list-none m-0 p-0 flex flex-col gap-2">
-          {muscles.map((m) => (
+          {muscles.map((m, i) => (
             <li key={m.value} className="flex items-center gap-2 text-[12px]">
               <span className="w-32 wide:w-40 shrink-0 truncate" style={{ color: "var(--gg-text)" }}>{m.label}</span>
               <div className="flex-1 h-2 rounded-full" style={{ background: "var(--gg-surface2)" }}>
-                <div className="h-full rounded-full" style={{ width: `${(m.sets / maxSets) * 100}%`, background: "var(--gg-a2)" }} />
+                <div className="gg-grow h-full rounded-full" style={{ width: `${(m.sets / maxSets) * 100}%`, background: "var(--gg-a2)", "--i": i } as CSSProperties} />
               </div>
               <span className="w-8 text-right font-bold num-tabular" style={{ color: "var(--gg-text)" }}>{m.sets}</span>
             </li>

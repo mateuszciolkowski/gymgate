@@ -432,6 +432,7 @@ export function WorkoutDetailScreen({
         />
 
         <WorkoutExerciseList
+          finished={workout.status === "COMPLETED" ? undefined : workouts}
           items={orderedWorkoutItems}
           pendingSetDelete={pendingSetDelete}
           isCompleted={isCompleted}

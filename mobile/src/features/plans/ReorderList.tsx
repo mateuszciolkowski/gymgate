@@ -3,9 +3,13 @@ import { View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
+import { EASE_OUT, SPRING } from "@/ui/motion";
 
 /** Height of one slot: the row (62), its alternatives line (34, #295) and the gap (8). Rows must be exactly this tall for the drag maths. */
 export const ROW_HEIGHT = 104;
+
+/** A held row grows by this much. */
+const LIFT = 0.04;
 
 interface Drag {
   /** Index of the row being dragged, -1 when idle. */
@@ -62,6 +66,8 @@ function shiftOf(drag: Drag, index: number, from: number, over: number): number 
 
 function Row({ index, count, drag, onMove, children }: RowProps) {
   const { from, over, dy } = drag;
+  // How far this row is lifted, 0 to 1: it rises when held and settles softly when put down (#613).
+  const lift = useSharedValue(0);
   const pan = usePanGesture({
     // The handle claims a vertical drag at once, so the page scroll does not fight it.
     minDistance: 4,
@@ -70,6 +76,7 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
       put(from, index);
       put(over, index);
       put(dy, 0);
+      put(lift, withTiming(1, { duration: 160, easing: EASE_OUT }));
     },
     onUpdate: (e) => {
       "worklet";
@@ -78,6 +85,7 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
     },
     onFinalize: () => {
       "worklet";
+      put(lift, withTiming(0, { duration: 320, easing: SPRING }));
       if (from.value !== index) return;
       const to = over.value;
       // The drag state is cleared by the list once React shows the new order (no flash of the old one).
@@ -90,9 +98,10 @@ function Row({ index, count, drag, onMove, children }: RowProps) {
 
   const style = useAnimatedStyle(() => {
     const f = from.value;
+    const alone = drag.blockSize[index] === 1;
     // Every row of the dragged block follows the finger (a pair moves as one).
-    if (f >= 0 && drag.blockStart[f] === drag.blockStart[index]) return { transform: [{ translateY: dy.value }, { scale: 1.02 }], zIndex: 10, opacity: 0.9 };
-    return { transform: [{ translateY: f < 0 ? 0 : withTiming(shiftOf(drag, index, f, over.value) * drag.rowHeight, { duration: 120 }) }, { scale: 1 }], zIndex: 0, opacity: 1 };
+    if (f >= 0 && drag.blockStart[f] === drag.blockStart[index]) return { transform: [{ translateY: dy.value }, { scale: alone ? 1 + lift.value * LIFT : 1.02 }], zIndex: 10, opacity: 0.95 };
+    return { transform: [{ translateY: f < 0 ? 0 : withTiming(shiftOf(drag, index, f, over.value) * drag.rowHeight, { duration: 120 }) }, { scale: 1 + (alone ? lift.value * LIFT : 0) }], zIndex: lift.value > 0 ? 1 : 0, opacity: 1 };
   });
 
   return (

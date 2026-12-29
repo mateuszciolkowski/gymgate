@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fonts, useTheme } from "@/theme";
+import { Enter } from "./motion";
 import type { tourTarget } from "./navigation/tourTargets";
 import { HIT_SLOP_Y } from "./touch";
 
@@ -17,12 +19,30 @@ interface Props<T extends string> {
 export function Segments<T extends string>({ options, value, onChange, testID, quiet = false }: Props<T>) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const at = options.findIndex((v) => v.id === value);
+  const [width, setWidth] = useState(0);
+  const [mark, setMark] = useState({ at, from: at });
+  if (mark.at !== at) setMark({ at, from: mark.at });
   return (
     <View
       accessibilityRole="tablist"
       testID={testID}
       style={[styles.tabs, theme.tabs === "pill" ? [{ backgroundColor: c.surface2 }, quiet && { borderWidth: 1, borderColor: c.border }] : theme.tabs === "boxed" ? styles.boxed : styles.underline]}
     >
+      {theme.tabs === "pill" && at >= 0 ? (
+        // The chosen option's background, moving from the one before (#613).
+        <View pointerEvents="none" style={styles.track} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+          <Enter
+            from={{ x: ((mark.from - at) * width) / options.length }}
+            ms={300}
+            fade={0}
+            spring
+            play={false}
+            replay={at}
+            style={[styles.knob, { left: `${(at * 100) / options.length}%`, width: `${100 / options.length}%`, backgroundColor: quiet ? c.surface3 : c.a1 }]}
+          />
+        </View>
+      ) : null}
       {options.map((v) => {
         const on = v.id === value;
         const look =
@@ -30,7 +50,7 @@ export function Segments<T extends string>({ options, value, onChange, testID, q
             ? { borderBottomWidth: 2, borderRadius: 0, borderColor: on ? c.a1 : "transparent" }
             : theme.tabs === "boxed"
               ? { borderWidth: 1, borderRadius: theme.radii.sm, borderColor: on ? c.a1 : c.borderMed, backgroundColor: on ? c.a1 : "transparent" }
-              : on && { backgroundColor: quiet ? c.surface3 : c.a1 };
+              : null;
         const color = theme.tabs === "underline" ? (on ? c.a2 : c.textSub) : on ? (quiet && theme.tabs === "pill" ? c.text : c.onAccent) : c.textMuted;
         return (
           <Pressable
@@ -53,6 +73,8 @@ export function Segments<T extends string>({ options, value, onChange, testID, q
 
 const styles = StyleSheet.create({
   tabs: { flexDirection: "row", padding: 2, borderRadius: 8 },
+  track: { position: "absolute", top: 2, bottom: 2, left: 2, right: 2 },
+  knob: { position: "absolute", top: 0, bottom: 0, borderRadius: 8 },
   boxed: { padding: 0, gap: 6 },
   underline: { padding: 0, borderRadius: 0 },
   tab: { flex: 1, alignItems: "center", minHeight: 36, justifyContent: "center", paddingVertical: 6, borderRadius: 8 },

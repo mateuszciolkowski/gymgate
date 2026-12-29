@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useDialogBehavior } from "@/hooks/useDialogBehavior";
+import { leaveBehind, move } from "@/utils/motion";
 import { Button } from "./Button";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
@@ -47,6 +48,20 @@ export function Modal({
     if (isOpen) panelRef.current?.focus({ preventScroll: true });
   }, [isOpen, inStep]);
 
+  // The window is gone at once; a copy of it fades away (ADR 138).
+  const backdrop = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = isOpen ? backdrop.current : null;
+    if (!el) return;
+    return () =>
+      leaveBehind(el, (copy) =>
+        Promise.all([
+          move(copy, [{ opacity: 1 }, { opacity: 0 }], 130, { easing: "ease-out" }),
+          move(copy.firstElementChild, [{ transform: "none" }, { transform: "scale(0.95)" }], 130, { easing: "ease-out" }),
+        ]),
+      );
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const maxWidthClass = {
@@ -60,6 +75,7 @@ export function Modal({
   // In the body: inside an animated screen `fixed` would cover only that screen, not the bars around it.
   const panel = createPortal(
     <div
+      ref={backdrop}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn"
       style={{ padding: "calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px)" }}
       onClick={(e) => {

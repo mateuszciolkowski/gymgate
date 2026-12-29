@@ -38,6 +38,17 @@ const props = (over: Partial<Parameters<typeof WorkoutItemCard>[0]> = {}) => ({
 });
 
 describe("WorkoutItemCard", () => {
+  it("marks the best set that beats every finished workout, only while the workout is in progress (#613)", async () => {
+    const set = (id: string, setNumber: number, weight: string) => ({ id, itemId: "i1", setNumber, weight, repetitions: 5, createdAt: item.createdAt, updatedAt: item.updatedAt });
+    const sets = [set("s1", 1, "80"), set("s2", 2, "85")];
+    const finished = [{ id: "w0", status: "COMPLETED", workoutDate: "2025-12-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [set("s0", 1, "80")] }] }];
+    const { unmount } = await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets }, finished })} />);
+    expect(screen.queryByTestId("set-record-1")).toBeNull();
+    expect(screen.getByTestId("set-record-2")).toHaveTextContent("Rekord");
+    await unmount();
+    await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets } })} />);
+    expect(screen.queryByTestId("set-record-2")).toBeNull();
+  });
   it("shows 'Powtórz' with the previous session's values and 'Wpisz inny wynik', nothing pre-selected (#333)", async () => {
     await renderThemed(<WorkoutItemCard {...props()} />);
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz60 kg × 8");

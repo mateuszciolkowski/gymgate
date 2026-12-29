@@ -1,4 +1,5 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { rollValue } from "@/utils/motion";
 import { formatNumber } from "@/utils/numberFormat";
 
 const HOLD_DELAY_MS = 400;
@@ -76,20 +77,41 @@ interface StepFieldProps {
 /** A big set field with − and + under it (ADR 094): the weight step comes from the settings, reps step by 1 (#207). */
 export function StepField({ label, htmlFor, active, what, step, unit = "", onStep, children }: StepFieldProps) {
   const n = formatNumber(step);
+  const box = useRef<HTMLDivElement>(null);
+  const shown = useRef("");
+  // −/+ and a change of the unit (another step) roll the number; typing does not.
+  const cue = useRef<{ up: boolean } | null>(null);
+  const lastStep = useRef(step);
+  useLayoutEffect(() => {
+    const input = box.current?.querySelector("input");
+    if (!input) return;
+    const old = shown.current;
+    shown.current = input.value;
+    const unitChanged = lastStep.current !== step;
+    lastStep.current = step;
+    const up = cue.current?.up ?? (unitChanged ? Number(input.value.replace(",", ".")) > Number(old.replace(",", ".")) : null);
+    cue.current = null;
+    if (up !== null && old !== "" && old !== input.value) rollValue(input, old, up, 150);
+  });
+  const fire = (delta: number) => {
+    cue.current = { up: delta > 0 };
+    onStep(delta);
+  };
   return (
     <div className="min-w-0 flex flex-col gap-2">
       <label htmlFor={htmlFor} className="block text-[13px] leading-4 font-semibold text-center" style={{ color: "var(--gg-text-sub)" }}>
         {label}
       </label>
       <div
-        className="gg-input h-[clamp(52px,7.6dvh,64px)] rounded-2xl overflow-hidden"
+        ref={box}
+        className="gg-roll gg-input h-[clamp(52px,7.6dvh,64px)] rounded-2xl overflow-hidden"
         style={{ background: "var(--gg-bg)", border: `2px solid ${active ? "var(--gg-a1)" : "var(--gg-border)"}` }}
       >
         {children}
       </div>
       <div className="flex gap-2">
-        <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} onFire={() => onStep(-step)} />
-        <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} onFire={() => onStep(step)} />
+        <HoldButton label={`Zmniejsz ${what} o ${n}${unit}`} text={`−${n}`} onFire={() => fire(-step)} />
+        <HoldButton label={`Zwiększ ${what} o ${n}${unit}`} text={`+${n}`} onFire={() => fire(step)} />
       </div>
     </div>
   );

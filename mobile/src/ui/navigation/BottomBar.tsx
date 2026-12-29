@@ -1,7 +1,8 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Enter } from "../motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon } from "../icons";
@@ -48,9 +49,26 @@ export function BottomBar({
   const insets = useSafeAreaInsets();
   const { style: navStyle, indicator } = theme.nav;
   const flat = navStyle === "bar";
+  // Statystyki are a view of Treningi (ADR 057).
+  const slot = activeTab === "stats" ? "trainings" : activeTab;
+  // Where each tab stands in the bar, so the mark can travel between them (#613); nothing travels before that is measured.
+  const [sides, setSides] = useState<Record<string, number>>({});
+  const [items, setItems] = useState<Record<string, { x: number; width: number }>>({});
+  const place = (id: TabId | null) => {
+    const item = id ? items[id] : undefined;
+    const side = sides[BAR_TABS.findIndex((t) => t.id === id) < 2 ? "left" : "right"];
+    return item && side !== undefined ? { left: side + item.x, width: item.width } : null;
+  };
+  const [mark, setMark] = useState<{ at: TabId | null; from: TabId | null }>({ at: slot, from: null });
+  if (mark.at !== slot) setMark({ at: slot, from: mark.at });
+  const here = place(slot);
+  const before = place(mark.from);
+  const travel = here && before ? { x: before.left - here.left } : {};
+  const moves = { from: travel, ms: 340, fade: 0, spring: true, play: false, replay: slot } as const;
+  // The mark drawn inside a tab appears with it, so there it plays when it is first drawn.
+  const arrives = { ...moves, play: before !== null };
   const renderTab = (tab: (typeof BAR_TABS)[number], index: number) => {
-    // Statystyki are a view of Treningi (ADR 057).
-    const active = activeTab === tab.id || (tab.id === "trainings" && activeTab === "stats");
+    const active = slot === tab.id;
     // The glass is lighter than the theme background, so the muted colour would be hard to read on it.
     let color = active ? c.a2 : hasGlass ? c.text : c.textMuted;
     let iconColor = color;
@@ -69,21 +87,25 @@ export function BottomBar({
         accessibilityState={{ selected: active }}
         testID={`bar-tab-${tab.id}`}
         onPress={() => onTabPress(tab.id)}
+        onLayout={(e) => {
+          const { x, width } = e.nativeEvent.layout;
+          setItems((all) => (all[tab.id]?.x === x && all[tab.id]?.width === width ? all : { ...all, [tab.id]: { x, width } }));
+        }}
         style={({ pressed }) => [
           barStyles.item,
-          mark === "fill" && [styles.fill, { backgroundColor: c.a1, borderRadius: theme.radii.sm }],
+          mark === "fill" && [styles.fill, { borderRadius: theme.radii.sm }, !here && { backgroundColor: c.a1 }],
           { transform: [{ scale: pressed ? 0.95 : 1 }] },
         ]}
       >
         {mark === "underline" ? (
-          <View testID="bar-indicator-underline" style={[styles.underline, { top: flat ? -6 : 0, backgroundColor: c.a1 }]} />
+          <Enter {...arrives} testID="bar-indicator-underline" style={[styles.underline, { top: flat ? -6 : 0, backgroundColor: c.a1 }]} />
         ) : null}
         <View>
-          {plate ? <View testID="bar-indicator-plate" style={[styles.plate, { backgroundColor: plate.bg }]} /> : null}
+          {plate ? <Enter {...arrives} testID="bar-indicator-plate" style={[styles.plate, { backgroundColor: plate.bg }]} /> : null}
           <Icon name={tab.icon} size={20} strokeWidth={active ? 2.3 : 1.8} color={iconColor} />
         </View>
         <BarLabel color={color}>{tab.label}</BarLabel>
-        {mark === "dot" ? <View testID="bar-indicator-dot" style={[styles.dot, { backgroundColor: c.a1 }]} /> : null}
+        {mark === "dot" ? <Enter {...arrives} testID="bar-indicator-dot" style={[styles.dot, { backgroundColor: c.a1 }]} /> : null}
       </Pressable>
     );
   };
@@ -111,7 +133,20 @@ export function BottomBar({
               <View style={[StyleSheet.absoluteFill, { backgroundColor: c.navBg }]} />
             </View>
           )}
-          <View style={styles.side}>{BAR_TABS.slice(0, 2).map((t, i) => renderTab(t, i))}</View>
+          {here && (indicator === "fill" || indicator === "color") ? (
+            <Enter
+              {...moves}
+              pointerEvents="none"
+              testID="bar-mark"
+              style={[
+                styles.mark,
+                indicator === "fill"
+                  ? { left: here.left, width: here.width, borderRadius: theme.radii.sm, backgroundColor: c.a1 }
+                  : { left: here.left - MARK_SIDE, width: here.width + 2 * MARK_SIDE, backgroundColor: hasGlass ? c.borderMed : c.surface2 },
+              ]}
+            />
+          ) : null}
+          <View style={styles.side} onLayout={(e) => setSides(sideAt("left", e.nativeEvent.layout.x))}>{BAR_TABS.slice(0, 2).map((t, i) => renderTab(t, i))}</View>
           {workoutPill ?? (
             <Pressable
               {...tourTarget("train")}
@@ -127,12 +162,16 @@ export function BottomBar({
               <BarLabel color={c.text}>Trenuj</BarLabel>
             </Pressable>
           )}
-          <View style={styles.side}>{BAR_TABS.slice(2).map((t, i) => renderTab(t, i + 2))}</View>
+          <View style={styles.side} onLayout={(e) => setSides(sideAt("right", e.nativeEvent.layout.x))}>{BAR_TABS.slice(2).map((t, i) => renderTab(t, i + 2))}</View>
         </View>
       </View>
     </View>
   );
 }
+
+/** The quiet mark is this much wider than the tab on each side. */
+const MARK_SIDE = 8;
+const sideAt = (side: "left" | "right", x: number) => (all: Record<string, number>) => (all[side] === x ? all : { ...all, [side]: x });
 
 /** Plate colours (Talerze theme, nav indicator `plates`) by bar slot: red, blue, yellow, green, white. */
 const PLATES = [
@@ -166,6 +205,7 @@ const styles = StyleSheet.create({
   shadowFlat: { width: "100%" },
   barFlat: { borderRadius: 0, borderWidth: 0, borderTopWidth: 1 },
   square: { borderRadius: 0 },
+  mark: { position: "absolute", top: 5, height: 44, borderRadius: 999 },
   fill: { paddingHorizontal: 8 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },
   underline: { position: "absolute", left: 0, right: 0, height: 2 },

@@ -10,7 +10,7 @@ jest.mock("@/providers", () => ({
   useDbQuery: () => [],
 }));
 
-const nav = (onTabScreen: boolean, openDrawer = jest.fn()) => ({ drawerOpen: false, openDrawer, closeDrawer: jest.fn(), onTabScreen });
+const nav = (onTabScreen: boolean, openDrawer = jest.fn()) => ({ drawerOpen: false, openDrawer, closeDrawer: jest.fn(), onTabScreen, lastTab: "home" as const });
 
 describe("StatusFrame ☰ button (#141)", () => {
   it("opens the drawer from the top strip on a tab screen", async () => {

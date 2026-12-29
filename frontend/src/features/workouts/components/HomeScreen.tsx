@@ -112,15 +112,15 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   if (isLoading) return null;
 
   return (
-    <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto wide:max-w-[1120px] wide:px-8 wide:pb-10">
+    <div className="px-5 pt-6 pb-28 screen-enter gg-stagger max-w-2xl mx-auto wide:max-w-[1120px] wide:px-8 wide:pb-10">
       <h1 className="gg-screen-title font-barlow font-extrabold text-[30px] tracking-tight leading-none mb-4" style={{ color: "var(--gg-text)" }}>
         Start
       </h1>
 
       {coachNews}
 
-      <div className="wide:grid wide:grid-cols-[1.15fr_1fr] wide:gap-8 wide:items-start">
-      <div>
+      <div className="gg-stagger-row wide:grid wide:grid-cols-[1.15fr_1fr] wide:gap-8 wide:items-start">
+      <div className="gg-stagger-col">
 
       {draft ? (
         <section className="mb-6">
@@ -193,7 +193,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
 
       </div>
 
-      <div>
+      <div className="gg-stagger-col">
       {tracking && !weightLog.some((e) => e.date === today) && (
         <button
           type="button"

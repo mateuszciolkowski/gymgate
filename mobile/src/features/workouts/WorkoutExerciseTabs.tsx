@@ -5,6 +5,7 @@ import { supersetDisplayOrder, supersetLabels } from "@/domain/superset";
 import type { WorkoutItem } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
+import { Enter } from "@/ui/motion";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { useCustomTimer } from "./customTimerStore";
 import { useRestOffer, useRestTimer } from "./restTimerStore";
@@ -77,7 +78,10 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: Props) {
               {t.number}
               {t.names.length > 1 ? " Superseria" : ""}
             </Text>
-            {t.part === 1 ? <Icon name="check" size={13} strokeWidth={3} color={c.a2} /> : null}
+            {/* Plays when the exercise gets done, not when the screen opens (#613). */}
+            <Enter from={{ scale: 0.1 }} ms={340} fade={90} delay={140} spring play={false} replay={t.part === 1}>
+              {t.part === 1 ? <Icon name="check" size={13} strokeWidth={3} color={c.a2} /> : null}
+            </Enter>
           </View>
           {t.names.map((name, i) => (
             <Text key={i} numberOfLines={t.names.length > 1 ? 2 : 3} style={[styles.name, { color: colorOf(t) }]}>
@@ -89,7 +93,9 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: Props) {
             {t.dashes.map((done, i) => (
               <View key={i} style={styles.dashGroup}>
                 {done.map((d, n) => (
-                  <View key={n} style={[styles.dash, { backgroundColor: d ? c.a1 : c.surface3 }]} />
+                  <View key={n} style={[styles.dash, { backgroundColor: c.surface3 }]}>
+                    <Enter from={{ scaleX: 0 }} ms={260} fade={0} play={false} replay={d} style={[styles.dashDone, d && { backgroundColor: c.a1 }]} />
+                  </View>
                 ))}
               </View>
             ))}
@@ -125,13 +131,13 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
     const textAlign = next ? "right" : "left";
     const color = ready ? c.text : c.textSub;
     return (
+      <Enter from={{ x: ready ? 28 : 0 }} ms={340} fade={0} spring play={false} replay={ready} style={styles.half}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${tab.names.join(" i ")}${tab.part === 1 ? ", zrobione" : ""}`}
         testID={next ? "workout-next" : "workout-prev"}
         onPress={() => onSelect(tab.target)}
         style={({ pressed }) => [
-          styles.half,
           styles.step,
           { flexDirection: next ? "row-reverse" : "row", borderColor: ready ? c.a1 : c.borderMed, backgroundColor: ready ? c.surface2 : "transparent", transform: [{ scale: pressed ? 0.98 : 1 }] },
         ]}
@@ -149,6 +155,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
           ))}
         </View>
       </Pressable>
+      </Enter>
     );
   };
   return (
@@ -175,7 +182,8 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 17 },
   dashes: { flexDirection: "row", gap: 8, marginTop: "auto", paddingTop: 4 },
   dashGroup: { flex: 1, flexDirection: "row", gap: 3 },
-  dash: { flex: 1, height: 3, borderRadius: 2 },
+  dash: { flex: 1, height: 3, borderRadius: 2, overflow: "hidden" },
+  dashDone: { flex: 1, borderRadius: 2 },
   steps: { flexDirection: "row", gap: 8, marginTop: 12 },
   half: { flex: 1, minWidth: 0 },
   step: { minHeight: 64, alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },

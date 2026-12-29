@@ -34,6 +34,7 @@ export function RestTimerChip({ workoutId }: { workoutId: string }) {
       label={done ? "Koniec przerwy" : "Przerwa"}
       time={formatRest(restRemaining(endAt, now))}
       done={done}
+      left={Math.max(0, Math.min(1, (endAt - now) / rest!.total))}
       closeLabel="Zamknij timer przerwy"
       onClose={dismissRest}
     >

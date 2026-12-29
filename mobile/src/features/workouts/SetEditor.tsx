@@ -171,6 +171,7 @@ export function SetEditor({
           step={unitStep(loadWeightStep(), unit)}
           testID={`${testIDPrefix}-weight-step`}
           active={active === "weight"}
+          shown={weight.replace(".", ",")}
           onStep={(d) => {
             setOrigin((o) => (o === "typed" ? o : "stepped"));
             setWeight((v) => String(stepWeight(v, d, "", unit)));
@@ -198,6 +199,7 @@ export function SetEditor({
           unit={timed ? " s" : ""}
           testID={`${testIDPrefix}-reps-step`}
           active={active === "reps"}
+          shown={shownReps}
           onStep={(d) => {
             setReps((v) => (timed ? stepTime(v, d) : String(stepSetValue(v, d, 1))));
             setError(null);
