@@ -11,6 +11,8 @@ export interface Exercise {
   familyId?: string | null;
   /** Multi-joint or single-joint (ADR 030); null = derived from muscles. */
   compound?: boolean | null;
+  /** Measured in time (ADR 128); in `useData().exercises` with the person's own choice applied. */
+  timed?: boolean;
   description?: string;
   creatorUserId?: string | null;
   creator?: {

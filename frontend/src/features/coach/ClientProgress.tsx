@@ -7,7 +7,7 @@ import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
 import { fmtDuration } from "@/utils/formatDuration";
 import { workoutsWord } from "@/utils/plural";
-import { foldSets } from "@/utils/sessionTimeline";
+import { foldSets, shownSet } from "@/utils/sessionTimeline";
 import { weeklyHistory } from "@/utils/weeklyStreak";
 import { ClientExercise } from "./ClientExercise";
 import { recordText, trainedExercises } from "./trainedExercises";
@@ -134,7 +134,7 @@ export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coa
                       <li key={item.id} className="text-[13px]">
                         <span className="block" style={{ color: "var(--gg-text-sub)" }}>{item.exercise.name}</span>
                         <span className="block font-bold num-tabular" style={text}>
-                          {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions })), unit) || "bez serii"}
+                          {foldSets(item.sets.map(shownSet), unit) || "bez serii"}
                         </span>
                       </li>
                     ))}

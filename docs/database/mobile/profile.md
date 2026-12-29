@@ -15,6 +15,7 @@ Purpose: One row: the signed-in user; the local copy of the server table `users`
 - `weekly_goals` — JSON: the weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022); NULL when never set.
 - `body_weights` — JSON: the body weight log, `[{ date, kg }]` ordered by date, one entry a day (ADR 038); NULL when never set.
 - `active_plan_key` — the active plan (ADR 067): a plan with days' `program_id`, or a one-day plan's id; the Start screen shows its days. Set locally and sent as `profile.setActivePlan`; NULL when none.
+- `timed_exercises` — the person's own choice per exercise as JSON (ADR 128): exercise id to true (time) or false (repetitions); an exercise without a key keeps `exercises.timed`. Set locally and sent as `profile.setExerciseTimed`; NULL when none.
 
 ## Invariants
 
@@ -42,6 +43,7 @@ Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `user
 - `weekly_goals` — JSON: cele tygodniowe w czasie, `[{ week, goal }]` uporządkowane według tygodni (ADR 022); NULL, gdy nigdy nieustawione.
 - `body_weights` — JSON: dziennik wagi ciała, `[{ date, kg }]` uporządkowany według dat, jeden wpis na dzień (ADR 038); NULL, gdy nigdy nieustawiony.
 - `active_plan_key` — aktywny plan (ADR 067): `program_id` planu z dniami albo id planu jednodniowego; ekran Start pokazuje jego dni. Ustawiany lokalnie i wysyłany jako `profile.setActivePlan`; NULL, gdy brak.
+- `timed_exercises` — własny wybór osoby dla ćwiczeń jako JSON (ADR 128): id ćwiczenia i true (czas) albo false (powtórzenia); ćwiczenie bez klucza zostaje przy `exercises.timed`. Ustawiany lokalnie i wysyłany jako `profile.setExerciseTimed`; NULL, gdy brak.
 
 ## Niezmienniki
 

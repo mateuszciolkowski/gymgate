@@ -37,6 +37,7 @@ import { computeWorkoutSummary, planResult, planResultText, recordsLine, recordT
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
+import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
@@ -695,6 +696,43 @@ describe("shared parity fixtures", () => {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("timedSets", () => {
+    const f = fixture("timedSets");
+    expect(Object.fromEntries(timedStats(f.workouts))).toEqual(f.stats);
+    for (const c of f.result) expect(timedResult({ ...c.stats, workouts: 1, points: [] }, c.unit)).toEqual(c.expected);
+    for (const c of f.shown) expect([c, !!shownTimes(f.stats.plank, c.timed, c.hasReps)]).toEqual([c, c.expected]);
+    const measured = withOwnMeasure(f.measure.exercises as { id: string; timed?: boolean }[], f.measure.own);
+    expect(measured.filter((e) => e.timed).map((e) => e.id)).toEqual(f.measure.expected);
+    expect(withOwnMeasure(f.measure.exercises, null)).toBe(f.measure.exercises);
+    for (const c of f.goal) expect([c, timeGoal(c.previous?.map((seconds: number) => ({ seconds })), c.n)]).toEqual([c, c.expected]);
+
+    // Every calculation on the same history.
+    const previous = computePreviousSets(f.workouts, "now");
+    expect(Object.fromEntries(previous.previousTimesByExerciseId)).toEqual(f.previousTimes);
+    expect(Object.fromEntries(previous.previousSetsByExerciseId)).toEqual(f.previousReps);
+    for (const [id, ids] of Object.entries(f.weightSeries)) expect([id, sessionSeries(f.workouts, id, "weight").map((p) => p.workoutId)]).toEqual([id, ids]);
+    const history = exerciseHistory(f.workouts, { id: "now", workoutDate: "2026-12-10T10:00:00.000Z" });
+    expect(Object.fromEntries([...history].map(([id, h]) => [id, h.sessions.map((sets) => sets.length)]))).toEqual(f.historySets);
+    for (const [id, expected] of Object.entries(f.timeline)) {
+      const { months } = sessionTimeline(f.workouts, id, { order: "desc", limit: 9, gymOf: () => null, timeZone: f.timeZone });
+      expect([id, months.flatMap((m) => m.sessions.map((s) => [s.workoutId, s.sets, s.change]))]).toEqual([id, expected]);
+    }
+    for (const c of f.line) expect(workoutLine(c.in)).toBe(c.expected);
+    expect(Object.fromEntries(workoutRecords(f.workouts))).toEqual(f.records);
+    for (const c of f.recordTexts) expect(recordText({ exerciseId: "x", reps: 0, ...c }, c.bodyweight)).toBe(c.expected);
+    const summary = computeWorkoutSummary(f.workouts.find((w: { id: string }) => w.id === f.summary.workout).items, 600);
+    expect(summary.exercises.map((e) => ({ ...e, name: undefined }))).toEqual(f.summary.best);
+    expect([summary.totals.reps, summary.lifted]).toEqual([f.summary.reps, f.summary.lifted]);
+    const beaten = summaryRecords(summary.exercises, f.workouts, f.summary.workout);
+    expect(Object.keys(beaten).filter((id) => beaten[id]!.record)).toEqual(f.summary.records);
+    expect(lastWorkoutPicks(f.workouts, new Set(["plank"]), new Set())).toEqual(f.picks);
+    const csv = workoutsCsv(f.workouts, f.timeZone).split("\r\n");
+    for (const row of f.csvRows) expect(csv).toContain(row);
+    expect(exerciseSeconds({ id: "plank", muscleGroups: ["ABS"], timed: true }, { defaultSets: 3, sets: {} })).toBe(f.planSeconds);
+    const card = summaryStats(f.workouts, new Date("2026-12-10T12:00:00Z"), { goals: [], timeZone: f.timeZone, bodyWeights: [] });
+    expect([card.lastRecord.value, card.recordsThisMonth.value]).toEqual([f.lastRecord, f.recordsThisMonth]);
   });
 
   it("sessionTimeline", () => {

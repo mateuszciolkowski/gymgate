@@ -14,7 +14,7 @@
         { "workoutDate": "2026-12-11T10:00:00.000Z", "status": "DRAFT", "workoutName": "W toku", "workoutNotes": null,
           "items": [ { "notes": null, "exercise": { "name": "Przysiad" }, "sets": [ { "setNumber": 1, "weight": "100", "repetitions": 5 } ] } ] }
       ],
-      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-09;Trening;;;;;;\r\n2026-12-10;Push;Wyciskanie;1;60;8;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Wyciskanie;2;62,5;6;;\"Dobry dzień; mocno\"\r\n2026-12-10;Push;Pompki;;;;\"Łokcie \"\"blisko\"\"\";\"Dobry dzień; mocno\"\r\n"
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu;Czas (s)\r\n2026-12-09;Trening;;;;;;;\r\n2026-12-10;Push;Wyciskanie;1;60;8;;\"Dobry dzień; mocno\";\r\n2026-12-10;Push;Wyciskanie;2;62,5;6;;\"Dobry dzień; mocno\";\r\n2026-12-10;Push;Pompki;;;;\"Łokcie \"\"blisko\"\"\";\"Dobry dzień; mocno\";\r\n"
     },
     {
       "name": "formula-like text is neutralised with a leading quote and quoted; plain negative numbers stay numbers",
@@ -26,13 +26,13 @@
             { "notes": null, "exercise": { "name": "\tTab" }, "sets": [] }
           ] }
       ],
-      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'@x\";1;-5;8;\"'-5 kg\";\"'+1\"\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'\tTab\";;;;;\"'+1\"\r\n"
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu;Czas (s)\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'@x\";1;-5;8;\"'-5 kg\";\"'+1\";\r\n2026-12-10;\"'=HYPERLINK(\"\"http://x\"\",\"\"a\"\")\";\"'\tTab\";;;;;\"'+1\";\r\n"
     },
     {
       "name": "nothing finished: header only",
       "timeZone": "Europe/Warsaw",
       "workouts": [],
-      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu\r\n"
+      "expected": "Data;Trening;Ćwiczenie;Seria;Ciężar (kg);Powtórzenia;Notatki ćwiczenia;Notatki treningu;Czas (s)\r\n"
     }
   ],
   "fileName": [

@@ -13,6 +13,7 @@ import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { timeText } from "@/domain/timedSets";
 import { weightText, type WeightUnit } from "@/domain/weightUnit";
 
 /** Statistics tab (PWA StatsScreen): overview tiles, records / current toggle, list of exercises. */
@@ -26,7 +27,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, stats, mostReps, current, names, muscles, muscleSets, workouts, goals } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, times, mostReps, current, names, muscles, muscleSets, workouts, goals } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -155,8 +156,9 @@ export function StatsScreen() {
         <View style={styles.list}>
           {list.map((s) => {
             const cur = current.get(s.exerciseId);
-            const hasData = !showCurrent || !!cur;
-            const weight = showCurrent ? (cur ? loadText(cur.weight, cur.reps, unit) : "brak") : loadText(s.maxWeight, mostReps.get(s.exerciseId) ?? s.maxWeightReps, unit);
+            const time = times.get(s.exerciseId);
+            const hasData = !showCurrent || !!cur || !!time;
+            const weight = time ? timeText(showCurrent ? time.last : time.best, unit) : showCurrent ? (cur ? loadText(cur.weight, cur.reps, unit) : "brak") : loadText(s.maxWeight, mostReps.get(s.exerciseId) ?? s.maxWeightReps, unit);
             return (
               <Pressable
                 key={s.exerciseId}

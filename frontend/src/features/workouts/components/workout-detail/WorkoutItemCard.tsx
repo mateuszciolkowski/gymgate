@@ -84,7 +84,7 @@ export const WorkoutItemCard = memo(
     isExpanded,
     highlight = true,
     paged = false,
-    stats,
+    stats: allStats,
     joinedAbove = false,
     joinedBelow = false,
     lastSetsSummary,
@@ -110,6 +110,8 @@ export const WorkoutItemCard = memo(
     const [isEditingNotes, setIsEditingNotes] = useState(false);
     const [editNotesValue, setEditNotesValue] = useState(item.notes ?? "");
     const [displayedNotes, setDisplayedNotes] = useState(item.notes ?? "");
+    // An exercise done only for time (ADR 128) has no weight and repetitions to repeat.
+    const stats = allStats?.lastReps ? allStats : undefined;
     const canEdit = !isCompleted || isEditMode;
     const poundKey = unitKey(item.exerciseId, item.gymMachineId, gymId);
     const savedUnit = useWeightUnit(poundKey);

@@ -3,9 +3,11 @@ import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { getAllStats, listWorkouts, type ExerciseRow } from "@/db/repositories";
+import { listWorkouts, loadCompletedForStats, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { doneExercises, filterExercises, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
+import { allExerciseStats, type ExerciseStatsResult } from "@/domain/stats";
+import { shownTimes, timedStats } from "@/domain/timedSets";
 import { similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
@@ -28,7 +30,7 @@ interface Props {
   foreign?: { userId: string; exercises: ExerciseRow[] };
 }
 
-const NO_STATS: ReadonlyMap<string, ReturnType<typeof getAllStats>[number]> = new Map();
+const NO_STATS: ReadonlyMap<string, ExerciseStatsResult> = new Map();
 
 /** PWA ExerciseList: search, filters, the last used exercises and the rest A-Z. One component for the tab and the picker. */
 export function ExerciseList({
@@ -49,11 +51,15 @@ export function ExerciseList({
   const focused = useIsFocused();
   const own = useExercises(focused);
   const all = foreign?.exercises ?? own;
-  const ownStats = useDbQuery(
-    useCallback((db: Db) => new Map(getAllStats(db).map((s) => [s.exerciseId, s])), []),
+  const history = useDbQuery(
+    useCallback((db: Db) => {
+      const rows = loadCompletedForStats(db);
+      return { stats: new Map(allExerciseStats(rows).map((s) => [s.exerciseId, s])), times: timedStats(rows) };
+    }, []),
     focused,
   );
-  const stats = foreign ? NO_STATS : ownStats;
+  const stats = foreign ? NO_STATS : history.stats;
+  const timesOf = (e: ExerciseRow) => (foreign ? undefined : shownTimes(history.times.get(e.id), e.timed, !!stats.get(e.id)?.lastReps));
   // Newest completed workout only, for the "Z ostatniego treningu" section (#340).
   const lastWorkouts = useDbQuery(useCallback((db: Db) => listWorkouts(db, { status: "COMPLETED", limit: 1 }), []), focused);
   const [query, setQuery] = useState("");
@@ -174,10 +180,10 @@ export function ExerciseList({
           ) : null}
           {mode === "manage" ? (
             <View {...(index === 0 && tourTarget("open"))}>
-              <ExerciseLine exercise={e} stats={stats.get(e.id)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
+              <ExerciseLine exercise={e} stats={stats.get(e.id)} times={timesOf(e)} first={index === 0 || !!section} last={index === list.length - 1 || !!list[index + 1]!.section} onSelect={select} />
             </View>
           ) : (
-            <Card exercise={e} stats={stats.get(e.id)} summary={summary} onSelect={select} />
+            <Card exercise={e} stats={stats.get(e.id)} times={timesOf(e)} summary={summary} onSelect={select} />
           )}
         </View>
       )}

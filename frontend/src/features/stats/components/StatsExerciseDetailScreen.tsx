@@ -27,6 +27,8 @@ import { useGyms } from "@/utils/gyms";
 import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";
 import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/utils/gymResults";
 import { loadWeightStep } from "@/utils/progressionStore";
+import { shownTimes, timedStats, timeText } from "@/utils/timedSets";
+import { formatRest } from "@/utils/restTimer";
 import { MachinesTab } from "./MachinesTab";
 import { SessionHistoryCard } from "./SessionHistoryCard";
 import { GymDropdown } from "./GymDropdown";
@@ -79,10 +81,10 @@ function HeroTile({ tile, label, value, own, word }: { tile: 1 | 2 | 3; label: s
 const pct = (v: number | null) => (v === null ? "brak" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
 
 /** Trend tiles (same labels and texts as the app's StatsExerciseScreen). */
-function insightCards(i: ExerciseInsights) {
+function insightCards(i: ExerciseInsights, what: "1RM" | "Czas" = "1RM") {
   return [
-    { id: "change4w", label: "1RM · 4 tyg.", value: pct(i.e1rmChange4w) },
-    { id: "change12w", label: "1RM · 12 tyg.", value: pct(i.e1rmChange12w) },
+    { id: "change4w", label: `${what} · 4 tyg.`, value: pct(i.e1rmChange4w) },
+    { id: "change12w", label: `${what} · 12 tyg.`, value: pct(i.e1rmChange12w) },
     {
       id: "since-record",
       label: "Od rekordu",
@@ -211,31 +213,38 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const machinesAll = useMemo(() => machinesOf(workouts), [machinesOf, workouts]);
   const machines = useMemo(() => (gym === null ? machinesAll : machinesOf(scoped)), [gym, machinesAll, machinesOf, scoped]);
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
+  // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
+  const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
+  // Measured in time (ADR 128): the longest time in place of weight and 1RM. The repetitions stay until the first timed set.
+  const times = useMemo(() => shownTimes(timedStats(scoped).get(exerciseId), exercise?.timed, sessions.length > 0), [scoped, exerciseId, exercise?.timed, sessions]);
   // Trend chart (#304): every point converted to the usual machine; points on an unknown machine stay unconverted
   // and are drawn apart, named after their machine (ADR 037).
   const trend = useMemo(() => {
+    if (times) return { points: times.points, unknown: [], skipped: 0 };
     const points = sessionSeries(scoped, exerciseId, metric, bodyKgOn);
     if (!machines) return { points, unknown: [], skipped: 0 };
     const out = convertSeries(points, machines.sessions, machines.ratios);
     const label = (key: string) => machines.cards.find((c) => c.key === key)?.label ?? key;
     return { ...out, unknown: out.unknown.map((p) => ({ ...p, label: label(p.setup) })) };
-  }, [scoped, exerciseId, metric, machines, bodyKgOn]);
+  }, [scoped, exerciseId, metric, machines, bodyKgOn, times]);
   const allChartPoints = trend.points;
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
+    if (times) return insightCards(exerciseInsights(times.points, now), "Czas");
     const raw = sessionSeries(scoped, exerciseId, "e1rm", bodyKgOn);
     const converted = machines ? convertSeries(raw, machines.sessions, machines.ratios).points : raw;
     // A session without a known body weight has no e1rm point, so "Ostatni raz" counts the weight series.
     const all = bodyKgOn ? sessionSeries(scoped, exerciseId, "weight") : raw;
     return insightCards({ ...exerciseInsights(converted, now), daysSinceLast: exerciseInsights(all, now).daysSinceLast });
-  }, [scoped, exerciseId, machines, bodyKgOn]);
-  const chartPoints = useMemo(() => pointsInUnit(filterByRange(allChartPoints, range.key, range.now), unit), [allChartPoints, range, unit]);
+  }, [scoped, exerciseId, machines, bodyKgOn, times]);
+  const chartPoints = useMemo(() => {
+    const points = filterByRange(allChartPoints, range.key, range.now);
+    return times ? points : pointsInUnit(points, unit);
+  }, [allChartPoints, range, unit, times]);
   const chartUnknown = useMemo(() => pointsInUnit(filterByRange(trend.unknown, range.key, range.now), unit), [trend, range, unit]);
   const e1rm = useMemo(() => bestE1RM(scoped, exerciseId, bodyKgOn), [scoped, exerciseId, bodyKgOn]);
 
-  // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
-  const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
   // "Ostatnie treningi" as a month timeline (ADR 064), the gym on each session (ADR 084).
   const gymOf = useCallback(
     (id: string) => {
@@ -246,7 +255,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
     },
     [scoped, exerciseId, home, machineGym, gymNames],
   );
-  const hasHistory = sessions.length > 0;
+  const hasHistory = sessions.length > 0 || !!times;
 
   // From the device's workouts like the chart and history (the server's stats row lags offline and for a new exercise).
   const local = useMemo(() => localExerciseStats(scoped, exerciseId), [scoped, exerciseId]);
@@ -254,7 +263,11 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const recordText = !record ? "brak" : record.weight > 0 ? `+${weightText(record.weight, unit)} × ${record.reps}` : `${record.reps} powt.`;
   // The body weight behind the newest session's 1RM, for the "rough" note.
   const lastBody = bodyweight && sessions.length > 0 ? weightOn(log, localDayString(new Date(sessions[sessions.length - 1]!.workoutDate))) : null;
-  const statCards = [
+  const statCards = times ? [
+    { label: "Najdłuższy czas", value: timeText(times.best, unit), highlight: true },
+    { label: "Treningi", value: String(times.workouts) },
+    { label: "Ostatnio", value: timeText(times.last, unit), wide: true },
+  ] : [
     bodyweight
       ? { label: "Rekord", value: recordText, highlight: true }
       : { label: "Maks. ciężar", value: weightText(local?.maxWeight ?? 0, unit), highlight: true },
@@ -428,7 +441,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               ))}
             </div>
           )}
-          {hasHistory && bodyweight && log.length === 0 && (
+          {hasHistory && !times && bodyweight && log.length === 0 && (
             <button
               type="button"
               data-testid="body-weight-hint"
@@ -439,12 +452,12 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               Dodaj wagę ciała, żeby liczyć 1RM
             </button>
           )}
-          {hasHistory && lastBody?.stale && (
+          {hasHistory && !times && lastBody?.stale && (
             <p data-testid="body-weight-stale" className="m-0 mb-4 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
               1RM liczone z wagi sprzed {lastBody.gapDays} dni
             </p>
           )}
-          {gymResults.length > 0 && <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} />}
+          {!times && gymResults.length > 0 && <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} />}
         </section>
         <section ref={(el) => { sectionRefs.current[1] = el; }} aria-label="Trend" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
           {!hasHistory ? noHistory : (
@@ -468,7 +481,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
             {/* Chart */}
             <div className="mb-4">
-              <div className="flex items-center gap-2 mb-2">
+              {!times && <div className="flex items-center gap-2 mb-2">
                 <div className="flex flex-1 rounded-lg overflow-hidden p-0.5" style={{ background: "var(--gg-surface2)" }}>
                   {METRICS.map((m) => (
                     <button
@@ -487,7 +500,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                   ))}
                 </div>
                 <UnitSwitch unit={unit} onChange={saveStatsUnit} label="Jednostka statystyk" />
-              </div>
+              </div>}
               <div className="flex rounded-lg overflow-hidden p-0.5 mb-2" style={{ background: "var(--gg-surface2)" }}>
                 {CHART_RANGES.map((r) => (
                   <button
@@ -508,7 +521,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               <StatsProgressChart
                 points={chartPoints}
                 unknown={chartUnknown}
-                label={METRICS.find((m) => m.key === metric)!.label}
+                label={times ? "Najdłuższy czas na treningu" : METRICS.find((m) => m.key === metric)!.label}
+                formatter={times && formatRest}
                 height={180}
                 ySuffix={` ${unit}`}
                 emptyText={allChartPoints.length + trend.unknown.length > 0 ? "Brak treningów w tym okresie" : undefined}

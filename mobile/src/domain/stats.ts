@@ -1,6 +1,7 @@
 import type { ExerciseProgression, ExerciseProgressPoint, StatsOverview, StatsProgressMetric } from "./types";
 import { fromHundredths, normalizeWeight, toHundredths } from "./weight";
 import { formatNumber } from "./numberFormat";
+import { isTimedSet, repSets } from "./timedSets";
 
 /**
  * Local statistics, same rules as backend workout.repository.ts (getExerciseProgression,
@@ -12,6 +13,8 @@ export interface StatsSetRow {
   weight: string | number;
   repetitions: number;
   setNumber?: number;
+  /** Seconds of a timed set (ADR 128). */
+  durationSeconds?: number | null;
 }
 
 export interface StatsItemRow {
@@ -56,8 +59,13 @@ const orderedItems = (w: StatsWorkoutRow) =>
 /**
  * One point per completed workout containing the exercise: heaviest set (the FIRST set with that weight
  * wins the reps), volume = sum(weight x reps). Oldest first. `from`/`to` filter on workoutDate (inclusive).
+ * Timed sets (ADR 128) are left out, and so are workouts that have only those.
  */
-export function progression(
+export const progression = (workouts: StatsWorkoutRow[], exerciseId: string, range?: { from?: string; to?: string }): ProgressionPoint[] =>
+  sessions(workouts, exerciseId, range).filter((p) => p.repetitionsAtMaxSet > 0);
+
+/** `progression` with the workouts of only timed sets: 0 kg and 0 repetitions, as the server has them. */
+function sessions(
   workouts: StatsWorkoutRow[],
   exerciseId: string,
   range: { from?: string; to?: string } = {},
@@ -73,10 +81,10 @@ export function progression(
     for (const item of orderedItems(w)) {
       if (item.exerciseId !== exerciseId) continue;
       for (const s of orderedSets(item)) {
-        const h = toHundredths(s.weight);
+        const h = isTimedSet(s) ? 0 : toHundredths(s.weight);
         seen = true;
         volumeH += h * s.repetitions;
-        if (h > maxH) {
+        if (h > maxH || (h === maxH && reps === 0)) {
           maxH = h;
           reps = s.repetitions;
         }
@@ -142,7 +150,10 @@ function lastNote(workouts: StatsWorkoutRow[], exerciseId: string): string | nul
 
 /** ExerciseUserStats equivalent for one exercise; null when it has no completed workout. */
 export function exerciseStats(workouts: StatsWorkoutRow[], exerciseId: string): ExerciseStatsResult | null {
-  const points = progression(workouts, exerciseId);
+  const all = sessions(workouts, exerciseId);
+  // Weights come from sets of repetitions; workouts with only timed ones still count as done (ADR 128).
+  const counted = all.filter((p) => p.repetitionsAtMaxSet > 0);
+  const points = counted.length > 0 ? counted : all;
   const max = recordPoint(points);
   const last = lastPoint(points);
   if (!max || !last) return null;
@@ -153,8 +164,8 @@ export function exerciseStats(workouts: StatsWorkoutRow[], exerciseId: string): 
     maxWeightDate: max.workoutDate,
     lastWeight: fromHundredths(toHundredths(last.maxSetWeight)),
     lastReps: last.repetitionsAtMaxSet,
-    lastWorkoutDate: last.workoutDate,
-    totalWorkouts: sessionCount(points),
+    lastWorkoutDate: lastPoint(all)!.workoutDate,
+    totalWorkouts: sessionCount(all),
     lastNote: lastNote(workouts, exerciseId),
   };
 }
@@ -201,7 +212,8 @@ export function currentFirstSets(workouts: StatsWorkoutRow[]): Map<string, { wei
   for (const w of workouts.filter((x) => x.status === "COMPLETED").sort(byDateThenCreated).reverse()) {
     for (const item of w.items) {
       if (map.has(item.exerciseId)) continue;
-      const first = item.sets.find((s) => s.setNumber === 1) ?? item.sets[0];
+      const counted = repSets(item.sets);
+      const first = counted.find((s) => s.setNumber === 1) ?? counted[0];
       if (first) map.set(item.exerciseId, { weight: normalizeWeight(first.weight), reps: first.repetitions });
     }
   }

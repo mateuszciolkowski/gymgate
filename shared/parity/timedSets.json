@@ -1,0 +1,273 @@
+{
+  "_doc": "Timed sets (#591, ADR 128): `durationSeconds` = seconds of a timed set (repetitions 0), missing = a set of repetitions. One history run through every calculation that reads sets, so none of them takes a timed set for 0 repetitions. `stats` = timedStats (longest time, more weight on a tie; `last` = the longest set of the newest workout), `goal` = timeGoal(previous times, set number), `measure` = withOwnMeasure (own choice, else the default), `shown` = shownTimes (true = times are shown), `result` = timedResult of `stats`.",
+  "timeZone": "Europe/Warsaw",
+  "workouts": [
+    {
+      "id": "old",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-01T10:00:00.000Z",
+      "createdAt": "2026-12-01T09:00:00.000Z",
+      "workoutName": "old",
+      "workoutNotes": null,
+      "durationSeconds": 600,
+      "items": [
+        {
+          "exerciseId": "plank",
+          "orderInWorkout": 1,
+          "notes": null,
+          "exercise": {
+            "id": "plank",
+            "name": "Plank",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "0", "repetitions": 45 }, { "setNumber": 2, "weight": "0", "repetitions": 50 } ]
+        }
+      ]
+    },
+    {
+      "id": "first",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-03T10:00:00.000Z",
+      "createdAt": "2026-12-03T09:00:00.000Z",
+      "workoutName": "first",
+      "workoutNotes": null,
+      "durationSeconds": 600,
+      "items": [
+        {
+          "exerciseId": "plank",
+          "orderInWorkout": 1,
+          "notes": null,
+          "exercise": {
+            "id": "plank",
+            "name": "Plank",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "0", "repetitions": 0, "durationSeconds": 40 }, { "setNumber": 3, "weight": "0", "repetitions": 0, "durationSeconds": 45 } ]
+        },
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 2,
+          "notes": null,
+          "exercise": {
+            "id": "bench",
+            "name": "Wyciskanie",
+            "muscleGroups": [ "CHEST" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "60", "repetitions": 8 } ]
+        }
+      ]
+    },
+    {
+      "id": "walks",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-05T10:00:00.000Z",
+      "createdAt": "2026-12-05T09:00:00.000Z",
+      "workoutName": "walks",
+      "workoutNotes": null,
+      "durationSeconds": 600,
+      "items": [
+        {
+          "exerciseId": "walk",
+          "orderInWorkout": 1,
+          "notes": null,
+          "exercise": {
+            "id": "walk",
+            "name": "Farmer walk",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "30", "repetitions": 0, "durationSeconds": 45 }, { "setNumber": 2, "weight": "30", "repetitions": 0, "durationSeconds": 45 }, { "setNumber": 3, "weight": "30", "repetitions": 0, "durationSeconds": 45 } ]
+        }
+      ]
+    },
+    {
+      "id": "better",
+      "status": "COMPLETED",
+      "workoutDate": "2026-12-08T10:00:00.000Z",
+      "createdAt": "2026-12-08T09:00:00.000Z",
+      "workoutName": "better",
+      "workoutNotes": null,
+      "durationSeconds": 600,
+      "items": [
+        {
+          "exerciseId": "plank",
+          "orderInWorkout": 1,
+          "notes": null,
+          "exercise": {
+            "id": "plank",
+            "name": "Plank",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "0", "repetitions": 0, "durationSeconds": 60 }, { "setNumber": 2, "weight": "0", "repetitions": 0, "durationSeconds": 50 } ]
+        },
+        {
+          "exerciseId": "bench",
+          "orderInWorkout": 2,
+          "notes": null,
+          "exercise": {
+            "id": "bench",
+            "name": "Wyciskanie",
+            "muscleGroups": [ "CHEST" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "62.5", "repetitions": 8 } ]
+        },
+        {
+          "exerciseId": "walk",
+          "orderInWorkout": 3,
+          "notes": null,
+          "exercise": {
+            "id": "walk",
+            "name": "Farmer walk",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "32", "repetitions": 0, "durationSeconds": 45 } ]
+        }
+      ]
+    },
+    {
+      "id": "now",
+      "status": "DRAFT",
+      "workoutDate": "2026-12-10T10:00:00.000Z",
+      "createdAt": "2026-12-10T09:00:00.000Z",
+      "workoutName": "now",
+      "workoutNotes": null,
+      "durationSeconds": 600,
+      "items": [
+        {
+          "exerciseId": "plank",
+          "orderInWorkout": 1,
+          "notes": null,
+          "exercise": {
+            "id": "plank",
+            "name": "Plank",
+            "muscleGroups": [ "ABS" ]
+          },
+          "sets": [ { "setNumber": 1, "weight": "0", "repetitions": 0, "durationSeconds": 90 } ]
+        }
+      ]
+    }
+  ],
+  "stats": {
+    "plank": {
+      "best": { "seconds": 60, "weight": 0 },
+      "last": { "seconds": 60, "weight": 0 },
+      "workouts": 2,
+      "points": [ { "workoutId": "first", "workoutDate": "2026-12-03T10:00:00.000Z", "value": 45 }, { "workoutId": "better", "workoutDate": "2026-12-08T10:00:00.000Z", "value": 60 } ]
+    },
+    "walk": {
+      "best": { "seconds": 45, "weight": 32 },
+      "last": { "seconds": 45, "weight": 32 },
+      "workouts": 2,
+      "points": [ { "workoutId": "walks", "workoutDate": "2026-12-05T10:00:00.000Z", "value": 45 }, { "workoutId": "better", "workoutDate": "2026-12-08T10:00:00.000Z", "value": 45 } ]
+    }
+  },
+  "result": [
+    {
+      "stats": {
+        "best": { "seconds": 60, "weight": 0 },
+        "last": { "seconds": 45, "weight": 0 }
+      },
+      "unit": "kg",
+      "expected": { "last": "0:45", "record": "rekord 1:00", "isRecord": false }
+    },
+    {
+      "stats": {
+        "best": { "seconds": 75, "weight": 30 },
+        "last": { "seconds": 75, "weight": 30 }
+      },
+      "unit": "kg",
+      "expected": { "last": "30 kg · 1:15", "record": "rekord 30 kg · 1:15", "isRecord": true }
+    }
+  ],
+  "shown": [ { "timed": true, "hasReps": true, "expected": true }, { "timed": false, "hasReps": true, "expected": false }, { "timed": false, "hasReps": false, "expected": true } ],
+  "measure": {
+    "exercises": [ { "id": "plank", "timed": true }, { "id": "bench", "timed": false }, { "id": "walk", "timed": true }, { "id": "old-server" } ],
+    "own": { "plank": false, "bench": true },
+    "expected": [ "bench", "walk" ]
+  },
+  "previousTimes": {
+    "plank": [ { "seconds": 60, "weight": 0 }, { "seconds": 50, "weight": 0 } ],
+    "walk": [ { "seconds": 45, "weight": 32 } ]
+  },
+  "previousReps": {
+    "plank": [ { "setNumber": 1, "weight": "0", "repetitions": 45 }, { "setNumber": 2, "weight": "0", "repetitions": 50 } ],
+    "bench": [ { "setNumber": 1, "weight": "62.5", "repetitions": 8 } ]
+  },
+  "goal": [
+    { "previous": null, "n": 1, "expected": null },
+    {
+      "previous": [ 60, 50 ],
+      "n": 1,
+      "expected": 60
+    },
+    {
+      "previous": [ 60, 50 ],
+      "n": 2,
+      "expected": 50
+    },
+    {
+      "previous": [ 60, 50 ],
+      "n": 3,
+      "expected": 50
+    }
+  ],
+  "weightSeries": {
+    "plank": [ "old" ],
+    "walk": [],
+    "bench": [ "first", "better" ]
+  },
+  "historySets": {
+    "plank": [ 2 ],
+    "bench": [ 1, 1 ]
+  },
+  "timeline": {
+    "plank": [
+      [ "better", "1:00, 0:50", "up" ],
+      [ "first", "0:40, 0:45", null ],
+      [ "old", "45 powt., 50 powt.", null ]
+    ],
+    "walk": [
+      [ "better", "32 kg · 0:45", "same" ],
+      [ "walks", "3 × 0:45 · 30 kg", null ]
+    ]
+  },
+  "line": [
+    {
+      "in": {
+        "parts": "Brzuch",
+        "sets": [ { "setNumber": 1, "weight": "0", "repetitions": 0, "durationSeconds": 40 }, { "setNumber": 3, "weight": "0", "repetitions": 0, "durationSeconds": 45 } ],
+        "target": 2,
+        "open": false
+      },
+      "expected": "2 serie · 0:45"
+    },
+    {
+      "in": {
+        "parts": "Przedramiona",
+        "sets": [ { "setNumber": 1, "weight": "30", "repetitions": 0, "durationSeconds": 45 }, { "setNumber": 2, "weight": "30", "repetitions": 0, "durationSeconds": 45 }, { "setNumber": 3, "weight": "30", "repetitions": 0, "durationSeconds": 45 } ],
+        "target": 3,
+        "open": false
+      },
+      "expected": "3 serie · 30 kg · 0:45"
+    }
+  ],
+  "records": {
+    "better": [ { "exerciseId": "plank", "weight": 0, "reps": 0, "seconds": 60 }, { "exerciseId": "bench", "weight": 62.5, "reps": 8 }, { "exerciseId": "walk", "weight": 32, "reps": 0, "seconds": 45 } ]
+  },
+  "recordTexts": [ { "weight": 0, "seconds": 60, "bodyweight": true, "expected": "1:00" }, { "weight": 10, "seconds": 60, "bodyweight": true, "expected": "+10 kg · 1:00" }, { "weight": 32, "seconds": 45, "bodyweight": false, "expected": "32 kg · 0:45" } ],
+  "summary": {
+    "workout": "better",
+    "reps": 8,
+    "lifted": 500,
+    "best": [
+      { "exerciseId": "plank", "sets": 2, "reps": 0, "bestWeight": 0, "bestReps": 0, "bestSeconds": 60 },
+      { "exerciseId": "bench", "sets": 1, "reps": 8, "bestWeight": 62.5, "bestReps": 8 },
+      { "exerciseId": "walk", "sets": 1, "reps": 0, "bestWeight": 32, "bestReps": 0, "bestSeconds": 45 }
+    ],
+    "records": [ "plank", "bench", "walk" ]
+  },
+  "picks": [ { "exerciseId": "plank", "summary": "1:00, 0:50" }, { "exerciseId": "bench", "summary": "62,5 kg × 8" }, { "exerciseId": "walk", "summary": "32 kg · 0:45" } ],
+  "csvRows": [ "2026-12-03;first;Plank;1;0;;;;40", "2026-12-03;first;Wyciskanie;1;60;8;;;" ],
+  "planSeconds": 315,
+  "lastRecord": "32 kg · 0:45",
+  "recordsThisMonth": "3"
+}

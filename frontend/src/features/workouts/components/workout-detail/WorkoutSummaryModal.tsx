@@ -5,6 +5,7 @@ import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
+import { timeText } from "@/utils/timedSets";
 import { setsWord } from "@/utils/plural";
 import { shareCard, type ShareWorkout } from "@/utils/shareCard";
 import { shareWorkout } from "@/utils/shareWorkout";
@@ -99,7 +100,9 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
                 </div>
                 <div className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>
                   {e.sets} {setsWord(e.sets)}
-                  {e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
+                  {e.bestSeconds !== undefined
+                    ? ` · najdłuższa ${timeText({ seconds: e.bestSeconds, weight: e.bestWeight ?? 0 })}`
+                    : e.bestWeight !== null && ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}`}
                 </div>
               </li>
               );

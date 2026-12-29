@@ -3,6 +3,8 @@ import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { fromKg, weightText, type WeightUnit } from "@/utils/weightUnit";
+import { isTimedSet, timeResult, timeText } from "@/utils/timedSets";
+import { formatRest } from "@/utils/restTimer";
 import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
@@ -58,7 +60,8 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
+        aria-label={`Edytuj serię ${position}: ${isTimedSet(set) ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
+        disabled={isTimedSet(set)}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
@@ -85,10 +88,14 @@ function SetValues({ set, position, unit }: { set: WorkoutSet; position: number;
         Seria {position}
       </span>
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-        <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
-        <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit}</span>
-        <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>×</span>
-        <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{set.repetitions}</span>
+        {(!isTimedSet(set) || Number(set.weight) > 0) && (
+          <>
+            <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
+            <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit}</span>
+            <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>{isTimedSet(set) ? "·" : "×"}</span>
+          </>
+        )}
+        <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{isTimedSet(set) ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</span>
       </span>
     </>
   );

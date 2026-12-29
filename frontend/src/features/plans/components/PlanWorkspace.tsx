@@ -13,6 +13,7 @@ import { useFormDirty } from "@/hooks/useFormDirty";
 import { isFormDirty } from "@/utils/formDirty";
 import type { WorkoutPlan } from "@/types";
 import { exerciseResult } from "@/utils/exerciseResult";
+import { shownTimes, timedResult, timedStats } from "@/utils/timedSets";
 import { dayOrderChanges, dayRowName, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { AUDIENCE_FILTERS, planTabs } from "@/utils/planTabs";
 import { fmtDuration } from "@/utils/formatDuration";
@@ -112,6 +113,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const statsById = useMemo(() => new Map(stats.map((s) => [s.exerciseId, s])), [stats]);
+  const times = useMemo(() => timedStats(workouts), [workouts]);
   const pace = useMemo(() => userPace(workouts, byId), [workouts, byId]);
   const exercisesOf = (d: PlanDraft) => d.items.map((i) => byId.get(i.exerciseId) ?? { id: i.exerciseId, muscleGroups: i.muscleGroups, name: i.name });
   const setsOf = (d: PlanDraft) => plannedSets(exercisesOf(d), settings);
@@ -282,7 +284,8 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
   const elsewhere = (id: string) => days.filter((d) => d.key !== current.key && d.draft.items.some((i) => i.exerciseId === id)).map((d) => d.draft.name);
   const lastResult = (id: string) => {
     const s = statsById.get(id);
-    return s && `ost. ${exerciseResult(s, unit).last}`;
+    const t = shownTimes(times.get(id), byId.get(id)?.timed, !!s?.lastReps);
+    return t ? `ost. ${timedResult(t, unit).last}` : s?.lastReps ? `ost. ${exerciseResult(s, unit).last}` : undefined;
   };
   const menuDay = days.find((d) => d.key === menuFor);
   const rangeExercise = rangeFor ? byId.get(rangeFor) : undefined;

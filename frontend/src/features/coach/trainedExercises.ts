@@ -1,5 +1,6 @@
 import type { Workout } from "@/types";
 import { bodyweightRecord, localExerciseStats, sessionSeries, type SessionPoint } from "@/utils/strengthMetrics";
+import { isTimedSet, repSets, timedStats, timeText } from "@/utils/timedSets";
 import { weightText, type WeightUnit } from "@/utils/weightUnit";
 
 export interface TrainedExercise {
@@ -7,18 +8,22 @@ export interface TrainedExercise {
   name: string;
   /** The coach never gets the body weight, so these have no estimated 1RM. */
   bodyweight: boolean;
+  /** Done for time the last time (ADR 128); the coach does not get the person's own choice, the sets say it. */
+  timed: boolean;
 }
 
 /** Exercises with at least one set, the most recently trained first (`workouts` come newest first). */
 export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
   const found = new Map<string, TrainedExercise>();
   for (const { exercise, sets } of workouts.flatMap((w) => w.items)) {
-    if (sets.length > 0 && !found.has(exercise.id)) found.set(exercise.id, { id: exercise.id, name: exercise.name, bodyweight: exercise.equipment === "BODYWEIGHT" });
+    if (sets.length > 0 && !found.has(exercise.id)) found.set(exercise.id, { id: exercise.id, name: exercise.name, bodyweight: exercise.equipment === "BODYWEIGHT", timed: isTimedSet(sets[sets.length - 1]!) });
   }
   return [...found.values()];
 }
 
-export function recordText(workouts: Workout[], { id, bodyweight }: TrainedExercise, unit: WeightUnit = "kg"): string {
+export function recordText(workouts: Workout[], { id, bodyweight, timed }: TrainedExercise, unit: WeightUnit = "kg"): string {
+  const times = timed && timedStats(workouts).get(id);
+  if (times) return timeText(times.best, unit);
   const stats = localExerciseStats(workouts, id);
   if (bodyweight || !stats?.maxWeight) {
     const best = bodyweightRecord(workouts, id);
@@ -32,6 +37,6 @@ export function repsSeries(workouts: Workout[], exerciseId: string): SessionPoin
   const byId = new Map(workouts.map((w) => [w.id, w]));
   return sessionSeries(workouts, exerciseId, "weight").map((p) => ({
     ...p,
-    value: Math.max(...byId.get(p.workoutId)!.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => i.sets.map((s) => s.repetitions))),
+    value: Math.max(...byId.get(p.workoutId)!.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => repSets(i.sets).map((s) => s.repetitions))),
   }));
 }

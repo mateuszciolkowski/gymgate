@@ -4,6 +4,7 @@
  * of a gym ("g:<gymId>", "g:none"); its factor converts a value on it to the reference setup.
  */
 import { estimate1RM } from "./strengthMetrics";
+import { repSets } from "./timedSets";
 
 export const RATIO_WINDOW_DAYS = 21;
 export const REFERENCE_RECENT_DAYS = 90;
@@ -62,7 +63,7 @@ interface WorkoutLike {
     gymMachineId?: string | null;
     usualRatio?: boolean;
     orderInWorkout?: number;
-    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number }>;
+    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null }>;
   }>;
 }
 
@@ -101,6 +102,7 @@ export function ratioSessions(workouts: WorkoutLike[], exerciseId: string, home:
     .sort((a, b) => time(a.workoutDate) - time(b.workoutDate))
     .flatMap((w) =>
       w.items
+        .map((i) => ({ ...i, sets: repSets(i.sets) }))
         .filter((i) => i.exerciseId === exerciseId && i.sets.length > 0)
         .map((i) => {
           const values = i.sets.map((s) => estimate1RM(s.weight, s.repetitions));

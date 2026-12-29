@@ -1,7 +1,7 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setWeeklyGoals } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setExerciseTimed, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -271,6 +271,24 @@ describe("StatsExerciseScreen", () => {
     expect(sessions()[0]).toHaveTextContent(/14 sie/);
     await fireEvent.press(screen.getByTestId("stats-back"));
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+  it("an exercise measured in time shows its longest time and a chart of times (ADR 128)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Plank");
+    setExerciseTimed(ctx, BENCH, true);
+    for (const seconds of [75, 60]) {
+      const w = createWorkout(ctx);
+      const item = addItem(ctx, w.id, BENCH);
+      addSet(ctx, item.id, { weight: 0, repetitions: 0, durationSeconds: seconds });
+      completeWorkout(ctx, w.id, 60);
+    }
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.getByText("Najdłuższy czas")).toBeOnTheScreen();
+    expect(screen.getAllByText("1:15").length).toBeGreaterThan(0); // tile (+ chart axis)
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("1:00");
+    expect(screen.queryByTestId("stats-metric-e1rm")).toBeNull();
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByTestId(`stat-row-${BENCH}`)).toHaveTextContent(/1:15/);
   });
   it("shows the exercise's rep range and saves an own one (#137)", async () => {
     const { db } = world();

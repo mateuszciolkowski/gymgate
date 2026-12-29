@@ -67,7 +67,10 @@ export const workoutSets = sqliteTable(
     setNumber: integer("set_number").notNull(),
     /** Decimal text exactly like the server ("62.5", "60"). Arithmetic is done in hundredths (domain/weight.ts). */
     weight: text("weight").notNull(),
+    /** 0 in a timed set. */
     repetitions: integer("repetitions").notNull(),
+    /** Seconds of a timed set (ADR 128); null = a set of repetitions. */
+    durationSeconds: integer("duration_seconds"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -87,6 +90,8 @@ export const exercises = sqliteTable("exercises", {
   /** Same value = versions of one movement on other equipment. */
   familyId: text("family_id"),
   compound: integer("compound", { mode: "boolean" }),
+  /** Measured in time by default (ADR 128); the person's own choice is in `profile.timed_exercises`. */
+  timed: integer("timed", { mode: "boolean" }).notNull().default(false),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })
@@ -186,6 +191,8 @@ export const profile = sqliteTable("profile", {
   bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
   /** Active plan (ADR 067): programId of a plan with days or the id of a one-day plan; null = none. */
   activePlanKey: text("active_plan_key"),
+  /** Own choice per exercise (ADR 128): true = time, false = repetitions; null = none. */
+  timedExercises: text("timed_exercises", { mode: "json" }).$type<Record<string, boolean>>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

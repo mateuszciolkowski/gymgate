@@ -8,7 +8,8 @@ Purpose: One row is one set of an exercise in a workout; the local copy of the s
 - `item_id` — the workout item (`workout_items.id`).
 - `set_number` — number of the set within the item.
 - `weight` — weight in kilograms as decimal text, exactly as the server sends it (`"62.5"`, `"60"`).
-- `repetitions` — number of repetitions.
+- `repetitions` — number of repetitions; 0 in a timed set.
+- `duration_seconds` — seconds of a timed set (ADR 128); NULL = a set of repetitions.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -32,7 +33,8 @@ Cel: Jeden wiersz to jedna seria ćwiczenia w treningu; lokalna kopia serwerowej
 - `item_id` — pozycja treningu (`workout_items.id`).
 - `set_number` — numer serii w obrębie pozycji.
 - `weight` — ciężar w kilogramach jako tekst dziesiętny, dokładnie tak, jak wysyła go serwer (`"62.5"`, `"60"`).
-- `repetitions` — liczba powtórzeń.
+- `repetitions` — liczba powtórzeń; 0 w serii na czas.
+- `duration_seconds` — sekundy serii na czas (ADR 128); NULL = seria powtórzeń.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 

@@ -3,6 +3,7 @@
  * shared/parity/gymResults.json). The gym of an item is its machine's gym, else the workout's gym, else the home gym
  * (the same rule as the machine setups of ADR 035), else "none". Only COMPLETED workouts count.
  */
+import { repSets } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 
 export const NO_GYM = "none";
@@ -17,7 +18,7 @@ interface WorkoutLike {
     exerciseId: string;
     gymMachineId?: string | null;
     orderInWorkout?: number;
-    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number }>;
+    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null }>;
   }>;
 }
 
@@ -84,13 +85,14 @@ export function gymSetupResults(workouts: WorkoutLike[], home: string | null, ma
   for (const w of newestFirst([...workouts]).reverse()) {
     const groups = new Map<string, { exerciseId: string; gym: string; setup: string; machineId: string | null; sets: WorkoutLike["items"][number]["sets"] }>();
     for (const item of [...w.items].sort((a, b) => (a.orderInWorkout ?? 0) - (b.orderInWorkout ?? 0))) {
-      if (item.sets.length === 0) continue;
+      const counted = repSets(item.sets); // weights: a timed set has no place here (ADR 128)
+      if (counted.length === 0) continue;
       const gym = itemGym(item, w.gymId, home, machineGym);
       const machineId = isMachine(item.exerciseId) && item.gymMachineId && machineGym[item.gymMachineId] ? item.gymMachineId : null;
       const setup = machineId ? `m:${machineId}` : `g:${gym}`;
       const key = `${item.exerciseId}|${setup}`;
       const group = groups.get(key) ?? { exerciseId: item.exerciseId, gym, setup, machineId, sets: [] };
-      group.sets = [...group.sets, ...[...item.sets].sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0))];
+      group.sets = [...group.sets, ...counted.sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0))];
       groups.set(key, group);
     }
     for (const g of groups.values()) {

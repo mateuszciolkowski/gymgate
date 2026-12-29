@@ -101,12 +101,12 @@ export interface DataContextType {
   addSet: (
     workoutId: string,
     itemId: string,
-    data: { weight: number; repetitions: number; setNumber: number },
+    data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number },
   ) => Promise<void>;
   updateSet: (
     workoutId: string,
     setId: string,
-    data: { weight?: number; repetitions?: number },
+    data: { weight?: number; repetitions?: number; durationSeconds?: number },
   ) => Promise<void>;
   deleteSet: (
     workoutId: string,

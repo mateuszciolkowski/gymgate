@@ -3,6 +3,7 @@ import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { byUse, doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
+import { shownTimes, timedStats } from "@/utils/timedSets";
 import { similarExercises } from "@/utils/muscles";
 import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
 import { SearchField } from "@/components/ui";
@@ -52,6 +53,8 @@ export function ExerciseList({
   const loading = data.isLoading;
   const { user } = useAuth();
   const statsById = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s])), [allStats]);
+  const times = useMemo(() => timedStats(workouts), [workouts]);
+  const timesOf = (e: Exercise) => shownTimes(times.get(e.id), e.timed, !!statsById.get(e.id)?.lastReps);
   const lastUsed = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.lastWorkoutDate])), [allStats]);
   const uses = useMemo(() => new Map(allStats.map((s) => [s.exerciseId, s.totalWorkouts])), [allStats]);
 
@@ -185,13 +188,13 @@ export function ExerciseList({
                 <div className="gg-card gg-look-card overflow-hidden mb-2">
                   {section.items.map(({ exercise }, i) => (
                     <div key={exercise.id} data-tour={section === sections[0] && i === 0 ? "open" : undefined}>
-                      <ExerciseRow exercise={exercise} stats={statsById.get(exercise.id)} divided={i > 0} onSelect={onSelectExercise} />
+                      <ExerciseRow exercise={exercise} stats={statsById.get(exercise.id)} times={timesOf(exercise)} divided={i > 0} onSelect={onSelectExercise} />
                     </div>
                   ))}
                 </div>
               ) : (
                 section.items.map(({ exercise, summary }) => (
-                  <ExerciseItem key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} summary={summary} onSelect={onSelectExercise} />
+                  <ExerciseItem key={exercise.id} exercise={exercise} stats={statsById.get(exercise.id)} times={timesOf(exercise)} summary={summary} onSelect={onSelectExercise} />
                 ))
               )}
             </Fragment>
