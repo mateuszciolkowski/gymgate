@@ -43,14 +43,16 @@ export function SettingsRow({ icon, label, desc, onClick, tour }: SettingsRowPro
   );
 }
 
-/** A titled group of settings rows (same as the app's SettingsSection). */
-export function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+/** Settings rows and switches that belong together, as one card (ADR 139, same as the app's SettingsSection). */
+export function SettingsSection({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-2.5">
-      <h2 className="text-[12px] font-bold m-0 mt-2" style={{ color: "var(--gg-text-muted)" }}>
-        {title}
-      </h2>
-      {children}
+    <section aria-label={title} className="flex flex-col gap-2">
+      {title && (
+        <h2 className="text-[13px] font-bold m-0 mt-2 px-1" style={{ color: "var(--gg-text-muted)" }}>
+          {title}
+        </h2>
+      )}
+      <div className="gg-card gg-look-card gg-rows">{children}</div>
     </section>
   );
 }

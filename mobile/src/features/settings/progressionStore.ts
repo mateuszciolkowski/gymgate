@@ -3,7 +3,7 @@ import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/dom
 import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "@/domain/progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
-import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "@/domain/restTimer";
+import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY, REST_VIBRATION_STORAGE_KEY } from "@/domain/restTimer";
 import { parseWeightTracking, WEIGHT_TRACKING_STORAGE_KEY } from "@/domain/bodyWeight";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
@@ -118,6 +118,13 @@ export const loadRestEnabled = (): boolean => parseRestEnabled(store?.getItemSyn
 
 export function saveRestEnabled(on: boolean): void {
   store?.setItemSync(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
+}
+
+/** Vibration at the end of a countdown (#639), on the device, off until switched on. */
+export const loadRestVibration = (): boolean => parseRestEnabled(store?.getItemSync(REST_VIBRATION_STORAGE_KEY) ?? null);
+
+export function saveRestVibration(on: boolean): void {
+  store?.setItemSync(REST_VIBRATION_STORAGE_KEY, on ? "1" : "0");
 }
 
 export const loadRestSeconds = (): number => parseRestSeconds(store?.getItemSync(REST_SECONDS_STORAGE_KEY) ?? null);

@@ -39,6 +39,7 @@ const chip = () => screen.queryByTestId("custom-timer")?.textContent;
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T10:00:00Z"));
+  localStorage.setItem("gymgate-rest-vibration", "1");
   Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
 });
 afterEach(() => {

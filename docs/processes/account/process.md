@@ -79,9 +79,9 @@ sessions that start and end.
    the new address, valid 24 hours. The address changes only when the link is opened (a PWA
    page); the old address is told.
 8. **Profile.** First name, last name and phone can be changed in either client, and so
-   can the default gym (Ustawienia → Trening), which every new workout gets, and the weekly goal
+   can the default gym (Ustawienia → Siłownia i jednostki), which every new workout gets, and the weekly goal
    with its history (ADR 022). Body weight is an optional log, one entry a day, behind the "Zapisywanie wagi" switch (ADR 053; off unless
-   the account has a weight): the fixed third "Waga" tile of the summary card on Treningi (ADR 045; tap to add today's weight) and the Waga screen (Ustawienia → Trening → Twoja waga)
+   the account has a weight): the fixed third "Waga" tile of the summary card on Treningi (ADR 045; tap to add today's weight) and the Waga screen (Ustawienia → Cel i waga → Twoja waga)
    with a chart of the logged days and a note when the last entry is over 30 days old (ADR 038).
 9. **Your data.** In the PWA you can download everything the account holds as one file.
 10. **Deleting the account.** With your password, in either client. The account and all its
@@ -307,9 +307,9 @@ tylko sesje, które się zaczynają i kończą.
    godziny. Adres zmienia się dopiero po otwarciu linku (strona PWA); stary adres dostaje
    powiadomienie.
 8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
-   siłownię domyślną (Ustawienia → Trening), którą dostaje każdy nowy trening, i cel tygodniowy
+   siłownię domyślną (Ustawienia → Siłownia i jednostki), którą dostaje każdy nowy trening, i cel tygodniowy
    z historią (ADR 022). Waga ciała to opcjonalny dziennik, jeden wpis na dzień, za przełącznikiem „Zapisywanie wagi” (ADR 053; wyłączony, chyba że
-   konto ma wagę): stały trzeci kafelek „Waga” na karcie podsumowania na Treningach (ADR 045; dotknięcie dodaje dzisiejszą wagę) i ekran Waga (Ustawienia → Trening → Twoja waga)
+   konto ma wagę): stały trzeci kafelek „Waga” na karcie podsumowania na Treningach (ADR 045; dotknięcie dodaje dzisiejszą wagę) i ekran Waga (Ustawienia → Cel i waga → Twoja waga)
    z wykresem dni z wpisem i informacją, gdy ostatni wpis ma ponad 30 dni (ADR 038).
 9. **Twoje dane.** W PWA pobierzesz wszystko, co ma konto, jako jeden plik.
 10. **Usunięcie konta.** Z hasłem, w dowolnym kliencie. Konto i wszystkie jego dane znikają od

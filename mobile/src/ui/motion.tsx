@@ -116,20 +116,12 @@ export function Pulse({ on, children }: { on: boolean; children: ReactNode }) {
   return <Animated.View style={style}>{children}</Animated.View>;
 }
 
-/** The time left as a line that gets shorter until `endAt`. Changing the end keeps the longest time as the whole. */
-export function Drain({ endAt, color, style }: { endAt: number; color: string; style?: StyleProp<ViewStyle> }) {
-  const reduced = useReducedMotion();
-  const total = useRef(0);
-  const left = useSharedValue(1);
-  useLayoutEffect(() => {
-    const ms = Math.max(0, endAt - Date.now());
-    total.current = Math.max(total.current, ms);
-    left.set(total.current > 0 ? ms / total.current : 0);
-    left.set(withTiming(0, { duration: ms, easing: Easing.linear }));
-  }, [endAt, left]);
-  const line = useAnimatedStyle(() => ({ transform: [{ scaleX: left.get() }] }));
-  if (reduced) return null;
-  return <Animated.View pointerEvents="none" style={[style, styles.fromLeft, { backgroundColor: color }, line]} />;
+/** The time left as a line that gets shorter; the caller's clock moves it, so nothing runs between the ticks. Adding time keeps the longest one as the whole. */
+export function Drain({ ms, color, style }: { ms: number; color: string; style?: StyleProp<ViewStyle> }) {
+  const [total, setTotal] = useState(ms);
+  if (ms > total) setTotal(ms);
+  if (useReducedMotion()) return null;
+  return <View testID="time-left" pointerEvents="none" style={[style, styles.fromLeft, { backgroundColor: color, transform: [{ scaleX: total > 0 ? Math.max(0, Math.min(1, ms / total)) : 0 }] }]} />;
 }
 
 const GLEAM = 12;

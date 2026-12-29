@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react-native";
-import { Alert, Dimensions, Linking, StyleSheet, Text } from "react-native";
+import { Alert, Dimensions, Linking, StyleSheet, Text, Vibration } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CUSTOM_ACCENTS, CUSTOM_THEME_STORAGE_KEY, customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "@/domain/customTheme";
 import { HttpError, NetworkError, ReauthRequiredError } from "@/api/errors";
@@ -13,8 +13,10 @@ import { addItem, addSet, completeWorkout, createWorkout } from "@/db/repositori
 import { shareWorkoutsCsv, DELETE_FAILED, DELETE_OFFLINE, DELETE_REAUTH, REFRESH_FAILED, REFRESH_OK, deleteAccountError, refreshCache, refreshConfirmText } from "./settingsActions";
 import { emailChangeSentText, PASSWORD_CHANGED_TEXT, PROFILE_SAVED_TEXT } from "./AccountModals";
 import { loadBodyGender, loadRestEnabled, loadRestSeconds, loadWeightTracking, setProgressionStore } from "./progressionStore";
+import { signalEnd } from "@/ui/haptics";
 import { subscribeToast } from "@/ui/toast";
-import { ACCOUNT_OFFLINE, SettingsScreen, versionText } from "./SettingsScreen";
+import { ACCOUNT_OFFLINE, AccountScreen } from "./AccountScreen";
+import { SettingsScreen, versionText } from "./SettingsScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { CALM_THEMES, CLASSIC_THEMES, CRAZY_THEMES } from "./themeOptions";
 
@@ -27,7 +29,7 @@ const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: fals
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
 jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync, useDb: () => ({ db: null, userId: "u1" }), useAction: () => jest.fn(), useDbQuery: () => null }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
-jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
+jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useFocusEffect: () => undefined }));
 
 const engine = (status: string, lastError: string | null = null) => ({ resync: jest.fn().mockResolvedValue(undefined), getState: () => ({ status, lastError }) });
 
@@ -80,9 +82,9 @@ describe("SettingsScreen", () => {
     expect(screen.getByText("Wyloguj się")).toBeOnTheScreen();
   });
 
-  it("groups preferences, the account, the user's data and the app (ADR 054)", async () => {
+  it("groups the training, the app, the coach and the user's data (ADR 139)", async () => {
     await renderThemed(<SettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Trening i wygląd", "Konto", "Twoje dane", "Aplikacja"]);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Ustawienia", "Trening", "Aplikacja", "Trener", "Twoje dane"]);
     expect(screen.queryByTestId("settings-weight")).toBeNull();
   });
 
@@ -96,21 +98,20 @@ describe("SettingsScreen", () => {
     expect(versionText()).toMatch(/^Wersja \d+\.\d+\.\d+( \(build \S+\))?$/);
   });
 
-  it("groups the training preferences under one Trening row that opens its screen", async () => {
+  it("three rows say what is set now and open their screens; the profile card opens the account", async () => {
     await renderThemed(<SettingsScreen />);
     expect(screen.queryByTestId("settings-suggestions")).toBeNull();
-    expect(screen.queryByTestId("settings-weekly-goal")).toBeNull();
-    expect(screen.queryByTestId("settings-weight-step")).toBeNull();
-    await fireEvent.press(screen.getByTestId("settings-training"));
-    expect(mockRouter.push).toHaveBeenCalledWith("/training-settings");
+    expect(screen.getByTestId("settings-hints")).toHaveTextContent(/Podpowiedzi wyłączone, bez przerwy/);
+    expect(screen.getByTestId("settings-goal")).toHaveTextContent(/1 trening w tygodniu/);
+    for (const id of ["settings-hints", "settings-goal", "settings-gym", "profile-card"]) await fireEvent.press(screen.getByTestId(id));
+    expect(mockRouter.push.mock.calls.map(([to]) => to.params?.part ?? to)).toEqual(["hints", "goal", "gym", "/account"]);
   });
-
 
   it("rest timer (#339): off by default, switching on shows the length (90 s) and it is chosen from 60/90/120/180 and kept, switching off hides the row", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<TrainingSettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen part="hints" />);
       expect(screen.getByTestId("settings-rest-timer").props.accessibilityState.checked).toBe(false);
       expect(screen.queryByTestId("settings-rest-seconds")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-rest-timer"));
@@ -132,7 +133,7 @@ describe("SettingsScreen", () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<TrainingSettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen part="goal" />);
       expect(screen.getByTestId("settings-weight-tracking").props.accessibilityState.checked).toBe(false);
       expect(screen.queryByTestId("settings-weight")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-weight-tracking"));
@@ -144,21 +145,46 @@ describe("SettingsScreen", () => {
     }
   });
 
-  it("the Trening screen groups its settings in sections (ADR 054); Wróć goes back", async () => {
-    await renderThemed(<TrainingSettingsScreen />);
-    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Trening", "Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Pozostałe"]);
-    expect(screen.getByTestId("settings-suggestions")).toBeOnTheScreen();
-    expect(screen.getByTestId("settings-weekly-goal")).toBeOnTheScreen();
-    expect(screen.getByTestId("settings-weight-step")).toBeOnTheScreen();
+  it("each short screen holds its own settings (ADR 139); Wróć goes back", async () => {
+    const { unmount } = await renderThemed(<TrainingSettingsScreen part="hints" />);
+    expect(screen.getAllByRole("header").map((h) => h.props.children)).toEqual(["Podpowiedzi i przerwa", "Podpowiedzi", "Przerwa", "Gdy czas się skończy"]);
+    expect(screen.queryByTestId("settings-weekly-goal")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Wróć"));
     expect(mockRouter.back).toHaveBeenCalled();
+    await unmount();
+    const goal = await renderThemed(<TrainingSettingsScreen part="goal" />);
+    for (const id of ["settings-weekly-goal", "settings-weight-tracking", "settings-body-gender"]) expect(screen.getByTestId(id)).toBeOnTheScreen();
+    await goal.unmount();
+    await renderThemed(<TrainingSettingsScreen part="gym" />);
+    for (const id of ["settings-default-gym", "settings-weight-step", "settings-stats-unit"]) expect(screen.getByTestId(id)).toBeOnTheScreen();
+  });
+
+  it("vibration at the end of a countdown is off until switched on, and switching on shows how it feels (#639)", async () => {
+    const data = new Map<string, string>();
+    setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
+    const vibrate = jest.spyOn(Vibration, "vibrate").mockImplementation(() => undefined);
+    try {
+      signalEnd();
+      expect(vibrate).not.toHaveBeenCalled();
+      await renderThemed(<TrainingSettingsScreen part="hints" />);
+      await fireEvent.press(screen.getByTestId("settings-rest-vibration"));
+      expect(vibrate).toHaveBeenCalledTimes(1);
+      signalEnd();
+      expect(vibrate).toHaveBeenCalledTimes(2);
+      await fireEvent.press(screen.getByTestId("settings-rest-vibration"));
+      signalEnd();
+      expect(vibrate).toHaveBeenCalledTimes(2);
+    } finally {
+      vibrate.mockRestore();
+      setProgressionStore(null);
+    }
   });
 
   it("suggestions switch is off by default and hides the settings row; switching on shows it and persists (#138)", async () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<TrainingSettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen part="hints" />);
       expect(screen.getByTestId("settings-suggestions").props.accessibilityState.checked).toBe(false);
       expect(screen.queryByTestId("settings-progression")).toBeNull();
       await fireEvent.press(screen.getByTestId("settings-suggestions"));
@@ -173,7 +199,7 @@ describe("SettingsScreen", () => {
     const data = new Map<string, string>([["progression", JSON.stringify({ enabled: true })], ["gymgate-weight-button", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<TrainingSettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen part="hints" />);
       expect(screen.getByText("Na przykład przy podciąganiu")).toBeOnTheScreen();
       expect(screen.getByTestId("settings-suggestions-body-weight").props.accessibilityState.checked).toBe(true);
       await fireEvent.press(screen.getByTestId("settings-suggestions-body-weight"));
@@ -191,7 +217,7 @@ describe("SettingsScreen", () => {
     const data = new Map<string, string>();
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
-      await renderThemed(<TrainingSettingsScreen />);
+      await renderThemed(<TrainingSettingsScreen part="goal" />);
       expect(screen.getByText("Mężczyzna")).toBeOnTheScreen();
       await fireEvent.press(screen.getByTestId("settings-body-gender"));
       await fireEvent.press(screen.getByTestId("body-gender-female"));
@@ -391,7 +417,7 @@ describe("SettingsScreen", () => {
 
   it("deletes the account with the password; wrong password keeps the dialog open", async () => {
     mockSession.session.deleteAccount.mockRejectedValueOnce(new HttpError(403, "Nieprawidłowe hasło", {})).mockResolvedValueOnce(undefined);
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     await fireEvent.press(screen.getByTestId("settings-delete"));
     await fireEvent.changeText(screen.getByTestId("delete-password"), "zle");
     await fireEvent.press(screen.getByTestId("delete-confirm"));
@@ -404,7 +430,7 @@ describe("SettingsScreen", () => {
 
   it("shows a clear message when deleting offline", async () => {
     mockSession.session.deleteAccount.mockRejectedValueOnce(new NetworkError("x"));
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     await fireEvent.press(screen.getByTestId("settings-delete"));
     await fireEvent.changeText(screen.getByTestId("delete-password"), "abc");
     await fireEvent.press(screen.getByTestId("delete-confirm"));
@@ -420,7 +446,7 @@ describe("SettingsScreen account self-service", () => {
 
   it("edits the profile: local rules first, then trimmed values and an empty phone as null", async () => {
     mockSession.session.updateProfile.mockResolvedValue(undefined);
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     await fireEvent.press(screen.getByTestId("settings-profile"));
     expect(screen.getByTestId("profile-firstName").props.value).toBe("Jan");
     await fireEvent.changeText(screen.getByTestId("profile-firstName"), "A");
@@ -440,7 +466,7 @@ describe("SettingsScreen account self-service", () => {
 
   it("changes the password; a wrong current password (403) shows the server text and keeps the dialog", async () => {
     mockSession.session.changePassword.mockRejectedValueOnce(new HttpError(403, "Nieprawidłowe hasło", {})).mockResolvedValueOnce(undefined);
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     await fireEvent.press(screen.getByTestId("settings-password"));
     await fireEvent.changeText(screen.getByTestId("password-current"), "zle");
     await fireEvent.changeText(screen.getByTestId("password-new"), "12345");
@@ -468,7 +494,7 @@ describe("SettingsScreen account self-service", () => {
 
   it("changes the e-mail: password plus new address, then the note to check the new inbox; 409 is shown as is", async () => {
     mockSession.session.changeEmail.mockRejectedValueOnce(new HttpError(409, "Użytkownik z tym emailem już istnieje", {})).mockResolvedValueOnce(undefined);
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     await fireEvent.press(screen.getByTestId("settings-email"));
     await fireEvent.changeText(screen.getByTestId("email-new"), " nowy@x.pl ");
     await fireEvent.press(screen.getByTestId("email-submit"));
@@ -483,7 +509,7 @@ describe("SettingsScreen account self-service", () => {
 
   it("offline: the three account rows are disabled and say why", async () => {
     mockSync.offline = true;
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<AccountScreen />);
     expect(screen.getByText(ACCOUNT_OFFLINE)).toBeOnTheScreen();
     for (const id of ["settings-profile", "settings-password", "settings-email"]) {
       expect(screen.getByTestId(id).props.accessibilityState.disabled).toBe(true);
@@ -496,7 +522,7 @@ describe("SettingsScreen account self-service", () => {
 
   it("opens the legal pages and the PWA (data export) in the system browser", async () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    await renderThemed(<SettingsScreen />);
+    await renderThemed(<><SettingsScreen /><AccountScreen /></>);
     for (const id of ["settings-terms", "settings-privacy", "settings-export"]) await fireEvent.press(screen.getByTestId(id));
     expect(openURL.mock.calls.map((c) => c[0])).toEqual([
       "https://gymgate.vercel.app/regulamin.html",

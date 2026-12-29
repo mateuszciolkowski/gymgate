@@ -1,4 +1,4 @@
-import { usePathname, useRouter, useSegments } from "expo-router";
+import { useGlobalSearchParams, usePathname, useRouter, useSegments } from "expo-router";
 import { useEffect, useEffectEvent, useSyncExternalStore } from "react";
 import type { Workout } from "@/domain/types";
 import { isLastStep, isTabStep, pressedByNext, STEP_TAB, TOUR_SKIPPED, tourCount, tourStep, type TourContext, type TourStepId } from "@/domain/tour";
@@ -22,6 +22,7 @@ export function TourGuide({ active }: { active: Workout | null }) {
 function Guide({ active, userId, finished }: { active: Workout | null; userId: string; finished: boolean }) {
   const segments = useSegments() as string[];
   const pathname = usePathname();
+  const { part } = useGlobalSearchParams<{ part?: string }>();
   const router = useRouter();
   const goToTab = useGoToTab();
   const hasPlan = usePlansForNewWorkout(userId).some((p) => p.creatorUserId === userId);
@@ -29,7 +30,7 @@ function Guide({ active, userId, finished }: { active: Workout | null; userId: s
   let place: TourContext["place"] = "other";
   const tab = segments[2];
   if (segments[1] === "(tabs)") place = tab === "home" || tab === "plans" || tab === "exercises" || tab === "trainings" || tab === "stats" || tab === "settings" ? tab : "tab";
-  else if (pathname === "/training-settings") place = "training";
+  else if (pathname === "/training-settings" && (part ?? "hints") === "hints") place = "training";
   else if (active && pathname === `/workout/${active.id}`) place = "workout";
   else if (pathname === "/program-edit") place = "plan";
   else if (pathname === "/plan-form") place = "day";

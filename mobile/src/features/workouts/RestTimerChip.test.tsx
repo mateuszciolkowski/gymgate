@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { Vibration } from "react-native";
+import { StyleSheet, Vibration } from "react-native";
 import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { RestTimerChip } from "./RestTimerChip";
@@ -24,7 +24,7 @@ describe("rest timer (#339)", () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date("2026-01-01T10:00:00Z"));
-    data = new Map([["gymgate-rest-timer", "1"]]);
+    data = new Map([["gymgate-rest-timer", "1"], ["gymgate-rest-vibration", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     vibrate = jest.spyOn(Vibration, "vibrate").mockImplementation(() => undefined);
   });
@@ -49,6 +49,16 @@ describe("rest timer (#339)", () => {
     await act(async () => { jest.advanceTimersByTime(11_000); });
     expect(screen.queryByTestId("rest-timer")).toBeNull();
     expect(vibrate).toHaveBeenCalledTimes(1);
+  });
+
+  it("the line of the time left starts full, also long after the workout was opened", async () => {
+    await renderThemed(<RestTimerChip workoutId="w1" />);
+    await act(async () => { jest.advanceTimersByTime(600_000); });
+    await act(async () => { startRest("w1"); });
+    const line = () => (StyleSheet.flatten(screen.getByTestId("time-left", { includeHiddenElements: true }).props.style).transform as unknown as { scaleX: number }[])[0]!.scaleX;
+    expect(line()).toBe(1);
+    await act(async () => { jest.advanceTimersByTime(45_000); });
+    expect(line()).toBeCloseTo(0.5, 1);
   });
 
   it("does nothing by default (the setting is off until switched on)", async () => {

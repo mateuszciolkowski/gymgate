@@ -1,5 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { Vibration } from "react-native";
+import { loadRestVibration } from "@/features/settings/progressionStore";
 
 /** Light tap for switches and set saves; success pattern for finishing a workout. Failures (no motor, simulator) are ignored. */
 export const tapHaptic = () =>
@@ -9,12 +10,17 @@ export const successHaptic = () =>
 
 const END_PATTERN = [0, 200, 100, 200];
 
-/** The end of a countdown (rest, timer): the motor pattern plus the success haptic; no sound, which would need an audio module. */
-export const signalEnd = () => {
+/** The motor pattern plus the success haptic; no sound, which would need an audio module. */
+export const vibrateEnd = () => {
   try {
     Vibration.vibrate(END_PATTERN);
   } catch {
     // no vibration motor
   }
   successHaptic();
+};
+
+/** The end of a countdown (rest, timer, timed set): only with "Wibracja na koniec" on (#639). */
+export const signalEnd = () => {
+  if (loadRestVibration()) vibrateEnd();
 };

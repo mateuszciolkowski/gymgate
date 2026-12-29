@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { loadWeightUnit, saveWeightUnit, setUnitsFromHistory } from "@/utils/weightUnitStore";
-import { UnitsSection } from "./UnitsSection";
+import { StatsUnitRow } from "./StatsUnitRow";
 
 beforeEach(() => localStorage.clear());
 afterEach(() => {
@@ -11,15 +11,15 @@ afterEach(() => {
 });
 
 it("the unit of statistics is picked and kept on the device", () => {
-  render(<UnitsSection />);
-  fireEvent.click(screen.getByRole("button", { name: /Statystyki.*Kilogramy/ }));
+  render(<StatsUnitRow />);
+  fireEvent.click(screen.getByRole("button", { name: /statystykach.*Kilogramy/ }));
   fireEvent.click(screen.getByRole("button", { name: "lb" }));
   expect(localStorage.getItem("gymgate-stats-unit")).toBe("lb");
   expect(screen.getByText("Funty (lb)")).toBeTruthy();
 });
 
 it("machines are not listed here: they are switched in the workout (ADR 137)", () => {
-  render(<UnitsSection />);
+  render(<StatsUnitRow />);
   expect(screen.queryByText(/maszyn/)).toBeNull();
 });
 

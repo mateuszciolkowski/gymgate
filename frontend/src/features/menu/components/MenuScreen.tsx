@@ -10,6 +10,10 @@ import { themeLabel } from "./themeOptions";
 import { ThemePicker } from "./ThemePicker";
 import { downloadWorkoutsCsv } from "@/utils/workoutsCsv";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
+import type { SettingsPart } from "@/types/navigation";
+import { useGyms } from "@/utils/gyms";
+import { workoutsWord } from "@/utils/plural";
+import { goalHistory, loadProgressionSettings, loadRestEnabled, loadRestSeconds } from "@/utils/progressionStore";
 import { applyPwaUpdate, checkForPwaUpdate, subscribePwaUpdate, type PwaUpdateCheck } from "@/utils/pwaUpdate";
 
 
@@ -27,7 +31,7 @@ interface MenuScreenProps {
   followSystem: boolean;
   setFollowSystem: (on: boolean) => void;
   onOpenAccount: () => void;
-  onOpenTraining: () => void;
+  onOpenTraining: (part: SettingsPart) => void;
   onOpenKnowledge: () => void;
   onOpenClients: () => void;
   onOpenAdmin: () => void;
@@ -68,6 +72,8 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
     }
   };
 
+  const weeklyGoal = goalHistory(user?.weeklyGoals).at(-1)?.goal ?? 1;
+  const defaultGym = useGyms().find((g) => g.id === user?.defaultGymId);
   const initials = user
     ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase()
     : "?";
@@ -118,16 +124,31 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
         </button>
       )}
 
-      {/* Settings (ADR 054): preferences, the user's data, the app; the account opens from the profile card */}
+      {/* Settings (ADR 139): the training, the app, the coach, the user's data; the account opens from the profile card */}
       <div className="flex flex-col gap-2.5">
-        <SettingsSection title="Trening i wygląd">
+        <SettingsSection title="Trening">
           <SettingsRow
-            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/></svg>}
-            label="Trening"
-            desc="Podpowiedzi, przerwa, cel"
-            onClick={onOpenTraining}
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 14.5 14.5"/><line x1="9" y1="2" x2="15" y2="2"/></svg>}
+            label="Podpowiedzi i przerwa"
+            desc={`Podpowiedzi ${loadProgressionSettings().enabled ? "włączone" : "wyłączone"}, ${loadRestEnabled() ? `przerwa ${loadRestSeconds()} s` : "bez przerwy"}`}
+            onClick={() => onOpenTraining("hints")}
             tour="training"
           />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/></svg>}
+            label="Cel i waga"
+            desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`}
+            onClick={() => onOpenTraining("goal")}
+          />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>}
+            label="Siłownia i jednostki"
+            desc={defaultGym?.name ?? "Bez domyślnej siłowni"}
+            onClick={() => onOpenTraining("gym")}
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Aplikacja">
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>}
             label="Wygląd"
@@ -140,11 +161,20 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
             desc="Krótkie artykuły ze źródłami"
             onClick={onOpenKnowledge}
           />
+          <SettingsRow
+            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
+            label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
+            desc={updateReady ? "Jest nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
+            onClick={onUpdateRow}
+          />
+        </SettingsSection>
+
+        <SettingsSection title="Trener">
+          <CoachRow isOnline={isOnline} />
+          <BecomeCoachRow onOpen={onOpenClients} />
         </SettingsSection>
 
         <SettingsSection title="Twoje dane">
-          <CoachRow isOnline={isOnline} />
-          <BecomeCoachRow onOpen={onOpenClients} />
           <SettingsRow
             icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>}
             label="Pobierz treningi"
@@ -156,15 +186,6 @@ export const MenuScreen = memo(function MenuScreen({ theme, setTheme, followSyst
             label="Pobierz dane od nowa"
             desc="Gdy coś się nie zgadza"
             onClick={() => setAskRefresh(true)}
-          />
-        </SettingsSection>
-
-        <SettingsSection title="Aplikacja">
-          <SettingsRow
-            icon={<svg className="gg-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 21h14"/></svg>}
-            label={updateReady ? "Zainstaluj nową wersję" : "Sprawdź aktualizację"}
-            desc={updateReady ? "Jest nowa wersja aplikacji" : checking ? "Sprawdzanie…" : VERSION_TEXT}
-            onClick={onUpdateRow}
           />
         </SettingsSection>
 

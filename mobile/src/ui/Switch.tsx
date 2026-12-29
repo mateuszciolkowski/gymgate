@@ -1,5 +1,6 @@
 import { useEffect, type ReactNode } from "react";
 import { tapHaptic } from "./haptics";
+import { useGroupedRow } from "./rowGroup";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   interpolateColor,
@@ -52,6 +53,7 @@ export function Switch({
   const activeColor = variant === "admin" ? c.a2 : c.a1;
   const trackOn = variant === "default" ? c.btnBg : activeColor;
 
+  const grouped = useGroupedRow();
   const progress = useSharedValue(checked ? 1 : 0);
   useEffect(() => {
     progress.value = withTiming(checked ? 1 : 0, { duration: 200 });
@@ -96,6 +98,7 @@ export function Switch({
           backgroundColor: checked ? mixHex(activeColor, 0.06, c.surface) : c.surface,
           borderColor: checked ? activeColor : c.border,
         },
+        grouped,
       ]}
     >
       <View style={styles.left}>
@@ -146,8 +149,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
   },
-  left: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12, paddingRight: 12 },
-  icon: { width: 36, height: 36, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+  left: { flex: 1, flexDirection: "row", alignItems: "center", gap: 14, paddingRight: 12 },
+  icon: { width: 38, height: 38, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   texts: { flex: 1 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21, flexShrink: 1 },
