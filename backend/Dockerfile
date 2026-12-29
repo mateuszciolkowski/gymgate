@@ -4,13 +4,15 @@ RUN apk add --no-cache openssl
 
 WORKDIR /app
 
-# Kopiuj wszystkie pliki konfiguracyjne przed npm install
+# Only the package files first: the two layers below are reused until a dependency changes.
 COPY package*.json ./
-COPY tsconfig.json ./
-COPY prisma ./prisma/
 
 # Instaluj dependencies (bez postinstall build)
 RUN npm install --ignore-scripts
+
+# Prisma's engines, in their own cached layer. Prisma's downloader dies on a dropped connection instead of
+# trying again (#632), so the retry is here; the build below then needs no network.
+RUN for i in 1 2 3 4 5; do npm rebuild @prisma/engines && exit 0; echo "Prisma engines: attempt $i failed"; sleep 5; done; exit 1
 
 # Kopiuj resztę kodu
 COPY . .
