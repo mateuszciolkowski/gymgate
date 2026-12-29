@@ -5,7 +5,7 @@ status: accepted
 date: 2026-12-29
 ---
 
-# ADR 129 — Extra Workouts Have Their Own Card on Start: "Na dokładkę"
+# ADR 129 — Extra Workouts Have Their Own Card on Start: "Poza planem"
 
 Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and ADR 098 (nothing is offered after today's workout).
 
@@ -15,7 +15,7 @@ Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and 
 
 ## Decision
 
-1. **A card of its own, "Na dokładkę",** with the line "Poza celem tygodnia", lists the user's plans outside the weekly goal, at most three, each started with one tap. Without such plans there is no card.
+1. **A card of its own, "Poza planem",** with the line "Gdy masz ochotę na coś innego", lists the user's plans outside the weekly goal, at most three, each started with one tap. Without such plans there is no card.
 2. **It stays after today's workout.** It is hidden only during a workout. The main plan is still not offered again the same day.
 3. **An extra workout is not today's training.** A workout outside the goal does not turn Start to "Trening zrobiony" or the plan's day to "Następny", unless it is of the active plan itself.
 4. **Favourites are not extras.** With an active plan they are in "Trenuj", where "Inne treningi" stays as it was. Without one, an extra stands in its card only, not in "Zacznij trening".
@@ -23,7 +23,8 @@ Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and 
 ## Alternatives considered
 
 - Keeping the rows inside the active plan's section: they would still vanish with it.
-- Names "Coś ekstra" and "Dodatkowe": the first says less, the second is already a day of a plan (ADR 070).
+- Names such as "Na dokładkę": they say the main training is already done, but the card is also for a day with only this workout. "Dodatkowe" is already a day of a plan (ADR 070).
+- Saying on the card that it does not count towards the goal: the owner did not want it there; the plan itself still says "poza celem".
 
 ## Consequences
 
@@ -34,7 +35,7 @@ Partly supersedes ADR 125 (point 3 on "Trening zrobiony", point 7 on Start) and 
 
 <!-- PL -->
 
-# ADR 129 — Treningi dodatkowe mają własną kartę na Starcie: „Na dokładkę”
+# ADR 129 — Treningi dodatkowe mają własną kartę na Starcie: „Poza planem”
 
 Częściowo zastępuje ADR 125 (punkt 3 o „Trening zrobiony”, punkt 7 o Starcie) i ADR 098 (po dzisiejszym treningu nic nie jest proponowane).
 
@@ -44,7 +45,7 @@ Częściowo zastępuje ADR 125 (punkt 3 o „Trening zrobiony”, punkt 7 o Star
 
 ## Decyzja
 
-1. **Osobna karta „Na dokładkę”** z linią „Poza celem tygodnia” pokazuje plany użytkownika poza celem tygodnia, najwyżej trzy, każdy zaczynany jednym dotknięciem. Bez takich planów karty nie ma.
+1. **Osobna karta „Poza planem”** z linią „Gdy masz ochotę na coś innego” pokazuje plany użytkownika poza celem tygodnia, najwyżej trzy, każdy zaczynany jednym dotknięciem. Bez takich planów karty nie ma.
 2. **Zostaje po dzisiejszym treningu.** Znika tylko w trakcie treningu. Główny plan dalej nie jest tego dnia proponowany drugi raz.
 3. **Trening dodatkowy to nie dzisiejszy trening.** Trening poza celem nie zmienia Startu na „Trening zrobiony” ani dnia planu na „Następny”, chyba że jest z samego aktywnego planu.
 4. **Ulubione to nie dodatki.** Przy aktywnym planie są w „Trenuj”, gdzie „Inne treningi” zostają jak były. Bez aktywnego planu dodatek stoi tylko w swojej karcie, a nie w „Zacznij trening”.
@@ -52,7 +53,8 @@ Częściowo zastępuje ADR 125 (punkt 3 o „Trening zrobiony”, punkt 7 o Star
 ## Rozważone alternatywy
 
 - Zostawić wiersze w sekcji aktywnego planu: dalej znikałyby razem z nią.
-- Nazwy „Coś ekstra” i „Dodatkowe”: pierwsza mówi mniej, druga to już dzień planu (ADR 070).
+- Nazwy takie jak „Na dokładkę”: mówią, że główny trening jest już zrobiony, a karta jest też na dzień z samym takim treningiem. „Dodatkowe” to już dzień planu (ADR 070).
+- Napis na karcie, że trening nie liczy się do celu: właściciel go tam nie chciał; sam plan dalej ma napis „poza celem”.
 
 ## Konsekwencje
 
