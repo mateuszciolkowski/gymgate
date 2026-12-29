@@ -37,6 +37,7 @@ import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExerc
 import { AdminPanel } from "@/features/admin";
 import { personToReopen, returnsToPanel, VIEW_ENDED, viewedUserId } from "@/utils/viewAs";
 import { useAdminPlace } from "@/utils/adminPlace";
+import { AdminNavigation, type AdminTab } from "@/components/navigation/AdminNavigation";
 import { AdminBar } from "./AdminBar";
 import { ViewBanner } from "./ViewBanner";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
@@ -161,7 +162,7 @@ export function AuthenticatedApp({
   );
   // Screen that opened "add-exercise" — decides where to return and whether to add to the workout.
   const [addExerciseOrigin, setAddExerciseOrigin] = useState<
-    "workout-detail" | "plan-form" | "exercises"
+    "workout-detail" | "plan-form" | "exercises" | "admin"
   >("exercises");
   // Unsaved plan form state, kept here so it survives the trip to "add-exercise".
   const [planDraft, setPlanDraft] = useState<PlanDraft | null>(null);
@@ -173,7 +174,10 @@ export function AuthenticatedApp({
   >(null);
   // The exercise screen opens from Ćwiczenia and from Statystyki; back returns there.
   const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
-  // The plan was opened in the admin panel (ADR 132): its editor goes back there.
+  const [adminTab, setAdminTab] = useState<AdminTab>("people");
+  // A tab chosen while something is open in it goes back to its list.
+  const [adminVisit, setAdminVisit] = useState(0);
+  // The editor was opened in the admin's tools (ADR 132): it goes back there.
   const [fromPanel, setFromPanel] = useState(false);
   const leavePlans = () => {
     if (!fromPanel) {
@@ -223,7 +227,10 @@ export function AuthenticatedApp({
         setSelectedWorkoutId(null);
         return setScreen(activeTab);
       case "add-exercise":
-        return requestLeave(() => setScreen(addExerciseOrigin));
+        return requestLeave(() => {
+          if (addExerciseOrigin === "admin") setFromPanel(false);
+          setScreen(addExerciseOrigin);
+        });
       case "edit-exercise":
         return requestLeave(() => {
           setEditingExercise(null);
@@ -483,13 +490,30 @@ export function AuthenticatedApp({
     setEditingProgramId(null);
     setScreen("plan-form");
   };
+  const inAdmin = screen === "admin" || (fromPanel && (screen === "plan-edit" || screen === "plan-form" || screen === "add-exercise"));
+  /** Another tab of the admin's tools, or null = out of them. */
+  const goAdmin = (tab: AdminTab | null) =>
+    requestLeave(() => {
+      setFromPanel(false);
+      setEditingProgramId(null);
+      setDraftProgramName(null);
+      setEditingPlan(null);
+      setPlanDraft(null);
+      setNewDayOf(null);
+      if (!tab) return setActiveTab("menu");
+      setAdminTab(tab);
+      setAdminVisit((n) => n + 1);
+      setScreen("admin");
+    });
   const inPlanEditor = screen === "plan-edit" || screen === "plan-form";
   const editedPlan = !inPlanEditor ? undefined : editingProgramId ? plans.find((p) => p.programId === editingProgramId) : (editingPlan ?? undefined);
   const readyPlan = editedPlan?.creatorUserId === null ? editedPlan : undefined;
   const sharedExercise = screen === "edit-exercise" && editingExercise && visibleTo(editingExercise, "") ? editingExercise : undefined;
   useAdminPlace(!authUser?.isAdmin ? null : readyPlan
-    ? { path: fromPanel ? "Panel admina › Gotowe plany" : "Plany › Gotowe", name: `plan ${readyPlan.programName ?? readyPlan.name}`, editing: true, forAll: true }
-    : sharedExercise ? { path: "Ćwiczenia › Globalne", name: sharedExercise.name, editing: true, forAll: true } : null);
+    ? { name: `plan ${readyPlan.programName ?? readyPlan.name}`, editing: true, forAll: true }
+    : sharedExercise ? { name: sharedExercise.name, editing: true, forAll: true }
+    : fromPanel && screen === "add-exercise" ? { name: "nowe ćwiczenie", editing: true, doing: "Dodajesz", forAll: true }
+    : fromPanel && inPlanEditor && draftProgramName !== null ? { name: `plan ${draftProgramName}`, editing: true, doing: "Dodajesz", forAll: true } : null);
 
   const renderScreen = () => {
     if (screen === "workout-detail") {
@@ -520,6 +544,7 @@ export function AuthenticatedApp({
       return (
         <AddExerciseScreen
           isAdmin={authUser?.isAdmin}
+          forAll={fromPanel}
           onBack={goBack}
           // A failure propagates so the form stays open with the server's text (DataContext rolls back).
           onAddExercise={async (data) => {
@@ -528,6 +553,12 @@ export function AuthenticatedApp({
               setPendingExerciseAdd(newExercise.id);
             } else if (addExerciseOrigin === "plan-form") {
               setPlanDraft((d) => d && appendExercise(d, newExercise));
+            } else if (addExerciseOrigin === "admin") {
+              // The list opens on the new one.
+              keptState.set("admin.exerciseFilter", "shared");
+              keptState.set("admin.exercises", data.name);
+              setFromPanel(false);
+              showToast("Dodano ćwiczenie");
             }
             setScreen(addExerciseOrigin);
           }}
@@ -598,8 +629,18 @@ export function AuthenticatedApp({
     if (screen === "admin") {
       return (
         <AdminPanel
+          key={adminVisit}
+          tab={adminTab}
           requestLeave={requestLeave}
-          onBack={goBack}
+          onCreatePlan={(name) => {
+            editProgram(crypto.randomUUID(), true);
+            setDraftProgramName(name);
+          }}
+          onAddExercise={() => {
+            setFromPanel(true);
+            setAddExerciseOrigin("admin");
+            setScreen("add-exercise");
+          }}
           onEditPlan={(g) => (g.programId ? editProgram(g.programId, true) : editPlan(g.days[0]!, true))}
           openPersonId={adminPersonId}
           onPersonOpened={() => setAdminPersonId(null)}
@@ -620,6 +661,7 @@ export function AuthenticatedApp({
         <PlanWorkspace
           target={screen === "plan-edit" ? { programId: editingProgramId! } : { planId: editingPlan!.id }}
           draftName={draftProgramName}
+          asReady={fromPanel}
           onBack={goBack}
           onCreated={() => setDraftProgramName(null)}
           onOpenWorkout={(workoutId) =>
@@ -638,6 +680,7 @@ export function AuthenticatedApp({
         <PlanEditScreen
           programId={editingProgramId}
           draftName={draftProgramName}
+          asReady={fromPanel}
           onBack={goBack}
           onCreatePlan={(day) => requestLeave(() => {
             // "+ Dodaj dzień" (ADR 070): a new day of that plan; a draft plan keeps its (renamed) name.
@@ -663,11 +706,12 @@ export function AuthenticatedApp({
           editingPlan={editingPlan}
           initialDraft={planDraft}
           newDayOf={newDayOf}
+          asReady={fromPanel}
           onBack={goBack}
           onSaved={() => {
             // The first day saved makes a new plan a real one (ADR 070).
             setDraftProgramName(null);
-            if (readyPlan) showToast("Zapisano. Zmianę zobaczą wszyscy.");
+            if (readyPlan || fromPanel) showToast("Zapisano. Zmianę zobaczą wszyscy.");
             closePlanForm();
           }}
           onCreateNewExercise={(draft) => {
@@ -808,7 +852,7 @@ export function AuthenticatedApp({
         (
           <>
             <ToastHost />
-            <AdminBar />
+            <AdminBar onExit={inAdmin ? () => goAdmin(null) : undefined} />
             {viewedUserId && <ViewBanner name={authUser?.firstName ?? ""} />}
             {/* In a workout the chip says it already, and the number pad needs the room (#479). */}
             {!isOnline && screen !== "workout-detail" && <ConnectionStatusBanner />}
@@ -826,7 +870,7 @@ export function AuthenticatedApp({
         )
       }
       sidebar={
-        wide && (
+        wide && (inAdmin ? <AdminNavigation side active={adminTab} onChange={goAdmin} /> : (
           <SideNavigation
             activeTab={activeTab}
             onNavigate={changeTab}
@@ -836,7 +880,7 @@ export function AuthenticatedApp({
             synced={isOnline && pendingSyncCount === 0}
             onRunTour={tour.run}
           />
-        )
+        ))
       }
       floatingBar={!wide || inActiveWorkout}
       drawer={
@@ -852,7 +896,7 @@ export function AuthenticatedApp({
         />
       }
       bottomBar={
-        wide || inActiveWorkout ? null : (
+        wide || inActiveWorkout ? null : inAdmin ? <AdminNavigation active={adminTab} onChange={goAdmin} /> : (
         <BottomNavigation
           activeTab={activeTab}
           onTabChange={changeTab}

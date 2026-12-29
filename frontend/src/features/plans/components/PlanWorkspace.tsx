@@ -32,6 +32,8 @@ import { PlanVolumePanel } from "./PlanVolumePanel";
 import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
 
 interface PlanWorkspaceProps {
+  /** A new plan for everybody (ADR 132). */
+  asReady?: boolean;
   /** A plan with days, or a one-day plan. */
   target: { programId: string } | { planId: string };
   /** A new plan still without days (ADR 070): its name; nothing is saved until "Zapisz". */
@@ -57,7 +59,7 @@ const newDay = (name: string): { key: string; draft: PlanDraft } => ({ key: `new
  * The computer planner (ADR 095): the days and what they add up to, the exercises of one day, and the library beside them.
  * Changes of every day wait for one "Zapisz zmiany"; order, "Dodatkowy" and deleting a day are saved at once, as on the phone.
  */
-export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWorkout }: PlanWorkspaceProps) {
+export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCreated, onOpenWorkout }: PlanWorkspaceProps) {
   const { plans, exercises, stats, workouts, createPlan, updatePlan, deletePlan, createPlanVersion, createExercise } = useData();
   const { user, saveExerciseTimed } = useAuth();
   const isAdmin = !!user?.isAdmin;
@@ -65,7 +67,12 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
   const programId = "programId" in target ? target.programId : null;
 
   // An admin's edit of a ready plan (ADR 132).
-  const ready = programId ? plans.find((p) => p.programId === programId && p.creatorUserId === null) : undefined;
+  const readyDay = programId ? plans.find((p) => p.programId === programId && p.creatorUserId === null) : undefined;
+  const ready = asReady || !!readyDay;
+  const freshDay = (dayName: string) => {
+    const day = newDay(dayName);
+    return ready ? { ...day, draft: { ...day.draft, isGlobal: true, audience: readyDay?.audience ?? "UNISEX" } } : day;
+  };
   const own = planTabs(plans, user?.id ?? "")[ready ? "builtin" : "mine"];
   const savedDays = programId
     ? (groupPlanDays(own.filter((p) => p.programId === programId))[0]?.days ?? [])
@@ -77,7 +84,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
   /** Unsaved changes of saved days, by plan id. */
   const [edits, setEdits] = useState<Record<string, PlanDraft>>({});
   /** Days added here; a new plan opens with one, so its first exercise is one click away. */
-  const [added, setAdded] = useState(() => (isNew ? [newDay("Dzień 1")] : []));
+  const [added, setAdded] = useState(() => (isNew ? [freshDay("Dzień 1")] : []));
   const [picked, setPicked] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -221,8 +228,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
     let n = draft ? 2 : days.length + 1;
     const base = draft ? draft.name.trim().slice(0, 36) : "Dzień";
     while (names.has(`${base} ${n}`)) n++;
-    const day = { ...newDay(`${base} ${n}`) };
-    if (ready) day.draft = { ...day.draft, isGlobal: true, audience: ready.audience ?? "UNISEX" };
+    const day = freshDay(`${base} ${n}`);
     if (draft) day.draft = { ...draft, name: day.draft.name, shortName: "" };
     setAdded((all) => [...all, day]);
     setPicked(day.key);
@@ -270,6 +276,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
     return (
       <AddExerciseScreen
         isAdmin={isAdmin}
+        forAll={ready}
         onBack={() => setCreating(false)}
         onAddExercise={async (data) => {
           const exercise = await createExercise(data);

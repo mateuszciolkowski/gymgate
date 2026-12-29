@@ -6,8 +6,6 @@ import { gymAddress, searchGyms } from "@/utils/gymSearch";
 import { showToast } from "@/utils/toast";
 import { Row } from "./Row";
 
-const text = { color: "var(--gg-text)" } as const;
-
 function GymForm({ gym, onClose }: { gym: Gym | null; onClose: () => void }) {
   const [name, setName] = useState(gym?.name ?? "");
   const [street, setStreet] = useState(gym?.street ?? "");
@@ -51,8 +49,8 @@ function GymForm({ gym, onClose }: { gym: Gym | null; onClose: () => void }) {
   );
 }
 
-/** "Gotowe": what everybody sees (ADR 110). Plans have their own list (ADR 132), gyms change here, exercises in their tab. */
-export function Shared({ onOpenPlans }: { onOpenPlans: () => void }) {
+/** "Siłownie": the shared ones (ADR 110). */
+export function Gyms() {
   const gyms = useGyms();
   const [query, setQuery] = useState("");
   /** undefined = closed, null = a new one. */
@@ -61,8 +59,6 @@ export function Shared({ onOpenPlans }: { onOpenPlans: () => void }) {
   const found = searchGyms(gyms.filter((g) => !g.creatorUserId), query, []);
   return (
     <div className="flex flex-col gap-2.5">
-      <Row label="Gotowe plany" desc="Edytuj plany, które widzą wszyscy" onClick={onOpenPlans} />
-      <h2 className="m-0 mt-4 font-barlow font-bold text-[19px]" style={text}>Siłownie</h2>
       <SearchField value={query} onChange={setQuery} placeholder="Nazwa, ulica lub miasto" />
       {found.map((g) => <Row key={g.id} label={g.name} desc={gymAddress(g) || "Bez adresu"} onClick={() => setGym(g)} />)}
       {query.trim() && found.length === 0 && <EmptyState title="Nie ma takiej siłowni" description="Sprawdź pisownię albo ją dodaj." />}

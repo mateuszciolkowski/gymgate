@@ -67,8 +67,8 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, ac
   useViewScroll(editing ? "editor" : "plans", editing ? 1 : 0);
   const person = `${client.firstName} ${client.lastName}`.trim();
   useAdminPlace(role !== "admin" ? null : editing
-    ? { path: `Panel admina › Osoby › ${person}`, name: `plan ${editing.name}`, editing: true }
-    : { path: "Panel admina › Osoby", name: person, editing: false });
+    ? { name: `plan ${editing.name}, ${person}`, editing: true }
+    : { name: person, editing: false });
   const [menuFor, setMenuFor] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [deleting, setDeleting] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [asked, setAsked] = useState<"new" | "mine" | "ready" | "end" | null>(null);

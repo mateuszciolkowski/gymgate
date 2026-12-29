@@ -9,11 +9,12 @@ import { copyName, copyNameError, defaultPlanTab, planTabs, type PlanTab } from 
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
 import { fuzzyMatch } from "@/utils/fuzzyMatch";
-import { activeGroup, dayRowName, dayTitle, groupPlanDays, newProgramError, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
+import { activeGroup, dayRowName, dayTitle, groupPlanDays, planKey, programCopyError, programCopyName, type PlanGroup } from "@/utils/planDays";
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
 import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
 import { copyBuiltInPlan } from "../startFromPlan";
+import { NewPlanModal } from "./NewPlanModal";
 import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -28,40 +29,6 @@ interface PlansScreenProps {
   onEditProgram: (programId: string) => void;
   /** Starts a workout from the plan (or opens the one already in progress). */
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
-}
-
-/** "+ Nowy plan" (ADR 070): only the plan's name; its days are added on "Edytuj plan". */
-function NewPlanModal({ own, onCreate, onClose }: { own: WorkoutPlan[]; onCreate: (name: string) => void; onClose: () => void }) {
-  const [name, setName] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  return (
-    <Modal isOpen onClose={onClose} title="Nowy plan" maxWidth="sm">
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const invalid = newProgramError(name, own);
-          if (invalid) return setError(invalid);
-          onCreate(name.trim());
-        }}
-      >
-        <FormField label="Nazwa planu" error={error}>
-          <TextField
-            value={name}
-            onChange={(e) => {
-              setName(e.target.value);
-              setError(null);
-            }}
-            placeholder="np. FBW"
-            maxLength={60}
-            aria-label="Nazwa planu"
-            autoFocus
-          />
-        </FormField>
-        <Button type="submit" fullWidth>Utwórz</Button>
-      </form>
-    </Modal>
-  );
 }
 
 interface CopyPlanModalProps {

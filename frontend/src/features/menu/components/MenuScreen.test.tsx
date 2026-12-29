@@ -43,13 +43,13 @@ describe("MenuScreen (#208)", () => {
     expect(data.resetLocalCache).toHaveBeenCalledOnce();
   });
 
-  it("shows „Panel admina” only to an admin (ADR 107)", () => {
+  it("shows „Narzędzia administratora” only to an admin (ADR 107)", () => {
     renderMenu();
-    expect(screen.queryByText("Panel admina")).toBeNull();
+    expect(screen.queryByText("Narzędzia administratora")).toBeNull();
     cleanup();
     Object.assign(auth.user, { isAdmin: true });
     renderMenu();
-    fireEvent.click(screen.getByText("Panel admina"));
+    fireEvent.click(screen.getByText("Narzędzia administratora"));
     expect(onOpenAdmin).toHaveBeenCalledOnce();
     Object.assign(auth.user, { isAdmin: false });
   });

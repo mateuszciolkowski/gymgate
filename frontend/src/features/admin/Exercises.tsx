@@ -78,7 +78,7 @@ function ExerciseDetail({ exercise, isDouble, all, requestLeave, onChange, onMer
   useBackLayer(merging, () => setMerging(false), "inner");
   useViewScroll(`admin-exercise-${exercise.id}`, editing ? 1 : merging ? 2 : 0);
 
-  useAdminPlace({ path: "Panel admina › Ćwiczenia", name: exercise.name, editing: editing || merging, doing: merging ? "Scalasz" : undefined, forAll: !exercise.author });
+  useAdminPlace({ name: exercise.name, editing: editing || merging, doing: merging ? "Scalasz" : undefined, forAll: !exercise.author });
 
   const run = async (work: () => Promise<AdminExercise>, done: string) => {
     setBusy(true);
@@ -133,6 +133,8 @@ function ExerciseDetail({ exercise, isDouble, all, requestLeave, onChange, onMer
 
 interface Props {
   frame: (list: ReactNode) => ReactNode;
+  /** "+ Nowe ćwiczenie" for everybody. */
+  onAdd: () => void;
   query: string;
   setQuery: (q: string) => void;
   filter: ExerciseFilter;
@@ -143,7 +145,7 @@ interface Props {
 }
 
 /** "Ćwiczenia": everybody's and shared ones (ADR 122). `frame` puts the panel's header and tabs around the list. */
-export function Exercises({ query, setQuery, filter, setFilter, openId, onOpen, requestLeave, frame }: Props) {
+export function Exercises({ query, setQuery, filter, setFilter, openId, onOpen, requestLeave, frame, onAdd }: Props) {
   const { syncNow } = useData();
   const [list, setList] = useState<AdminExercise[] | null>(null);
   const [error, setError] = useState("");
@@ -187,6 +189,7 @@ export function Exercises({ query, setQuery, filter, setFilter, openId, onOpen, 
   }
   return frame(
     <>
+      <Button variant="secondary" fullWidth className="mb-3" onClick={onAdd}>+ Nowe ćwiczenie dla wszystkich</Button>
       <SearchField value={query} onChange={setQuery} placeholder="Ćwiczenie lub autor" />
       <div className="flex gap-2 flex-wrap my-3">
         {FILTERS.map(([key, label]) => <FilterPill key={key} active={filter === key} pressed={filter === key} onClick={() => setFilter(filter === key ? null : key)}>{label}</FilterPill>)}

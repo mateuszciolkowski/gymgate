@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { EmptyState, ScreenHeader, SearchField } from "@/components/ui";
+import type { AdminTab } from "@/components/navigation/AdminNavigation";
 import { useKeptState } from "@/hooks/useKeptState";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useViewScroll } from "@/hooks/useViewScroll";
@@ -11,13 +12,12 @@ import { workoutsWord } from "@/utils/plural";
 import { ClientScreen } from "@/features/coach/ClientScreen";
 import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
 import { Exercises, type ExerciseFilter } from "./Exercises";
+import { Gyms } from "./Gyms";
 import { Failed } from "./Failed";
 import { PersonAccount } from "./PersonAccount";
 import { ReadyPlans } from "./ReadyPlans";
-import { Shared } from "./Shared";
-import { Tabs } from "./Tabs";
 
-const TABS = [["people", "Osoby"], ["exercises", "Ćwiczenia"], ["shared", "Gotowe"], ["log", "Dziennik"]] as const;
+const TITLES: Record<AdminTab, string> = { people: "Osoby", exercises: "Ćwiczenia", plans: "Gotowe plany", gyms: "Siłownie", log: "Dziennik" };
 const SEARCH_DELAY = 300;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
@@ -121,23 +121,22 @@ function Log() {
   );
 }
 
-/** "Panel admina" (ADR 107), find a person, look at their workouts and change their plans (ADR 108) and account, and look after what everybody sees (ADR 110), exercises included (ADR 122). PWA only. */
+/** The screens of "Narzędzia administratora" (ADR 107, 132): find a person, look at their workouts and change their plans (ADR 108) and account, and look after what everybody sees (ADR 110), exercises included (ADR 122). PWA only. */
 interface Props {
   requestLeave: (action: () => void) => void;
-  onBack: () => void;
+  tab: AdminTab;
   /** Opens a ready plan's editor; its way back leads here. */
   onEditPlan: (plan: PlanGroup<WorkoutPlan>) => void;
+  onCreatePlan: (name: string) => void;
+  onAddExercise: () => void;
   /** The person to open at once, after "Zobacz jak ta osoba". */
   openPersonId?: string | null;
   onPersonOpened?: () => void;
 }
 
-export function AdminPanel({ requestLeave, onBack, onEditPlan, openPersonId, onPersonOpened }: Props) {
-  const [tab, setTab] = useKeptState<(typeof TABS)[number][0]>("admin.tab", "people");
+export function AdminPanel({ tab, requestLeave, onEditPlan, onCreatePlan, onAddExercise, openPersonId, onPersonOpened }: Props) {
   const [query, setQuery] = useKeptState("admin.people", "");
   const [person, setPerson] = useState<AdminUser | null>(null);
-  // Kept, so a plan's editor comes back to the list.
-  const [plansOpen, setPlansOpen] = useKeptState("admin.plansOpen", false);
   const [returned, setReturned] = useState(false);
   const [exerciseQuery, setExerciseQuery] = useKeptState("admin.exercises", "");
   const [exerciseFilter, setExerciseFilter] = useKeptState<ExerciseFilter>("admin.exerciseFilter", "users");
@@ -160,9 +159,7 @@ export function AdminPanel({ requestLeave, onBack, onEditPlan, openPersonId, onP
     setExerciseId(null);
   };
   useBackLayer(person !== null || exerciseId !== null, close, "inner");
-  const closePlans = () => setPlansOpen(false);
-  useBackLayer(plansOpen && !person, closePlans, "inner");
-  useViewScroll(person ? `admin-${person.userId}` : exerciseId ? `admin-${exerciseId}` : plansOpen ? "admin-plans" : "admin", person || exerciseId || plansOpen ? 1 : 0);
+  useViewScroll(person ? `admin-${person.userId}` : exerciseId ? `admin-${exerciseId}` : `admin-${tab}`, person || exerciseId ? 1 : 0);
 
   if (person) {
     const { userId, firstName, lastName, email } = person;
@@ -179,11 +176,9 @@ export function AdminPanel({ requestLeave, onBack, onEditPlan, openPersonId, onP
       />
     );
   }
-  if (plansOpen) return <ReadyPlans onEditPlan={onEditPlan} onBack={closePlans} />;
   const frame = (content: ReactNode) => (
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
-      <ScreenHeader title="Panel admina" onBack={onBack} />
-      <Tabs label="Widok panelu" options={TABS} value={tab} onChange={setTab} />
+      <ScreenHeader title={TITLES[tab]} />
       {content}
     </div>
   );
@@ -198,8 +193,11 @@ export function AdminPanel({ requestLeave, onBack, onEditPlan, openPersonId, onP
         onOpen={setExerciseId}
         requestLeave={requestLeave}
         frame={frame}
+        onAdd={onAddExercise}
       />
     );
   }
-  return frame(tab === "people" ? <People query={query} setQuery={setQuery} onOpen={setPerson} /> : tab === "shared" ? <Shared onOpenPlans={() => setPlansOpen(true)} /> : <Log />);
+  if (tab === "people") return frame(<People query={query} setQuery={setQuery} onOpen={setPerson} />);
+  if (tab === "plans") return frame(<ReadyPlans onEditPlan={onEditPlan} onCreatePlan={onCreatePlan} />);
+  return frame(tab === "gyms" ? <Gyms /> : <Log />);
 }

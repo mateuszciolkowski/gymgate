@@ -1,5 +1,5 @@
 ---
-paths: [frontend/src/features/admin/**, frontend/src/components/app/AdminBar.tsx, frontend/src/utils/adminPlace.ts, frontend/src/features/plans/components/PlanEditScreen.tsx, frontend/src/features/plans/components/PlanWorkspace.tsx]
+paths: [frontend/src/features/admin/**, frontend/src/components/app/AdminBar.tsx, frontend/src/components/navigation/AdminNavigation.tsx, frontend/src/utils/adminPlace.ts, frontend/src/features/plans/components/PlanEditScreen.tsx, frontend/src/features/plans/components/PlanWorkspace.tsx]
 owner: "@mateuszciolkowski"
 status: accepted
 date: 2026-12-29
@@ -15,20 +15,22 @@ The owner got lost in the panel: "Gotowe plany" threw them out to the "Plany" ta
 
 ## Decision
 
-1. **One bar over the admin's screens** (`AdminBar`): the path, "Oglądasz" or "Edytujesz" with the name, "Zmianę zobaczą wszyscy" for shared content, and "Bez zmian", "Niezapisane zmiany" or, for a kept draft, "Niewysłane zmiany". Editing has its own colour, but the words carry the meaning. The panel's first screen has no bar: its title and tabs say it.
-2. The open screen says where it is (`useAdminPlace`); unsaved changes come from the leave guard every form already uses, so the bar cannot disagree with the question asked on leaving.
-3. The bar also shows when an admin edits a ready plan or a shared exercise outside the panel: the change reaches everybody there too.
-4. **Ready plans have a list in the panel.** A plan opens whole in the usual editor, and going back leads to that list. A ready plan cannot be deleted whole there, and a new day of it is ready too.
-5. The end of a view as a person leads back to that person's "Konto". Tabs, filters and searches of the panel are kept until logout.
+1. **"Narzędzia administratora" is a place of its own inside the PWA.** While it is open, its menu (Osoby, Ćwiczenia, Plany, Siłownie, Dziennik) stands where the app's menu does, on a phone and on a computer, and a bar on top has "Wyjdź". Everything the admin edits opens inside it, in the editors that already exist.
+2. The bar (`AdminBar`) says "Oglądasz", "Edytujesz" or "Dodajesz" with the name, "Zmianę zobaczą wszyscy" for shared content, and "Bez zmian", "Niezapisane zmiany" or, for a kept draft, "Niewysłane zmiany". Editing has its own colour, but the words carry the meaning. It also shows, without the menu, when an admin edits shared content from the app's own screens.
+3. The open screen says what it shows (`useAdminPlace`); unsaved changes come from the leave guard every form already uses, so the bar cannot disagree with the question asked on leaving.
+4. **Plany** lists the ready plans. A plan opens whole, a new one can be added, and a new day is for everybody too. A ready plan cannot be deleted whole there. **Ćwiczenia** can add one for everybody.
+5. The end of a view as a person leads back to that person's "Konto". Filters and searches are kept until logout.
 
 ## Alternatives considered
 
 - A separate editor of ready plans: a second place to keep right.
+- Only a bar with the path over the old panel: the app's menu still led out of it.
+- Editing only on the app's own screens: the owner wants everything in one place.
 - Only a different title on each screen: it scrolls away, and does not say whether something is unsaved.
 
 ## Consequences
 
-- A new admin screen calls `useAdminPlace`, otherwise it has no bar.
+- A new admin screen calls `useAdminPlace`, otherwise the bar does not name it.
 - The panel is in the PWA only, so the app does not change.
 - **Guardrail:** `adminPanel.test.tsx`, `AuthenticatedApp.test.tsx` (the way back), `PlanEditScreen.test.tsx` and `PlanWorkspace.test.tsx` (names and new days of ready plans).
 
@@ -44,19 +46,21 @@ Właściciel gubił się w panelu: „Gotowe plany” wyrzucały go do zakładki
 
 ## Decyzja
 
-1. **Jeden pasek nad ekranami admina** (`AdminBar`): ścieżka, „Oglądasz” albo „Edytujesz” z nazwą, „Zmianę zobaczą wszyscy” przy wspólnych treściach oraz „Bez zmian”, „Niezapisane zmiany” albo, przy zachowanym szkicu, „Niewysłane zmiany”. Edycja ma własny kolor, ale znaczenie niosą słowa. Pierwszy ekran panelu nie ma paska: mówią to tytuł i zakładki.
-2. Otwarty ekran sam mówi, gdzie jest (`useAdminPlace`); niezapisane zmiany pochodzą z tego samego strażnika wyjścia, którego używa każdy formularz, więc pasek nie rozminie się z pytaniem przy wychodzeniu.
-3. Pasek widać też, gdy admin edytuje gotowy plan albo wspólne ćwiczenie poza panelem: tam zmiana również trafia do wszystkich.
-4. **Gotowe plany mają listę w panelu.** Plan otwiera się w całości w zwykłym edytorze, a powrót prowadzi do tej listy. Gotowego planu nie da się tam usunąć w całości, a jego nowy dzień też jest gotowy.
-5. Koniec podglądu wraca do „Konta” tej osoby. Zakładki, filtry i wyszukiwania panelu są pamiętane do wylogowania.
+1. **„Narzędzia administratora” to osobne miejsce w PWA.** Gdy są otwarte, ich menu (Osoby, Ćwiczenia, Plany, Siłownie, Dziennik) stoi tam, gdzie menu aplikacji, na telefonie i na komputerze, a pasek na górze ma „Wyjdź”. Wszystko, co admin edytuje, otwiera się w środku, w edytorach, które już są.
+2. Pasek (`AdminBar`) mówi „Oglądasz”, „Edytujesz” albo „Dodajesz” z nazwą, „Zmianę zobaczą wszyscy” przy wspólnych treściach oraz „Bez zmian”, „Niezapisane zmiany” albo, przy zachowanym szkicu, „Niewysłane zmiany”. Edycja ma własny kolor, ale znaczenie niosą słowa. Pasek, bez menu, widać też, gdy admin edytuje wspólną treść ze zwykłych ekranów aplikacji.
+3. Otwarty ekran sam mówi, co pokazuje (`useAdminPlace`); niezapisane zmiany pochodzą z tego samego strażnika wyjścia, którego używa każdy formularz, więc pasek nie rozminie się z pytaniem przy wychodzeniu.
+4. **Plany** to lista gotowych planów. Plan otwiera się w całości, można dodać nowy, a nowy dzień też jest dla wszystkich. Gotowego planu nie da się tam usunąć w całości. W **Ćwiczeniach** można dodać ćwiczenie dla wszystkich.
+5. Koniec podglądu wraca do „Konta” tej osoby. Filtry i wyszukiwania są pamiętane do wylogowania.
 
 ## Rozważane alternatywy
 
 - Osobny edytor gotowych planów: drugie miejsce do pilnowania.
+- Sam pasek ze ścieżką nad dawnym panelem: menu aplikacji dalej z niego wyprowadzało.
+- Edycja tylko na zwykłych ekranach aplikacji: właściciel chce mieć wszystko w jednym miejscu.
 - Tylko inny tytuł na każdym ekranie: odjeżdża przy przewijaniu i nie mówi, czy coś czeka na zapis.
 
 ## Konsekwencje
 
-- Nowy ekran admina woła `useAdminPlace`, inaczej nie ma paska.
+- Nowy ekran admina woła `useAdminPlace`, inaczej pasek go nie nazwie.
 - Panel jest tylko w PWA, więc apka się nie zmienia.
 - **Zabezpieczenie:** `adminPanel.test.tsx`, `AuthenticatedApp.test.tsx` (droga powrotna), `PlanEditScreen.test.tsx` i `PlanWorkspace.test.tsx` (nazwy i nowe dni gotowych planów).

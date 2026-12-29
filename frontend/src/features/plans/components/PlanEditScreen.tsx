@@ -16,6 +16,8 @@ import { NewVersionConfirm } from "./NewVersionConfirm";
 import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
 
 interface PlanEditScreenProps {
+  /** A new plan for everybody (ADR 132). */
+  asReady?: boolean;
   programId: string;
   /** A new plan still without days (ADR 070): its name; nothing is saved until its first day is. */
   draftName?: string | null;
@@ -90,11 +92,11 @@ function DayRow({ day, handle, onEdit, onDelete, onToggleOptional }: { day: Work
 }
 
 /** "Edytuj plan" (ADR 068): a plan with days' name, its days' order, and each day edited on its own. */
-export function PlanEditScreen({ programId, draftName, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
+export function PlanEditScreen({ programId, draftName, asReady = false, onBack, onEditPlan, onCreatePlan }: PlanEditScreenProps) {
   const { plans: allPlans, deletePlan, createPlanVersion, updatePlan } = useData();
   const { user } = useAuth();
   // An admin's edit of a ready plan (ADR 132).
-  const ready = allPlans.some((p) => p.programId === programId && p.creatorUserId === null);
+  const ready = asReady || allPlans.some((p) => p.programId === programId && p.creatorUserId === null);
   const own = planTabs(allPlans, user?.id ?? "")[ready ? "builtin" : "mine"];
   const saved = groupPlanDays(own.filter((p) => p.programId === programId))[0] ?? null;
   // A new plan without days yet (ADR 070) shows as an empty plan; renaming it only changes the name kept here.

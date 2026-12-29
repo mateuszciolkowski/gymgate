@@ -23,6 +23,8 @@ import { useFormDirty } from "@/hooks/useFormDirty";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface PlanFormScreenProps {
+  /** A new day of a plan for everybody (ADR 132). */
+  asReady?: boolean;
   editingPlan?: WorkoutPlan | null;
   /** Unsaved state to restore (e.g. after returning from "add exercise"); wins over editingPlan. */
   initialDraft?: PlanDraft | null;
@@ -37,6 +39,7 @@ interface PlanFormScreenProps {
 }
 
 export const PlanFormScreen = memo(function PlanFormScreen({
+  asReady = false,
   editingPlan,
   initialDraft,
   onBack,
@@ -57,7 +60,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   // A new day of a ready plan is ready too, for the same people (ADR 132).
   const [blank] = useState(() => {
     const ready = newDayOf && plans.find((p) => p.programId === newDayOf.programId && p.creatorUserId === null);
-    return ready ? { ...draftFromPlan(null), isGlobal: true, audience: ready.audience ?? "UNISEX" } : draftFromPlan(editingPlan);
+    return newDayOf && (asReady || ready) ? { ...draftFromPlan(null), isGlobal: true, audience: (ready || undefined)?.audience ?? "UNISEX" } : draftFromPlan(editingPlan);
   });
   const [initial] = useState(() => initialDraft ?? blank);
   const [name, setName] = useState(initial.name);

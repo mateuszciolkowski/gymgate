@@ -356,29 +356,62 @@ describe("the browser's back (ADR 077)", () => {
   });
 });
 
-describe("a ready plan opened in the admin panel (ADR 132)", () => {
+describe("Narzędzia administratora (ADR 132)", () => {
+  const bar = () => screen.getByTestId("admin-bar").textContent;
   const ready = { id: "d1", name: "FBW - A", programId: "p1", programName: "FBW", creatorUserId: null };
   afterEach(() => {
     data.plans = [];
     auth.user = { id: "u1", isAdmin: false };
   });
 
-  it("says that everybody sees the change and goes back to the panel, from a day too", () => {
+  it("has its own menu and bar, also in a plan's editor, and goes back to its list", () => {
     auth.user = { id: "u1", isAdmin: true };
     data.plans = [ready];
     render(<App tab="menu" />);
     act(() => void props.menu.onOpenAdmin());
-    expect(screen.queryByTestId("admin-bar")).toBeNull();
+    expect(screen.queryByTestId("tabs")).toBeNull();
+    expect(bar()).toBe("Narzędzia administratoraWyjdź");
+    fireEvent.click(screen.getByRole("button", { name: "Plany" }));
+    expect(props.admin.tab).toBe("plans");
     act(() => void props.admin.onEditPlan({ programId: "p1", days: [ready] } as never));
-    expect(screen.getByTestId("admin-bar").textContent).toBe("Panel admina › Gotowe planyEdytujesz: plan FBWZmianę zobaczą wszyscyBez zmian");
+    expect(bar()).toBe("Narzędzia administratoraWyjdźEdytujesz: plan FBWBez zmianZmianę zobaczą wszyscy");
     act(() => void props["plan-edit"].onEditPlan(ready as never));
     expect(screen.getByTestId("plan-form")).toBeTruthy();
+    expect(screen.queryByTestId("tabs")).toBeNull();
     act(() => void props["plan-form"].onSaved());
-    expect(screen.getByTestId("plan-edit")).toBeTruthy();
     act(() => void props["plan-edit"].onBack());
+    expect(props.admin.tab).toBe("plans");
     expect(screen.getByTestId("admin")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Wyjdź" }));
     expect(screen.getByTestId("tabs").textContent).toBe("menu");
     expect(screen.queryByTestId("admin-bar")).toBeNull();
+  });
+
+  it("adds a plan and an exercise for everybody without leaving", async () => {
+    auth.user = { id: "u1", isAdmin: true };
+    data.createExercise.mockResolvedValue({ id: "n" });
+    render(<App tab="menu" />);
+    act(() => void props.menu.onOpenAdmin());
+    act(() => void props.admin.onCreatePlan("Push pull" as never));
+    expect(props["plan-edit"]).toMatchObject({ asReady: true, draftName: "Push pull" });
+    fireEvent.click(screen.getByRole("button", { name: "Ćwiczenia" }));
+    expect(props.admin.tab).toBe("exercises");
+    act(() => void props.admin.onAddExercise());
+    expect(props["add-exercise"].forAll).toBe(true);
+    await act(async () => void (await props["add-exercise"].onAddExercise({ name: "Superman" } as never)));
+    expect(screen.getByTestId("admin")).toBeTruthy();
+  });
+
+  it("asks before another tab drops what is not saved", () => {
+    auth.user = { id: "u1", isAdmin: true };
+    render(<App tab="menu" />);
+    act(() => void props.menu.onOpenAdmin());
+    const form = Symbol("form");
+    act(() => setFormDirty(form, true));
+    fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    expect(props.admin.tab).toBe("people");
+    act(() => setFormDirty(form, false));
   });
 
   it("the same plan opened from Plany goes back to Plany", () => {
@@ -386,7 +419,8 @@ describe("a ready plan opened in the admin panel (ADR 132)", () => {
     data.plans = [ready];
     render(<App tab="plans" />);
     act(() => void props.plans.onEditPlan(ready as never));
-    expect(screen.getByTestId("admin-bar").textContent).toContain("Plany › Gotowe");
+    expect(bar()).toContain("Zmieniasz jako administrator");
+    expect(screen.getByTestId("tabs")).toBeTruthy();
     act(() => void props["plan-form"].onBack());
     expect(screen.getByTestId("plans")).toBeTruthy();
   });
