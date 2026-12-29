@@ -10,7 +10,7 @@ const user = { weeklyGoals: [] };
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user }) }));
 
 /** jsdom has no Web Animations: every call is written down and ends when the test says so. */
-const animate = vi.fn((..._args: unknown[]) => ({ finished: Promise.resolve(), cancel: vi.fn() }));
+const animate = vi.fn<(...args: unknown[]) => { finished: Promise<void>; cancel: () => void }>(() => ({ finished: Promise.resolve(), cancel: vi.fn() }));
 let reduced = false;
 beforeEach(() => {
   reduced = false;
