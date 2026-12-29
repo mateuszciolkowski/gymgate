@@ -235,7 +235,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1\sćwiczenie/);
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull", "Ulubiony"]);
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull"]);
     expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("article-card"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
@@ -245,24 +245,46 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
   });
 
-  it("'Inne treningi' under the plan: outside the goal first, then favourites, quiet rows; without such plans nothing (ADR 125)", () => {
+  it("'Na dokładkę' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", () => {
     auth.activePlanKey = "g";
-    data.plans = [...data.plans, { ...plan("abs", "Brzuch", false), outsideGoal: true }, plan("other", "Zwykły", false)];
+    data.plans = [...data.plans, { ...plan("abs", "Brzuch", false), outsideGoal: true }];
     const p = renderHome();
-    const section = within(screen.getByTestId("other-workouts"));
-    expect(section.getAllByRole("button").map((b) => b.textContent)).toEqual(["Brzuchpoza celem1 ćw.", "Ulubiony1 ćw."]);
-    fireEvent.click(section.getByText("Brzuch"));
+    const card = within(screen.getByTestId("extra-workouts"));
+    expect(screen.getByTestId("extra-workouts").textContent).toMatch(/^Na dokładkęPoza celem tygodnia/);
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Brzuch1 ćw."]);
+    expect(within(screen.getByTestId("active-plan")).queryByText("Brzuch")).toBeNull();
+    fireEvent.click(card.getByText("Brzuch"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "abs" }));
     cleanup();
-    data.plans = [day("a", "Push", 0), plan("other", "Zwykły", false)];
+    data.plans = data.plans.slice(0, -1);
     renderHome();
-    expect(screen.queryByTestId("other-workouts")).toBeNull();
+    expect(screen.queryByTestId("extra-workouts")).toBeNull();
+  });
+
+  it("an extra stays after the main training, does not hide it when done first, and waits during a workout (ADR 129)", () => {
+    auth.activePlanKey = "g";
+    const now = new Date().toISOString();
+    const before = data.workouts;
+    data.plans = [...data.plans, { ...plan("abs", "Brzuch", true), outsideGoal: true }];
+    data.workouts = [done("a", now), ...before];
+    renderHome();
+    expect([!!screen.getByTestId("done-today"), !!screen.getByTestId("extra-workouts")]).toEqual([true, true]);
     cleanup();
-    // Without an active plan Start stays as it was.
-    auth.activePlanKey = null;
-    data.plans = [plan("fav", "Ulubiony", true)];
+    data.workouts = [{ ...done("abs", now), outsideGoal: true }, ...before];
     renderHome();
-    expect([screen.queryByTestId("other-workouts"), !!screen.getByTestId("quick-start")]).toEqual([null, true]);
+    expect(screen.queryByTestId("done-today")).toBeNull();
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dziś/);
+    cleanup();
+    data.workouts = [{ ...done("a", now), id: "draft", status: "DRAFT" }, ...before];
+    renderHome();
+    expect(screen.queryByTestId("extra-workouts")).toBeNull();
+    cleanup();
+    // Without an active plan a favourite extra stands in its card only.
+    auth.activePlanKey = null;
+    data.workouts = before;
+    renderHome();
+    expect(within(screen.getByTestId("quick-start")).queryByText("Brzuch")).toBeNull();
+    expect(within(screen.getByTestId("extra-workouts")).getByText("Brzuch")).toBeTruthy();
   });
 
   it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", () => {

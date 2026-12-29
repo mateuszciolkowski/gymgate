@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { WorkoutPlan } from "@/domain/types";
-import { fonts, useTheme } from "@/theme";
+import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { Icon } from "@/ui";
 
 interface OtherWorkoutsProps {
@@ -12,7 +12,7 @@ interface OtherWorkoutsProps {
   onStart: (plan: WorkoutPlan) => void;
 }
 
-/** "Inne treningi" (ADR 125): the quiet rows under the active plan, the same on Start and in "Nowy trening". Nothing without such plans. */
+/** "Inne treningi" (ADR 125): the quiet rows under the active plan in "Nowy trening". Nothing without such plans. */
 export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }: OtherWorkoutsProps) {
   const { theme } = useTheme();
   if (rows.length === 0) return null;
@@ -22,6 +22,24 @@ export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }:
       {rows.map(({ day, name, sub }) => (
         <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={disabled} onPress={() => onStart(day)} />
       ))}
+    </View>
+  );
+}
+
+/** "Na dokładkę" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
+export function ExtraWorkouts({ rows, testIDPrefix, onStart }: OtherWorkoutsProps) {
+  const { theme, display } = useTheme();
+  const c = theme.colors;
+  if (rows.length === 0) return null;
+  return (
+    <View testID="extra-workouts" style={[styles.extra, { backgroundColor: c.surface, borderColor: c.border }]}>
+      <Text accessibilityRole="header" style={[styles.extraTitle, display(800, true), { color: c.text }]}>Na dokładkę</Text>
+      <Text style={[styles.extraNote, { color: c.textMuted }]}>Poza celem tygodnia</Text>
+      <View style={styles.rows}>
+        {rows.map(({ day, name, sub }) => (
+          <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={false} onPress={() => onStart(day)} />
+        ))}
+      </View>
     </View>
   );
 }
@@ -64,6 +82,9 @@ export function StartRow({ testID, label, subLabel, detail, favorite, disabled, 
 const styles = StyleSheet.create({
   rows: { gap: 8 },
   heading: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  extra: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 24 },
+  extraTitle: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 23 },
+  extraNote: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginTop: 2, marginBottom: 12 },
   flex: { flex: 1 },
   row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },

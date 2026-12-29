@@ -9,9 +9,9 @@ import { exercisesWord } from "@/domain/formatters";
 import { formatNumber } from "@/domain/numberFormat";
 import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
-import { otherWorkouts } from "@/domain/planShelf";
+import { extraWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
-import { localDayString, planLabel, trainedToday } from "@/domain/workoutDates";
+import { localDayString, mainWorkouts, planLabel, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
@@ -27,13 +27,13 @@ import { LiftedFact } from "./LiftedFact";
 import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
-import { OtherWorkouts } from "./OtherWorkouts";
+import { ExtraWorkouts } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then the weight
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then "Na dokładkę" (ADR 129), the weight
  * entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
@@ -52,11 +52,11 @@ export function HomeScreen() {
   const today = localDayString(new Date());
   const tracking = loadWeightTracking(weights.length > 0);
   const draft = workouts.find((w) => w.status === "DRAFT");
-  const quick = useMemo(() => quickStartPlans(plans, workouts, userId), [plans, workouts, userId]);
+  const quick = useMemo(() => quickStartPlans(plans.filter((p) => !p.outsideGoal), workouts, userId), [plans, workouts, userId]);
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
   const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
-  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
+  const extraRows = useMemo(() => extraWorkouts(ownPlans, active?.key ?? null, workouts), [ownPlans, active, workouts]);
   // An answer kept on the device changes what Start shows.
   const [, flagSaved] = useReducer((n: number) => n + 1, 0);
   const skipKey = planMatchSkipKey(userId);
@@ -133,7 +133,7 @@ export function HomeScreen() {
           </View>
           <ActiveCard workout={draft} onPress={open} />
         </View>
-      ) : trainedToday(workouts) ? (
+      ) : trainedToday(mainWorkouts(workouts, active?.days ?? [])) ? (
         <View testID="done-today" style={[styles.section, styles.done, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.label, { color: c.textSub }]}>Dziś</Text>
           <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
@@ -149,9 +149,8 @@ export function HomeScreen() {
           />
         </View>
       ) : active ? (
-        <View style={[styles.section, styles.activePlan]} testID="home-active-plan">
+        <View style={styles.section} testID="home-active-plan">
           <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
-          <OtherWorkouts rows={otherRows} testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
       ) : ownPlans.length === 0 ? (
         loadDeviceFlag(skipKey) ? null : <View style={styles.section}>
@@ -177,6 +176,8 @@ export function HomeScreen() {
           ) : null}
         </View>
       )}
+
+      {draft ? null : <ExtraWorkouts rows={extraRows} testIDPrefix="quick-plan" onStart={startPlan} />}
 
       {tracking && !weights.some((e) => e.date === today) ? (
         <Pressable
@@ -227,7 +228,6 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75, marginBottom: 16 },
   section: { marginBottom: 24 },
-  activePlan: { gap: 16 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   labelQuiet: { fontFamily: fonts.dmSans[400] },

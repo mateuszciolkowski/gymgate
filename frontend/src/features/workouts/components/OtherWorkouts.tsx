@@ -7,7 +7,7 @@ interface OtherWorkoutsProps {
   onStart: (plan: WorkoutPlan) => void;
 }
 
-/** "Inne treningi" (ADR 125): the quiet rows under the active plan, the same on Start and in "Nowy trening". Nothing without such plans. */
+/** "Inne treningi" (ADR 125): the quiet rows under the active plan in "Nowy trening". Nothing without such plans. */
 export function OtherWorkouts({ rows, disabled = false, onStart }: OtherWorkoutsProps) {
   if (rows.length === 0) return null;
   return (
@@ -17,6 +17,22 @@ export function OtherWorkouts({ rows, disabled = false, onStart }: OtherWorkouts
         <StartRow key={day.id} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={disabled} onClick={() => onStart(day)} />
       ))}
     </div>
+  );
+}
+
+/** "Na dokładkę" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
+export function ExtraWorkouts({ rows, onStart }: OtherWorkoutsProps) {
+  if (rows.length === 0) return null;
+  return (
+    <section className="gg-card gg-look-card p-4 mb-6" data-testid="extra-workouts">
+      <h2 className="font-barlow font-extrabold text-[18px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>Na dokładkę</h2>
+      <p className="text-[13px] m-0 mt-0.5 mb-3" style={{ color: "var(--gg-text-muted)" }}>Poza celem tygodnia</p>
+      <div className="flex flex-col gap-2">
+        {rows.map(({ day, name, sub }) => (
+          <StartRow key={day.id} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={false} onClick={() => onStart(day)} />
+        ))}
+      </div>
+    </section>
   );
 }
 

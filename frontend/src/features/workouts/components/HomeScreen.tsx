@@ -14,12 +14,12 @@ import { setupDue, setupStorageKey } from "@/utils/firstSetup";
 import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
-import { otherWorkouts } from "@/utils/planShelf";
-import { planLabel, trainedToday } from "@/utils/workoutDates";
+import { extraWorkouts } from "@/utils/planShelf";
+import { mainWorkouts, planLabel, trainedToday } from "@/utils/workoutDates";
 import { FirstSetupCard } from "./FirstSetupCard";
 import { planMatchSkipKey } from "@/utils/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
-import { OtherWorkouts } from "./OtherWorkouts";
+import { ExtraWorkouts } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 
@@ -69,7 +69,7 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
- * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then the
+ * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then "Na dokładkę" (ADR 129), the
  * weight entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). The app's HomeScreen shows the same.
  */
 export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, coachNews }: HomeScreenProps) {
@@ -82,7 +82,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const tracking = loadWeightTracking(weightLog.length > 0);
   const lastKg = weightOn(weightLog, today)?.kg ?? null;
   const draft = workouts.find((w) => w.status === "DRAFT");
-  const quick = useMemo(() => quickStartPlans(plans, workouts, user?.id), [plans, workouts, user?.id]);
+  const quick = useMemo(() => quickStartPlans(plans.filter((p) => !p.outsideGoal), workouts, user?.id), [plans, workouts, user?.id]);
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === user?.id), [plans, user?.id]);
   // The plan is saved day by day: the survey stays until all of it is there, also after a failure, so it can be tried again.
   const [choosing, setChoosing] = useState<"saving" | "failed" | null>(null);
@@ -94,7 +94,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     () => activeGroup(ownPlans, user?.activePlanKey),
     [ownPlans, user?.activePlanKey],
   );
-  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
+  const extraRows = useMemo(() => extraWorkouts(ownPlans, active?.key ?? null, workouts), [ownPlans, active, workouts]);
   // An answer kept on the device changes what Start shows.
   const [, flagSaved] = useReducer((n: number) => n + 1, 0);
   const skipKey = planMatchSkipKey(user?.id ?? "");
@@ -132,7 +132,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           </div>
           <DraftWorkoutCard workout={draft} onClick={() => onSelectWorkout(draft.id)} />
         </section>
-      ) : trainedToday(workouts) ? (
+      ) : trainedToday(mainWorkouts(workouts, active?.days ?? [])) ? (
         <section className="gg-card gg-look-card p-4 mb-6" data-testid="done-today">
           <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>Dziś</div>
           <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>
@@ -154,9 +154,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           />
         </div>
       ) : active && !choosing ? (
-        <section className="mb-6 flex flex-col gap-4" data-testid="active-plan">
+        <section className="mb-6" data-testid="active-plan">
           <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
-          <OtherWorkouts rows={otherRows} onStart={onStartPlan} />
         </section>
       ) : ownPlans.length === 0 || choosing ? (
         !loadDeviceFlag(skipKey) && <div className="mb-6">
@@ -189,6 +188,8 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           )}
         </>
       )}
+
+      {!draft && !choosing && <ExtraWorkouts rows={extraRows} onStart={onStartPlan} />}
 
       </div>
 

@@ -1,5 +1,5 @@
 {
-  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098).",
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts outside the weekly goal, unless they are of the active plan (ADR 129).",
   "localDay": [
     {
       "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC",
@@ -145,6 +145,11 @@
       "plan": null,
       "expected": ""
     }
+  ],
+  "mainWorkouts": [
+    { "name": "an extra does not count as today's training, a workout without a plan does", "activeDays": ["a"], "workouts": [{ "workoutPlanId": "abs", "outsideGoal": true }, { "workoutPlanId": "a" }, { "workoutPlanId": null, "outsideGoal": false }], "expected": [1, 2] },
+    { "name": "an extra without a plan", "activeDays": ["a"], "workouts": [{ "workoutPlanId": null, "outsideGoal": true }], "expected": [] },
+    { "name": "the active plan itself is outside the goal", "activeDays": ["a", "b"], "workouts": [{ "workoutPlanId": "b", "outsideGoal": true }], "expected": [0] }
   ],
   "trainedToday": [
     {
