@@ -155,6 +155,8 @@ describe("StatsExerciseDetailScreen", () => {
     render(<StatsExerciseDetailScreen exerciseId="ex1" onBack={() => {}} />);
     const row = screen.getByTestId("exercise-rep-range");
     expect(row.getAttribute("aria-label")).toBe("Serie i powtórzenia: 3 × 6-8, zmień");
+    // About 3 minutes a set of a multi-joint exercise, rest included (#612).
+    expect(screen.getByTestId("exercise-time").textContent).toBe("ok. 9 min · 3 serie");
     // Defaults: no "Własne" caption under any tile.
     expect(row.textContent).toBe("Twoje ustawienia treningoweZmieńSerie3Powtórzenia6-8RodzajWielostawowe");
     fireEvent.click(row);
@@ -175,6 +177,7 @@ describe("StatsExerciseDetailScreen", () => {
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(screen.getByTestId("exercise-rep-range").textContent).toBe("Twoje ustawienia treningoweZmieńSerie5WłasnePowtórzenia6-8RodzajWielostawowe");
+    expect(screen.getByTestId("exercise-time").textContent).toBe("ok. 15 min · 5 serii");
     expect(JSON.parse(localStorage.getItem("progression") ?? "{}").sets).toEqual({ ex1: 5 });
     fireEvent.click(screen.getByTestId("exercise-rep-range"));
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));

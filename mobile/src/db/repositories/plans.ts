@@ -43,6 +43,7 @@ function hydrate(db: Db, rows: PlanRow[]): WorkoutPlan[] {
           primaryMuscleGroups: exs.get(i.exerciseId)?.primaryMuscleGroups ?? [],
           muscles: exs.get(i.exerciseId)?.muscles ?? [],
           primaryMuscles: exs.get(i.exerciseId)?.primaryMuscles ?? [],
+          compound: exs.get(i.exerciseId)?.compound ?? null,
         },
       })),
   }));

@@ -970,6 +970,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY8 Ekran nie gaśnie w treningu w toku: `useScreenAwake` z testem (oba)
 - [~] DY9 Kopia gotowego planu „FBW 2 dni”: `planFamilies.json`, `planTailor.json`, `startFromPlan.test.ts` (oba)
 - [~] DY10 Ciekawostka z podniesionymi kilogramami na Starcie: `liftedKg.json` (`fact`), `LiftedFact.test.tsx` (oba)
+- [~] DY12 Szacowany czas dzisiejszego treningu na Starcie i w „Trenuj” oraz pojedynczego ćwiczenia w jego szczegółach: `planTime.json`, `HomeScreen.test.tsx`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka)
 
 ## DZ. Trening poza celem tygodnia (#611, ADR 125, D-176)
 
