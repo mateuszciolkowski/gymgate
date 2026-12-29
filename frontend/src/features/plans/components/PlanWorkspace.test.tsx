@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { hasUnsavedForm } from "@/utils/leaveGuard";
 import type { WorkoutPlan } from "@/types";
+import { TodayPlan } from "@/features/workouts/components/TodayPlan";
 import { PlanWorkspace } from "./PlanWorkspace";
 
 const item = (id: string, name: string, part: string) => ({ exerciseId: id, exercise: { id, name, muscleGroups: [part] }, alternatives: [], supersetGroup: null });
@@ -97,6 +98,18 @@ describe("PlanWorkspace (ADR 095)", () => {
     fireEvent.click(save());
     await waitFor(() => expect(data.createPlan).toHaveBeenCalledTimes(3));
     expect(data.createPlan.mock.calls.map(([d]) => d.dayName)).toEqual(["Dzień 3", "Dzień 4", "Dzień 4"]);
+  });
+
+  it("shows the same time of a day as Start, a superset included (#612)", () => {
+    const pair = (id: string, name: string, part: string) => ({ ...item(id, name, part), supersetGroup: "s" });
+    // 3 x 2 min and a pair of 3 rounds x (2 min + 45 s): 14 min.
+    const plan = day(1, [pair("bench", "Wyciskanie", "CHEST"), pair("row", "Wiosłowanie", "BACK"), item("calf", "Wspięcia", "CALVES")]);
+    data.plans = [plan];
+    open();
+    expect(screen.getByTestId("workspace-day-d1").textContent).toContain("9 serii · ok. 15 min");
+    cleanup();
+    render(<TodayPlan group={{ key: "p", programId: "p", name: "Split", days: [plan] }} workouts={[]} exercises={data.exercises as never} onStart={vi.fn()} />);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/3\sćwiczenia · ok\.\s15\smin/);
   });
 
   it("counts sets per part, filters the library by a part and says where an exercise already is", () => {

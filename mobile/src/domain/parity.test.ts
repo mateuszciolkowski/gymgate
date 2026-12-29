@@ -9,6 +9,7 @@ import { ARTICLES, nextArticle } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
+import { daySeconds, exerciseSeconds, userPace } from "./planTime";
 import { aliasMatch, exerciseAliases } from "./exerciseAliases";
 import { fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, validateSet } from "./validation";
@@ -487,6 +488,15 @@ describe("shared parity fixtures", () => {
     const f = fixture("duration");
     for (const c of f.duration) expect([c.seconds, fmtDuration(c.seconds)]).toEqual([c.seconds, c.expected]);
     for (const c of f.clock) expect([c.seconds, fmtTimer(c.seconds)]).toEqual([c.seconds, c.expected]);
+  });
+
+  it("planTime (#612)", () => {
+    const f = fixture("planTime");
+    type Item = { exercise: string; supersetGroup?: string; sets?: number };
+    const items = (list: Item[]) => list.map((i) => ({ ...i, exercise: f.exercises[i.exercise], sets: Array(i.sets ?? 0).fill({}) }));
+    for (const c of f.exercise) expect([c.exercise, exerciseSeconds(f.exercises[c.exercise], f.targets)]).toEqual([c.exercise, c.expected]);
+    for (const c of f.pace) expect([c.name, userPace(c.workouts.map((w: { items: Item[] }) => ({ ...w, items: items(w.items) })))]).toEqual([c.name, c.expected]);
+    for (const c of f.day) expect([c.name, daySeconds(items(c.items), f.targets, c.pace)]).toEqual([c.name, c.expected]);
   });
 
   it("numberFormat", () => {

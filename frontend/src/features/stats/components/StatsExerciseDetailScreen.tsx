@@ -10,7 +10,9 @@ import { EditIcon, PhotoIcon } from "@/components/icons";
 import { similarExercises } from "@/utils/muscles";
 import type { Exercise, ExerciseStats } from "@/types";
 import { bestE1RM, bodyweightRecord, exerciseInsights, localExerciseStats, sessionSeries, type ExerciseInsights, type StrengthMetric } from "@/utils/strengthMetrics";
-import { daysAgo, plural } from "@/utils/plural";
+import { fmtDuration } from "@/utils/formatDuration";
+import { exerciseSeconds } from "@/utils/planTime";
+import { daysAgo, plural, setsWord } from "@/utils/plural";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/utils/chartScale";
 import { IconButton } from "@/components/ui";
 import { StatsProgressChart } from "./StatsProgressChart";
@@ -320,6 +322,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
                 {exercise.name}
               </h2>
               <EquipmentBadge equipment={exercise.equipment} />
+              <p data-testid="exercise-time" className="m-0 mt-1 num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+                ok. {fmtDuration(exerciseSeconds(exercise, progression))} · {target.sets} {setsWord(target.sets)}
+              </p>
               {exercise.description && <p className="m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>{noDashes(exercise.description)}</p>}
             </div>
           </div>

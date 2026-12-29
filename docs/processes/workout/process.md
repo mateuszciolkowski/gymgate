@@ -55,7 +55,7 @@ Both clients do the same steps and save every change on the device before sendin
 the PWA then sends it at once over REST, the app in its next sync. What could not be sent waits in a queue.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
-   built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076), its other days, "Pusty trening" and your starred plans;
+   built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076) with roughly how long it takes ("ok. 50 min", ADR 126; the same on Start, nothing during the workout), its other days, "Pusty trening" and your starred plans;
    "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. In the app one tap on a plan (Start tab, plans) opens the workout in progress too, so two quick taps never
@@ -321,7 +321,7 @@ Oba klienty robią te same kroki i zapisują każdą zmianę na urządzeniu, zan
 PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacji. Co się nie wysłało, czeka w kolejce.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
-   wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076), „Pusty trening” oraz plany z gwiazdką;
+   wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076, z szacowanym czasem „ok. 50 min”, ADR 126; tak samo na Starcie, a w trakcie treningu nic), „Pusty trening” oraz plany z gwiazdką;
    „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W aplikacji
    jedno dotknięcie planu (Start, plany) też otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch

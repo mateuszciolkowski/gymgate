@@ -970,7 +970,5 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY8 Ekran nie gaśnie w treningu w toku: `useScreenAwake` z testem (oba)
 - [~] DY9 Kopia gotowego planu „FBW 2 dni”: `planFamilies.json`, `planTailor.json`, `startFromPlan.test.ts` (oba)
 - [~] DY10 Ciekawostka z podniesionymi kilogramami na Starcie: `liftedKg.json` (`fact`), `LiftedFact.test.tsx` (oba)
-
-## DZ. Timer ustawiany ręcznie w treningu (#607, ADR 127)
-
-- [~] DZ1 Czas treningu ze stoperem otwiera timer: 1, 2, 3, 4 min od razu albo „Własny czas”; pastylka „Timer 4:32 ✕” nad dolnym paskiem, na końcu wibracja (w PWA też dźwięk) i „Koniec czasu”; działa obok przerwy i przy wyłączonej, wraca po zamknięciu aplikacji, kończy się z treningiem — fixture `restTimer.json`, `CustomTimer.test.tsx` w obu klientach
+- [~] DY12 Szacowany czas dzisiejszego treningu na Starcie i w „Trenuj” oraz pojedynczego ćwiczenia w jego szczegółach: `planTime.json`, `HomeScreen.test.tsx`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka)
+- [~] DY13 (#607, ADR 127) Czas treningu ze stoperem otwiera timer: 1, 2, 3, 4 min od razu albo „Własny czas”; pastylka „Timer 4:32 ✕” nad dolnym paskiem, na końcu wibracja (w PWA też dźwięk) i „Koniec czasu”; działa obok przerwy i przy wyłączonej, wraca po zamknięciu aplikacji, kończy się z treningiem — fixture `restTimer.json`, `CustomTimer.test.tsx` w obu klientach
