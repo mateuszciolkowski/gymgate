@@ -58,7 +58,7 @@ const LABELS: Record<string, string> = {
 
 const kg = (n: number) => `${n.toLocaleString("pl-PL", { maximumFractionDigits: 2 })} kg`;
 
-const setText = ({ weight, repetitions, durationSeconds }: NonNullable<Activity["details"]>) =>
+export const setText = ({ weight, repetitions, durationSeconds }: NonNullable<Activity["details"]>) =>
   [weight ? kg(weight) : "", durationSeconds ? `${durationSeconds} s` : repetitions ? `${repetitions} powt.` : ""].filter(Boolean).join(" × ");
 
 export const activityText = ({ action, details }: Pick<Activity, "action" | "details">): string => {
@@ -66,4 +66,4 @@ export const activityText = ({ action, details }: Pick<Activity, "action" | "det
   return `${LABELS[action] ?? action}${about && `: ${about}`}`;
 };
 
-export const CLIENT_NAMES = { PWA: "przeglądarka", APP: "aplikacja" } as const;
+export const CLIENT_NAMES = { PWA: "przeglądarkę", APP: "aplikację" } as const;

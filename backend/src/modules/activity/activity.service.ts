@@ -10,7 +10,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const KEEP_MS = 90 * DAY_MS;
 /** A request after a longer break is a new visit. */
 const VISIT_MS = 30 * 60 * 1000;
-const PAGE = 50;
+/** The panel joins entries into visits, so a page has to hold several. */
+const PAGE = 200;
 
 type Client = "PWA" | "APP";
 /** Every browser says "Mozilla"; the app's requests come from CFNetwork or okhttp. */

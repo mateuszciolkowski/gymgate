@@ -19,6 +19,7 @@ The owner wants to see in the admin panel everything people do, with filters (#6
 4. Writing happens in the background after a successful answer and can never fail or delay the request.
 5. Entries are kept for 90 days, go away with the account and are in the person's data export. The privacy policy (1.9) says so.
 6. In the panel "Dziennik" has two views, "Użytkownicy" and "Administratorzy", and filters by person, kind, client and date.
+7. The screen joins one person's entries with breaks of up to 45 minutes into one visit: who, when and what in short, with the steps after a tap. The server stores single entries. Filters are in the app's own window, never a system list.
 
 ## Alternatives considered
 
@@ -48,6 +49,7 @@ Właściciel chce widzieć w panelu admina wszystko, co robią ludzie, z filtram
 4. Zapis idzie w tle po udanej odpowiedzi i nigdy nie psuje ani nie opóźnia żądania.
 5. Wpisy są trzymane 90 dni, znikają razem z kontem i są w eksporcie danych tej osoby. Mówi o tym polityka prywatności (1.9).
 6. W panelu „Dziennik” ma dwa widoki, „Użytkownicy” i „Administratorzy”, oraz filtry: osoba, rodzaj, klient i data.
+7. Ekran łączy wpisy jednej osoby z przerwami do 45 minut w jedną wizytę: kto, kiedy i co w skrócie, a kroki po dotknięciu. Serwer trzyma pojedyncze wpisy. Filtry są we własnym oknie aplikacji, nigdy na liście systemowej.
 
 ## Rozważone alternatywy
 

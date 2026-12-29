@@ -2620,7 +2620,7 @@ paths:
   /api/admin/activity:
     get:
       tags: [Admin]
-      summary: Dziennik aktywności użytkowników, od najnowszych, po 50 wpisów
+      summary: Dziennik aktywności użytkowników, od najnowszych, po 200 wpisów
       parameters:
         - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: "Słowa z imienia, nazwiska lub e-maila" }
         - { name: kind, in: query, schema: { type: string, enum: [visit, workout, plan, exercise, gym, account, other] } }

@@ -139,7 +139,7 @@ it("an error can be tried again", async () => {
 it("the log names a deleted account", async () => {
   render(<Tools />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
-  fireEvent.click(screen.getByRole("button", { name: "Administratorzy" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Administratorzy" }));
   await waitFor(() => expect(screen.getByText("Usunięty plan: FBW")).toBeTruthy());
   await waitFor(() => expect(screen.getByText("Usunięte konto")).toBeTruthy());
 });
@@ -155,13 +155,17 @@ it("the journal says who did what and where; filters ask the server, older entri
   });
   render(<Tools />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
-  expect(await screen.findByText("Zapisana seria: Przysiad, 62,5 kg × 8 powt.")).toBeTruthy();
+  fireEvent.click(await screen.findByRole("button", { name: /Anna Kowalska/ }));
+  expect(screen.getByText("62,5 kg × 8 powt.")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Pokaż starsze" }));
-  expect(await screen.findByText("Logowanie")).toBeTruthy();
-  expect(screen.getByText(/przeglądarka/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Pokaż starsze" })).toBeNull();
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Pokaż starsze" })).toBeNull());
+  // Both entries are one visit now, in both clients.
+  expect(screen.getByText(/Przez przeglądarkę i aplikację/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
   for (const name of ["Treningi", "Aplikacja", "7 dni"]) fireEvent.click(screen.getByRole("button", { name }));
-  fireEvent.click(screen.getAllByRole("button", { name: "Pokaż tylko: Anna Kowalska" })[0]!);
+  fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+  expect(await screen.findByRole("button", { name: "Usuń filtr: Treningi" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Imię, nazwisko lub e-mail"), { target: { value: "Anna Kowalska" } });
   await waitFor(() => expect(Object.fromEntries(asked().at(-1)!)).toMatchObject({ q: "Anna Kowalska", kind: "workout", client: "APP", from: expect.any(String) }));
 });
 

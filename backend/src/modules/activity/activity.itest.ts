@@ -92,18 +92,18 @@ describe("activity journal", () => {
     const day = 24 * 60 * 60 * 1000;
     await prisma.activityLog.createMany({
       data: [
-        ...Array.from({ length: 60 }, () => ({ userId: anna.id, action: "set.add", client: "APP", at: new Date(Date.now() - 2 * day) })),
+        ...Array.from({ length: 210 }, () => ({ userId: anna.id, action: "set.add", client: "APP", at: new Date(Date.now() - 2 * day) })),
         { userId: anna.id, action: "gymMachine.create", client: "PWA", at: new Date(Date.now() - day) },
         { userId: anna.id, action: "set.add", client: "PWA", at: new Date(Date.now() - 91 * day) },
       ],
     });
     const first = await journal("?q=kowal%20anna");
-    expect(first.entries).toHaveLength(50);
+    expect(first.entries).toHaveLength(200);
     expect(first.entries[0]).toMatchObject({ action: "gymMachine.create", userName: "Anna Kowalska" });
     const second = await journal(`?q=anna&after=${first.next}`);
     // The one older than 90 days is not shown.
     expect([second.entries.length, second.next]).toEqual([11, null]);
-    expect(new Set([...first.entries, ...second.entries].map((e) => e.id)).size).toBe(61);
+    expect(new Set([...first.entries, ...second.entries].map((e) => e.id)).size).toBe(211);
     expect((await journal("?kind=gym")).entries).toHaveLength(1);
     expect((await journal("?q=anna&client=PWA")).entries).toHaveLength(1);
     expect((await journal(`?q=anna&from=${new Date(Date.now() - 1.5 * day).toISOString()}`)).entries).toHaveLength(1);
