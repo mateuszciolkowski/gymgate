@@ -11,7 +11,7 @@ import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, REC
 import { planCompletion } from "./completionPlan";
 import { daySeconds, exerciseSeconds, userPace } from "./planTime";
 import { aliasMatch, exerciseAliases } from "./exerciseAliases";
-import { fuzzyMatch } from "./fuzzyMatch";
+import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, validateSet } from "./validation";
 import { fmtDuration, fmtTimer } from "./formatters";
 import { formatNumber } from "./numberFormat";
@@ -113,6 +113,9 @@ describe("shared parity fixtures", () => {
     const names = Object.keys(f.tags);
     for (const [name, query] of Object.entries<string>(f.tags)) {
       expect([name, exerciseAliases(name).length > 0, filterExercises([{ id: name, name, muscleGroups: [] }], { userId: "u", query }).length === 1]).toEqual([name, true, true]);
+    }
+    for (const [name, queries] of Object.entries<string[]>(f.moreTags)) {
+      expect([name, queries.filter((q) => !aliasMatch(name, q) && !exactMatch(name, q))]).toEqual([name, []]);
     }
     for (const [query, expected] of Object.entries<string[]>(f.tagSearch)) expect([query, names.filter((n) => aliasMatch(n, query)).sort()]).toEqual([query, [...expected].sort()]);
   });
