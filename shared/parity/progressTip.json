@@ -23,8 +23,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [],
         "suggested": {
@@ -72,8 +71,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [],
         "suggested": {
@@ -128,8 +126,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [],
         "suggested": null,
@@ -174,8 +171,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -226,8 +222,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -283,8 +278,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -345,8 +339,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -400,8 +393,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -462,8 +454,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -519,8 +510,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -586,8 +576,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -637,8 +626,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [],
         "suggested": {
@@ -692,8 +680,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [
           {
@@ -743,8 +730,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [
           {
@@ -804,8 +790,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [],
         "suggested": {
@@ -855,8 +840,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [],
         "suggested": {
@@ -910,8 +894,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [],
         "suggested": null,
@@ -955,8 +938,7 @@
         ],
         "progression": {
           "repMin": 6,
-          "repMax": 8,
-          "countedSets": "heaviest"
+          "repMax": 8
         },
         "sets": [
           {
@@ -1007,8 +989,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -1067,8 +1048,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -1129,8 +1109,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [
           {
@@ -1191,8 +1170,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [],
         "suggested": {
@@ -1247,8 +1225,7 @@
         ],
         "progression": {
           "repMin": 5,
-          "repMax": 6,
-          "countedSets": "heaviest"
+          "repMax": 6
         },
         "sets": [],
         "suggested": {
@@ -1303,8 +1280,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [
           {
@@ -1365,8 +1341,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [
           {
@@ -1425,8 +1400,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [],
         "suggested": null,
@@ -1476,8 +1450,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [
           {
@@ -1554,8 +1527,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [],
         "suggested": {
@@ -1611,8 +1583,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [],
         "suggested": {
@@ -1668,8 +1639,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [
           {
@@ -1721,8 +1691,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [],
         "suggested": {
@@ -1778,8 +1747,7 @@
         ],
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "sets": [],
         "suggested": {

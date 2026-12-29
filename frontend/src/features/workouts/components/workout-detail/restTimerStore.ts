@@ -8,6 +8,8 @@ import { loadDeviceFlag, loadDeviceValue, loadRestEnabled, loadRestSeconds, load
 export interface RestTimerState {
   workoutId: string;
   endAt: number;
+  /** The whole rest in ms, for the bar of the time left. */
+  total: number;
 }
 
 /** The one-time question whether to count the rest (ADR 076): after which set it was asked. */
@@ -43,7 +45,8 @@ export function startRest(workoutId: string, now: number = Date.now()): void {
     return;
   }
   if (loadRestSound()) primeRestSound(); // inside the tap that saved the set, so iOS Safari allows the beep later
-  set({ workoutId, endAt: now + loadRestSeconds() * 1000 });
+  const total = loadRestSeconds() * 1000;
+  set({ workoutId, endAt: now + total, total });
 }
 
 /** "Włącz": on from now on; the rest runs from the set the question came after. */
@@ -64,7 +67,9 @@ export function dismissRest(): void {
 }
 
 export function adjustRest(deltaSeconds: number, now: number = Date.now()): void {
-  if (state) set({ ...state, endAt: adjustRestEnd(state.endAt, now, deltaSeconds) });
+  if (!state) return;
+  const endAt = adjustRestEnd(state.endAt, now, deltaSeconds);
+  set({ ...state, endAt, total: Math.max(state.total, endAt - now) });
 }
 
 const subscribe = (l: () => void) => {

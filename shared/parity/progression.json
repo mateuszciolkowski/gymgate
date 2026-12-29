@@ -2,7 +2,6 @@
   "settings": {
     "repMin": 8,
     "repMax": 12,
-    "countedSets": "heaviest",
     "extraSets": true,
     "addWeight": true,
     "addReps": true,
@@ -22,7 +21,7 @@
       "expected": null
     },
     {
-      "name": "top of the range once: hold",
+      "name": "top of the range once in three sets: more weight (#638)",
       "history": {
         "sessions": [
           [
@@ -47,7 +46,64 @@
         "daysSinceLast": 7,
         "daysSinceLastWorkout": 7
       },
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 3
+      }
+    },
+    {
+      "name": "top of the range once in two sets, three planned: hold",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
       "expected": null
+    },
+    {
+      "name": "two sets planned: both at the top once are enough",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      },
+      "targetSets": 2
     },
     {
       "name": "top of the range in two sessions running: more weight",
@@ -128,7 +184,7 @@
       }
     },
     {
-      "name": "top reached, but one set short last time: hold while improving",
+      "name": "top reached in all three sets after a session short of it: more weight (#638)",
       "history": {
         "sessions": [
           [
@@ -170,7 +226,12 @@
         "daysSinceLast": 7,
         "daysSinceLastWorkout": 7
       },
-      "expected": null
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 3
+      }
     },
     {
       "name": "warm-up sets do not block the increase",
@@ -211,30 +272,6 @@
         "reps": 8,
         "sets": 1
       }
-    },
-    {
-      "name": "all sets counted: a warm-up blocks the increase",
-      "history": {
-        "sessions": [
-          [
-            {
-              "setNumber": 1,
-              "weight": "40",
-              "repetitions": 8
-            },
-            {
-              "setNumber": 2,
-              "weight": "70",
-              "repetitions": 13
-            }
-          ]
-        ],
-        "weeklySets": 12,
-        "daysSinceLast": 7,
-        "daysSinceLastWorkout": 7
-      },
-      "expected": null,
-      "countedSets": "all"
     },
     {
       "name": "light weight: the step is too big, one rep more first",
@@ -2979,7 +3016,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -2999,7 +3035,6 @@
         "enabled": false,
         "repMin": 5,
         "repMax": 8,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3019,27 +3054,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
-        "extraSets": true,
-        "ranges": {},
-        "defaultSets": 3,
-        "sets": {},
-        "useBodyWeight": true,
-        "commonRange": null,
-        "addWeight": true,
-        "addReps": true,
-        "lighter": true,
-        "pace": "sure",
-        "muted": []
-      }
-    },
-    {
-      "raw": "{\"countedSets\":\"all\"}",
-      "expected": {
-        "enabled": false,
-        "repMin": 8,
-        "repMax": 12,
-        "countedSets": "all",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3059,7 +3073,6 @@
         "enabled": true,
         "repMin": 6,
         "repMax": 10,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3079,7 +3092,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3099,7 +3111,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": false,
         "ranges": {},
         "defaultSets": 3,
@@ -3119,7 +3130,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {
           "a": {
@@ -3144,7 +3154,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3164,7 +3173,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 4,
@@ -3187,7 +3195,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3207,7 +3214,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3227,7 +3233,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3250,7 +3255,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3270,7 +3274,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3290,7 +3293,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3313,7 +3315,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -3336,7 +3337,6 @@
         "enabled": false,
         "repMin": 8,
         "repMax": 12,
-        "countedSets": "heaviest",
         "extraSets": true,
         "ranges": {},
         "defaultSets": 3,
@@ -4006,7 +4006,6 @@
       "name": "suggestions",
       "key": "enabled",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4016,37 +4015,15 @@
       "name": "body weight",
       "key": "useBodyWeight",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
       "expected": "Na przykład przy podciąganiu"
     },
     {
-      "name": "heaviest sets",
-      "key": "countedSets",
-      "settings": {
-        "countedSets": "heaviest",
-        "commonRange": null,
-        "pace": "sure"
-      },
-      "expected": "Rozgrzewka się nie liczy"
-    },
-    {
-      "name": "all sets",
-      "key": "countedSets",
-      "settings": {
-        "countedSets": "all",
-        "commonRange": null,
-        "pace": "sure"
-      },
-      "expected": "Rozgrzewka też się liczy"
-    },
-    {
       "name": "sets",
       "key": "defaultSets",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4056,7 +4033,6 @@
       "name": "extra set",
       "key": "extraSets",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4066,7 +4042,6 @@
       "name": "range by exercise",
       "key": "commonRange",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4076,7 +4051,6 @@
       "name": "one common range",
       "key": "commonRange",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": {
           "repMin": 12,
           "repMax": 15
@@ -4089,17 +4063,15 @@
       "name": "more weight",
       "key": "addWeight",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
-      "expected": "Gdy zrobisz maksimum powtórzeń w każdej serii"
+      "expected": "Po 3 seriach z maksimum powtórzeń, bez rozgrzewki"
     },
     {
       "name": "more reps",
       "key": "addReps",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4109,7 +4081,6 @@
       "name": "lighter",
       "key": "lighter",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
@@ -4119,17 +4090,15 @@
       "name": "only sure",
       "key": "pace",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "sure"
       },
-      "expected": "Gdy potwierdzą to co najmniej dwa treningi"
+      "expected": "Ciężar po 3 pełnych seriach, reszta po dwóch treningach"
     },
     {
       "name": "more often",
       "key": "pace",
       "settings": {
-        "countedSets": "heaviest",
         "commonRange": null,
         "pace": "often"
       },

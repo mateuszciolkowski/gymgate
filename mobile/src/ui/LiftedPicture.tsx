@@ -1,10 +1,30 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
+import { Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { bigWeight, compareLifted, type ThingId } from "@/domain/liftedKg";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "./icons";
+import { Enter } from "./motion";
 import { ThingPicture } from "./ThingPicture";
+
+/** The number whose characters come up one after another (#613). The real text keeps the place and is what a screen reader reads. */
+function RollingNumber({ children: text, style }: { children: string; style: StyleProp<TextStyle> }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <Text style={style}>{text}</Text>;
+  return (
+    <View>
+      <Text style={[style, styles.unseen]}>{text}</Text>
+      <View key={text} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={[StyleSheet.absoluteFill, styles.digits]}>
+        {[...text].map((char, i) => (
+          <Enter key={i} from={{ y: 40 }} ms={420} fade={260} delay={i * 60}>
+            <Text style={style}>{char}</Text>
+          </Enter>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 /** The lifted kilograms as one number, one drawing and one sentence (#598, ADR 119, PWA LiftedPicture). */
 export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: WeightUnit; thing?: ThingId }) {
@@ -13,7 +33,7 @@ export function LiftedPicture({ kg, unit, thing: id }: { kg: number; unit: Weigh
   const { thing, text, note } = compareLifted(kg, unit, id);
   return (
     <View testID="lifted-picture" style={styles.picture}>
-      <Text style={[styles.kg, display(900), tabularNums, { color: c.text }]}>{bigWeight(kg, unit)}</Text>
+      <RollingNumber style={[styles.kg, display(900), tabularNums, { color: c.text }]}>{bigWeight(kg, unit)}</RollingNumber>
       <View style={styles.drawing}>
         <ThingPicture thing={thing} width={232} />
       </View>
@@ -55,6 +75,8 @@ export function LiftedToggle({ kg }: { kg: number }) {
 const styles = StyleSheet.create({
   picture: { alignItems: "center" },
   kg: { fontFamily: pwaBarlow[900], fontSize: 36, lineHeight: 40 },
+  unseen: { opacity: 0 },
+  digits: { flexDirection: "row", justifyContent: "center", overflow: "hidden" },
   drawing: { marginVertical: 16 },
   text: { fontFamily: fonts.dmSans[700], fontSize: 17, lineHeight: 23, textAlign: "center" },
   note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19, textAlign: "center", marginTop: 4 },

@@ -78,7 +78,7 @@ export function NavShell({ children, user = null, onLogout, workoutPill, onFeedb
     return () => sub.remove();
   }, [drawerOpen, onTabScreen, currentTab, closeDrawer, goToTab]);
 
-  const ctx = useMemo(() => ({ drawerOpen, openDrawer, closeDrawer, onTabScreen }), [drawerOpen, openDrawer, closeDrawer, onTabScreen]);
+  const ctx = useMemo(() => ({ drawerOpen, openDrawer, closeDrawer, onTabScreen, lastTab }), [drawerOpen, openDrawer, closeDrawer, onTabScreen, lastTab]);
 
   return (
     <NavContext.Provider value={ctx}>

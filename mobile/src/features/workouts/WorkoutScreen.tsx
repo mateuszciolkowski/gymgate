@@ -62,7 +62,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, records, plan, previous, history, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
+  const { workout, records, finished, plan, previous, history, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   useScreenAwake(useIsFocused() && !!workout && workout.status !== "COMPLETED");
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
@@ -316,6 +316,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           timesByExerciseId={times}
           onSetTimed={(exerciseId, timed) => guardWrite(() => act((ctx) => setExerciseTimed(ctx, exerciseId, timed)))}
           historyByExerciseId={history}
+          finished={finished}
           bodyKg={bodyKg}
           gymId={gymId}
           machineByItemId={machineViews}

@@ -62,9 +62,15 @@ export function SetEditor({
   // Where the number comes from: a typed one stays when the unit changes, any other is converted; an untouched one is saved as it was.
   const [origin, setOrigin] = useState<"given" | "stepped" | "typed">("given");
   const [shownUnit, setShownUnit] = useState(unit);
+  // Switching there and back gives the same number: 62,5 kg is 137,8 lb, which alone would come back as 62,51.
+  const [converted, setConverted] = useState<{ from: string; to: string } | null>(null);
   if (unit !== shownUnit) {
     setShownUnit(unit);
-    if (weight.trim() !== "" && origin !== "typed") setWeight(inUnit(origin === "given" ? defaultWeight : String(toKg(Number(weight), shownUnit)), unit));
+    if (weight.trim() !== "" && origin !== "typed") {
+      const next = converted?.to === weight ? converted.from : inUnit(origin === "given" ? defaultWeight : String(toKg(Number(weight), shownUnit)), unit);
+      setConverted({ from: weight, to: next });
+      setWeight(next);
+    }
   }
   // Seconds are kept as the digits typed: "130" is 1:30.
   const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(defaultReps)) : defaultReps));

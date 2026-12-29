@@ -57,6 +57,10 @@ import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
+import { ScreenSlide } from "./ScreenSlide";
+import { homeGymId } from "@/utils/machineRatio";
+import { unitsFromHistory } from "@/utils/weightUnit";
+import { setUnitsFromHistory } from "@/utils/weightUnitStore";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
 import { Tour } from "./Tour";
 import { useTour } from "./useTour";
@@ -134,6 +138,7 @@ export function AuthenticatedApp({
   }, []);
   useFeedbackQueue(isOnline, lastSync);
   useTimerOfWorkout(isLoading, getWorkout);
+  useEffect(() => setUnitsFromHistory(unitsFromHistory(workouts, homeGymId(authUser?.defaultGymId ?? null, workouts))), [workouts, authUser?.defaultGymId]);
   useOfflinePhotos({
     plans,
     activePlanKey: authUser?.activePlanKey ?? null,
@@ -294,10 +299,8 @@ export function AuthenticatedApp({
   useBackLayer(screenDepth >= 2, goBack, "screen");
   useBackLayer(screenDepth >= 3, goBack, "screen");
   useBackLayer(screenDepth >= 4, goBack, "screen");
-  useViewScroll(
-    screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen === "article" ? `${screen}-${articleId}` : screen,
-    screenDepth,
-  );
+  const view = screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen === "article" ? `${screen}-${articleId}` : screen;
+  useViewScroll(view, screenDepth);
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [staleWorkout, setStaleWorkout] = useState<Workout | null>(null);
@@ -331,6 +334,9 @@ export function AuthenticatedApp({
 
   const storedActive = activeWorkoutId ? getWorkout(activeWorkoutId) : null;
   const activeWorkout = storedActive && storedActive.status !== "COMPLETED" ? storedActive : null;
+  // The check above reads the data kept on the device; a refresh may say the workout was finished or continued on another one (#628).
+  const staleNow = staleWorkout && getWorkout(staleWorkout.id);
+  const askAboutStale = !!staleNow && staleNow.status !== "COMPLETED" && Date.now() - computeWorkoutLastActivity(staleNow) > STALE_WORKOUT_MS;
   const coachNews = useCoachNotices({
     isOnline,
     // Until the local data is read a running workout is not known yet.
@@ -847,6 +853,7 @@ export function AuthenticatedApp({
 
   return (
     <KeptStateContext.Provider value={keptState}>
+    <ScreenSlide view={view} depth={screenDepth} />
     <MainLayout
       topBanner={
         (
@@ -925,7 +932,7 @@ export function AuthenticatedApp({
 
       <CoachInviteLink />
 
-      {staleWorkout && (
+      {staleWorkout && askAboutStale && (
         <StaleWorkoutDialog
           workout={staleWorkout}
           onComplete={handleCompleteStaleWorkout}

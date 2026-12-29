@@ -139,6 +139,12 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 130 | [Every Finished Workout Counts Towards the Week](130-every-workout-counts.md) (supersedes 125, partly 129) |
 | 131 | [Built-in Exercises Have Polish Names, and Every Former Name Still Finds Them](131-polish-names-of-exercises.md) (refines 099 and 128) |
 | 132 | [The Admin Always Sees Where They Are and Whether They Edit](132-admin-always-knows-where.md) (partly supersedes 110) |
+| 133 | [Statistics Have No Tiles to Pick](133-no-picked-tiles-in-statistics.md) (partly supersedes 045, 053, 061, 062, 112) |
+| 134 | [Three Full Sets Earn More Weight at Once](134-three-full-sets-earn-more-weight.md) (partly supersedes 020, 114) |
+| 135 | [Kg or Lb Is Picked in the Settings for Every Exercise](135-kg-or-lb-picked-in-settings.md) (superseded by 137) |
+| 136 | [Exercise Photos Go Out as WebP Under Their JPEG Address](136-webp-photos-under-the-same-address.md) |
+| 137 | [Kg or Lb Is Switched Only in the Workout, and Remembered From the History](137-machine-units-from-history.md) (supersedes 135, partly 086) |
+| 138 | [Motion Says What Changed](138-motion-says-what-changed.md) |
 
 Next free number: 133
 
@@ -288,5 +294,11 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 130 | [Każdy ukończony trening liczy się do tygodnia](130-every-workout-counts.md) (zastępuje 125, częściowo 129) |
 | 131 | [Ćwiczenia wbudowane mają polskie nazwy, a każda dawna nazwa dalej je znajduje](131-polish-names-of-exercises.md) (doprecyzowuje 099 i 128) |
 | 132 | [Admin zawsze widzi, gdzie jest i czy coś edytuje](132-admin-always-knows-where.md) (częściowo zastępuje 110) |
+| 133 | [Statystyki nie mają kafelków do wyboru](133-no-picked-tiles-in-statistics.md) (częściowo zastępuje 045, 053, 061, 062, 112) |
+| 134 | [Trzy pełne serie od razu dają większy ciężar](134-three-full-sets-earn-more-weight.md) (częściowo zastępuje 020, 114) |
+| 135 | [Kg albo funty wybiera się w ustawieniach przy każdym ćwiczeniu](135-kg-or-lb-picked-in-settings.md) (zastąpiony przez 137) |
+| 136 | [Zdjęcia ćwiczeń wychodzą jako WebP pod adresem JPEG](136-webp-photos-under-the-same-address.md) |
+| 137 | [Kg albo funty przełącza się tylko w treningu, a aplikacja pamięta je z historii](137-machine-units-from-history.md) (zastępuje 135, częściowo 086) |
+| 138 | [Ruch mówi, co się zmieniło](138-motion-says-what-changed.md) |
 
 Następny wolny numer: 133

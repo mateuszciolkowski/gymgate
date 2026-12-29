@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type ComponentRef } from "react";
+import { Fragment, memo, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/domain/progression";
@@ -14,13 +14,16 @@ import { progressTip } from "@/domain/progressTip";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
-import type { WorkoutItem } from "@/domain/types";
+import type { WorkoutItem, WorkoutSet } from "@/domain/types";
 import { cardShape, groupedRow, fonts, typeScale, useTheme } from "@/theme";
 import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
 import { SetRow } from "./SetRow";
+import { recordSetIndex } from "@/domain/workoutSummary";
+import { Enter } from "@/ui/motion";
+import { useReducedMotion } from "react-native-reanimated";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
@@ -50,6 +53,8 @@ export interface ItemCardProps {
   onSetTimed?: (exerciseId: string, timed: boolean) => void;
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
+  /** Earlier workouts, given only while this one is in progress: the set that beats them all is marked "Rekord" (#613). */
+  finished?: Parameters<typeof recordSetIndex>[2];
   /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
   bodyKg?: number | null;
   onToggle: (itemId: string) => void;
@@ -82,6 +87,20 @@ export interface ItemCardProps {
 
 export type ViewHandle = ComponentRef<typeof View>;
 
+/** Height of a saved set's row (its content never grows past the minimum height). */
+const SET_ROW_HEIGHT = 49;
+
+/** What just happened to the list of sets, so its rows can move (#613). `n` tells one change from the next. */
+interface ListChange {
+  n: number;
+  ids: string[];
+  /** Ids ever seen here: one that returns was brought back by "Cofnij". */
+  ever: string[];
+  came: { id: string; at: number; back: boolean } | null;
+  /** Deleted in the editor: its row slides out while the ones under it close the gap. */
+  gone: { set: WorkoutSet; at: number } | null;
+}
+
 /** A new set scrolls into view only when it arrives this soon after the tap that added it. */
 const REVEAL_WINDOW_MS = 3000;
 
@@ -101,6 +120,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   bestTime,
   onSetTimed,
   history,
+  finished,
   bodyKg = null,
   onToggle,
   onAddSet,
@@ -170,6 +190,21 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setIds.join()]);
+  const [list, setList] = useState<ListChange>({ n: 0, ids: setIds, ever: setIds, came: null, gone: null });
+  if (list.ids.join() !== setIds.join()) {
+    const at = setIds.findIndex((id) => !list.ids.includes(id));
+    setList({
+      n: list.n + 1,
+      ids: setIds,
+      ever: [...new Set([...list.ever, ...setIds])],
+      // Out of sight nothing moves, so opening the exercise later shows it at rest.
+      came: at >= 0 && isExpanded ? { id: setIds[at]!, at, back: list.ever.includes(setIds[at]!) } : null,
+      gone: list.gone && !setIds.includes(list.gone.set.id) && at < 0 ? list.gone : null,
+    });
+  }
+  const reduced = useReducedMotion();
+  const removed = list.gone && !setIds.includes(list.gone.set.id) ? list.gone : null;
+  const recordAt = useMemo(() => (finished && isExpanded ? recordSetIndex(item.exerciseId, item.sets, finished) : -1), [finished, isExpanded, item.exerciseId, item.sets]);
   const root = useRef<ViewHandle>(null);
   useEffect(() => {
     if (isExpanded && root.current) onExpanded?.(item.id, root.current);
@@ -232,6 +267,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // Collapsing discards an open editor.
   if (isExpanded !== wasExpanded) {
     setWasExpanded(isExpanded);
+    setList((l) => ({ ...l, came: null, gone: null }));
     setDraft(null);
   }
 
@@ -250,6 +286,22 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     setNotesValue(item.notes ?? "");
     setEditingNotes(true);
   };
+
+  /** How a row moves after the last change: a new one rises, one brought back slides in, the others make room or close the gap. */
+  const rowMotion = (id: string, i: number) => {
+    const { came } = list;
+    if (came?.id === id) return came.back ? { from: { x: 200 }, ms: 240, fade: 160 } : { from: { y: 14 }, ms: 220, fade: 160 };
+    if (came?.back && i > came.at) return { from: { y: -SET_ROW_HEIGHT }, ms: 240, fade: 0 };
+    if (removed && i >= removed.at) return { from: { y: SET_ROW_HEIGHT }, ms: 260, fade: 0, delay: 50 };
+    return { from: {}, ms: 0, fade: 0 };
+  };
+  const leavingRow = removed && !reduced ? (
+    <View key={`gone-${removed.set.id}`} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.gone}>
+      <Enter leave from={{ x: 200 }} ms={200} fade={200} style={styles.goneRow}>
+        <SetRow set={removed.set} position={removed.at + 1} canEdit={false} unit={unit} onSave={onUpdateSet} onDelete={onDeleteSet} />
+      </Enter>
+    </View>
+  ) : null;
 
   const canSwap = !!swapChoices?.length && !!onSwap;
   const card = (
@@ -296,9 +348,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         <View style={styles.body}>
           {item.sets.length > 0 || showChoices || draft || (timed && canEdit) ? (
             <View>
+              {leavingRow && removed?.at === 0 ? leavingRow : null}
               {item.sets.map((s, i) => (
                 // collapsable={false}: the wrapper must stay a native view to be measured.
-                <View key={s.id} ref={i === item.sets.length - 1 ? lastRow : undefined} collapsable={false}>
+                <Fragment key={s.id}>
+                <View ref={i === item.sets.length - 1 ? lastRow : undefined} collapsable={false}>
+                  <Enter {...rowMotion(s.id, i)} play={list.came?.id === s.id} replay={list.n}>
                   {s === firstSet && machine?.newSetup ? (
                     <Text testID={`item-start-point-${number}`} style={[styles.startPoint, { color: c.a2 }]}>
                       Punkt wyjścia
@@ -312,9 +367,17 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                     unit={unit}
                     onUnitChange={changeUnit}
                     onSave={onUpdateSet}
-                    onDelete={onDeleteSet}
+                    onDelete={(id, fromEditor) => {
+                      if (fromEditor) setList((l) => ({ ...l, gone: { set: s, at: i } }));
+                      onDeleteSet(id);
+                    }}
+                    fresh={list.came?.id === s.id && !list.came.back}
+                    record={i === recordAt}
                   />
+                  </Enter>
                 </View>
+                {leavingRow && removed?.at === i + 1 ? leavingRow : null}
+                </Fragment>
               ))}
               {timed && canEdit ? (
                 <TimedNextSet
@@ -443,6 +506,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 const styles = StyleSheet.create({
   card: { overflow: "hidden" },
   body: { paddingHorizontal: 14, paddingBottom: 16 },
+  // No height of its own: the row slides out over the ones closing the gap.
+  gone: { height: 0, zIndex: 1 },
+  goneRow: { position: "absolute", left: 0, right: 0, top: 0 },
   startPoint: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5, marginBottom: 4 },
   actions: { flexDirection: "row", gap: 8, marginTop: 12 },
   addSet: {

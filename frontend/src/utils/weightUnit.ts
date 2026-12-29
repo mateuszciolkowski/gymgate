@@ -84,7 +84,7 @@ export function choicesInUnit({ last, suggested }: SetChoices, unit: WeightUnit,
 export const unitKey = (exerciseId: string, gymMachineId: string | null | undefined, gymId: string | null | undefined): string =>
   gymMachineId ? `m:${gymMachineId}` : `${exerciseId}@${gymId ?? "none"}`;
 
-/** Keys measured in lb, as stored; anything broken counts as none (all kg). */
+/** The stored choices of the device; anything broken counts as none. */
 export function parsePoundKeys(raw: string | null): string[] {
   try {
     const keys: unknown = JSON.parse(raw ?? "[]");
@@ -93,6 +93,50 @@ export function parsePoundKeys(raw: string | null): string[] {
     return [];
   }
 }
+
+/** The unit a stored weight was typed in, when its digits tell: 61,23 kg is 135 lb, 62,5 kg is kg; null when both fit. */
+function typedUnit(kg: number): WeightUnit | null {
+  if (!(kg > 0)) return null;
+  const lb = typedLb(kg);
+  if (round(kg % 0.25, 2) % 0.25 !== 0) return lb !== null && lb % 0.5 === 0 ? "lb" : null;
+  return lb !== null && lb % 2.5 === 0 ? null : "kg";
+}
+
+/**
+ * The unit of each place (`unitKey`) as the history shows it (ADR 137): the last set that tells it, from the newest
+ * finished workout. It follows the account, so a new phone or the other client knows it without a choice.
+ */
+export function unitsFromHistory(
+  workouts: ReadonlyArray<{
+    status: string;
+    workoutDate: string;
+    gymId?: string | null;
+    items: ReadonlyArray<{ exerciseId: string; gymMachineId?: string | null; sets: ReadonlyArray<{ weight: string | number }> }>;
+  }>,
+  home: string | null,
+): Map<string, WeightUnit> {
+  const units = new Map<string, WeightUnit>();
+  const done = workouts.filter((w) => w.status === "COMPLETED").sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate));
+  for (const w of done) {
+    for (const i of w.items) {
+      const key = unitKey(i.exerciseId, i.gymMachineId, w.gymId ?? home);
+      if (units.has(key)) continue;
+      const unit = i.sets.reduce<WeightUnit | null>((last, s) => typedUnit(Number(s.weight)) ?? last, null);
+      if (unit) units.set(key, unit);
+    }
+  }
+  return units;
+}
+
+const KG_MARK = "kg:";
+/** The unit picked on this device for a place, or null: "row@home" in the list is lb, "kg:row@home" is kg. */
+export function pickedUnit(raw: string | null, key: string): WeightUnit | null {
+  const keys = parsePoundKeys(raw);
+  return keys.includes(KG_MARK + key) ? "kg" : keys.includes(key) ? "lb" : null;
+}
+/** The list with this choice instead of an earlier one. */
+export const withPickedUnit = (raw: string | null, key: string, unit: WeightUnit): string =>
+  JSON.stringify([...parsePoundKeys(raw).filter((k) => k !== key && k !== KG_MARK + key), unit === "kg" ? KG_MARK + key : key]);
 
 /** A far bigger weight than last time on this machine, by about 2.2: the user read pounds and typed them as kg. */
 export const looksLikePounds = (value: number, before: number | null): boolean => before !== null && before > 0 && value / before >= 1.8 && value / before <= 2.7;

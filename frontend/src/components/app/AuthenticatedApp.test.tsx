@@ -254,6 +254,31 @@ describe("AuthenticatedApp", () => {
     });
     expect(screen.getByTestId("stale-dialog")).toBeTruthy();
   });
+
+  it("the abandoned-workout dialog goes away when a refresh says the workout was finished elsewhere (#628)", () => {
+    const { rerender } = render(<App tab="trainings" />);
+    expect(screen.getByTestId("stale-dialog")).toBeTruthy();
+    const { getWorkout } = data;
+    data.getWorkout = (id) => ({ ...getWorkout(id), status: "COMPLETED" });
+    try {
+      rerender(<App tab="trainings" />);
+      expect(screen.queryByTestId("stale-dialog")).toBeNull();
+    } finally {
+      data.getWorkout = getWorkout;
+    }
+  });
+
+  it("the abandoned-workout dialog goes away when a refresh brings a set just saved elsewhere (#628)", () => {
+    const { rerender } = render(<App tab="trainings" />);
+    const { getWorkout } = data;
+    data.getWorkout = (id) => ({ ...getWorkout(id), updatedAt: new Date().toISOString() });
+    try {
+      rerender(<App tab="trainings" />);
+      expect(screen.queryByTestId("stale-dialog")).toBeNull();
+    } finally {
+      data.getWorkout = getWorkout;
+    }
+  });
 });
 
 describe("the browser's back (ADR 077)", () => {

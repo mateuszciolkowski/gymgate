@@ -5,9 +5,9 @@ import type { WeekSummary } from "@/utils/weeklyStreak";
 /** One segment per workout of the week's goal, filled for each one done. */
 export function WeekSegments({ week, className }: { week: WeekSummary; className?: string }) {
   return (
-    <span className={`flex gap-1 ${className ?? ""}`} aria-hidden="true">
+    <span data-week="" className={`flex gap-1 ${className ?? ""}`} aria-hidden="true">
       {Array.from({ length: week.goal }, (_, i) => (
-        <span key={i} className="h-1.5 flex-1 rounded-full" style={{ background: i < week.count ? "var(--gg-a1)" : "var(--gg-surface3)" }} />
+        <span key={i} className="h-1.5 flex-1 rounded-full origin-left" style={{ background: i < week.count ? "var(--gg-a1)" : "var(--gg-surface3)" }} />
       ))}
     </span>
   );

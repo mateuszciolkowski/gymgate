@@ -1,13 +1,14 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fonts, useTheme } from "@/theme";
+import { Enter } from "@/ui/motion";
 
 /** Bottom toast with a "Cofnij" button, full width (#261, PWA UndoToast). `bottom` is the clearance above the tab bar. */
 export function UndoToast({ message, onUndo, bottom }: { message: string; onUndo: () => void; bottom: number }) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
-    <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
+    <Enter from={{ y: 70 }} ms={340} spring pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       <View
         accessibilityRole="alert"
         testID="undo-toast"
@@ -18,7 +19,7 @@ export function UndoToast({ message, onUndo, bottom }: { message: string; onUndo
           <Text style={[styles.undo, { color: c.a2 }]}>Cofnij</Text>
         </Pressable>
       </View>
-    </View>
+    </Enter>
   );
 }
 

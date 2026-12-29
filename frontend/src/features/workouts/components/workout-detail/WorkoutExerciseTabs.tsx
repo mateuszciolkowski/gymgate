@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { bounceIn, fadeIn, springIn } from "@/utils/motion";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { clientKey, type WorkoutItem } from "@/types";
 import { progressParts, type PlannedItem } from "@/utils/nextExercise";
@@ -50,6 +51,14 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
     const el = row.current?.querySelector<HTMLElement>("[aria-current]");
     if (el) row.current!.scrollTo?.({ left: el.offsetLeft - (row.current!.clientWidth - el.offsetWidth) / 2, behavior: "smooth" });
   }, [currentTab, tabs.length]);
+  // The tick of an exercise finished just now (ADR 138), not of those done before the screen opened.
+  const done = tabs.filter((t) => t.part === 1).map((t) => t.key).join();
+  const lastDone = useRef(done);
+  useLayoutEffect(() => {
+    const before = lastDone.current.split(",");
+    lastDone.current = done;
+    for (const key of done.split(",")) if (key && !before.includes(key)) bounceIn(row.current?.querySelector(`[data-tab-key="${key}"] .gg-exercise-tab-top svg`), 0.1, 340, 140);
+  }, [done]);
   return (
     <nav ref={row} aria-label="Ćwiczenia w treningu" className="scrollbar-hide relative -mx-4 sm:-mx-5 px-4 sm:px-5 py-1 -mt-1 mb-2 flex sm:flex-wrap gap-2 overflow-x-auto">
       {tabs.map((t) => (
@@ -57,6 +66,7 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
           key={t.key}
           type="button"
           data-testid="workout-tab"
+          data-tab-key={t.key}
           aria-current={t.isCurrent || undefined}
           data-done={t.part === 1 || undefined}
           onClick={() => !t.isCurrent && onSelect(t.target)}
@@ -101,6 +111,17 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
   const room = (resting ? CHIP_ROOM : offered ? REST_OFFER_ROOM : 0) + (timer ? CHIP_ROOM : 0);
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
+  const next = useRef<HTMLDivElement>(null);
+  const finishedTab = tabs[at]?.part === 1 ? tabs[at]!.key : "";
+  const last = useRef({ key: tabs[at]?.key, finishedTab });
+  useLayoutEffect(() => {
+    const before = last.current;
+    last.current = { key: tabs[at]?.key, finishedTab };
+    if (!finishedTab || before.finishedTab || before.key !== finishedTab) return;
+    const button = next.current?.querySelector("[data-ready]");
+    void fadeIn(button, 160, 160);
+    springIn(button, "translateX(28px)", 340, 160);
+  });
   if (at < 0 || tabs.length < 2) return <div style={{ height: room }} />;
   const step = (next: boolean) => {
     const tab = tabs[next ? at + 1 : at - 1];
@@ -131,7 +152,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
     );
   };
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2" style={{ marginBottom: room }}>
+    <div ref={next} className="mt-3 grid grid-cols-2 gap-2" style={{ marginBottom: room }}>
       {step(false)}
       {step(true)}
     </div>

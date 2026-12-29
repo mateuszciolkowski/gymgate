@@ -31,10 +31,9 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, planResult, planResultText, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, planResult, planResultText, recordSetIndex, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
-import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
-import { unitPlaces } from "./unitPlaces";
+import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
 import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
@@ -61,12 +60,11 @@ import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from 
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
 import { localDayString, mainWorkouts, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
-import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengthElsewhere, bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
-import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, STALE_DAYS, weightOn, weightTile } from "./bodyWeight";
+import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
@@ -366,6 +364,10 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("summaryRecords").cases) expect([c.name, summaryRecords(c.exercises, c.workouts, c.excludeWorkoutId)]).toEqual([c.name, c.expected]);
   });
 
+  it("recordSet", () => {
+    for (const c of fixture("recordSet").cases) expect([c.name, recordSetIndex("a", c.sets, c.workouts)]).toEqual([c.name, c.expected]);
+  });
+
   it("workoutRecords", () => {
     const f = fixture("workoutRecords");
     for (const c of f.cases) expect([c.name, Object.fromEntries(workoutRecords(c.workouts))]).toEqual([c.name, c.expected]);
@@ -424,7 +426,7 @@ describe("shared parity fixtures", () => {
   it("progression", () => {
     const f = fixture("progression");
     for (const c of f.advice) {
-      const settings = { ...f.settings, repMin: c.repMin ?? f.settings.repMin, repMax: c.repMax ?? f.settings.repMax, countedSets: c.countedSets ?? f.settings.countedSets, extraSets: c.extraSets ?? f.settings.extraSets, ...Object.fromEntries(["addWeight", "addReps", "lighter", "pace"].filter((k) => k in c).map((k) => [k, c[k]])), ...(c.targetSets !== undefined && { targetSets: c.targetSets }) };
+      const settings = { ...f.settings, repMin: c.repMin ?? f.settings.repMin, repMax: c.repMax ?? f.settings.repMax, extraSets: c.extraSets ?? f.settings.extraSets, ...Object.fromEntries(["addWeight", "addReps", "lighter", "pace"].filter((k) => k in c).map((k) => [k, c[k]])), ...(c.targetSets !== undefined && { targetSets: c.targetSets }) };
       expect([c.name, progressionAdvice(c.history, settings, c.step ?? f.step, c.bodyKg ?? null)]).toEqual([c.name, c.expected]);
     }
     for (const c of f.suggestedSet) expect([c.name, suggestedSet(c.advice, c.last, c.setNumber, f.settings)]).toEqual([c.name, c.expected]);
@@ -557,9 +559,13 @@ describe("shared parity fixtures", () => {
     // Every half pound a stack can show survives the way to kg and back.
     for (let lb = 0; lb <= 1000; lb += 0.5) expect(fromKg(toKg(lb, "lb"), "lb")).toBe(lb);
   });
-  it("unitPlaces", () => {
-    const f = fixture("unitPlaces");
-    for (const c of f.cases) expect([c.name, unitPlaces({ ...f.base, ...(c.workouts && { workouts: c.workouts }), keys: c.keys })]).toEqual([c.name, c.expected]);
+  it("weightUnit: history and choices", () => {
+    const f = fixture("weightUnit");
+    for (const c of f.history) expect([c.name, Object.fromEntries(unitsFromHistory(c.workouts, "home"))]).toEqual([c.name, c.expected]);
+    for (const [raw, key, unit] of f.picked) {
+      expect(pickedUnit(raw, key)).toBe(unit);
+      for (const next of ["kg", "lb"] as const) expect(pickedUnit(withPickedUnit(raw, key, next), key)).toBe(next);
+    }
   });
   it("workoutLine", () => {
     for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
@@ -724,8 +730,6 @@ describe("shared parity fixtures", () => {
     const csv = workoutsCsv(f.workouts, f.timeZone).split("\r\n");
     for (const row of f.csvRows) expect(csv).toContain(row);
     expect(exerciseSeconds({ id: "plank", muscleGroups: ["ABS"], timed: true }, { defaultSets: 3, sets: {} })).toBe(f.planSeconds);
-    const card = summaryStats(f.workouts, new Date("2026-12-10T12:00:00Z"), { goals: [], timeZone: f.timeZone, bodyWeights: [] });
-    expect([card.lastRecord.value, card.recordsThisMonth.value]).toEqual([f.lastRecord, f.recordsThisMonth]);
   });
 
   it("setCount", () => {
@@ -831,17 +835,8 @@ describe("shared parity fixtures", () => {
     expect({ favorites: favorites.map((p) => p.id), others: others.map((p) => p.id) }).toEqual(f.expected);
   });
 
-  it("summaryStats", () => {
-    const f = fixture("summaryStats");
-    for (const c of f.cases) {
-      const result = summaryStats(c.workouts, new Date(c.now), { goals: c.goals, timeZone: c.timeZone, bodyWeights: c.bodyWeights });
-      for (const [id, stat] of Object.entries(c.expected)) expect([c.name, id, result[id as keyof typeof result]]).toEqual([c.name, id, stat]);
-    }
-    for (const p of f.parse) expect([p.raw, parseSummaryStats(p.raw)]).toEqual([p.raw, p.expected]);
-    for (const m of f.migrate) expect([m.name, migrateSummaryStats(m.ids)]).toEqual([m.name, m.expected]);
-    for (const t of f.tracking) expect([t, parseWeightTracking(t.raw, t.hasLog)]).toEqual([t, t.expected]);
-    for (const c of f.card) expect([c.name, cardStats(c.chosen, c.tracking)]).toEqual([c.name, c.expected]);
-    expect(SUMMARY_STAT_NAMES).toEqual(f.names);
+  it("weightTracking", () => {
+    for (const t of fixture("bodyWeight").tracking) expect([t, parseWeightTracking(t.raw, t.hasLog)]).toEqual([t, t.expected]);
   });
 });
 
@@ -920,7 +915,6 @@ describe("bodyWeight (ADR 038)", () => {
     for (const c of f.parse) expect([c.name, parseBodyWeights(c.raw)]).toEqual([c.name, c.expected]);
     for (const c of f.apply) expect([c.name, applyBodyWeight(c.log, c.change)]).toEqual([c.name, c.expected]);
     for (const c of f.weightOn) expect([c.name, weightOn(c.log, c.date)]).toEqual([c.name, c.expected]);
-    for (const c of f.tile) expect([c.name, weightTile(c.log, c.today)]).toEqual([c.name, c.expected]);
   });
   it("parses a typed weight", () => {
     for (const c of f.input) expect([c.text, parseBodyWeightInput(c.text)]).toEqual([c.text, c.expected]);

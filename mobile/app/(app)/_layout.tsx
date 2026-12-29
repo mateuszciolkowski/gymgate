@@ -1,11 +1,13 @@
 import { Redirect, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/queries";
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
 import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useTimerOfWorkout } from "@/features/workouts/customTimerStore";
 import { useSetCountOfWorkout } from "@/features/workouts/setCountStore";
+import { useUnitsFromHistory } from "@/features/workouts/useUnitsFromHistory";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
 import { useCoachNews, useIsCoach } from "@/features/coach";
@@ -49,6 +51,7 @@ function Shell() {
   const pathname = usePathname();
   useLiveActivity();
   useTimerOfWorkout();
+  useUnitsFromHistory();
   useSetCountOfWorkout();
   useCoachNews(!!active);
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
@@ -68,7 +71,7 @@ function Shell() {
       hideBar={!!active && pathname === `/workout/${active.id}`}
     >
       <StatusFrame>
-        <Stack screenOptions={{ headerShown: false, statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }}>
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "slide_from_right" : "default", statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }}>
           <Stack.Screen name="workout-new" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen name="exercise-picker" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>

@@ -1,25 +1,29 @@
 import { useSyncExternalStore } from "react";
-import { parsePoundKeys, parseStatsUnit, STATS_UNIT_STORAGE_KEY, WEIGHT_UNITS_STORAGE_KEY, type WeightUnit } from "./weightUnit";
+import { parseStatsUnit, pickedUnit, STATS_UNIT_STORAGE_KEY, WEIGHT_UNITS_STORAGE_KEY, withPickedUnit, type WeightUnit } from "./weightUnit";
 
-/** Which machines are measured in pounds (ADR 085), on the device like the weight step; everything else is in kg. */
+/** The unit of each machine (ADR 085, 137): the choice made on this device, else what the history shows, else kg. */
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
   return () => void listeners.delete(listener);
 };
 
-export const loadWeightUnit = (key: string): WeightUnit => (parsePoundKeys(localStorage.getItem(WEIGHT_UNITS_STORAGE_KEY)).includes(key) ? "lb" : "kg");
+let fromHistory: ReadonlyMap<string, WeightUnit> = new Map();
+/** `unitsFromHistory` of the signed-in user, set by the app shell. */
+export function setUnitsFromHistory(units: ReadonlyMap<string, WeightUnit>): void {
+  fromHistory = units;
+  listeners.forEach((l) => l());
+}
+
+export const loadWeightUnit = (key: string): WeightUnit => pickedUnit(localStorage.getItem(WEIGHT_UNITS_STORAGE_KEY), key) ?? fromHistory.get(key) ?? "kg";
 
 export function saveWeightUnit(key: string, unit: WeightUnit): void {
-  const others = parsePoundKeys(localStorage.getItem(WEIGHT_UNITS_STORAGE_KEY)).filter((k) => k !== key);
-  localStorage.setItem(WEIGHT_UNITS_STORAGE_KEY, JSON.stringify(unit === "lb" ? [...others, key] : others));
+  localStorage.setItem(WEIGHT_UNITS_STORAGE_KEY, withPickedUnit(localStorage.getItem(WEIGHT_UNITS_STORAGE_KEY), key, unit));
   listeners.forEach((l) => l());
 }
 
 /** The unit of one machine (`unitKey`); follows a change made on another card. */
 export const useWeightUnit = (key: string): WeightUnit => useSyncExternalStore(subscribe, () => loadWeightUnit(key));
-/** The stored list of machines in lb, for the settings. */
-export const useWeightUnits = (): string | null => useSyncExternalStore(subscribe, () => localStorage.getItem(WEIGHT_UNITS_STORAGE_KEY));
 
 const loadStatsUnit = (): WeightUnit => parseStatsUnit(localStorage.getItem(STATS_UNIT_STORAGE_KEY));
 export function saveStatsUnit(unit: WeightUnit): void {

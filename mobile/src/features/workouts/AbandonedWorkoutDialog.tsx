@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Modal, StyleSheet, Text, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
 import { completeWorkout, getWorkout } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
 import { fmtDuration } from "@/domain/formatters";
@@ -8,6 +9,7 @@ import { useAction, useDb } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { fonts, useTheme } from "@/theme";
 import { Button, Icon } from "@/ui";
+import { Enter } from "@/ui/motion";
 
 /**
  * "Trening się skończył?" (PWA StaleWorkoutDialog): once per workout and app launch, when the active workout had no
@@ -15,6 +17,7 @@ import { Button, Icon } from "@/ui";
  */
 export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
   const { theme } = useTheme();
+  const reduced = useReducedMotion();
   const c = theme.colors;
   const { db } = useDb();
   const act = useAction();
@@ -42,8 +45,9 @@ export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
   };
 
   return (
-    <Modal visible={shown !== null} transparent animationType="fade" statusBarTranslucent onRequestClose={() => setShown(null)}>
+    <Modal visible={shown !== null} transparent animationType={reduced ? "none" : "fade"} statusBarTranslucent onRequestClose={() => setShown(null)}>
       <View style={styles.backdrop}>
+        <Enter from={{ y: 14, scale: 0.92 }} ms={300} fade={0} spring style={styles.place}>
         <View testID="abandoned-dialog" style={[styles.card, { backgroundColor: c.surface, borderColor: c.border }]}>
           <View style={styles.head}>
             <View style={[styles.icon, { backgroundColor: c.activeBg, borderColor: c.activeBorder }]}>
@@ -64,6 +68,7 @@ export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
             </Button>
           </View>
         </View>
+        </Enter>
       </View>
     </Modal>
   );
@@ -71,7 +76,8 @@ export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.55)", justifyContent: "flex-end", alignItems: "center", paddingHorizontal: 16, paddingBottom: 32 },
-  card: { width: "100%", maxWidth: 384, borderRadius: 16, borderWidth: 1.5, padding: 20, boxShadow: [{ offsetX: 0, offsetY: 16, blurRadius: 48, color: "rgba(0,0,0,0.5)" }] },
+  place: { width: "100%", maxWidth: 384 },
+  card: { borderRadius: 16, borderWidth: 1.5, padding: 20, boxShadow: [{ offsetX: 0, offsetY: 16, blurRadius: 48, color: "rgba(0,0,0,0.5)" }] },
   head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
   icon: { width: 36, height: 36, borderRadius: 999, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   titles: { flex: 1 },

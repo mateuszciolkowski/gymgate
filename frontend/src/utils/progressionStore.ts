@@ -5,7 +5,7 @@ import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOA
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
-import { migrateSummaryStats, parseSummaryStats, parseWeightTracking, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, WEIGHT_TRACKING_STORAGE_KEY, type SummaryStatId } from "./summaryStats";
+import { parseWeightTracking, WEIGHT_TRACKING_STORAGE_KEY } from "./bodyWeight";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
 export function loadProgressionSettings(): ProgressionSettings {
@@ -80,24 +80,6 @@ export function saveBodyGender(gender: BodyGender): void {
   localStorage.setItem(BODY_GENDER_STORAGE_KEY, gender);
 }
 
-/** The 3 stats of the Treningi summary card, on the device. */
-export function loadSummaryStats(): SummaryStatId[] {
-  try {
-    if (localStorage.getItem(SUMMARY_STATS_MIGRATED_KEY) !== "1") {
-      const raw = localStorage.getItem(SUMMARY_STATS_STORAGE_KEY);
-      if (raw !== null) localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(migrateSummaryStats(parseSummaryStats(raw))));
-      localStorage.setItem(SUMMARY_STATS_MIGRATED_KEY, "1");
-    }
-  } catch {
-    // storage unavailable: the choice is read as it is
-  }
-  return parseSummaryStats(localStorage.getItem(SUMMARY_STATS_STORAGE_KEY));
-}
-
-export function saveSummaryStats(ids: SummaryStatId[]): void {
-  localStorage.setItem(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
-}
-
 /** A one-off answer kept on the device, e.g. `machineAsked:<item>` (#304). */
 export const loadDeviceFlag = (key: string): boolean => localStorage.getItem(key) === "1";
 
@@ -112,7 +94,7 @@ export function saveDeviceValue(key: string, value: string): void {
   localStorage.setItem(key, value);
 }
 
-/** "Zapisywanie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053), on the device: the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(localStorage.getItem(WEIGHT_TRACKING_STORAGE_KEY), hasLog);
 
 export function saveWeightTracking(on: boolean): void {
