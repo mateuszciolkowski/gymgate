@@ -1,5 +1,5 @@
 {
-  "_doc": "ADR 085. Weights are stored in kg; a unit (kg or lb) is how a set is typed and shown on one machine. toKg(value, unit): 2 decimals. fromKg(kg, unit): a weight typed in quarter pounds comes back exactly, any other to 0.1 lb. step: [step in the settings (kg), unit, −/+ step]. tap: stepWeight(raw, delta, base, unit). settable(kg, unit, stepKg): a proposed weight typed in the other unit is rounded to the step, others stay. choices: choicesInUnit(in, unit, step). keys: unitKey(exerciseId, gymMachineId, gymId). looksLikePounds(value, before): about 2.2 times more than before.",
+  "_doc": "ADR 085. Weights are stored in kg; a unit (kg or lb) is how a set is typed and shown on one machine. toKg(value, unit): 2 decimals. fromKg(kg, unit): a weight typed in quarter pounds comes back exactly, any other to 0.1 lb. step: [step in the settings (kg), unit, −/+ step]. tap: stepWeight(raw, delta, base, unit). settable(kg, unit, stepKg): a proposed weight typed in the other unit is rounded to the step, others stay. choices: choicesInUnit(in, unit, step). keys: unitKey(exerciseId, gymMachineId, gymId). looksLikePounds(value, before): about 2.2 times more than before. history: unitsFromHistory(workouts, 'home') (ADR 137). picked: pickedUnit(stored, key).",
   "toKg": [[135, "lb", 61.23], [2.5, "lb", 1.13], [12.3, "lb", 5.58], [0, "lb", 0], [62.5, "kg", 62.5]],
   "fromKg": [[61.23, "lb", 135], [1.13, "lb", 2.5], [5.58, "lb", 12.3], [60, "lb", 132.3], [100, "lb", 220.5], [0, "lb", 0], [61.23, "kg", 61.23]],
   "text": [["61.23", "lb", "135 lb"], ["60", "lb", "132,3 lb"], ["62.50", "kg", "62,5 kg"]],
@@ -43,5 +43,16 @@
   "points": [[[61.23, 60], "lb", [135, 132.3]], [[61.23, 60], "kg", [61.23, 60]]],
   "keys": [["e1", "m1", "g1", "m:m1"], ["e1", null, "g1", "e1@g1"], ["e1", null, null, "e1@none"]],
   "stored": [[null, []], ["[\"m:m1\"]", ["m:m1"]], ["{bad", []], ["{\"a\":1}", []], ["[1,\"a\"]", ["a"]]],
-  "looksLikePounds": [[135, 61, true], [70, 61, false], [200, 61, false], [135, null, false]]
+  "looksLikePounds": [[135, 61, true], [70, 61, false], [200, 61, false], [135, null, false]],
+  "history": [
+    {"name": "no history", "workouts": [], "expected": {}},
+    {"name": "135 lb at one gym, 60 kg at the other", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "gymId": "club", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "61.23"}]}]}, {"status": "COMPLETED", "workoutDate": "2026-12-02T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "60"}]}]}], "expected": {"row@club": "lb", "row@home": "kg"}},
+    {"name": "a workout without a gym counts for the home gym", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "gymId": null, "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "61.23"}]}]}], "expected": {"row@home": "lb"}},
+    {"name": "a named machine has its own unit", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": "m1", "sets": [{"weight": "61.23"}]}]}, {"status": "COMPLETED", "workoutDate": "2026-12-02T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "60"}]}]}], "expected": {"m:m1": "lb", "row@home": "kg"}},
+    {"name": "the newest workout decides", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-05T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "60"}]}]}, {"status": "COMPLETED", "workoutDate": "2026-12-09T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "45.36"}]}]}], "expected": {"row@home": "lb"}},
+    {"name": "switched during a workout: the last set decides", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "60"}, {"weight": "61.23"}]}]}], "expected": {"row@home": "lb"}},
+    {"name": "bodyweight, zero and odd kilograms tell nothing", "workouts": [{"status": "COMPLETED", "workoutDate": "2026-12-01T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "0"}, {"weight": "22.7"}]}]}], "expected": {}},
+    {"name": "a workout in progress is no history", "workouts": [{"status": "DRAFT", "workoutDate": "2026-12-01T10:00:00Z", "gymId": "home", "items": [{"exerciseId": "row", "gymMachineId": null, "sets": [{"weight": "61.23"}]}]}], "expected": {}}
+  ],
+  "picked": [[null, "row@home", null], ["[\"row@home\"]", "row@home", "lb"], ["[\"kg:row@home\"]", "row@home", "kg"], ["[\"row@club\"]", "row@home", null], ["broken", "row@home", null]]
 }

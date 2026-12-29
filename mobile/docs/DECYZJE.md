@@ -518,3 +518,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-183 (2026-12-29) Narzędzia administratora (ADR 132).** Prośba właściciela: wszystko w jednym miejscu, z własnym paskiem i menu, i zawsze widać, co się edytuje. Są tylko w PWA, więc apka się nie zmienia.
 
 **D-184 (2026-12-29) Trzy zgłoszenia ze Statystyk i ustawień (ADR 133, 134, 135).** Prośba właściciela: bez trzech pól do wyboru w Statystykach, większy ciężar domyślnie po trzech seriach u górnej granicy, zrozumiałe funty na maszynach. Od siebie: „Które serie liczyć” znika, bo rozgrzewka i tak się nie liczy, a lista kg/lb pokazuje wszystkie zrobione ćwiczenia. Oba klienty działają tak samo.
+
+**D-185 (2026-12-29) Kg albo lb tylko w treningu (ADR 137).** Prośba właściciela: bez okna w ustawieniach, a aplikacja ma sama pamiętać jednostkę osobno na każdej siłowni i maszynie. Od siebie: gdy na urządzeniu nic nie wybrano, jednostkę widać po ciężarach z historii, więc PWA, apka i nowy telefon wiedzą to samo. Oba klienty działają tak samo.
