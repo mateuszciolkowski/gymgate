@@ -27,6 +27,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T10:00:00Z"));
   localStorage.setItem("gymgate-rest-timer", "1");
+  localStorage.setItem("gymgate-rest-vibration", "1");
   vi.stubGlobal("AudioContext", FakeAudioContext);
   Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
 });

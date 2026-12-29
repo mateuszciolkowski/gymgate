@@ -78,7 +78,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    saves a set with the values of the last one at once, and a tap on a number corrects it (#167); without known
    values it opens the editor. "Wpisz inny wynik" opens with the last weight and reps filled in, ready to save or to type over (ADR 087). With no known weight the field is empty and saving asks for it; 0 has to be typed, except for the added load of a bodyweight exercise (ADR 091). "kg | lb" in the editor switches the
    machine to pounds: the device remembers it for that machine in that gym, the choices, −/+ and suggestions are in lb, and the
-   set is still saved in kg (ADR 085); Settings → Trening → "Jednostki" lists the machines in lb and picks the unit of statistics (ADR 086). With "Podpowiedzi ciężaru" switched on, the exercise also says when
+   set is still saved in kg (ADR 085); Settings → "Siłownia i jednostki" picks the unit of statistics (ADR 086, ADR 139). With "Podpowiedzi ciężaru" switched on, the exercise also says when
    to add weight, a set or a rep, and stays silent otherwise (ADR 020). For a bodyweight exercise the
    weight field is "+ obciążenie (kg)" (0 = body weight only), and with "Doliczaj moją wagę" on the
    advice counts the logged body weight, so it can propose a first added load (ADR 039). A finished workout has
@@ -351,7 +351,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
    od razu zapisuje serię z wartościami ostatniej, a dotknięcie liczby ją poprawia (#167); bez znanych
    wartości otwiera edytor. „Wpisz inny wynik” otwiera się z wpisanym ostatnim ciężarem i powtórzeniami, do zapisania od razu albo zastąpienia (ADR 087). Bez znanego ciężaru pole jest puste, a zapis o niego prosi; 0 trzeba wpisać, poza dodatkowym obciążeniem w ćwiczeniu z masą ciała (ADR 091). „kg | lb” w edytorze przełącza maszynę
    na funty: urządzenie pamięta to dla tej maszyny w tej siłowni, wybory, −/+ i sugestie są w lb, a seria i tak zapisuje się w kg
-   (ADR 085); Ustawienia → Trening → „Jednostki” pokazują maszyny w lb i wybierają jednostkę statystyk (ADR 086). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
+   (ADR 085); Ustawienia → „Siłownia i jednostki” wybierają jednostkę statystyk (ADR 086, ADR 139). Przy włączonych „Sugestiach progresu” ćwiczenie mówi też,
    kiedy dołożyć ciężar, serię albo powtórzenie, a w innym przypadku milczy (ADR 020). Przy ćwiczeniu z masą
    ciała pole ciężaru to „+ obciążenie (kg)” (0 = sama masa ciała), a przy włączonym „Doliczaj moją wagę”
    rada liczy wpisaną wagę ciała, więc może zaproponować pierwsze obciążenie (ADR 039). Zakończony trening

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Theme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
-import type { TabType, Screen, Workout, WorkoutPlan } from "@/types";
+import type { TabType, Screen, SettingsPart, Workout, WorkoutPlan } from "@/types";
 import type { Exercise } from "@/types";
 import { KeptStateContext } from "@/hooks/useKeptState";
 import {
@@ -209,7 +209,8 @@ export function AuthenticatedApp({
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
   };
-  // Waga opens from Start, Ustawienia → Trening and an exercise's stats (ADR 039, 053); back returns there.
+  const [settingsPart, setSettingsPart] = useState<SettingsPart>("hints");
+  // Waga opens from Start, Ustawienia → Cel i waga and an exercise's stats (ADR 039, 053); back returns there.
   type BodyWeightOrigin = "home" | "training-settings" | "stats-exercise-detail";
   const [bodyWeightOrigin, setBodyWeightOrigin] = useState<BodyWeightOrigin>("home");
   const openBodyWeight = (origin: BodyWeightOrigin) => {
@@ -655,7 +656,7 @@ export function AuthenticatedApp({
     }
 
     if (screen === "training-settings") {
-      return <TrainingSettingsScreen onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
+      return <TrainingSettingsScreen part={settingsPart} onBack={goBack} onOpenBodyWeight={() => openBodyWeight("training-settings")} />;
     }
 
     if (screen === "body-weight") {
@@ -806,7 +807,10 @@ export function AuthenticatedApp({
             followSystem={followSystem}
             setFollowSystem={setFollowSystem}
             onOpenAccount={() => setScreen("account")}
-            onOpenTraining={() => setScreen("training-settings")}
+            onOpenTraining={(part) => {
+              setSettingsPart(part);
+              setScreen("training-settings");
+            }}
             onOpenAdmin={() => setScreen("admin")}
             onOpenKnowledge={() => setScreen("knowledge")}
             onOpenClients={() => changeTab("clients")}
@@ -830,7 +834,7 @@ export function AuthenticatedApp({
   const tour = useTour(
     isLoading ? undefined : authUser?.id,
     {
-      place: screen === "home" || screen === "plans" || screen === "exercises" || screen === "trainings" || screen === "stats" ? screen : screen === "menu" ? "settings" : screen === "training-settings" ? "training" : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : screen === "plan-form" || (planner && screen === "plan-edit") ? "day" : screen === "plan-edit" ? "plan" : "other",
+      place: screen === "home" || screen === "plans" || screen === "exercises" || screen === "trainings" || screen === "stats" ? screen : screen === "menu" ? "settings" : screen === "training-settings" && settingsPart === "hints" ? "training" : MAIN_SCREENS.includes(screen) ? "tab" : inActiveWorkout ? "workout" : screen === "plan-form" || (planner && screen === "plan-edit") ? "day" : screen === "plan-edit" ? "plan" : "other",
       finished: workouts.some((w) => w.status === "COMPLETED"),
       hasPlan: plans.some((p) => p.creatorUserId === authUser?.id),
       started: workouts.length > 0,

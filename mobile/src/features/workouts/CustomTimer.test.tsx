@@ -46,7 +46,7 @@ describe("timer in a workout (#607)", () => {
     jest.useFakeTimers({ doNotFake: ["queueMicrotask", "setImmediate"] });
     jest.setSystemTime(new Date("2026-01-01T10:00:00Z"));
     mockOver = false;
-    data = new Map();
+    data = new Map([["gymgate-rest-vibration", "1"]]);
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     vibrate = jest.spyOn(Vibration, "vibrate").mockImplementation(() => undefined);
   });

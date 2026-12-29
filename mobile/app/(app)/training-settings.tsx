@@ -1,5 +1,7 @@
-import { TrainingSettingsScreen } from "@/features/settings";
+import { useLocalSearchParams } from "expo-router";
+import { TrainingSettingsScreen, type SettingsPart } from "@/features/settings";
 
 export default function TrainingSettings() {
-  return <TrainingSettingsScreen />;
+  const { part = "hints" } = useLocalSearchParams<{ part?: SettingsPart }>();
+  return <TrainingSettingsScreen part={part} />;
 }

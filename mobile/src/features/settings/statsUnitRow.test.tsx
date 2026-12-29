@@ -5,7 +5,7 @@ import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
 import { setProgressionStore } from "./progressionStore";
 import { useUnitsFromHistory } from "@/features/workouts/useUnitsFromHistory";
-import { UnitsSection } from "./UnitsSection";
+import { StatsUnitRow } from "./StatsUnitRow";
 import { loadWeightUnit, saveWeightUnit, setUnitsFromHistory } from "./weightUnitStore";
 
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -36,7 +36,7 @@ function world() {
 }
 const Units = () => {
   useUnitsFromHistory();
-  return <UnitsSection />;
+  return <StatsUnitRow />;
 };
 
 it("each gym keeps its own unit, read from the history; a choice on the phone wins (ADR 137)", async () => {
@@ -49,10 +49,10 @@ it("each gym keeps its own unit, read from the history; a choice on the phone wi
 });
 
 it("the settings have only the unit of statistics, kept on the device", async () => {
-  await renderThemed(<UnitsSection />);
+  await renderThemed(<StatsUnitRow />);
   expect(screen.queryByText(/maszyn/)).toBeNull();
   await fireEvent.press(screen.getByTestId("settings-stats-unit"));
   await fireEvent.press(screen.getByTestId("stats-unit-lb"));
   expect(kv.get("gymgate-stats-unit")).toBe("lb");
-  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("StatystykiFunty (lb)");
+  expect(screen.getByTestId("settings-stats-unit")).toHaveTextContent("Jednostka w statystykachFunty (lb)");
 });

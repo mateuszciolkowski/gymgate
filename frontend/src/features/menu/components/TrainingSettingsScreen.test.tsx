@@ -5,6 +5,7 @@ import { MenuScreen } from "./MenuScreen";
 import { TrainingSettingsScreen } from "./TrainingSettingsScreen";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { BODY } from "@/components/muscles/bodyPaths";
+import { signalEnd } from "@/utils/endSignal";
 
 const account = vi.hoisted(() => ({ weeklyGoals: null as Array<{ week: number; goal: number }> | null, bodyWeights: null as Array<{ date: string; kg: number }> | null, request: vi.fn(), refresh: vi.fn() }));
 vi.mock("@/contexts/AuthContext", () => ({
@@ -19,7 +20,7 @@ describe("Settings → Trening: suggestions switch (#138)", () => {
     localStorage.clear();
   });
 
-  const renderMenu = () => render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+  const renderMenu = () => render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
 
   it("is off by default and hides the settings row", () => {
     renderMenu();
@@ -56,7 +57,7 @@ describe("Settings → Trening: Zapisywanie wagi (ADR 053)", () => {
 
   it("is off by default; switching on is kept on the device and shows the weight log row", () => {
     const onOpenBodyWeight = vi.fn();
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={onOpenBodyWeight} />);
+    render(<TrainingSettingsScreen part="goal" onBack={vi.fn()} onOpenBodyWeight={onOpenBodyWeight} />);
     const toggle = screen.getByRole("switch", { name: "Zapisywanie wagi" });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText("Twoja waga")).toBeNull();
@@ -68,26 +69,69 @@ describe("Settings → Trening: Zapisywanie wagi (ADR 053)", () => {
 
   it("is on when the account already has a logged weight and nothing was chosen here", () => {
     account.bodyWeights = [{ date: "2026-12-01", kg: 80 }];
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="goal" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     expect(screen.getByRole("switch", { name: "Zapisywanie wagi" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("without tracking the suggestions do not offer the body weight switch", () => {
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     fireEvent.click(screen.getByRole("switch", { name: "Podpowiedzi ciężaru" }));
     expect(screen.queryByRole("switch", { name: "Doliczaj moją wagę" })).toBeNull();
   });
 });
 
-describe("Settings → Trening: sections (ADR 054)", () => {
+describe("Settings → Trening: three short screens (ADR 139)", () => {
   afterEach(cleanup);
+  const open = (part: "hints" | "goal" | "gym") => {
+    cleanup();
+    const onBack = vi.fn();
+    render(<TrainingSettingsScreen part={part} onBack={onBack} onOpenBodyWeight={vi.fn()} />);
+    return onBack;
+  };
 
-  it("groups the settings under Podpowiedzi, Przerwa, Cel i waga, Jednostki, Pozostałe", () => {
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi", "Przerwa", "Cel i waga", "Jednostki", "Pozostałe"]);
+  it("each holds its own settings and nothing else; Wróć goes back", () => {
+    const onBack = open("hints");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Podpowiedzi i przerwa");
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Podpowiedzi", "Przerwa", "Gdy czas się skończy"]);
     expect(within(screen.getByRole("region", { name: "Przerwa" })).getByRole("switch", { name: "Odliczanie przerwy" })).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Cel i waga" })).getByRole("switch", { name: "Zapisywanie wagi" })).toBeTruthy();
-    expect(within(screen.getByRole("region", { name: "Pozostałe" })).getByText("Domyślna siłownia")).toBeTruthy();
+    expect(screen.queryByText("Cel tygodniowy")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    expect(onBack).toHaveBeenCalled();
+    open("goal");
+    for (const label of ["Cel tygodniowy", "Zapisywanie wagi", "Sylwetka na mapie mięśni"]) expect(screen.getByText(label)).toBeTruthy();
+    open("gym");
+    for (const label of ["Domyślna siłownia", "Przyciski − i +", "Jednostka w statystykach"]) expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.queryByText("Cel tygodniowy")).toBeNull();
+  });
+});
+
+describe("Settings: vibration at the end of a countdown (#639)", () => {
+  const vibrate = vi.fn();
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+    vibrate.mockReset();
+    Reflect.deleteProperty(navigator, "vibrate");
+  });
+
+  it("is off until switched on, and switching on shows how it feels", () => {
+    Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
+    signalEnd();
+    expect(vibrate).not.toHaveBeenCalled();
+    render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    fireEvent.click(screen.getByRole("switch", { name: "Wibracja na koniec" }));
+    expect(vibrate).toHaveBeenCalledTimes(1);
+    signalEnd();
+    expect(vibrate).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("switch", { name: "Wibracja na koniec" }));
+    signalEnd();
+    expect(vibrate).toHaveBeenCalledTimes(2);
+  });
+
+  it("a browser that cannot vibrate, like Safari on iPhone, shows nothing about it", () => {
+    render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    expect(screen.queryByText(/wibracj/i)).toBeNull();
+    expect(screen.getByRole("switch", { name: "Dźwięk na koniec" })).toBeTruthy();
   });
 });
 
@@ -99,7 +143,7 @@ describe("Settings → Trening: weekly goal (#222)", () => {
 
   it("defaults to 1; picking 3 saves it on the account with the goal of earlier weeks (ADR 022)", async () => {
     account.weeklyGoals = null;
-    const { unmount } = render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    const { unmount } = render(<TrainingSettingsScreen part="goal" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     expect(screen.getByText("1 trening w tygodniu")).toBeTruthy();
     fireEvent.click(screen.getByText("Cel tygodniowy"));
     fireEvent.click(screen.getByRole("button", { name: "3" }));
@@ -107,35 +151,28 @@ describe("Settings → Trening: weekly goal (#222)", () => {
     expect(account.request).toHaveBeenCalledWith("/me", "PATCH", { weeklyGoals: [{ week: 0, goal: 1 }, { week: expect.any(Number), goal: 3 }] });
     unmount();
     account.weeklyGoals = [{ week: 0, goal: 1 }, { week: 2900, goal: 3 }];
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="goal" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     expect(screen.getByText("3 treningi w tygodniu")).toBeTruthy();
   });
 });
 
-describe("Settings groups the training preferences under Trening", () => {
+describe("Settings: the main list", () => {
   afterEach(() => {
     cleanup();
     localStorage.clear();
   });
 
-  it("the main list shows one Trening row that opens the sub-screen, not the preferences themselves", () => {
+  it("three rows say what is set now and open their screens", () => {
+    localStorage.setItem("gymgate-rest-timer", "1");
+    account.weeklyGoals = [{ week: 0, goal: 3 }];
     const onOpenTraining = vi.fn();
     render(<MenuScreen theme={"dark" as never} setTheme={vi.fn()} followSystem={false} setFollowSystem={vi.fn()} onOpenAccount={vi.fn()} onOpenTraining={onOpenTraining} onOpenKnowledge={vi.fn()} onOpenClients={vi.fn()} onOpenAdmin={vi.fn()} />);
     expect(screen.queryByRole("switch")).toBeNull();
-    expect(screen.queryByText("Cel tygodniowy")).toBeNull();
-    expect(screen.queryByText("Przyciski − i +")).toBeNull();
-    fireEvent.click(screen.getByText("Trening"));
-    expect(onOpenTraining).toHaveBeenCalled();
-  });
-
-  it("the sub-screen lists the switch, weekly goal and weight step, and Wróć goes back", () => {
-    const onBack = vi.fn();
-    render(<TrainingSettingsScreen onBack={onBack} onOpenBodyWeight={vi.fn()} />);
-    expect(screen.getByRole("switch", { name: "Podpowiedzi ciężaru" })).toBeTruthy();
-    expect(screen.getByText("Cel tygodniowy")).toBeTruthy();
-    expect(screen.getByText("Przyciski − i +")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
-    expect(onBack).toHaveBeenCalled();
+    expect(screen.getByText("Podpowiedzi wyłączone, przerwa 90 s")).toBeTruthy();
+    expect(screen.getByText("3 treningi w tygodniu")).toBeTruthy();
+    for (const label of ["Podpowiedzi i przerwa", "Cel i waga", "Siłownia i jednostki"]) fireEvent.click(screen.getByText(label));
+    expect(onOpenTraining.mock.calls).toEqual([["hints"], ["goal"], ["gym"]]);
+    account.weeklyGoals = null;
   });
 });
 
@@ -173,7 +210,7 @@ describe("Settings → Trening: body drawing of the muscle map (#147)", () => {
   });
 
   it("defaults to male; picking Kobieta saves it and the map, opened by its small button, draws a woman", () => {
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="goal" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     expect(screen.getByText("Mężczyzna")).toBeTruthy();
     fireEvent.click(screen.getByText("Sylwetka na mapie mięśni"));
     fireEvent.click(screen.getByRole("button", { name: "Kobieta" }));
@@ -196,7 +233,7 @@ describe("Settings → Trening: rest timer (#339)", () => {
   });
 
   it("is off by default; switching on shows the length (90 s), chosen from 60/90/120/180 and kept on the device", () => {
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     const toggle = screen.getByRole("switch", { name: "Odliczanie przerwy" });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     expect(screen.queryByText("Czas przerwy")).toBeNull();
@@ -211,7 +248,7 @@ describe("Settings → Trening: rest timer (#339)", () => {
 
   it("switching off is kept on the device and hides the length row", () => {
     localStorage.setItem("gymgate-rest-timer", "1");
-    render(<TrainingSettingsScreen onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
+    render(<TrainingSettingsScreen part="hints" onBack={vi.fn()} onOpenBodyWeight={vi.fn()} />);
     fireEvent.click(screen.getByRole("switch", { name: "Odliczanie przerwy" }));
     expect(localStorage.getItem("gymgate-rest-timer")).toBe("0");
     expect(screen.queryByText("Czas przerwy")).toBeNull();

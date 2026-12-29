@@ -1,20 +1,21 @@
 import Constants from "expo-constants";
-import { useState } from "react";
-import { Share, StyleSheet, Text, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useReducer, useState } from "react";
+import { Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import { BecomeCoachRow, CoachRow } from "@/features/coach";
-import { keepDraftsOf } from "@/features/coach/clientPlanDraft";
 import { logoutWithPrompt } from "@/features/auth/logout";
-import { useDb, useSession, useSync } from "@/providers";
+import { getDefaultGym, getProfile } from "@/db/repositories";
+import { workoutsWord } from "@/domain/formatters";
+import { useDb, useDbQuery, useSession, useSync } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { PRIVACY_URL, TERMS_URL, WEB_URL } from "@/api/config";
+import { PRIVACY_URL, TERMS_URL } from "@/api/config";
 import { chooseLogout, confirmAlert, Icon, openUrl, ScreenContainer, ScreenHeader, showRetryToast, showToast, tourTarget, useTourPress } from "@/ui";
-import { ChangeEmailModal, ChangePasswordModal, EditProfileModal } from "./AccountModals";
-import { DeleteAccountModal } from "./DeleteAccountModal";
+import { goalHistory, loadProgressionSettings, loadRestEnabled, loadRestSeconds } from "./progressionStore";
 import { Row, SettingsSection } from "./SettingsRow";
 import { REFRESH_FAILED, refreshCache, refreshConfirmText, shareWorkoutsCsv } from "./settingsActions";
 import { themeLabel as labelOf } from "./themeOptions";
 import { ThemeSheet } from "./ThemeSheet";
+import type { SettingsPart } from "./TrainingSettingsScreen";
 
 /** App version and native build ("1.0.0 (build 12)"); updates come from a new store build, so there is no update check (D-87). */
 export const versionText = (): string => {
@@ -23,24 +24,18 @@ export const versionText = (): string => {
   return build ? `Wersja ${version} (build ${build})` : `Wersja ${version}`;
 };
 
-export const ACCOUNT_OFFLINE = "Brak internetu. Konto zmienisz po połączeniu.";
-
-/** Settings tab (PWA MenuScreen, ADR 054): profile card; Preferencje, Konto, Twoje dane, Aplikacja; logout and account deletion (D4). */
+/** Settings tab (PWA MenuScreen, ADR 139): the profile card opens the account; the training, the app, the coach, the user's data; logout. */
 export function SettingsScreen() {
   const { theme, themeName, followSystem, display } = useTheme();
   const c = theme.colors;
-  const { state, logout, session } = useSession();
+  const { state, logout } = useSession();
   const router = useRouter();
   const { db } = useDb();
   // Export, refresh and logout do not go through the outbox, so a failure offers "Ponów" (#208).
   const exportCsv = (): Promise<void> =>
     shareWorkoutsCsv(db, (c) => Share.share(c)).catch(() => showRetryToast("Nie udało się wyeksportować treningów", () => void exportCsv()));
-  const { engine, state: sync, offline } = useSync();
-  /** Online-only account dialogs (straight to the server, never through the outbox). */
-  const [account, setAccount] = useState<"profile" | "password" | "email" | null>(null);
-  const closeAccount = () => setAccount(null);
+  const { engine, state: sync } = useSync();
   const [themeOpen, setThemeOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
   const user = state.user;
   const initials = user ? `${user.firstName[0] ?? ""}${user.lastName[0] ?? ""}`.toUpperCase() : "?";
   const themeLabel = labelOf(themeName);
@@ -57,14 +52,20 @@ export function SettingsScreen() {
   const onLogout = (): Promise<void> =>
     logoutWithPrompt(logout, chooseLogout).catch(() => showRetryToast("Nie udało się wylogować", () => void onLogout()));
 
-  useTourPress("training", () => router.push("/training-settings"));
+  // The rows show what is set now, so they are read again after coming back.
+  const [, refreshRows] = useReducer((n: number) => n + 1, 0);
+  useFocusEffect(refreshRows);
+  const weeklyGoal = goalHistory(useDbQuery(getProfile)?.weeklyGoals).at(-1)?.goal ?? 1;
+  const defaultGym = useDbQuery(getDefaultGym);
+  const open = (part: SettingsPart) => router.push({ pathname: "/training-settings", params: { part } });
+  useTourPress("training", () => open("hints"));
 
   return (
     <ScreenContainer>
       <ScreenHeader title="Ustawienia" />
 
       {user ? (
-        <View testID="profile-card" style={[styles.profile, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
+        <Pressable testID="profile-card" accessibilityRole="button" accessibilityLabel={`Konto. ${user.firstName} ${user.lastName}`} onPress={() => router.push("/account")} style={[styles.profile, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
           <View style={[styles.avatar, { backgroundColor: c.btnBg }]}>
             <Text style={[styles.avatarText, display(800), { color: c.onAccent }]}>{initials}</Text>
           </View>
@@ -75,61 +76,47 @@ export function SettingsScreen() {
             <Text numberOfLines={1} style={[styles.email, { color: c.textMuted }]}>
               {user.email}
             </Text>
+            <Text style={[styles.email, { color: c.a1 }]}>Profil, hasło, e-mail</Text>
           </View>
-        </View>
+          <Icon name="chevronRight" size={15} color={c.textMuted} />
+        </Pressable>
       ) : null}
 
-      {/* Preferences, the account, the user's data, the app (ADR 054) */}
       <View style={styles.list}>
-        <SettingsSection title="Trening i wygląd">
+        <SettingsSection title="Trening">
           <View {...tourTarget("training")}>
-            <Row testID="settings-training" icon={<Icon name="dumbbell" color={c.textSub} />} label="Trening" desc="Podpowiedzi, przerwa, cel" onPress={() => router.push("/training-settings")} />
+            <Row
+              testID="settings-hints"
+              icon={<Icon name="clock" color={c.textSub} />}
+              label="Podpowiedzi i przerwa"
+              desc={`Podpowiedzi ${loadProgressionSettings().enabled ? "włączone" : "wyłączone"}, ${loadRestEnabled() ? `przerwa ${loadRestSeconds()} s` : "bez przerwy"}`}
+              onPress={() => open("hints")}
+            />
           </View>
-          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
-          <Row testID="settings-knowledge" icon={<Icon name="book" color={c.textSub} />} label="Wiedza o treningu" desc="Krótkie artykuły ze źródłami" onPress={() => router.push("/knowledge")} />
-        </SettingsSection>
-        <SettingsSection title="Konto">
-          {offline ? (
-            <Text testID="account-offline" style={[styles.note, { color: c.textMuted }]}>
-              {ACCOUNT_OFFLINE}
-            </Text>
-          ) : null}
-          <Row testID="settings-profile" disabled={offline} icon={<Icon name="user" color={c.textSub} />} label="Profil" desc="Imię, nazwisko, telefon" onPress={() => setAccount("profile")} />
-          <Row testID="settings-password" disabled={offline} icon={<Icon name="edit" color={c.textSub} />} label="Zmiana hasła" desc="Wyloguje pozostałe urządzenia" onPress={() => setAccount("password")} />
-          <Row testID="settings-email" disabled={offline} icon={<Icon name="pencil" color={c.textSub} />} label="Zmiana adresu e-mail" desc="Potwierdzisz go linkiem z wiadomości" onPress={() => setAccount("email")} />
-          <Row testID="settings-export" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz moje dane" desc="Otworzy stronę GymGate" onPress={() => openUrl(WEB_URL)} />
-        </SettingsSection>
-        <SettingsSection title="Twoje dane">
-          <CoachRow />
-          <BecomeCoachRow />
-          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz treningi" desc="Plik do Excela" onPress={() => void exportCsv()} />
-          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Pobierz dane od nowa" desc="Gdy coś się nie zgadza" onPress={() => void refresh()} />
+          <Row testID="settings-goal" icon={<Icon name="statFlame" color={c.textSub} />} label="Cel i waga" desc={`${weeklyGoal} ${workoutsWord(weeklyGoal)} w tygodniu`} onPress={() => open("goal")} />
+          <Row testID="settings-gym" icon={<Icon name="dumbbell" color={c.textSub} />} label="Siłownia i jednostki" desc={defaultGym?.name ?? "Bez domyślnej siłowni"} onPress={() => open("gym")} />
         </SettingsSection>
         <SettingsSection title="Aplikacja">
+          <Row testID="settings-theme" icon={<Icon name="themeTarget" color={c.textSub} />} label="Wygląd" desc={`${themeLabel}${followSystem ? ", jak telefon" : ""}`} onPress={() => setThemeOpen(true)} />
+          <Row testID="settings-knowledge" icon={<Icon name="book" color={c.textSub} />} label="Wiedza o treningu" desc="Krótkie artykuły ze źródłami" onPress={() => router.push("/knowledge")} />
           <Row testID="settings-version" chevron={false} icon={<Icon name="settings" color={c.textSub} />} label="Wersja aplikacji" desc={versionText()} />
           <Row testID="settings-terms" icon={<Icon name="notes" color={c.textSub} />} label="Regulamin" onPress={() => openUrl(TERMS_URL)} />
           <Row testID="settings-privacy" icon={<Icon name="notes" color={c.textSub} />} label="Polityka prywatności" onPress={() => openUrl(PRIVACY_URL)} />
         </SettingsSection>
+        <SettingsSection title="Trener">
+          <CoachRow />
+          <BecomeCoachRow />
+        </SettingsSection>
+        <SettingsSection title="Twoje dane">
+          <Row testID="settings-export-csv" icon={<Icon name="archive" color={c.textSub} />} label="Pobierz treningi" desc="Plik do Excela" onPress={() => void exportCsv()} />
+          <Row testID="settings-refresh" icon={<Icon name="refresh" color={c.textSub} />} label="Pobierz dane od nowa" desc="Gdy coś się nie zgadza" onPress={() => void refresh()} />
+        </SettingsSection>
         <View style={styles.gap}>
           <Row testID="settings-logout" danger chevron={false} icon={<Icon name="logout" size={18} strokeWidth={2} color={c.error} />} label="Wyloguj się" onPress={() => void onLogout()} />
         </View>
-        <Row testID="settings-delete" danger chevron={false} icon={<Icon name="trash" size={18} strokeWidth={2} color={c.error} />} label="Usuń konto" onPress={() => setDeleteOpen(true)} />
       </View>
 
       <ThemeSheet isOpen={themeOpen} onClose={() => setThemeOpen(false)} />
-      {account === "profile" && user ? <EditProfileModal user={user} session={session} onClose={closeAccount} /> : null}
-      {account === "password" ? <ChangePasswordModal session={session} onClose={closeAccount} /> : null}
-      {account === "email" ? <ChangeEmailModal session={session} onClose={closeAccount} /> : null}
-      <DeleteAccountModal
-        isOpen={deleteOpen}
-        pending={sync.pending}
-        onClose={() => setDeleteOpen(false)}
-        onConfirm={async (password) => {
-          await session.deleteAccount(password);
-          if (user) keepDraftsOf(user.id, []);
-          setDeleteOpen(false);
-        }}
-      />
     </ScreenContainer>
   );
 }
@@ -143,5 +130,4 @@ const styles = StyleSheet.create({
   email: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   list: { gap: 10 },
   gap: { marginTop: 8 },
-  note: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
 });

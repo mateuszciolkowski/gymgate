@@ -118,11 +118,11 @@ describe("MenuScreen: Aplikacja", () => {
   });
 });
 
-describe("MenuScreen: sections (ADR 054)", () => {
-  it("groups preferences, the user's data and the app; no lone Konto row", () => {
+describe("MenuScreen: sections (ADR 139)", () => {
+  it("groups the training, the app, the coach and the user's data; no lone Konto row", () => {
     renderMenu();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Trening i wygląd", "Twoje dane", "Aplikacja"]);
-    expect(within(screen.getByRole("region", { name: "Trening i wygląd" })).getByText("Trening")).toBeTruthy();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Trening", "Aplikacja", "Trener", "Twoje dane"]);
+    expect(within(screen.getByRole("region", { name: "Trening" })).getByText("Cel i waga")).toBeTruthy();
     expect(within(screen.getByRole("region", { name: "Twoje dane" })).getByText("Pobierz dane od nowa")).toBeTruthy();
     expect(screen.queryByText("Waga")).toBeNull();
   });

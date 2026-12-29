@@ -1434,6 +1434,14 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-look-active-fill { background: var(--gg-active-bg); }
 .gg-look-banner { background: var(--gg-surface); border: 1px solid var(--gg-active-border); }
 .gg-look-shadow { box-shadow: var(--gg-shadow); }
+/* Settings rows joined into one card (ADR 139). The card has the theme's look; its rows only a line between them, whatever the theme gives a lone row. */
+.gg-rows { overflow: hidden; padding: 0; }
+.gg-rows > * + * { border-top: 1px solid var(--gg-border); }
+.gg-rows :is(.gg-list-row, .gg-switch-row) { background: transparent !important; box-shadow: none !important; border-radius: 0 !important; }
+.gg-rows .gg-switch-row { border: 0 !important; }
+.gg-rows > .gg-list-row { border-width: 0 !important; padding: 12px 16px !important; }
+.gg-rows > * + .gg-list-row, .gg-rows > * + .gg-switch-row { border-top: 1px solid var(--gg-border) !important; }
+.gg-rows .gg-list-row::before { display: none; }
 /* StaleWorkoutDialog panel. */
 .gg-look-dialog { background: var(--gg-surface); border: 1.5px solid var(--gg-border); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
 /* Side menu panel (NavigationDrawer). */

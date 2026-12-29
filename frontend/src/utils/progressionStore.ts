@@ -4,7 +4,7 @@ import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type Pro
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
-import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "./restTimer";
+import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY, REST_VIBRATION_STORAGE_KEY } from "./restTimer";
 import { parseWeightTracking, WEIGHT_TRACKING_STORAGE_KEY } from "./bodyWeight";
 
 /** Progression settings live on the device, like the theme (ADR 011). */
@@ -112,6 +112,13 @@ export const loadRestSeconds = (): number => parseRestSeconds(localStorage.getIt
 
 export function saveRestSeconds(seconds: number): void {
   localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
+}
+
+/** Vibration at the end of a countdown (#639), on the device, off until switched on. */
+export const loadRestVibration = (): boolean => parseRestEnabled(localStorage.getItem(REST_VIBRATION_STORAGE_KEY));
+
+export function saveRestVibration(on: boolean): void {
+  localStorage.setItem(REST_VIBRATION_STORAGE_KEY, on ? "1" : "0");
 }
 
 /** Beep at the end of the rest (#339) and of the timer (#607), on the device, on by default. */

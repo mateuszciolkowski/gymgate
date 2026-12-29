@@ -40,6 +40,7 @@ const target = () => (screen.getByTestId("timed-goal") as HTMLInputElement).valu
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-01-01T10:00:00Z"));
+  localStorage.setItem("gymgate-rest-vibration", "1");
   Object.defineProperty(navigator, "vibrate", { value: vibrate, configurable: true });
 });
 afterEach(() => {
