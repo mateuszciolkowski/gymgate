@@ -22,6 +22,7 @@ import authRouter from "./modules/auth/auth.routes.js";
 import { planRouter } from "./modules/plan/plan.routes.js";
 import { syncRouter } from "./modules/sync/sync.routes.js";
 import { feedbackRouter } from "./modules/feedback/feedback.routes.js";
+import { webpPhotos } from "./common/middleware/webpPhotos.js";
 import { sendPhotoFile } from "./modules/admin/adminExercise.controller.js";
 import { followMerges } from "./modules/exercise/exerciseMerges.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
@@ -56,7 +57,8 @@ export const createApp = (): Express => {
   // below, which answers an unlisted origin with an error: a photo then broke on the dev site and on previews.
   // A replaced photo always gets a new file name (`-vN`), so a browser may keep each file without asking again.
   const dirname = path.dirname(fileURLToPath(import.meta.url));
-  app.use("/uploads", cors({ origin: "*" }), express.static(path.join(dirname, "..", "uploads"), { immutable: true, maxAge: "365d" }));
+  const uploads = path.join(dirname, "..", "uploads");
+  app.use("/uploads", cors({ origin: "*" }), webpPhotos(uploads), express.static(uploads, { immutable: true, maxAge: "365d" }));
   // Photos added in the admin panel are kept in the database (ADR 122); same address, asked for only when there is no such file.
   app.get("/uploads/exercise-photos/:name", cors({ origin: "*" }), sendPhotoFile);
 

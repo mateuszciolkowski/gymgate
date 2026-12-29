@@ -57,6 +57,25 @@ describe("app integration", () => {
       const api = await request(app).get("/health").set("Origin", "https://preview.example.com");
       expect(api.headers["access-control-allow-origin"]).toBeUndefined();
     });
+
+    it("come as WebP under the same address, and as JPEG where WebP is not accepted (#584)", async () => {
+      const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../uploads/exercise-photos");
+      const photo = `/uploads/exercise-photos/${encodeURIComponent(fs.readdirSync(dir).find((f) => f.endsWith(".jpeg"))!)}`;
+      for (const accept of ["*/*", "image/avif,image/webp,image/*;q=0.8"]) {
+        const res = await request(app).get(photo).set("Accept", accept);
+        expect([accept, res.status, res.headers["content-type"]]).toEqual([accept, 200, "image/webp"]);
+        expect(res.headers.vary).toContain("Accept");
+      }
+      expect((await request(app).get(photo).set("Accept", "image/jpeg")).headers["content-type"]).toBe("image/jpeg");
+      expect((await request(app).get("/uploads/exercise-photos/%E0%A4%A.jpeg")).status).toBe(400);
+    });
+
+    it("every photo has a WebP copy of at most 100 kB; make one with: cwebp -q 80 -m 6 <name>.jpeg -o <name>.webp", () => {
+      const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), "../uploads/exercise-photos");
+      const files = new Set(fs.readdirSync(dir));
+      expect([...files].filter((f) => f.endsWith(".jpeg") && !files.has(f.replace(/\.jpeg$/, ".webp")))).toEqual([]);
+      expect([...files].filter((f) => f.endsWith(".webp") && fs.statSync(path.join(dir, f)).size > 100_000)).toEqual([]);
+    });
   });
 
   describe("ochrona authMiddleware (401 bez tokenu)", () => {

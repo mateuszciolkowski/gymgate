@@ -139,7 +139,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -193,7 +192,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -256,7 +254,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -309,7 +306,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -365,7 +361,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -434,7 +429,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -487,7 +481,6 @@
         "progression": {
           "repMin": 8,
           "repMax": 12,
-          "countedSets": "heaviest",
           "extraSets": true,
           "targetSets": 3
         },
@@ -763,8 +756,7 @@
         "lastSession": null,
         "progression": {
           "repMin": 8,
-          "repMax": 12,
-          "countedSets": "heaviest"
+          "repMax": 12
         },
         "machine": null
       },

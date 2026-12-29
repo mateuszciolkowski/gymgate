@@ -1,7 +1,6 @@
 import { memo, useMemo, useState, type ReactNode } from "react";
 import { useStatsData } from "@/contexts/data";
 import type { Workout } from "@/types/workout";
-import { AchievementsSection } from "./AchievementsSection";
 import { LiftedButton } from "./LiftedButton";
 import { MusclesCard } from "./MusclesCard";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
@@ -114,8 +113,6 @@ export const StatsScreen = memo(function StatsScreen({
           Statystyki
         </h1>
       </div>
-
-      <AchievementsSection workouts={workouts} />
 
       {/* On a computer the four numbers stand in one row (ADR 095). */}
       <div className="wide:grid wide:grid-cols-[1.6fr_1fr_1fr_1fr] wide:gap-4 wide:mb-6 wide:[&>*]:mb-0">

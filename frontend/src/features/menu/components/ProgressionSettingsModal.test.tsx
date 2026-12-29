@@ -6,14 +6,13 @@ import { RepRangeModal } from "./RepRangeModal";
 import { DEFAULT_PROGRESSION } from "@/utils/progression";
 
 describe("ProgressionSettingsModal (#125)", () => {
-  it("saves the counted sets and the extra-set switch, keeping the stored range (#294, #137)", () => {
+  it("saves the extra-set switch, keeping the stored range (#294, #137)", () => {
     const onSave = vi.fn();
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={() => {}} />);
     expect(screen.queryByLabelText("Od (powt.)")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
     fireEvent.click(screen.getByRole("switch", { name: /Dodatkowa seria/ }));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", pace: "sure", addWeight: true, addReps: true, extraSets: false, lighter: true, defaultSets: 3, commonRange: null });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, pace: "sure", addWeight: true, addReps: true, extraSets: false, lighter: true, defaultSets: 3, commonRange: null });
   });
 
   it("how sure and which kinds (ADR 114)", () => {
@@ -62,9 +61,10 @@ describe("ProgressionSettingsModal common range (#432)", () => {
 describe("ProgressionSettingsModal descriptions (#331, #467)", () => {
   it("one short line per setting, following its value; no examples", () => {
     render(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={vi.fn()} onClose={() => {}} />);
-    expect(screen.getByTestId("desc-countedSets").textContent).toBe("Rozgrzewka się nie liczy");
-    fireEvent.click(screen.getByRole("button", { name: "Wszystkie serie" }));
-    expect(screen.getByTestId("desc-countedSets").textContent).toBe("Rozgrzewka też się liczy");
+    expect(screen.getByTestId("desc-pace").textContent).toBe("Ciężar po 3 pełnych seriach, reszta po dwóch treningach");
+    fireEvent.click(screen.getByRole("button", { name: "Częściej" }));
+    expect(screen.getByTestId("desc-pace").textContent).toBe("Czasem już po jednym dobrym treningu");
+    expect(screen.queryByText("Które serie liczyć")).toBeNull();
     expect(screen.queryByText(/Np\. /)).toBeNull();
   });
 

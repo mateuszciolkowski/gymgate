@@ -20,7 +20,7 @@ const pressed = (group: string, unit: string) => within(screen.getByRole("group"
 it("lists an exercise in lb with all its gyms; a switch changes one of them and the row stays", () => {
   saveWeightUnit("row@club", "lb");
   render(<UnitsSection />);
-  fireEvent.click(screen.getByRole("button", { name: /Funty na maszynach.*Wiosłowanie/ }));
+  fireEvent.click(screen.getByRole("button", { name: /Kg czy funty na maszynach.*Funty: Wiosłowanie/ }));
   expect([pressed("Wiosłowanie, Dom", "Kilogramy"), pressed("Wiosłowanie, Klub", "Funty")]).toEqual(["true", "true"]);
   fireEvent.click(within(screen.getByRole("group", { name: "Wiosłowanie, Klub" })).getByRole("button", { name: "Kilogramy" }));
   expect(loadWeightUnit("row@club")).toBe("kg");
@@ -29,10 +29,12 @@ it("lists an exercise in lb with all its gyms; a switch changes one of them and 
   expect(loadWeightUnit("row@home")).toBe("lb");
 });
 
-it("nothing in lb: says where to switch", () => {
+it("nothing in lb: every exercise is listed and can be switched here (#640)", () => {
   render(<UnitsSection />);
-  fireEvent.click(screen.getByRole("button", { name: /Funty na maszynach.*Wszystko w kg/ }));
-  expect(screen.getByText(/Wszędzie używasz kg/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Kg czy funty na maszynach.*Wszystko w kg/ }));
+  expect(screen.getByText(/Maszyna pokazuje funty/)).toBeTruthy();
+  fireEvent.click(within(screen.getByRole("group", { name: "Wiosłowanie, Klub" })).getByRole("button", { name: "Funty" }));
+  expect(loadWeightUnit("row@club")).toBe("lb");
 });
 
 it("the unit of statistics is picked and kept on the device", () => {

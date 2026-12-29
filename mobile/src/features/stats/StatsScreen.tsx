@@ -7,7 +7,6 @@ import { Icon, tourTarget, useBarClearance, useTourReveal } from "@/ui";
 import type { IconName } from "@/ui/icons";
 import { useStats } from "./queries";
 import { WeeklyChartsCard } from "./WeeklyChartsCard";
-import { AchievementsSection } from "./AchievementsSection";
 import { LiftedButton } from "./LiftedButton";
 import { MusclesCard } from "./MusclesCard";
 import { StreakButton } from "./StreakButton";
@@ -27,7 +26,7 @@ export function StatsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { overview, streak, weeks, stats, times, mostReps, current, names, muscles, muscleSets, workouts, goals } = useStats(useIsFocused());
+  const { overview, streak, weeks, stats, times, mostReps, current, names, muscles, muscleSets, workouts } = useStats(useIsFocused());
   const [showCurrent, setShowCurrent] = useState(false);
 
   const list = useMemo(
@@ -71,8 +70,6 @@ export function StatsScreen() {
           Statystyki
         </Text>
       </View>
-
-      <AchievementsSection workouts={workouts} goals={goals} />
 
       <View {...tourTarget("streak")}>
         <StreakButton streak={streak} weeks={weeks} />

@@ -46,7 +46,7 @@ function PlaceRow({ title, place }: { title: string; place: UnitPlace }) {
   );
 }
 
-/** Settings → Trening → "Jednostki" (ADR 086, PWA UnitsSection): the unit of statistics, and which machines are in lb. */
+/** Settings → Trening → "Jednostki" (ADR 086, PWA UnitsSection): the unit of statistics, and kg or lb for each machine (ADR 135). */
 export function UnitsSection() {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -62,8 +62,8 @@ export function UnitsSection() {
       <Row
         testID="settings-machine-units"
         icon={<Icon name="dumbbell" color={c.textSub} />}
-        label="Funty na maszynach"
-        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Wszystko w kg"}
+        label="Kg czy funty na maszynach"
+        desc={groups.some((g) => g.pounds) ? `Funty: ${groups.filter((g) => g.pounds).map((g) => g.title).join(", ")}` : "Wszystko w kg"}
         onPress={() => setOpen(groups)}
       />
       {pickStats ? (
@@ -81,12 +81,11 @@ export function UnitsSection() {
         />
       ) : null}
       {open ? (
-        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar">
-          {open.length === 0 ? (
-            <Text style={[styles.label, { color: c.textSub }]}>
-              Wszędzie używasz kg. Na funty przełączysz w treningu: „Wpisz inny wynik”, potem kg → lb.
-            </Text>
-          ) : (
+        <Modal isOpen onClose={() => setOpen(null)} title="Kg czy funty na maszynach" subtitle="W czym wpisujesz ciężar">
+          <Text style={[styles.label, styles.intro, { color: c.textSub }]}>
+            {open.length === 0 ? "Tu pojawią się Twoje ćwiczenia po pierwszym treningu." : "Maszyna pokazuje funty? Przełącz ją tutaj na lb. W treningu wpiszesz ciężar w funtach, a w historii zobaczysz kg."}
+          </Text>
+          {open.length === 0 ? null : (
             <ScrollView style={styles.list} contentContainerStyle={styles.groups}>
               {open.map((g) => (
                 <View key={`${g.title}|${g.places[0]!.key}`}>
@@ -105,6 +104,7 @@ export function UnitsSection() {
 }
 
 const styles = StyleSheet.create({
+  intro: { marginBottom: 16 },
   list: { maxHeight: 420 },
   groups: { gap: 16 },
   title: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21, marginBottom: 4 },
