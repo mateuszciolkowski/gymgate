@@ -110,18 +110,17 @@ export function TrainingSettingsScreen({ onBack, onOpenBodyWeight }: { onBack: (
               onClick={() => setChoice("rest")}
             />
           )}
-          {restEnabled && (
-            <Switch
-              checked={restSound}
-              onChange={(on) => {
-                saveRestSound(on);
-                setRestSound(on);
-              }}
-              label="Dźwięk na koniec"
-              description="Krótki sygnał"
-              icon={icon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></>, restSound ? "var(--gg-a1)" : "var(--gg-text-muted)")}
-            />
-          )}
+          {/* Also for the timer set by hand in a workout, which works with the rest off (#607). */}
+          <Switch
+            checked={restSound}
+            onChange={(on) => {
+              saveRestSound(on);
+              setRestSound(on);
+            }}
+            label="Dźwięk na koniec"
+            description="Przerwy i timera"
+            icon={icon(<><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></>, restSound ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+          />
         </SettingsSection>
 
         <SettingsSection title="Cel i waga">

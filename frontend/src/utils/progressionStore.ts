@@ -132,7 +132,7 @@ export function saveRestSeconds(seconds: number): void {
   localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
 }
 
-/** Beep at the end of the rest (#339), on the device, on by default; it only plays while the timer is on. */
+/** Beep at the end of the rest (#339) and of the timer (#607), on the device, on by default. */
 export const loadRestSound = (): boolean => parseRestSound(localStorage.getItem(REST_SOUND_STORAGE_KEY));
 
 export function saveRestSound(on: boolean): void {

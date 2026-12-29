@@ -133,8 +133,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 124 | [The PWA Saves a Change Before It Sends It](124-pwa-change-saved-before-sent.md) |
 | 125 | [A Workout Can Be Outside the Weekly Goal, and the User Says Which](125-workouts-outside-the-weekly-goal.md) (partly supersedes 013, 058, 076, 093 and 112) |
 | 126 | [Start and an Exercise Say Roughly How Long They Take](126-estimated-time.md) |
+| 127 | [The Time of a Workout Opens a Timer Set by Hand](127-timer-set-by-hand-in-a-workout.md) |
 
-Next free number: 127
+Next free number: 128
 
 ---
 
@@ -276,5 +277,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 124 | [PWA zapisuje zmianę, zanim ją wyśle](124-pwa-change-saved-before-sent.md) |
 | 125 | [Trening może być poza celem tygodnia, a decyduje o tym użytkownik](125-workouts-outside-the-weekly-goal.md) (częściowo zastępuje 013, 058, 076, 093 i 112) |
 | 126 | [Start i ćwiczenie mówią, ile mniej więcej zajmą](126-estimated-time.md) |
+| 127 | [Czas treningu otwiera timer ustawiany ręcznie](127-timer-set-by-hand-in-a-workout.md) |
 
-Następny wolny numer: 127
+Następny wolny numer: 128

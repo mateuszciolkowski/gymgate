@@ -52,7 +52,7 @@ import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
-import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
+import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, parseStoredTimer, parseTimerInput, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest, TIMER_PRESET_MINUTES } from "./restTimer";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
@@ -579,6 +579,9 @@ describe("shared parity fixtures", () => {
     for (const c of f.phase) expect([c.name, restPhase(c.endAt, c.now)]).toEqual([c.name, c.expected]);
     for (const [seconds, expected] of f.format) expect([seconds, formatRest(seconds)]).toEqual([seconds, expected]);
     for (const c of f.adjust) expect([c.name, adjustRestEnd(c.endAt, c.now, c.deltaSeconds)]).toEqual([c.name, c.expected]);
+    expect([...TIMER_PRESET_MINUTES]).toEqual(f.timerPresets);
+    for (const [minutes, seconds, expected] of f.timerInput) expect([minutes, seconds, parseTimerInput(minutes, seconds)]).toEqual([minutes, seconds, expected]);
+    for (const [raw, expected] of f.storedTimer) expect([raw, parseStoredTimer(raw)]).toEqual([raw, expected]);
   });
 
   it("syncStatus", () => {

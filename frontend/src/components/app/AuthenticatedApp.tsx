@@ -21,6 +21,7 @@ import {
   TrainingsSwitch,
   WorkoutDetailScreen,
   WorkoutFormModal,
+  useTimerOfWorkout,
 } from "@/features/workouts";
 import {
   ExercisesScreen,
@@ -121,6 +122,7 @@ export function AuthenticatedApp({
     if (back === "ended") showToast(VIEW_ENDED);
   }, [setScreen]);
   useFeedbackQueue(isOnline, lastSync);
+  useTimerOfWorkout(isLoading, getWorkout);
   useOfflinePhotos({
     plans,
     activePlanKey: authUser?.activePlanKey ?? null,
