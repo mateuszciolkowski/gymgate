@@ -36,7 +36,7 @@ import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, prog
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
-import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
+import { extraPlans, openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
@@ -57,7 +57,7 @@ import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planTabs";
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
-import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
+import { localDayString, mainWorkouts, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { resolveTheme } from "@/hooks/useTheme";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
@@ -565,6 +565,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.order) expect([c.note, shelfOrder(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.open) expect([c.note, openPlans(c.keys, c.activeKey, c.picked)]).toEqual([c.note, c.expected]);
     for (const c of f.other) expect([c.note, otherPlans(c.groups as { key: string; days: { isFavorite?: boolean; outsideGoal?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
+    for (const c of f.extra) expect([c.note, extraPlans(c.groups as { key: string; days: { isFavorite?: boolean; outsideGoal?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.tools) expect([c.count, planToolsShown(c.count)]).toEqual([c.count, c.expected]);
     for (const c of f.lastDone) expect(programLastDone(c.days.map((id: string) => ({ id })), c.workouts)).toBe(c.expected);
   });
@@ -616,6 +617,10 @@ describe("shared parity fixtures", () => {
     for (const c of f.workoutDateIso) expect([c.name, workoutDateIso(parseDay(c.day), new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.movedWorkoutDate) expect([c.name, movedWorkoutDate(c.original, parseDay(c.day), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.nextWorkoutName) expect([c.name, nextWorkoutName(c.current, c.plan)]).toEqual([c.name, c.expected]);
+    for (const c of f.mainWorkouts) {
+      const all = c.workouts as { workoutPlanId: string | null; outsideGoal?: boolean }[];
+      expect([c.name, mainWorkouts(all, c.activeDays.map((id: string) => ({ id }))).map((w) => all.indexOf(w))]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.trainedToday) expect([c.name, trainedToday(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
   });
 

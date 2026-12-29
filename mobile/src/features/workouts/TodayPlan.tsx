@@ -6,7 +6,7 @@ import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } f
 import { planMuscles } from "@/domain/planList";
 import { daySeconds, userPace } from "@/domain/planTime";
 import type { Workout, WorkoutPlan } from "@/domain/types";
-import { trainedToday } from "@/domain/workoutDates";
+import { mainWorkouts, trainedToday } from "@/domain/workoutDates";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { cardShape, fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, Icon, tourTarget } from "@/ui";
@@ -46,7 +46,7 @@ export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onS
       {today ? (
         <View testID="today-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.a1 }]}>
           <View>
-            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(workouts) ? "Następny" : "Dziś"}</Text>
+            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</Text>
             <Text numberOfLines={2} style={[styles.title, display(800, true), { color: c.text }]}>
               {dayTitle(today)}
             </Text>

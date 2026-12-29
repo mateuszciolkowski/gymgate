@@ -977,4 +977,5 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] DZ1 Cel, seria i tygodnie w Historii pomijają taki trening, reszta liczy go dalej: `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
 - [~] DZ2 „Licz do celu tygodnia” w menu planu, w „Dodaj do moich planów”, w szczegółach treningu i w podsumowaniu; napis „poza celem”: `PlansScreen.test.tsx`, `WorkoutEditModal.test.tsx`, `WorkoutSummaryModal.test.tsx`, `plans.test.tsx`, `modals.test.tsx`
-- [~] DZ3 „Inne treningi” na Starcie i w „Trenuj”: `planShelf.json`, `HomeScreen.test.tsx`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`
+- [~] DZ3 „Inne treningi” w „Trenuj”: `planShelf.json`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`
+- [~] DZ4 Karta „Luźny trening” na Starcie, także po dzisiejszym treningu; trening poza celem nie chowa głównego (ADR 129): `planShelf.json`, `workoutDates.json`, `HomeScreen.test.tsx` (oba)

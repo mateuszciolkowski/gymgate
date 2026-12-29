@@ -18,19 +18,37 @@ export function shelfOrder<G extends ShelfGroup>(groups: readonly G[], activeKey
 /** The value is the same on every day of a plan (ADR 125). */
 export const isOutsideGoal = (g: Pick<ShelfGroup, "days">): boolean => g.days.some((d) => !!d.outsideGoal);
 
-/** "Inne treningi" under the active plan (ADR 125): plans outside the weekly goal, then favourites, at most three. */
+const SHOWN_MAX = 3;
+
+/** "Inne treningi" in "Nowy trening" (ADR 125): plans outside the weekly goal, then favourites, at most three. */
 export function otherPlans<G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] {
   const rest = groups.filter((g) => g.key !== activeKey);
-  return [...rest.filter(isOutsideGoal), ...rest.filter((g) => !isOutsideGoal(g) && isFavoriteGroup(g))].slice(0, 3);
+  return [...rest.filter(isOutsideGoal), ...rest.filter((g) => !isOutsideGoal(g) && isFavoriteGroup(g))].slice(0, SHOWN_MAX);
 }
 
-/** The rows of "Inne treningi": each plan with the day whose turn it is, which a tap starts. */
-export function otherWorkouts<P extends DayFields & { isFavorite?: boolean; outsideGoal?: boolean }>(own: readonly P[], activeKey: string, workouts: Parameters<typeof lastDoneDate>[1]) {
-  return otherPlans(groupPlanDays(own), activeKey).map((g) => {
-    const day = g.days.find((d) => d.id === recommendedDayId(g.days, workouts)) ?? g.days[0]!;
-    return { day, name: g.name, sub: [g.programId && dayTitle(day), isOutsideGoal(g) && "poza celem"].filter(Boolean).join(" · ") };
-  });
+/** "Luźny trening" on Start (ADR 129): only plans outside the weekly goal, never the active one, at most three. */
+export const extraPlans = <G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] =>
+  groups.filter((g) => g.key !== activeKey && isOutsideGoal(g)).slice(0, SHOWN_MAX);
+
+type OwnPlan = DayFields & { isFavorite?: boolean; outsideGoal?: boolean };
+type Done = Parameters<typeof lastDoneDate>[1];
+
+/** A plan as one row, with the day whose turn it is, which a tap starts. */
+function rowOf<P extends OwnPlan>(g: ReturnType<typeof groupPlanDays<P>>[number], workouts: Done) {
+  const day = g.days.find((d) => d.id === recommendedDayId(g.days, workouts)) ?? g.days[0]!;
+  return { day, name: g.name, sub: g.programId ? dayTitle(day) : "" };
 }
+
+/** The rows of "Inne treningi". */
+export const otherWorkouts = <P extends OwnPlan>(own: readonly P[], activeKey: string, workouts: Done) =>
+  otherPlans(groupPlanDays(own), activeKey).map((g) => {
+    const row = rowOf(g, workouts);
+    return { ...row, sub: [row.sub, isOutsideGoal(g) && "poza celem"].filter(Boolean).join(" · ") };
+  });
+
+/** The rows of "Luźny trening". */
+export const extraWorkouts = <P extends OwnPlan>(own: readonly P[], activeKey: string | null, workouts: Done) =>
+  extraPlans(groupPlanDays(own), activeKey).map((g) => rowOf(g, workouts));
 
 /**
  * Keys of the open plans. The active one is always open; `picked` is the plan the user opened (null = closed it,

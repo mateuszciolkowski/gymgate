@@ -76,7 +76,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    Leaving a new plan without a day saves nothing. A day can be marked „Dodatkowy”: outside the
    rotation, never „Zalecany dziś”, last on Start.
    The switch „Licz do celu tygodnia” in the plan's „⋯” menu and in „Dodaj do moich planów” says whether new workouts from the
-   plan fill the week; such a plan is marked „poza celem” and stands, before the favourites, in „Inne treningi” under the active plan (ADR 125).
+   plan fill the week; such a plan is marked „poza celem” and stands in its own card „Luźny trening” on Start (ADR 129) and, before the favourites, in „Inne treningi” in „Trenuj” (ADR 125).
    „Dobierz plan do mnie” in „Gotowe” asks seven questions, also about the parts to focus on, and saves the proposed plan fitted to the answers as an own plan (ADR 115); a day of it is created like a plan from scratch.
    The tutorial „Plany” (side menu, „Samouczek”) lights up each of these buttons in turn, for a ready and for an own plan (ADR 111, 116).
    In a computer window (from 1024 px, PWA only, ADR 095) „+ Nowy plan” and „Edytuj plan” open the
@@ -339,7 +339,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    „<plan> - <dzień>”). Dwóch dni o jednej nazwie nie da się zapisać („Dwa dni mają tę samą nazwę”). Wyjście z nowego planu bez dnia niczego nie zapisuje. Dzień można oznaczyć
    jako „Dodatkowy”: poza kolejką, nigdy „Zalecany dziś”, na Starcie na końcu.
    Przełącznik „Licz do celu tygodnia” w menu „⋯” planu i w „Dodaj do moich planów” mówi, czy nowe treningi z planu
-   zaliczają tydzień; taki plan ma napis „poza celem” i stoi, przed ulubionymi, w „Inne treningi” pod aktywnym planem (ADR 125).
+   zaliczają tydzień; taki plan ma napis „poza celem” i stoi w osobnej karcie „Luźny trening” na Starcie (ADR 129), a w „Trenuj” przed ulubionymi, w „Inne treningi” (ADR 125).
    „Dobierz plan do mnie” w „Gotowe” zadaje siedem pytań, także o partie, na których komuś zależy, i zapisuje proponowany plan dopasowany do odpowiedzi jako własny (ADR 115); jego dzień powstaje tak jak plan od zera.
    Samouczek „Plany” (menu z lewej, „Samouczek”) podświetla po kolei każdy z tych przycisków, przy planie gotowym i własnym (ADR 111, 116).
    W oknie na komputerze (od 1024 px, tylko PWA, ADR 095) „+ Nowy plan” i „Edytuj plan” otwierają
