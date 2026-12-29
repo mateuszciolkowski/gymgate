@@ -65,6 +65,15 @@ describe("pounds on one machine (ADR 085)", () => {
     expect(weight()).toBe("60");
   });
 
+  it("a stepped weight switched there and back is the same number", () => {
+    const e = editor("kg");
+    fireEvent.click(screen.getByRole("button", { name: "Zwiększ ciężar o 2,5 kg" }));
+    e.change("lb");
+    expect(weight()).toBe("137,8");
+    e.change("kg");
+    expect(weight()).toBe("62,5");
+  });
+
   it("the buttons step by 5 lb, from a converted weight to the next full step", () => {
     const e = editor("lb");
     fireEvent.click(screen.getByRole("button", { name: "Zwiększ ciężar o 5 lb" }));
