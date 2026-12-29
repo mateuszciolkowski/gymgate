@@ -12,7 +12,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { plural } from "@/domain/formatters";
+import { fmtDuration, plural, setsWord } from "@/domain/formatters";
+import { exerciseSeconds } from "@/domain/planTime";
 import {
   exerciseInsights,
   type ExerciseInsights,
@@ -374,6 +375,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
+                {targetSets ? (
+                  <Text testID="exercise-time" style={[styles.infoText, { color: c.textMuted }, tabularNums]}>
+                    {`ok. ${fmtDuration(exerciseSeconds(exercise, progression))} · ${targetSets.sets} ${setsWord(targetSets.sets)}`}
+                  </Text>
+                ) : null}
                 {exercise.description ? (
                   <Text testID="exercise-description" style={[styles.infoText, { color: c.textSub }]}>
                     {noDashes(exercise.description)}

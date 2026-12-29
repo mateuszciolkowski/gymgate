@@ -55,7 +55,7 @@ exercises, which only their author sees.
    The catalogue shows one line per exercise (ADR 078): the photo, the name, the main body parts and the equipment, and on the right the last result with the record ("to Twój rekord" when they are the same; fixture `shared/parity/exerciseResult.json`). The picker's cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
-   Statystyki): a top card with the photo, the name, the equipment badge, the kind and the rep
+   Statystyki): a top card with the photo, the name, the equipment badge, roughly how long it takes with the planned sets ("ok. 9 min · 3 serie", ADR 126), the kind and the rep
    range (default by equipment, ADR 030, or the common one from "Zasady podpowiedzi", ADR 072, or the user's own, marked "Własny zakres"; "Zmień"), the
    main ("Główne") and secondary ("Pomocnicze") muscles and the description; below it tabs swiped
    sideways: "Osiągnięcia" (the tiles), "Trend" (trend and chart), "Historia" (last sessions),
@@ -249,7 +249,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    Katalog pokazuje jeden wiersz na ćwiczenie (ADR 078): zdjęcie, nazwę, główne partie i sprzęt, a po prawej ostatni wynik z rekordem („to Twój rekord”, gdy to ta sama wartość; fixture `shared/parity/exerciseResult.json`). Karty przy wyborze ćwiczenia pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): górną kartę
-   ze zdjęciem, nazwą, plakietką sprzętu, rodzajem i zakresem powtórzeń (domyślny według sprzętu, ADR 030, albo wspólny z „Ustawień sugestii”, ADR 072,
+   ze zdjęciem, nazwą, plakietką sprzętu, szacowanym czasem przy zaplanowanych seriach („ok. 9 min · 3 serie”, ADR 126), rodzajem i zakresem powtórzeń (domyślny według sprzętu, ADR 030, albo wspólny z „Ustawień sugestii”, ADR 072,
    albo własny użytkownika, oznaczony „Własny zakres”; „Zmień”), mięśniami głównymi („Główne”) i
    pomocniczymi („Pomocnicze”) oraz opisem; pod nią zakładki przesuwane w bok: „Osiągnięcia” (kafelki),
    „Trend” (trend i wykres), „Historia” (ostatnie sesje), liczone z treningów na urządzeniu, więc działają

@@ -131,8 +131,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 122 | [The Admin Looks After Every Exercise and Makes a Person's One Shared](122-admin-exercises.md) |
 | 123 | [The Admin Merges a Double Into the Right Exercise](123-merge-exercises.md) |
 | 124 | [The PWA Saves a Change Before It Sends It](124-pwa-change-saved-before-sent.md) |
+| 126 | [Start and an Exercise Say Roughly How Long They Take](126-estimated-time.md) |
 
-Next free number: 125
+Next free number: 127
 
 ---
 
@@ -272,5 +273,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 122 | [Admin opiekuje się wszystkimi ćwiczeniami i zmienia ćwiczenie osoby na wspólne](122-admin-exercises.md) |
 | 123 | [Admin scala duplikat z właściwym ćwiczeniem](123-merge-exercises.md) |
 | 124 | [PWA zapisuje zmianę, zanim ją wyśle](124-pwa-change-saved-before-sent.md) |
+| 126 | [Start i ćwiczenie mówią, ile mniej więcej zajmą](126-estimated-time.md) |
 
-Następny wolny numer: 125
+Następny wolny numer: 127

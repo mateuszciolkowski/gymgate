@@ -8,7 +8,7 @@ Status: decided, ADR 095. Only abstracts and summaries of the sources were read.
 | Helping muscles | Counting an indirect set as half fits the data best (Pelland et al.) | a helping part counts as half |
 | Frequency | Each muscle group at least twice a week (ACSM 2026) | the number of days per part |
 | Order | Exercises done first gain the most strength; for growth the order hardly matters ([Nunes et al.](https://pubmed.ncbi.nlm.nih.gov/32077380/)) | one quiet line when an isolation stands before a compound of the same part, worded for strength only |
-| Time | Not from a study: a plan that does not fit the user's evening is not done | minutes per day from the median pace of the last workouts, 3 minutes a set until three are known |
+| Time | Not from a study: a plan that does not fit the user's evening is not done | 3 minutes a set for a multi-joint exercise and 2 for a single-joint one, rest included; the times are our assumption, and from three workouts the user's own pace corrects them (ADR 126) |
 
 Limits: one round of the plan is not always a week, so the panel says "Cały plan raz". Sets are the user's planned sets, not warm-ups. No evidence was found for or against supersets here, so the planner says nothing about them.
 
@@ -24,6 +24,6 @@ Status: rozstrzygnięte, ADR 095. Przeczytane zostały tylko abstrakty i streszc
 | Mięśnie pomocnicze | Najlepiej do danych pasuje liczenie serii pośredniej jako pół (Pelland i in.) | partia pomocnicza liczy się jako pół |
 | Częstotliwość | Każda grupa mięśni co najmniej dwa razy w tygodniu (ACSM 2026) | liczba dni na partię |
 | Kolejność | Ćwiczenia robione na początku najbardziej zyskują na sile; dla wzrostu kolejność prawie nie ma znaczenia ([Nunes i in.](https://pubmed.ncbi.nlm.nih.gov/32077380/)) | jedna spokojna linia, gdy izolacja stoi przed ćwiczeniem wielostawowym na tę samą partię, i mówi tylko o sile |
-| Czas | Nie z badań: planu, który nie mieści się w wieczorze, nikt nie zrobi | minuty na dzień z mediany tempa ostatnich treningów, a dopóki nie ma trzech, 3 minuty na serię |
+| Czas | Nie z badań: planu, który nie mieści się w wieczorze, nikt nie zrobi | 3 minuty na serię ćwiczenia wielostawowego i 2 na serię izolowanego, razem z przerwą; te czasy to nasze założenie, a od trzech treningów poprawia je tempo użytkownika (ADR 126) |
 
 Ograniczenia: jedno przejście planu to nie zawsze tydzień, więc panel mówi „Cały plan raz”. Serie to zaplanowane serie użytkownika, bez rozgrzewki. Nie znaleziono tu dowodów za superseriami ani przeciw nim, więc planer nic o nich nie mówi.
