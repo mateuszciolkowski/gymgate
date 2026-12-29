@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createWorkout, getDefaultGym, getProfile, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { activeGroup } from "@/domain/planDays";
+import { otherWorkouts } from "@/domain/planShelf";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -17,6 +18,7 @@ import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 import { startFromPlan } from "./startFromPlan";
+import { OtherWorkouts, StartRow } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 
 const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
@@ -32,9 +34,15 @@ export function NewWorkoutSheet() {
   const plans = usePlansForNewWorkout(userId);
   // The active plan comes first, as on Start (ADR 073, 076); the rest without its days.
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
-  const active = useMemo(() => activeGroup(plans.filter((p) => p.creatorUserId === userId), activeKey), [plans, userId, activeKey]);
+  const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
+  const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
   const workouts = useDbQuery(useCallback((db: Db) => (activeKey ? listWorkouts(db, { status: "COMPLETED" }) : []), [activeKey]));
-  const { favorites, others } = useMemo(() => startPlans(plans.filter((p) => !active?.days.includes(p)), userId), [plans, active, userId]);
+  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
+  const { favorites, others } = useMemo(() => {
+    const rest = startPlans(plans.filter((p) => !active?.days.includes(p) && !otherRows.some((r) => r.day.id === p.id)), userId);
+    // Under an active plan "Inne treningi" holds the favourites (ADR 125); what is not there folds away.
+    return active ? { favorites: [], others: [...rest.favorites, ...rest.others] } : rest;
+  }, [plans, active, otherRows, userId]);
   const [showOthers, setShowOthers] = useState(false);
   const today = new Date();
   const [name, setName] = useState("");
@@ -96,6 +104,7 @@ export function NewWorkoutSheet() {
                 <TodayPlan group={active} workouts={workouts} disabled={busy} testIDPrefix="plan-option" onStart={start} />
               </View>
             ) : null}
+            <OtherWorkouts rows={otherRows} disabled={busy} testIDPrefix="plan-option" onStart={start} />
             {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
             <View style={styles.rareRow}>
               <Button variant="secondary" testID="workout-submit" disabled={busy} onPress={() => start()} style={styles.flex}>
@@ -158,40 +167,6 @@ export function NewWorkoutSheet() {
   );
 }
 
-interface StartRowProps {
-  testID: string;
-  label: string;
-  subLabel?: string;
-  detail?: string;
-  favorite?: boolean;
-  disabled: boolean;
-  onPress: () => void;
-}
-
-function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress }: StartRowProps) {
-  const { theme } = useTheme();
-  const c = theme.colors;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      testID={testID}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
-    >
-      {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
-      <View style={styles.flex}>
-        <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
-        {subLabel ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{subLabel}</Text> : null}
-      </View>
-      {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
-      <View style={styles.rowArrow}>
-        <Icon name="chevronDown" size={14} strokeWidth={2.5} color={c.a2} />
-      </View>
-    </Pressable>
-  );
-}
-
 function Field({ label, optional, children }: { label: string; optional?: boolean; children: ReactNode }) {
   const { theme } = useTheme();
   return (
@@ -224,11 +199,7 @@ const styles = StyleSheet.create({
   pickerText: { fontFamily: fonts.dmSans[400], fontSize: 14 },
   rareRow: { flexDirection: "row", gap: 8 },
   rows: { gap: 8 },
-  row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
   flex: { flex: 1 },
   // Room for the label and the chevron on one line.
   options: { paddingHorizontal: 8 },
-  rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
-  rowDetail: { fontFamily: fonts.dmSans[400], fontSize: 12 },
-  rowArrow: { transform: [{ rotate: "-90deg" }] },
 });

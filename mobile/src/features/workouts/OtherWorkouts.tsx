@@ -1,0 +1,72 @@
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { WorkoutPlan } from "@/domain/types";
+import { fonts, useTheme } from "@/theme";
+import { Icon } from "@/ui";
+
+interface OtherWorkoutsProps {
+  /** From `otherWorkouts`. */
+  rows: { day: WorkoutPlan; name: string; sub: string }[];
+  disabled?: boolean;
+  /** Row test ids are `<prefix>-<plan id>`, as in TodayPlan. */
+  testIDPrefix: string;
+  onStart: (plan: WorkoutPlan) => void;
+}
+
+/** "Inne treningi" (ADR 125): the quiet rows under the active plan, the same on Start and in "Nowy trening". Nothing without such plans. */
+export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }: OtherWorkoutsProps) {
+  const { theme } = useTheme();
+  if (rows.length === 0) return null;
+  return (
+    <View testID="other-workouts" style={styles.rows}>
+      <Text style={[styles.heading, { color: theme.colors.textSub }]}>Inne treningi</Text>
+      {rows.map(({ day, name, sub }) => (
+        <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={name} subLabel={sub || undefined} detail={`${day.items.length} ćw.`} disabled={disabled} onPress={() => onStart(day)} />
+      ))}
+    </View>
+  );
+}
+
+interface StartRowProps {
+  testID: string;
+  label: string;
+  subLabel?: string;
+  detail?: string;
+  favorite?: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}
+
+/** A plan that starts with one tap. */
+export function StartRow({ testID, label, subLabel, detail, favorite, disabled, onPress }: StartRowProps) {
+  const { theme } = useTheme();
+  const c = theme.colors;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      testID={testID}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? c.surface3 : c.surface2, borderColor: c.border, opacity: disabled ? 0.5 : 1 }]}
+    >
+      {favorite ? <Text accessibilityLabel="Ulubiony" style={{ color: c.a1 }}>★</Text> : null}
+      <View style={styles.flex}>
+        <Text style={[styles.rowLabel, { color: c.text }]}>{label}</Text>
+        {subLabel ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{subLabel}</Text> : null}
+      </View>
+      {detail ? <Text style={[styles.rowDetail, { color: c.textMuted }]}>{detail}</Text> : null}
+      <View style={styles.rowArrow}>
+        <Icon name="chevronDown" size={14} strokeWidth={2.5} color={c.textMuted} />
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  rows: { gap: 8 },
+  heading: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
+  flex: { flex: 1 },
+  row: { minHeight: 52, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
+  rowLabel: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
+  rowDetail: { fontFamily: fonts.dmSans[400], fontSize: 12 },
+  rowArrow: { transform: [{ rotate: "-90deg" }] },
+});

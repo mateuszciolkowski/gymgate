@@ -155,6 +155,8 @@ export interface PlanDayInput {
   dayOrder?: number | null;
   /** Extra day (ADR 070): left out of the rotation. */
   dayOptional?: boolean;
+  /** Outside the weekly goal (ADR 125); written to every day of the plan, like on the server. */
+  outsideGoal?: boolean;
 }
 
 /** The day fields the caller set, for the row and for the queued op. */
@@ -165,7 +167,14 @@ function dayFields(input: PlanDayInput) {
     ...(input.dayName !== undefined && { dayName: input.dayName }),
     ...(input.dayOrder !== undefined && { dayOrder: input.dayOrder }),
     ...(input.dayOptional !== undefined && { dayOptional: input.dayOptional }),
+    ...(input.outsideGoal !== undefined && { outsideGoal: input.outsideGoal }),
   };
+}
+
+/** What the days of the plan already say (ADR 125): a day added or copied into it takes that value. */
+function goalOfProgram(tx: Db, programId: string | null | undefined): boolean | undefined {
+  if (!programId) return undefined;
+  return tx.select({ outsideGoal: plans.outsideGoal }).from(plans).where(eq(plans.programId, programId)).get()?.outsideGoal;
 }
 
 export interface CreatePlanInput extends PlanDayInput {
@@ -199,7 +208,8 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
 
     const id = ctx.newId();
     const shortName = input.shortName?.trim() || null;
-    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, audience: input.audience ?? null, ...dayFields(input), createdAt: at, updatedAt: at }).run();
+    const day = dayFields({ ...input, outsideGoal: goalOfProgram(tx, input.programId) ?? input.outsideGoal });
+    tx.insert(plans).values({ id, name, shortName, creatorUserId, isPublic, isFavorite: false, audience: input.audience ?? null, ...day, createdAt: at, updatedAt: at }).run();
     writeItems(tx, ctx, id, input.exerciseIds, input.alternatives, input.supersetGroups);
     emit(ctx, tx, at, "plan.create", "plan", id, {
       id,
@@ -211,7 +221,7 @@ export function createPlan(ctx: Ctx, input: CreatePlanInput): WorkoutPlan {
       isPublic: input.isPublic,
       ...(input.isGlobal && { isGlobal: true }),
       ...(input.audience && { audience: input.audience }),
-      ...dayFields(input),
+      ...day,
     });
     // A new day joins its plan at the plan's version (ADR 069): v1 plus one "new version" step per version above it.
     if (input.programId) {
@@ -273,6 +283,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       updatedAt: at,
     };
     tx.update(plans).set(set).where(eq(plans.id, id)).run();
+    if (patch.outsideGoal !== undefined && plan.programId) tx.update(plans).set({ outsideGoal: patch.outsideGoal }).where(eq(plans.programId, plan.programId)).run();
     const alternatives = patch.alternatives ?? Object.fromEntries(current.map((c) => [c.exerciseId, c.alternativeExerciseIds]));
     const supersetGroups = patch.supersetGroups ?? Object.fromEntries(current.flatMap((c) => (c.supersetGroup ? [[c.exerciseId, c.supersetGroup]] : [])));
     if (patch.exerciseIds) writeItems(tx, ctx, id, patch.exerciseIds, alternatives, supersetGroups);
@@ -336,8 +347,8 @@ export function deletePlanRows(tx: Db, id: string): void {
 }
 
 /** Private copy named `chosenName` ("Dodaj do moich planów", ADR 058) or "X (kopia)", "X (kopia 2)", ...; sent as `name`. */
-export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): WorkoutPlan {
-  return act(ctx, (tx, at) => copyPlan(tx, ctx, at, sourceId, chosenName));
+export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string, outsideGoal?: boolean): WorkoutPlan {
+  return act(ctx, (tx, at) => copyPlan(tx, ctx, at, sourceId, chosenName, undefined, outsideGoal));
 }
 
 /**
@@ -345,18 +356,18 @@ export function duplicatePlan(ctx: Ctx, sourceId: string, chosenName?: string): 
  * "<programName> - <day>" and keeping its day name and order. One transaction: all days or none. `programId`: an own plan
  * that is missing these days.
  */
-export function duplicateProgram(ctx: Ctx, dayIds: string[], programName: string, programId: string = ctx.newId()): WorkoutPlan[] {
+export function duplicateProgram(ctx: Ctx, dayIds: string[], programName: string, programId: string = ctx.newId(), outsideGoal?: boolean): WorkoutPlan[] {
   return act(ctx, (tx, at) => {
     const group = { programId, programName: programName.trim() };
     return dayIds.map((id) => {
       const source = getPlan(tx, id);
       if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
-      return copyPlan(tx, ctx, at, id, dayRowName(group.programName, dayTitle(source)), group);
+      return copyPlan(tx, ctx, at, id, dayRowName(group.programName, dayTitle(source)), group, outsideGoal);
     });
   });
 }
 
-function copyPlan(tx: Db, ctx: Ctx, at: string, sourceId: string, chosenName?: string, group?: { programId: string; programName: string }): WorkoutPlan {
+function copyPlan(tx: Db, ctx: Ctx, at: string, sourceId: string, chosenName?: string, group?: { programId: string; programName: string }, chosenGoal?: boolean): WorkoutPlan {
   const source = getPlan(tx, sourceId);
   if (!source) throw new NotFoundLocalError("Nie znaleziono planu");
   const taken = new Set(tx.select({ n: plans.name }).from(plans).where(eq(plans.creatorUserId, ctx.userId)).all().map((r) => r.n));
@@ -368,7 +379,8 @@ function copyPlan(tx: Db, ctx: Ctx, at: string, sourceId: string, chosenName?: s
   const id = ctx.newId();
   // The copy keeps who the plan is for, like the server (ADR 060).
   const day = group ? { ...group, dayName: source.dayName ?? null, dayOrder: source.dayOrder ?? null } : {};
-  tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, audience: source.audience ?? null, ...day, createdAt: at, updatedAt: at }).run();
+  const outsideGoal = goalOfProgram(tx, group?.programId) ?? chosenGoal ?? source.outsideGoal ?? false;
+  tx.insert(plans).values({ id, name, shortName: null, creatorUserId: ctx.userId, isPublic: false, isFavorite: false, audience: source.audience ?? null, ...day, outsideGoal, createdAt: at, updatedAt: at }).run();
   const items = [...source.items].sort((a, b) => a.orderInPlan - b.orderInPlan);
   // The server copies the alternatives too (plan.service.ts duplicate).
   writeItems(
@@ -379,7 +391,7 @@ function copyPlan(tx: Db, ctx: Ctx, at: string, sourceId: string, chosenName?: s
     Object.fromEntries(items.map((i) => [i.exerciseId, i.alternativeExerciseIds ?? []])),
     Object.fromEntries(items.flatMap((i) => (i.supersetGroup ? [[i.exerciseId, i.supersetGroup]] : []))),
   );
-  emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name, ...group });
+  emit(ctx, tx, at, "plan.duplicate", "plan", id, { id, sourceId, name, ...group, outsideGoal });
   return getPlan(tx, id)!;
 }
 

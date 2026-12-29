@@ -165,7 +165,7 @@ export function historyMonths<W extends { workoutDate: string }>(
   const current = weekIndex(localDayNumber(now, timeZone));
   const done = new Map<number, number>();
   for (const w of goal?.all ?? []) {
-    if (w.status !== "COMPLETED") continue;
+    if (w.status !== "COMPLETED" || w.outsideGoal) continue;
     const week = weekIndex(dayOf(w.workoutDate));
     done.set(week, (done.get(week) ?? 0) + 1);
   }

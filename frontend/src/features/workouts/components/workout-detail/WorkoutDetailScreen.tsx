@@ -552,7 +552,7 @@ export function WorkoutDetailScreen({
         onConfirm={() => void handleCompleteWorkout()}
         onClose={closeQuestion}
       />
-      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
+      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} outsideGoal={workout.outsideGoal} onOutsideGoal={(outsideGoal) => void saveWorkout({ outsideGoal }).catch(() => showToast("Nie udało się zapisać zmiany"))} />
     </>
   );
 }

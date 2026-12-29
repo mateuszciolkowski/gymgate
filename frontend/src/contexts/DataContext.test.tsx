@@ -1152,6 +1152,26 @@ describe("DataContext.skipPlanExercise queueing", () => {
 });
 
 describe("DataContext.createWorkout idempotency", () => {
+  it("a workout queued offline carries its plan's weekly goal choice; without a plan nothing is sent (ADR 125)", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      if (isWorkoutPost(url, opts)) return Promise.reject(new TypeError("Failed to fetch"));
+      if (String(url).includes("/api/plans")) return Promise.resolve(makeRes(200, { data: [{ id: "p-abs", name: "Brzuch", outsideGoal: true, items: [] }] }));
+      return Promise.resolve(makeRes(200, { data: [] }));
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.plans).toHaveLength(1));
+
+    let fromPlan: any, empty: any;
+    await act(async () => {
+      fromPlan = await result.current.createWorkout({ workoutPlanId: "p-abs" });
+      empty = await result.current.createWorkout({});
+    });
+
+    expect([fromPlan.outsideGoal, empty.outsideGoal]).toEqual([true, false]);
+    const sent = (await queued()).filter((op) => op.entity === "workout" && op.type === "create").map((op) => (op.data as { outsideGoal?: boolean }).outsideGoal);
+    expect(sent).toEqual([true, undefined]);
+  });
+
   it("sends the same clientId on the direct POST and on the queued fallback after a lost response", async () => {
     mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
       // The request may have reached the server; the response never arrives.

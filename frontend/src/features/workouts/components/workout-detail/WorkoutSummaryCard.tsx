@@ -29,6 +29,12 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSum
           <span className="text-[13px] font-semibold" style={{ color: "var(--gg-text)" }}>{workout.gymName}</span>
         </div>
       )}
+      {workout.outsideGoal && (
+        <div className="flex justify-between items-center mt-2 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
+          <span>Cel tygodnia</span>
+          <span>poza celem</span>
+        </div>
+      )}
       {records.length > 0 && (
         <div data-testid="summary-records" className="mt-3 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
           <h3 className="m-0 mb-1 text-label font-bold" style={{ color: "var(--gg-medal)" }}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</h3>

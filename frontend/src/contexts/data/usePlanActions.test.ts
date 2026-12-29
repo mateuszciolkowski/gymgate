@@ -60,3 +60,28 @@ describe("usePlanActions.duplicatePlan (#402)", () => {
     expect(m.authFetch.mock.calls.at(-1)![1]).not.toHaveProperty("body");
   });
 });
+
+describe("usePlanActions and the weekly goal (ADR 125)", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("one PUT; every day of the plan changes here too, as the server does it", async () => {
+    const day = (id: string, programId: string | null = "g") => ({ id, programId, outsideGoal: false });
+    m.authFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ data: { ...day("a"), outsideGoal: true } }) });
+    let plans = [day("a"), day("b"), day("x", null)];
+    const s = { plansRef: { get current() { return plans; } }, setPlans: (f: (p: typeof plans) => typeof plans) => { plans = f(plans); }, fetchAllFromServer: vi.fn() } as unknown as DataStore;
+    const { result } = renderHook(() => usePlanActions(s));
+
+    await result.current.updatePlan("a", { outsideGoal: true });
+
+    expect(m.authFetch).toHaveBeenCalledTimes(1);
+    expect(plans.map((p) => p.outsideGoal)).toEqual([true, true, false]);
+    expect(m.put.mock.calls.map((c) => [c[1].id, c[1].outsideGoal])).toEqual([["a", true], ["b", true]]);
+  });
+
+  it("a copy sends the choice, false too", async () => {
+    m.authFetch.mockResolvedValue({ ok: true, json: () => Promise.resolve({ data: { id: "copy" } }) });
+    const { result } = renderHook(() => usePlanActions(store()));
+    await result.current.duplicatePlan("b1", "Brzuch", undefined, false);
+    expect(m.authFetch.mock.calls.at(-1)![1].body).toBe(JSON.stringify({ name: "Brzuch", outsideGoal: false }));
+  });
+});
