@@ -139,8 +139,30 @@ it("an error can be tried again", async () => {
 it("the log names a deleted account", async () => {
   render(<Tools />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+  fireEvent.click(screen.getByRole("button", { name: "Administratorzy" }));
   await waitFor(() => expect(screen.getByText("Usunięty plan: FBW")).toBeTruthy());
   await waitFor(() => expect(screen.getByText("Usunięte konto")).toBeTruthy());
+});
+
+it("the journal says who did what and where; filters ask the server, older entries join the list", async () => {
+  const entry = (id: string, over: object) => ({ id, action: "set.add", client: "APP", details: { name: "Przysiad", weight: 62.5, repetitions: 8 }, at: "2026-12-29T10:00:00.000Z", userId: "a", userName: "Anna Kowalska", ...over });
+  const asked = () => calls().filter((c) => c?.startsWith("/activity")).map((c) => new URLSearchParams(c!.split("?")[1]));
+  const rest = api.getMockImplementation()!;
+  api.mockImplementation(async (url: string) => {
+    if (!url.includes("/activity")) return rest(url);
+    if (url.includes("after=")) return { entries: [entry("2", { action: "account.login", client: "PWA", details: null })], next: null };
+    return { entries: [entry("1", {})], next: "1" };
+  });
+  render(<Tools />);
+  fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+  expect(await screen.findByText("Zapisana seria: Przysiad, 62,5 kg × 8 powt.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pokaż starsze" }));
+  expect(await screen.findByText("Logowanie")).toBeTruthy();
+  expect(screen.getByText(/przeglądarka/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Pokaż starsze" })).toBeNull();
+  for (const name of ["Treningi", "Aplikacja", "7 dni"]) fireEvent.click(screen.getByRole("button", { name }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Pokaż tylko: Anna Kowalska" })[0]!);
+  await waitFor(() => expect(Object.fromEntries(asked().at(-1)!)).toMatchObject({ q: "Anna Kowalska", kind: "workout", client: "APP", from: expect.any(String) }));
 });
 
 const openAccount = async (person = anna) => {

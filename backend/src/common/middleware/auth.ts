@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 import { findSessionInfo } from "../../modules/user/user.repository.js";
+import { watchActivity } from "../../modules/activity/activity.service.js";
 import { viewAs } from "./viewAs.js";
 
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -64,6 +65,7 @@ export const authMiddleware = async (
     req.userIsAdmin = session.isAdmin;
 
     if (req.headers["x-view-as"] !== undefined) return await viewAs(req, res, next);
+    await watchActivity(req, res, decoded.userId);
     next();
   } catch (error) {
     res

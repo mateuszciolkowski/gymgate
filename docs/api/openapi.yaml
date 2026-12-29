@@ -2617,6 +2617,30 @@ paths:
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono ćwiczenia" }
 
+  /api/admin/activity:
+    get:
+      tags: [Admin]
+      summary: Dziennik aktywności użytkowników, od najnowszych, po 50 wpisów
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 100 }, description: "Słowa z imienia, nazwiska lub e-maila" }
+        - { name: kind, in: query, schema: { type: string, enum: [visit, workout, plan, exercise, gym, account, other] } }
+        - { name: client, in: query, schema: { type: string, enum: [PWA, APP] } }
+        - { name: from, in: query, schema: { type: string, format: date-time } }
+        - { name: to, in: query, schema: { type: string, format: date-time } }
+        - { name: after, in: query, schema: { type: string, format: uuid }, description: "Wartość next z poprzedniej strony" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string }, client: { type: string, enum: [PWA, APP] }, details: { type: [object, "null"] }, at: { type: string, format: date-time }, userId: { type: string }, userName: { type: string } } } }, next: { type: [string, "null"], description: "Null, gdy nie ma starszych wpisów" } } }
+        "400": { description: Błąd walidacji }
+        "403": { description: "Konto nie jest kontem administratora" }
+
   /api/admin/log:
     get:
       tags: [Admin]

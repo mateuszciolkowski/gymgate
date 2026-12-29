@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import prisma from "../config/database.js";
+import { activityWritten } from "../modules/activity/activity.service.js";
 
 /**
  * Pomocnicy testów integracyjnych (*.itest.ts). Działają na prawdziwej bazie,
@@ -18,6 +19,7 @@ const assertTestDatabase = (): void => {
 /** Usuwa wszystkie dane (poza historią migracji) i zeruje sekwencje. */
 export const resetDb = async (): Promise<void> => {
   assertTestDatabase();
+  await activityWritten(); // a late entry would wait for the lock
   const tables = await prisma.$queryRaw<Array<{ tablename: string }>>`
     SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> '_prisma_migrations'
   `;

@@ -31,6 +31,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`auth_tokens`](auth_tokens.md) | one-time e-mail tokens |
 | [`rate_limit_hits`](rate_limit_hits.md) | shared counters of the auth rate limiters (server-only) |
 | [`admin_log`](admin_log.md) | what an admin opened or changed in the admin panel (server-only) |
+| [`activity_log`](activity_log.md) | what people do in both clients, for the admin's journal, kept for 90 days |
 | [`coach_links`](coach_links.md) | a coach and a trainee, or an open invitation |
 | [`coach_plan_notices`](coach_plan_notices.md) | messages to a person about a coach's or admin's change of their plan |
 
@@ -81,6 +82,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`auth_tokens`](auth_tokens.md) | jednorazowe tokeny e-mailowe |
 | [`rate_limit_hits`](rate_limit_hits.md) | wspólne liczniki limiterów auth (tylko serwer) |
 | [`admin_log`](admin_log.md) | co admin otworzył lub zmienił w panelu admina (tylko serwer) |
+| [`activity_log`](activity_log.md) | co ludzie robią w obu klientach, dla dziennika admina, przez 90 dni |
 | [`coach_links`](coach_links.md) | trener i podopieczny albo otwarte zaproszenie |
 | [`coach_plan_notices`](coach_plan_notices.md) | wiadomości o zmianie planu przez trenera lub admina |
 

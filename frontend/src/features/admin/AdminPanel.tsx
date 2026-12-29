@@ -10,10 +10,11 @@ import type { PlanGroup } from "@/utils/planDays";
 import { showToast } from "@/utils/toast";
 import { workoutsWord } from "@/utils/plural";
 import { ClientScreen } from "@/features/coach/ClientScreen";
-import { adminApi, personApi, type AdminLogEntry, type AdminUser } from "./adminApi";
+import { adminApi, personApi, type AdminUser } from "./adminApi";
 import { Exercises, type ExerciseFilter } from "./Exercises";
 import { Gyms } from "./Gyms";
 import { Failed } from "./Failed";
+import { Journal } from "./Journal";
 import { PersonAccount } from "./PersonAccount";
 import { ReadyPlans } from "./ReadyPlans";
 
@@ -22,7 +23,6 @@ const SEARCH_DELAY = 300;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const text = { color: "var(--gg-text)" } as const;
 const day = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short", year: "numeric" });
-const time = (iso: string) => new Date(iso).toLocaleString("pl-PL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
 const activity = (u: AdminUser) =>
   u.lastWorkoutAt ? `${u.workoutCount} ${workoutsWord(u.workoutCount)}, ostatni ${day(u.lastWorkoutAt)}` : "Jeszcze bez treningu";
@@ -74,50 +74,6 @@ function People({ query, setQuery, onOpen }: { query: string; setQuery: (q: stri
         {!error && list?.more && <p className="m-0 text-[13px]" style={muted}>To nie wszyscy. Wpisz imię albo e-mail, żeby znaleźć resztę.</p>}
       </div>
     </>
-  );
-}
-
-const ACTIONS: Record<string, string> = {
-  OPENED: "Podgląd konta",
-  PLAN_CREATED: "Nowy plan",
-  PLAN_UPDATED: "Zmieniony plan",
-  PLAN_ACTIVATED: "Aktywny plan",
-  PLAN_DELETED: "Usunięty plan",
-  VIEWED: "Aplikacja oczami tej osoby",
-  ACCOUNT_RENAMED: "Zmienione imię i nazwisko",
-  ACCOUNT_EMAIL_LINK: "Link do zmiany e-maila",
-  ACCOUNT_PASSWORD_LINK: "Link do nowego hasła",
-  ACCOUNT_LOGGED_OUT: "Wylogowanie wszędzie",
-  ACCOUNT_DELETION_REQUESTED: "Zablokowane konto",
-  ACCOUNT_DELETION_CANCELLED: "Przywrócone konto",
-  ACCOUNT_DELETED: "Usunięte konto na zawsze",
-  EXERCISE_UPDATED: "Zmienione ćwiczenie",
-  EXERCISE_PHOTO: "Zdjęcie ćwiczenia",
-  EXERCISE_SHARED: "Ćwiczenie zmienione na globalne",
-  EXERCISE_MERGED: "Scalone ćwiczenia",
-};
-
-function Log() {
-  const [entries, setEntries] = useState<AdminLogEntry[] | null>(null);
-  const [error, setError] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    adminApi.log().then(setEntries, (e) => setError(message(e)));
-  }, [attempt]);
-
-  if (error) return <Failed error={error} onRetry={() => { setError(""); setAttempt((n) => n + 1); }} />;
-  if (!entries) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
-  if (entries.length === 0) return <EmptyState title="Dziennik jest pusty" description="Zobaczysz tu, kto i kiedy otworzył czyjeś konto albo coś zmienił." />;
-  return (
-    <ul className="gg-card gg-look-card list-none m-0 px-4 py-1">
-      {entries.map((e, i) => (
-        <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
-          <span className="block text-[14px] font-bold" style={text}>{e.subjectName ?? "Usunięte konto"}</span>
-          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{(e.planName ?? e.exerciseName) && `: ${e.planName ?? e.exerciseName}`}</span>
-          <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -199,5 +155,5 @@ export function AdminPanel({ tab, requestLeave, onEditPlan, onCreatePlan, onAddE
   }
   if (tab === "people") return frame(<People query={query} setQuery={setQuery} onOpen={setPerson} />);
   if (tab === "plans") return frame(<ReadyPlans onEditPlan={onEditPlan} onCreatePlan={onCreatePlan} />);
-  return frame(tab === "gyms" ? <Gyms /> : <Log />);
+  return frame(tab === "gyms" ? <Gyms /> : <Journal />);
 }

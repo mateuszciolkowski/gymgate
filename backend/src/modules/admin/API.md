@@ -1,6 +1,6 @@
 # Admin API
 
-Admin panel (ADR 107, 108, 110, 122, 123). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
+Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every endpoint needs `Authorization: Bearer <token>` of an account with `isAdmin`; the role is read from the database on every request. Anyone else gets 403.
 
 | Endpoint | Answer |
 |---|---|
@@ -23,6 +23,7 @@ Admin panel (ADR 107, 108, 110, 122, 123). Base path `/api/admin`, every endpoin
 | `POST /exercises/:id/merge` | `{ intoId }`: workouts, statistics, notes, photos and plans of `:id` move to `intoId` and `:id` is deleted; answers the exercise that stays. 400: the same exercise, or `intoId` is a private exercise of another person. Entry `EXERCISE_MERGED` with both names |
 | `PUT /exercises/:id/photos/:stage` | `{ image }`, JPEG in base64, at most 500 000 characters; `stage` is `START`, `MIDDLE` or `END`. Replaces the photo of that stage under a new address |
 | `DELETE /exercises/:id/photos/:stage` | Removes the photo of that stage |
+| `GET /activity?q=&kind=&client=&from=&to=&after=` | `{ entries: [{ id, action, client, details, at, userId, userName }], next }`: what people do in both clients (ADR 140), the newest first, 50 a page; `next` goes back as `after`, `null` = no older ones. `q` finds the person as in `GET /users`, `kind` is `visit`, `workout`, `plan`, `exercise`, `gym`, `account` or `other`, `client` is `PWA` or `APP`, `from` and `to` are ISO times. Kept for 90 days |
 | `GET /log` | `{ entries: [{ id, action, planName, exerciseName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
 
 Each change leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
