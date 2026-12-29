@@ -145,6 +145,59 @@ const RULES: ReadonlyArray<{ all: string[]; not?: string[]; aliases: string }> =
   { all: ["farmer"], aliases: "farmers" },
   { all: ["odwodzenie", "jednoracz"], aliases: "single one arm" },
   { all: ["dipy", "poreczach"], aliases: "parallel bar pompki" },
+  // More English names (list `moreTags` in the fixture); plurals need no entry, see `aliasMatch`.
+  { all: ["bayesian"], aliases: "behind the back" },
+  { all: ["brzuszki"], not: ["odwrotne"], aliases: "ups" },
+  { all: ["brzuszki", "dol"], aliases: "crunch" },
+  { all: ["dipy", "poreczach"], aliases: "chest triceps" },
+  { all: ["dipy", "maszynie"], aliases: "assisted" },
+  { all: ["farmer"], aliases: "farmer carries loaded walk" },
+  { all: ["face", "pull"], aliases: "cable" },
+  { all: ["glute", "bridge"], aliases: "hip raise" },
+  { all: ["hip", "thrust"], aliases: "thruster" },
+  { all: ["hollow"], aliases: "body hold" },
+  { all: ["krzyzowanie", "linek"], aliases: "flyes chest" },
+  { all: ["martwy", "ciag", "jednonoz"], aliases: "one" },
+  { all: ["nordic"], aliases: "ham" },
+  { all: ["nozyce"], aliases: "scissor" },
+  { all: ["odwodzenie", "nog"], aliases: "abductor" },
+  { all: ["przywodzenie", "nog"], aliases: "adductor" },
+  { all: ["peck"], aliases: "chest machine" },
+  { all: ["plank"], not: ["bocz", "side"], aliases: "front forearm" },
+  { all: ["plank", "side"], aliases: "boczny boczna bocznie" },
+  { all: ["podcia", "nachwyt"], aliases: "wide grip pronated" },
+  { all: ["podcia", "podchwyt"], aliases: "underhand supinated" },
+  { all: ["podcia", "gum"], aliases: "banded" },
+  { all: ["pompki", "diament"], aliases: "close grip" },
+  { all: ["pompki", "klas"], aliases: "press" },
+  { all: ["prostowanie", "nog"], aliases: "quad" },
+  { all: ["prostowanie", "rami"], aliases: "pressdown" },
+  { all: ["prostowanie", "odwrotnym"], aliases: "underhand" },
+  { all: ["bulgar"], aliases: "rear foot elevated rfess" },
+  { all: ["rollout"], aliases: "kneeling" },
+  { all: ["rozpietki"], not: ["odwrotne"], aliases: "chest" },
+  { all: ["rozpietki", "maszynie"], not: ["odwrotne"], aliases: "pec" },
+  { all: ["rozpietki", "odwrotne"], aliases: "pec deck" },
+  { all: ["scyzoryk"], aliases: "jack knife ups jackknives" },
+  { all: ["spiecia", "wyciag"], aliases: "kneeling" },
+  { all: ["step", "up"], aliases: "box dumbbell ups" },
+  { all: ["uginanie", "naprzemiennie"], aliases: "alternate" },
+  { all: ["uginanie", "nog", "lezac"], aliases: "prone" },
+  { all: ["unoszenie", "bokiem"], aliases: "laterals" },
+  { all: ["unoszenie", "opadzie"], aliases: "flyes" },
+  { all: ["unoszenie", "kolan", "podporze"], aliases: "vertical" },
+  { all: ["wioslowanie", "hantl"], not: ["focze"], aliases: "single" },
+  { all: ["wioslowanie", "wyciagu", "dolnym"], aliases: "low" },
+  { all: ["francuskie"], not: ["glowe"], aliases: "lying skullcrushers" },
+  { all: ["wyciskanie", "hantl", "plaskiej"], aliases: "flat" },
+  { all: ["wyciskanie", "sztang", "plaskiej"], not: ["wasko"], aliases: "flat" },
+  { all: ["wyciskanie", "wasko"], aliases: "narrow" },
+  { all: ["wyciskanie", "nad", "glowe", "sztang"], not: ["francuskie"], aliases: "standing" },
+  { all: ["wypychanie", "nog"], aliases: "machine" },
+  { all: ["lawce", "rzymskiej"], aliases: "roman chair" },
+  { all: ["zwijanie", "nadgarst"], aliases: "forearm" },
+  { all: ["sciaganie", "drazka"], not: ["waskim"], aliases: "wide grip" },
+  { all: ["sciaganie", "waskim"], aliases: "narrow" },
 ];
 
 const words = (text: string) => normalize(text).split(/[^a-z0-9]+/).filter(Boolean);
@@ -172,7 +225,9 @@ export function aliasMatch(name: string, query: string): boolean {
   if (asked.length === 0) return false;
   const aliases = exerciseAliases(name);
   const own = words(name);
+  // An English plural is the same name: "leg raises", "bench presses".
+  const plural = (q: string, of: string[]) => of.some((w) => w.length > 2 && (q === `${w}s` || q === `${w}es`));
   // One letter only as a whole word: "v up".
-  const byAlias = (q: string) => (q.length > 1 ? aliases.some((a) => a.startsWith(q)) : aliases.includes(q));
+  const byAlias = (q: string) => (q.length > 1 ? aliases.some((a) => a.startsWith(q)) || plural(q, [...aliases, ...own]) : aliases.includes(q));
   return asked.some((q) => byAlias(q) && !isMuscle(q)) && asked.every((q) => byAlias(q) || own.some((w) => w.includes(q)));
 }
