@@ -65,7 +65,8 @@ export const authMiddleware = async (
     req.userIsAdmin = session.isAdmin;
 
     if (req.headers["x-view-as"] !== undefined) return await viewAs(req, res, next);
-    await watchActivity(req, res, decoded.userId);
+    // In this try a failure of the journal would sign the person out.
+    await watchActivity(req, res, decoded.userId).catch((error) => console.error("Activity journal failed:", error));
     next();
   } catch (error) {
     res

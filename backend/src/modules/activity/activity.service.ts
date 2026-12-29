@@ -62,9 +62,12 @@ const save = async (userId: string, client: Client, activities: Activity[], know
 
 /** Signing in, signing up and links from e-mails: there is no session yet, so the controller says who it was. */
 export const recordAccount = (req: Request, userId: string, action: string): void => {
-  const client = clientOf(req);
-  lastSeen.set(`${userId}:${client}`, Date.now());
-  inBackground(() => save(userId, client, [{ action }], new Map()));
+  // All of it inside, so that not even reading the request can fail a sign-in.
+  inBackground(async () => {
+    const client = clientOf(req);
+    lastSeen.set(`${userId}:${client}`, Date.now());
+    await save(userId, client, [{ action }], new Map());
+  });
 };
 
 const isPush = (req: Request) => req.method === "POST" && /^\/api\/sync\/push\/?(\?|$)/.test(req.originalUrl);
