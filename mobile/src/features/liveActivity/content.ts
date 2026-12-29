@@ -2,7 +2,7 @@ import { computeWorkoutLastActivity, STALE_WORKOUT_MS } from "@/domain/workoutTi
 import type { Workout } from "@/domain/types";
 import { draftDefaults } from "@/domain/draftSet";
 import type { PreviousSetData } from "@/domain/previousSets";
-import { isTimedSet, timeResult, timeText } from "@/domain/timedSets";
+import { isTimedSet, repSets, timeResult, timeText } from "@/domain/timedSets";
 import { weightText, type WeightUnit } from "@/domain/weightUnit";
 
 /** Everything the Live Activity shows. Plain JSON: it is handed to the system and rendered by the widget extension. */
@@ -59,8 +59,9 @@ export function proposedSet(
 ): SetProposal | null {
   if (!workout || workout.status !== "DRAFT") return null;
   const item = currentItem(workout);
-  if (!item) return null;
-  const sets = [...item.sets].sort((a, b) => a.setNumber - b.setNumber);
+  // A timed set (#591) is counted in the app: one tap here would save repetitions that never happened.
+  if (!item || item.exercise.timed) return null;
+  const sets = repSets(item.sets).sort((a, b) => a.setNumber - b.setNumber);
   const d = draftDefaults({ sets, previousSets: previousSets(item.exerciseId), stats: stats(item.exerciseId) });
   const repetitions = Number.parseInt(d.reps, 10);
   return repetitions >= 1 ? { itemId: item.id, weight: d.weight, repetitions } : null;

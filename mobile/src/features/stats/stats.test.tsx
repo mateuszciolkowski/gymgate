@@ -19,6 +19,7 @@ const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
+  useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
 }));
 
 // The pan hook is replaced by one that hands its config to the test, which then plays the gesture.

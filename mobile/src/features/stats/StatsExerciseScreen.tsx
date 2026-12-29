@@ -20,11 +20,12 @@ import {
   type StrengthMetric,
 } from "@/domain/strengthMetrics";
 import { cardShape, fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
-import { CardBand, Icon, IconButton, useBarClearance } from "@/ui";
+import { setExerciseTimed } from "@/db/repositories";
+import { CardBand, guardWrite, Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
-import { useDb } from "@/providers";
+import { useAction, useDb } from "@/providers";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { GymDropdown, GymDropdownList } from "./GymDropdown";
 import { MachinesTab } from "./MachinesTab";
@@ -106,6 +107,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
+  const act = useAction();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
   const hasHistory = series.weight.length > 0 || !!times;
   const [gymOpen, setGymOpen] = useState(false);
@@ -417,18 +419,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 <Pressable
                   testID="exercise-rep-range"
                   accessibilityRole="button"
-                  accessibilityLabel={`Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
+                  accessibilityLabel={exercise?.timed ? `Serie i czas: ${targetSets.sets}, zmień` : `Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
                   onPress={() => setEditRange(true)}
                   style={styles.tiles}
                 >
                   {[
                     { id: "sets", label: "Serie", value: String(targetSets.sets), own: targetSets.custom },
-                    {
-                      id: "reps",
-                      label: "Powtórzenia",
-                      value: `${repRange.repMin}-${repRange.repMax}`,
-                      own: repRange.custom,
-                    },
+                    exercise?.timed
+                      ? { id: "reps", label: "Zapisujesz", value: "Czas", own: false }
+                      : { id: "reps", label: "Powtórzenia", value: `${repRange.repMin}-${repRange.repMax}`, own: repRange.custom },
                     { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },
                   ].map((t, i) => (
                     // Theme tile tokens (ADR 032): tiles[0] = Serie, [1] = Powtórzenia, [2] = Rodzaj.
@@ -550,6 +549,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           initialSets={targetSets.sets}
           defaultSets={progression.defaultSets}
           suggests={progression.enabled ? suggestsFor(exercise.id, progression) : null}
+          timed={exercise.timed}
+          onSetTimed={(timed) => guardWrite(() => act((ctx) => setExerciseTimed(ctx, exercise.id, timed)))}
           onClose={() => setEditRange(false)}
           onSave={(next, sets, suggests) => {
             saveExerciseSuggests(exercise.id, suggests);

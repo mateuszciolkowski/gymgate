@@ -84,9 +84,20 @@ describe("progression settings (#125)", () => {
 describe("RepRangeModal (#137)", () => {
   const fallback = { repMin: 6, repMax: 8, compound: true };
 
+  it("switches the exercise to time: no range and no suggestions, the stored range stays (#591)", async () => {
+    const [onSave, onSetTimed] = [jest.fn(), jest.fn()];
+    await renderThemed(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={3} defaultSets={3} suggests onSetTimed={onSetTimed} onSave={onSave} onClose={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId("rep-range-measure-time"));
+    expect(screen.queryByTestId("rep-range-min")).toBeNull();
+    expect(screen.queryByTestId("rep-range-suggests")).toBeNull();
+    await fireEvent.press(screen.getByTestId("rep-range-save"));
+    expect(onSetTimed).toHaveBeenCalledWith(true);
+    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 }, null, true);
+  });
+
   it("saves an own range", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByText(/Domyślnie: 3 × 6-8 powt\./)).toBeTruthy();
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "4");
     await fireEvent.changeText(screen.getByTestId("rep-range-max"), "6");
@@ -96,7 +107,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("saves own sets; the default count saves none (#304)", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.getByTestId("rep-range-sets")).toBeOnTheScreen();
     expect(screen.getByTestId("rep-range-save")).toBeDisabled();
     await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
@@ -109,7 +120,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("the default range, typed or by the button, clears the own one", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={5} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={5} defaultSets={3} suggests onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.press(screen.getByTestId("rep-range-default"));
     expect(onSave).toHaveBeenLastCalledWith(null, null, true);
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "6");
@@ -120,7 +131,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("shows the error under the field and does not save a reversed range", async () => {
     const onSave = jest.fn();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.changeText(screen.getByTestId("rep-range-min"), "12");
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(screen.getByText(/dolna granica nie większa niż górna/)).toBeTruthy();
@@ -129,12 +140,12 @@ describe("RepRangeModal (#137)", () => {
 
   it("switches suggestions off for one exercise; not asked when they are off everywhere (ADR 114)", async () => {
     const onSave = jest.fn();
-    const { unmount } = await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSave={onSave} onClose={jest.fn()} />);
+    const { unmount } = await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     await fireEvent.press(screen.getByTestId("rep-range-suggests"));
     await fireEvent.press(screen.getByTestId("rep-range-save"));
     expect(onSave).toHaveBeenCalledWith(null, null, false);
     await unmount();
-    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests={null} onSave={onSave} onClose={jest.fn()} />);
+    await renderThemed(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} defaultSets={3} suggests={null} onSetTimed={jest.fn()} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.queryByTestId("rep-range-suggests")).toBeNull();
   });
 

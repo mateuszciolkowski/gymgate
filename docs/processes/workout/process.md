@@ -227,6 +227,12 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
   (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
   changes.
+- An exercise measured in time (ADR 128) has "Licz czas" and the quiet "Wpisz czas" there instead. "Licz czas" opens
+  the target: the time of the same set of the last workout, 0:30 the first time, changed by 5 seconds or typed (0:05 to
+  60:00). "Start" ends the rest and counts up from 0:00 towards a mark at the target, with a signal at the mark; "Stop"
+  saves the time held with the last weight. The target and the start are kept on the device, so a reload or another
+  screen does not lose them; the counter goes away with its workout or exercise (`shared/parity/setCount.json`). "⋯" switches the exercise
+  between time and repetitions.
 - Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
   another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
@@ -494,6 +500,12 @@ brakujący 404.
   podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
   ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
   na serwerze się nie zmienia.
+- Ćwiczenie mierzone czasem (ADR 128) ma w tym miejscu „Licz czas” i spokojniejsze „Wpisz czas”. „Licz czas”
+  otwiera cel: czas tej samej serii z ostatniego treningu, a za pierwszym razem 0:30, zmieniany o 5 sekund albo wpisany
+  (od 0:05 do 60:00). „Start” kończy przerwę i liczy w górę od 0:00 do znaku przy celu, przy znaku jest sygnał; „Stop”
+  zapisuje wytrzymany czas z ostatnim ciężarem. Cel i początek są zapisane na urządzeniu, więc odświeżenie ani inny
+  ekran ich nie gubią; licznik znika razem ze swoim treningiem albo ćwiczeniem (`shared/parity/setCount.json`). „⋯” przełącza ćwiczenie
+  między czasem a powtórzeniami.
 - Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
   cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą

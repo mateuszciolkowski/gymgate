@@ -12,7 +12,7 @@ interface SetRowEditableProps {
   /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
   itemId: string;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
   onDelete: (itemId: string, setId: string) => void;
   /** Bodyweight exercise: the weight is the added load (ADR 039). */
   bodyweight?: boolean;
@@ -25,10 +25,14 @@ interface SetRowEditableProps {
 export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
-  const handleSave = (weight: number, reps: number) => {
-    const payload: { weight?: number; repetitions?: number } = {};
+  const timed = isTimedSet(set);
+
+  // An edit keeps the kind of the set, whatever the exercise is measured in now (ADR 128).
+  const handleSave = (weight: number, value: number) => {
+    const payload: { weight?: number; repetitions?: number; durationSeconds?: number } = {};
     if (weight !== Number(set.weight)) payload.weight = weight;
-    if (reps !== set.repetitions) payload.repetitions = reps;
+    if (timed && value !== set.durationSeconds) payload.durationSeconds = value;
+    if (!timed && value !== set.repetitions) payload.repetitions = value;
     if (Object.keys(payload).length > 0) onSave(set.id, payload);
     setIsEditing(false);
   };
@@ -38,7 +42,8 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
       <SetEditor
         setNumber={position}
         defaultWeight={set.weight}
-        defaultReps={set.repetitions.toString()}
+        timed={timed}
+        defaultReps={String(timed ? set.durationSeconds : set.repetitions)}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
         unit={unit}
@@ -60,8 +65,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${isTimedSet(set) ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
-        disabled={isTimedSet(set)}
+        aria-label={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >

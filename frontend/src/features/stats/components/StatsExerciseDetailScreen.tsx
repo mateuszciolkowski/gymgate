@@ -1,6 +1,7 @@
 import { noDashes } from "@/utils/plainText";
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { showToast } from "@/utils/toast";
 import { useData, useStatsData } from "@/contexts/data";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { EquipmentBadge } from "@/features/exercises/components/EquipmentBadge";
@@ -120,7 +121,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // One unit for every weight here (ADR 086); the calculations stay in kg.
   const unit = useStatsUnit();
   const { workouts, exercises } = useData();
-  const { user } = useAuth();
+  const { user, saveExerciseTimed } = useAuth();
   const exercise = exercises.find((e) => e.id === exerciseId) ?? null;
   const creatorId = exercise?.creator?.id ?? exercise?.creatorUserId;
   const canEdit = !!exercise && !!user && (user.isAdmin || (creatorId != null && creatorId === user.id));
@@ -345,7 +346,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             <button
               type="button"
               data-testid="exercise-rep-range"
-              aria-label={`Serie i powtórzenia: ${target.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
+              aria-label={exercise?.timed ? `Serie i czas: ${target.sets}, zmień` : `Serie i powtórzenia: ${target.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
               onClick={() => setEditRange(true)}
               className="flex flex-col gap-1.5 p-0 border-none bg-transparent cursor-pointer text-left"
             >
@@ -358,7 +359,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               </span>
               <span className="flex gap-1.5">
                 <HeroTile tile={1} label="Serie" value={String(target.sets)} own={target.custom} />
-                <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}-${repRange.repMax}`} own={repRange.custom} />
+                {exercise?.timed ? <HeroTile tile={2} label="Zapisujesz" value="Czas" word /> : <HeroTile tile={2} label="Powtórzenia" value={`${repRange.repMin}-${repRange.repMax}`} own={repRange.custom} />}
                 <HeroTile tile={3} label="Rodzaj" value={repRange.compound ? "Wielostawowe" : "Izolowane"} word />
               </span>
             </button>
@@ -373,6 +374,8 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           initialSets={target.sets}
           fallbackSets={progression.defaultSets}
           suggests={progression.enabled ? suggestsFor(exercise.id, progression) : null}
+          timed={exercise.timed}
+          onSetTimed={(timed) => void saveExerciseTimed(exercise.id, timed).catch(() => showToast("Nie udało się zapisać zmian"))}
           onClose={() => setEditRange(false)}
           onSave={(next, sets, suggests) => {
             saveExerciseSuggests(exercise.id, suggests);

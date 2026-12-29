@@ -1,5 +1,6 @@
 import { workoutRecords } from "@/utils/workoutSummary";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
@@ -32,6 +33,7 @@ import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, scre
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
 import { dismissRestOffer } from "./restTimerStore";
+import { countedExerciseId } from "./setCountStore";
 import { withoutPendingSet } from "./useUndoableSetDelete";
 import { SupersetDialog } from "./SupersetDialog";
 
@@ -62,6 +64,11 @@ export function WorkoutDetailScreen({
   const [expandedItemId, setExpandedItemId] = useState<string | null>(null);
 
   const { deleteWorkout, stats: allStats, workouts, plans, exercises, skipPlanExercise } = useData();
+  const { saveExerciseTimed } = useAuth();
+  const timedExerciseIds = useMemo(() => new Set(exercises.filter((e) => e.timed).map((e) => e.id)), [exercises]);
+  const saveTimed = useRef(saveExerciseTimed);
+  saveTimed.current = saveExerciseTimed;
+  const handleSetTimed = useCallback((exerciseId: string, timed: boolean) => void saveTimed.current(exerciseId, timed).catch(() => showToast("Nie udało się zapisać zmian")), []);
   const bodyWeight = useBodyWeight();
   const bodyKgToday = weightOn(bodyWeight.log, bodyWeight.today)?.kg ?? null;
 
@@ -203,7 +210,7 @@ export function WorkoutDetailScreen({
   }, [loading, workout, onBack]);
 
   const records = useMemo(() => (workout?.status === "COMPLETED" ? workoutRecords(workouts).get(workout.id) : undefined) ?? [], [workout?.status, workout?.id, workouts]);
-  const { latestSetsByExerciseId, previousSetsByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
+  const { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
     [workout?.items],
@@ -287,13 +294,16 @@ export function WorkoutDetailScreen({
     const fresh = plannedRef.current.filter((i) => !known?.has(i.key));
     knownKeys.current = new Set([...(known ?? []), ...fresh.map((i) => i.key)]);
     if (!known) {
-      setExpandedItemId(nextOpenItem(plannedRef.current, null));
+      // The exercise whose set is being counted comes first (#591).
+      const counted = countedExerciseId(workoutId);
+      const item = counted && workoutRef.current?.items.find((i) => i.exerciseId === counted);
+      setExpandedItemId(item ? clientKey(item) : nextOpenItem(plannedRef.current, null));
     } else if (openAdded.current && fresh.length > 0) {
       openAdded.current = false;
       const first = known.size === 0 ? nextOpenItem(plannedRef.current, null) : fresh[0]!.key;
       if (first) openItem(first);
     }
-  }, [inProgress, keys, openItem]);
+  }, [inProgress, keys, openItem, workoutId]);
   const hasNextFromPlan = nextFromPlan !== null;
   const topRef = useRef<HTMLDivElement>(null);
   const handlePlannedSetsDone = useCallback(
@@ -432,6 +442,10 @@ export function WorkoutDetailScreen({
           allStats={allStats}
           latestSetsByExerciseId={latestSetsByExerciseId}
           previousSetsByExerciseId={previousSetsByExerciseId}
+          timedExerciseIds={timedExerciseIds}
+          previousTimesByExerciseId={previousTimesByExerciseId}
+          timesByExerciseId={timesByExerciseId}
+          onSetTimed={handleSetTimed}
           historyByExerciseId={historyByExerciseId}
           machineByItemId={machineByItemId}
           gymId={gymId}

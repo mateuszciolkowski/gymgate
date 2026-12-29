@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { completedStatsKey, getActiveWorkout, getProfile, hasFinishedWorkout, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
+import { timedStats } from "@/domain/timedSets";
 import { computePreviousSets } from "@/domain/previousSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
 import { exerciseHistory } from "@/domain/progression";
@@ -67,11 +68,12 @@ export function useWorkoutScreen(id: string) {
   const w = data.workout;
   const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
-  const { previous, history, machineViews, gymId } = useMemo(() => {
+  const { previous, times, history, machineViews, gymId } = useMemo(() => {
     const all = listWorkouts(db);
     const m = w ? readMachineContext(db, w, all) : null;
     return {
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
+      times: timedStats(all),
       history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf, m?.elsewhereOf) : null,
       machineViews: m?.items ?? new Map<string, ItemMachineView>(),
       gymId: m?.gymId ?? null,
@@ -80,7 +82,7 @@ export function useWorkoutScreen(id: string) {
   }, [db, id, exerciseKey, machineKey, workoutDate]);
   // Only for a finished workout, again after each edit of it (#501).
   const records = useMemo((): readonly WorkoutRecord[] => (w?.status === "COMPLETED" ? workoutRecords(listWorkouts(db)).get(id) : undefined) ?? [], [db, id, w]);
-  return { ...data, records, stats, previous, history, machineViews, gymId };
+  return { ...data, records, stats, previous, times, history, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {
