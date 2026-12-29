@@ -10,9 +10,11 @@ import {
   View,
 } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useReducedMotion } from "react-native-reanimated";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { confirmDiscard } from "./alerts";
 import { Icon } from "./icons";
+import { Enter } from "./motion";
 
 export interface ModalProps {
   isOpen: boolean;
@@ -54,6 +56,7 @@ export function Modal({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
   const dismiss = () => (dirty ? void confirmDiscard(!!onSave).then((answer) => (answer === "save" ? onSave?.() : answer && onClose())) : onClose());
@@ -61,7 +64,7 @@ export function Modal({
     <RNModal
       visible={isOpen}
       transparent
-      animationType="fade"
+      animationType={reduced ? "none" : "fade"}
       onRequestClose={onBack ?? dismiss}
       onDismiss={onDismiss}
       statusBarTranslucent
@@ -71,13 +74,12 @@ export function Modal({
         style={styles.fill}
       >
         <Pressable accessible={false} testID="modal-backdrop" style={[styles.backdrop, { paddingTop: top + 16, paddingBottom: insets.bottom + 16 }]} onPress={dismiss}>
+          {/* The system fades the window in and out; the panel also rises into its place (#613). */}
+          <Enter from={{ y: 14, scale: 0.92 }} ms={300} fade={0} spring style={[styles.place, { maxWidth: MAX_WIDTH[maxWidth] }]}>
           <Pressable
             accessible={false}
             onPress={() => undefined}
-            style={[
-              styles.window,
-              { maxWidth: MAX_WIDTH[maxWidth], backgroundColor: c.surface, borderColor: c.border },
-            ]}
+            style={[styles.window, { backgroundColor: c.surface, borderColor: c.border }]}
           >
             {title || showCloseButton ? (
               <View style={styles.header}>
@@ -115,6 +117,7 @@ export function Modal({
               </ScrollView>
             ) : children}
           </Pressable>
+          </Enter>
         </Pressable>
       </KeyboardAvoidingView>
     </RNModal>
@@ -131,7 +134,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   // Shrinks to the screen, so a long content scrolls instead of running off it.
-  window: { width: "100%", flexShrink: 1, borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
+  place: { width: "100%", flexShrink: 1 },
+  window: { flexShrink: 1, borderRadius: 16, borderWidth: 1, padding: 20, overflow: "hidden" },
   scroll: { flexShrink: 1 },
   header: {
     flexDirection: "row",

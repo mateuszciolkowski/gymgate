@@ -68,10 +68,11 @@ export function useWorkoutScreen(id: string) {
   const w = data.workout;
   const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
-  const { previous, times, history, machineViews, gymId } = useMemo(() => {
+  const { finished, previous, times, history, machineViews, gymId } = useMemo(() => {
     const all = listWorkouts(db);
     const m = w ? readMachineContext(db, w, all) : null;
     return {
+      finished: workoutDate ? all : undefined,
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
       times: timedStats(all),
       history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf, m?.elsewhereOf) : null,
@@ -82,7 +83,7 @@ export function useWorkoutScreen(id: string) {
   }, [db, id, exerciseKey, machineKey, workoutDate]);
   // Only for a finished workout, again after each edit of it (#501).
   const records = useMemo((): readonly WorkoutRecord[] => (w?.status === "COMPLETED" ? workoutRecords(listWorkouts(db)).get(id) : undefined) ?? [], [db, id, w]);
-  return { ...data, records, stats, previous, times, history, machineViews, gymId };
+  return { ...data, records, finished, stats, previous, times, history, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {

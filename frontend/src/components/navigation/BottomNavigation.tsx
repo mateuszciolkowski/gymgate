@@ -3,6 +3,7 @@ import type { TabType, Workout } from "@/types";
 import { stepOfTab } from "@/utils/tour";
 import { fmtTimer } from "@/utils/formatDuration";
 import { computeWorkoutElapsed } from "@/utils/workoutTimer";
+import { useMarkSlide } from "@/hooks/useMarkSlide";
 import { ThemedIcon, type IconId } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
 
@@ -133,6 +134,8 @@ export const BottomNavigation = memo(function BottomNavigation({
     [onTabChange],
   );
 
+  const shell = useMarkSlide<HTMLDivElement>(isWorkoutDetail ? "" : activeTab, '.gg-nav-tab[aria-current="page"]', ".gg-nav-icon");
+
   // `data-pos` is the slot in the bar (the centre action is 3), for the plate colours of the Talerze theme.
   const renderTab = (tab: (typeof navTabs)[number], i: number) => {
     // Statystyki are a view of Treningi (ADR 057).
@@ -160,6 +163,7 @@ export const BottomNavigation = memo(function BottomNavigation({
       aria-label="Nawigacja główna"
     >
       <div
+        ref={shell}
         className="gg-nav-shell flex items-center w-full max-w-md pointer-events-auto px-2 py-[5px]"
       >
         {/* Two tabs, the centre action, two tabs (#248). Equal sides keep the action in the middle. */}

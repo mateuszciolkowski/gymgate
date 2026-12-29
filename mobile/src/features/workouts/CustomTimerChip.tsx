@@ -31,6 +31,7 @@ export function CustomTimerChip({ workoutId }: { workoutId: string }) {
       label={done ? "Koniec czasu" : "Timer"}
       time={done ? undefined : formatRest(restRemaining(endAt, now))}
       done={done}
+      endAt={endAt}
       closeLabel={done ? "Zamknij timer" : "Zatrzymaj timer"}
       onClose={stopCustomTimer}
     />

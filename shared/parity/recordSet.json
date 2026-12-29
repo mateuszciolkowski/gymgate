@@ -1,0 +1,284 @@
+{
+  "_doc": "recordSetIndex(exerciseId, sets, workouts): place of the set that is a record in the workout in progress, -1 when none (#613).",
+  "cases": [
+    {
+      "name": "first time is no record",
+      "sets": [
+        {
+          "weight": "80",
+          "repetitions": 8
+        }
+      ],
+      "workouts": [],
+      "expected": -1
+    },
+    {
+      "name": "no sets",
+      "sets": [],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
+    },
+    {
+      "name": "more weight",
+      "sets": [
+        {
+          "weight": "80",
+          "repetitions": 8
+        },
+        {
+          "weight": "82.5",
+          "repetitions": 6
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": 1
+    },
+    {
+      "name": "same weight, more reps",
+      "sets": [
+        {
+          "weight": "80",
+          "repetitions": 9
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": 0
+    },
+    {
+      "name": "equal result",
+      "sets": [
+        {
+          "weight": "80",
+          "repetitions": 8
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
+    },
+    {
+      "name": "only the best set carries it",
+      "sets": [
+        {
+          "weight": "82.5",
+          "repetitions": 6
+        },
+        {
+          "weight": "85",
+          "repetitions": 5
+        },
+        {
+          "weight": "85",
+          "repetitions": 5
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": 1
+    },
+    {
+      "name": "another exercise does not count",
+      "sets": [
+        {
+          "weight": "90",
+          "repetitions": 5
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "b",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
+    },
+    {
+      "name": "a workout in progress is no history",
+      "sets": [
+        {
+          "weight": "90",
+          "repetitions": 5
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "IN_PROGRESS",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
+    },
+    {
+      "name": "longer time",
+      "sets": [
+        {
+          "weight": "0",
+          "repetitions": 0,
+          "durationSeconds": 45
+        },
+        {
+          "weight": "0",
+          "repetitions": 0,
+          "durationSeconds": 60
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 0,
+                  "durationSeconds": 50
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": 1
+    },
+    {
+      "name": "shorter time",
+      "sets": [
+        {
+          "weight": "0",
+          "repetitions": 0,
+          "durationSeconds": 45
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 0,
+                  "durationSeconds": 50
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
+    }
+  ]
+}

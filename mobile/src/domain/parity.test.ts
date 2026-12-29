@@ -33,7 +33,7 @@ import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgression
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
-import { computeWorkoutSummary, planResult, planResultText, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
+import { computeWorkoutSummary, planResult, planResultText, recordSetIndex, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
 import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
@@ -373,6 +373,10 @@ describe("shared parity fixtures", () => {
 
   it("summaryRecords", () => {
     for (const c of fixture("summaryRecords").cases) expect([c.name, summaryRecords(c.exercises, c.workouts, c.excludeWorkoutId)]).toEqual([c.name, c.expected]);
+  });
+
+  it("recordSet", () => {
+    for (const c of fixture("recordSet").cases) expect([c.name, recordSetIndex("a", c.sets, c.workouts)]).toEqual([c.name, c.expected]);
   });
 
   it("workoutRecords", () => {

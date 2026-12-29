@@ -19,10 +19,12 @@ interface SetRowEditableProps {
   /** How this machine is measured (ADR 085); the set itself is in kg. */
   unit?: WeightUnit;
   onUnitChange?: (unit: WeightUnit) => void;
+  /** The best result so far, in a workout in progress (ADR 138). */
+  record?: boolean;
 }
 
 /** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
-export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange }: SetRowEditableProps) {
+export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   const timed = isTimedSet(set);
@@ -65,11 +67,11 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
+        aria-label={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
-        <SetValues set={set} position={position} unit={unit} />
+        <SetValues set={set} position={position} unit={unit} record={record} />
         <svg className="gg-icon shrink-0" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>
           <path d="M12 20h9" />
           <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
@@ -82,7 +84,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
 const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min-h-[48px] p-0";
 
 /** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
-function SetValues({ set, position, unit }: { set: WorkoutSet; position: number; unit: WeightUnit }) {
+function SetValues({ set, position, unit, record }: { set: WorkoutSet; position: number; unit: WeightUnit; record?: boolean }) {
   return (
     <>
       <svg className="shrink-0 mx-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
@@ -91,6 +93,7 @@ function SetValues({ set, position, unit }: { set: WorkoutSet; position: number;
       <span className="gg-set-name shrink-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
         Seria {position}
       </span>
+      {record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>}
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
         {(!isTimedSet(set) || Number(set.weight) > 0) && (
           <>

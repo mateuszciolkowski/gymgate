@@ -3,14 +3,17 @@ import { workoutsWord } from "@/domain/formatters";
 import type { WeekSummary } from "@/domain/weeklyStreak";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Icon, Modal } from "@/ui";
+import { Enter } from "@/ui/motion";
 
 /** One segment per workout of the week's goal, filled for each one done. */
-export function WeekSegments({ week }: { week: WeekSummary }) {
+export function WeekSegments({ week, fill = null }: { week: WeekSummary; /** Fills the last segment of the goal again for each new value (#613). */ fill?: string | null }) {
   const c = useTheme().theme.colors;
   return (
     <View style={styles.segments}>
       {Array.from({ length: week.goal }, (_, i) => (
-        <View key={i} style={[styles.segment, { backgroundColor: i < week.count ? c.a1 : c.surface3 }]} />
+        <View key={i} style={[styles.segment, { backgroundColor: c.surface3 }]}>
+          <Enter from={{ scaleX: 0 }} ms={300} fade={0} play={fill !== null && i === week.goal - 1} replay={i === week.goal - 1 && fill} style={[styles.filled, i < week.count && { backgroundColor: c.a1 }]} />
+        </View>
       ))}
     </View>
   );
@@ -81,6 +84,7 @@ const styles = StyleSheet.create({
   now: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   count: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19 },
   segments: { flexDirection: "row", gap: 4 },
-  segment: { flex: 1, height: 6, borderRadius: 3 },
+  segment: { flex: 1, height: 6, borderRadius: 3, overflow: "hidden" },
+  filled: { flex: 1, borderRadius: 3 },
   change: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
 });

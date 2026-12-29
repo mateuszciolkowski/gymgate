@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import { Modal, Button } from "@/components/ui";
 import { LiftedToggle } from "@/components/lifted/LiftedToggle";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
@@ -9,6 +9,7 @@ import { timeText } from "@/utils/timedSets";
 import { setsWord } from "@/utils/plural";
 import { shareCard, type ShareWorkout } from "@/utils/shareCard";
 import { shareWorkout } from "@/utils/shareWorkout";
+import { shine } from "@/utils/motion";
 import { showToast } from "@/utils/toast";
 
 interface WorkoutSummaryModalProps {
@@ -20,6 +21,10 @@ interface WorkoutSummaryModalProps {
   onReopen: () => void;
   reopening?: boolean;
 }
+
+/** When it comes in, and its place in the queue (ADR 138). */
+const after = (ms: number, i = 0) => ({ "--gg-wait": `${ms}ms`, "--i": i }) as CSSProperties;
+const gleam = (el: HTMLElement | null): void => void shine(el, 620);
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
@@ -56,8 +61,8 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
       <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
         {cheer && (
           <p
-            className="font-barlow font-black text-[26px] leading-tight m-0"
-            style={{ color: "var(--gg-a1)" }}
+            className="gg-pop font-barlow font-black text-[26px] leading-tight m-0 origin-left"
+            style={{ color: "var(--gg-a1)", ...after(110) }}
             data-testid="summary-cheer"
           >
             {cheer}
@@ -68,7 +73,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             {planResultText(summary.plan)}
           </p>
         )}
-        <div className="grid grid-cols-2 gap-2">
+        <div className="gg-rise grid grid-cols-2 gap-2" style={after(170)}>
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
@@ -82,17 +87,18 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             Ćwiczenia ({totals.exercises})
           </h4>
           <ul className="list-none m-0 p-0 flex flex-col gap-2">
-            {summary.exercises.map((e) => {
+            {summary.exercises.map((e, i) => {
               const cmp = summary.comparisons?.[e.exerciseId];
               return (
-              <li key={e.exerciseId} className="rounded-xl p-3" style={{ background: "var(--gg-surface2)" }}>
+              <li key={e.exerciseId} className="gg-rise rounded-xl p-3" style={{ background: "var(--gg-surface2)", ...after(225, i) }}>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{e.name}</span>
                   {cmp?.record && (
                     <span
                       data-testid={`summary-record-${e.exerciseId}`}
-                      className="text-label font-bold rounded-md px-1.5 py-0.5"
-                      style={{ color: "var(--gg-medal)", background: "var(--gg-medal-bg)" }}
+                      ref={gleam}
+                      className="gg-medal gg-pop text-label font-bold rounded-md px-1.5 py-0.5"
+                      style={after(400)}
                     >
                       Rekord
                     </span>

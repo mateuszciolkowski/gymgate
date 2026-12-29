@@ -11,10 +11,9 @@ import {
 import {
   SortableContext,
   sortableKeyboardCoordinates,
-  useSortable,
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { useSortableRow } from "@/hooks/useSortableRow";
 import type { Exercise } from "@/types";
 import { ExerciseSelectionModal } from "@/features/exercises";
 import { mainParts } from "@/features/exercises/musclePick";
@@ -61,13 +60,12 @@ export interface PlanRowExtra {
   action?: ReactNode;
 }
 
-type DragProps = Pick<ReturnType<typeof useSortable>, "attributes" | "listeners">;
+type DragProps = Pick<ReturnType<typeof useSortableRow>, "attributes" | "listeners">;
 
 /** One sortable block of the plan list: a single exercise or a superset pair (ADR 051), dragged as a whole. */
 function SortableBlock({ id, children }: { id: string; children: (dragProps: DragProps) => React.ReactNode }) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
-  const style: React.CSSProperties = { transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.4 : 1 };
-  return <div ref={setNodeRef} style={style}>{children({ attributes, listeners })}</div>;
+  const { attributes, listeners, ref, style } = useSortableRow(id);
+  return <div ref={ref} style={style}>{children({ attributes, listeners })}</div>;
 }
 
 function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlternative, onRemoveAlternative, supersetLabel, dragProps, onOpenMenu, extra }: SortableExerciseRowProps) {

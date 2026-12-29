@@ -1,3 +1,4 @@
+import { useMarkSlide } from "@/hooks/useMarkSlide";
 import type { WeightUnit } from "@/utils/weightUnit";
 
 const UNITS: { id: WeightUnit; name: string }[] = [
@@ -7,8 +8,9 @@ const UNITS: { id: WeightUnit; name: string }[] = [
 
 /** "kg | lb" of the machine in use (ADR 085) or of the statistics (ADR 086). */
 export function UnitSwitch({ unit, onChange, label = "Jednostka ciężaru" }: { unit: WeightUnit; onChange: (unit: WeightUnit) => void; label?: string }) {
+  const box = useMarkSlide<HTMLDivElement>(unit, '[aria-pressed="true"]');
   return (
-    <div role="group" aria-label={label} className="gg-tabs gg-tabs-quiet flex">
+    <div ref={box} role="group" aria-label={label} className="gg-tabs gg-tabs-quiet flex">
       {UNITS.map(({ id, name }) => (
         <button
           key={id}

@@ -1,11 +1,14 @@
 import { StyleSheet, Text, View } from "react-native";
 import { MUSCLE_WEEKS, type MuscleFrequency } from "@/domain/weeklyCharts";
+import { Enter } from "@/ui/motion";
+import { useLastTab } from "@/ui/navigation/NavContext";
 import { cardShape, fonts, tabularNums, useTheme } from "@/theme";
 
 /** Sets per primary muscle group over the last 4 weeks, plain bars (#343, PWA WeeklyChartsCard). */
 export function WeeklyChartsCard({ muscles }: { muscles: MuscleFrequency[] }) {
   const { theme } = useTheme();
   const c = theme.colors;
+  const entered = useLastTab();
   const maxSets = muscles[0]?.sets ?? 0;
   return (
     <View testID="weekly-charts" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
@@ -14,13 +17,15 @@ export function WeeklyChartsCard({ muscles }: { muscles: MuscleFrequency[] }) {
         <Text style={[styles.empty, { color: c.textMuted }]}>Brak treningów w ostatnich {MUSCLE_WEEKS} tygodniach.</Text>
       ) : (
         <View style={styles.list}>
-          {muscles.map((m) => (
+          {muscles.map((m, i) => (
             <View key={m.value} testID="muscle-row" style={styles.row}>
               <Text numberOfLines={1} style={[styles.rowLabel, { color: c.text }]}>{m.label}</Text>
               <View style={[styles.track, { backgroundColor: c.surface2 }]}>
-                <View style={{ width: `${(m.sets / maxSets) * 100}%`, height: "100%", borderRadius: 4, backgroundColor: c.a2 }} />
+                <Enter from={{ scaleX: 0 }} ms={480} fade={0} delay={60 + i * 45} replay={entered} style={{ width: `${(m.sets / maxSets) * 100}%`, height: "100%", borderRadius: 4, backgroundColor: c.a2 }} />
               </View>
-              <Text style={[styles.rowValue, { color: c.text }, tabularNums]}>{m.sets}</Text>
+              <Enter from={{}} ms={200} fade={200} delay={220 + i * 45} replay={entered}>
+                <Text style={[styles.rowValue, { color: c.text }, tabularNums]}>{m.sets}</Text>
+              </Enter>
             </View>
           ))}
         </View>

@@ -9,6 +9,8 @@ import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, LiftedToggle, Modal, MuscleMapToggle, showToast } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
+import { Enter } from "@/ui/motion";
+import { RecordBadge } from "./RecordBadge";
 import { ShareCard, type ShareCardHandle } from "./ShareCard";
 
 interface Props {
@@ -19,6 +21,9 @@ interface Props {
   /** "Wróć do treningu": the workout is in progress again (ADR 089). */
   onReopen: () => void;
 }
+
+/** Between the numbers and exercises of the summary, which come one after another (#613). */
+const STEP_MS = 55;
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
@@ -50,9 +55,11 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie">
       <ScrollView testID="workout-summary" style={styles.scroll} contentContainerStyle={styles.content}>
         {cheer ? (
-          <Text testID="summary-cheer" style={[styles.cheer, display(900), { color: c.a1 }]}>
-            {cheer}
-          </Text>
+          <Enter from={{ scale: 0.8 }} ms={360} fade={90} delay={110} spring>
+            <Text testID="summary-cheer" style={[styles.cheer, display(900), { color: c.a1 }]}>
+              {cheer}
+            </Text>
+          </Enter>
         ) : null}
         {summary.plan ? (
           <Text testID="summary-plan" style={[styles.plan, tabularNums, { color: c.textSub }]}>
@@ -60,11 +67,11 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
           </Text>
         ) : null}
         <View style={styles.grid}>
-          {stats.map(([id, label, value]) => (
-            <View key={id} testID={id} style={[styles.stat, { backgroundColor: c.surface2 }]}>
+          {stats.map(([id, label, value], i) => (
+            <Enter key={id} testID={id} from={{ y: 14 }} ms={260} fade={200} delay={170 + i * STEP_MS} style={[styles.stat, { backgroundColor: c.surface2 }]}>
               <Text style={heading}>{label}</Text>
               <Text style={[styles.statValue, { color: c.text }]}>{value}</Text>
-            </View>
+            </Enter>
           ))}
         </View>
 
@@ -74,23 +81,19 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
 
         <Text style={heading}>Ćwiczenia ({totals.exercises})</Text>
         <View style={styles.list}>
-          {summary.exercises.map((e) => {
+          {summary.exercises.map((e, i) => {
             const cmp = summary.comparisons?.[e.exerciseId];
             return (
-            <View key={e.exerciseId} style={[styles.row, { backgroundColor: c.surface2 }]}>
+            <Enter key={e.exerciseId} from={{ y: 14 }} ms={260} fade={200} delay={170 + Math.min(i + 2, 5) * STEP_MS} style={[styles.row, { backgroundColor: c.surface2 }]}>
               <View style={styles.nameRow}>
                 <Text style={[styles.name, { color: c.text }]}>{e.name}</Text>
-                {cmp?.record ? (
-                  <Text testID={`summary-record-${e.exerciseId}`} style={[styles.badge, { color: c.medal, backgroundColor: c.medalBg }]}>
-                    Rekord
-                  </Text>
-                ) : null}
+                {cmp?.record ? <RecordBadge testID={`summary-record-${e.exerciseId}`} play delay={400} /> : null}
               </View>
               <Text style={[styles.meta, { color: c.textSub }]}>
                 {`${e.sets} ${setsWord(e.sets)}`}
                 {e.bestSeconds !== undefined ? ` · najdłuższa ${timeText({ seconds: e.bestSeconds, weight: e.bestWeight ?? 0 })}` : e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
               </Text>
-            </View>
+            </Enter>
             );
           })}
         </View>
@@ -128,6 +131,5 @@ const styles = StyleSheet.create({
   row: { borderRadius: 12, padding: 12 },
   nameRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14 },
-  badge: { fontFamily: fonts.dmSans[700], fontSize: typeScale.label, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, overflow: "hidden" },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, marginTop: 2 },
 });

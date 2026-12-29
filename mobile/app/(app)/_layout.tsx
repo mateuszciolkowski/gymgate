@@ -1,5 +1,6 @@
 import { Redirect, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { useState } from "react";
+import { Platform } from "react-native";
 import { useActiveWorkout, useInitialPullDone } from "@/features/workouts/queries";
 import { AbandonedWorkoutDialog } from "@/features/workouts/AbandonedWorkoutDialog";
 import { NumPadProvider } from "@/features/workouts/NumPad";
@@ -70,7 +71,7 @@ function Shell() {
       hideBar={!!active && pathname === `/workout/${active.id}`}
     >
       <StatusFrame>
-        <Stack screenOptions={{ headerShown: false, statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }}>
+        <Stack screenOptions={{ headerShown: false, animation: Platform.OS === "android" ? "slide_from_right" : "default", statusBarStyle: isDark ? "light" : "dark", contentStyle: { backgroundColor: theme.colors.bg } }}>
           <Stack.Screen name="workout-new" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
           <Stack.Screen name="exercise-picker" options={{ presentation: "transparentModal", animation: "slide_from_bottom", contentStyle: { backgroundColor: "transparent" } }} />
         </Stack>

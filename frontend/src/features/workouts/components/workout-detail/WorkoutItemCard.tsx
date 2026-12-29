@@ -17,6 +17,7 @@ import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitK
 import { saveWeightUnit, useWeightUnit } from "@/utils/weightUnitStore";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
+import { useSetMotion } from "./useSetMotion";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { MachineSheet } from "./MachineSheet";
@@ -74,6 +75,8 @@ interface WorkoutItemCardProps {
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
   /** "A1", "B2", … when the exercise is in a superset pair (#341). */
   supersetLabel?: string | null;
+  /** Place of the set that is a record (`recordSetIndex`), in a workout in progress. */
+  recordIndex?: number;
   /** A set just added completes the planned ones (with the assistant's extra set): the screen opens the next exercise (ADR 076). */
   onPlannedSetsDone?: (key: string) => void;
   /** "⇄ Połącz w superserię" in the menu: opens the choice dialog of the screen. */
@@ -116,6 +119,7 @@ export const WorkoutItemCard = memo(
     onDeleteExercise,
     onUpdateExerciseNotes,
     supersetLabel = null,
+    recordIndex = -1,
     onOpenSuperset,
     onUnlinkSuperset,
     onPlannedSetsDone,
@@ -156,6 +160,11 @@ export const WorkoutItemCard = memo(
     const listRef = useRef<HTMLDivElement>(null);
     // Set by a tap that adds a set; a set arriving any other way (sync, undo) does not scroll (#345).
     const revealAt = useRef(0);
+    const beforeDelete = useSetMotion(listRef, setKeys, () => Date.now() - revealAt.current < REVEAL_WINDOW_MS);
+    const deleteSet = (itemId: string, setId: string) => {
+      beforeDelete();
+      onDeleteSet(itemId, setId);
+    };
     useEffect(() => {
       const newKey = setKeys.find((k) => !seenSets.current.has(k));
       const added = newKey !== undefined;
@@ -304,7 +313,8 @@ export const WorkoutItemCard = memo(
                       position={i + 1}
                       itemId={item.id}
                       onSave={onUpdateSet}
-                      onDelete={onDeleteSet}
+                      onDelete={deleteSet}
+                      record={i === recordIndex}
                       bodyweight={bodyweight}
                       unit={unit}
                       onUnitChange={changeUnit}

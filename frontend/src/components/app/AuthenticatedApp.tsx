@@ -57,6 +57,7 @@ import { SyncFailureBanner } from "./SyncFailureBanner";
 import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
+import { ScreenSlide } from "./ScreenSlide";
 import { homeGymId } from "@/utils/machineRatio";
 import { unitsFromHistory } from "@/utils/weightUnit";
 import { setUnitsFromHistory } from "@/utils/weightUnitStore";
@@ -298,10 +299,8 @@ export function AuthenticatedApp({
   useBackLayer(screenDepth >= 2, goBack, "screen");
   useBackLayer(screenDepth >= 3, goBack, "screen");
   useBackLayer(screenDepth >= 4, goBack, "screen");
-  useViewScroll(
-    screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen === "article" ? `${screen}-${articleId}` : screen,
-    screenDepth,
-  );
+  const view = screen === "workout-detail" ? `${screen}-${selectedWorkoutId}` : screen === "stats-exercise-detail" ? `${screen}-${selectedStatsExerciseId}` : screen === "article" ? `${screen}-${articleId}` : screen;
+  useViewScroll(view, screenDepth);
   const [isWorkoutFormOpen, setIsWorkoutFormOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [staleWorkout, setStaleWorkout] = useState<Workout | null>(null);
@@ -854,6 +853,7 @@ export function AuthenticatedApp({
 
   return (
     <KeptStateContext.Provider value={keptState}>
+    <ScreenSlide view={view} depth={screenDepth} />
     <MainLayout
       topBanner={
         (

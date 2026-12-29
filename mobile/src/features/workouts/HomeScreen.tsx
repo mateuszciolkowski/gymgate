@@ -21,6 +21,8 @@ import { loadWeightUnit, useStatsUnit } from "@/features/settings/weightUnitStor
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
+import { Stagger } from "@/ui/motion";
+import { useLastTab } from "@/ui/navigation/NavContext";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { FirstSetupCard } from "./FirstSetupCard";
 import { LiftedFact } from "./LiftedFact";
@@ -41,6 +43,7 @@ export function HomeScreen() {
   const c = theme.colors;
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
+  const entered = useLastTab();
   const router = useRouter();
   const act = useAction();
   const { userId } = useDb();
@@ -119,6 +122,7 @@ export function HomeScreen() {
       contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: clearance }}
       showsVerticalScrollIndicator={false}
     >
+      <Stagger replay={entered}>
       <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>
         Start
       </Text>
@@ -221,6 +225,7 @@ export function HomeScreen() {
       ) : null}
       {draft ? null : <LiftedFact workouts={workouts} unit={statsUnit} />}
       <ArticleCard />
+      </Stagger>
     </ScrollView>
   );
 }

@@ -1317,6 +1317,10 @@ html[data-nav="bar"] .gg-nav-shell {
 }
 .gg-nav-tab { color: var(--gg-text-muted); }
 .gg-nav-tab[aria-current="page"] { color: var(--gg-a2); }
+.gg-nav-shell { position: relative; }
+/* A quiet pill, so that the mark has something to travel with (ADR 138). */
+html[data-nav-ind="color"] .gg-nav-tab { padding-inline: 6px; border-radius: 9999px; }
+html[data-nav-ind="color"] .gg-nav-tab[aria-current="page"] { background: var(--gg-surface2); }
 /* Active marker (--gg-nav-indicator); "color" is the colour above alone. */
 html[data-nav-ind="fill"] .gg-nav-tab { padding-inline: 6px; border-radius: var(--gg-radius-md); }
 html[data-nav-ind="fill"] .gg-nav-tab[aria-current="page"] { background: var(--gg-a1); color: var(--gg-on-accent); }
@@ -1358,7 +1362,8 @@ html[data-nav-ind="plates"] .gg-nav-tab[aria-current="page"] .gg-nav-icon::befor
 
 /* Segmented tabs (--gg-tabs-style). "pill" is the classic segmented control; .gg-tabs-soft its raised-surface variant. */
 /* The tab bar takes the card radius so it matches the cards under it; its tabs sit inset by the padding. */
-.gg-tabs { background: var(--gg-surface2); border-radius: var(--gg-radius-lg); padding: 3px; }
+.gg-tabs { isolation: isolate; background: var(--gg-surface2); border-radius: var(--gg-radius-lg); padding: 3px; }
+.gg-tabs:not(.sticky) { position: relative; }
 .gg-tabs-soft { border: 1px solid var(--gg-border); border-radius: 0.75rem; padding: 2px; }
 .gg-tabs-soft .gg-tab { border-radius: 0.5rem; }
 .gg-tab { background: transparent; color: var(--gg-text-muted); border: none; border-radius: max(0px, calc(var(--gg-radius-lg) - 3px)); }
@@ -1414,8 +1419,9 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 .gg-exercise-tab[aria-current] { background: var(--gg-surface); border-color: var(--gg-a1); color: var(--gg-text); }
 .gg-exercise-tab[aria-current] .gg-exercise-tab-top { color: var(--gg-a2); }
 .gg-exercise-tab-top svg, .gg-exercise-step svg[role="img"] { color: var(--gg-a2); }
-.gg-set-dash { flex: 1; height: 3px; border-radius: 2px; background: var(--gg-surface3); transition: background-color 0.2s ease-out; }
-.gg-set-dash[data-done] { background: var(--gg-a1); }
+.gg-set-dash { position: relative; overflow: hidden; flex: 1; height: 3px; border-radius: 2px; background: var(--gg-surface3); }
+.gg-set-dash::after { content: ""; position: absolute; inset: 0; background: var(--gg-a1); transform: scaleX(0); transform-origin: left; transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+.gg-set-dash[data-done]::after { transform: none; }
 .gg-joined-above { border-top: 1px solid var(--gg-border) !important; border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
 .gg-joined-below { border-bottom: 0 !important; border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
 :is(.gg-joined-above, .gg-joined-below) { background: var(--gg-surface) !important; box-shadow: none !important; }
@@ -1508,6 +1514,44 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
   }
 }
 
+/* ─── MOTION (ADR 138) ──────────────────────────────────────
+   Entrances that play when an element appears; what depends on a change is in utils/motion.ts. */
+:root { --gg-out: cubic-bezier(0.16, 1, 0.3, 1); --gg-spring: cubic-bezier(0.3, 1.35, 0.5, 1); }
+@supports (transition-timing-function: linear(0, 1)) {
+  :root { --gg-spring: linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.045 38%, 1.06 46%, 1.03 58%, 1.004 72%, 0.997 84%, 1); }
+}
+@keyframes ggFade { from { opacity: 0; } }
+@keyframes ggFrom { from { transform: var(--gg-from, none); } }
+@keyframes ggPulse { 25%, 75% { transform: scale(1.03); } 50% { transform: none; } }
+.animate-fadeIn { animation: ggFade 0.16s ease-out; }
+.animate-scaleUp { --gg-from: translateY(14px) scale(0.92); animation: ggFrom 0.3s var(--gg-spring); }
+.gg-toast-in { --gg-from: translateY(70px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-spring); }
+.gg-chip-in { --gg-from: translateY(90px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-spring); }
+.gg-chip-in[data-done] { animation: ggPulse 0.64s ease-in-out; }
+.gg-chip-left { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--gg-a1); transform-origin: left; transition: transform 1s linear; }
+/* `--i` is the place in the queue. */
+.gg-rise { --gg-from: translateY(14px); animation: ggFade 0.26s ease-out backwards, ggFrom 0.26s var(--gg-out) backwards; animation-delay: calc(var(--gg-wait, 0ms) + min(var(--i, 0), 8) * 55ms); }
+.gg-pop { --gg-from: scale(0.3); animation: ggFade 0.09s ease-out backwards, ggFrom 0.38s var(--gg-spring) backwards; animation-delay: var(--gg-wait, 0ms); }
+.gg-grow { --gg-from: scaleX(0); transform-origin: left; animation: ggFrom 0.48s var(--gg-out) backwards; animation-delay: calc(60ms + min(var(--i, 0), 12) * 45ms); }
+.gg-digit { display: inline-block; white-space: pre; --gg-from: translateY(100%); animation: ggFade 0.42s ease-out backwards, ggFrom 0.42s var(--gg-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+/* Start: the title, then its cards one after another instead of the whole screen at once. */
+.gg-stagger.screen-enter { animation: none; }
+:is(.gg-stagger, .gg-stagger-col) > :not(.gg-stagger-row, .gg-stagger-col) { --gg-from: translateY(20px); animation: ggFade 0.3s ease-out backwards, ggFrom 0.3s var(--gg-out) backwards; animation-delay: 40ms; }
+.gg-stagger-col > :nth-child(2):nth-child(2) { animation-delay: 95ms; }
+.gg-stagger-col > :nth-child(n + 3):nth-child(n + 3) { animation-delay: 150ms; }
+.gg-stagger-col + .gg-stagger-col > :nth-child(n):nth-child(n) { animation-delay: 150ms; }
+.gg-stagger-col + .gg-stagger-col > :nth-child(n + 2):nth-child(n + 2) { animation-delay: 205ms; }
+.gg-sets { position: relative; }
+.gg-roll { position: relative; overflow: hidden; }
+.gg-roll-old { position: absolute; pointer-events: none; white-space: pre; }
+.gg-glow, .gg-shine { position: absolute; inset: 0; pointer-events: none; }
+.gg-glow { background: var(--gg-a1); }
+.gg-shine { background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, currentColor 45%, transparent) 50%, transparent 70%); }
+.gg-medal { position: relative; overflow: hidden; color: var(--gg-medal); background: var(--gg-medal-bg); }
+.gg-mark { position: absolute; z-index: -1; pointer-events: none; }
+.gg-leaving { position: absolute; overflow: hidden; pointer-events: none; background-color: var(--gg-bg); }
+.gg-arriving { position: relative; background-color: var(--gg-bg); }
+
 /* ─── SET PANEL ─────────────────────────────────────────── */
 /* The value picked for typing over is marked in the theme's accent, not the system blue (#503). */
 .gg-set-input { caret-color: var(--gg-a1); }
@@ -1542,6 +1586,7 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
