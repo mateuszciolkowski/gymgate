@@ -183,6 +183,48 @@ describe("nothing saved is lost", () => {
     },
   );
 
+  /** The create waits at the network until release(). */
+  const heldCreate = async () => {
+    workouts = [];
+    await open();
+    let release = () => {};
+    const gate = new Promise<null>((resolve) => (release = () => resolve(null)));
+    let first = true;
+    network.before = () => {
+      if (!first) return null;
+      first = false;
+      return gate as unknown as Promise<Response>;
+    };
+    return () => act(async () => release());
+  };
+
+  it("a new workout opens before the server answers, and what is changed meanwhile reaches the server", async () => {
+    const release = await heldCreate();
+    let id = "";
+    await act(async () => void (id = (await app.result.current.createWorkout({ workoutName: "A" })).id));
+    expect(app.result.current.getWorkout(id)?.workoutName).toBe("A");
+    expect(app.result.current.activeWorkoutId).toBe(id);
+    await act(() => app.result.current.completeWorkout(id, 60));
+    await release();
+    await settled();
+    expect(workouts).toHaveLength(1);
+    expect(workouts[0]).toMatchObject({ status: "COMPLETED", durationSeconds: 60 });
+    expect(app.result.current.getWorkout(id)).toMatchObject({ id: "w1", status: "COMPLETED" });
+    expect(app.result.current.workouts).toHaveLength(1);
+    await waitFor(() => expect(app.result.current.activeWorkoutId).toBeNull());
+  });
+
+  it("the app killed right after the tap: the workout is there and is sent once", async () => {
+    workouts = [];
+    await open();
+    network.before = never;
+    await act(async () => void (await app.result.current.createWorkout({ workoutName: "A" })));
+    await waitFor(async () => expect(await localStore.getPendingSyncOperations()).toHaveLength(1));
+    await killAndReopen();
+    await settled();
+    expect(workouts).toHaveLength(1);
+  });
+
   it("quick taps while the first set hangs: every set once, in order", async () => {
     await open();
     let release = () => {};
