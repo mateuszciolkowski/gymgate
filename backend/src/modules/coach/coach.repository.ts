@@ -70,10 +70,9 @@ export const lastWorkouts = (userIds: string[]) =>
     _max: { workoutDate: true },
   });
 
-/** For the coach's week count, so without workouts outside the weekly goal (ADR 125). */
 export const workoutDatesSince = (userIds: string[], since: Date) =>
   db().workout.findMany({
-    where: { userId: { in: userIds }, status: "COMPLETED", outsideGoal: false, workoutDate: { gte: since } },
+    where: { userId: { in: userIds }, status: "COMPLETED", workoutDate: { gte: since } },
     select: { userId: true, workoutDate: true },
     orderBy: { workoutDate: "desc" },
   });
@@ -89,7 +88,6 @@ export const completedWorkouts = (userId: string) =>
       workoutDate: true,
       createdAt: true,
       durationSeconds: true,
-      outsideGoal: true,
       items: {
         select: {
           id: true,

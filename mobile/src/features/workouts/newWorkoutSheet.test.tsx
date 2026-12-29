@@ -65,7 +65,7 @@ describe("NewWorkoutSheet", () => {
     await renderThemed(<NewWorkoutSheet />);
     expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Dziś.*Góra.*Split · 1 ćwiczenie.*Rozpocznij trening.*Inny dzień planu.*Dół/);
     expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent("Rozpocznij trening");
-    // The favourite stands in "Inne treningi" (ADR 125), so nothing is left to fold away.
+    // The favourite stands in "Inne treningi" (ADR 130), so nothing is left to fold away.
     expect(screen.getByTestId("other-workouts")).toHaveTextContent(/^Inne treningi.*Push dzień.*1 ćw\./);
     expect(screen.queryByTestId("plans-show-others")).toBeNull();
     await fireEvent.press(screen.getByTestId(`plan-option-${b}`));

@@ -81,8 +81,6 @@ export interface Workout {
   workoutNotes?: string | null;
   durationSeconds?: number | null;
   workoutPlanId?: string | null;
-  /** Not counted towards the weekly goal and the streak (ADR 125); missing = counted. */
-  outsideGoal?: boolean;
   /** Plan version the workout was done on (ADR 046); null = derived from the version dates. */
   workoutPlanVersion?: number | null;
   skippedPlanExerciseIds?: string[];
@@ -178,8 +176,6 @@ export interface WorkoutPlan {
   dayOrder?: number | null;
   /** Extra day (ADR 070): not in the rotation; missing = false. */
   dayOptional?: boolean;
-  /** New workouts from it do not count towards the weekly goal (ADR 125); the same on every day; missing = they count. */
-  outsideGoal?: boolean;
   items: WorkoutPlanItem[];
   createdAt: string;
   updatedAt: string;
@@ -226,7 +222,6 @@ export interface UpdateWorkoutDto {
   location?: string;
   workoutNotes?: string;
   durationSeconds?: number;
-  outsideGoal?: boolean;
 }
 
 export interface AddExerciseToWorkoutDto {

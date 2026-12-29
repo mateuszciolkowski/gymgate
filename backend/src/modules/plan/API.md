@@ -42,7 +42,7 @@ interface WorkoutPlan {
   dayName: string | null      // the day's own name ("Trening A", "Nogi")
   dayOrder: number | null     // 0-based order of the day in its plan
   dayOptional: boolean        // an extra day (ADR 070): outside the rotation, never recommended
-  outsideGoal: boolean        // new workouts of the plan do not count towards the weekly goal (ADR 125); the same on every day of a plan with days
+  outsideGoal: boolean        // ADR 125; since ADR 130 it changes nothing; the same on every day of a plan with days
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string

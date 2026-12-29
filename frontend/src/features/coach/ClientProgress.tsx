@@ -127,7 +127,7 @@ export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coa
                 <details key={w.id} className="gg-card gg-look-card p-4">
                   <summary className="cursor-pointer text-[13px]" style={muted}>
                     <span className="text-[15px] font-bold" style={text}>{w.workoutName || "Trening"}</span>
-                    <span className="block mt-0.5">{[longDate(w.workoutDate), w.durationSeconds && fmtDuration(w.durationSeconds), w.outsideGoal && "poza celem"].filter(Boolean).join(" · ")}</span>
+                    <span className="block mt-0.5">{[longDate(w.workoutDate), w.durationSeconds && fmtDuration(w.durationSeconds)].filter(Boolean).join(" · ")}</span>
                   </summary>
                   <ul className="list-none m-0 mt-3 p-0 flex flex-col gap-2.5">
                     {w.items.map((item) => (

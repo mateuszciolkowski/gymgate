@@ -56,7 +56,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
    built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076) with roughly how long it takes ("ok. 50 min", ADR 126; the same on Start, nothing during the workout), its other days, "Pusty trening" and your starred plans;
-   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. Only the card "Luźny trening" with the user's plans outside the weekly goal stays, and a workout outside the goal does not count as today's training there (ADR 129). In the PWA, a workout that is still in progress comes back
+   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. Only the card "Luźny trening" with the user's other plans stays, and with an active plan a workout of another plan is not today's training there; it still counts towards the week (ADR 130). In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. In the app one tap on a plan (Start tab, plans) opens the workout in progress too, so two quick taps never
    make two workouts; the "Nowy trening" sheet always starts a new one on the phone, even offline; when it reaches the
@@ -97,7 +97,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (for a workout from a plan "1 z 7 ćwiczeń z planu", time, exercises with sets and best
-   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; a line „Liczy się do celu tygodnia. Nie licz” that takes the workout out of the weekly goal (ADR 125); "Gotowe"
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -174,8 +174,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
   offline before that deploy) links to the merged plan and that plan's version N instead.
   A sent `workoutPlanVersion` above the plan's `currentVersion` is capped at it.
-- `outsideGoal` (optional, ADR 125): the workout does not count towards the weekly goal, the week streak and the coach's
-  week. Omitted on create = the plan's value (false without a plan), omitted on `PATCH` / `workout.update` = unchanged.
+- `outsideGoal` (optional, ADR 125): stored, but since ADR 130 it changes nothing: every finished workout counts.
+  Omitted on create = the plan's value (false without a plan), omitted on `PATCH` / `workout.update` = unchanged.
 - `gymId` links a gym the user can see and copies its name to `gymName`; any other gym is not
   linked, but the workout is saved. A changed `gymName` without `gymId` drops the link (ADR 018).
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
@@ -324,7 +324,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
    wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076, z szacowanym czasem „ok. 50 min”, ADR 126; tak samo na Starcie, a w trakcie treningu nic), „Pusty trening” oraz plany z gwiazdką;
-   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. Zostaje tylko karta „Luźny trening” z planami użytkownika poza celem tygodnia, a trening poza celem nie liczy się tam jako dzisiejszy (ADR 129). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. Zostaje tylko karta „Luźny trening” z innymi planami użytkownika, a przy aktywnym planie trening z innego planu nie jest tam dzisiejszym treningiem; do tygodnia i tak się liczy (ADR 130). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W aplikacji
    jedno dotknięcie planu (Start, plany) też otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch
    treningów; okno „Nowy trening” zawsze zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
@@ -364,7 +364,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (przy treningu z planu „1 z 7 ćwiczeń z planu”, czas, ćwiczenia z seriami i najlepszą serią,
-   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; linia „Liczy się do celu tygodnia. Nie licz” wyłącza trening z celu tygodnia (ADR 125); „Gotowe” wraca tam, gdzie
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy
@@ -441,7 +441,7 @@ brakujący 404.
   Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający
   offline z sprzed tego wdrożenia) wiąże trening ze scalonym planem i jego wersją N.
   Wysłane `workoutPlanVersion` wyższe niż `currentVersion` planu jest do niego przycinane.
-- `outsideGoal` (opcjonalne, ADR 125): trening nie liczy się do celu tygodnia, serii tygodni i tygodnia u trenera.
+- `outsideGoal` (opcjonalne, ADR 125): zapisywane, ale od ADR 130 nic nie zmienia: liczy się każdy ukończony trening.
   Pominięte przy tworzeniu = wartość z planu (bez planu false), pominięte w `PATCH` / `workout.update` = bez zmian.
 - `gymId` wiąże trening z siłownią widoczną dla użytkownika i kopiuje jej nazwę do `gymName`; inna
   siłownia nie jest podpinana, ale trening się zapisuje. Zmienione `gymName` bez `gymId` usuwa

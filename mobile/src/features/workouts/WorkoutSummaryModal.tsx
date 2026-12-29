@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import { shareCard, type ShareWorkout } from "@/domain/shareCard";
@@ -17,15 +17,12 @@ interface Props {
   onClose: () => void;
   /** "Wróć do treningu": the workout is in progress again (ADR 089). */
   onReopen: () => void;
-  outsideGoal?: boolean;
-  /** Changes whether the workout counts towards the weekly goal (ADR 125), saved at once. */
-  onOutsideGoal?: (outsideGoal: boolean) => void;
 }
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
 
 /** Shown right after a workout is finished (#154, PWA WorkoutSummaryModal): praise (#225), time, reps and the exercises. Data comes from the local DB. */
-export function WorkoutSummaryModal({ summary, workout, onClose, onReopen, outsideGoal = false, onOutsideGoal }: Props) {
+export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Props) {
   const picture = useRef<ShareCardHandle>(null);
   const [sharing, setSharing] = useState(false);
   const { theme, display } = useTheme();
@@ -69,15 +66,6 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen, outsi
             </View>
           ))}
         </View>
-
-        {onOutsideGoal ? (
-          <View style={styles.goal} testID="summary-goal">
-            <Text style={[styles.goalText, { color: c.textMuted }]}>{outsideGoal ? "Ten trening jest poza celem tygodnia." : "Liczy się do celu tygodnia."}</Text>
-            <Pressable accessibilityRole="button" testID="summary-goal-toggle" onPress={() => onOutsideGoal(!outsideGoal)} style={styles.goalButton}>
-              <Text style={[styles.goalLink, { color: c.a2 }]}>{outsideGoal ? "Licz" : "Nie licz"}</Text>
-            </Pressable>
-          </View>
-        ) : null}
 
         <LiftedToggle kg={summary.lifted} />
 
@@ -131,10 +119,6 @@ const styles = StyleSheet.create({
   cheer: { fontFamily: pwaBarlow[900], fontSize: 26, lineHeight: 30, marginBottom: 4 },
   plan: { fontFamily: fonts.dmSans[600], fontSize: 15, lineHeight: 20, marginTop: -4, marginBottom: 4 },
   content: { gap: 8 },
-  goal: { flexDirection: "row", alignItems: "center", flexWrap: "wrap" },
-  goalText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5 },
-  goalButton: { minHeight: 44, minWidth: 44, justifyContent: "center", paddingHorizontal: 8 },
-  goalLink: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19.5 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   stat: { flexGrow: 1, flexBasis: "45%", borderRadius: 12, padding: 12 },
   statValue: { fontFamily: fonts.dmSans[700], fontSize: 20, marginTop: 2 },

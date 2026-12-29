@@ -1,16 +1,15 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { Button, IconButton, Modal } from "@/components/ui";
 import { mainParts, planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/utils/planDays";
 import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
-import { isFavoriteGroup, isOutsideGoal, programLastDone } from "@/utils/planShelf";
+import { isFavoriteGroup, programLastDone } from "@/utils/planShelf";
 import { AUDIENCE_LABEL } from "@/utils/planTabs";
 import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { exercisesWord } from "@/utils/plural";
 import { supersetLabels } from "@/utils/superset";
-import { GoalSwitch } from "./GoalSwitch";
 import { PlanExerciseRow } from "./PlanExerciseRow";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 
@@ -23,23 +22,10 @@ interface MenuAction {
 }
 
 /** "⋯" of a plan (or of a built-in day, for an admin). `onNewVersion` adds "Utwórz nową wersję", which asks first (ADR 046). */
-function PlanMenu({ title, actions, onNewVersion, children }: { title: string; actions: MenuAction[]; onNewVersion?: () => Promise<unknown>; children?: ReactNode }) {
+function PlanMenu({ title, actions, onNewVersion }: { title: string; actions: MenuAction[]; onNewVersion?: () => Promise<unknown> }) {
   const [open, setOpen] = useState(false);
   const [versionOpen, setVersionOpen] = useState(false);
   const all: MenuAction[] = onNewVersion ? [...actions, { label: "Utwórz nową wersję", onClick: () => setVersionOpen(true) }] : actions;
-  const button = (a: MenuAction) => (
-    <Button
-      key={a.label}
-      variant={a.danger ? "danger" : "secondary"}
-      fullWidth
-      onClick={() => {
-        setOpen(false);
-        a.onClick();
-      }}
-    >
-      {a.label}
-    </Button>
-  );
   return (
     <>
       <IconButton label="Więcej" variant="ghost" size={44} onClick={() => setOpen(true)} aria-haspopup="dialog">
@@ -47,9 +33,19 @@ function PlanMenu({ title, actions, onNewVersion, children }: { title: string; a
       </IconButton>
       <Modal isOpen={open} onClose={() => setOpen(false)} title={title} maxWidth="sm">
         <div className="flex flex-col gap-2">
-          {all.filter((a) => !a.danger).map(button)}
-          {children}
-          {all.filter((a) => a.danger).map(button)}
+          {[...all.filter((a) => !a.danger), ...all.filter((a) => a.danger)].map((a) => (
+            <Button
+              key={a.label}
+              variant={a.danger ? "danger" : "secondary"}
+              fullWidth
+              onClick={() => {
+                setOpen(false);
+                a.onClick();
+              }}
+            >
+              {a.label}
+            </Button>
+          ))}
         </div>
       </Modal>
       {onNewVersion && <NewVersionConfirm isOpen={versionOpen} onConfirm={onNewVersion} onClose={() => setVersionOpen(false)} />}
@@ -138,8 +134,6 @@ export interface PlanCardProps {
   onEditProgram: (programId: string) => void;
   onActivate: (active: boolean) => void;
   onFavorite: () => void;
-  /** "Licz do celu tygodnia" (ADR 125). */
-  onOutsideGoal: (outsideGoal: boolean) => void;
   onNewVersion: (plan: WorkoutPlan) => Promise<unknown>;
   onDelete: (plan: WorkoutPlan) => void;
 }
@@ -148,7 +142,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, the app's PlanCard). Closed: one row. Open: its days as rows that show their exercises on a
  * tap. The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onOutsideGoal, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { days, programId } = group;
@@ -162,7 +156,6 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
     !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
-    mine && isOutsideGoal(group) && "poza celem",
   ].filter(Boolean).join(" · ");
 
   const who = planWho(group.name);
@@ -226,9 +219,7 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
         )}
         {/* A computer is where plans are made (ADR 095), so editing is one click there, not a menu. */}
         {mine && isOpen && <Button variant="secondary" size="sm" className="max-[1023px]:hidden mr-1" onClick={() => (programId ? onEditProgram(programId) : onEditPlan(first))}>Edytuj</Button>}
-        {mine && isOpen && <PlanMenu title={group.name} actions={ownActions} onNewVersion={programId ? undefined : () => onNewVersion(first)}>
-          <GoalSwitch outsideGoal={isOutsideGoal(group)} onChange={onOutsideGoal} active={active} />
-        </PlanMenu>}
+        {mine && isOpen && <PlanMenu title={group.name} actions={ownActions} onNewVersion={programId ? undefined : () => onNewVersion(first)} />}
       </div>
 
       {isOpen && (

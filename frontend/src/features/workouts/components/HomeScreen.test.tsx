@@ -245,32 +245,32 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
   });
 
-  it("'Luźny trening' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", () => {
+  it("'Luźny trening' is a card of its own with the user's other plans, favourites first, never the active one (ADR 130)", () => {
     auth.activePlanKey = "g";
-    data.plans = [...data.plans, { ...plan("abs", "Brzuch", false), outsideGoal: true }];
+    data.plans = [...data.plans, { ...plan("abs", "Brzuch", false) }];
     const p = renderHome();
     const card = within(screen.getByTestId("extra-workouts"));
     expect(screen.getByTestId("extra-workouts").textContent).toMatch(/^Luźny treningWybierz, na co masz dziś ochotę/);
-    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Brzuch1 ćw."]);
+    expect(card.getAllByRole("button").map((b) => b.textContent)).toEqual(["Ulubiony1 ćw.", "Brzuch1 ćw."]);
     expect(within(screen.getByTestId("active-plan")).queryByText("Brzuch")).toBeNull();
     fireEvent.click(card.getByText("Brzuch"));
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "abs" }));
     cleanup();
-    data.plans = data.plans.slice(0, -1);
+    data.plans = data.plans.filter((x) => (x as { programId?: string | null }).programId === "g");
     renderHome();
     expect(screen.queryByTestId("extra-workouts")).toBeNull();
   });
 
-  it("an extra stays after the main training, does not hide it when done first, and waits during a workout (ADR 129)", () => {
+  it("another plan stays after the main training, does not hide it when done first, and waits during a workout (ADR 130)", () => {
     auth.activePlanKey = "g";
     const now = new Date().toISOString();
     const before = data.workouts;
-    data.plans = [...data.plans, { ...plan("abs", "Brzuch", true), outsideGoal: true }];
+    data.plans = [...data.plans, { ...plan("abs", "Brzuch", true) }];
     data.workouts = [done("a", now), ...before];
     renderHome();
     expect([!!screen.getByTestId("done-today"), !!screen.getByTestId("extra-workouts")]).toEqual([true, true]);
     cleanup();
-    data.workouts = [{ ...done("abs", now), outsideGoal: true }, ...before];
+    data.workouts = [{ ...done("abs", now) }, ...before];
     renderHome();
     expect(screen.queryByTestId("done-today")).toBeNull();
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dziś/);
@@ -279,12 +279,12 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     renderHome();
     expect(screen.queryByTestId("extra-workouts")).toBeNull();
     cleanup();
-    // Without an active plan a favourite extra stands in its card only.
+    // Without an active plan the quick start has the plans, so there is no second list.
     auth.activePlanKey = null;
     data.workouts = before;
     renderHome();
-    expect(within(screen.getByTestId("quick-start")).queryByText("Brzuch")).toBeNull();
-    expect(within(screen.getByTestId("extra-workouts")).getByText("Brzuch")).toBeTruthy();
+    expect(within(screen.getByTestId("quick-start")).getByText("Brzuch")).toBeTruthy();
+    expect(screen.queryByTestId("extra-workouts")).toBeNull();
   });
 
   it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", () => {

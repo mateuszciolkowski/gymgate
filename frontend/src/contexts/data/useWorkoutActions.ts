@@ -50,13 +50,7 @@ export function useWorkoutActions(store: DataStore) {
           input.gymId === undefined && !input.gymName && user?.defaultGymId
             ? await localStore.get<Gym>("gyms", user.defaultGymId).catch(() => null)
             : null;
-        // Said now, not when the queue is sent: a later change of the plan must not touch this workout (ADR 125).
-        const plan = input.workoutPlanId ? plansRef.current.find((p) => p.id === input.workoutPlanId) : undefined;
-        const data = {
-          ...input,
-          ...(defaultGym && { gymId: defaultGym.id, gymName: defaultGym.name }),
-          ...(plan && { outsideGoal: plan.outsideGoal ?? false }),
-        };
+        const data = defaultGym ? { ...input, gymId: defaultGym.id, gymName: defaultGym.name } : input;
         // Sent as `clientId`: if the request reached the server but the answer
         // was lost, sending it again gives the same workout, not a second one.
         const tempWorkoutId = newTempId("workout");
@@ -72,7 +66,6 @@ export function useWorkoutActions(store: DataStore) {
           location: null,
           workoutNotes: null,
           workoutPlanId: data.workoutPlanId ?? null,
-          outsideGoal: data.outsideGoal ?? false,
           skippedPlanExerciseIds: [],
           items: [],
           createdAt: nowIso,

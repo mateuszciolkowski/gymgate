@@ -37,20 +37,6 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("workout-summary-share")).toBeNull();
   });
 
-  it("a quiet line says whether the workout counts to the week and changes it with one tap (ADR 125)", async () => {
-    const onOutsideGoal = jest.fn();
-    const props = { workout, summary, onReopen: jest.fn(), onClose: jest.fn(), onOutsideGoal };
-    const view = await renderThemed(<WorkoutSummaryModal {...props} />);
-    expect(screen.getByTestId("summary-goal")).toHaveTextContent(/Liczy się do celu tygodnia\..*Nie licz/);
-    await fireEvent.press(screen.getByTestId("summary-goal-toggle"));
-    expect(onOutsideGoal).toHaveBeenLastCalledWith(true);
-    await view.unmount();
-    await renderThemed(<WorkoutSummaryModal {...props} outsideGoal />);
-    expect(screen.getByTestId("summary-goal")).toHaveTextContent(/Ten trening jest poza celem tygodnia\..*Licz/);
-    await fireEvent.press(screen.getByTestId("summary-goal-toggle"));
-    expect(onOutsideGoal).toHaveBeenLastCalledWith(false);
-  });
-
   it("renders nothing without a summary", async () => {
     await renderThemed(<WorkoutSummaryModal workout={workout} summary={null} onReopen={jest.fn()} onClose={jest.fn()} />);
     expect(screen.queryByTestId("workout-summary")).toBeNull();
