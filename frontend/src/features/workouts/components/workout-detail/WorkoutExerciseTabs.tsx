@@ -57,7 +57,7 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
   useLayoutEffect(() => {
     const before = lastDone.current.split(",");
     lastDone.current = done;
-    for (const key of done.split(",")) if (key && !before.includes(key)) bounceIn(row.current?.querySelector(`[data-tab-key="${CSS.escape(key)}"] .gg-exercise-tab-top svg`), 0.1, 340, 140);
+    for (const key of done.split(",")) if (key && !before.includes(key)) bounceIn(row.current?.querySelector(`[data-tab-key="${key}"] .gg-exercise-tab-top svg`), 0.1, 340, 140);
   }, [done]);
   return (
     <nav ref={row} aria-label="Ćwiczenia w treningu" className="scrollbar-hide relative -mx-4 sm:-mx-5 px-4 sm:px-5 py-1 -mt-1 mb-2 flex sm:flex-wrap gap-2 overflow-x-auto">

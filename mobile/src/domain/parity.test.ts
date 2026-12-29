@@ -35,8 +35,7 @@ import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSerie
 import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleLoad } from "./muscleLoad";
 import { computeWorkoutSummary, planResult, planResultText, recordSetIndex, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
-import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
-import { unitPlaces } from "./unitPlaces";
+import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
 import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
@@ -571,9 +570,13 @@ describe("shared parity fixtures", () => {
     // Every half pound a stack can show survives the way to kg and back.
     for (let lb = 0; lb <= 1000; lb += 0.5) expect(fromKg(toKg(lb, "lb"), "lb")).toBe(lb);
   });
-  it("unitPlaces", () => {
-    const f = fixture("unitPlaces");
-    for (const c of f.cases) expect([c.name, unitPlaces({ ...f.base, ...(c.workouts && { workouts: c.workouts }), keys: c.keys })]).toEqual([c.name, c.expected]);
+  it("weightUnit: history and choices", () => {
+    const f = fixture("weightUnit");
+    for (const c of f.history) expect([c.name, Object.fromEntries(unitsFromHistory(c.workouts, "home"))]).toEqual([c.name, c.expected]);
+    for (const [raw, key, unit] of f.picked) {
+      expect(pickedUnit(raw, key)).toBe(unit);
+      for (const next of ["kg", "lb"] as const) expect(pickedUnit(withPickedUnit(raw, key, next), key)).toBe(next);
+    }
   });
   it("workoutLine", () => {
     for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);

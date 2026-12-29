@@ -58,6 +58,9 @@ import { ConnectionStatusBanner } from "./ConnectionStatusBanner";
 import { SyncStatusChip } from "./SyncStatusChip";
 import { UpdateBanner } from "./UpdateBanner";
 import { ScreenSlide } from "./ScreenSlide";
+import { homeGymId } from "@/utils/machineRatio";
+import { unitsFromHistory } from "@/utils/weightUnit";
+import { setUnitsFromHistory } from "@/utils/weightUnitStore";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
 import { Tour } from "./Tour";
 import { useTour } from "./useTour";
@@ -135,6 +138,7 @@ export function AuthenticatedApp({
   }, []);
   useFeedbackQueue(isOnline, lastSync);
   useTimerOfWorkout(isLoading, getWorkout);
+  useEffect(() => setUnitsFromHistory(unitsFromHistory(workouts, homeGymId(authUser?.defaultGymId ?? null, workouts))), [workouts, authUser?.defaultGymId]);
   useOfflinePhotos({
     plans,
     activePlanKey: authUser?.activePlanKey ?? null,

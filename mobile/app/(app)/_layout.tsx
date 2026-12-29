@@ -7,6 +7,7 @@ import { NumPadProvider } from "@/features/workouts/NumPad";
 import { ContinuePill } from "@/features/workouts/ContinuePill";
 import { useTimerOfWorkout } from "@/features/workouts/customTimerStore";
 import { useSetCountOfWorkout } from "@/features/workouts/setCountStore";
+import { useUnitsFromHistory } from "@/features/workouts/useUnitsFromHistory";
 import { useLiveActivity } from "@/features/liveActivity";
 import { logoutWithPrompt } from "@/features/auth";
 import { useCoachNews, useIsCoach } from "@/features/coach";
@@ -50,6 +51,7 @@ function Shell() {
   const pathname = usePathname();
   useLiveActivity();
   useTimerOfWorkout();
+  useUnitsFromHistory();
   useSetCountOfWorkout();
   useCoachNews(!!active);
   // Shake opens "Zgłoś uwagę" with the current screen as context (#145); not while the form is already open.
