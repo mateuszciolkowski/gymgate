@@ -52,7 +52,10 @@ describe("parseSnapshot / loadBuiltinSnapshot", () => {
     expect(loadBuiltinSnapshot(path.join(os.tmpdir(), "nope-builtin.json"))).toBeNull();
   });
   it("marks exactly the exercises that are timed by default (ADR 128)", () => {
-    expect(loadBuiltinSnapshot()!.filter((e) => e.timed).map((e) => e.name).sort()).toEqual(["Farmer walk", "Hollow body hold", "Plank", "Plank boczny"]);
+    expect(loadBuiltinSnapshot()!.filter((e) => e.timed).map((e) => e.name).sort()).toEqual([
+      "Deska (plank)", "Deska bokiem (side plank)", "Krzesełko przy ścianie (wall sit)", "Spacer farmera", "Superman", "Zwis na drążku (dead hang)",
+      "Łódka na plecach (hollow hold)",
+    ]);
   });
   it("reads an existing file", () => {
     const f = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "snap-")), "s.json");

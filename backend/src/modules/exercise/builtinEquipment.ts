@@ -5,7 +5,7 @@ import type { Equipment } from "@prisma/client";
  * movement and do not encode equipment, so the kind comes from the exercise name, with explicit exceptions.
  * Smith machine, hack squat and leg press (suwnica) are PLATE_LOADED, as the schema comment says.
  * Used by the hard-coded seed list only: `prisma/data/builtinExercises.json`, which the seed prefers, carries `equipment` itself (#365).
- * The names in the data migration `fill_builtin_exercise_equipment` come from this file (builtinEquipment.test.ts keeps them equal).
+ * The names in the data migration `fill_builtin_exercise_equipment` come from this file (builtinEquipment.test.ts keeps them equal, apart from the names changed by ADR 131).
  */
 
 type Rule = { test: RegExp; kind: Equipment };
@@ -32,7 +32,7 @@ export const NAME_OVERRIDES: Record<string, Equipment | null> = {
   "Przysiady bułgarskie": "FREE_WEIGHT", // photo: dumbbells
   "Przysiad sumo": "FREE_WEIGHT", // photo: dumbbell
   "Step up": "FREE_WEIGHT", // photo: dumbbells
-  "Farmer walk": "FREE_WEIGHT",
+  "Spacer farmera": "FREE_WEIGHT",
   "Uginanie na modlitewniku": "FREE_WEIGHT", // photo: EZ bar
   "Uginanie na ławce skośnej": "FREE_WEIGHT", // photo: dumbbells
   "Bayesian curl": "CABLE", // description: low cable

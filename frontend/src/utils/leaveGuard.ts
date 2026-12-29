@@ -9,12 +9,20 @@ export type SaveForm = () => Promise<boolean>;
 const dirtyForms = new Map<symbol, SaveForm | null>();
 /** Forms whose input is kept as a draft (the coach's editor, ADR 074): leaving loses nothing, `save` sends it. */
 const drafts = new Set<symbol>();
+const listeners = new Set<() => void>();
+
+/** For the admin's bar (ADR 132), which shows the state while the form is open. */
+export const subscribeUnsaved = (listener: () => void) => {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+};
 
 export function setFormDirty(id: symbol, dirty: boolean, save: SaveForm | null = null, isDraft = false): void {
   if (dirty) dirtyForms.set(id, save);
   else dirtyForms.delete(id);
   if (dirty && isDraft) drafts.add(id);
   else drafts.delete(id);
+  listeners.forEach((l) => l());
 }
 
 /** Every unsaved form is a kept draft: the question is "send or keep", not "save or lose". */

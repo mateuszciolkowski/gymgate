@@ -62,6 +62,7 @@ export const personApi: PersonApi = {
 };
 
 export const adminApi = {
+  user: async (id: string) => (await person(id)).user,
   users: (q: string) => apiRequest<{ users: AdminUser[]; more: boolean }>(`${URL}/users?q=${encodeURIComponent(q)}`, "GET"),
   view: (id: string) => apiRequest(`${URL}/users/${id}/view`, "POST"),
   rename: (id: string, body: { firstName: string; lastName: string; password: string }) => apiRequest(`${URL}/users/${id}/account`, "PATCH", body),

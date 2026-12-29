@@ -7,6 +7,7 @@ import type { Exercise, WorkoutPlan } from "@/types";
 import { Button, ConfirmModal, EmptyState, FormField, IconButton, Modal, ScreenHeader, TextField } from "@/components/ui";
 import { groupPlanDays, newProgramError, programVersion, type PlanGroup } from "@/utils/planDays";
 import { planTabs } from "@/utils/planTabs";
+import { useAdminPlace } from "@/utils/adminPlace";
 import { adminDrafts } from "@/utils/coachDrafts";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
@@ -44,12 +45,14 @@ interface Props {
   intro?: ReactNode;
   /** The admin's third tab, "Konto" (ADR 110). */
   account?: ReactNode;
+  /** The tab to open on. */
+  initialView?: "account";
   requestLeave: (action: () => void) => void;
   onBack: () => void;
 }
 
 /** One person: "Plan" (the plans, the active one first) and "Postępy". A coach's trainee, or anyone in the admin panel (ADR 108). */
-export function ClientScreen({ client, api = coachApi, role = "coach", intro, account, requestLeave, onBack }: Props) {
+export function ClientScreen({ client, api = coachApi, role = "coach", intro, account, initialView, requestLeave, onBack }: Props) {
   const words = WORDS[role];
   const { user } = useAuth();
   const { exercises: ownExercises, plans: ownPlans, isLoading, isOnline } = useData();
@@ -57,11 +60,15 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, ac
   // Apart: "Podopieczni" drops a coach's drafts for people who are no longer trainees.
   const coachId = role === "admin" ? adminDrafts(userId) : userId;
   const clientId = client.userId;
-  const [view, setView] = useState<"plan" | "progress" | "account">("plan");
+  const [view, setView] = useState<"plan" | "progress" | "account">(initialView ?? "plan");
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
   useViewScroll(editing ? "editor" : "plans", editing ? 1 : 0);
+  const person = `${client.firstName} ${client.lastName}`.trim();
+  useAdminPlace(role !== "admin" ? null : editing
+    ? { name: `plan ${editing.name}, ${person}`, editing: true }
+    : { name: person, editing: false });
   const [menuFor, setMenuFor] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [deleting, setDeleting] = useState<PlanGroup<WorkoutPlan> | null>(null);
   const [asked, setAsked] = useState<"new" | "mine" | "ready" | "end" | null>(null);
