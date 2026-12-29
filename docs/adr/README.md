@@ -138,8 +138,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 129 | [Extra Workouts Have Their Own Card on Start: "Luźny trening"](129-loose-workouts-card-on-start.md) (partly supersedes 098 and 125) |
 | 130 | [Every Finished Workout Counts Towards the Week](130-every-workout-counts.md) (supersedes 125, partly 129) |
 | 131 | [Built-in Exercises Have Polish Names, and Every Former Name Still Finds Them](131-polish-names-of-exercises.md) (refines 099 and 128) |
+| 132 | [The Admin Always Sees Where They Are and Whether They Edit](132-admin-always-knows-where.md) (partly supersedes 110) |
 
-Next free number: 132
+Next free number: 133
 
 ---
 
@@ -286,5 +287,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 129 | [Treningi dodatkowe mają własną kartę na Starcie: „Luźny trening”](129-loose-workouts-card-on-start.md) (częściowo zastępuje 098 i 125) |
 | 130 | [Każdy ukończony trening liczy się do tygodnia](130-every-workout-counts.md) (zastępuje 125, częściowo 129) |
 | 131 | [Ćwiczenia wbudowane mają polskie nazwy, a każda dawna nazwa dalej je znajduje](131-polish-names-of-exercises.md) (doprecyzowuje 099 i 128) |
+| 132 | [Admin zawsze widzi, gdzie jest i czy coś edytuje](132-admin-always-knows-where.md) (częściowo zastępuje 110) |
 
-Następny wolny numer: 132
+Następny wolny numer: 133

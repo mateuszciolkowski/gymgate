@@ -23,6 +23,8 @@ import { useFormDirty } from "@/hooks/useFormDirty";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 
 interface PlanFormScreenProps {
+  /** A new day of a plan for everybody (ADR 132). */
+  asReady?: boolean;
   editingPlan?: WorkoutPlan | null;
   /** Unsaved state to restore (e.g. after returning from "add exercise"); wins over editingPlan. */
   initialDraft?: PlanDraft | null;
@@ -37,6 +39,7 @@ interface PlanFormScreenProps {
 }
 
 export const PlanFormScreen = memo(function PlanFormScreen({
+  asReady = false,
   editingPlan,
   initialDraft,
   onBack,
@@ -54,7 +57,12 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   // The store's copy follows a new version; the prop is the plan as it was when the form opened.
   const version = (editingPlan && plans.find((p) => p.id === editingPlan.id)?.currentVersion) ?? editingPlan?.currentVersion ?? 1;
 
-  const [initial] = useState(() => initialDraft ?? draftFromPlan(editingPlan));
+  // A new day of a ready plan is ready too, for the same people (ADR 132).
+  const [blank] = useState(() => {
+    const ready = newDayOf && plans.find((p) => p.programId === newDayOf.programId && p.creatorUserId === null);
+    return newDayOf && (asReady || ready) ? { ...draftFromPlan(null), isGlobal: true, audience: (ready || undefined)?.audience ?? "UNISEX" } : draftFromPlan(editingPlan);
+  });
+  const [initial] = useState(() => initialDraft ?? blank);
   const [name, setName] = useState(initial.name);
   // A day of a plan with days (ADR 070): a new one of the plan it was opened from, or the day being edited; `name` is the day's name.
   const openedFrom = newDayOf ?? (editingPlan?.programId ? { programId: editingPlan.programId, programName: editingPlan.programName || editingPlan.name } : null);
@@ -71,7 +79,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [showNewVersion, setShowNewVersion] = useState(false);
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
-  const [baseline] = useState(() => formValues(draftFromPlan(editingPlan)));
+  const [baseline] = useState(() => formValues(blank));
   const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, shortName, isPublic, isGlobal, audience, items }), () => handleSave());
   const [error, setError] = useState<string | null>(null);
 
@@ -233,7 +241,8 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       </div>
 
       {/* Admin isGlobal toggle */}
-      {isAdmin && (
+      {/* One day alone must not leave a ready plan. */}
+      {isAdmin && !(isDay && blank.isGlobal) && (
         <Switch
           checked={isGlobal}
           onChange={setIsGlobal}

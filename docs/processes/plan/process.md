@@ -85,7 +85,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
    administrator. A change can rename the plan, change its short name, the exercises and their
    order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
-   makes it private.
+   makes it private. An administrator opens a built-in plan whole, from „Plany” in „Narzędzia administratora”;
+   a bar says that everybody will see the change, and the way back leads to that list (ADR 132).
 4. **Versions and history.** A plan is on one version at a time (ADR 046). A normal change
    corrects the current version. „Utwórz nową wersję” (card „⋯” menu and the editor, after
    „Nowa wersja zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) starts
@@ -346,7 +347,9 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    błędzie wysyła tylko to, co zostało. Reguły i błędy są takie same jak w formularzu.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
    może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
-   (#403); zapis własnego planu z formularza robi go prywatnym.
+   (#403); zapis własnego planu z formularza robi go prywatnym. Administrator otwiera plan wbudowany
+   w całości, z „Planów” w „Narzędziach administratora”; pasek mówi, że zmianę zobaczą wszyscy, a powrót prowadzi
+   do tej listy (ADR 132).
 4. **Wersje i historia.** Plan jest naraz na jednej wersji (ADR 046). Zwykła zmiana poprawia
    bieżącą wersję. „Utwórz nową wersję” (menu „⋯” karty i edytor, po pytaniu „Nowa wersja
    zacznie się bez historii treningów. Poprzednie wersje zostaną w historii.”) zakłada kolejną z

@@ -56,6 +56,17 @@ describe("PlanEditScreen (ADR 068)", () => {
     );
   });
 
+  it("edits a ready plan for an admin, without deleting it whole (ADR 132)", async () => {
+    data.plans = [day("a", "Góra", 0, { creatorUserId: null }), plan("own", "Nowy split - Góra")];
+    const onBack = vi.fn();
+    renderScreen({ onBack });
+    expect(onBack).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Usuń plan" })).toBeNull();
+    fireEvent.change(screen.getByDisplayValue("Split"), { target: { value: "Nowy split" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
+    await vi.waitFor(() => expect(data.updatePlan.mock.calls).toEqual([["a", { name: "Nowy split - Góra", programName: "Nowy split" }]]));
+  });
+
   it("shows why a name cannot be used and saves nothing", () => {
     data.plans = [day("a", "Góra", 0), plan("other", "Push - Góra")];
     renderScreen();

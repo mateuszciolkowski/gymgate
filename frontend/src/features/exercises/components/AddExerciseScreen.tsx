@@ -8,6 +8,8 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon"
 
 interface AddExerciseScreenProps {
   isAdmin?: boolean;
+  /** Opened to add an exercise for everybody (ADR 132): no switch to choose it. */
+  forAll?: boolean;
   onBack: () => void;
   onAddExercise: (exercise: { name: string; muscleGroups: string[]; primaryMuscleGroups?: string[]; muscles?: string[]; primaryMuscles?: string[]; equipment?: string | null; compound?: boolean | null; description?: string; isGlobal?: boolean }) => Promise<void>;
 }
@@ -29,6 +31,7 @@ const fieldStyle: React.CSSProperties = {
 
 export const AddExerciseScreen = memo(function AddExerciseScreen({
   isAdmin: propIsAdmin,
+  forAll = false,
   onBack,
   onAddExercise,
 }: AddExerciseScreenProps) {
@@ -40,10 +43,10 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
   const [compound, setCompound] = useState<boolean | null>(null)
   const [equipment, setEquipment] = useState<string | null>(null)
   const [description, setDescription] = useState('')
-  const [isGlobal, setIsGlobal] = useState(false)
+  const [isGlobal, setIsGlobal] = useState(forAll)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const { isDirty, markSaved } = useFormDirty(EMPTY_FORM, { name, main, secondary, compound, equipment, description, isGlobal }, () => handleSubmit())
+  const { isDirty, markSaved } = useFormDirty({ ...EMPTY_FORM, isGlobal: forAll }, { name, main, secondary, compound, equipment, description, isGlobal }, () => handleSubmit())
 
   const handleSubmit = async (e?: React.FormEvent): Promise<boolean> => {
     e?.preventDefault()
@@ -98,7 +101,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
             Nowe ćwiczenie
           </h2>
           <p className="text-[12px] mt-0.5 m-0" style={{ color: "var(--gg-text-muted)" }}>
-            Dodaj własne ćwiczenie
+            {forAll ? "Zobaczą je wszyscy" : "Dodaj własne ćwiczenie"}
           </p>
         </div>
       </div>
@@ -137,7 +140,7 @@ export const AddExerciseScreen = memo(function AddExerciseScreen({
             />
           </FormField>
 
-          {isAdmin && (
+          {isAdmin && !forAll && (
             <Switch
               checked={isGlobal}
               onChange={setIsGlobal}
