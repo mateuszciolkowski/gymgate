@@ -10,7 +10,7 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 | `POST /invites/accept` `{ code }` | trainee | `{ coachName }`. 409: has a coach already |
 | `DELETE /links/:id` | both | 204; ends the link or cancels an invitation |
 | `POST /notices/seen` `{ ids }` | trainee | 204 |
-| `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days, without workouts outside the weekly goal (ADR 125) |
+| `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days |
 | `GET /clients/:clientId/plans` | coach | `{ plans[], activePlanKey, exercises[], changedByClient }`; `exercises` = that person's own ones, `changedByClient` = plan key to the time of a change made after the coach's last send |
 | `GET /clients/:clientId/workouts` | coach | `{ workouts[] }`: completed ones, newest first, with exercises and sets; never notes, gyms, machines, the place or a running workout |
 | `POST /clients/:clientId/plans/publish` | coach | `{ planKey, version, noticeId }` |

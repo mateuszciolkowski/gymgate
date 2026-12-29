@@ -18,9 +18,6 @@ interface WorkoutSummaryModalProps {
   /** "Wróć do treningu": the workout is in progress again (ADR 089). */
   onReopen: () => void;
   reopening?: boolean;
-  outsideGoal?: boolean;
-  /** Changes whether the workout counts towards the weekly goal (ADR 125), saved at once. */
-  onOutsideGoal?: (outsideGoal: boolean) => void;
 }
 
 const kg = (n: number) => `${formatNumber(n)} kg`;
@@ -39,7 +36,7 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 }
 
 /** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
-export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workout, onClose, onReopen, reopening = false, outsideGoal = false, onOutsideGoal }: WorkoutSummaryModalProps) {
+export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
   const [sharing, setSharing] = useState(false);
   if (!summary) return null;
   const { totals } = summary;
@@ -74,20 +71,6 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           <Stat testId="summary-duration" label="Czas" value={fmtDuration(summary.durationSeconds)} />
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
-
-        {onOutsideGoal && (
-          <p className="flex items-center gap-1 text-[13px] m-0 -my-2" style={{ color: "var(--gg-text-muted)" }} data-testid="summary-goal">
-            {outsideGoal ? "Ten trening jest poza celem tygodnia." : "Liczy się do celu tygodnia."}
-            <button
-              type="button"
-              onClick={() => onOutsideGoal(!outsideGoal)}
-              className="gg-link min-h-11 px-2 text-[13px] font-semibold cursor-pointer border-none bg-transparent"
-              style={{ color: "var(--gg-a2)" }}
-            >
-              {outsideGoal ? "Licz" : "Nie licz"}
-            </button>
-          </p>
-        )}
 
         <LiftedToggle kg={summary.lifted} />
 

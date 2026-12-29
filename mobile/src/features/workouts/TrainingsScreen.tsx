@@ -67,7 +67,7 @@ const WorkoutRow = memo(function WorkoutRow({ row, onPress }: { row: Extract<Row
           {workout.workoutName || "Trening"}
         </Text>
         <Text style={[styles.workoutMeta, tabularNums, { color: c.textSub }]}>
-          {n} {exercisesWord(n)} · {sets} {setsWord(sets)}{duration ? ` · ${duration}` : ""}{workout.outsideGoal ? " · poza\u00a0celem" : ""}
+          {n} {exercisesWord(n)} · {sets} {setsWord(sets)}{duration ? ` · ${duration}` : ""}
         </Text>
         {/* One line however many there are (#576); which ones and their results are in the workout. */}
         {row.records ? (

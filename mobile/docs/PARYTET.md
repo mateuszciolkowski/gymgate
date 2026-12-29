@@ -973,9 +973,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY12 Szacowany czas dzisiejszego treningu na Starcie i w „Trenuj” oraz pojedynczego ćwiczenia w jego szczegółach: `planTime.json`, `HomeScreen.test.tsx`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka)
 - [~] DY13 (#607, ADR 127) Czas treningu ze stoperem otwiera timer: 1, 2, 3, 4 min od razu albo „Własny czas”; pastylka „Timer 4:32 ✕” nad dolnym paskiem, na końcu wibracja (w PWA też dźwięk) i „Koniec czasu”; działa obok przerwy i przy wyłączonej, wraca po zamknięciu aplikacji, kończy się z treningiem — fixture `restTimer.json`, `CustomTimer.test.tsx` w obu klientach
 
-## DZ. Trening poza celem tygodnia (#611, ADR 125, D-176)
+## DZ. Luźny trening obok planu (#611, ADR 129, ADR 130, D-181)
 
-- [~] DZ1 Cel, seria i tygodnie w Historii pomijają taki trening, reszta liczy go dalej: `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
-- [~] DZ2 „Licz do celu tygodnia” w menu planu, w „Dodaj do moich planów”, w szczegółach treningu i w podsumowaniu; napis „poza celem”: `PlansScreen.test.tsx`, `WorkoutEditModal.test.tsx`, `WorkoutSummaryModal.test.tsx`, `plans.test.tsx`, `modals.test.tsx`
+- [~] DZ1 Każdy ukończony trening liczy się do celu i serii; „poza celem” usunięte (ADR 130): `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
 - [~] DZ3 „Inne treningi” w „Trenuj”: `planShelf.json`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`
-- [~] DZ4 Karta „Luźny trening” na Starcie, także po dzisiejszym treningu; trening poza celem nie chowa głównego (ADR 129): `planShelf.json`, `workoutDates.json`, `HomeScreen.test.tsx` (oba)
+- [~] DZ4 Karta „Luźny trening” na Starcie z innymi własnymi planami, także po dzisiejszym treningu; trening z innego planu nie chowa głównego (ADR 130): `planShelf.json`, `workoutDates.json`, `HomeScreen.test.tsx` (oba)

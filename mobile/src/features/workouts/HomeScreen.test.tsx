@@ -204,29 +204,28 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
-  it("'Luźny trening' is a card of its own with the plans outside the goal only, not favourites (ADR 129)", async () => {
-    mockData.plans = [day("d1", "Góra", 0), plan("fav", "Ulubiony", true), { ...plan("abs", "Brzuch", false), outsideGoal: true }];
+  it("'Luźny trening' is a card of its own with the user's other plans, favourites first, never the active one (ADR 130)", async () => {
+    mockData.plans = [day("d1", "Góra", 0), plan("fav", "Ulubiony", true), { ...plan("abs", "Brzuch", false) }];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("extra-workouts")).toHaveTextContent(/^Luźny trening.*Wybierz, na co masz dziś ochotę.*Brzuch.*1 ćw\.$/);
+    expect(screen.getByTestId("extra-workouts")).toHaveTextContent(/^Luźny trening.*Wybierz, na co masz dziś ochotę.*Ulubiony.*Brzuch.*1 ćw\.$/);
     expect(screen.getByTestId("quick-plan-abs")).toBeOnTheScreen();
-    expect(screen.queryByTestId("quick-plan-fav")).toBeNull();
     await screen.unmount();
-    mockData.plans = [day("d1", "Góra", 0), plan("fav", "Ulubiony", true)];
+    mockData.plans = [day("d1", "Góra", 0)];
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("extra-workouts")).toBeNull();
   });
 
-  it("an extra stays after the main training and does not hide it when done first (ADR 129)", async () => {
+  it("another plan stays after the main training and does not hide it when done first (ADR 130)", async () => {
     const before = mockData.workouts;
-    mockData.plans = [...mockData.plans, { ...plan("abs", "Brzuch", false), outsideGoal: true }];
+    mockData.plans = [...mockData.plans, { ...plan("abs", "Brzuch", false) }];
     mockData.workouts = [...before, doneOn("d1", "2026-12-20T08:00:00.000Z")];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("done-today")).toBeOnTheScreen();
     expect(screen.getByTestId("extra-workouts")).toBeOnTheScreen();
     await screen.unmount();
-    mockData.workouts = [...before, { ...doneOn("abs", "2026-12-20T08:00:00.000Z"), outsideGoal: true }];
+    mockData.workouts = [...before, { ...doneOn("abs", "2026-12-20T08:00:00.000Z") }];
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("done-today")).toBeNull();
     expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś/);

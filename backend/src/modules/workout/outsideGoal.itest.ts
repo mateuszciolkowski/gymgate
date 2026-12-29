@@ -98,16 +98,16 @@ describe("outsideGoal", () => {
     expect(got(upserts.workouts)).toEqual({ [w1]: true, [w2]: true });
   });
 
-  it("the coach's week has only the workouts that count; the last workout and the history have all", async () => {
+  it("the coach's week has every workout, also one marked while ADR 125 was in force (ADR 130)", async () => {
     const client = await createTestUser();
     await prisma.coachLink.create({ data: { coachUserId: user.id, clientUserId: client.id, status: "ACTIVE", expiresAt: new Date(Date.now() + 1e9) } });
     const [counted, extra] = [new Date(Date.now() - 3_600_000), new Date()];
     await prisma.workout.create({ data: { userId: client.id, workoutDate: counted, status: "COMPLETED" } });
     await prisma.workout.create({ data: { userId: client.id, workoutDate: extra, status: "COMPLETED", outsideGoal: true } });
     const [row] = (await request(app).get("/api/coach/clients").set(auth()).expect(200)).body.data.clients;
-    expect(row.recentWorkouts).toEqual([counted.toISOString()]);
+    expect(row.recentWorkouts).toEqual([extra.toISOString(), counted.toISOString()]);
     expect(row.lastWorkoutAt).toBe(extra.toISOString());
     const { workouts } = (await request(app).get(`/api/coach/clients/${client.id}/workouts`).set(auth()).expect(200)).body.data;
-    expect(workouts.map((w: { outsideGoal: boolean }) => w.outsideGoal)).toEqual([true, false]);
+    expect(workouts).toHaveLength(2);
   });
 });

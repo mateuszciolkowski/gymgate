@@ -24,7 +24,7 @@ export const workouts = sqliteTable(
     workoutPlanId: text("workout_plan_id"),
     /** Plan version the workout was done on (ADR 046); null = derived from the version dates (`workoutPlanVersionOf`). */
     workoutPlanVersion: integer("workout_plan_version"),
-    /** Not counted towards the weekly goal and the streak (ADR 125); taken from the plan at the start. */
+    /** Not used since ADR 130: every workout counts. Kept because installed builds and the sync have it. */
     outsideGoal: integer("outside_goal", { mode: "boolean" }).notNull().default(false),
     skippedPlanExerciseIds: text("skipped_plan_exercise_ids", { mode: "json" })
       .$type<string[]>()
@@ -115,7 +115,7 @@ export const plans = sqliteTable("plans", {
   dayOrder: integer("day_order"),
   /** Extra day (ADR 070): left out of the rotation, never "Zalecany dziś". */
   dayOptional: integer("day_optional", { mode: "boolean" }).notNull().default(false),
-  /** Its new workouts do not count towards the weekly goal (ADR 125); the same on every day of a plan. */
+  /** Not used since ADR 130; kept like `workouts.outsideGoal`. */
   outsideGoal: integer("outside_goal", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

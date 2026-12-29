@@ -58,7 +58,7 @@ const WorkoutRow = memo(function WorkoutRow({
           {workout.workoutName || "Trening"}
         </span>
         <span className="block text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}{duration && ` · ${duration}`}{workout.outsideGoal && " · poza\u00a0celem"}
+          {exercisesCount} {exercisesWord(exercisesCount)} · {setsCount} {setsWord(setsCount)}{duration && ` · ${duration}`}
         </span>
         {/* One line however many there are (#576); which ones and their results are in the workout. */}
         {records && (

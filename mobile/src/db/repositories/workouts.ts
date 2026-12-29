@@ -171,9 +171,9 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       durationSeconds: null,
       workoutPlanId: input.workoutPlanId ?? null,
       workoutPlanVersion: planVersion,
+      outsideGoal: false, // unused since ADR 130
       skippedPlanExerciseIds: [],
       startPlan: plan,
-      outsideGoal: plan?.outsideGoal ?? false,
       createdAt: at,
       updatedAt: at,
     };
@@ -185,7 +185,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       ...(row.workoutName && { workoutName: row.workoutName }),
       ...(row.gymName && { gymName: row.gymName }),
       ...(row.gymId && { gymId: row.gymId }),
-      ...(row.workoutPlanId && { workoutPlanId: row.workoutPlanId, workoutPlanVersion: planVersion, outsideGoal: row.outsideGoal }),
+      ...(row.workoutPlanId && { workoutPlanId: row.workoutPlanId, workoutPlanVersion: planVersion }),
       startedAt: at,
     });
     return { ...row, items: [] };
@@ -200,8 +200,6 @@ export interface UpdateWorkoutInput {
   gymId?: string | null;
   workoutNotes?: string | null;
   durationSeconds?: number;
-  /** Not counted towards the weekly goal (ADR 125). */
-  outsideGoal?: boolean;
 }
 
 export function updateWorkout(ctx: Ctx, id: string, patch: UpdateWorkoutInput): void {
@@ -214,7 +212,6 @@ export function updateWorkout(ctx: Ctx, id: string, patch: UpdateWorkoutInput): 
       ...(patch.gymId !== undefined && { gymId: patch.gymId }),
       ...(patch.workoutNotes !== undefined && { workoutNotes: emptyToNull(patch.workoutNotes) }),
       ...(patch.durationSeconds !== undefined && { durationSeconds: patch.durationSeconds }),
-      ...(patch.outsideGoal !== undefined && { outsideGoal: patch.outsideGoal }),
     };
     tx.update(workouts).set({ ...fields, updatedAt: at }).where(eq(workouts.id, id)).run();
     emit(ctx, tx, at, "workout.update", "workout", id, { id, ...fields });

@@ -14,7 +14,6 @@ import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
 import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
 import { copyBuiltInPlan } from "../startFromPlan";
-import { GoalSwitch } from "./GoalSwitch";
 import { PlanCard } from "./PlanCard";
 
 type SortOption = "az" | "za" | "newest" | "oldest";
@@ -70,7 +69,7 @@ interface CopyPlanModalProps {
   /** Plan with days (ADR 065): its day names; every "<name> - <day>" must be free. Null = a one-day plan. */
   dayNames: string[] | null;
   ownNames: string[];
-  onCreate: (name: string, outsideGoal: boolean) => Promise<unknown>;
+  onCreate: (name: string) => Promise<unknown>;
   onClose: () => void;
 }
 
@@ -79,14 +78,13 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
   const [name, setName] = useState(() => (dayNames ? programCopyName(ownPlanName(templateName, dayNames.length), dayNames, ownNames) : copyName(templateName, ownNames)));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [outsideGoal, setOutsideGoal] = useState(false);
 
   const submit = async () => {
     const invalid = dayNames ? programCopyError(name, dayNames, ownNames) : copyNameError(name, ownNames);
     if (invalid) return setError(invalid);
     setBusy(true);
     try {
-      await onCreate(name.trim(), outsideGoal);
+      await onCreate(name.trim());
     } catch (e) {
       setError(e instanceof Error ? e.message : "Nie udało się utworzyć planu");
     } finally {
@@ -117,7 +115,6 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
             autoFocus
           />
         </FormField>
-        <GoalSwitch outsideGoal={outsideGoal} onChange={setOutsideGoal} />
         <Button type="submit" fullWidth disabled={busy}>
           {busy ? "Dodaję…" : "Dodaj plan"}
         </Button>
@@ -127,7 +124,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
 }
 
 export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
-  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlan, updatePlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
+  const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
   const [pickedTab, setPickedTab] = useKeptState<PlanTab | null>("plans.tab", null);
@@ -194,11 +191,6 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
     Promise.all(days.filter((d) => !!d.isFavorite === on).map((d) => (on ? unfavoritePlan(d.id) : favoritePlan(d.id)))).catch(() =>
       showRetryToast("Nie udało się zmienić ulubionego", () => toggle(days)),
     );
-  };
-
-  /** One change is enough: the server writes it to every day of the plan (ADR 125). */
-  const setOutsideGoal = function change(plan: WorkoutPlan, outsideGoal: boolean) {
-    updatePlan(plan.id, { outsideGoal }).catch(() => showRetryToast("Nie udało się zapisać zmiany", () => change(plan, outsideGoal)));
   };
 
   /** "Dobierz plan do mnie" (ADR 115): the survey of Start for someone who has plans already. */
@@ -344,7 +336,6 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                 onEditProgram={onEditProgram}
                 onActivate={(on) => activate(g.key, on)}
                 onFavorite={() => toggleGroupFavorite(g.days)}
-                onOutsideGoal={(outsideGoal) => setOutsideGoal(g.days[0]!, outsideGoal)}
                 onNewVersion={(plan) => createPlanVersion(plan.id)}
                 onDelete={(plan) =>
                   // The PWA deletes plans online only: say so now, not after the undo window (the plan would come back).
@@ -376,19 +367,18 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
       dayNames={copyFrom.programId ? copyFrom.days.map(dayTitle) : null}
       ownNames={tabPlans.mine.map((p) => p.name)}
       onClose={() => setCopyFrom(null)}
-      onCreate={async (name, outsideGoal) => {
+      onCreate={async (name) => {
         let key: string;
         if (copyFrom.programId) {
           // Every day joins one new plan (ADR 065), named "<name> - <day>" like the built-in one.
           const group = { programId: crypto.randomUUID(), programName: name };
-          for (const day of copyFrom.days) await duplicatePlan(day.id, dayRowName(name, dayTitle(day)), group, outsideGoal);
+          for (const day of copyFrom.days) await duplicatePlan(day.id, dayRowName(name, dayTitle(day)), group);
           key = group.programId;
         } else {
-          key = (await duplicatePlan(copyFrom.days[0]!.id, name, undefined, outsideGoal)).id;
+          key = (await duplicatePlan(copyFrom.days[0]!.id, name)).id;
         }
         // Like the starter plan (ADR 076): the first plan shows on Start at once; a plan already active stays.
-        // A plan outside the weekly goal is an extra one, never active by itself (ADR 125).
-        if (!outsideGoal && !activeGroup(tabPlans.mine, activeKey)) setActivePlanKey(key).catch(() => {});
+        if (!activeGroup(tabPlans.mine, activeKey)) setActivePlanKey(key).catch(() => {});
         setCopyFrom(null);
         setSearch("");
         setPickedPlan(key); // the copy lands open

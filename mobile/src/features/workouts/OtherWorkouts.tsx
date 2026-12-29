@@ -12,7 +12,7 @@ interface OtherWorkoutsProps {
   onStart: (plan: WorkoutPlan) => void;
 }
 
-/** "Inne treningi" (ADR 125): the quiet rows under the active plan in "Nowy trening". Nothing without such plans. */
+/** "Inne treningi" (ADR 130): the quiet rows under the active plan in "Nowy trening". Nothing without such plans. */
 export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }: OtherWorkoutsProps) {
   const { theme } = useTheme();
   if (rows.length === 0) return null;
@@ -26,7 +26,7 @@ export function OtherWorkouts({ rows, disabled = false, testIDPrefix, onStart }:
   );
 }
 
-/** "Luźny trening" (ADR 129): the user's plans outside the weekly goal in a card of their own on Start, also after today's workout. */
+/** "Luźny trening" (ADR 129, 130): the user's other plans in a card of their own on Start, also after today's workout. */
 export function ExtraWorkouts({ rows, testIDPrefix, onStart }: OtherWorkoutsProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;

@@ -40,7 +40,7 @@ export function NewWorkoutSheet() {
   const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
   const { favorites, others } = useMemo(() => {
     const rest = startPlans(plans.filter((p) => !active?.days.includes(p) && !otherRows.some((r) => r.day.id === p.id)), userId);
-    // Under an active plan "Inne treningi" holds the favourites (ADR 125); what is not there folds away.
+    // Under an active plan "Inne treningi" holds the favourites (ADR 130); what is not there folds away.
     return active ? { favorites: [], others: [...rest.favorites, ...rest.others] } : rest;
   }, [plans, active, otherRows, userId]);
   const [showOthers, setShowOthers] = useState(false);

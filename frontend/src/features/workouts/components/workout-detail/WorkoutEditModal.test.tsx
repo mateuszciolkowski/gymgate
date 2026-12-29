@@ -89,23 +89,4 @@ describe("WorkoutEditModal", () => {
     await waitFor(() => expect(onSave).toHaveBeenCalled());
     expect(onSave.mock.calls[0][0]).not.toHaveProperty("durationSeconds");
   });
-
-  it("'Licz do celu tygodnia' is sent only when it was changed (ADR 125)", async () => {
-    const onSave = vi.fn();
-    const data = { workoutName: "Brzuch", workoutDate: "2026-07-14T10:00:00.000Z", outsideGoal: true };
-    render(<WorkoutEditModal isOpen onClose={vi.fn()} isCompleted={false} initialData={data} onSave={onSave} />);
-    const goal = screen.getByRole("switch", { name: "Licz do celu tygodnia" });
-    expect(goal.getAttribute("aria-checked")).toBe("false");
-    fireEvent.click(goal);
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
-    await vi.waitFor(() => expect(onSave).toHaveBeenCalledOnce());
-    expect(onSave.mock.calls[0]![0]).toMatchObject({ outsideGoal: false });
-    cleanup();
-
-    render(<WorkoutEditModal isOpen onClose={vi.fn()} isCompleted={false} initialData={data} onSave={onSave} />);
-    fireEvent.change(screen.getByDisplayValue("Brzuch"), { target: { value: "Brzuch 2" } });
-    fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
-    await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(2));
-    expect(onSave.mock.calls[1]![0]).not.toHaveProperty("outsideGoal");
-  });
 });
