@@ -144,7 +144,7 @@ interface Props {
   requestLeave: (action: () => void) => void;
 }
 
-/** "Ćwiczenia": everybody's and shared ones (ADR 122). `frame` puts the panel's header and tabs around the list. */
+/** "Ćwiczenia": everybody's and shared ones (ADR 122). `frame` puts the panel's header around the list. */
 export function Exercises({ query, setQuery, filter, setFilter, openId, onOpen, requestLeave, frame, onAdd }: Props) {
   const { syncNow } = useData();
   const [list, setList] = useState<AdminExercise[] | null>(null);

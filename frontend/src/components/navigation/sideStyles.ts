@@ -1,0 +1,3 @@
+/** The computer's side menu, the app's and the admin's: icons over labels, side by side from 1400 px. */
+export const SIDE_BAR = "w-[92px] min-[1400px]:w-[232px] shrink-0 h-[100dvh] flex flex-col px-2 min-[1400px]:px-3.5 pt-6 pb-4 overflow-y-auto scrollbar-hide";
+export const SIDE_ROW = "gg-side-item w-full min-h-11 py-1.5 min-[1400px]:py-0 px-1 min-[1400px]:px-3 flex flex-col min-[1400px]:flex-row justify-center min-[1400px]:justify-start items-center gap-1 min-[1400px]:gap-3 rounded-xl border-none cursor-pointer text-center min-[1400px]:text-left text-[12.5px] min-[1400px]:text-[15px] font-semibold transition-colors";

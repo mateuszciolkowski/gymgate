@@ -21,7 +21,7 @@ export function ReadyPlans({ onEditPlan, onCreatePlan }: { onEditPlan: (plan: Pl
     .sort((a, b) => a.name.localeCompare(b.name, "pl"));
   return (
     <>
-      <p className="m-0 -mt-2 mb-4 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Wybierz plan, żeby go edytować. Zmianę zobaczą wszyscy.</p>
+      <p className="m-0 -mt-2 mb-4 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>Zmiany w planach zobaczą wszyscy.</p>
       <Button variant="secondary" fullWidth className="mb-3" onClick={() => setCreating(true)}>+ Nowy gotowy plan</Button>
       <SearchField value={query} onChange={setQuery} placeholder="Szukaj planu" />
       <div className="flex flex-col gap-2.5 mt-4">

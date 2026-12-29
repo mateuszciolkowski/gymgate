@@ -219,6 +219,13 @@ it("opens a ready plan's editor and changes only shared gyms", async () => {
   type("Nazwa", "Siła Plus");
   fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
   await waitFor(() => expect(gyms.saveGym).toHaveBeenCalledWith("g", { name: "Siła Plus", street: "", city: "Łódź" }));
+  // A new one is searched for at once, because the list shows only what is searched for.
+  type("Nazwa, ulica lub miasto", "");
+  expect(screen.getByText(/^Wspólne siłownie: 1\./)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "+ Nowa siłownia" }));
+  type("Nazwa", "Siła Nowa");
+  fireEvent.click(screen.getByRole("button", { name: "Dodaj" }));
+  await waitFor(() => expect((screen.getByPlaceholderText("Nazwa, ulica lub miasto") as HTMLInputElement).value).toBe("Siła Nowa"));
 });
 
 const openExercises = async () => {
@@ -298,32 +305,32 @@ it("keeps the choice open when the server refuses the merge", async () => {
 
 const bar = () => screen.queryByTestId("admin-bar")?.textContent ?? null;
 const withBar = (personId?: string) => render(<Tools personId={personId} />);
-const ROOT = "Narzędzia administratoraWyjdź";
+const barText = (state = "") => `Narzędzia administratora${state}Wyjdź`;
 
 it("says where the admin is, whether they look or edit, and what is not saved (ADR 132)", async () => {
   withBar();
-  expect(bar()).toBe(ROOT);
+  expect(bar()).toBe(barText());
   fireEvent.click(screen.getByRole("button", { name: "Ćwiczenia" }));
   fireEvent.click(await screen.findByRole("button", { name: "Hack przysiad" }));
-  expect(bar()).toBe(ROOT + "Oglądasz: Hack przysiad");
+  expect(bar()).toBe(barText("Oglądasz: Hack przysiad"));
   fireEvent.click(screen.getByRole("button", { name: /^Edytuj ćwiczenie/ }));
-  expect(bar()).toBe(ROOT + "Edytujesz: Hack przysiadBez zmian");
+  expect(bar()).toBe(barText("Edytujesz: Hack przysiadBez zmian"));
   type("Nazwa ćwiczenia", "Hack squat");
   expect(bar()).toContain("Niezapisane zmiany");
   fireEvent.click(screen.getByRole("button", { name: "Zapisz zmiany" }));
-  await waitFor(() => expect(bar()).toBe(ROOT + "Oglądasz: Hack squat"));
+  await waitFor(() => expect(bar()).toBe(barText("Oglądasz: Hack squat")));
   fireEvent.click(screen.getByRole("button", { name: /^Wróć/ }));
-  expect(bar()).toBe(ROOT);
+  expect(bar()).toBe(barText());
 });
 
 it("names the person whose plan is edited, and calls a kept draft not sent", async () => {
   withBar();
   fireEvent.click(await screen.findByText("Anna Kowalska"));
   await screen.findByRole("heading", { name: "FBW" });
-  expect(bar()).toBe(ROOT + "Oglądasz: Anna Kowalska");
+  expect(bar()).toBe(barText("Oglądasz: Anna Kowalska"));
   fireEvent.click(card("FBW").getByRole("button", { name: "Edytuj plan" }));
   type("Nazwa planu", "FBW Ania");
-  expect(bar()).toBe(ROOT + "Edytujesz: plan FBW, Anna KowalskaNiewysłane zmiany");
+  expect(bar()).toBe(barText("Edytujesz: plan FBW, Anna KowalskaNiewysłane zmiany"));
 });
 
 it("opens on the person whose view just ended", async () => {

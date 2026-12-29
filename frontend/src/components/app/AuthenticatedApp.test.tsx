@@ -374,7 +374,7 @@ describe("Narzędzia administratora (ADR 132)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Plany" }));
     expect(props.admin.tab).toBe("plans");
     act(() => void props.admin.onEditPlan({ programId: "p1", days: [ready] } as never));
-    expect(bar()).toBe("Narzędzia administratoraWyjdźEdytujesz: plan FBWBez zmianZmianę zobaczą wszyscy");
+    expect(bar()).toBe("Narzędzia administratoraEdytujesz: plan FBWBez zmian · Zmianę zobaczą wszyscyWyjdź");
     act(() => void props["plan-edit"].onEditPlan(ready as never));
     expect(screen.getByTestId("plan-form")).toBeTruthy();
     expect(screen.queryByTestId("tabs")).toBeNull();

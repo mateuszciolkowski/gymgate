@@ -1,3 +1,4 @@
+import { SIDE_BAR, SIDE_ROW } from "./sideStyles";
 import { stepOfTab, type TourTopic } from "@/utils/tour";
 import { memo, useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -62,10 +63,10 @@ export const SideNavigation = memo(function SideNavigation({ activeTab, onNaviga
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const items = [...menuItems(isCoach)].sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
-  const row = "gg-side-item w-full min-h-11 py-1.5 min-[1400px]:py-0 px-1 min-[1400px]:px-3 flex flex-col min-[1400px]:flex-row justify-center min-[1400px]:justify-start items-center gap-1 min-[1400px]:gap-3 rounded-xl border-none cursor-pointer text-center min-[1400px]:text-left text-[12.5px] min-[1400px]:text-[15px] font-semibold transition-colors";
+  const row = SIDE_ROW;
 
   return (
-    <aside className="w-[92px] min-[1400px]:w-[232px] shrink-0 h-[100dvh] flex flex-col px-2 min-[1400px]:px-3.5 pt-6 pb-4 overflow-y-auto scrollbar-hide" style={{ background: "var(--gg-bg)", borderRight: "1px solid var(--gg-border)" }}>
+    <aside className={SIDE_BAR} style={{ background: "var(--gg-bg)", borderRight: "1px solid var(--gg-border)" }}>
       <div className="px-1 min-[1400px]:px-3 pb-5 flex flex-col min-[1400px]:flex-row items-center gap-1 min-[1400px]:gap-2.5 font-barlow font-extrabold text-[16px] min-[1400px]:text-[20px] leading-tight" style={{ color: "var(--gg-text)" }}>
         <BrandMark size={28} />
         GymGate
