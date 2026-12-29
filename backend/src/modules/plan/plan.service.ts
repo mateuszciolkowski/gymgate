@@ -34,15 +34,15 @@ export class PlanService {
    * "- vN" plan merged away by #338 (a workout queued offline before the deploy) resolves to the merged plan
    * and that version. Otherwise throws NotFoundError like getPlanById.
    */
-  async planForNewWorkout(id: string, userId: string, sentVersion?: number | null): Promise<{ planId: string; version: number }> {
+  async planForNewWorkout(id: string, userId: string, sentVersion?: number | null): Promise<{ planId: string; version: number; outsideGoal: boolean }> {
     try {
       const plan = await this.getPlanById(id, userId);
-      return { planId: plan.id, version: Math.min(sentVersion ?? plan.currentVersion, plan.currentVersion) };
+      return { planId: plan.id, version: Math.min(sentVersion ?? plan.currentVersion, plan.currentVersion), outsideGoal: plan.outsideGoal };
     } catch (error) {
       if (!(error instanceof NotFoundError)) throw error;
       const merged = await this.repository.findMergedPlan(id);
       if (!merged) throw error;
-      return merged;
+      return { ...merged, outsideGoal: false };
     }
   }
 
@@ -234,7 +234,7 @@ export class PlanService {
     userId: string,
     nameOverride?: string,
     stamp?: WriteStamp,
-    group?: { programId?: string | undefined; programName?: string | null | undefined },
+    group?: { programId?: string | undefined; programName?: string | null | undefined; outsideGoal?: boolean | undefined },
   ) {
     const source = await this.getPlanById(id, userId);
 
@@ -253,6 +253,7 @@ export class PlanService {
       isPublic: false,
       // The copy keeps who the plan is for (ADR 060).
       ...(source.audience != null && { audience: source.audience }),
+      outsideGoal: group?.outsideGoal ?? source.outsideGoal,
       // Copying a whole plan with days (ADR 065): the copy joins the new group and keeps its day name and order.
       ...(group?.programId !== undefined && {
         programId: group.programId,
@@ -375,6 +376,7 @@ export function dayFieldsOf(data: {
   dayName?: string | null | undefined;
   dayOrder?: number | null | undefined;
   dayOptional?: boolean | undefined;
+  outsideGoal?: boolean | undefined;
 }) {
   return {
     ...(data.programId !== undefined && { programId: data.programId }),
@@ -382,5 +384,6 @@ export function dayFieldsOf(data: {
     ...(data.dayName !== undefined && { dayName: data.dayName }),
     ...(data.dayOrder !== undefined && { dayOrder: data.dayOrder }),
     ...(data.dayOptional !== undefined && { dayOptional: data.dayOptional }),
+    ...(data.outsideGoal !== undefined && { outsideGoal: data.outsideGoal }),
   };
 }

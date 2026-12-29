@@ -57,6 +57,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     workoutNotes: data.workoutNotes ?? null,
     user: { connect: { id: userId } },
     ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
+    outsideGoal: data.outsideGoal ?? plan?.outsideGoal ?? false,
     ...(data.clientId && { clientId: data.clientId }),
     ...(createdAt && { createdAt }),
   };
@@ -131,6 +132,7 @@ export const updateWorkout = async (
     ...(data.location !== undefined && { location: data.location }),
     ...(data.workoutNotes !== undefined && { workoutNotes: data.workoutNotes }),
     ...(data.durationSeconds !== undefined && { durationSeconds: data.durationSeconds }),
+    ...(data.outsideGoal !== undefined && { outsideGoal: data.outsideGoal }),
     ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
   };
 

@@ -41,16 +41,16 @@ describe("PlanService", () => {
 
   describe("planForNewWorkout", () => {
     it("caps a sent version at the plan's current one", async () => {
-      mockRepo.findById.mockResolvedValue({ id: "p1", creatorUserId: null, isPublic: true, currentVersion: 2 });
-      expect(await service.planForNewWorkout("p1", "u1", 5)).toEqual({ planId: "p1", version: 2 });
-      expect(await service.planForNewWorkout("p1", "u1", 1)).toEqual({ planId: "p1", version: 1 });
-      expect(await service.planForNewWorkout("p1", "u1")).toEqual({ planId: "p1", version: 2 });
+      mockRepo.findById.mockResolvedValue({ id: "p1", creatorUserId: null, isPublic: true, currentVersion: 2, outsideGoal: true });
+      expect(await service.planForNewWorkout("p1", "u1", 5)).toEqual({ planId: "p1", version: 2, outsideGoal: true });
+      expect(await service.planForNewWorkout("p1", "u1", 1)).toEqual({ planId: "p1", version: 1, outsideGoal: true });
+      expect(await service.planForNewWorkout("p1", "u1")).toEqual({ planId: "p1", version: 2, outsideGoal: true });
     });
 
     it("resolves a built-in plan merged away by #338 to the merged plan and its version", async () => {
       mockRepo.findById.mockResolvedValue(null);
       mockRepo.findMergedPlan.mockResolvedValue({ planId: "fbw", version: 1 });
-      expect(await service.planForNewWorkout("fbw-v1", "u1", null)).toEqual({ planId: "fbw", version: 1 });
+      expect(await service.planForNewWorkout("fbw-v1", "u1", null)).toEqual({ planId: "fbw", version: 1, outsideGoal: false });
     });
 
     it("still rejects an unknown plan", async () => {

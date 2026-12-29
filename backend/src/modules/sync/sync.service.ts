@@ -132,6 +132,7 @@ const workoutHandlers = {
       workoutNotes: null,
       user: { connect: { id: c.userId } },
       ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
+      outsideGoal: op.outsideGoal ?? plan?.outsideGoal ?? false,
       createdAt,
       updatedAt: c.at,
     });
@@ -162,6 +163,7 @@ const workoutHandlers = {
       ...(op.gymId !== undefined && { gymId: op.gymId }),
       ...(op.workoutNotes !== undefined && { workoutNotes: op.workoutNotes }),
       ...(op.durationSeconds !== undefined && { durationSeconds: op.durationSeconds }),
+      ...(op.outsideGoal !== undefined && { outsideGoal: op.outsideGoal }),
     } as UpdateWorkoutDto;
     await workoutService.updateWorkout(op.id, c.userId, data, wo(c.at));
     return "applied";
@@ -462,7 +464,7 @@ const planHandlers = {
       c.userId,
       op.name,
       { id: op.id, createdAt: c.at, updatedAt: c.at },
-      { programId: op.programId, programName: op.programName },
+      { programId: op.programId, programName: op.programName, outsideGoal: op.outsideGoal },
     );
     return "applied";
   },
