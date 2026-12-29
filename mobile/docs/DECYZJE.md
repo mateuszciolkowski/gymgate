@@ -514,3 +514,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-181 (2026-12-29) Liczy się każdy ukończony trening (ADR 130, uchyla D-176).** Prośba właściciela: bez „poza celem tygodnia”, każdy trening wchodzi do licznika tygodnia i serii. Od siebie: karta „Luźny trening” pokazuje teraz inne własne plany, najpierw ulubione; kolumna `outside_goal` zostaje nieużywana.
 
 **D-182 (2026-12-29) Polskie nazwy pięciu ćwiczeń i cztery nowe (ADR 131).** Prośba właściciela: deska, deska bokiem, łódka na plecach, spacer farmera, martwy robak; nowe: wspinaczka w podporze, superman, krzesełko przy ścianie, zwis na drążku. Dawne, angielskie i potoczne nazwy to niewidoczne słowa wyszukiwarki, w obu klientach te same. Od siebie: nowych ćwiczeń nie ma w gotowych planach, a do czasu akceptacji zdjęć są bez zdjęć; nazwy w istniejącej bazie zmienia skrypt uruchamiany ręcznie.
+
+**D-183 (2026-12-29) Pasek w panelu admina (ADR 132).** Prośba właściciela: w panelu ma być zawsze widać, gdzie jest i czy coś edytuje. Panel jest tylko w PWA, więc apka się nie zmienia.
