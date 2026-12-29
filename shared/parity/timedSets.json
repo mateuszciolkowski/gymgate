@@ -267,7 +267,5 @@
   },
   "picks": [ { "exerciseId": "plank", "summary": "1:00, 0:50" }, { "exerciseId": "bench", "summary": "62,5 kg × 8" }, { "exerciseId": "walk", "summary": "32 kg · 0:45" } ],
   "csvRows": [ "2026-12-03;first;Plank;1;0;;;;40", "2026-12-03;first;Wyciskanie;1;60;8;;;" ],
-  "planSeconds": 315,
-  "lastRecord": "32 kg · 0:45",
-  "recordsThisMonth": "3"
+  "planSeconds": 315
 }

@@ -989,3 +989,9 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EB. Polskie nazwy ćwiczeń (ADR 131, D-182)
 
 - [~] EB1 Wyszukiwarka znajduje ćwiczenie po dawnej, angielskiej i potocznej nazwie, także własne ćwiczenie ze starą nazwą: `exerciseSearch.json` (oba)
+
+## EC. Zgłoszenia z 29.12.2026 (ADR 133 – 135, D-184)
+
+- [~] EC1 Statystyki bez „Twoich osiągnięć” i wyboru trzech kafelków (#635, zmienia CU1–CU3 i DW1): `StatsScreen` (oba), `bodyWeight.json` (`tracking`)
+- [~] EC2 Większy ciężar po trzech seriach u góry zakresu w jednym treningu; bez „Które serie liczyć” (#638): `progression.json`, `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx` (apka)
+- [~] EC3 „Kg czy funty na maszynach”: wszystkie zrobione ćwiczenia z przełącznikiem kg/lb (#640): `unitPlaces.json`, `UnitsSection.test.tsx` (PWA), `unitsSection.test.tsx` (apka)

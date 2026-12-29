@@ -16,7 +16,7 @@ describe("progression settings (#125)", () => {
   it("defaults without a store, and round-trips through the device store", () => {
     expect(loadProgressionSettings()).toEqual(DEFAULT_PROGRESSION);
     memoryStore();
-    const saved = { enabled: true, repMin: 5, repMax: 8, countedSets: "all" as const, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, commonRange: { repMin: 6, repMax: 8 }, useBodyWeight: false, addWeight: true, addReps: false, lighter: true, pace: "often" as const, muted: ["b"] };
+    const saved = { enabled: true, repMin: 5, repMax: 8, extraSets: false, ranges: { a: { repMin: 3, repMax: 5 } }, defaultSets: 4, sets: { a: 2 }, commonRange: { repMin: 6, repMax: 8 }, useBodyWeight: false, addWeight: true, addReps: false, lighter: true, pace: "often" as const, muted: ["b"] };
     saveProgressionSettings(saved);
     expect(loadProgressionSettings()).toEqual(saved);
   });
@@ -40,14 +40,13 @@ describe("progression settings (#125)", () => {
     expect(loadProgressionSettings().sets).toEqual({});
   });
 
-  it("modal saves the counted sets and the extra-set switch, keeping the stored range (#294, #137)", async () => {
+  it("modal saves the extra-set switch, keeping the stored range (#294, #137)", async () => {
     const onSave = jest.fn();
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={onSave} onClose={jest.fn()} />);
     expect(screen.queryByTestId("progression-min")).toBeNull();
-    await fireEvent.press(screen.getByTestId("progression-counted-all"));
     await fireEvent.press(screen.getByTestId("progression-extra-sets"));
     await fireEvent.press(screen.getByTestId("progression-save"));
-    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, countedSets: "all", pace: "sure", addWeight: true, addReps: true, extraSets: false, lighter: true, defaultSets: 3, commonRange: null });
+    expect(onSave).toHaveBeenCalledWith({ repMin: 8, repMax: 12, pace: "sure", addWeight: true, addReps: true, extraSets: false, lighter: true, defaultSets: 3, commonRange: null });
   });
 
   it("modal: 'Auto' by default; a picked common range is described and saved (#432)", async () => {
@@ -62,9 +61,7 @@ describe("progression settings (#125)", () => {
 
   it("modal: one short line per setting, following its value (#331, #467); the content scrolls (#466)", async () => {
     await renderThemed(<ProgressionSettingsModal initial={DEFAULT_PROGRESSION} onSave={jest.fn()} onClose={jest.fn()} />);
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent("Rozgrzewka się nie liczy");
-    await fireEvent.press(screen.getByTestId("progression-counted-all"));
-    expect(screen.getByTestId("progression-desc-countedSets")).toHaveTextContent("Rozgrzewka też się liczy");
+    expect(screen.queryByText("Które serie liczyć")).toBeNull();
     expect(screen.queryByText(/Np\. /)).toBeNull();
     expect(within(screen.getByTestId("modal-scroll")).getByTestId("progression-save")).toBeOnTheScreen();
   });

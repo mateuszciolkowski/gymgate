@@ -70,7 +70,7 @@ function moreText(next: ReadyValues, last: ReadyValues, unit: WeightUnit): strin
 export function progressTip({ advice, lastSession, progression, sets, last, suggested, limit, unit, stepKg }: ProgressTipInput): ProgressTip {
   if (!advice || !progression || !lastSession?.length || sets.length >= limit) return NOTHING;
   const goalOf = (setNumber: number) => {
-    const goal = suggestedSet(advice, lastSession, setNumber, progression) ?? suggestedSet(advice, lastSession, firstWorkingSet(lastSession, progression.countedSets), progression);
+    const goal = suggestedSet(advice, lastSession, setNumber, progression) ?? suggestedSet(advice, lastSession, firstWorkingSet(lastSession), progression);
     return goal && { weight: settableWeight(goal.weight, unit, stepKg), reps: String(goal.reps) };
   };
   const more = suggested && last && moreText(suggested, last, unit);
@@ -80,7 +80,7 @@ export function progressTip({ advice, lastSession, progression, sets, last, sugg
     if (advice.kind === "set") return { line: `Dziś ${advice.sets} ${advice.sets >= 5 ? "serii" : "serie"} zamiast ${advice.sets - 1}`, second: null };
     if (attempt) return { line: reasonLine(advice, lastSession, unit, stepKg), second: attempt };
     // A warm-up comes first: only say what to aim for after it.
-    const goal = last && firstWorkingSet(lastSession, progression.countedSets) > 1 ? goalOf(1) : null;
+    const goal = last && firstWorkingSet(lastSession) > 1 ? goalOf(1) : null;
     return goal ? { line: `Po rozgrzewce ${valuesText(goal, unit)}`, second: null } : NOTHING;
   }
   if (advice.kind === "set") return NOTHING;

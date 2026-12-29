@@ -4,7 +4,7 @@ import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type Pro
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY } from "@/domain/restTimer";
-import { migrateSummaryStats, parseSummaryStats, parseWeightTracking, SUMMARY_STATS_MIGRATED_KEY, SUMMARY_STATS_STORAGE_KEY, WEIGHT_TRACKING_STORAGE_KEY, type SummaryStatId } from "@/domain/summaryStats";
+import { parseWeightTracking, WEIGHT_TRACKING_STORAGE_KEY } from "@/domain/bodyWeight";
 
 /** Device key/value store (expo-sqlite/kv-store in the app, a fake in tests). */
 interface KvStore {
@@ -92,21 +92,7 @@ export function saveBodyGender(gender: BodyGender): void {
   store?.setItemSync(BODY_GENDER_STORAGE_KEY, gender);
 }
 
-/** The 3 stats of the Treningi summary card, on the device. */
-export function loadSummaryStats(): SummaryStatId[] {
-  if (store && store.getItemSync(SUMMARY_STATS_MIGRATED_KEY) !== "1") {
-    const raw = store.getItemSync(SUMMARY_STATS_STORAGE_KEY);
-    if (raw !== null) store.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(migrateSummaryStats(parseSummaryStats(raw))));
-    store.setItemSync(SUMMARY_STATS_MIGRATED_KEY, "1");
-  }
-  return parseSummaryStats(store?.getItemSync(SUMMARY_STATS_STORAGE_KEY) ?? null);
-}
-
-export function saveSummaryStats(ids: SummaryStatId[]): void {
-  store?.setItemSync(SUMMARY_STATS_STORAGE_KEY, JSON.stringify(ids));
-}
-
-/** "Zapisywanie wagi" (ADR 053), on the device: the "Waga" tile, the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053), on the device: the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(store?.getItemSync(WEIGHT_TRACKING_STORAGE_KEY) ?? null, hasLog);
 
 export function saveWeightTracking(on: boolean): void {

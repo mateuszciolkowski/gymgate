@@ -1,14 +1,10 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type CountedSets, type Pace, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
+import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type Pace, type ProgressionRange, type ProgressionSettings } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
 import { Button, Modal, Switch, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
-const COUNTED: Array<{ value: CountedSets; label: string }> = [
-  { value: "heaviest", label: "Największy ciężar" },
-  { value: "all", label: "Wszystkie serie" },
-];
 const PACES: Array<{ value: Pace; label: string }> = [
   { value: "sure", label: "Tylko pewne" },
   { value: "often", label: "Częściej" },
@@ -29,7 +25,7 @@ function Describe({ text }: { text: string }) {
   return <Text style={[styles.summary, { color: theme.colors.textSub }]}>{text}</Text>;
 }
 
-/** "Zasady podpowiedzi" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), which sets count, how sure a suggestion must be and its kinds (ADR 020, 114). */
+/** "Zasady podpowiedzi" (PWA ProgressionSettingsModal): the rep range, the usual number of sets (#304), how sure a suggestion must be and its kinds (ADR 020, 114, 134). */
 export function ProgressionSettingsModal({
   initial,
   onSave,
@@ -41,14 +37,13 @@ export function ProgressionSettingsModal({
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [countedSets, setCountedSets] = useState<CountedSets>(initial.countedSets);
   const [pace, setPace] = useState<Pace>(initial.pace);
   const [kinds, setKinds] = useState({ addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter });
   const [defaultSets, setDefaultSets] = useState(initial.defaultSets);
   const [commonRange, setCommonRange] = useState(initial.commonRange);
   const { isDirty } = useFormDirty(
-    { countedSets: initial.countedSets, pace: initial.pace, addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
-    { countedSets, pace, ...kinds, defaultSets, commonRange },
+    { pace: initial.pace, addWeight: initial.addWeight, addReps: initial.addReps, extraSets: initial.extraSets, lighter: initial.lighter, defaultSets: initial.defaultSets, commonRange: initial.commonRange },
+    { pace, ...kinds, defaultSets, commonRange },
   );
   // A stored count outside the chips (set elsewhere) still shows as selected.
   const setChoices = SET_CHOICES.includes(initial.defaultSets) ? SET_CHOICES : [...SET_CHOICES, initial.defaultSets].sort((a, b) => a - b);
@@ -57,10 +52,10 @@ export function ProgressionSettingsModal({
   const rangeChoices = COMMON_RANGES.some((r) => rangeLabel(r) === rangeLabel(initial.commonRange)) ? COMMON_RANGES : [...COMMON_RANGES, initial.commonRange];
 
   const describe = (key: Parameters<typeof progressionSettingDescription>[0]) =>
-    progressionSettingDescription(key, { countedSets, commonRange, pace });
+    progressionSettingDescription(key, { commonRange, pace });
 
   // `repMin`/`repMax` are the old device-wide range (before #137): kept as stored, not read; `commonRange` replaced it.
-  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, countedSets, pace, ...kinds, defaultSets, commonRange });
+  const save = () => onSave({ repMin: initial.repMin, repMax: initial.repMax, pace, ...kinds, defaultSets, commonRange });
 
   return (
     <Modal
@@ -131,24 +126,6 @@ export function ProgressionSettingsModal({
       </View>
       <View testID="progression-desc-defaultSets" style={styles.section}>
         <Describe text={describe("defaultSets")} />
-      </View>
-      <Text style={[styles.label, { color: c.textMuted }]}>Które serie liczyć</Text>
-      <View style={[styles.switch, { backgroundColor: c.surface2 }]}>
-        {COUNTED.map((o) => (
-          <Pressable hitSlop={HIT_SLOP_Y}
-            key={o.value}
-            accessibilityRole="button"
-            accessibilityState={{ selected: countedSets === o.value }}
-            testID={`progression-counted-${o.value}`}
-            onPress={() => setCountedSets(o.value)}
-            style={[styles.switchBtn, countedSets === o.value && { backgroundColor: c.a1 }]}
-          >
-            <Text style={[styles.switchText, { color: countedSets === o.value ? c.onAccent : c.textMuted }]}>{o.label}</Text>
-          </Pressable>
-        ))}
-      </View>
-      <View testID="progression-desc-countedSets">
-        <Describe text={describe("countedSets")} />
       </View>
       <View style={styles.buttons}>
         <Button variant="secondary" onPress={onClose} testID="progression-cancel" style={styles.flex}>

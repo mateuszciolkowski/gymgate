@@ -8,16 +8,13 @@ import { repSets } from "./timedSets";
  * The PWA has the same module in `frontend/src/utils/progression.ts`; both are checked by
  * `shared/parity/progression.json`.
  */
-export type CountedSets = "heaviest" | "all";
 /** "sure" waits until two sessions say the same; "often" also speaks after one clear session (ADR 114). */
 export type Pace = "sure" | "often";
 
-/** The rep range and the counted sets: what the settings modal edits. */
+/** The rep range and the kinds of advice: what the settings modal edits. */
 export interface ProgressionRange {
   repMin: number;
   repMax: number;
-  /** Which sets of the previous session decide a weight increase: only the heaviest ones (warm-ups ignored) or all. */
-  countedSets: CountedSets;
   /** Whether a stalled exercise may get one more set (#294); off leaves only weight and reps. */
   extraSets: boolean;
   /** The other kinds of advice, each with its own switch (ADR 114): more weight, more reps, and going back or lighter. */
@@ -66,21 +63,20 @@ export interface LoggedSet {
 
 export const DEFAULT_SETS = 3;
 export const MAX_SETS_SETTING = 10;
-export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, countedSets: "heaviest", extraSets: true, addWeight: true, addReps: true, lighter: true, pace: "sure", ranges: {}, commonRange: null, defaultSets: DEFAULT_SETS, sets: {}, muted: [], useBodyWeight: true };
+export const DEFAULT_PROGRESSION: ProgressionSettings = { enabled: false, repMin: 8, repMax: 12, extraSets: true, addWeight: true, addReps: true, lighter: true, pace: "sure", ranges: {}, commonRange: null, defaultSets: DEFAULT_SETS, sets: {}, muted: [], useBodyWeight: true };
 export const MAX_REPS_SETTING = 50;
 /** Device-level key (localStorage in the PWA, expo-sqlite/kv-store in the app), like the theme. */
 export const PROGRESSION_STORAGE_KEY = "progression";
 
 const formatWeight = (kg: number) => String(Number(kg.toFixed(2)));
 
-export function isValidProgressionSettings(s: Pick<ProgressionRange, "repMin" | "repMax" | "countedSets" | "extraSets">): boolean {
+export function isValidProgressionSettings(s: Pick<ProgressionRange, "repMin" | "repMax" | "extraSets">): boolean {
   return (
     Number.isInteger(s.repMin) &&
     Number.isInteger(s.repMax) &&
     s.repMin >= 1 &&
     s.repMax >= s.repMin &&
     s.repMax <= MAX_REPS_SETTING &&
-    (s.countedSets === "heaviest" || s.countedSets === "all") &&
     typeof s.extraSets === "boolean"
   );
 }
@@ -202,6 +198,8 @@ const ESTIMATE_MAX_REPS = 10;
 const WARM_UP = 0.6;
 /** After this many days without any workout strength may have dropped: hold the level (#294). */
 export const MAX_REST_DAYS = 10;
+/** This many sets at the top of the range earn more weight after one session (ADR 134); fewer when fewer are planned. */
+const FULL_SETS = 3;
 /** Level sessions in a row after which a heavier weight for fewer reps is tried, when the bottom of the range is still within reach. */
 const PLATEAU_SESSIONS = 4;
 /** Earlier sessions kept for the advice, and the wider window the weight step is read from. */
@@ -297,7 +295,7 @@ export function exerciseHistory(
         .sort((a, b) => a.setNumber - b.setNumber)
         .map(({ weight, repetitions }, i) => ({ setNumber: i + 1, weight, repetitions }));
       const u = used.get(item.exerciseId) ?? { sessions: 0, weights: [], reps: [], stack: LIGHT_EQUIPMENT.has(item.exercise.equipment ?? "") };
-      if (u.sessions < STEP_SESSIONS) used.set(item.exerciseId, { ...u, sessions: u.sessions + 1, weights: [...u.weights, topWeight(sets)], reps: [...u.reps, ...workingSets(sets, "heaviest").map((s) => s.repetitions)] });
+      if (u.sessions < STEP_SESSIONS) used.set(item.exerciseId, { ...u, sessions: u.sessions + 1, weights: [...u.weights, topWeight(sets)], reps: [...u.reps, ...workingSets(sets).map((s) => s.repetitions)] });
       const known = result.get(item.exerciseId);
       if (known) {
         if (known.sessions.length < KEPT_SESSIONS) known.sessions.push(sets);
@@ -329,9 +327,10 @@ export function exerciseHistory(
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 const topWeight = (sets: LoggedSet[]) => Math.max(...sets.map((s) => Number(s.weight)));
 
-function workingSets(sets: LoggedSet[], counted: CountedSets): LoggedSet[] {
+/** The sets that decide: those with the heaviest weight of the session, so a warm-up never counts (ADR 134). */
+function workingSets(sets: LoggedSet[]): LoggedSet[] {
   const top = topWeight(sets);
-  return counted === "heaviest" ? sets.filter((s) => Number(s.weight) === top) : sets;
+  return sets.filter((s) => Number(s.weight) === top);
 }
 
 /** Reps within reach with `to` kg after `reps` with `from` kg (Epley). */
@@ -348,8 +347,8 @@ const repGoal = (from: number, reps: number, to: number, { repMin, repMax }: Rep
  *    `MAX_REST_DAYS` without any workout: nothing;
  * 1. less: a raised weight stayed below the range in two sessions, without improving; back to the weight that went before;
  * 2. back: a session clearly worse than both before it; the goal is the lower of those two;
- * 3. weight, when the step leaves the bottom of the range within reach (Epley): every working set at `repMax` twice running, or above
- *    it once, or `PLATEAU_SESSIONS` level sessions with a rep to spare;
+ * 3. weight, when the step leaves the bottom of the range within reach (Epley): `FULL_SETS` working sets at `repMax` once, fewer sets twice
+ *    running, or above it once, or `PLATEAU_SESSIONS` level sessions with a rep to spare;
  * 4. one set: three level sessions, few weekly sets for the muscle and at most `targetSets` working sets;
  * 5. one rep: two level sessions.
  * The pace "often" also takes one session as enough: `repMax` once in sets that did not fade and with a rep to spare (3), such sets below
@@ -363,7 +362,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const jump = history.step ?? step;
   if (history.daysSinceLastWorkout > MAX_BREAK_DAYS) {
     if (!settings.lighter) return null;
-    const working = workingSets(history.sessions[0]!, "heaviest");
+    const working = workingSets(history.sessions[0]!);
     const top = topWeight(working);
     const steps = Math.max(1, Math.ceil((top * (1 - AFTER_BREAK)) / jump - 1e-9));
     const lighter = top - steps * jump;
@@ -375,7 +374,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const daysSinceLast = away ? Math.min(away.days, history.daysSinceLast) : history.daysSinceLast;
   if (daysSinceLast > MAX_BREAK_DAYS || history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
   const sessions = history.sessions.map((sets) => {
-    const working = workingSets(sets, settings.countedSets);
+    const working = workingSets(sets);
     const reps = working.map((s) => s.repetitions);
     const top = topWeight(sets);
     const even = working.length > 1 && working.every((s) => Number(s.weight) === top && s.repetitions >= reps[0]!);
@@ -412,7 +411,8 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const fits = (last.top > 0 || bodyKg !== null) && reach >= repMin - 1e-9;
   const topTwice = previous?.top === last.top && previous.minReps >= repMax && last.minReps >= repMax;
   const spare = reach >= repMin + 1;
-  const earned = topTwice || last.minReps > repMax || (often && last.even && last.minReps >= repMax && spare);
+  const fullSession = last.minReps >= repMax && last.count >= Math.min(FULL_SETS, settings.targetSets ?? DEFAULT_SETS);
+  const earned = topTwice || fullSession || last.minReps > repMax || (often && last.even && last.minReps >= repMax && spare);
   if (settings.addWeight && fits && (earned || (levelRun >= PLATEAU_SESSIONS && spare))) {
     return { kind: "weight", weight: formatWeight(next), reps: repGoal(last.top + body, last.minReps, next + body, settings), sets: last.count, ...(!earned && { why: "level" as const }) };
   }
@@ -435,46 +435,44 @@ export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDa
   ).get(exerciseId)?.usualReps;
 
 /** The first set of a session that is not a warm-up. */
-export const firstWorkingSet = (sets: LoggedSet[], counted: CountedSets): number => sets.findIndex((s) => s === workingSets(sets, counted)[0]) + 1;
+export const firstWorkingSet = (sets: LoggedSet[]): number => sets.findIndex((s) => s === workingSets(sets)[0]) + 1;
 
 /** Values for set `setNumber` under the advice; null when they stay as last time, also for a warm-up. */
 export function suggestedSet(advice: ProgressionAdvice, last: LoggedSet[], setNumber: number, settings: ProgressionRange): SuggestedSet | null {
-  if (advice.kind === "set" || setNumber < firstWorkingSet(last, settings.countedSets)) return null;
+  if (advice.kind === "set" || setNumber < firstWorkingSet(last)) return null;
   if (advice.kind === "weight" || advice.kind === "less") return { weight: advice.weight, reps: advice.reps };
   if (advice.kind === "back") {
     const same = advice.goal.find((s) => s.setNumber === setNumber) ?? advice.goal[advice.goal.length - 1]!;
     return { weight: formatWeight(Number(same.weight)), reps: same.repetitions };
   }
-  const working = workingSets(last, settings.countedSets);
+  const working = workingSets(last);
   const base = working.find((s) => s.setNumber === setNumber) ?? working[working.length - 1]!;
   const allAtTop = Number(advice.weight) <= 0 || working.every((s) => s.repetitions >= settings.repMax);
   const reps = allAtTop ? base.repetitions + 1 : Math.max(base.repetitions, Math.min(base.repetitions + 1, settings.repMax));
   return { weight: formatWeight(Number(base.weight)), reps };
 }
 
-export type ProgressionSettingKey = "commonRange" | "enabled" | "countedSets" | "defaultSets" | "extraSets" | "addWeight" | "addReps" | "lighter" | "pace" | "useBodyWeight";
+export type ProgressionSettingKey = "commonRange" | "enabled" | "defaultSets" | "extraSets" | "addWeight" | "addReps" | "lighter" | "pace" | "useBodyWeight";
 
 /** One short line under each suggestion setting (#467, both clients): what it does, not how it is computed. */
-export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "countedSets" | "commonRange" | "pace">): string {
+export function progressionSettingDescription(key: ProgressionSettingKey, settings: Pick<ProgressionSettings, "commonRange" | "pace">): string {
   switch (key) {
     case "enabled":
       return "Kiedy dołożyć i ile";
     case "useBodyWeight":
       return "Na przykład przy podciąganiu";
-    case "countedSets":
-      return settings.countedSets === "heaviest" ? "Rozgrzewka się nie liczy" : "Rozgrzewka też się liczy";
     case "defaultSets":
       return "Zmienisz to też przy ćwiczeniu";
     case "extraSets":
       return "Gdy wynik stoi w miejscu";
     case "addWeight":
-      return "Gdy zrobisz maksimum powtórzeń w każdej serii";
+      return "Po 3 seriach z maksimum powtórzeń, bez rozgrzewki";
     case "addReps":
       return "Gdy wynik się powtarza";
     case "lighter":
       return "Po słabszym treningu albo długiej przerwie";
     case "pace":
-      return settings.pace === "sure" ? "Gdy potwierdzą to co najmniej dwa treningi" : "Czasem już po jednym dobrym treningu";
+      return settings.pace === "sure" ? "Ciężar po 3 pełnych seriach, reszta po dwóch treningach" : "Czasem już po jednym dobrym treningu";
     case "commonRange":
       return settings.commonRange ? "Jeden dla wszystkich ćwiczeń bez własnego zakresu" : "Dobrany do sprzętu, zwykle 6-8 albo 8-12";
   }

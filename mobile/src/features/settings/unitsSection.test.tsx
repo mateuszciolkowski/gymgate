@@ -36,7 +36,7 @@ it("lists an exercise in lb with all its gyms; a switch changes one of them and 
   const { home, club } = world();
   saveWeightUnit(club, "lb");
   await renderThemed(<UnitsSection />);
-  expect(screen.getByTestId("settings-machine-units")).toHaveTextContent("Funty na maszynachWiosłowanie");
+  expect(screen.getByTestId("settings-machine-units")).toHaveTextContent("Kg czy funty na maszynachFunty: Wiosłowanie");
   await fireEvent.press(screen.getByTestId("settings-machine-units"));
   expect([selected(`unit-${home}-kg`), selected(`unit-${club}-lb`)]).toEqual([true, true]);
   await fireEvent.press(screen.getByTestId(`unit-${club}-kg`));
@@ -46,11 +46,13 @@ it("lists an exercise in lb with all its gyms; a switch changes one of them and 
   expect(loadWeightUnit(home)).toBe("lb");
 });
 
-it("nothing in lb: says where to switch; the unit of statistics is kept on the device", async () => {
-  world();
+it("nothing in lb: every exercise is listed and can be switched here (#640); the unit of statistics is kept on the device", async () => {
+  const { club } = world();
   await renderThemed(<UnitsSection />);
   await fireEvent.press(screen.getByTestId("settings-machine-units"));
-  expect(screen.getByText(/Wszędzie używasz kg/)).toBeOnTheScreen();
+  expect(screen.getByText(/Maszyna pokazuje funty/)).toBeOnTheScreen();
+  await fireEvent.press(screen.getByTestId(`unit-${club}-lb`));
+  expect(loadWeightUnit(club)).toBe("lb");
   await fireEvent.press(screen.getByLabelText("Zamknij"));
   await fireEvent.press(screen.getByTestId("settings-stats-unit"));
   await fireEvent.press(screen.getByTestId("stats-unit-lb"));

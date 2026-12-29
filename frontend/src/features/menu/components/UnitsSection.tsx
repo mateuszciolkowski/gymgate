@@ -25,7 +25,7 @@ function PlaceRow({ title, place }: { title: string; place: UnitPlace }) {
   );
 }
 
-/** Settings → Trening → "Jednostki" (ADR 086): the unit of statistics, and which machines are in lb. */
+/** Settings → Trening → "Jednostki" (ADR 086): the unit of statistics, and kg or lb for each machine (ADR 135). */
 export function UnitsSection() {
   const { workouts, exercises } = useData();
   const { user } = useAuth();
@@ -54,8 +54,8 @@ export function UnitsSection() {
       <SettingsRow icon={chartIcon} label="Statystyki" desc={statsUnit === "lb" ? "Funty (lb)" : "Kilogramy (kg)"} onClick={() => setPickStats(true)} />
       <SettingsRow
         icon={machineIcon}
-        label="Funty na maszynach"
-        desc={groups.length > 0 ? groups.map((g) => g.title).join(", ") : "Wszystko w kg"}
+        label="Kg czy funty na maszynach"
+        desc={groups.some((g) => g.pounds) ? `Funty: ${groups.filter((g) => g.pounds).map((g) => g.title).join(", ")}` : "Wszystko w kg"}
         onClick={() => setOpen(groups)}
       />
       {pickStats && (
@@ -72,12 +72,11 @@ export function UnitsSection() {
         />
       )}
       {open && (
-        <Modal isOpen onClose={() => setOpen(null)} title="Funty na maszynach" subtitle="W czym wpisujesz ciężar" maxWidth="md">
-          {open.length === 0 ? (
-            <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
-              Wszędzie używasz kg. Na funty przełączysz w treningu: „Wpisz inny wynik”, potem kg → lb.
-            </p>
-          ) : (
+        <Modal isOpen onClose={() => setOpen(null)} title="Kg czy funty na maszynach" subtitle="W czym wpisujesz ciężar" maxWidth="md">
+          <p className="m-0 mb-4 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+            {open.length === 0 ? "Tu pojawią się Twoje ćwiczenia po pierwszym treningu." : "Maszyna pokazuje funty? Przełącz ją tutaj na lb. W treningu wpiszesz ciężar w funtach, a w historii zobaczysz kg."}
+          </p>
+          {open.length > 0 && (
             <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "60vh" }}>
               {open.map((g) => (
                 <section key={`${g.title}|${g.places[0]!.key}`} aria-label={g.title}>

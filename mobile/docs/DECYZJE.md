@@ -516,3 +516,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-182 (2026-12-29) Polskie nazwy pięciu ćwiczeń i cztery nowe (ADR 131).** Prośba właściciela: deska, deska bokiem, łódka na plecach, spacer farmera, martwy robak; nowe: wspinaczka w podporze, superman, krzesełko przy ścianie, zwis na drążku. Dawne, angielskie i potoczne nazwy to niewidoczne słowa wyszukiwarki, w obu klientach te same. Od siebie: nowych ćwiczeń nie ma w gotowych planach, a do czasu akceptacji zdjęć są bez zdjęć; nazwy w istniejącej bazie zmienia skrypt uruchamiany ręcznie.
 
 **D-183 (2026-12-29) Narzędzia administratora (ADR 132).** Prośba właściciela: wszystko w jednym miejscu, z własnym paskiem i menu, i zawsze widać, co się edytuje. Są tylko w PWA, więc apka się nie zmienia.
+
+**D-184 (2026-12-29) Trzy zgłoszenia ze Statystyk i ustawień (ADR 133, 134, 135).** Prośba właściciela: bez trzech pól do wyboru w Statystykach, większy ciężar domyślnie po trzech seriach u górnej granicy, zrozumiałe funty na maszynach. Od siebie: „Które serie liczyć” znika, bo rozgrzewka i tak się nie liczy, a lista kg/lb pokazuje wszystkie zrobione ćwiczenia. Oba klienty działają tak samo.

@@ -1,5 +1,5 @@
 {
-  "_doc": "ADR 086. unitPlaces({ keys, workouts, home, machines, gymNames, exerciseNames }): every exercise with a place in lb (`keys`), with all places it was done at in COMPLETED workouts with sets (a workout without a gym = home), so 'lb here, kg there' is seen at once. A machine is shared by its exercises. A key with no finished workout yet is still listed; one of a deleted machine or exercise is not.",
+  "_doc": "ADR 086, 135. unitPlaces({ keys, workouts, home, machines, gymNames, exerciseNames }): every exercise done, with all places it was done at in COMPLETED workouts with sets (a workout without a gym = home); those with a place in lb (`keys`, `pounds: true`) first. A machine is shared by its exercises. A key with no finished workout yet is still listed; one of a deleted machine or exercise is not.",
   "base": {
     "home": "home",
     "machines": [
@@ -117,7 +117,46 @@
     {
       "name": "nothing in lb",
       "keys": [],
-      "expected": []
+      "expected": [
+        {
+          "title": "Ławka",
+          "places": [
+            {
+              "key": "press@club",
+              "label": "Klub"
+            }
+          ],
+          "pounds": false
+        },
+        {
+          "title": "Uginanie",
+          "places": [
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
+        },
+        {
+          "title": "Wiosłowanie",
+          "places": [
+            {
+              "key": "row@home",
+              "label": "Dom"
+            },
+            {
+              "key": "row@club",
+              "label": "Klub"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
+        }
+      ]
     },
     {
       "name": "lb at one gym: the other gyms are listed too",
@@ -140,7 +179,28 @@
               "key": "m:m1",
               "label": "Wyciąg 1 · Klub"
             }
-          ]
+          ],
+          "pounds": true
+        },
+        {
+          "title": "Ławka",
+          "places": [
+            {
+              "key": "press@club",
+              "label": "Klub"
+            }
+          ],
+          "pounds": false
+        },
+        {
+          "title": "Uginanie",
+          "places": [
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
         }
       ]
     },
@@ -157,7 +217,8 @@
               "key": "m:m1",
               "label": "Wyciąg 1 · Klub"
             }
-          ]
+          ],
+          "pounds": true
         },
         {
           "title": "Wiosłowanie",
@@ -174,7 +235,18 @@
               "key": "m:m1",
               "label": "Wyciąg 1 · Klub"
             }
-          ]
+          ],
+          "pounds": true
+        },
+        {
+          "title": "Ławka",
+          "places": [
+            {
+              "key": "press@club",
+              "label": "Klub"
+            }
+          ],
+          "pounds": false
         }
       ]
     },
@@ -196,7 +268,8 @@
               "key": "press@club",
               "label": "Klub"
             }
-          ]
+          ],
+          "pounds": true
         },
         {
           "title": "Uginanie",
@@ -209,7 +282,26 @@
               "key": "m:m1",
               "label": "Wyciąg 1 · Klub"
             }
-          ]
+          ],
+          "pounds": true
+        },
+        {
+          "title": "Wiosłowanie",
+          "places": [
+            {
+              "key": "row@home",
+              "label": "Dom"
+            },
+            {
+              "key": "row@club",
+              "label": "Klub"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
         }
       ]
     },
@@ -219,7 +311,46 @@
         "m:gone",
         "x@home"
       ],
-      "expected": []
+      "expected": [
+        {
+          "title": "Ławka",
+          "places": [
+            {
+              "key": "press@club",
+              "label": "Klub"
+            }
+          ],
+          "pounds": false
+        },
+        {
+          "title": "Uginanie",
+          "places": [
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
+        },
+        {
+          "title": "Wiosłowanie",
+          "places": [
+            {
+              "key": "row@home",
+              "label": "Dom"
+            },
+            {
+              "key": "row@club",
+              "label": "Klub"
+            },
+            {
+              "key": "m:m1",
+              "label": "Wyciąg 1 · Klub"
+            }
+          ],
+          "pounds": false
+        }
+      ]
     },
     {
       "name": "a machine without a finished workout",
@@ -235,7 +366,8 @@
               "key": "m:m1",
               "label": "Klub"
             }
-          ]
+          ],
+          "pounds": true
         }
       ]
     }

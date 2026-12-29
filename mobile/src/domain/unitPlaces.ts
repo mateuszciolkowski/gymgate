@@ -1,5 +1,5 @@
 /**
- * Where the exercises measured in pounds are done (ADR 086), for the list in the settings. Same module as
+ * Where the exercises are done and which places are in lb (ADR 086, 135), for the list in the settings. Same module as
  * `frontend/src/utils/unitPlaces.ts`; fixture `shared/parity/unitPlaces.json`.
  */
 import { gymLabel, NO_GYM } from "./gymResults";
@@ -14,6 +14,8 @@ export interface UnitGroup {
   /** The exercise; for a machine without a finished workout, the machine. */
   title: string;
   places: UnitPlace[];
+  /** Some place is in lb. */
+  pounds: boolean;
 }
 
 interface Input {
@@ -31,7 +33,7 @@ interface Input {
   exerciseNames: Record<string, string>;
 }
 
-/** Every exercise with a place in lb, with all its gyms and machines, so "lb here, kg there" is seen at once; by name. */
+/** Every exercise done, with all its gyms and machines: those with a place in lb first, then by name. */
 export function unitPlaces({ keys, workouts, home, machines, gymNames, exerciseNames }: Input): UnitGroup[] {
   const machineById = new Map(machines.map((m) => [m.id, m]));
   const pounds = new Set(keys);
@@ -60,7 +62,7 @@ export function unitPlaces({ keys, workouts, home, machines, gymNames, exerciseN
     if (seen.has(key)) continue;
     if (key.startsWith("m:")) {
       const machine = machineById.get(key.slice(2));
-      if (machine) groups.push({ title: machine.name, places: [{ key, label: gymLabel(machine.gymId, gymNames) }] });
+      if (machine) groups.push({ title: machine.name, places: [{ key, label: gymLabel(machine.gymId, gymNames) }], pounds: true });
     } else {
       const at = key.lastIndexOf("@");
       add(key.slice(0, at), key, gymLabel(key.slice(at + 1), gymNames));
@@ -68,8 +70,7 @@ export function unitPlaces({ keys, workouts, home, machines, gymNames, exerciseN
   }
 
   for (const [exerciseId, places] of byExercise) {
-    if (![...places.keys()].some((key) => pounds.has(key))) continue;
-    groups.push({ title: exerciseNames[exerciseId]!, places: [...places].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label, "pl")) });
+    groups.push({ title: exerciseNames[exerciseId]!, places: [...places].map(([key, label]) => ({ key, label })).sort((a, b) => a.label.localeCompare(b.label, "pl")), pounds: [...places.keys()].some((key) => pounds.has(key)) });
   }
-  return groups.sort((a, b) => a.title.localeCompare(b.title, "pl"));
+  return groups.sort((a, b) => Number(b.pounds) - Number(a.pounds) || a.title.localeCompare(b.title, "pl"));
 }
