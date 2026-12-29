@@ -4,7 +4,13 @@ import { z } from "zod";
 // Without them an out-of-range value reached Postgres and came back as a 500.
 const INT4_MAX = 2_147_483_647;
 const weight = z.number().nonnegative().max(9999.99);
-const reps = z.number().int().positive().max(10_000);
+const reps = z.number().int().nonnegative().max(10_000);
+/** Seconds of a timed set (ADR 128); null / omitted = a set of repetitions. Shared with sync push. */
+export const setDuration = z.number().int().positive().max(86_400).nullish();
+/** 0 repetitions only in a timed set. */
+export const repsOrTime = (set: { repetitions?: number | undefined; durationSeconds?: number | null | undefined }) =>
+  set.repetitions !== 0 || set.durationSeconds != null;
+export const REPS_OR_TIME = { message: "Podaj powtórzenia albo czas", path: ["repetitions"] };
 const order = z.number().int().positive().max(INT4_MAX);
 
 /** Gym machine link of a workout item (#304); shared by REST and sync push. */
@@ -90,11 +96,12 @@ export const updateWorkoutItemSchema = z.object({
 const createWorkoutSetBody = z.object({
   weight,
   repetitions: reps,
+  durationSeconds: setDuration,
   setNumber: order.optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
-});
+}).refine(repsOrTime, REPS_OR_TIME);
 
 export const createWorkoutSetSchema = z.object({
   body: createWorkoutSetBody,
@@ -106,7 +113,8 @@ export const createWorkoutSetSchema = z.object({
 const updateWorkoutSetBody = z.object({
   weight: weight.optional(),
   repetitions: reps.optional(),
-});
+  durationSeconds: setDuration,
+}).refine(repsOrTime, REPS_OR_TIME);
 
 export const updateWorkoutSetSchema = z.object({
   body: updateWorkoutSetBody,

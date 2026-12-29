@@ -71,6 +71,8 @@ export const bodyWeight = z.object({
     .refine((kg) => Math.abs(kg * 10 - Math.round(kg * 10)) < 1e-9, "Waga z dokładnością do 0,1 kg")
     .nullable(),
 });
+/** One exercise the user measures in time (true) or in repetitions (false) (ADR 128). */
+export const exerciseTimed = z.object({ exerciseId: z.string().uuid(), timed: z.boolean() });
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
@@ -79,6 +81,7 @@ export const updateProfileSchema = z.object({
     defaultGymId: z.string().uuid().nullable().optional(),
     weeklyGoals: weeklyGoals.optional(),
     bodyWeight: bodyWeight.optional(),
+    exerciseTimed: exerciseTimed.optional(),
     // ADR 067: the active plan (programId of a plan with days, or a plan id); null clears it.
     activePlanKey: z.string().min(1).max(64).nullable().optional(),
   }),

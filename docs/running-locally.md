@@ -202,3 +202,5 @@ Add them to `backend/prisma/data/builtinExercises.json` or `planPrograms` in `ba
 1. `npx tsx scripts/add-builtin-content.ts` in `backend/`: a dry run that changes nothing and lists what it would do.
 2. The same with `--commit`, after a backup (`backup-guard` makes one). It rolls back when any existing row other than the built-in FBW would change.
 3. Photos separately, with the `exercise-photos` skill. Refresh the snapshot only after this, or the new exercises drop out of the file.
+
+Built-in exercises measured in time by default (`"timed": true` in the snapshot, ADR 128) are marked the same way with `npx tsx scripts/backfill-timed-exercises.ts`: a dry run, then `--commit` after a backup. It changes only that flag, and only where it is false. Refresh the snapshot only after this too, or the marks drop out of the file.

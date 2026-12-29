@@ -92,6 +92,7 @@
     "equipment": "BODYWEIGHT",
     "familyId": null,
     "compound": false,
+    "timed": true,
     "description": "Wzmacnia skośne brzucha",
     "creatorUserId": "1",
     "photos": [
@@ -1809,6 +1810,7 @@
     "equipment": "BODYWEIGHT",
     "familyId": null,
     "compound": false,
+    "timed": true,
     "description": "Podstawowe ćwiczenie izometryczne",
     "creatorUserId": "1",
     "photos": [
@@ -1892,6 +1894,7 @@
     "equipment": "FREE_WEIGHT",
     "familyId": null,
     "compound": true,
+    "timed": true,
     "description": "Chód farmera z obciążeniem",
     "creatorUserId": "1",
     "photos": [
@@ -1965,6 +1968,7 @@
     "equipment": "BODYWEIGHT",
     "familyId": null,
     "compound": false,
+    "timed": true,
     "description": "Leżenie tyłem w pozycji „łódki” z napiętym brzuchem",
     "creatorUserId": "1",
     "photos": [

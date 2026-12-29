@@ -20,6 +20,7 @@ Purpose: One row is one account. Created by registration in the `auth` module; c
 - `weeklyGoals` — the weekly workout goals over time, `[{ week, goal }]` ordered by week (ADR 022); the server merges a client's change into it by week (ADR 026); NULL when never set.
 - `activePlanKey` — the plan the user trains on now (ADR 067): a plan with days' `programId`, or a one-day plan's id; the Start screen shows its days. No foreign key (a `programId` is not a row); a deleted plan leaves a stale key, which the clients treat as none. NULL when none.
 - `bodyWeights` — the body weight log, `[{ date, kg }]` ordered by date, one entry a calendar day (ADR 038); a client changes one day at a time and the server merges it; NULL when never logged.
+- `timedExercises` — how the user measures an exercise, `{ [exerciseId]: boolean }`, true = time, false = repetitions (ADR 128); a client changes one exercise at a time and the server merges it; an exercise not in it has its default (`exercises.timed`); NULL when never changed.
 - `deletionRequestedAt` — since when the account is blocked and waits to be deleted from the admin panel (ADR 110); NULL = a normal account. A blocked person cannot sign in; restoring sets NULL. Nothing deletes the account by itself.
 
 ## Invariants
@@ -56,6 +57,7 @@ Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmienia
 - `weeklyGoals` — cele tygodniowe w czasie, `[{ week, goal }]` uporządkowane według tygodni (ADR 022); serwer scala zmianę klienta po tygodniach (ADR 026); NULL, gdy nigdy nieustawione.
 - `activePlanKey` — plan, na którym użytkownik teraz trenuje (ADR 067): `programId` planu z dniami albo id planu jednodniowego; ekran Start pokazuje jego dni. Bez klucza obcego (`programId` nie jest wierszem); usunięty plan zostawia nieaktualny klucz, który klienty traktują jak brak. NULL, gdy brak.
 - `bodyWeights` — dziennik wagi ciała, `[{ date, kg }]` uporządkowany według dat, jeden wpis na dzień kalendarzowy (ADR 038); klient zmienia jeden dzień naraz, a serwer go scala; NULL, gdy nigdy nie wpisano.
+- `timedExercises` — czym użytkownik mierzy ćwiczenie, `{ [exerciseId]: boolean }`, true = czas, false = powtórzenia (ADR 128); klient zmienia jedno ćwiczenie naraz, a serwer je scala; ćwiczenie spoza listy ma swój domyślny pomiar (`exercises.timed`); NULL, gdy nigdy nie zmieniono.
 - `deletionRequestedAt` — od kiedy konto jest zablokowane i czeka na usunięcie z panelu admina (ADR 110); NULL = zwykłe konto. Zablokowana osoba się nie zaloguje; przywrócenie ustawia NULL. Nic nie usuwa konta samo.
 
 ## Niezmienniki

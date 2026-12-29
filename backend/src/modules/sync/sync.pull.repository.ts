@@ -72,11 +72,11 @@ const itemSelect = {
 const gymMachineSelect = { id: true, gymId: true, name: true, createdAt: true, updatedAt: true } as const;
 
 const setSelect = {
-  id: true, itemId: true, setNumber: true, weight: true, repetitions: true, createdAt: true, updatedAt: true,
+  id: true, itemId: true, setNumber: true, weight: true, repetitions: true, durationSeconds: true, createdAt: true, updatedAt: true,
 } as const;
 
 const exerciseSelect = {
-  id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true, equipment: true, familyId: true, compound: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
+  id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true, equipment: true, familyId: true, compound: true, timed: true, description: true, creatorUserId: true, createdAt: true, updatedAt: true,
   photos: { select: { id: true, photoStage: true, photoUrl: true }, orderBy: { photoStage: "asc" } },
 } as const;
 
@@ -145,7 +145,7 @@ export const findGymMachines = (userId: string, ids?: string[]) =>
 export const findProfile = (userId: string) =>
   db().user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true, activePlanKey: true },
+    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true, timedExercises: true, activePlanKey: true },
   });
 
 /** One page of the initial snapshot: own workouts ordered by id, strictly after `afterId`. */

@@ -382,6 +382,7 @@ export const addSetToWorkoutItem = (
   setNumber: number,
   clientId?: string,
   stamp?: WriteStamp,
+  durationSeconds?: number,
 ) => {
   return db().workoutSet.create({
     data: {
@@ -390,6 +391,7 @@ export const addSetToWorkoutItem = (
       repetitions,
       setNumber,
       clientId: clientId ?? null,
+      ...(durationSeconds !== undefined && { durationSeconds }),
       ...stampData(stamp),
     },
   });
@@ -526,6 +528,7 @@ export const getStatsOverview = async (userId: string) => {
   };
 };
 
+/** One point a workout. Timed sets add no weight, repetitions or volume; a workout with only such sets has 0 repetitions (ADR 128). */
 export const getExerciseProgression = async (
   userId: string,
   exerciseId: string,
@@ -552,6 +555,7 @@ export const getExerciseProgression = async (
     select: {
       weight: true,
       repetitions: true,
+      durationSeconds: true,
       item: {
         select: {
           workout: {
@@ -592,7 +596,7 @@ export const getExerciseProgression = async (
 
   for (const set of sets) {
     const workoutId = set.item.workout.id;
-    const weight = Number(set.weight);
+    const weight = set.durationSeconds == null ? Number(set.weight) : 0;
     const repetitions = set.repetitions;
     const setVolume = weight * repetitions;
     const existing = byWorkout.get(workoutId);
@@ -609,7 +613,7 @@ export const getExerciseProgression = async (
     }
 
     existing.volume += setVolume;
-    if (weight > existing.maxSetWeight) {
+    if (weight > existing.maxSetWeight || (existing.repetitionsAtMaxSet === 0 && repetitions > 0)) {
       existing.maxSetWeight = weight;
       existing.repetitionsAtMaxSet = repetitions;
     }

@@ -204,7 +204,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - An added exercise gets no set. Without `orderInWorkout` it goes last. Its `previousNote` is
   the pending note of that exercise, which is deleted in the same transaction. Deleting an item of a workout
   in progress, or that workout, puts an unused `previousNote` back as pending unless a newer one exists.
-- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Nieprawidłowe dane` with
+- A set: `weight` 0–9999.99, `repetitions` 1–10,000 or, in a timed set, `durationSeconds` 1–86,400 with 0 repetitions (ADR 128), else `400 Nieprawidłowe dane` with
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
@@ -471,7 +471,7 @@ brakujący 404.
 - Dodane ćwiczenie nie dostaje serii. Bez `orderInWorkout` trafia na koniec. Jego
   `previousNote` to odłożona notatka tego ćwiczenia, usuwana w tej samej transakcji. Usunięcie ćwiczenia
   z trwającego treningu albo całego takiego treningu odkłada niewykorzystaną `previousNote` z powrotem, chyba że jest już nowsza.
-- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Nieprawidłowe dane` z
+- Seria: `weight` 0–9999,99, `repetitions` 1–10 000 albo, w serii na czas, `durationSeconds` 1–86 400 z 0 powtórzeń (ADR 128), inaczej `400 Nieprawidłowe dane` z
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.

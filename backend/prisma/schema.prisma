@@ -98,6 +98,8 @@ model Exercise {
   familyId        String?
   /// Multi-joint (true) or single-joint (false); null = derived from muscles (ADR 030)
   compound        Boolean?
+  /// Measured in time instead of repetitions by default (ADR 128); users.timedExercises overrides it per person.
+  timed           Boolean       @default(false)
   description     String?
   creatorUserId   String?
   createdAt       DateTime      @default(now())
@@ -177,6 +179,8 @@ model User {
   weeklyGoals     Json?
   // Body weight log, `[{ date: "YYYY-MM-DD", kg }]` ordered by date, one entry a day (ADR 038). Null = never logged.
   bodyWeights     Json?
+  // The user's own measure per exercise, `{ [exerciseId]: timed }` (ADR 128). Null = never changed.
+  timedExercises  Json?
   // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
   activePlanKey   String?
   /// The admin marked the account for deletion (ADR 110): signing in is refused, the data stays until the final step. NULL = a normal account.
@@ -424,7 +428,10 @@ model WorkoutSet {
   itemId      String
   setNumber   Int
   weight      Decimal  @db.Decimal(6, 2)
+  /// 0 when the set is timed.
   repetitions Int
+  /// Seconds of a timed set (ADR 128); null = a set of repetitions.
+  durationSeconds Int?
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
   clientId    String?

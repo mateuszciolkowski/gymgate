@@ -13,6 +13,7 @@ Purpose: One row is one exercise: a global one from the built-in catalogue, or o
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) or NULL when not set. Built-in exercises got it from the data migration `fill_builtin_exercise_equipment` (#304) and from the seed, only where it was NULL; Smith machine, hack squat and leg press (suwnica) are `PLATE_LOADED`. `Glute bridge` stays NULL (ambiguous).
 - `familyId` — optional text; exercises with the same value are versions of one movement on other equipment. Set by the admin as data.
 - `compound` — boolean or NULL: multi-joint (`true`) or single-joint (`false`), sets the default rep range (ADR 030); NULL = derived from the muscles.
+- `timed` — boolean, default false: measured in time instead of repetitions, unless the user chose otherwise in `users.timedExercises` (ADR 128). Set by the local seed or by hand with `scripts/backfill-timed-exercises.ts`.
 - `description` — optional free text.
 - `creatorUserId` — owner (`users.id`); NULL or the legacy id `"1"` means a global exercise, visible to everyone. An admin can clear it on a user's exercise, which makes it global with its history kept (ADR 122). A double can be merged into another exercise, which deletes its row (ADR 123, `exercise_merges`).
 - `createdAt` — when the row was created.
@@ -47,6 +48,7 @@ Cel: Jeden wiersz to jedno ćwiczenie: globalne z wbudowanego katalogu albo utwo
 - `equipment` — `Equipment` (`FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT`) albo NULL, gdy nieustawiony. Ćwiczenia wbudowane dostały go z migracji danych `fill_builtin_exercise_equipment` (#304) i z seeda, tylko tam, gdzie był NULL; maszyna Smitha, hack squat i suwnica to `PLATE_LOADED`. `Glute bridge` zostaje NULL (niejednoznaczne).
 - `familyId` — opcjonalny tekst; ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie. Ustawia admin jako dane.
 - `compound` — boolean albo NULL: ćwiczenie wielostawowe (`true`) albo izolowane (`false`), ustala domyślny zakres powtórzeń (ADR 030); NULL = wyliczane z mięśni.
+- `timed` — boolean, domyślnie false: mierzone czasem zamiast powtórzeniami, chyba że użytkownik wybrał inaczej w `users.timedExercises` (ADR 128). Ustawia lokalny seed albo ręcznie `scripts/backfill-timed-exercises.ts`.
 - `description` — opcjonalny dowolny opis.
 - `creatorUserId` — właściciel (`users.id`); NULL albo historyczne id `"1"` oznacza ćwiczenie globalne, widoczne dla wszystkich. Admin może je wyczyścić w ćwiczeniu użytkownika, a wtedy staje się ono globalne i zachowuje historię (ADR 122). Duplikat można scalić z innym ćwiczeniem, co usuwa jego wiersz (ADR 123, `exercise_merges`).
 - `createdAt` — kiedy wiersz został utworzony.
