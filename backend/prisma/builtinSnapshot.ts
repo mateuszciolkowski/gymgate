@@ -21,6 +21,8 @@ export type SnapshotExercise = {
   equipment: string | null;
   familyId: string | null;
   compound: boolean | null;
+  /** Measured in time by default (ADR 128); written to the file only when true. */
+  timed?: boolean;
   description: string | null;
   creatorUserId: string | null;
   photos: SnapshotPhoto[];
@@ -49,6 +51,7 @@ export function snapshotFromRows(rows: ExerciseRow[]): SnapshotExercise[] {
       equipment: r.equipment ?? null,
       familyId: r.familyId ?? null,
       compound: r.compound ?? null,
+      ...(r.timed && { timed: true }),
       description: r.description ?? null,
       creatorUserId: r.creatorUserId,
       photos: (r.photos ?? [])

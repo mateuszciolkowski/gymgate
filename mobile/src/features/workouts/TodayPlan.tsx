@@ -1,11 +1,13 @@
 import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { exercisesWord } from "@/domain/formatters";
+import { exercisesWord, fmtDuration } from "@/domain/formatters";
 import { bodyPartLabel } from "@/domain/muscles";
 import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/domain/planDays";
 import { planMuscles } from "@/domain/planList";
+import { daySeconds, userPace } from "@/domain/planTime";
 import type { Workout, WorkoutPlan } from "@/domain/types";
-import { trainedToday } from "@/domain/workoutDates";
+import { mainWorkouts, trainedToday } from "@/domain/workoutDates";
+import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { cardShape, fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, Icon, tourTarget } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
@@ -21,6 +23,8 @@ interface Props {
 }
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+/** The small line may wrap on a narrow phone, but only between its parts. */
+const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
 
 /**
  * The active plan as a start (ADR 076, PWA TodayPlan), the same on Start and in "Nowy trening": the day whose turn it is
@@ -34,18 +38,25 @@ export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onS
   const today = days.find((d) => d.id === todayId);
   const others = days.filter((d) => d !== today);
   const lastDone = today ? lastDoneDate(today.id, workouts) : null;
+  const pace = useMemo(() => userPace(workouts), [workouts]);
+  const seconds = today ? daySeconds(today.items, loadProgressionSettings(), pace) : 0;
   const parts = today ? planMuscles(today, 4) : [];
   return (
     <View style={styles.root}>
       {today ? (
         <View testID="today-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.a1 }]}>
           <View>
-            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(workouts) ? "Następny" : "Dziś"}</Text>
+            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</Text>
             <Text numberOfLines={2} style={[styles.title, display(800, true), { color: c.text }]}>
               {dayTitle(today)}
             </Text>
             <Text style={[styles.meta, tabularNums, { color: c.textMuted }]}>
-              {[group.programId === null ? null : group.name, `${today.items.length} ${exercisesWord(today.items.length)}`, lastDone && `ostatnio ${dayMonth(lastDone)}`].filter(Boolean).join(" · ")}
+              {[
+                group.programId === null ? null : group.name,
+                unbroken(`${today.items.length} ${exercisesWord(today.items.length)}`),
+                seconds > 0 && unbroken(`ok. ${fmtDuration(seconds)}`),
+                lastDone && unbroken(`ostatnio ${dayMonth(lastDone)}`),
+              ].filter(Boolean).join(" · ")}
             </Text>
             {parts.length > 0 ? (
               <View style={styles.tags}>

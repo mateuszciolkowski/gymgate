@@ -83,7 +83,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("saves an own range", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSetTimed={() => {}} onSave={onSave} onClose={() => {}} />);
     expect(screen.getByText(/Domyślnie: 3 serie × 6-8 powt\./)).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "4" } });
     fireEvent.change(screen.getByLabelText("Do (powt.)"), { target: { value: "6" } });
@@ -93,7 +93,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("the default range, typed or by the button, clears the own one", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={4} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={4} fallbackSets={3} suggests onSetTimed={() => {}} onSave={onSave} onClose={() => {}} />);
     fireEvent.click(screen.getByRole("button", { name: "Domyślny" }));
     expect(onSave).toHaveBeenLastCalledWith(null, null, true);
     fireEvent.click(screen.getByLabelText("Mniej serii"));
@@ -105,7 +105,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("saves an own number of sets (#304)", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSetTimed={() => {}} onSave={onSave} onClose={() => {}} />);
     fireEvent.click(screen.getByLabelText("Więcej serii"));
     expect(screen.getByTestId("rep-range-sets").textContent).toContain("4 serie");
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
@@ -114,7 +114,7 @@ describe("RepRangeModal (#137)", () => {
 
   it("refuses a range whose bottom is above the top", () => {
     const onSave = vi.fn();
-    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSave={onSave} onClose={() => {}} />);
+    render(<RepRangeModal initial={fallback} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSetTimed={() => {}} onSave={onSave} onClose={() => {}} />);
     fireEvent.change(screen.getByLabelText("Od (powt.)"), { target: { value: "12" } });
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(screen.getByRole("alert").textContent).toMatch(/dolna granica nie większa niż górna/);
@@ -123,12 +123,24 @@ describe("RepRangeModal (#137)", () => {
 
   it("switches suggestions off for one exercise; not asked when they are off everywhere (ADR 114)", () => {
     const onSave = vi.fn();
-    const props = { initial: fallback, fallback, initialSets: 3, fallbackSets: 3, onSave, onClose: () => {} };
+    const props = { initial: fallback, fallback, initialSets: 3, fallbackSets: 3, onSetTimed: () => {}, onSave, onClose: () => {} };
     const { rerender } = render(<RepRangeModal {...props} suggests />);
     fireEvent.click(screen.getByRole("switch", { name: "Podpowiedzi przy tym ćwiczeniu" }));
     fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
     expect(onSave).toHaveBeenCalledWith(null, null, false);
     rerender(<RepRangeModal {...props} suggests={null} />);
     expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("switches the exercise to time: no range and no suggestions, the stored range stays (#591)", () => {
+    const [onSave, onSetTimed] = [vi.fn(), vi.fn()];
+    render(<RepRangeModal initial={{ repMin: 4, repMax: 6 }} fallback={fallback} initialSets={3} fallbackSets={3} suggests onSetTimed={onSetTimed} onSave={onSave} onClose={() => {}} />);
+    fireEvent.click(screen.getByRole("button", { name: "Czas" }));
+    expect(screen.getByText("Domyślnie: 3 serie")).toBeTruthy();
+    expect(screen.queryByLabelText("Od (powt.)")).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    expect(onSetTimed).toHaveBeenCalledWith(true);
+    expect(onSave).toHaveBeenCalledWith({ repMin: 4, repMax: 6 }, null, true);
   });
 });

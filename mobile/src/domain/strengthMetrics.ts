@@ -1,4 +1,6 @@
-/** Estimated 1RM and per-session strength series. Same rules as frontend/src/utils/strengthMetrics.ts (parity fixture shared/parity/strengthMetrics.json). */
+/** Estimated 1RM and per-session strength series; timed sets (ADR 128) are left out. Same rules as frontend/src/utils/strengthMetrics.ts (parity fixture shared/parity/strengthMetrics.json). */
+import { repSets } from "./timedSets";
+
 export type StrengthMetric = "weight" | "e1rm";
 
 export interface SessionPoint {
@@ -12,7 +14,7 @@ interface MetricsWorkout {
   status: string;
   workoutDate: string;
   createdAt: string;
-  items: Array<{ exerciseId: string; sets: Array<{ weight: string | number; repetitions: number }> }>;
+  items: Array<{ exerciseId: string; sets: Array<{ weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
 }
 
 const round = (x: number, decimals: number) => Math.round(x * 10 ** decimals) / 10 ** decimals;
@@ -36,7 +38,7 @@ export function sessionSeries(workouts: MetricsWorkout[], exerciseId: string, me
     .filter((w) => w.status === "COMPLETED")
     .sort((a, b) => time(a.workoutDate) - time(b.workoutDate) || time(a.createdAt) - time(b.createdAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   for (const w of ordered) {
-    const sets = w.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => i.sets);
+    const sets = w.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => repSets(i.sets));
     if (sets.length === 0) continue;
     const body = metric === "e1rm" && bodyKgOn ? bodyKgOn(w.workoutDate) : 0;
     if (body === null) continue;
@@ -66,7 +68,7 @@ export function bodyweightRecord(workouts: MetricsWorkout[], exerciseId: string)
     if (w.status !== "COMPLETED") continue;
     for (const i of w.items) {
       if (i.exerciseId !== exerciseId) continue;
-      for (const s of i.sets) {
+      for (const s of repSets(i.sets)) {
         const weight = Number(s.weight);
         if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
       }

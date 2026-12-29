@@ -5,14 +5,14 @@ import { localDayString } from "./workoutDates";
 
 /** Separator and header Excel in Polish opens without an import dialog (comma is the decimal mark there). */
 export const CSV_SEPARATOR = ";";
-export const CSV_HEADER = ["Data", "Trening", "Ćwiczenie", "Seria", "Ciężar (kg)", "Powtórzenia", "Notatki ćwiczenia", "Notatki treningu"];
+export const CSV_HEADER = ["Data", "Trening", "Ćwiczenie", "Seria", "Ciężar (kg)", "Powtórzenia", "Notatki ćwiczenia", "Notatki treningu", "Czas (s)"];
 
 interface CsvWorkout {
   workoutDate: string;
   status: string;
   workoutName?: string | null;
   workoutNotes?: string | null;
-  items: Array<{ notes?: string | null; exercise: { name: string }; sets: Array<{ setNumber: number; weight: string; repetitions: number }> }>;
+  items: Array<{ notes?: string | null; exercise: { name: string }; sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null }> }>;
 }
 
 /**
@@ -27,7 +27,8 @@ const cell = (value: string | number | null | undefined): string => {
 
 /**
  * CSV of the finished workouts (#210), oldest first: one row per set, an exercise without sets gets one row with
- * empty set columns, a workout without exercises one row with the workout only. Weights use the decimal comma.
+ * empty set columns, a workout without exercises one row with the workout only. Weights use the decimal comma. A timed set (ADR 128)
+ * has its seconds in the last column and no repetitions.
  */
 export function workoutsCsv(workouts: CsvWorkout[], timeZone?: string): string {
   const rows: Array<Array<string | number | null | undefined>> = [CSV_HEADER];
@@ -35,12 +36,12 @@ export function workoutsCsv(workouts: CsvWorkout[], timeZone?: string): string {
   for (const w of done) {
     const day = localDayString(new Date(w.workoutDate), timeZone);
     const name = w.workoutName || "Trening";
-    if (w.items.length === 0) rows.push([day, name, "", "", "", "", "", w.workoutNotes]);
+    if (w.items.length === 0) rows.push([day, name, "", "", "", "", "", w.workoutNotes, ""]);
     for (const item of w.items) {
       const base = [day, name, item.exercise.name];
-      if (item.sets.length === 0) rows.push([...base, "", "", "", item.notes, w.workoutNotes]);
+      if (item.sets.length === 0) rows.push([...base, "", "", "", item.notes, w.workoutNotes, ""]);
       // Numbered by place: the stored number has gaps after a deleted set.
-      for (const [i, s] of [...item.sets].sort((a, b) => a.setNumber - b.setNumber).entries()) rows.push([...base, i + 1, formatNumber(s.weight), s.repetitions, item.notes, w.workoutNotes]);
+      for (const [i, s] of [...item.sets].sort((a, b) => a.setNumber - b.setNumber).entries()) rows.push([...base, i + 1, formatNumber(s.weight), s.durationSeconds == null ? s.repetitions : "", item.notes, w.workoutNotes, s.durationSeconds]);
     }
   }
   return rows.map((r) => r.map(cell).join(CSV_SEPARATOR)).join("\r\n") + "\r\n";

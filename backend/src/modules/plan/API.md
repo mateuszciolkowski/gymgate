@@ -42,6 +42,7 @@ interface WorkoutPlan {
   dayName: string | null      // the day's own name ("Trening A", "Nogi")
   dayOrder: number | null     // 0-based order of the day in its plan
   dayOptional: boolean        // an extra day (ADR 070): outside the rotation, never recommended
+  outsideGoal: boolean        // ADR 125; since ADR 130 it changes nothing; the same on every day of a plan with days
   items: WorkoutPlanItem[]   // sorted by orderInPlan asc
   createdAt: string
   updatedAt: string
@@ -88,6 +89,7 @@ Creates a plan belonging to the current user.
   dayName?: string | null       // 1-40 chars
   dayOrder?: number | null      // 0-50
   dayOptional?: boolean         // an extra day (ADR 070); omitted keeps the stored value (false on create)
+  outsideGoal?: boolean         // ADR 125; omitted = false; a day joining a plan with days always takes the plan's value
 }
 ```
 
@@ -120,6 +122,7 @@ Updates a plan. Owner only.
   dayName?: string | null
   dayOrder?: number | null
   dayOptional?: boolean
+  outsideGoal?: boolean         // ADR 125; written to every day of the plan; workouts already started keep theirs
 }
 ```
 
@@ -144,7 +147,7 @@ Deletes a plan (cascades `WorkoutPlanItem`). Related `Workout.workoutPlanId` is 
 Creates a private copy of a visible plan (built-in, own, or another user's public).
 Copy name: `<original> (kopia)` or `<original> (kopia N)` on conflict.
 
-**Body (optional, #402):** `{ name?: string, programId?: string, programName?: string | null }` — `name` 3-100 chars, trimmed; the copy gets this name ("Dodaj do moich planów" from a built-in plan, ADR 058, ADR 065). A plan with days is copied day by day: the client sends one request per day with the same new `programId` (a group key of 1-64 chars; clients send a UUID) and `programName`; each copy keeps its source's `dayName` and `dayOrder`. Without `programId` the copy has no day fields.
+**Body (optional, #402):** `{ name?: string, programId?: string, programName?: string | null, outsideGoal?: boolean }` — `name` 3-100 chars, trimmed; the copy gets this name ("Dodaj do moich planów" from a built-in plan, ADR 058, ADR 065). A plan with days is copied day by day: the client sends one request per day with the same new `programId` (a group key of 1-64 chars; clients send a UUID) and `programName`; each copy keeps its source's `dayName` and `dayOrder`. Without `programId` the copy has no day fields. `outsideGoal` (ADR 125) omitted: the source's value.
 
 **Response (201):** `{ success: true, data: WorkoutPlan }` — `isPublic=false`, `creatorUserId=<userId>`.
 

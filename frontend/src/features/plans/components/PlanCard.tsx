@@ -4,7 +4,7 @@ import { mainParts, planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, programVersion, recommendedDayId, type PlanGroup } from "@/utils/planDays";
-import { trainedToday } from "@/utils/workoutDates";
+import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
 import { isFavoriteGroup, programLastDone } from "@/utils/planShelf";
 import { AUDIENCE_LABEL } from "@/utils/planTabs";
 import { familyDays, planWho, whoVariants, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
@@ -275,7 +275,7 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
                   {!mine ? (
                     canEdit && <PlanMenu title={d.name} actions={rowActions(d)} onNewVersion={() => onNewVersion(d)} />
                   ) : d === today ? (
-                    programId && <span className="px-2 text-[13px] font-bold shrink-0" style={{ color: "var(--gg-a2)" }}>{trainedToday(workouts) ? "Następny" : "Dziś"}</span>
+                    programId && <span className="px-2 text-[13px] font-bold shrink-0" style={{ color: "var(--gg-a2)" }}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</span>
                   ) : (
                     <button
                       type="button"

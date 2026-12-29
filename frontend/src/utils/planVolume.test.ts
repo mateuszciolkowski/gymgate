@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayMinutes, lateCompound, plannedSets, planVolume, secondsPerSet } from "./planVolume";
+import { lateCompound, plannedSets, planVolume } from "./planVolume";
 
 const bench = { id: "bench", muscleGroups: ["CHEST", "TRICEPS"], primaryMuscles: ["CHEST"], muscles: ["CHEST", "TRICEPS_LONG"], compound: true };
 const fly = { id: "fly", muscleGroups: ["CHEST"], primaryMuscles: ["CHEST"], muscles: ["CHEST"], compound: false };
@@ -19,26 +19,6 @@ describe("planVolume", () => {
     const rows = planVolume([[curl]], targets);
     expect(row(rows, "CALVES")).toEqual({ part: "CALVES", sets: 0, days: 0 });
     expect(row(rows, "NECK")).toBeUndefined();
-  });
-});
-
-describe("time of a day", () => {
-  const w = (seconds: number, sets: number, day = 1) =>
-    ({ status: "COMPLETED", workoutDate: `2026-12-0${day}`, durationSeconds: seconds, items: [{ sets: Array(sets).fill({}) }] }) as never;
-
-  it("is 3 minutes a set until three workouts tell the user's pace", () => {
-    expect(secondsPerSet([w(1200, 10), w(1200, 10)])).toBe(180);
-    expect(secondsPerSet([w(1200, 10), w(1500, 10), w(2000, 10)])).toBe(150);
-  });
-
-  it("ignores a workout left open for hours", () => {
-    expect(secondsPerSet([w(1200, 10), w(1200, 10), w(90000, 10)])).toBe(180);
-  });
-
-  it("rounds to 5 minutes", () => {
-    expect(dayMinutes(20, 180)).toBe(60);
-    expect(dayMinutes(0, 180)).toBe(0);
-    expect(dayMinutes(1, 60)).toBe(5);
   });
 });
 

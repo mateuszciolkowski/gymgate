@@ -1,6 +1,6 @@
 import { eq, max } from "drizzle-orm";
 import { normalizeWeight } from "../../domain/weight";
-import { validateReps, validateSet, validateWeight } from "../../domain/validation";
+import { validateReps, validateSeconds, validateSet, validateWeight } from "../../domain/validation";
 import { workoutSets } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { emit, NotFoundLocalError } from "./common";
@@ -8,9 +8,17 @@ import { requireItem } from "./items";
 
 type SetRow = typeof workoutSets.$inferSelect;
 
-/** Set number = max + 1 on this device (D-33). Weight is stored and sent as canonical decimal text. */
-export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number }): SetRow {
-  validateSet(input.weight, input.repetitions);
+/**
+ * Set number = max + 1 on this device (D-33). Weight is stored and sent as canonical decimal text. With `durationSeconds`
+ * it is a timed set and has 0 repetitions (ADR 128).
+ */
+export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number; durationSeconds?: number }): SetRow {
+  const seconds = input.durationSeconds;
+  if (seconds === undefined) validateSet(input.weight, input.repetitions);
+  else {
+    validateWeight(input.weight);
+    validateSeconds(seconds);
+  }
   return act(ctx, (tx, at) => {
     requireItem(tx, itemId);
     const maxNo = tx.select({ m: max(workoutSets.setNumber) }).from(workoutSets).where(eq(workoutSets.itemId, itemId)).get()?.m ?? 0;
@@ -19,7 +27,8 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       itemId,
       setNumber: maxNo + 1,
       weight: normalizeWeight(input.weight),
-      repetitions: input.repetitions,
+      repetitions: seconds === undefined ? input.repetitions : 0,
+      durationSeconds: seconds ?? null,
       createdAt: at,
       updatedAt: at,
     };
@@ -30,19 +39,22 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       setNumber: row.setNumber,
       weight: row.weight,
       repetitions: row.repetitions,
+      ...(seconds !== undefined && { durationSeconds: seconds }),
     });
     return row;
   });
 }
 
-export function updateSet(ctx: Ctx, id: string, patch: { weight?: string | number; repetitions?: number }): void {
+export function updateSet(ctx: Ctx, id: string, patch: { weight?: string | number; repetitions?: number; durationSeconds?: number }): void {
   act(ctx, (tx, at) => {
     requireSet(tx, id);
     if (patch.weight !== undefined) validateWeight(patch.weight);
     if (patch.repetitions !== undefined) validateReps(patch.repetitions);
+    if (patch.durationSeconds !== undefined) validateSeconds(patch.durationSeconds);
     const fields = {
       ...(patch.weight !== undefined && { weight: normalizeWeight(patch.weight) }),
       ...(patch.repetitions !== undefined && { repetitions: patch.repetitions }),
+      ...(patch.durationSeconds !== undefined && { durationSeconds: patch.durationSeconds }),
     };
     tx.update(workoutSets).set({ ...fields, updatedAt: at }).where(eq(workoutSets.id, id)).run();
     emit(ctx, tx, at, "set.update", "set", id, { id, ...fields });

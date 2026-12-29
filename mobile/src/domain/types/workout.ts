@@ -28,7 +28,10 @@ export interface WorkoutSet {
   itemId: string;
   setNumber: number;
   weight: string; // Decimal from backend comes as string
+  /** 0 in a timed set. */
   repetitions: number;
+  /** Seconds of a timed set (ADR 128); null or missing = repetitions. */
+  durationSeconds?: number | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -58,6 +61,8 @@ export interface WorkoutItem {
     muscles?: string[];
     primaryMuscles?: string[];
     compound?: boolean | null;
+    /** Measured in time by this person (ADR 128). */
+    timed?: boolean;
     equipment?: string | null;
     description?: string | null;
     photos?: Array<{
@@ -150,6 +155,8 @@ export interface WorkoutPlanItem {
     primaryMuscleGroups?: string[];
     muscles?: string[];
     primaryMuscles?: string[];
+    /** Stored kind (ADR 030), for the time of a day; missing on server plan rows. */
+    compound?: boolean | null;
   };
 }
 

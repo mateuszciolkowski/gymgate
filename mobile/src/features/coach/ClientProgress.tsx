@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { fmtListDate, fmtDuration, workoutsWord } from "@/domain/formatters";
 import { MUSCLE_PERIODS, recentMuscleLoad } from "@/domain/muscleLoad";
-import { foldSets } from "@/domain/sessionTimeline";
+import { foldSets, shownSet } from "@/domain/sessionTimeline";
 import type { Workout } from "@/domain/types";
 import { weeklyMuscleSets } from "@/domain/weeklyCharts";
 import { weeklyHistory } from "@/domain/weeklyStreak";
@@ -131,7 +131,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
                             <View key={item.id} style={styles.item}>
                               <Note tone="textSub">{item.exercise.name}</Note>
                               <Text style={[styles.sets, tabularNums, { color: c.text }]}>
-                                {foldSets(item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions })), unit) || "bez serii"}
+                                {foldSets(item.sets.map(shownSet), unit) || "bez serii"}
                               </Text>
                             </View>
                           ))

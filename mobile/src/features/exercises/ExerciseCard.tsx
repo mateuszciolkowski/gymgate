@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { getAllStats, ExerciseRow } from "@/db/repositories";
 import { mainPartLabels } from "@/domain/exerciseFilter";
 import { exerciseResult } from "@/domain/exerciseResult";
+import { timedResult, timeText, type TimedStats } from "@/domain/timedSets";
 import { equipmentLabel } from "@/domain/muscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { cardShape, groupedRow, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
@@ -67,12 +68,15 @@ function OwnIcon({ exercise }: { exercise: ExerciseRow }) {
 export const ExerciseLine = memo(function ExerciseLine({
   exercise: e,
   stats,
+  times,
   first,
   last,
   onSelect,
 }: {
   exercise: ExerciseRow;
   stats?: Stats;
+  /** Results in time (ADR 128), shown in place of `stats`. */
+  times?: TimedStats;
   /** Place in its section's card. */
   first: boolean;
   last: boolean;
@@ -81,7 +85,7 @@ export const ExerciseLine = memo(function ExerciseLine({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const unit = useStatsUnit();
-  const result = stats && exerciseResult(stats, unit);
+  const result = times ? timedResult(times, unit) : stats?.lastReps ? exerciseResult(stats, unit) : undefined;
   const about = [mainPartLabels(e).join(", "), e.equipment && equipmentLabel(e.equipment)].filter(Boolean).join(" · ");
   const record = result?.record ? (result.isRecord ? "to Twój rekord" : result.record) : null;
   return (
@@ -125,11 +129,13 @@ export const ExerciseLine = memo(function ExerciseLine({
 export const Card = memo(function Card({
   exercise: e,
   stats,
+  times,
   summary,
   onSelect,
 }: {
   exercise: ExerciseRow;
   stats?: Stats;
+  times?: TimedStats;
   /** What was logged in the last workout ("60 kg × 8 × 3", #340); shown in place of the stats line. */
   summary?: string;
   onSelect?: (id: string) => void;
@@ -171,19 +177,19 @@ export const Card = memo(function Card({
         <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
           <Text style={[styles.statText, styles.statValue, tabularNums, { color: c.text }]}>{summary}</Text>
         </View>
-      ) : stats ? (
+      ) : times || stats?.lastReps ? (
         <View style={[styles.stats, { backgroundColor: c.surface2, borderColor: c.border }]}>
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Ostatnio:{" "}
             <Text style={[styles.statValue, { color: c.text }]}>
-              {weightText(stats.lastWeight, unit)} × {stats.lastReps}
+              {times ? timeText(times.last, unit) : `${weightText(stats!.lastWeight, unit)} × ${stats!.lastReps}`}
             </Text>
           </Text>
           <View style={[styles.statDivider, { backgroundColor: c.border }]} />
           <Text style={[styles.statText, tabularNums, { color: c.textMuted }]}>
             Rekord:{" "}
             <Text style={[styles.statValue, { color: c.a2 }]}>
-              {weightText(stats.maxWeight, unit)} × {stats.maxWeightReps}
+              {times ? timeText(times.best, unit) : `${weightText(stats!.maxWeight, unit)} × ${stats!.maxWeightReps}`}
             </Text>
           </Text>
         </View>

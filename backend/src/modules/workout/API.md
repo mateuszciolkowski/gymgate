@@ -20,6 +20,7 @@ Base URL: `/api/workouts`
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
   "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046); the id of a built-in `- vN` plan merged by #338 links to the merged plan and its version N
+  "outsideGoal": true, // optional (ADR 125); since ADR 130 it changes nothing, every workout counts; omitted = the plan's value, false without a plan
   "clientId": "temp_workout_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
   "startedAt": "2025-12-30T10:00:00Z" // optional: real start of a workout begun offline, stored as createdAt; a future time becomes now, one older than 30 days is ignored
 }
@@ -125,6 +126,7 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
   "status": "COMPLETED", // DRAFT or COMPLETED
   "workoutName": "Updated name",
   "workoutNotes": "New notes",
+  "outsideGoal": false, // optional (ADR 125): omitted = unchanged
   "workoutDate": "2026-03-01" // full ISO timestamp OR date-only YYYY-MM-DD (stored as midnight UTC)
 }
 ```
@@ -236,6 +238,7 @@ Every field is optional; a field not sent is left unchanged. The response is the
 {
   "weight": 80.5,
   "repetitions": 10,
+  "durationSeconds": 45, // optional: a timed set (ADR 128); repetitions are then stored as 0
   "setNumber": 2, // optional, auto-increments
   "clientId": "temp_set_1700000000000" // optional, max 64 chars — see "Idempotency (clientId)" below
 }
@@ -257,7 +260,8 @@ Every field is optional; a field not sent is left unchanged. The response is the
 **Validation rules:**
 
 - `weight` (optional): number `>= 0`
-- `repetitions` (optional): positive integer
+- `repetitions` (optional): positive integer; `0` only together with `durationSeconds`
+- `durationSeconds` (optional): 1–86400, makes the set a timed one (`repetitions` 0, ADR 128). `repetitions` sent without it turn a timed set into a set of repetitions
 
 **Errors:** `404` when the set does not exist; `403` when it belongs to another user. Permissions are checked before any write, so a foreign set is never touched (its `updatedAt` is not bumped).
 
@@ -366,7 +370,7 @@ All values are calculated only from workouts with status `COMPLETED`.
 - `from` (optional): ISO datetime lower bound
 - `to` (optional): ISO datetime upper bound
 
-`repetitionsAtMaxSet` (and `maxWeightReps` in stats) come from the first set with the max weight in a workout, ordered by `setNumber`, then `createdAt`, then `id`; ties on weight are therefore deterministic.
+`repetitionsAtMaxSet` (and `maxWeightReps` in stats) come from the first set with the max weight in a workout, ordered by `setNumber`, then `createdAt`, then `id`; ties on weight are therefore deterministic. Timed sets (ADR 128) are left out here and add no weight to the stats; their workouts still count in `totalWorkouts` and `lastWorkoutDate`.
 
 **Response:**
 
@@ -491,7 +495,7 @@ The frontend offline-sync queue (`syncManager.ts`) generates the id used here fr
 
 - Every write endpoint runs in **one transaction holding the user-row lock** (the same unit of work as a sync push operation). A failure rolls the whole change back, including the stats rebuild, pending notes and the active-workout pointer; concurrent writes of one account are serialized.
 - The request body is the **parsed** Zod result: unknown keys are dropped.
-- Numeric limits (same as sync push): `weight` 0–9999.99, `repetitions` 1–10000, `durationSeconds`, `orderInWorkout` and `setNumber` within INT4. Out of range → `400`.
+- Numeric limits (same as sync push): `weight` 0–9999.99, `repetitions` 1–10000 (0 only in a timed set, whose `durationSeconds` is 1–86400), `durationSeconds` of a workout, `orderInWorkout` and `setNumber` within INT4. Out of range → `400`.
 - Database errors caused by the request map to 4xx: missing record `404`, missing related record (e.g. unknown `exerciseId`) `400`, unique conflict `409`.
 - Completing a workout clears the active-workout pointer only if it points at that workout; editing an already completed workout never touches it.
 

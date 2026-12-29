@@ -970,3 +970,18 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] DY8 Ekran nie gaśnie w treningu w toku: `useScreenAwake` z testem (oba)
 - [~] DY9 Kopia gotowego planu „FBW 2 dni”: `planFamilies.json`, `planTailor.json`, `startFromPlan.test.ts` (oba)
 - [~] DY10 Ciekawostka z podniesionymi kilogramami na Starcie: `liftedKg.json` (`fact`), `LiftedFact.test.tsx` (oba)
+- [~] DY12 Szacowany czas dzisiejszego treningu na Starcie i w „Trenuj” oraz pojedynczego ćwiczenia w jego szczegółach: `planTime.json`, `HomeScreen.test.tsx`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx` (apka)
+- [~] DY13 (#607, ADR 127) Czas treningu ze stoperem otwiera timer: 1, 2, 3, 4 min od razu albo „Własny czas”; pastylka „Timer 4:32 ✕” nad dolnym paskiem, na końcu wibracja (w PWA też dźwięk) i „Koniec czasu”; działa obok przerwy i przy wyłączonej, wraca po zamknięciu aplikacji, kończy się z treningiem — fixture `restTimer.json`, `CustomTimer.test.tsx` w obu klientach
+
+## DZ. Luźny trening obok planu (#611, ADR 129, ADR 130, D-181)
+
+- [~] DZ1 Każdy ukończony trening liczy się do celu i serii; „poza celem” usunięte (ADR 130): `weeklyStreak.json`, `summaryStats.json`, `historyFilter.json` (oba)
+- [~] DZ3 „Inne treningi” w „Trenuj”: `planShelf.json`, `WorkoutFormModal.test.tsx`, `newWorkoutSheet.test.tsx`
+- [~] DZ4 Karta „Luźny trening” na Starcie z innymi własnymi planami, także po dzisiejszym treningu; trening z innego planu nie chowa głównego (ADR 130): `planShelf.json`, `workoutDates.json`, `HomeScreen.test.tsx` (oba)
+
+## EA. Ćwiczenia na czas (#591, ADR 128, D-180)
+
+- [~] EA1 Seria na czas we wszystkich wyliczeniach: rekord, wykres, poprzednie serie, historia, podsumowanie, obrazek, CSV, trener, szacowany czas: `timedSets.json`, `StatsExerciseDetailScreen.test.tsx` (PWA), `stats.test.tsx`, `trainedExercises.test.ts` (apka)
+- [~] EA2 Własny wybór „czas albo powtórzenia” dla ćwiczenia, ten sam na każdym urządzeniu: `timedSets.json` (oba), `timedSets.test.ts` (apka)
+- [~] EA3 „Licz czas” w treningu otwiera cel (ostatni czas albo 0:30), „Start” liczy w górę: pasek ze znakiem celu, sygnał, „+0:10”, „Stop” zapisuje wytrzymany czas; cel i licznik wracają po zamknięciu aplikacji; bez „0 kg” przy czasie; „Wpisz czas” i edycja serii: `setCount.json`, `TimedSet.test.tsx` (PWA), `timedSet.test.tsx` (apka)
+- [~] EA4 Przełącznik „Powtórzenia / Czas” w menu ćwiczenia w treningu i w ustawieniach ćwiczenia: `ProgressionSettingsModal.test.tsx` (PWA), `progression.test.tsx`, `timedSet.test.tsx` (apka)

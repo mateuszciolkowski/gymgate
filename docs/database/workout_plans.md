@@ -16,6 +16,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 - `dayName` — the day's own name ("Trening A"); NULL on a one-day plan.
 - `dayOrder` — 0-based order of the day in its plan; NULL on a one-day plan.
 - `dayOptional` — an extra day (ADR 070): outside the rotation, never recommended on Start; default false.
+- `outsideGoal` — not used since ADR 130 (every workout counts towards the week); it came with ADR 125 and stays so that nothing is dropped; default false.
 - `createdAt` — when the row was created.
 - `updatedAt` — when the row was last changed; set by Prisma.
 
@@ -72,6 +73,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 - `dayName` — własna nazwa dnia („Trening A”); NULL w planie jednodniowym.
 - `dayOrder` — kolejność dnia w planie, od 0; NULL w planie jednodniowym.
 - `dayOptional` — dzień dodatkowy (ADR 070): poza kolejką, nigdy nie jest zalecany na Starcie; domyślnie false.
+- `outsideGoal` — nieużywane od ADR 130 (każdy trening liczy się do tygodnia); przyszło z ADR 125 i zostaje, żeby niczego nie usuwać; domyślnie false.
 - `createdAt` — kiedy wiersz został utworzony.
 - `updatedAt` — kiedy wiersz został ostatnio zmieniony; ustawia Prisma.
 

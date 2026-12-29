@@ -57,6 +57,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     workoutNotes: data.workoutNotes ?? null,
     user: { connect: { id: userId } },
     ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
+    outsideGoal: data.outsideGoal ?? plan?.outsideGoal ?? false,
     ...(data.clientId && { clientId: data.clientId }),
     ...(createdAt && { createdAt }),
   };
@@ -131,6 +132,7 @@ export const updateWorkout = async (
     ...(data.location !== undefined && { location: data.location }),
     ...(data.workoutNotes !== undefined && { workoutNotes: data.workoutNotes }),
     ...(data.durationSeconds !== undefined && { durationSeconds: data.durationSeconds }),
+    ...(data.outsideGoal !== undefined && { outsideGoal: data.outsideGoal }),
     ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
   };
 
@@ -353,8 +355,11 @@ export const addSetToWorkoutItem = async (
   let createdSet;
   try {
     const { setNumber: _ignored, ...writeStamp } = stamp ?? {};
-    const args = [itemId, data.weight, data.repetitions, setNumber, data.clientId] as const;
-    createdSet = stamp
+    const timed = data.durationSeconds != null;
+    const args = [itemId, data.weight, timed ? 0 : data.repetitions, setNumber, data.clientId] as const;
+    createdSet = timed
+      ? await workoutRepo.addSetToWorkoutItem(...args, writeStamp, data.durationSeconds!)
+      : stamp
       ? await workoutRepo.addSetToWorkoutItem(...args, writeStamp)
       : await workoutRepo.addSetToWorkoutItem(...args);
   } catch (error) {
@@ -395,7 +400,12 @@ export const updateWorkoutSet = async (
 
   const updateData: any = {};
   if (data.weight !== undefined) updateData.weight = data.weight;
-  if (data.repetitions !== undefined) updateData.repetitions = data.repetitions;
+  // A set is timed or counted, never both (ADR 128). Repetitions alone, e.g. from an older app, make it a counted one.
+  if (data.durationSeconds != null) Object.assign(updateData, { durationSeconds: data.durationSeconds, repetitions: 0 });
+  else if (data.repetitions !== undefined) {
+    updateData.repetitions = data.repetitions;
+    if (set.durationSeconds != null) updateData.durationSeconds = null;
+  }
   if (stamp?.updatedAt !== undefined) updateData.updatedAt = stamp.updatedAt;
   const updatedSet = await workoutRepo.updateWorkoutSet(setId, updateData);
   if (workout.status === "COMPLETED") {
@@ -460,7 +470,7 @@ export const getExerciseProgression = async (
   return {
     exerciseId,
     metric,
-    points: points.map((point) => ({
+    points: points.filter((point) => point.repetitionsAtMaxSet > 0).map((point) => ({
       workoutId: point.workoutId,
       workoutDate: point.workoutDate,
       maxSetWeight: point.maxSetWeight,
@@ -484,8 +494,11 @@ export const rebuildExerciseStatsFromCompletedWorkouts = async (
 
   const lastNote = await workoutRepo.getLastWorkoutNote(userId, exerciseId);
 
-  const lastPoint = progression[progression.length - 1]!;
-  const maxPoint = progression.reduce((currentMax, point) =>
+  // Weights come from sets of repetitions; workouts with only timed ones still count as done (ADR 128).
+  const counted = progression.filter((point) => point.repetitionsAtMaxSet > 0);
+  const withReps = counted.length > 0 ? counted : progression;
+  const lastPoint = withReps[withReps.length - 1]!;
+  const maxPoint = withReps.reduce((currentMax, point) =>
     point.maxSetWeight > currentMax.maxSetWeight ? point : currentMax
   );
 
@@ -495,7 +508,7 @@ export const rebuildExerciseStatsFromCompletedWorkouts = async (
     maxWeightDate: maxPoint.workoutDate,
     lastWeight: lastPoint.maxSetWeight,
     lastReps: lastPoint.repetitionsAtMaxSet,
-    lastWorkoutDate: lastPoint.workoutDate,
+    lastWorkoutDate: progression[progression.length - 1]!.workoutDate,
     totalWorkouts: progression.length,
     lastNote,
   });

@@ -1,5 +1,5 @@
 {
-  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098).",
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts of another plan than the active one; all of them without an active plan (ADR 130).",
   "localDay": [
     {
       "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC",
@@ -145,6 +145,10 @@
       "plan": null,
       "expected": ""
     }
+  ],
+  "mainWorkouts": [
+    { "name": "a workout of another plan is not today's training, one without a plan is", "activeDays": ["a", "b"], "workouts": [{ "workoutPlanId": "abs" }, { "workoutPlanId": "b" }, { "workoutPlanId": null }], "expected": [1, 2] },
+    { "name": "without an active plan every workout is", "activeDays": [], "workouts": [{ "workoutPlanId": "abs" }, { "workoutPlanId": null }], "expected": [0, 1] }
   ],
   "trainedToday": [
     {

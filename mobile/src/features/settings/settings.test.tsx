@@ -518,7 +518,7 @@ describe("shareWorkoutsCsv (#210)", () => {
     await shareWorkoutsCsv(db, share, new Date("2026-12-12T10:00:00.000Z"));
     const [{ title, message }] = share.mock.calls[0];
     expect(title).toBe("gymgate-treningi-2026-12-12.csv");
-    expect(message.split("\r\n")[1]).toMatch(/^2026-12-10;Push;Wyciskanie;1;62,5;6;;$/);
+    expect(message.split("\r\n")[1]).toMatch(/^2026-12-10;Push;Wyciskanie;1;62,5;6;;;$/);
   });
 });
 

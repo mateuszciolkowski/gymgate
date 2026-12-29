@@ -131,8 +131,14 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 122 | [The Admin Looks After Every Exercise and Makes a Person's One Shared](122-admin-exercises.md) |
 | 123 | [The Admin Merges a Double Into the Right Exercise](123-merge-exercises.md) |
 | 124 | [The PWA Saves a Change Before It Sends It](124-pwa-change-saved-before-sent.md) |
+| 125 | [A Workout Can Be Outside the Weekly Goal, and the User Says Which](125-workouts-outside-the-weekly-goal.md) (partly supersedes 013, 058, 076, 093 and 112) |
+| 126 | [Start and an Exercise Say Roughly How Long They Take](126-estimated-time.md) |
+| 127 | [The Time of a Workout Opens a Timer Set by Hand](127-timer-set-by-hand-in-a-workout.md) |
+| 128 | [An Exercise Can Be Measured in Time, and Each Set Says Which It Is](128-timed-exercises.md) (refines 101, 114 and 126) |
+| 129 | [Extra Workouts Have Their Own Card on Start: "Luźny trening"](129-loose-workouts-card-on-start.md) (partly supersedes 098 and 125) |
+| 130 | [Every Finished Workout Counts Towards the Week](130-every-workout-counts.md) (supersedes 125, partly 129) |
 
-Next free number: 125
+Next free number: 131
 
 ---
 
@@ -272,5 +278,11 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 122 | [Admin opiekuje się wszystkimi ćwiczeniami i zmienia ćwiczenie osoby na wspólne](122-admin-exercises.md) |
 | 123 | [Admin scala duplikat z właściwym ćwiczeniem](123-merge-exercises.md) |
 | 124 | [PWA zapisuje zmianę, zanim ją wyśle](124-pwa-change-saved-before-sent.md) |
+| 125 | [Trening może być poza celem tygodnia, a decyduje o tym użytkownik](125-workouts-outside-the-weekly-goal.md) (częściowo zastępuje 013, 058, 076, 093 i 112) |
+| 126 | [Start i ćwiczenie mówią, ile mniej więcej zajmą](126-estimated-time.md) |
+| 127 | [Czas treningu otwiera timer ustawiany ręcznie](127-timer-set-by-hand-in-a-workout.md) |
+| 128 | [Ćwiczenie można mierzyć czasem, a każda seria mówi, czym jest](128-timed-exercises.md) (doprecyzowuje 101, 114 i 126) |
+| 129 | [Treningi dodatkowe mają własną kartę na Starcie: „Luźny trening”](129-loose-workouts-card-on-start.md) (częściowo zastępuje 098 i 125) |
+| 130 | [Każdy ukończony trening liczy się do tygodnia](130-every-workout-counts.md) (zastępuje 125, częściowo 129) |
 
-Następny wolny numer: 125
+Następny wolny numer: 131

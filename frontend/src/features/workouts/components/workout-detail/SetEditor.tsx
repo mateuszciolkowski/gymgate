@@ -3,6 +3,7 @@ import { createPortal, flushSync } from "react-dom";
 import { Button } from "@/components/ui";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { formatNumber } from "@/utils/numberFormat";
+import { pressTimeKey, secondsToDigits, stepTime, TIME_STEP, timeDigits, timeFieldError, timeFieldSeconds, timeFieldText } from "@/utils/setCount";
 import { emptyWeightError, parseSetInput } from "@/utils/setValidation";
 import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
@@ -25,6 +26,8 @@ interface SetEditorProps {
   cancelLabel?: string;
   /** Bodyweight exercise (ADR 039): the field holds the added load only; 0 = body weight only. */
   bodyweight?: boolean;
+  /** A set done for time (#591): seconds in the place of repetitions, in `defaultReps` and `onConfirm`; the weight may stay empty. */
+  timed?: boolean;
   /** How this machine is measured (ADR 085). Weights come in and go out in kg; only this editor shows the unit. */
   unit?: WeightUnit;
   /** "kg | lb" in the panel; without it there is no switch. */
@@ -45,6 +48,7 @@ export function SetEditor({
   defaultReps,
   cancelLabel = "Anuluj",
   bodyweight = false,
+  timed = false,
   unit = "kg",
   onUnitChange,
   onDelete,
@@ -62,10 +66,12 @@ export function SetEditor({
     setShownUnit(unit);
     if (weight.trim() !== "" && origin !== "typed") setWeight(inUnit(origin === "given" ? defaultWeight : String(toKg(Number(weight), shownUnit)), unit));
   }
-  const [reps, setReps] = useState(defaultReps);
+  // Seconds are kept as the digits typed: "130" is 1:30.
+  const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(defaultReps)) : defaultReps));
+  const shownReps = timed ? timeFieldText(reps) : reps;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
-  const [active, setActive] = useState<Field>("weight");
+  const [active, setActive] = useState<Field>(timed ? "reps" : "weight");
   const [frame] = useState(() => document.querySelector("main")?.parentElement ?? document.body);
   const row = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -104,6 +110,11 @@ export function SetEditor({
 
   // State keeps a dot (as the API does), the field shows a comma.
   const change = (field: Field, text: string) => {
+    if (timed && field === "reps") {
+      setReps(timeDigits(text));
+      setError(null);
+      return;
+    }
     const shown = text.replace(".", ",");
     if (!isTypedSetValue(shown, field === "weight")) return;
     (field === "weight" ? setWeight : setReps)(shown.replace(",", "."));
@@ -115,6 +126,12 @@ export function SetEditor({
     const input = active === "weight" ? weightInput.current : repsInput.current;
     if (!input) return;
     const end = input.selectionEnd ?? input.value.length;
+    if (timed && active === "reps") {
+      const all = end > 0 && input.selectionStart === 0 && end === input.value.length;
+      flushSync(() => { setReps((d) => pressTimeKey(d, key, all)); setError(null); });
+      input.setSelectionRange(input.value.length, input.value.length);
+      return;
+    }
     const next = pressPadKey(input.value, key, input.selectionStart ?? end, end, active === "weight");
     if (!next) return;
     flushSync(() => change(active, next.text));
@@ -132,18 +149,19 @@ export function SetEditor({
   });
 
   const handleConfirm = () => {
-    const missing = emptyWeightError(weight, bodyweight);
+    const missing = emptyWeightError(weight, bodyweight || timed);
     if (missing) {
       setError(missing);
       weightInput.current?.focus();
       return;
     }
-    const parsed = parseSetInput(weight, reps);
-    if (!parsed.ok) {
-      setError(parsed.message);
+    const parsed = parseSetInput(weight, timed ? "1" : reps);
+    const problem = parsed.ok ? timed && timeFieldError(reps) : parsed.message;
+    if (!parsed.ok || problem) {
+      setError(problem || null);
       return;
     }
-    onConfirm(origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit), parsed.reps);
+    onConfirm(origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit), timed ? timeFieldSeconds(reps) : parsed.reps);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -213,27 +231,29 @@ export function SetEditor({
               {...fieldProps("weight")}
               value={weight.replace(".", ",")}
               onKeyDown={handleKeyDown}
-              autoFocus
-              placeholder={bodyweight ? "0" : "?"}
+              autoFocus={!timed}
+              placeholder={bodyweight || timed ? "0" : "?"}
               className={inputClass}
               style={inputStyle}
             />
           </StepField>
           <StepField
             htmlFor={repsId}
-            label="Powtórzenia"
+            label={timed ? "Czas (min:s)" : "Powtórzenia"}
             active={active === "reps"}
-            what="powtórzenia"
-            step={1}
-            onStep={(d) => { setReps((v) => String(stepSetValue(v, d, 1))); setError(null); }}
+            what={timed ? "czas" : "powtórzenia"}
+            step={timed ? TIME_STEP : 1}
+            unit={timed ? " s" : ""}
+            onStep={(d) => { setReps((v) => (timed ? stepTime(v, d) : String(stepSetValue(v, d, 1)))); setError(null); }}
           >
             <input
               id={repsId}
               ref={repsInput}
               {...fieldProps("reps")}
-              value={reps}
+              value={shownReps}
               onKeyDown={handleKeyDown}
-              placeholder="1"
+              autoFocus={timed}
+              placeholder={timed ? "0:00" : "1"}
               className={inputClass}
               style={inputStyle}
             />
@@ -275,9 +295,13 @@ export function SetEditor({
       style={{ background: "var(--gg-record-bg)", color: "var(--gg-text)" }}
     >
       <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--gg-a2)" }}>Seria {setNumber}</span>
-      <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</span>
-      <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit} ×</span>
-      <span className="font-barlow font-extrabold text-[17px]">{reps.trim() === "" ? "?" : reps}</span>
+      {(!timed || Number(weight) > 0) && (
+        <>
+          <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</span>
+          <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit} {timed ? "·" : "×"}</span>
+        </>
+      )}
+      <span className="font-barlow font-extrabold text-[17px]">{shownReps.trim() || "?"}</span>
       {bottomPanel}
     </div>
   );

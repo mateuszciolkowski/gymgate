@@ -132,7 +132,7 @@ Gotowe elementy są w `frontend/src/components/ui/` i `mobile/src/ui/`: Button, 
 
 - **Button:** primary, secondary, danger, ghost. Wciśnięty zmniejsza się do 0,98, wyłączony ma 50% krycia, ładowanie pokazuje kółko z tekstem.
 - **Karta głównego wyboru** („Dziś: Trening B”): ramka w akcencie i jedyny wypełniony przycisk na ekranie (ADR 073, 076).
-- **Trening w toku:** na górze rząd zakładek z ćwiczeniami, pod nim tylko wybrane ćwiczenie; superseria ma jedną zakładkę (ADR 109).
+- **Trening w toku:** na górze rząd zakładek z ćwiczeniami, pod nim tylko wybrane ćwiczenie; superseria ma jedną zakładkę (ADR 109). Czas treningu ze stoperem otwiera timer; odliczanie to pastylka nad dolnym paskiem, tylko gdy trwa (ADR 127). Ćwiczenie na czas ma jeden zielony przycisk „Licz czas”, który w tej samej karcie otwiera cel (duże cyfry, −5 s i +5 s, „Start”); w trakcie duży licznik, pasek ze znakiem celu i „Stop” (ADR 128).
 - **Edytor serii:** jeden panel na dole ekranu z polami, −/+, cyframi i „Zapisz serię”; na liście wyróżniony wiersz z wartościami na bieżąco (ADR 094).
 - **Lista:** wiersze w jednej karcie z kreską między nimi, nie osobne karty; liczba po prawej, akcent tylko dla rekordu (ADR 078).
 - **Historia:** tygodnie w miesiącu, po prawej wynik celu, przy treningu liczba rekordów (ADR 093).

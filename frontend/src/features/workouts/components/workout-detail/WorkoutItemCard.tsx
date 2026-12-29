@@ -4,6 +4,8 @@ import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { SetChoiceRow } from "./SetChoiceRow";
+import { TimedNextSet } from "./TimedNextSet";
+import { isTimedSet, repSets, timeText, type TimeResult } from "@/utils/timedSets";
 import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { progressTip } from "@/utils/progressTip";
@@ -43,6 +45,13 @@ interface WorkoutItemCardProps {
   lastSetsSummary?: string;
   lastExerciseNote?: string;
   previousSets?: PreviousSetData[];
+  /** Measured in time by this person (#591, ADR 128): the next set is counted or typed as a time. */
+  timed?: boolean;
+  /** Timed sets of the last workout and the longest one ever. */
+  previousTimes?: TimeResult[];
+  bestTime?: TimeResult;
+  /** The switch in the menu: time or repetitions from now on. */
+  onSetTimed?: (exerciseId: string, timed: boolean) => void;
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
   /** Exercises of the same plan slot this one can be swapped to (#295). */
@@ -57,9 +66,9 @@ interface WorkoutItemCardProps {
   bodyKgToday?: number | null;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
-  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number }) => void;
+  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
-  onAddSet: (itemId: string, data: { weight: number; repetitions: number; setNumber: number }) => void;
+  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number }) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
@@ -84,12 +93,16 @@ export const WorkoutItemCard = memo(
     isExpanded,
     highlight = true,
     paged = false,
-    stats,
+    stats: allStats,
     joinedAbove = false,
     joinedBelow = false,
     lastSetsSummary,
     lastExerciseNote,
     previousSets,
+    timed = false,
+    previousTimes,
+    bestTime,
+    onSetTimed,
     history,
     swapOptions,
     onSwap,
@@ -110,6 +123,8 @@ export const WorkoutItemCard = memo(
     const [isEditingNotes, setIsEditingNotes] = useState(false);
     const [editNotesValue, setEditNotesValue] = useState(item.notes ?? "");
     const [displayedNotes, setDisplayedNotes] = useState(item.notes ?? "");
+    // An exercise done only for time (ADR 128) has no weight and repetitions to repeat.
+    const stats = allStats?.lastReps ? allStats : undefined;
     const canEdit = !isCompleted || isEditMode;
     const poundKey = unitKey(item.exerciseId, item.gymMachineId, gymId);
     const savedUnit = useWeightUnit(poundKey);
@@ -132,7 +147,8 @@ export const WorkoutItemCard = memo(
       if (stored === "convert" || stored === "self" || stored === "usual") return stored;
       return loadDeviceFlag(flagKey("machineHintOff")) ? "self" : null;
     });
-    const loggedSets = item.sets.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
+    const counted = repSets(item.sets);
+    const loggedSets = counted.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
     // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
     // A set counts as new only by an id never seen here: an undone delete brings back a known set.
     const setKeys = item.sets.map(clientKey);
@@ -152,10 +168,10 @@ export const WorkoutItemCard = memo(
           ?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
       }
       if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
-      if (weightJump(loggedSets, machine.lastBest)) {
+      const set = item.sets.find((s) => clientKey(s) === newKey);
+      if (set && !isTimedSet(set) && weightJump(loggedSets, machine.lastBest)) {
         saveDeviceFlag(flagKey("machineAsked"));
-        const set = item.sets.find((s) => clientKey(s) === newKey);
-        setPoundSet(set && unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest) ? newKey : null);
+        setPoundSet(unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest) ? newKey : null);
         setIsJumpOpen(true);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -179,7 +195,7 @@ export const WorkoutItemCard = memo(
 
     const hint = machine?.hint && canEdit ? machine.hint : null;
     const readyInput: ReadySetInput = {
-      sets: item.sets,
+      sets: counted,
       nextSetNumber,
       previousSet: matchingPreviousForDraft ?? null,
       stats: defaultStats ?? null,
@@ -191,21 +207,22 @@ export const WorkoutItemCard = memo(
     const choices = choicesInUnit(setChoices(readyInput), unit, loadWeightStep());
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
-    const showChoices = canEdit && item.sets.length < readyLimit;
-    const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: item.sets, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
+    const showChoices = canEdit && !timed && item.sets.length < readyLimit;
+    const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
-    const askMachine = !!machine && !!hint && isExpanded && item.sets.length === 0 && !decision;
+    const askMachine = !!machine && !!hint && isExpanded && !timed && item.sets.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
       saveDeviceValue(flagKey("machineDecision"), d);
       setDecision(d);
     };
 
     // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
-    const addSetNow = (v: ReadyValues) => {
+    const save = (set: { weight: number; repetitions: number; durationSeconds?: number }, limit: number) => {
       revealAt.current = Date.now();
-      onAddSet(item.id, { weight: Number(v.weight), repetitions: Number(v.reps), setNumber: nextSetNumber });
-      if (!isCompleted && item.sets.length + 1 === readyLimit) onPlannedSetsDone?.(clientKey(item));
+      onAddSet(item.id, { ...set, setNumber: nextSetNumber });
+      if (!isCompleted && item.sets.length + 1 === limit) onPlannedSetsDone?.(clientKey(item));
     };
+    const addSetNow = (v: ReadyValues) => save({ weight: Number(v.weight), repetitions: Number(v.reps) }, readyLimit);
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
     // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
@@ -237,7 +254,9 @@ export const WorkoutItemCard = memo(
 
     const inPounds = unit === "lb" && previousSets?.length ? previousSets.map((s) => `${weightText(s.weight, unit)} × ${s.repetitions}`).join(", ") : undefined;
     const last = inPounds ?? lastSetsSummary ?? (stats && defaultStats === stats ? `${weightText(stats.lastWeight, unit)} × ${stats.lastReps}` : undefined);
-    const menuInfo = { last, record: stats ? `${weightText(stats.maxWeight, unit)} × ${stats.maxWeightReps}` : undefined };
+    const menuInfo = timed
+      ? { last: previousTimes?.map((t) => timeText(t, unit)).join(", "), record: bestTime && timeText(bestTime, unit) }
+      : { last, record: stats ? `${weightText(stats.maxWeight, unit)} × ${stats.maxWeightReps}` : undefined };
 
     const card = (
       <div
@@ -266,6 +285,8 @@ export const WorkoutItemCard = memo(
           // In a workout in progress the pair has plain numbers, as on its tab (ADR 109).
           supersetLabel={paged ? null : supersetLabel}
           onTab={paged ? (supersetLabel ? "pair" : "alone") : undefined}
+          timed={timed}
+          onToggleTimed={canEdit && onSetTimed ? () => onSetTimed(item.exerciseId, !timed) : undefined}
           unit={unit}
           onOpenSuperset={canEdit && !supersetLabel && onOpenSuperset ? () => onOpenSuperset(item.id) : undefined}
           onUnlinkSuperset={canEdit && supersetLabel && onUnlinkSuperset ? () => onUnlinkSuperset(item.id) : undefined}
@@ -273,7 +294,7 @@ export const WorkoutItemCard = memo(
 
         {isExpanded && (
           <div className="px-3.5 pb-4">
-            {(item.sets.length > 0 || showChoices || draftSet) && (
+            {(item.sets.length > 0 || showChoices || draftSet || (timed && canEdit)) && (
               <div ref={listRef} className="gg-sets flex flex-col">
                 {item.sets.map((set, i) => {
                   const row = canEdit ? (
@@ -301,6 +322,18 @@ export const WorkoutItemCard = memo(
                   ) : row;
                 })}
 
+                {timed && canEdit && (
+                  <TimedNextSet
+                    item={item}
+                    limit={targetSets}
+                    previous={previousTimes}
+                    canCount={!isCompleted}
+                    bodyweight={bodyweight}
+                    unit={unit}
+                    onUnitChange={changeUnit}
+                    onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
+                  />
+                )}
                 {showChoices && !draftSet && (
                   <SetChoiceRow
                     setNumber={nextSetNumber}
@@ -312,7 +345,7 @@ export const WorkoutItemCard = memo(
                     unit={unit}
                   />
                 )}
-                {draftSet && canEdit && (
+                {draftSet && canEdit && !timed && (
                   <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}
                     setNumber={nextSetNumber}
@@ -332,7 +365,7 @@ export const WorkoutItemCard = memo(
             )}
 
             {/* Bottom actions */}
-            {canEdit && !showChoices && (
+            {canEdit && !showChoices && !timed && (
               <div className="mt-3">
                 <button
                   onClick={() => {
@@ -421,7 +454,7 @@ export const WorkoutItemCard = memo(
       const ns = ni.sets[i];
       if (ps.id !== ns.id || ps.setNumber !== ns.setNumber) return false;
       if (ps.weight !== ns.weight) return false;
-      if (ps.repetitions !== ns.repetitions) return false;
+      if (ps.repetitions !== ns.repetitions || ps.durationSeconds !== ns.durationSeconds) return false;
     }
     const ps = prevProps.stats;
     const ns = nextProps.stats;
@@ -434,6 +467,8 @@ export const WorkoutItemCard = memo(
     if (prevProps.lastSetsSummary !== nextProps.lastSetsSummary) return false;
     if ((prevProps.lastExerciseNote ?? null) !== (nextProps.lastExerciseNote ?? null)) return false;
     if (prevProps.previousSets !== nextProps.previousSets) return false;
+    if (prevProps.timed !== nextProps.timed || prevProps.previousTimes !== nextProps.previousTimes || prevProps.bestTime !== nextProps.bestTime) return false;
+    if (prevProps.onSetTimed !== nextProps.onSetTimed) return false;
     if (prevProps.history !== nextProps.history) return false;
     if (prevProps.machine !== nextProps.machine) return false;
     if (prevProps.gymId !== nextProps.gymId || pi.gymMachineId !== ni.gymMachineId) return false;

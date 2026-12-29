@@ -3,6 +3,7 @@ import type { Workout } from "@/types";
 import { Button, IconButton, Modal } from "@/components/ui";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { fmtTimer } from "@/utils/formatDuration";
+import { CustomTimerSheet } from "./CustomTimerSheet";
 
 interface ActiveWorkoutBarProps {
   workout: Workout;
@@ -19,9 +20,10 @@ interface ActiveWorkoutBarProps {
   onDelete: () => void;
 }
 
-/** Top of a workout in progress (ADR 076): the whole name, under it the timer and the exercises done, the rarer actions under "⋯". */
+/** Top of a workout in progress (ADR 076): the whole name, under it the time (a tap sets a timer, ADR 127) and the exercises done, the rarer actions under "⋯". */
 export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNotes, onOpenDetails, onOpenPlanChecklist, onDelete }: ActiveWorkoutBarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [timerOpen, setTimerOpen] = useState(false);
   const run = (action: () => void) => () => {
     setMenuOpen(false);
     action();
@@ -42,9 +44,22 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
             {workout.workoutName || "Trening"}
           </h1>
           <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
-            <span data-testid="workout-timer" className="gg-timer font-barlow font-extrabold text-[20px] leading-[26px] num-tabular" style={{ color: "var(--gg-text)" }}>
-              {fmtTimer(elapsed)}
-            </span>
+            <button
+              type="button"
+              data-testid="workout-timer"
+              aria-label={`Czas treningu ${fmtTimer(elapsed)}, ustaw timer`}
+              aria-haspopup="dialog"
+              onClick={() => setTimerOpen(true)}
+              className="hit-44 flex items-center gap-1.5 p-0 border-none bg-transparent cursor-pointer"
+            >
+              <span className="gg-timer font-barlow font-extrabold text-[20px] leading-[26px] num-tabular" style={{ color: "var(--gg-text)" }}>
+                {fmtTimer(elapsed)}
+              </span>
+              <svg className="gg-icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-sub)" }} aria-hidden>
+                <circle cx="12" cy="14" r="8" />
+                <path d="M12 10v4l2.5 1.5M9.5 2h5" />
+              </svg>
+            </button>
             {total > 0 && (
               <p data-testid="workout-progress" className="text-[13px] m-0 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
                 Zrobione: {done} z {total}
@@ -57,6 +72,7 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
         </IconButton>
       </div>
 
+      <CustomTimerSheet isOpen={timerOpen} onClose={() => setTimerOpen(false)} workoutId={workout.id} />
       <Modal isOpen={menuOpen} onClose={() => setMenuOpen(false)} title={workout.workoutName || "Trening"} subtitle={workout.gymName || undefined} maxWidth="sm">
         <div className="flex flex-col gap-2.5">
           {onOpenPlanChecklist && (

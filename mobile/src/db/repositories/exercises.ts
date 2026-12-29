@@ -1,6 +1,7 @@
 import { desc, eq, inArray } from "drizzle-orm";
 import { MUSCLES, toLegacy } from "../../domain/muscles";
 import { resolvePrimary } from "../../domain/primaryMuscles";
+import { withOwnMeasure } from "../../domain/timedSets";
 import { validateExercise, ValidationError } from "../../domain/validation";
 import { exercises, pendingNotes, planItems, workoutItems, workoutSets } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -9,9 +10,9 @@ import { getProfile } from "./profile";
 
 export type ExerciseRow = typeof exercises.$inferSelect;
 
-/** Newest first like GET /api/exercises. */
+/** Newest first like GET /api/exercises; `timed` as this person measures it (ADR 128). */
 export function listExercises(db: Db): ExerciseRow[] {
-  return db.select().from(exercises).orderBy(desc(exercises.createdAt)).all();
+  return withOwnMeasure(db.select().from(exercises).orderBy(desc(exercises.createdAt)).all(), getProfile(db)?.timedExercises);
 }
 
 export function getExercise(db: Db, id: string): ExerciseRow | null {
@@ -67,6 +68,7 @@ export function createExercise(ctx: Ctx, input: CreateExerciseInput): ExerciseRo
       equipment: input.equipment ?? null,
       familyId: null,
       compound: input.compound ?? null,
+      timed: false,
       description: input.description || null,
       creatorUserId: input.isGlobal ? null : ctx.userId,
       photos: [],

@@ -603,6 +603,7 @@ function differs(row: ExistingRow, e: SnapshotExercise): boolean {
     row.equipment !== e.equipment ||
     row.familyId !== e.familyId ||
     row.compound !== e.compound ||
+    Boolean(row.timed) !== Boolean(e.timed) ||
     row.description !== e.description ||
     !sameSet(row.muscleGroups, e.muscleGroups) ||
     !sameSet(row.primaryMuscleGroups, e.primaryMuscleGroups) ||
@@ -620,7 +621,7 @@ async function seedFromSnapshot(snapshot: SnapshotExercise[]) {
     where: { id: { in: snapshot.map((e) => e.id) } },
     select: {
       id: true, name: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true,
-      equipment: true, familyId: true, compound: true, description: true, creatorUserId: true,
+      equipment: true, familyId: true, compound: true, timed: true, description: true, creatorUserId: true,
       photos: { select: { id: true, photoStage: true, photoUrl: true } },
     },
   })) as unknown as (ExistingRow & { id: string; photos: SnapshotPhoto[] })[];

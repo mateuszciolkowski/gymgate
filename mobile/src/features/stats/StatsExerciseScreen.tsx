@@ -12,18 +12,20 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CHART_RANGES, filterByRange, type ChartRange } from "@/domain/chartScale";
-import { plural } from "@/domain/formatters";
+import { fmtDuration, plural, setsWord } from "@/domain/formatters";
+import { exerciseSeconds } from "@/domain/planTime";
 import {
   exerciseInsights,
   type ExerciseInsights,
   type StrengthMetric,
 } from "@/domain/strengthMetrics";
 import { cardShape, fonts, pwaBarlow, tabularNums, toBoxShadow, typeScale, useTheme } from "@/theme";
-import { CardBand, Icon, IconButton, useBarClearance } from "@/ui";
+import { setExerciseTimed } from "@/db/repositories";
+import { CardBand, guardWrite, Icon, IconButton, useBarClearance } from "@/ui";
 import { EquipmentBadge } from "@/features/exercises/EquipmentBadge";
 import { ExerciseMuscles, ExerciseVersions } from "./ExerciseMuscles";
 import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
-import { useDb } from "@/providers";
+import { useAction, useDb } from "@/providers";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { GymDropdown, GymDropdownList } from "./GymDropdown";
 import { MachinesTab } from "./MachinesTab";
@@ -36,6 +38,8 @@ import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/domain/prog
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/features/settings/progressionStore";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
 import { saveStatsUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
+import { formatRest } from "@/domain/restTimer";
+import { timeText } from "@/domain/timedSets";
 import { pointsInUnit, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { UnitSwitch } from "@/features/workouts/UnitSwitch";
 
@@ -61,10 +65,10 @@ const bodyweightRecordText = (r: { weight: number; reps: number } | null, unit: 
   !r ? "brak" : r.weight > 0 ? `+${weightText(r.weight, unit)} × ${r.reps}` : `${r.reps} powt.`;
 
 /** Trend tiles (same labels and texts as the PWA's StatsExerciseDetailScreen). */
-function insightCards(i: ExerciseInsights) {
+function insightCards(i: ExerciseInsights, what: "1RM" | "Czas" = "1RM") {
   return [
-    { id: "change4w", label: "1RM · 4 tyg.", value: pct(i.e1rmChange4w) },
-    { id: "change12w", label: "1RM · 12 tyg.", value: pct(i.e1rmChange12w) },
+    { id: "change4w", label: `${what} · 4 tyg.`, value: pct(i.e1rmChange4w) },
+    { id: "change12w", label: `${what} · 12 tyg.`, value: pct(i.e1rmChange12w) },
     {
       id: "since-record",
       label: "Od rekordu",
@@ -98,13 +102,14 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const router = useRouter();
   // Gym filter (#304): null = "Wszystkie"; a gym narrows the chart, records and history to the sessions there.
   const [pickedGym, setPickedGym] = useState<string | null>(null);
-  const { stat, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
+  const { stat, times, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
     useExerciseHistory(exerciseId, pickedGym, unit);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
   const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
+  const act = useAction();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
-  const hasHistory = series.weight.length > 0;
+  const hasHistory = series.weight.length > 0 || !!times;
   const [gymOpen, setGymOpen] = useState(false);
   const [metric, setMetric] = useState<StrengthMetric>("weight");
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({
@@ -112,8 +117,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     now: Date.now(),
   }));
   const chartPoints = useMemo(
-    () => pointsInUnit(filterByRange(trend[metric], range.key, range.now), unit),
-    [trend, metric, range, unit],
+    () => {
+      const points = filterByRange(trend[metric], range.key, range.now);
+      return times ? points : pointsInUnit(points, unit);
+    },
+    [trend, metric, range, unit, times],
   );
   const chartUnknown = useMemo(
     () => pointsInUnit(filterByRange(unknown[metric], range.key, range.now), unit),
@@ -138,10 +146,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   // Converted like the chart (#304); "Ostatni raz" counts every session, also one on a machine without a ratio.
   const insights = useMemo(() => {
     const now = new Date();
+    if (times) return insightCards(exerciseInsights(times.points, now), "Czas");
     return insightCards({ ...exerciseInsights(trend.e1rm, now), daysSinceLast: exerciseInsights(series.weight, now).daysSinceLast });
-  }, [series, trend]);
+  }, [series, trend, times]);
 
-  const cards = [
+  const cards = times ? [
+    { label: "Najdłuższy czas", value: timeText(times.best, unit), hi: true },
+    { label: "Treningi", value: String(times.workouts) },
+    { label: "Ostatnio", value: timeText(times.last, unit), wide: true },
+  ] : [
     bodyweight
       ? { label: "Rekord", value: bodyweightRecordText(bodyweight.record, unit), hi: true }
       : { label: "Maks. ciężar", value: weightText(stat?.maxWeight ?? 0, unit), hi: true },
@@ -180,7 +193,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             </Text>
           </View>
         ))}
-        {bodyweight?.empty ? (
+        {times ? null : bodyweight?.empty ? (
           <Pressable
             hitSlop={HIT_SLOP_Y}
             accessibilityRole="button"
@@ -199,7 +212,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
     ) : (
       noHistory("exercise-no-history")
     )}
-    {gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
+    {!times && gymResults.length > 0 ? <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} /> : null}
     </>,
     hasHistory ? (
       <>
@@ -222,7 +235,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
         </View>
 
         <View style={styles.chart}>
-          <View style={styles.metricRow}>
+          {times ? null : <View style={styles.metricRow}>
             <View style={[styles.sort, styles.metrics, { backgroundColor: c.surface2 }]}>
               {METRICS.map((m) => (
                 <Pressable
@@ -247,7 +260,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
               ))}
             </View>
             <UnitSwitch unit={unit} onChange={saveStatsUnit} label="Jednostka statystyk" testID="stats-unit" />
-          </View>
+          </View>}
           <View style={[styles.sort, styles.metricSwitch, { backgroundColor: c.surface2 }]}>
             {CHART_RANGES.map((r) => (
               <Pressable
@@ -274,7 +287,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           <StatsProgressChart
             points={chartPoints}
             unknown={chartUnknown}
-            label={METRICS.find((m) => m.key === metric)!.label}
+            label={times ? "Najdłuższy czas na treningu" : METRICS.find((m) => m.key === metric)!.label}
+            formatter={times && formatRest}
             height={180}
             ySuffix={` ${unit}`}
             emptyText={trend[metric].length + unknown[metric].length > 0 ? "Brak treningów w tym okresie" : undefined}
@@ -374,6 +388,11 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                   {exercise.name}
                 </Text>
                 <EquipmentBadge equipment={exercise.equipment} testID="exercise-equipment" />
+                {targetSets ? (
+                  <Text testID="exercise-time" style={[styles.infoText, { color: c.textMuted }, tabularNums]}>
+                    {`ok. ${fmtDuration(exerciseSeconds(exercise, progression))} · ${targetSets.sets} ${setsWord(targetSets.sets)}`}
+                  </Text>
+                ) : null}
                 {exercise.description ? (
                   <Text testID="exercise-description" style={[styles.infoText, { color: c.textSub }]}>
                     {noDashes(exercise.description)}
@@ -400,18 +419,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
                 <Pressable
                   testID="exercise-rep-range"
                   accessibilityRole="button"
-                  accessibilityLabel={`Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
+                  accessibilityLabel={exercise?.timed ? `Serie i czas: ${targetSets.sets}, zmień` : `Serie i powtórzenia: ${targetSets.sets} × ${repRange.repMin}-${repRange.repMax}, zmień`}
                   onPress={() => setEditRange(true)}
                   style={styles.tiles}
                 >
                   {[
                     { id: "sets", label: "Serie", value: String(targetSets.sets), own: targetSets.custom },
-                    {
-                      id: "reps",
-                      label: "Powtórzenia",
-                      value: `${repRange.repMin}-${repRange.repMax}`,
-                      own: repRange.custom,
-                    },
+                    exercise?.timed
+                      ? { id: "reps", label: "Zapisujesz", value: "Czas", own: false }
+                      : { id: "reps", label: "Powtórzenia", value: `${repRange.repMin}-${repRange.repMax}`, own: repRange.custom },
                     { id: "kind", label: "Rodzaj", value: repRange.compound ? "Wielostawowe" : "Izolowane", own: false },
                   ].map((t, i) => (
                     // Theme tile tokens (ADR 032): tiles[0] = Serie, [1] = Powtórzenia, [2] = Rodzaj.
@@ -533,6 +549,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           initialSets={targetSets.sets}
           defaultSets={progression.defaultSets}
           suggests={progression.enabled ? suggestsFor(exercise.id, progression) : null}
+          timed={exercise.timed}
+          onSetTimed={(timed) => guardWrite(() => act((ctx) => setExerciseTimed(ctx, exercise.id, timed)))}
           onClose={() => setEditRange(false)}
           onSave={(next, sets, suggests) => {
             saveExerciseSuggests(exercise.id, suggests);

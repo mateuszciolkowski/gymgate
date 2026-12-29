@@ -1,11 +1,12 @@
 // Identical in the app (mobile/src/domain/workoutLine.ts); fixture shared/parity/workoutLine.json.
 import { setsWord } from "./plural";
+import { longestSet, mainSets, timeText } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 
 interface LineInput {
   /** Main body parts, already joined ("Plecy, Biceps"). */
   parts: string;
-  sets: readonly { weight: string | number; repetitions: number }[];
+  sets: readonly { weight: string | number; repetitions: number; durationSeconds?: number | null }[];
   /** Planned working sets (#304). */
   target: number;
   open: boolean;
@@ -17,7 +18,10 @@ interface LineInput {
 export function workoutLine({ parts, sets, target, open, unit = "kg" }: LineInput): string {
   const n = sets.length;
   if (!open && n > 0 && n >= target) {
-    const best = sets.reduce((a, b) => (Number(b.weight) - Number(a.weight) || b.repetitions - a.repetitions) > 0 ? b : a);
+    const main = mainSets(sets);
+    const time = longestSet(main);
+    if (time) return `${n} ${setsWord(n)} · ${timeText(time, unit)}`;
+    const best = main.reduce((a, b) => (Number(b.weight) - Number(a.weight) || b.repetitions - a.repetitions) > 0 ? b : a);
     const result = Number(best.weight) > 0 ? `${weightText(best.weight, unit)} × ${best.repetitions}` : `${best.repetitions} powt.`;
     return `${n} ${setsWord(n)} · ${result}`;
   }

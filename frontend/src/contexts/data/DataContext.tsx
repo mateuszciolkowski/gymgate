@@ -1,6 +1,8 @@
 import React, { useMemo } from "react";
 import type { DataContextType } from "./types";
 import { DataContext } from "./context";
+import { useAuth } from "../AuthContext";
+import { withOwnMeasure } from "@/utils/timedSets";
 import { useDataStore } from "./useDataStore";
 import { useDataSync } from "./useDataSync";
 import { useWorkoutActions } from "./useWorkoutActions";
@@ -28,7 +30,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
 
   const {
     workouts,
-    exercises,
+    exercises: catalogue,
     stats,
     statsOverview,
     activeWorkoutId,
@@ -40,6 +42,10 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     pendingSyncCount,
     getExerciseProgression,
   } = store;
+
+  // `timed` as this person has it (ADR 128), resolved once for every reader.
+  const own = useAuth().user?.timedExercises;
+  const exercises = useMemo(() => withOwnMeasure(catalogue, own), [catalogue, own]);
 
   const value: DataContextType = useMemo(
     () => ({

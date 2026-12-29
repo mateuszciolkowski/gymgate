@@ -29,3 +29,15 @@ it("a record is weight and reps, added load, or reps alone", () => {
 it("the reps chart takes the best set of each workout, oldest first", () => {
   expect(repsSeries(workouts, "pull").map((p) => p.value)).toEqual([14, 12]);
 });
+
+it("an exercise done for time last shows its longest time (ADR 128)", () => {
+  const timed = (id: string, durationSeconds: number) => {
+    const w = workout(id, [["plank", "BODYWEIGHT", [[0, 0]]]]);
+    w.items[0]!.sets[0]!.durationSeconds = durationSeconds;
+    return w;
+  };
+  const history = [timed("22", 45), timed("21", 60), ...workouts];
+  const plank = trainedExercises(history).find((e) => e.id === "plank")!;
+  expect(plank.timed).toBe(true);
+  expect(recordText(history, plank)).toBe("1:00");
+});

@@ -10,7 +10,8 @@ const weight = z
   .union([z.number(), z.string().regex(/^\d+(\.\d+)?$/, "Invalid weight")])
   .transform((v) => Number(v))
   .pipe(z.number().nonnegative().max(9999.99));
-const reps = z.number().int().positive();
+const reps = z.number().int().nonnegative();
+const durationSeconds = z.number().int().min(1).max(86_400).nullish();
 const muscle = z.enum([...new Set([...MUSCLE_GROUPS.map((g) => g.value), ...MUSCLES.map((m) => m.value)])] as [string, ...string[]]);
 const equipment = z.enum(EQUIPMENT.map((e) => e.value) as [string, ...string[]]);
 const base = { opId: z.string(), at: iso };
@@ -52,6 +53,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymId: id.nullish(),
     workoutPlanId: id.nullish(),
     workoutPlanVersion: z.number().int().positive().nullish(),
+    outsideGoal: z.boolean().optional(),
     startedAt: iso,
   }),
   op("workout.update", {
@@ -62,6 +64,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     gymId: id.nullish(),
     workoutNotes: z.string().nullable().optional(),
     durationSeconds: z.number().int().nonnegative().optional(),
+    outsideGoal: z.boolean().optional(),
   }),
   op("workout.complete", { id, durationSeconds: z.number().int().nonnegative() }),
   op("workout.reopen", { id }),
@@ -70,8 +73,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive(), ...itemMachine, supersetGroup: supersetGroup.optional() }),
   op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachine, supersetGroup: supersetGroup.nullable().optional() }),
   op("item.delete", { id }),
-  op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps }),
-  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional() }),
+  op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps, durationSeconds }),
+  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds }),
   op("set.delete", { id }),
   op("exercise.create", {
     id,
@@ -112,6 +115,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     dayName: z.string().trim().min(1).max(40).nullable().optional(),
     dayOrder: z.number().int().min(0).max(50).nullable().optional(),
     dayOptional: z.boolean().optional(),
+    outsideGoal: z.boolean().optional(),
   }),
   op("plan.update", {
     id,
@@ -128,6 +132,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     dayName: z.string().trim().min(1).max(40).nullable().optional(),
     dayOrder: z.number().int().min(0).max(50).nullable().optional(),
     dayOptional: z.boolean().optional(),
+    outsideGoal: z.boolean().optional(),
   }),
   op("plan.newVersion", { id }),
   op("plan.delete", { id }),
@@ -137,6 +142,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     name: z.string().min(3).max(100),
     programId: z.string().min(1).max(64).optional(),
     programName: z.string().trim().min(1).max(60).nullable().optional(),
+    outsideGoal: z.boolean().optional(),
   }),
   op("plan.favorite", { id }),
   op("plan.unfavorite", { id }),
@@ -157,5 +163,6 @@ export const operationSchema = z.discriminatedUnion("type", [
     date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     kg: z.number().min(20).max(400).refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-9).nullable(),
   }),
+  op("profile.setExerciseTimed", { id, exerciseId: id, timed: z.boolean() }),
   op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
-]);
+]).refine((o) => (o.type !== "set.add" && o.type !== "set.update") || o.durationSeconds != null || o.repetitions === undefined || o.repetitions > 0, "Podaj powtórzenia albo czas");

@@ -10,7 +10,7 @@ const MAX_REPEATS = 30;
  * A tap fires once; holding fires again every 100 ms after 400 ms (#207). The release is listened for on the whole
  * window as well, so a lost pointerup (iOS, a scroll, a re-render under the finger) cannot leave it running.
  */
-function HoldButton({ label, text, onFire }: { label: string; text: string; onFire: () => void }) {
+export function HoldButton({ label, text, onFire }: { label: string; text: string; onFire: () => void }) {
   const timer = useRef<number | undefined>(undefined);
   const held = useRef(false);
   const stop = () => {

@@ -4,6 +4,7 @@ import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration, setsWord } from "@/domain/formatters";
 import { shareCard, type ShareWorkout } from "@/domain/shareCard";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/domain/workoutSummary";
+import { timeText } from "@/domain/timedSets";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
 import { Button, LiftedToggle, Modal, MuscleMapToggle, showToast } from "@/ui";
@@ -87,7 +88,7 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
               </View>
               <Text style={[styles.meta, { color: c.textSub }]}>
                 {`${e.sets} ${setsWord(e.sets)}`}
-                {e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
+                {e.bestSeconds !== undefined ? ` · najdłuższa ${timeText({ seconds: e.bestSeconds, weight: e.bestWeight ?? 0 })}` : e.bestWeight !== null ? ` · najlepsza ${kg(e.bestWeight)} × ${e.bestReps}` : ""}
               </Text>
             </View>
             );

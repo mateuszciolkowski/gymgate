@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { WorkoutSet } from "@/domain/types";
 import { formatNumber } from "@/domain/numberFormat";
+import { formatRest } from "@/domain/restTimer";
+import { isTimedSet, timeResult, timeText } from "@/domain/timedSets";
 import { fromKg, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Icon } from "@/ui";
@@ -27,19 +29,21 @@ export function SetRow({
   /** How this machine is measured (ADR 085); the set itself is in kg. */
   unit?: WeightUnit;
   onUnitChange?: (unit: WeightUnit) => void;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
   onDelete: (id: string) => void;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [editing, setEditing] = useState(false);
+  const timed = isTimedSet(set);
 
   if (editing) {
     return (
       <SetEditor
         setNumber={position}
         initialWeight={set.weight}
-        initialReps={String(set.repetitions)}
+        timed={timed}
+        initialReps={String(timed ? set.durationSeconds : set.repetitions)}
         testIDPrefix={`set-${position}`}
         bodyweight={bodyweight}
         unit={unit}
@@ -49,11 +53,12 @@ export function SetRow({
           onDelete(set.id);
         }}
         onCancel={() => setEditing(false)}
-        onConfirm={(weight, repetitions) => {
-          // Only what changed; no write at all when nothing did (PWA).
+        onConfirm={(weight, value) => {
+          // Only what changed; no write at all when nothing did (PWA). An edit keeps the kind of the set (ADR 128).
           const patch = {
             ...(weight !== Number(set.weight) && { weight }),
-            ...(repetitions !== set.repetitions && { repetitions }),
+            ...(timed && value !== set.durationSeconds && { durationSeconds: value }),
+            ...(!timed && value !== set.repetitions && { repetitions: value }),
           };
           if (Object.keys(patch).length > 0) onSave(set.id, patch);
           setEditing(false);
@@ -70,10 +75,14 @@ export function SetRow({
       </View>
       <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
       <View style={styles.setValues}>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{unit}</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>×</Text>
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{set.repetitions}</Text>
+        {!timed || Number(set.weight) > 0 ? (
+          <>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{unit}</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setTimes, { color: c.textMuted }]}>{timed ? "·" : "×"}</Text>
+          </>
+        ) : null}
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{timed ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</Text>
       </View>
     </>
   );
@@ -82,7 +91,7 @@ export function SetRow({
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
+          accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
           testID={`set-edit-${position}`}
           onPress={() => setEditing(true)}
           style={styles.line}

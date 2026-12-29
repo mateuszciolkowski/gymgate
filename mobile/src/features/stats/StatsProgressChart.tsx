@@ -31,7 +31,6 @@ const SCRUB_HOLD_MS = 200;
 /** A workout on a setup whose ratio is unknown (ADR 037): drawn unconverted as a hollow dot, off the line. */
 export type UnknownTrendPoint = SessionPoint & { label: string };
 
-const tickLabel = (value: number, suffix: string) => `${formatNumber(value, 2)}${suffix}`;
 const anchor = (i: number, n: number) =>
   n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle";
 
@@ -41,7 +40,8 @@ function ChartSvg({
   unknown,
   label,
   height,
-  ySuffix,
+  tickLabel,
+  pointLabel,
   expanded,
   formatValue,
   c,
@@ -50,7 +50,8 @@ function ChartSvg({
   unknown: UnknownTrendPoint[];
   label: string;
   height: number;
-  ySuffix: string;
+  tickLabel: (value: number) => string;
+  pointLabel: (value: number) => string;
   expanded: boolean;
   formatValue: (value: number) => string;
   c: ThemeColors;
@@ -119,7 +120,7 @@ function ChartSvg({
                   fontSize={3.4}
                   fill={c.textMuted}
                 >
-                  {tickLabel(v, ySuffix)}
+                  {tickLabel(v)}
                 </SvgText>
               </G>
             ))}
@@ -187,7 +188,7 @@ function ChartSvg({
                     fontFamily={fonts.dmSans[700]}
                     textAnchor={anchor(i, points.length)}
                   >
-                    {formatNumber(p.value, 1)}
+                    {pointLabel(p.value)}
                   </SvgText>
                 ))
               : null}
@@ -242,6 +243,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   label,
   height = 180,
   ySuffix = " kg",
+  formatter,
   emptyText = "Wykres pojawi się po pierwszych treningach",
 }: {
   points: SessionPoint[];
@@ -250,6 +252,8 @@ export const StatsProgressChart = memo(function StatsProgressChart({
   label: string;
   height?: number;
   ySuffix?: string;
+  /** Text of a value in place of the number and `ySuffix`, e.g. "0:45" (ADR 128). */
+  formatter?: (value: number) => string;
   emptyText?: string;
 }) {
   const { theme, display } = useTheme();
@@ -266,7 +270,12 @@ export const StatsProgressChart = memo(function StatsProgressChart({
     );
   }
   const latest = points.at(-1)?.value;
-  const formatValue = (value: number) => `${formatNumber(value, 1)}${ySuffix}`;
+  const formatValue = formatter ?? ((value: number) => `${formatNumber(value, 1)}${ySuffix}`);
+  const labels = {
+    formatValue,
+    tickLabel: formatter ?? ((value: number) => `${formatNumber(value, 2)}${ySuffix}`),
+    pointLabel: formatter ?? ((value: number) => formatNumber(value, 1)),
+  };
   return (
     <View
       style={[
@@ -280,7 +289,7 @@ export const StatsProgressChart = memo(function StatsProgressChart({
           <Text
             testID="chart-latest"
             style={[styles.latest, display(800), { color: c.a2 }, tabularNums]}
-          >{`${formatNumber(latest, 1)}${ySuffix}`}</Text>
+          >{formatValue(latest)}</Text>
         ) : null}
       </View>
       <Pressable
@@ -294,9 +303,8 @@ export const StatsProgressChart = memo(function StatsProgressChart({
           unknown={unknown}
           label={label}
           height={height}
-          ySuffix={ySuffix}
+          {...labels}
           expanded={false}
-          formatValue={formatValue}
           c={c}
         />
       </Pressable>
@@ -306,9 +314,8 @@ export const StatsProgressChart = memo(function StatsProgressChart({
           unknown={unknown}
           label={label}
           height={320}
-          ySuffix={ySuffix}
+          {...labels}
           expanded
-          formatValue={formatValue}
           c={c}
         />
       </Modal>

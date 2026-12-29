@@ -13,9 +13,12 @@ import { useFormDirty } from "@/hooks/useFormDirty";
 import { isFormDirty } from "@/utils/formDirty";
 import type { WorkoutPlan } from "@/types";
 import { exerciseResult } from "@/utils/exerciseResult";
+import { shownTimes, timedResult, timedStats } from "@/utils/timedSets";
 import { dayOrderChanges, dayRowName, groupPlanDays, newProgramError, programRename, programVersion, versionBumps } from "@/utils/planDays";
 import { AUDIENCE_FILTERS, planTabs } from "@/utils/planTabs";
-import { dayMinutes, lateCompound, plannedSets, planVolume, secondsPerSet } from "@/utils/planVolume";
+import { fmtDuration } from "@/utils/formatDuration";
+import { daySeconds, userPace } from "@/utils/planTime";
+import { lateCompound, plannedSets, planVolume } from "@/utils/planVolume";
 import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/utils/progressionStore";
 import { showRetryToast, showToast } from "@/utils/toast";
@@ -47,7 +50,7 @@ interface Day {
 }
 
 const setsText = (n: number) => `${n} ${n === 1 ? "seria" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "serie" : "serii"}`;
-const load = (sets: number, minutes: number) => (sets === 0 ? "bez ćwiczeń" : `${setsText(sets)} · ok. ${minutes} min`);
+const load = (sets: number, seconds: number) => (sets === 0 ? "bez ćwiczeń" : `${setsText(sets)} · ok. ${fmtDuration(seconds)}`);
 const newDay = (name: string): { key: string; draft: PlanDraft } => ({ key: `new-${crypto.randomUUID()}`, draft: { ...EMPTY_PLAN_DRAFT, name } });
 
 /**
@@ -56,7 +59,7 @@ const newDay = (name: string): { key: string; draft: PlanDraft } => ({ key: `new
  */
 export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWorkout }: PlanWorkspaceProps) {
   const { plans, exercises, stats, workouts, createPlan, updatePlan, deletePlan, createPlanVersion, createExercise } = useData();
-  const { user } = useAuth();
+  const { user, saveExerciseTimed } = useAuth();
   const isAdmin = !!user?.isAdmin;
   const unit = useStatsUnit();
   const programId = "programId" in target ? target.programId : null;
@@ -110,9 +113,11 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const statsById = useMemo(() => new Map(stats.map((s) => [s.exerciseId, s])), [stats]);
-  const perSet = useMemo(() => secondsPerSet(workouts), [workouts]);
+  const times = useMemo(() => timedStats(workouts), [workouts]);
+  const pace = useMemo(() => userPace(workouts, byId), [workouts, byId]);
   const exercisesOf = (d: PlanDraft) => d.items.map((i) => byId.get(i.exerciseId) ?? { id: i.exerciseId, muscleGroups: i.muscleGroups, name: i.name });
   const setsOf = (d: PlanDraft) => plannedSets(exercisesOf(d), settings);
+  const timeOf = (d: PlanDraft) => daySeconds(exercisesOf(d).map((exercise, i) => ({ exercise, supersetGroup: d.items[i]!.supersetGroup })), settings, pace);
   // An extra day is outside the rotation (ADR 070), so it is not part of "the whole plan once".
   const volume = planVolume(days.filter((d) => !d.plan?.dayOptional).map((d) => exercisesOf(d.draft)), settings);
 
@@ -279,7 +284,8 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
   const elsewhere = (id: string) => days.filter((d) => d.key !== current.key && d.draft.items.some((i) => i.exerciseId === id)).map((d) => d.draft.name);
   const lastResult = (id: string) => {
     const s = statsById.get(id);
-    return s && `ost. ${exerciseResult(s, unit).last}`;
+    const t = shownTimes(times.get(id), byId.get(id)?.timed, !!s?.lastReps);
+    return t ? `ost. ${timedResult(t, unit).last}` : s?.lastReps ? `ost. ${exerciseResult(s, unit).last}` : undefined;
   };
   const menuDay = days.find((d) => d.key === menuFor);
   const rangeExercise = rangeFor ? byId.get(rangeFor) : undefined;
@@ -294,7 +300,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
         <button type="button" aria-current={on ? "true" : undefined} onClick={() => setPicked(d.key)} className="flex-1 min-w-0 py-2.5 px-1 text-left border-none bg-transparent cursor-pointer">
           <span className="block truncate font-barlow font-bold text-[15px] leading-5" style={{ color: on ? "var(--gg-a2)" : "var(--gg-text)" }}>{d.draft.name.trim() || "Bez nazwy"}</span>
           <span className="block text-[13px] leading-[18px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-            {load(sets, dayMinutes(sets, perSet))}
+            {load(sets, timeOf(d.draft))}
             {d.plan?.dayOptional && " · dodatkowy"}
           </span>
         </button>
@@ -386,13 +392,13 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
                 const ex = byId.get(id);
                 if (!ex) return {};
                 const range = exerciseRepRange(ex, settings);
-                const text = `${exerciseTargetSets(id, settings).sets} × ${range.repMin}-${range.repMax}`;
+                const text = `${exerciseTargetSets(id, settings).sets} × ${ex.timed ? "czas" : `${range.repMin}-${range.repMax}`}`;
                 return {
                   note: lastResult(id),
                   action: (
                     <button
                       type="button"
-                      aria-label={`Serie i powtórzenia: ${text}, zmień`}
+                      aria-label={`Serie i ${ex.timed ? "czas" : "powtórzenia"}: ${text}, zmień`}
                       onClick={() => setRangeFor(id)}
                       className="hit-44 shrink-0 min-w-[84px] text-center px-2 py-1.5 rounded-lg text-[14px] font-bold num-tabular whitespace-nowrap cursor-pointer"
                       style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
@@ -405,7 +411,7 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
             />
           </div>
           {current.draft.items.length > 0 && (
-            <p className="m-0 mt-3 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>{load(currentSets, dayMinutes(currentSets, perSet))}</p>
+            <p className="m-0 mt-3 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>{load(currentSets, timeOf(current.draft))}</p>
           )}
           {late && (
             <p data-testid="workspace-order-hint" className="m-0 mt-1.5 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
@@ -472,6 +478,8 @@ export function PlanWorkspace({ target, draftName, onBack, onCreated, onOpenWork
             initialSets={exerciseTargetSets(rangeExercise.id, settings).sets}
             fallbackSets={settings.defaultSets}
             suggests={settings.enabled ? suggestsFor(rangeExercise.id, settings) : null}
+            timed={rangeExercise.timed}
+            onSetTimed={(timed) => void saveExerciseTimed(rangeExercise.id, timed).catch(() => showToast("Nie udało się zapisać zmian"))}
             onClose={() => setRangeFor(null)}
             onSave={(next, sets, suggests) => {
               saveExerciseSuggests(rangeExercise.id, suggests);

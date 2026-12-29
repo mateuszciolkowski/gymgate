@@ -8,21 +8,21 @@ import { emit } from "./common";
 export type Profile = typeof profile.$inferSelect;
 
 /** Columns a login response does not decide. */
-type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey";
+type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises";
 
 export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
 }
 
-/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals, body weights and active plan unless given. */
+/** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals, body weights, active plan and timed exercises unless given. */
 export function saveProfile(db: Db, p: Omit<Profile, AccountSetting> & Partial<Pick<Profile, AccountSetting>>): void {
-  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, ...rest } = p;
+  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, timedExercises, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null, timedExercises: timedExercises ?? null })
     .onConflictDoUpdate({
       target: profile.id,
       set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }),
-        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }),
+        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }), ...(timedExercises !== undefined && { timedExercises }),
       },
     })
     .run();
@@ -54,5 +54,13 @@ export function setActivePlan(ctx: Ctx, planKey: string | null): void {
   act(ctx, (tx, at) => {
     tx.update(profile).set({ activePlanKey: planKey }).where(eq(profile.id, ctx.userId)).run();
     emit(ctx, tx, at, "profile.setActivePlan", "profile", ctx.userId, { id: ctx.userId, planKey });
+  });
+}
+
+/** How this person measures one exercise (ADR 128): true = time, false = repetitions; the server merges it by exercise. */
+export function setExerciseTimed(ctx: Ctx, exerciseId: string, timed: boolean): void {
+  act(ctx, (tx, at) => {
+    tx.update(profile).set({ timedExercises: { ...getProfile(tx)?.timedExercises, [exerciseId]: timed } }).where(eq(profile.id, ctx.userId)).run();
+    emit(ctx, tx, at, "profile.setExerciseTimed", "profile", ctx.userId, { id: ctx.userId, exerciseId, timed });
   });
 }

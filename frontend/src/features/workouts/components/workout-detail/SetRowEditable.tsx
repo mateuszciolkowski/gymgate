@@ -3,6 +3,8 @@ import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { fromKg, weightText, type WeightUnit } from "@/utils/weightUnit";
+import { isTimedSet, timeResult, timeText } from "@/utils/timedSets";
+import { formatRest } from "@/utils/restTimer";
 import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
@@ -10,7 +12,7 @@ interface SetRowEditableProps {
   /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
   itemId: string;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
   onDelete: (itemId: string, setId: string) => void;
   /** Bodyweight exercise: the weight is the added load (ADR 039). */
   bodyweight?: boolean;
@@ -23,10 +25,14 @@ interface SetRowEditableProps {
 export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
-  const handleSave = (weight: number, reps: number) => {
-    const payload: { weight?: number; repetitions?: number } = {};
+  const timed = isTimedSet(set);
+
+  // An edit keeps the kind of the set, whatever the exercise is measured in now (ADR 128).
+  const handleSave = (weight: number, value: number) => {
+    const payload: { weight?: number; repetitions?: number; durationSeconds?: number } = {};
     if (weight !== Number(set.weight)) payload.weight = weight;
-    if (reps !== set.repetitions) payload.repetitions = reps;
+    if (timed && value !== set.durationSeconds) payload.durationSeconds = value;
+    if (!timed && value !== set.repetitions) payload.repetitions = value;
     if (Object.keys(payload).length > 0) onSave(set.id, payload);
     setIsEditing(false);
   };
@@ -36,7 +42,8 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
       <SetEditor
         setNumber={position}
         defaultWeight={set.weight}
-        defaultReps={set.repetitions.toString()}
+        timed={timed}
+        defaultReps={String(timed ? set.durationSeconds : set.repetitions)}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
         unit={unit}
@@ -58,7 +65,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${weightText(set.weight, unit)} × ${set.repetitions}`}
+        aria-label={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
@@ -85,10 +92,14 @@ function SetValues({ set, position, unit }: { set: WorkoutSet; position: number;
         Seria {position}
       </span>
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
-        <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
-        <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit}</span>
-        <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>×</span>
-        <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{set.repetitions}</span>
+        {(!isTimedSet(set) || Number(set.weight) > 0) && (
+          <>
+            <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
+            <span className="gg-set-unit text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{unit}</span>
+            <span className="text-[14px] font-bold" style={{ color: "var(--gg-text-muted)" }}>{isTimedSet(set) ? "·" : "×"}</span>
+          </>
+        )}
+        <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{isTimedSet(set) ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</span>
       </span>
     </>
   );

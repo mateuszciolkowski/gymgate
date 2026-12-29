@@ -43,3 +43,30 @@ export function formatRest(seconds: number): string {
 /** New end time after adding `deltaSeconds` (negative subtracts): not before `now`, not further than an hour from it. */
 export const adjustRestEnd = (endAt: number, now: number, deltaSeconds: number): number =>
   Math.min(now + MAX_REST_SECONDS * 1000, Math.max(now, endAt + deltaSeconds * 1000));
+
+// The timer the user starts by hand (#607, ADR 127): same end-time rules, its own state.
+export const TIMER_STORAGE_KEY = "gymgate-workout-timer";
+export const TIMER_PRESET_MINUTES = [1, 2, 3, 4] as const;
+
+/** Which workout the timer belongs to and when it ends. */
+export interface WorkoutCountdown {
+  workoutId: string;
+  endAt: number;
+}
+
+/** "Własny czas" in seconds, an empty field counts as 0; null outside 1 s to 60 min or when it is not a whole number. */
+export function parseTimerInput(minutes: string, seconds: string): number | null {
+  const [m, s] = [minutes, seconds].map((t) => (/^\d*$/.test(t.trim()) ? Number(t) : NaN)) as [number, number];
+  const total = m * 60 + s;
+  return total >= 1 && total <= MAX_REST_SECONDS ? total : null;
+}
+
+/** The timer kept on the device, so closing the app does not lose it; null when there is none. */
+export function parseStoredTimer(raw: string | null): WorkoutCountdown | null {
+  try {
+    const t = JSON.parse(raw || "null") as Partial<WorkoutCountdown> | null;
+    return typeof t?.workoutId === "string" && typeof t.endAt === "number" ? { workoutId: t.workoutId, endAt: t.endAt } : null;
+  } catch {
+    return null;
+  }
+}

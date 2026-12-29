@@ -30,10 +30,10 @@ const TABLES = [
   "coach_links", "coach_plan_notices",
 ];
 
-type Fingerprint = Map<string, string>;
+export type Fingerprint = Map<string, string>;
 
 /** "table:id" -> hash of the whole row, for every table with user or built-in data. */
-async function fingerprint(): Promise<Fingerprint> {
+export async function fingerprint(): Promise<Fingerprint> {
   const all: Fingerprint = new Map();
   for (const table of TABLES) {
     const rows = await db().$queryRawUnsafe<{ id: string; hash: string }[]>(`SELECT id, md5(t::text) AS hash FROM "${table}" t`);

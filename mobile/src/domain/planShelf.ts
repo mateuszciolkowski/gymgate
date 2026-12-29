@@ -1,4 +1,4 @@
-import { lastDoneDate } from "./planDays";
+import { dayTitle, groupPlanDays, lastDoneDate, recommendedDayId, type DayFields } from "./planDays";
 
 /** The Plany list (ADR 081, fixture `planShelf.json`): what is on top, what is open, when search shows. Same as the PWA's planShelf. */
 
@@ -13,6 +13,18 @@ export const isFavoriteGroup = (g: Pick<ShelfGroup, "days">): boolean => g.days.
 export function shelfOrder<G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] {
   const rank = (g: G) => (g.key === activeKey ? 0 : isFavoriteGroup(g) ? 1 : 2);
   return [0, 1, 2].flatMap((r) => groups.filter((g) => rank(g) === r));
+}
+
+/** The user's plans beside the active one (ADR 130), in "Luźny trening" on Start and "Inne treningi" in "Nowy trening": favourites first, at most three. */
+export const otherPlans = <G extends ShelfGroup>(groups: readonly G[], activeKey: string | null): G[] =>
+  shelfOrder(groups, activeKey).filter((g) => g.key !== activeKey).slice(0, 3);
+
+/** Their rows: each plan with the day whose turn it is, which a tap starts. */
+export function otherWorkouts<P extends DayFields & { isFavorite?: boolean }>(own: readonly P[], activeKey: string, workouts: Parameters<typeof lastDoneDate>[1]) {
+  return otherPlans(groupPlanDays(own), activeKey).map((g) => {
+    const day = g.days.find((d) => d.id === recommendedDayId(g.days, workouts)) ?? g.days[0]!;
+    return { day, name: g.name, sub: g.programId ? dayTitle(day) : "" };
+  });
 }
 
 /**

@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { clientKey, type WorkoutItem } from "@/types";
 import { progressParts, type PlannedItem } from "@/utils/nextExercise";
+import { useCustomTimer } from "./customTimerStore";
 import { useRestOffer, useRestTimer } from "./restTimerStore";
 import { supersetDisplayOrder, supersetLabels } from "@/utils/superset";
 
@@ -85,8 +86,8 @@ export function WorkoutExerciseTabs({ onSelect, ...rest }: WorkoutExerciseTabsPr
   );
 }
 
-/** Room under the buttons for what floats above the action bar: the rest countdown, or the offer to turn it on. */
-const REST_ROOM = 60;
+/** Room under the exercise for what floats above the action bar: a countdown (rest and timer, one above the other), or the offer to turn the rest on. */
+const CHIP_ROOM = 60;
 const REST_OFFER_ROOM = 160;
 
 /**
@@ -96,9 +97,11 @@ const REST_OFFER_ROOM = 160;
 export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsProps) {
   const resting = useRestTimer();
   const offered = useRestOffer();
+  const timer = useCustomTimer();
+  const room = (resting ? CHIP_ROOM : offered ? REST_OFFER_ROOM : 0) + (timer ? CHIP_ROOM : 0);
   const tabs = tabsOf(rest);
   const at = tabs.findIndex((t) => t.isCurrent);
-  if (at < 0 || tabs.length < 2) return null;
+  if (at < 0 || tabs.length < 2) return <div style={{ height: room }} />;
   const step = (next: boolean) => {
     const tab = tabs[next ? at + 1 : at - 1];
     if (!tab) return null;
@@ -128,7 +131,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
     );
   };
   return (
-    <div className="mt-3 grid grid-cols-2 gap-2" style={{ marginBottom: resting ? REST_ROOM : offered ? REST_OFFER_ROOM : 0 }}>
+    <div className="mt-3 grid grid-cols-2 gap-2" style={{ marginBottom: room }}>
       {step(false)}
       {step(true)}
     </div>

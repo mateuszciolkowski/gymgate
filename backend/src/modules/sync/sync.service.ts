@@ -16,6 +16,7 @@ import type { UpdateWorkoutDto } from "../workout/workout.schema.js";
 import * as repo from "./sync.repository.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
+import { saveTimedExercise } from "../user/timedExercises.js";
 import { coachSentAfter } from "../coach/coach.service.js";
 import {
   operationSchema,
@@ -132,6 +133,7 @@ const workoutHandlers = {
       workoutNotes: null,
       user: { connect: { id: c.userId } },
       ...(plan && { plan: { connect: { id: plan.planId } }, workoutPlanVersion: plan.version }),
+      outsideGoal: op.outsideGoal ?? plan?.outsideGoal ?? false,
       createdAt,
       updatedAt: c.at,
     });
@@ -162,6 +164,7 @@ const workoutHandlers = {
       ...(op.gymId !== undefined && { gymId: op.gymId }),
       ...(op.workoutNotes !== undefined && { workoutNotes: op.workoutNotes }),
       ...(op.durationSeconds !== undefined && { durationSeconds: op.durationSeconds }),
+      ...(op.outsideGoal !== undefined && { outsideGoal: op.outsideGoal }),
     } as UpdateWorkoutDto;
     await workoutService.updateWorkout(op.id, c.userId, data, wo(c.at));
     return "applied";
@@ -274,7 +277,7 @@ const setHandlers = {
     await workoutService.addSetToWorkoutItem(
       op.itemId,
       c.userId,
-      { weight: op.weight, repetitions: op.repetitions },
+      { weight: op.weight, repetitions: op.repetitions, ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }) },
       { id: op.id, createdAt: c.at, updatedAt: c.at, setNumber: op.setNumber },
     );
     return "applied";
@@ -291,6 +294,7 @@ const setHandlers = {
       {
         ...(op.weight !== undefined && { weight: op.weight }),
         ...(op.repetitions !== undefined && { repetitions: op.repetitions }),
+        ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }),
       },
       wo(c.at),
     );
@@ -462,7 +466,7 @@ const planHandlers = {
       c.userId,
       op.name,
       { id: op.id, createdAt: c.at, updatedAt: c.at },
-      { programId: op.programId, programName: op.programName },
+      { programId: op.programId, programName: op.programName, outsideGoal: op.outsideGoal },
     );
     return "applied";
   },
@@ -547,6 +551,12 @@ const profileHandlers = {
   "profile.setBodyWeight": async (op: OpOf<"profile.setBodyWeight">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
     await saveBodyWeight(c.userId, { date: op.date, kg: op.kg });
+    return "applied";
+  },
+  // One exercise per op, merged into the choices (ADR 128).
+  "profile.setExerciseTimed": async (op: OpOf<"profile.setExerciseTimed">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await saveTimedExercise(c.userId, { exerciseId: op.exerciseId, timed: op.timed });
     return "applied";
   },
 };

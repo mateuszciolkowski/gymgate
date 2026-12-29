@@ -55,8 +55,8 @@ Both clients do the same steps and save every change on the device before sendin
 the PWA then sends it at once over REST, the app in its next sync. What could not be sent waits in a queue.
 
 1. **Start.** You start a workout, empty or from a training plan you can see (your own, a
-   built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076), its other days, "Pusty trening" and your starred plans;
-   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. In the PWA, a workout that is still in progress comes back
+   built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076) with roughly how long it takes ("ok. 50 min", ADR 126; the same on Start, nothing during the workout), its other days, "Pusty trening" and your starred plans;
+   "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and name, gym and date wait under "Data i siłownia". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Pusty trening" (opens "Nowy trening"); with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. Only the card "Luźny trening" with the user's other plans stays, and with an active plan a workout of another plan is not today's training there; it still counts towards the week (ADR 130). In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
    workout. In the app one tap on a plan (Start tab, plans) opens the workout in progress too, so two quick taps never
    make two workouts; the "Nowy trening" sheet always starts a new one on the phone, even offline; when it reaches the
@@ -71,7 +71,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    added singly; skipped ones stay out (#337, #383, #384). When nothing is left, the plan is done. You
    can always add any other exercise from the catalogue as well. When the plan gives an exercise
    alternatives, its card's „⋯” menu offers „Zamień na alternatywę” while it has no sets: the exercise
-   is removed and the chosen one takes its place and opens (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA”; both stand on one tab, e.g. „4–5 Superseria”. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual. While it is off, it is offered once per device after a set, in a bar that blocks nothing.
+   is removed and the chosen one takes its place and opens (#295). The same menu holds „Usuń ćwiczenie” (#304). Adding an exercise that the plan pairs in a superset adds both, framed as „⇄ ZALECANA SUPERSERIA”; both stand on one tab, e.g. „4–5 Superseria”. The menu also holds „⇄ Połącz w superserię” (pick an exercise of this workout, one of the plan, or „+ Dodaj nowe ćwiczenie”; the pair belongs to this workout only, never to the plan) and „Rozłącz superserię” (#341, ADR 043). The rest timer (when on) starts only after a set of the second exercise of a pair; sets are saved as usual. While it is off, it is offered once per device after a set, in a bar that blocks nothing. The workout's time at the top opens a timer set by hand (1 to 4 min or an own time, ADR 127), apart from the sets and the rest; it ends with the workout.
 3. **Exercises and sets.** While the workout in progress is open, the screen stays on (#586). You add an exercise from the catalogue; it starts without sets. You
    add a set with its weight (0 to 9999.99 kg) and reps (1 to 10,000) in one panel at
    the bottom of the screen with −/+, digits instead of the phone keyboard and "Zapisz serię" (#262, ADR 094; the digits in the PWA on touch screens). "+ Dodaj serię"
@@ -174,6 +174,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
   offline before that deploy) links to the merged plan and that plan's version N instead.
   A sent `workoutPlanVersion` above the plan's `currentVersion` is capped at it.
+- `outsideGoal` (optional, ADR 125): stored, but since ADR 130 it changes nothing: every finished workout counts.
+  Omitted on create = the plan's value (false without a plan), omitted on `PATCH` / `workout.update` = unchanged.
 - `gymId` links a gym the user can see and copies its name to `gymName`; any other gym is not
   linked, but the workout is saved. A changed `gymName` without `gymId` drops the link (ADR 018).
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
@@ -202,7 +204,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - An added exercise gets no set. Without `orderInWorkout` it goes last. Its `previousNote` is
   the pending note of that exercise, which is deleted in the same transaction. Deleting an item of a workout
   in progress, or that workout, puts an unused `previousNote` back as pending unless a newer one exists.
-- A set: `weight` 0–9999.99, `repetitions` 1–10,000, else `400 Nieprawidłowe dane` with
+- A set: `weight` 0–9999.99, `repetitions` 1–10,000 or, in a timed set, `durationSeconds` 1–86,400 with 0 repetitions (ADR 128), else `400 Nieprawidłowe dane` with
   `details`. Without `setNumber` (PWA) it gets the next number; the app sends its own.
 - Every change of `notes` sets the pending note of the exercise (trimmed; an empty note clears
   it). Finishing does the same for every exercise of the workout.
@@ -225,6 +227,12 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
   (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
   changes.
+- An exercise measured in time (ADR 128) has "Licz czas" and the quiet "Wpisz czas" there instead. "Licz czas" opens
+  the target: the time of the same set of the last workout, 0:30 the first time, changed by 5 seconds or typed (0:05 to
+  60:00). "Start" ends the rest and counts up from 0:00 towards a mark at the target, with a signal at the mark; "Stop"
+  saves the time held with the last weight. The target and the start are kept on the device, so a reload or another
+  screen does not lose them; the counter goes away with its workout or exercise (`shared/parity/setCount.json`). "⋯" switches the exercise
+  between time and repetitions.
 - Refusals: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; another user's workout `403 Brak uprawnień do tego treningu`,
   another user's exercise or set `403 Brak uprawnień`. The app gets the same as a rejected
@@ -321,8 +329,8 @@ Oba klienty robią te same kroki i zapisują każdą zmianę na urządzeniu, zan
 PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacji. Co się nie wysłało, czeka w kolejce.
 
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
-   wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076), „Pusty trening” oraz plany z gwiazdką;
-   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
+   wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076, z szacowanym czasem „ok. 50 min”, ADR 126; tak samo na Starcie, a w trakcie treningu nic), „Pusty trening” oraz plany z gwiazdką;
+   „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a nazwa, siłownia i data czekają pod „Data i siłownia”. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Pusty trening” (otwiera „Nowy trening”); gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. Zostaje tylko karta „Luźny trening” z innymi planami użytkownika, a przy aktywnym planie trening z innego planu nie jest tam dzisiejszym treningiem; do tygodnia i tak się liczy (ADR 130). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
    otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W aplikacji
    jedno dotknięcie planu (Start, plany) też otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch
    treningów; okno „Nowy trening” zawsze zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
@@ -336,7 +344,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
    ćwiczenie trening zapamiętuje. Gdy trening ma już ćwiczenie, następne nazywa baner „Kolejne z planu”, pod ćwiczeniem z ekranu, a na górze, gdy wszystkie są zrobione (ADR 090, 109); linia „x z y ćwiczeń zrobione” liczy cały plan. „Dodaj wszystkie” (tylko gdy trening jest pusty) dodaje wszystkie pozostałe ćwiczenia w kolejności planu, jedno po drugim jak
    pojedynczo; pominięte zostają poza (#337, #383, #384). Gdy nic nie zostało, plan jest zrobiony. Zawsze możesz też
    dodać dowolne inne ćwiczenie z katalogu. Gdy plan daje ćwiczeniu alternatywy, menu „⋯” jego karty ma
-   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane wchodzi na jego miejsce i się otwiera (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”; oba są w jednej zakładce, np. „4–5 Superseria”. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Odliczanie przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje.
+   „Zamień na alternatywę”, dopóki nie ma serii: ćwiczenie znika, a wybrane wchodzi na jego miejsce i się otwiera (#295). To samo menu ma „Usuń ćwiczenie” (#304). Dodanie ćwiczenia, które plan łączy w superserię, dodaje oba, w ramce „⇄ ZALECANA SUPERSERIA”; oba są w jednej zakładce, np. „4–5 Superseria”. Menu ma też „⇄ Połącz w superserię” (ćwiczenie z tego treningu, z planu albo „+ Dodaj nowe ćwiczenie”; para jest tylko w tym treningu, nigdy w planie) i „Rozłącz superserię” (#341, ADR 043). Odliczanie przerwy (gdy włączony) startuje dopiero po serii drugiego ćwiczenia pary; serie zapisują się jak zwykle. Gdy jest wyłączony, propozycja pojawia się raz na urządzenie po serii, w pasku, który niczego nie blokuje. Czas treningu na górze otwiera timer ustawiany ręcznie (1 do 4 min albo własny czas, ADR 127), niezależny od serii i przerwy; kończy się razem z treningiem.
 3. **Ćwiczenia i serie.** Gdy trening w toku jest otwarty, ekran nie gaśnie (#586). Dodajesz ćwiczenie z katalogu; zaczyna się bez serii. Dodajesz serię
    z ciężarem (od 0 do 9999,99 kg) i powtórzeniami (od 1 do 10 000); wpisujesz je w jednym panelu
    na dole ekranu z −/+, cyframi zamiast klawiatury telefonu i „Zapisz serię” (#262, ADR 094; cyfry w PWA na ekranach dotykowych). „+ Dodaj serię”
@@ -439,6 +447,8 @@ brakujący 404.
   Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający
   offline z sprzed tego wdrożenia) wiąże trening ze scalonym planem i jego wersją N.
   Wysłane `workoutPlanVersion` wyższe niż `currentVersion` planu jest do niego przycinane.
+- `outsideGoal` (opcjonalne, ADR 125): zapisywane, ale od ADR 130 nic nie zmienia: liczy się każdy ukończony trening.
+  Pominięte przy tworzeniu = wartość z planu (bez planu false), pominięte w `PATCH` / `workout.update` = bez zmian.
 - `gymId` wiąże trening z siłownią widoczną dla użytkownika i kopiuje jej nazwę do `gymName`; inna
   siłownia nie jest podpinana, ale trening się zapisuje. Zmienione `gymName` bez `gymId` usuwa
   powiązanie (ADR 018).
@@ -467,7 +477,7 @@ brakujący 404.
 - Dodane ćwiczenie nie dostaje serii. Bez `orderInWorkout` trafia na koniec. Jego
   `previousNote` to odłożona notatka tego ćwiczenia, usuwana w tej samej transakcji. Usunięcie ćwiczenia
   z trwającego treningu albo całego takiego treningu odkłada niewykorzystaną `previousNote` z powrotem, chyba że jest już nowsza.
-- Seria: `weight` 0–9999,99, `repetitions` 1–10 000, inaczej `400 Nieprawidłowe dane` z
+- Seria: `weight` 0–9999,99, `repetitions` 1–10 000 albo, w serii na czas, `durationSeconds` 1–86 400 z 0 powtórzeń (ADR 128), inaczej `400 Nieprawidłowe dane` z
   `details`. Bez `setNumber` (PWA) dostaje kolejny numer; aplikacja wysyła własny.
 - Każda zmiana `notes` ustawia odłożoną notatkę ćwiczenia (przyciętą; pusta notatka ją czyści).
   Zakończenie robi to samo dla każdego ćwiczenia treningu.
@@ -490,6 +500,12 @@ brakujący 404.
   podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
   ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
   na serwerze się nie zmienia.
+- Ćwiczenie mierzone czasem (ADR 128) ma w tym miejscu „Licz czas” i spokojniejsze „Wpisz czas”. „Licz czas”
+  otwiera cel: czas tej samej serii z ostatniego treningu, a za pierwszym razem 0:30, zmieniany o 5 sekund albo wpisany
+  (od 0:05 do 60:00). „Start” kończy przerwę i liczy w górę od 0:00 do znaku przy celu, przy znaku jest sygnał; „Stop”
+  zapisuje wytrzymany czas z ostatnim ciężarem. Cel i początek są zapisane na urządzeniu, więc odświeżenie ani inny
+  ekran ich nie gubią; licznik znika razem ze swoim treningiem albo ćwiczeniem (`shared/parity/setCount.json`). „⋯” przełącza ćwiczenie
+  między czasem a powtórzeniami.
 - Odmowy: `404 Trening nie znaleziony`, `404 Pozycja treningowa nie znaleziona`,
   `404 Nie znaleziono serii`; cudzy trening `403 Brak uprawnień do tego treningu`,
   cudze ćwiczenie albo seria `403 Brak uprawnień`. Aplikacja dostaje to samo jako odrzuconą

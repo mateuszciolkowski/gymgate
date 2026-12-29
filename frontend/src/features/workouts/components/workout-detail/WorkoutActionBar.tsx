@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
+import { CustomTimerChip } from "./CustomTimerChip";
 import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
 
 interface WorkoutActionBarProps {
   isCompleted: boolean;
   isEditMode: boolean;
-  /** Active workout: the rest timer (#339) shows above the bar for this workout. */
+  /** Active workout: the rest timer (#339) and the user's own (#607) show above the bar for this workout. */
   workoutId?: string;
   /** Every exercise has its planned sets: "Zakończ trening" becomes the main action (ADR 076). */
   allDone?: boolean;
@@ -81,6 +82,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
       className="absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center gap-2 pointer-events-none"
       style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
     >
+      {workoutId && <CustomTimerChip workoutId={workoutId} />}
       {workoutId && <RestOfferBar workoutId={workoutId} />}
       {workoutId && <RestTimerChip workoutId={workoutId} />}
       <div

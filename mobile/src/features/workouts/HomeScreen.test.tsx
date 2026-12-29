@@ -176,7 +176,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
   it("today's day of the plan has the one big button above the rest, the other days follow; a day starts its workout (ADR 076)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie.*Rozpocznij trening$/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie · ok\. 5 min.*Rozpocznij trening$/);
     expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
     expect(screen.getByTestId("other-days")).toHaveTextContent(/^Inny dzień planu.*Góra.*Dół/);
     expect(screen.root).toHaveTextContent(/Rozpocznij trening.*Warto wiedzieć/);
@@ -188,12 +188,47 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     expect(listWorkouts(mockWorld.ctx.db).map((w) => w.workoutPlanId)).toEqual(["d3"]);
   });
 
+  it("says nothing about the time of an empty day (#612)", async () => {
+    mockData.plans = [{ ...day("d1", "Góra", 0), items: [] }];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/0 ćwiczeń/);
+    expect(screen.getByTestId("today-plan")).not.toHaveTextContent(/ok\./);
+  });
+
   it("the hints are about the recommended day only, not a favourite plan, and name it (ADR 071)", async () => {
     mockData.plans = [day("d1", "Góra", 0), withSquat(day("d2", "Nogi", 1)), plan("fav", "Ulubiony", true)];
     mockData.workouts = [...done(), doneOn("d1", "2026-12-18T10:00:00.000Z")];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Podpowiedzi · Nogi.*Ostatnio dobrze Ci idzie: Przysiad/);
+  });
+
+  it("'Luźny trening' is a card of its own with the user's other plans, favourites first, never the active one (ADR 130)", async () => {
+    mockData.plans = [day("d1", "Góra", 0), plan("fav", "Ulubiony", true), { ...plan("abs", "Brzuch", false) }];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("extra-workouts")).toHaveTextContent(/^Luźny trening.*Wybierz, na co masz dziś ochotę.*Ulubiony.*Brzuch.*1 ćw\.$/);
+    expect(screen.getByTestId("quick-plan-abs")).toBeOnTheScreen();
+    await screen.unmount();
+    mockData.plans = [day("d1", "Góra", 0)];
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("extra-workouts")).toBeNull();
+  });
+
+  it("another plan stays after the main training and does not hide it when done first (ADR 130)", async () => {
+    const before = mockData.workouts;
+    mockData.plans = [...mockData.plans, { ...plan("abs", "Brzuch", false) }];
+    mockData.workouts = [...before, doneOn("d1", "2026-12-20T08:00:00.000Z")];
+    setActivePlan(mockWorld.ctx, "split");
+    await renderThemed(<HomeScreen />);
+    expect(screen.getByTestId("done-today")).toBeOnTheScreen();
+    expect(screen.getByTestId("extra-workouts")).toBeOnTheScreen();
+    await screen.unmount();
+    mockData.workouts = [...before, { ...doneOn("abs", "2026-12-20T08:00:00.000Z") }];
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("done-today")).toBeNull();
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś/);
   });
 
   it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", async () => {

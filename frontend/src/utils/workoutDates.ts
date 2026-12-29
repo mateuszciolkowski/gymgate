@@ -56,6 +56,13 @@ export function trainedToday(workouts: readonly { status: string; workoutDate: s
   return workouts.some((w) => w.status === "COMPLETED" && localDayString(new Date(w.workoutDate), timeZone) === today);
 }
 
+/**
+ * Workouts that can be today's training (ADR 130): one of another plan does not take the place of the active plan's day.
+ * Without an active plan every workout is.
+ */
+export const mainWorkouts = <W extends { workoutPlanId?: string | null }>(workouts: readonly W[], activeDays: readonly { id: string }[]): W[] =>
+  workouts.filter((w) => activeDays.length === 0 || !w.workoutPlanId || activeDays.some((d) => d.id === w.workoutPlanId));
+
 /** The chosen day at the current hour and minute of `now`, as an ISO instant (new workout). */
 export function workoutDateIso(day: Date, now: Date = new Date(), timeZone?: string): string {
   const t = partsOf(now, timeZone);

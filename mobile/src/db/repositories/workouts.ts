@@ -1,5 +1,6 @@
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 import { completionError, ValidationError } from "../../domain/validation";
+import { withOwnMeasure } from "../../domain/timedSets";
 import type { Workout, WorkoutItem, WorkoutPlan, WorkoutSet } from "../../domain/types";
 import { exercises, profile, workoutItems, workoutSets, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -7,7 +8,7 @@ import { emit, emptyToNull, forChunks, inChunks, NotFoundLocalError } from "./co
 import { getDefaultGym } from "./gyms";
 import { restorePendingNote, syncPendingNote } from "./notes";
 import { getPlan } from "./plans";
-import { setActiveWorkoutPointer } from "./profile";
+import { getProfile, setActiveWorkoutPointer } from "./profile";
 
 type WorkoutRow = typeof workouts.$inferSelect;
 
@@ -15,6 +16,7 @@ type WorkoutRow = typeof workouts.$inferSelect;
 
 function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
   if (rows.length === 0) return [];
+  const own = getProfile(db)?.timedExercises;
   const items = inChunks(
     rows.map((r) => r.id),
     (c) => db.select().from(workoutItems).where(inArray(workoutItems.workoutId, c)).orderBy(asc(workoutItems.orderInWorkout)).all(),
@@ -26,7 +28,7 @@ function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
   const exs = new Map(
     inChunks(
       [...new Set(items.map((i) => i.exerciseId))],
-      (c) => db.select().from(exercises).where(inArray(exercises.id, c)).all(),
+      (c) => withOwnMeasure(db.select().from(exercises).where(inArray(exercises.id, c)).all(), own),
     ).map((e) => [e.id, e]),
   );
 
@@ -50,6 +52,7 @@ function hydrate(db: Db, rows: WorkoutRow[]): Workout[] {
         muscles: ex?.muscles ?? [],
         primaryMuscles: ex?.primaryMuscles ?? [],
         compound: ex?.compound ?? null,
+        timed: ex?.timed ?? false,
         equipment: ex?.equipment ?? null,
         description: ex?.description ?? null,
         photos: ex?.photos ?? [],
@@ -171,6 +174,7 @@ export function createWorkout(ctx: Ctx, input: CreateWorkoutInput = {}): Workout
       durationSeconds: null,
       workoutPlanId: input.workoutPlanId ?? null,
       workoutPlanVersion: planVersion,
+      outsideGoal: false, // unused since ADR 130
       skippedPlanExerciseIds: [],
       startPlan: plan,
       createdAt: at,

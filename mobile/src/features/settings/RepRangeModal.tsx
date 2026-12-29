@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { isValidRepRange, MAX_REPS_SETTING, type RepRange } from "@/domain/progression";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, Switch, TextField, useFormDirty } from "@/ui";
+import { setsWord } from "@/domain/formatters";
+import { Button, FormField, Modal, Segments, Switch, TextField, useFormDirty } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
+const MEASURES = [{ id: "reps", label: "Powtórzenia" }, { id: "time", label: "Czas" }] as const;
 const SET_CHOICES = [1, 2, 3, 4, 5, 6];
 
 /** "Serie i powtórzenia": rep range and planned sets of one exercise (#137, #304; PWA RepRangeModal): the assistant suggests within them. */
@@ -14,6 +16,8 @@ export function RepRangeModal({
   initialSets,
   defaultSets,
   suggests,
+  timed = false,
+  onSetTimed,
   onSave,
   onClose,
 }: {
@@ -25,6 +29,10 @@ export function RepRangeModal({
   defaultSets: number;
   /** Whether this exercise gets suggestions (ADR 114); null = they are off for every exercise, so nothing is asked here. */
   suggests: boolean | null;
+  /** Measured in time (#591): no rep range and no suggestions then. */
+  timed?: boolean;
+  /** Called on "Zapisz" when the choice between time and repetitions changed. */
+  onSetTimed: (timed: boolean) => void;
   /** null = use the default again. */
   onSave: (range: RepRange | null, sets: number | null, suggests: boolean) => void;
   onClose: () => void;
@@ -35,17 +43,20 @@ export function RepRangeModal({
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
   const [on, setOn] = useState(suggests ?? true);
+  const [inTime, setInTime] = useState(timed);
   const [error, setError] = useState("");
-  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true }, { repMin, repMax, sets, on });
+  const { isDirty } = useFormDirty({ repMin: String(initial.repMin), repMax: String(initial.repMax), sets: initialSets, on: suggests ?? true, inTime: timed }, { repMin, repMax, sets, on, inTime });
   // An own count above the chips (1–10 is valid) still shows as selected.
   const setChoices = SET_CHOICES.includes(initialSets) ? SET_CHOICES : [...SET_CHOICES, initialSets];
 
   const save = () => {
-    const next = { repMin: Number(repMin), repMax: Number(repMax) };
+    // A range that is not on the screen stays as it was.
+    const next = inTime ? initial : { repMin: Number(repMin), repMax: Number(repMax) };
     if (!isValidRepRange(next)) {
       setError(`Podaj zakres od 1 do ${MAX_REPS_SETTING}, dolna granica nie większa niż górna`);
       return;
     }
+    if (inTime !== timed) onSetTimed(inTime);
     onSave(next.repMin === fallback.repMin && next.repMax === fallback.repMax ? null : next, sets === defaultSets ? null : sets, on);
   };
 
@@ -55,11 +66,15 @@ export function RepRangeModal({
       scroll
       onClose={onClose}
       dirty={isDirty} onSave={save}
-      title="Serie i powtórzenia"
-      subtitle="Według nich działają sugestie"
+      title={inTime ? "Serie i czas" : "Serie i powtórzenia"}
+      subtitle={inTime ? undefined : "Według nich działają sugestie"}
     >
+      <Text style={[styles.label, { color: c.textMuted }]}>Co zapisujesz w serii</Text>
+      <View style={styles.measure}>
+        <Segments testID="rep-range-measure" options={MEASURES} value={inTime ? "time" : "reps"} onChange={(id) => setInTime(id === "time")} />
+      </View>
       <Text style={[styles.text, { color: c.textSub }]}>
-        Domyślnie: {defaultSets} × {fallback.repMin}-{fallback.repMax} powt.
+        Domyślnie: {defaultSets}{inTime ? ` ${setsWord(defaultSets)}` : ` × ${fallback.repMin}-${fallback.repMax} powt.`}
       </Text>
       <Text style={[styles.label, { color: c.textMuted }]}>Liczba serii</Text>
       <View testID="rep-range-sets" style={[styles.switch, { backgroundColor: c.surface2 }]}>
@@ -76,7 +91,7 @@ export function RepRangeModal({
           </Pressable>
         ))}
       </View>
-      <View style={styles.range}>
+      {inTime ? null : <View style={styles.range}>
         <View style={styles.flex}>
           <FormField label="Od (powt.)" error={error || undefined}>
             <TextField testID="rep-range-min" value={repMin} onChangeText={(v) => { setRepMin(v); setError(""); }} keyboardType="number-pad" maxLength={2} />
@@ -87,8 +102,8 @@ export function RepRangeModal({
             <TextField testID="rep-range-max" value={repMax} onChangeText={(v) => { setRepMax(v); setError(""); }} keyboardType="number-pad" maxLength={2} />
           </FormField>
         </View>
-      </View>
-      {suggests !== null && <Switch testID="rep-range-suggests" checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
+      </View>}
+      {suggests !== null && !inTime && <Switch testID="rep-range-suggests" checked={on} onChange={setOn} label="Podpowiedzi przy tym ćwiczeniu" />}
       <View style={styles.buttons}>
         <Button variant="secondary" onPress={() => onSave(null, null, true)} testID="rep-range-default" style={styles.flex}>
           Domyślny
@@ -105,6 +120,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   text: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginBottom: 16 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
+  measure: { marginBottom: 16 },
   switch: { flexDirection: "row", padding: 2, borderRadius: 8, marginBottom: 16 },
   switchBtn: { flex: 1, alignItems: "center", paddingVertical: 6, borderRadius: 8 },
   switchText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },

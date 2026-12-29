@@ -13,6 +13,7 @@ Purpose: One row is one exercise the user can see: global or their own; the loca
 - `equipment` — `FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT` or NULL.
 - `family_id` — exercises with the same value are versions of one movement on other equipment; NULL when none.
 - `compound` — integer boolean or NULL: multi-joint or single-joint (ADR 030); NULL = derived from the muscles.
+- `timed` — integer boolean: measured in time by default (ADR 128); the person's own choice is in `profile.timed_exercises`; default false.
 - `description` — optional free text.
 - `creator_user_id` — owner; NULL for a global exercise.
 - `photos` — JSON array `[{ id, photoStage, photoUrl }]`; default `[]`.
@@ -43,6 +44,7 @@ Cel: Jeden wiersz to jedno ćwiczenie widoczne dla użytkownika: globalne albo w
 - `equipment` — `FREE_WEIGHT`, `MACHINE`, `PLATE_LOADED`, `CABLE`, `BODYWEIGHT` albo NULL.
 - `family_id` — ćwiczenia z tą samą wartością to wersje jednego ruchu na innym sprzęcie; NULL, gdy brak.
 - `compound` — integer jako boolean albo NULL: wielostawowe albo izolowane (ADR 030); NULL = wyliczane z mięśni.
+- `timed` — integer jako boolean: domyślnie mierzone w czasie (ADR 128); własny wybór osoby jest w `profile.timed_exercises`; domyślnie false.
 - `description` — opcjonalny dowolny opis.
 - `creator_user_id` — właściciel; NULL dla ćwiczenia globalnego.
 - `photos` — tablica JSON `[{ id, photoStage, photoUrl }]`; domyślnie `[]`.

@@ -24,6 +24,8 @@ export const workouts = sqliteTable(
     workoutPlanId: text("workout_plan_id"),
     /** Plan version the workout was done on (ADR 046); null = derived from the version dates (`workoutPlanVersionOf`). */
     workoutPlanVersion: integer("workout_plan_version"),
+    /** Not used since ADR 130: every workout counts. Kept because installed builds and the sync have it. */
+    outsideGoal: integer("outside_goal", { mode: "boolean" }).notNull().default(false),
     skippedPlanExerciseIds: text("skipped_plan_exercise_ids", { mode: "json" })
       .$type<string[]>()
       .notNull()
@@ -65,7 +67,10 @@ export const workoutSets = sqliteTable(
     setNumber: integer("set_number").notNull(),
     /** Decimal text exactly like the server ("62.5", "60"). Arithmetic is done in hundredths (domain/weight.ts). */
     weight: text("weight").notNull(),
+    /** 0 in a timed set. */
     repetitions: integer("repetitions").notNull(),
+    /** Seconds of a timed set (ADR 128); null = a set of repetitions. */
+    durationSeconds: integer("duration_seconds"),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },
@@ -85,6 +90,8 @@ export const exercises = sqliteTable("exercises", {
   /** Same value = versions of one movement on other equipment. */
   familyId: text("family_id"),
   compound: integer("compound", { mode: "boolean" }),
+  /** Measured in time by default (ADR 128); the person's own choice is in `profile.timed_exercises`. */
+  timed: integer("timed", { mode: "boolean" }).notNull().default(false),
   description: text("description"),
   creatorUserId: text("creator_user_id"),
   photos: text("photos", { mode: "json" })
@@ -113,6 +120,8 @@ export const plans = sqliteTable("plans", {
   dayOrder: integer("day_order"),
   /** Extra day (ADR 070): left out of the rotation, never "Zalecany dziś". */
   dayOptional: integer("day_optional", { mode: "boolean" }).notNull().default(false),
+  /** Not used since ADR 130; kept like `workouts.outsideGoal`. */
+  outsideGoal: integer("outside_goal", { mode: "boolean" }).notNull().default(false),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });
@@ -182,6 +191,8 @@ export const profile = sqliteTable("profile", {
   bodyWeights: text("body_weights", { mode: "json" }).$type<BodyWeight[]>(),
   /** Active plan (ADR 067): programId of a plan with days or the id of a one-day plan; null = none. */
   activePlanKey: text("active_plan_key"),
+  /** Own choice per exercise (ADR 128): true = time, false = repetitions; null = none. */
+  timedExercises: text("timed_exercises", { mode: "json" }).$type<Record<string, boolean>>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

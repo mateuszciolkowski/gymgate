@@ -1,7 +1,7 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setWeeklyGoals } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setExerciseTimed, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
@@ -19,6 +19,7 @@ const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
+  useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
 }));
 
 // The pan hook is replaced by one that hands its config to the test, which then plays the gesture.
@@ -272,6 +273,24 @@ describe("StatsExerciseScreen", () => {
     await fireEvent.press(screen.getByTestId("stats-back"));
     expect(mockRouter.back).toHaveBeenCalled();
   });
+  it("an exercise measured in time shows its longest time and a chart of times (ADR 128)", async () => {
+    const { db, ctx } = world();
+    seedExercise(db, BENCH, "Plank");
+    setExerciseTimed(ctx, BENCH, true);
+    for (const seconds of [75, 60]) {
+      const w = createWorkout(ctx);
+      const item = addItem(ctx, w.id, BENCH);
+      addSet(ctx, item.id, { weight: 0, repetitions: 0, durationSeconds: seconds });
+      completeWorkout(ctx, w.id, 60);
+    }
+    await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+    expect(screen.getByText("Najdłuższy czas")).toBeOnTheScreen();
+    expect(screen.getAllByText("1:15").length).toBeGreaterThan(0); // tile (+ chart axis)
+    expect(screen.getByTestId("chart-latest")).toHaveTextContent("1:00");
+    expect(screen.queryByTestId("stats-metric-e1rm")).toBeNull();
+    await renderThemed(<StatsScreen />);
+    expect(screen.getByTestId(`stat-row-${BENCH}`)).toHaveTextContent(/1:15/);
+  });
   it("shows the exercise's rep range and saves an own one (#137)", async () => {
     const { db } = world();
     seedExercise(db, BENCH, "Wyciskanie");
@@ -279,6 +298,7 @@ describe("StatsExerciseScreen", () => {
     setProgressionStore({ getItemSync: (k) => data.get(k) ?? null, setItemSync: (k, v) => void data.set(k, v) });
     try {
       await renderThemed(<StatsExerciseScreen exerciseId={BENCH} />);
+      expect(screen.getByTestId("exercise-time")).toHaveTextContent("ok. 6 min · 3 serie", { exact: true });
       // "Twoje ustawienia treningowe · Zmień" over three tiles in one button (#304); no caption while the values are the defaults.
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie3", { exact: true });
       expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia8-12", { exact: true });
@@ -292,6 +312,7 @@ describe("StatsExerciseScreen", () => {
       await fireEvent.press(screen.getByTestId("rep-range-sets-4"));
       await fireEvent.press(screen.getByTestId("rep-range-save"));
       expect(screen.getByTestId("exercise-tile-sets")).toHaveTextContent("Serie4Własne", { exact: true });
+      expect(screen.getByTestId("exercise-time")).toHaveTextContent("ok. 8 min · 4 serie", { exact: true });
       expect(screen.getByTestId("exercise-tile-reps")).toHaveTextContent("Powtórzenia10-15Własne", { exact: true });
       expect(screen.getByTestId("exercise-tile-kind")).toHaveTextContent("RodzajIzolowane", { exact: true });
       const stored = JSON.parse(data.get("progression") ?? "{}");

@@ -95,6 +95,7 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
       weeklyGoals: free("profile", u.profile.id) ? u.profile.weeklyGoals : undefined,
       bodyWeights: free("profile", u.profile.id) ? u.profile.bodyWeights : undefined,
       activePlanKey: free("profile", u.profile.id) ? u.profile.activePlanKey : undefined,
+      timedExercises: free("profile", u.profile.id) ? u.profile.timedExercises : undefined,
     });
   }
 

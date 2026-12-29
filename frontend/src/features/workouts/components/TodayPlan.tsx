@@ -4,8 +4,11 @@ import { planParts } from "@/features/exercises/musclePick";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { bodyPartLabel } from "@/utils/muscles";
 import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/utils/planDays";
+import { fmtDuration } from "@/utils/formatDuration";
+import { daySeconds, userPace } from "@/utils/planTime";
 import { exercisesWord } from "@/utils/plural";
-import { trainedToday } from "@/utils/workoutDates";
+import { loadProgressionSettings } from "@/utils/progressionStore";
+import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
 
 interface TodayPlanProps {
   /** The active plan (ADR 067). */
@@ -17,6 +20,8 @@ interface TodayPlanProps {
 }
 
 const dayMonth = (iso: string) => new Date(iso).toLocaleDateString("pl-PL", { day: "numeric", month: "short" });
+/** The small line may wrap on a narrow phone, but only between its parts. */
+const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
 
 /**
  * The active plan as a start (ADR 076), the same on Start and in "Nowy trening": the day whose turn it is with one big
@@ -30,18 +35,27 @@ export function TodayPlan({ group, workouts, exercises, disabled, onStart }: Tod
   const others = days.filter((d) => d !== today);
   const lastDone = today ? lastDoneDate(today.id, workouts) : null;
   const oneDay = group.programId === null;
+  const pace = useMemo(() => userPace(workouts, exercisesById), [workouts, exercisesById]);
+  const seconds = today
+    ? daySeconds(today.items.map((i) => ({ exercise: exercisesById.get(i.exerciseId) ?? i.exercise, supersetGroup: i.supersetGroup })), loadProgressionSettings(), pace)
+    : 0;
   const parts = today ? planParts(today, exercisesById, 4) : [];
   return (
     <div className="flex flex-col gap-2.5">
       {today && (
         <div className="gg-card gg-look-card p-4 flex flex-col gap-3" data-testid="today-plan" style={{ borderColor: "var(--gg-a1)" }}>
           <div className="min-w-0">
-            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(workouts) ? "Następny" : "Dziś"}</div>
+            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</div>
             <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0 line-clamp-2" style={{ color: "var(--gg-text)" }}>
               {dayTitle(today)}
             </h2>
             <p className="text-[13px] m-0 mt-1 num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-              {[oneDay ? null : group.name, `${today.items.length} ${exercisesWord(today.items.length)}`, lastDone && `ostatnio ${dayMonth(lastDone)}`].filter(Boolean).join(" · ")}
+              {[
+                oneDay ? null : group.name,
+                unbroken(`${today.items.length} ${exercisesWord(today.items.length)}`),
+                seconds > 0 && unbroken(`ok. ${fmtDuration(seconds)}`),
+                lastDone && unbroken(`ostatnio ${dayMonth(lastDone)}`),
+              ].filter(Boolean).join(" · ")}
             </p>
             {parts.length > 0 && (
               <div className="flex flex-wrap gap-1 mt-2">

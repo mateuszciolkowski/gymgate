@@ -10,6 +10,7 @@ import {
   addItemPairedWith,
   addSet,
   linkItems,
+  setExerciseTimed,
   unlinkItemSuperset,
   deleteItem,
   deleteSet,
@@ -38,6 +39,7 @@ import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { ActiveWorkoutBar } from "./ActiveWorkoutBar";
 import { WorkoutActionBar } from "./WorkoutActionBar";
 import { dismissRestOffer, startRest } from "./restTimerStore";
+import { countedExerciseId } from "./setCountStore";
 import { revealDelta } from "./revealDelta";
 import { SupersetDialog } from "./SupersetDialog";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -60,7 +62,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, records, plan, previous, history, stats, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
+  const { workout, records, plan, previous, history, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   useScreenAwake(useIsFocused() && !!workout && workout.status !== "COMPLETED");
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
@@ -171,7 +173,11 @@ export function WorkoutScreen({ id }: { id: string }) {
     if (known) {
       const added = itemIds.find((i) => !known.includes(i));
       if (added) openItem((known.length === 0 && first) || added);
-    } else if (first) setExpanded(first);
+    } else {
+      // The exercise whose set is being counted comes first (#591).
+      const counted = inProgress && items.find((i) => i.exerciseId === countedExerciseId(id));
+      if (counted || first) setExpanded(counted ? counted.id : first);
+    }
   }
   useEffect(() => dismissRestOffer, []);
 
@@ -306,6 +312,9 @@ export function WorkoutScreen({ id }: { id: string }) {
           stats={stats}
           latestSetsByExerciseId={previous.latestSetsByExerciseId}
           previousSetsByExerciseId={previous.previousSetsByExerciseId}
+          previousTimesByExerciseId={previous.previousTimesByExerciseId}
+          timesByExerciseId={times}
+          onSetTimed={(exerciseId, timed) => guardWrite(() => act((ctx) => setExerciseTimed(ctx, exerciseId, timed)))}
           historyByExerciseId={history}
           bodyKg={bodyKg}
           gymId={gymId}

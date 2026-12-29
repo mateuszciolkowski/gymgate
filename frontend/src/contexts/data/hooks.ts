@@ -94,11 +94,11 @@ export function useWorkoutData(id: string) {
         setItemsSuperset(id, changes),
       addSet: (
         itemId: string,
-        data: { weight: number; repetitions: number; setNumber: number },
+        data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number },
       ) => addSet(id, itemId, data),
       updateSet: (
         setId: string,
-        data: { weight?: number; repetitions?: number },
+        data: { weight?: number; repetitions?: number; durationSeconds?: number },
       ) => updateSet(id, setId, data),
       deleteSet: (itemId: string, setId: string) =>
         deleteSet(id, itemId, setId),
@@ -136,6 +136,7 @@ export function useWorkoutData(id: string) {
 
 export function useStatsData() {
   const {
+    exercises,
     stats,
     statsOverview,
     workouts,
@@ -144,6 +145,7 @@ export function useStatsData() {
     getExerciseProgression,
   } = useData();
   return {
+    exercises,
     stats,
     overview: statsOverview,
     workouts,

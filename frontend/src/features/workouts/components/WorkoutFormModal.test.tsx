@@ -40,7 +40,7 @@ describe("WorkoutFormModal: the active plan (ADR 073)", () => {
     render(<WorkoutFormModal onClose={vi.fn()} onOpenPlans={vi.fn()} onSubmit={onSubmit} />);
     const rows = screen.getAllByRole("button").map((b) => b.textContent);
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśDół/);
-    expect(rows.slice(-7)).toEqual(["Rozpocznij trening", "Góra0 ćw.", "RęceDodatkowy0 ćw.", "Pusty trening", "Data i siłownia", "★PushPush dzień0 ćw.", "Pozostałe plany (1)"]);
+    expect(rows.slice(-7)).toEqual(["Rozpocznij trening", "Góra0 ćw.", "RęceDodatkowy0 ćw.", "Push dzień0 ćw.", "Bez gwiazdki0 ćw.", "Pusty trening", "Data i siłownia"]);
     fireEvent.click(screen.getByText("Rozpocznij trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
     expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "b", workoutName: "Split - Dół" });

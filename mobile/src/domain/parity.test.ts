@@ -9,8 +9,9 @@ import { ARTICLES, nextArticle } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
+import { daySeconds, exerciseSeconds, userPace } from "./planTime";
 import { aliasMatch, exerciseAliases } from "./exerciseAliases";
-import { fuzzyMatch } from "./fuzzyMatch";
+import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { emptyWeightError, validateSet } from "./validation";
 import { fmtDuration, fmtTimer } from "./formatters";
 import { formatNumber } from "./numberFormat";
@@ -36,8 +37,9 @@ import { computeWorkoutSummary, planResult, planResultText, recordsLine, recordT
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
+import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
-import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
+import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
@@ -53,12 +55,13 @@ import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue, WEIGHT_STEPS } from "./setStep";
 import { canLinkWithNext, exercisesToAdd, isPlanSuperset, linkWithNext, linkWithPartner, moveSupersetBlock, normalizeSupersets, planSupersetGroup, startsRestAfterSet, supersetCandidates, supersetDisplayOrder, supersetLabels, supersetPartner, unlinkSuperset } from "./superset";
-import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest } from "./restTimer";
+import { adjustRestEnd, DEFAULT_REST_SECONDS, formatRest, MAX_REST_SECONDS, parseRestEnabled, parseRestSeconds, parseStoredTimer, parseTimerInput, REST_DURATIONS, REST_GRACE_MS, restPhase, restRemaining, shouldOfferRest, TIMER_PRESET_MINUTES } from "./restTimer";
+import { countedSeconds, countView, firstGoal, goalFieldError, MIN_GOAL_SECONDS, parseStoredSetCount, pressTimeKey, secondsToDigits, stepTime, timeFieldError, timeFieldSeconds, timeFieldText } from "./setCount";
 import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
-import { localDayString, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
+import { localDayString, mainWorkouts, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { cardStats, parseWeightTracking, migrateSummaryStats, parseSummaryStats, SUMMARY_STAT_NAMES, summaryStats } from "./summaryStats";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
@@ -112,6 +115,9 @@ describe("shared parity fixtures", () => {
     const names = Object.keys(f.tags);
     for (const [name, query] of Object.entries<string>(f.tags)) {
       expect([name, exerciseAliases(name).length > 0, filterExercises([{ id: name, name, muscleGroups: [] }], { userId: "u", query }).length === 1]).toEqual([name, true, true]);
+    }
+    for (const [name, queries] of Object.entries<string[]>(f.moreTags)) {
+      expect([name, queries.filter((q) => !aliasMatch(name, q) && !exactMatch(name, q))]).toEqual([name, []]);
     }
     for (const [query, expected] of Object.entries<string[]>(f.tagSearch)) expect([query, names.filter((n) => aliasMatch(n, query)).sort()]).toEqual([query, [...expected].sort()]);
   });
@@ -489,6 +495,15 @@ describe("shared parity fixtures", () => {
     for (const c of f.clock) expect([c.seconds, fmtTimer(c.seconds)]).toEqual([c.seconds, c.expected]);
   });
 
+  it("planTime (#612)", () => {
+    const f = fixture("planTime");
+    type Item = { exercise: string; supersetGroup?: string; sets?: number };
+    const items = (list: Item[]) => list.map((i) => ({ ...i, exercise: f.exercises[i.exercise], sets: Array(i.sets ?? 0).fill({}) }));
+    for (const c of f.exercise) expect([c.exercise, exerciseSeconds(f.exercises[c.exercise], f.targets)]).toEqual([c.exercise, c.expected]);
+    for (const c of f.pace) expect([c.name, userPace(c.workouts.map((w: { items: Item[] }) => ({ ...w, items: items(w.items) })))]).toEqual([c.name, c.expected]);
+    for (const c of f.day) expect([c.name, daySeconds(items(c.items), f.targets, c.pace)]).toEqual([c.name, c.expected]);
+  });
+
   it("numberFormat", () => {
     for (const c of fixture("numberFormat").cases) expect([c.value, formatNumber(c.value, c.maxDecimals)]).toEqual([c.value, c.expected]);
   });
@@ -565,6 +580,7 @@ describe("shared parity fixtures", () => {
     const f = fixture("planShelf");
     for (const c of f.order) expect([c.note, shelfOrder(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.open) expect([c.note, openPlans(c.keys, c.activeKey, c.picked)]).toEqual([c.note, c.expected]);
+    for (const c of f.other) expect([c.note, otherPlans(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.tools) expect([c.count, planToolsShown(c.count)]).toEqual([c.count, c.expected]);
     for (const c of f.lastDone) expect(programLastDone(c.days.map((id: string) => ({ id })), c.workouts)).toBe(c.expected);
   });
@@ -579,6 +595,9 @@ describe("shared parity fixtures", () => {
     for (const c of f.phase) expect([c.name, restPhase(c.endAt, c.now)]).toEqual([c.name, c.expected]);
     for (const [seconds, expected] of f.format) expect([seconds, formatRest(seconds)]).toEqual([seconds, expected]);
     for (const c of f.adjust) expect([c.name, adjustRestEnd(c.endAt, c.now, c.deltaSeconds)]).toEqual([c.name, c.expected]);
+    expect([...TIMER_PRESET_MINUTES]).toEqual(f.timerPresets);
+    for (const [minutes, seconds, expected] of f.timerInput) expect([minutes, seconds, parseTimerInput(minutes, seconds)]).toEqual([minutes, seconds, expected]);
+    for (const [raw, expected] of f.storedTimer) expect([raw, parseStoredTimer(raw)]).toEqual([raw, expected]);
   });
 
   it("syncStatus", () => {
@@ -613,6 +632,10 @@ describe("shared parity fixtures", () => {
     for (const c of f.workoutDateIso) expect([c.name, workoutDateIso(parseDay(c.day), new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.movedWorkoutDate) expect([c.name, movedWorkoutDate(c.original, parseDay(c.day), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.nextWorkoutName) expect([c.name, nextWorkoutName(c.current, c.plan)]).toEqual([c.name, c.expected]);
+    for (const c of f.mainWorkouts) {
+      const all = c.workouts as { workoutPlanId: string | null }[];
+      expect([c.name, mainWorkouts(all, c.activeDays.map((id: string) => ({ id }))).map((w) => all.indexOf(w))]).toEqual([c.name, c.expected]);
+    }
     for (const c of f.trainedToday) expect([c.name, trainedToday(c.workouts, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
   });
 
@@ -677,6 +700,63 @@ describe("shared parity fixtures", () => {
       const s = planSections(c.ids.map((id: string) => ({ id, isFavorite: c.favorites.includes(id) as boolean })) as { id: string; isFavorite: boolean }[]);
       expect([c.name, { favorites: s.favorites.map((p) => p.id), others: s.others.map((p) => p.id) }]).toEqual([c.name, c.expected]);
     }
+  });
+
+  it("timedSets", () => {
+    const f = fixture("timedSets");
+    expect(Object.fromEntries(timedStats(f.workouts))).toEqual(f.stats);
+    for (const c of f.result) expect(timedResult({ ...c.stats, workouts: 1, points: [] }, c.unit)).toEqual(c.expected);
+    for (const c of f.shown) expect([c, !!shownTimes(f.stats.plank, c.timed, c.hasReps)]).toEqual([c, c.expected]);
+    const measured = withOwnMeasure(f.measure.exercises as { id: string; timed?: boolean }[], f.measure.own);
+    expect(measured.filter((e) => e.timed).map((e) => e.id)).toEqual(f.measure.expected);
+    expect(withOwnMeasure(f.measure.exercises, null)).toBe(f.measure.exercises);
+    for (const c of f.goal) expect([c, timeGoal(c.previous?.map((seconds: number) => ({ seconds })), c.n)]).toEqual([c, c.expected]);
+
+    // Every calculation on the same history.
+    const previous = computePreviousSets(f.workouts, "now");
+    expect(Object.fromEntries(previous.previousTimesByExerciseId)).toEqual(f.previousTimes);
+    expect(Object.fromEntries(previous.previousSetsByExerciseId)).toEqual(f.previousReps);
+    for (const [id, ids] of Object.entries(f.weightSeries)) expect([id, sessionSeries(f.workouts, id, "weight").map((p) => p.workoutId)]).toEqual([id, ids]);
+    const history = exerciseHistory(f.workouts, { id: "now", workoutDate: "2026-12-10T10:00:00.000Z" });
+    expect(Object.fromEntries([...history].map(([id, h]) => [id, h.sessions.map((sets) => sets.length)]))).toEqual(f.historySets);
+    for (const [id, expected] of Object.entries(f.timeline)) {
+      const { months } = sessionTimeline(f.workouts, id, { order: "desc", limit: 9, gymOf: () => null, timeZone: f.timeZone });
+      expect([id, months.flatMap((m) => m.sessions.map((s) => [s.workoutId, s.sets, s.change]))]).toEqual([id, expected]);
+    }
+    for (const c of f.line) expect(workoutLine(c.in)).toBe(c.expected);
+    expect(Object.fromEntries(workoutRecords(f.workouts))).toEqual(f.records);
+    for (const c of f.recordTexts) expect(recordText({ exerciseId: "x", reps: 0, ...c }, c.bodyweight)).toBe(c.expected);
+    const summary = computeWorkoutSummary(f.workouts.find((w: { id: string }) => w.id === f.summary.workout).items, 600);
+    expect(summary.exercises.map((e) => ({ ...e, name: undefined }))).toEqual(f.summary.best);
+    expect([summary.totals.reps, summary.lifted]).toEqual([f.summary.reps, f.summary.lifted]);
+    const beaten = summaryRecords(summary.exercises, f.workouts, f.summary.workout);
+    expect(Object.keys(beaten).filter((id) => beaten[id]!.record)).toEqual(f.summary.records);
+    expect(lastWorkoutPicks(f.workouts, new Set(["plank"]), new Set())).toEqual(f.picks);
+    const csv = workoutsCsv(f.workouts, f.timeZone).split("\r\n");
+    for (const row of f.csvRows) expect(csv).toContain(row);
+    expect(exerciseSeconds({ id: "plank", muscleGroups: ["ABS"], timed: true }, { defaultSets: 3, sets: {} })).toBe(f.planSeconds);
+    const card = summaryStats(f.workouts, new Date("2026-12-10T12:00:00Z"), { goals: [], timeZone: f.timeZone, bodyWeights: [] });
+    expect([card.lastRecord.value, card.recordsThisMonth.value]).toEqual([f.lastRecord, f.recordsThisMonth]);
+  });
+
+  it("setCount", () => {
+    const f = fixture("setCount");
+    for (const c of f.stored) expect([c.raw, parseStoredSetCount(c.raw)]).toEqual([c.raw, c.expected]);
+    for (const c of f.view) {
+      const count = { workoutId: "w", exerciseId: "x", startedAt: 1_000_000, goal: c.goal, weight: 0 };
+      const { fill, ...view } = countView(count, 1_000_000 + c.ms);
+      expect([c.ms, { ...view, fill: Math.round(fill * 1e4) / 1e4 }]).toEqual([c.ms, c.expected]);
+      expect([c.ms, countedSeconds(count, 1_000_000 + c.ms)]).toEqual([c.ms, c.seconds]);
+    }
+    for (const c of f.typed) {
+      const digits = c.keys.reduce((d: string, key: string) => pressTimeKey(d, key, false), "");
+      expect([c.keys, timeFieldText(digits), timeFieldSeconds(digits), timeFieldError(digits)]).toEqual([c.keys, c.text, c.seconds, c.error]);
+    }
+    expect(timeFieldText(pressTimeKey(secondsToDigits(f.replaced.from), f.replaced.key, true))).toBe(f.replaced.text);
+    for (const c of f.step) expect(timeFieldText(stepTime(secondsToDigits(c.from), c.delta))).toBe(c.text);
+    for (const c of f.firstGoal) expect([c.last, firstGoal(c.last)]).toEqual([c.last, c.expected]);
+    for (const c of f.goalStep) expect([c.from, timeFieldText(stepTime(secondsToDigits(c.from), c.delta, MIN_GOAL_SECONDS))]).toEqual([c.from, c.text]);
+    for (const c of f.goalError) expect([c.digits, goalFieldError(c.digits)]).toEqual([c.digits, c.error]);
   });
 
   it("sessionTimeline", () => {
