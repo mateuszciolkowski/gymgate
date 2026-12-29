@@ -489,13 +489,13 @@ export const exercises = [
 
   // ── Brzuch / Core ───────────────────────────────────────────────────────────
   {
-    name: "Plank",
+    name: "Deska (plank)",
     muscleGroups: ["ABS", "OBLIQUES"],
     description: "Podstawowe ćwiczenie izometryczne",
     creatorUserId: "1",
   },
   {
-    name: "Plank boczny",
+    name: "Deska bokiem (side plank)",
     muscleGroups: ["OBLIQUES", "ABS"],
     description: "Wzmacnia skośne brzucha",
     creatorUserId: "1",
@@ -513,7 +513,7 @@ export const exercises = [
     creatorUserId: "1",
   },
   {
-    name: "Dead bug",
+    name: "Martwy robak (dead bug)",
     muscleGroups: ["ABS", "HIP_FLEXORS"],
     description: "Stabilizacja core",
     creatorUserId: "1",
@@ -525,7 +525,7 @@ export const exercises = [
     creatorUserId: "1",
   },
   {
-    name: "Hollow body hold",
+    name: "Łódka na plecach (hollow hold)",
     muscleGroups: ["ABS"],
     description: "Zaawansowana deska",
     creatorUserId: "1",
@@ -533,7 +533,7 @@ export const exercises = [
 
   // ── Pozostałe ─────────────────────────────────────────────────────────────
   {
-    name: "Farmer walk",
+    name: "Spacer farmera",
     muscleGroups: ["FULL_BODY", "FOREARMS", "TRAPS"],
     description: "Chód farmera z obciążeniem",
     creatorUserId: "1",
