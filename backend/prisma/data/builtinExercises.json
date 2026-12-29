@@ -99,7 +99,7 @@
       {
         "id": "923913fb-7d79-4b32-a3bd-ee5f8ff2c4cf",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/side-plank_06ec7e10-8ac2-4291-b825-ec92589e4616.jpeg"
+        "photoUrl": "exercise-photos/side-plank_06ec7e10-8ac2-4291-b825-ec92589e4616-v2.jpeg"
       }
     ]
   },
@@ -550,14 +550,14 @@
     "creatorUserId": null,
     "photos": [
       {
-        "id": "c7b193c9-601c-5dd5-9589-1bad78970db1",
-        "photoStage": "END",
-        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039-end.jpeg"
-      },
-      {
         "id": "1561dea6-8ec3-538c-bf63-9ae3c1e85b27",
         "photoStage": "START",
         "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039.jpeg"
+      },
+      {
+        "id": "c7b193c9-601c-5dd5-9589-1bad78970db1",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/pallof-press_23ff666c-2835-570b-b2ce-de5e4409b039-end.jpeg"
       }
     ]
   },
@@ -713,7 +713,18 @@
     "compound": false,
     "description": "Podpór na prostych rękach; na zmianę szybko przyciągaj kolana do klatki",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "6614486c-31f9-5425-b79f-a218cef89c1a",
+        "photoStage": "END",
+        "photoUrl": "exercise-photos/mountain-climbers_2f011617-bee7-5bf0-a145-1c148c236d93-end.jpeg"
+      },
+      {
+        "id": "d92fe8c3-1c26-552e-ae9f-aaead7a46212",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/mountain-climbers_2f011617-bee7-5bf0-a145-1c148c236d93.jpeg"
+      }
+    ]
   },
   {
     "id": "2f923c0f-f555-4aee-a55d-5b8b396ee931",
@@ -897,12 +908,12 @@
       {
         "id": "c407f592-056d-403b-9f10-e50324a5c9b8",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5.jpeg"
+        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5-v2.jpeg"
       },
       {
         "id": "c7397acf-2885-4290-aa7d-f668f7e7261a",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5-end.jpeg"
+        "photoUrl": "exercise-photos/glute-bridge_3633bc5f-576b-428e-a0ea-69f3dce831a5-end-v2.jpeg"
       }
     ]
   },
@@ -966,12 +977,12 @@
       {
         "id": "218da6b3-9b58-4f4e-9089-440dfb5b5a9b",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b-end.jpeg"
+        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b-end-v2.jpeg"
       },
       {
         "id": "cf7c472d-6303-404c-b91c-31744a8135f5",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b.jpeg"
+        "photoUrl": "exercise-photos/hip-adduction-machine_3ab50c4b-319a-4075-8909-1ddb24d69d4b-v2.jpeg"
       }
     ]
   },
@@ -1037,7 +1048,13 @@
     "timed": true,
     "description": "Plecy oparte o ścianę, kolana zgięte pod kątem prostym; trzymaj jak na krześle",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "f13d1abd-bbc2-5b7b-8b62-4b0026a43b3c",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/wall-sit_3c690d65-4caf-5f66-a654-ff80ad4e4c21.jpeg"
+      }
+    ]
   },
   {
     "id": "3d1e5a8d-6651-4581-b2e7-9d0b97448adc",
@@ -1211,12 +1228,12 @@
       {
         "id": "b51e4d79-f6aa-4160-8a0b-bbde37068b91",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338.jpeg"
+        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338-v2.jpeg"
       },
       {
         "id": "be7e5040-85ad-49d3-924b-a6c4914714e7",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338-end.jpeg"
+        "photoUrl": "exercise-photos/seated-leg-curl_47c8d3e0-49ab-46cb-83a0-ceda982e9338-end-v2.jpeg"
       }
     ]
   },
@@ -2143,7 +2160,13 @@
     "timed": true,
     "description": "Leżenie przodem; unieś proste ręce i nogi nad podłogę i trzymaj",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "8746644d-8ec5-5433-aae3-79824dbaafa5",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/superman_8b465f09-47a2-552f-9f98-93f832f15770.jpeg"
+      }
+    ]
   },
   {
     "id": "8bab07b5-b4ff-4571-a4c8-36710e24f69c",
@@ -2983,7 +3006,13 @@
     "timed": true,
     "description": "Zwis na wyprostowanych rękach; mocny chwyt, bez bujania",
     "creatorUserId": null,
-    "photos": []
+    "photos": [
+      {
+        "id": "9cb470b8-5e36-5dca-b20c-b12b558efbaf",
+        "photoStage": "START",
+        "photoUrl": "exercise-photos/dead-hang_bfd76f4d-5d7d-54fb-8730-d16d86240713.jpeg"
+      }
+    ]
   },
   {
     "id": "c112422a-619e-4f96-8ec1-2849eb6f49ed",
@@ -3208,12 +3237,12 @@
       {
         "id": "727cc515-fa37-4c9a-9db0-065304de9a83",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd-start.jpeg"
+        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd-start-v2.jpeg"
       },
       {
         "id": "a364a859-2ac3-4294-a47a-6cf94671b814",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd.jpeg"
+        "photoUrl": "exercise-photos/lying-leg-curl_c59d2ef8-d1e5-4925-a4d3-103ca590f1dd-v2.jpeg"
       }
     ]
   },
@@ -3369,12 +3398,12 @@
       {
         "id": "02982af6-0324-44e3-a70c-5818e0f38c18",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c-start.jpeg"
+        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c-start-v2.jpeg"
       },
       {
         "id": "1f9ee07b-fc10-4e8b-9888-dca0cfd1f12c",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c.jpeg"
+        "photoUrl": "exercise-photos/barbell-lunges_c8313645-69b9-47ab-b478-02854eb2bb9c-v2.jpeg"
       }
     ]
   },
@@ -3775,12 +3804,12 @@
       {
         "id": "b23c00b4-5508-48a1-8742-fd591635cdda",
         "photoStage": "START",
-        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-start.jpeg"
+        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-start-v2.jpeg"
       },
       {
         "id": "d8f93e82-a083-40b5-b05a-94f0aa91d9ed",
         "photoStage": "END",
-        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-end.jpeg"
+        "photoUrl": "exercise-photos/hip-abduction-machine_e6ade511-ceff-4759-a9db-4a7efd57f098-end-v2.jpeg"
       }
     ]
   },
