@@ -432,6 +432,37 @@ describe("whole plans: favourite, active, day order (ADR 067)", () => {
     expect(screen.queryByTestId(/^plan-active-/)).toBeNull();
   });
 
+  it("'Licz do celu tygodnia' in '⋯' changes every day of the plan with one op; the active plan says what it means (ADR 125)", async () => {
+    const { ctx } = world();
+    const days = split(ctx);
+    setActivePlan(ctx, G);
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId(`plan-meta-${G}`)).not.toHaveTextContent(/poza celem/);
+    await press(`plan-more-${G}`);
+    const before = outboxOps(ctx.db).length;
+    await press("plan-goal");
+    expect(days.map((d) => getPlan(ctx.db, d.id)!.outsideGoal)).toEqual(days.map(() => true));
+    expect(outboxOps(ctx.db).slice(before)).toEqual([expect.objectContaining({ type: "plan.update", outsideGoal: true })]);
+    await screen.unmount();
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId(`plan-meta-${G}`)).toHaveTextContent(/poza celem/);
+    await press(`plan-more-${G}`);
+    expect(screen.getByText("To Twój aktywny plan, a nowe treningi z niego nie zaliczą tygodnia.")).toBeOnTheScreen();
+  });
+
+  it("a plan copied outside the goal does not become active by itself (ADR 125)", async () => {
+    const { ctx } = world();
+    const at = "2026-01-01T00:00:00.000Z";
+    ctx.db.insert(plans).values({ id: "abs", name: "Brzuch", creatorUserId: null, isPublic: true, isFavorite: false, createdAt: at, updatedAt: at }).run();
+    ctx.db.insert(planItems).values({ id: "pi-abs", planId: "abs", exerciseId: "e1", orderInPlan: 0 }).run();
+    await renderThemed(<PlansScreen />);
+    await press("plan-copy-abs");
+    await press("plan-goal");
+    await press("plan-copy-submit");
+    expect(listAllPlans(ctx.db).find((p) => p.creatorUserId === ctx.userId)).toMatchObject({ name: "Brzuch", outsideGoal: true });
+    expect(getProfile(ctx.db)?.activePlanKey ?? null).toBeNull();
+  });
+
   it("'Edytuj plan': dragging a day saves the new order as dayOrder-only plan.update ops, without a new version", async () => {
     const { ctx } = world();
     const [a, b, c] = split(ctx);

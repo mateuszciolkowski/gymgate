@@ -11,6 +11,8 @@
 export interface StreakWorkout {
   status: string;
   workoutDate: string;
+  /** Left out of the weekly goal by the user (ADR 125). */
+  outsideGoal?: boolean;
 }
 
 export interface WeeklyStreak {
@@ -90,11 +92,11 @@ export function localDayNumber(date: Date, timeZone?: string): number {
 /** Monday-based week index of a day number (1970-01-01 was a Thursday). Pure calendar maths, so DST cannot shift it. */
 export const weekIndex = (dayNumber: number): number => Math.floor((dayNumber + 3) / 7);
 
-/** COMPLETED workouts per week index, without weeks after `current`. */
+/** COMPLETED workouts that count towards the goal per week index, without weeks after `current`. */
 function countPerWeek(workouts: StreakWorkout[], current: number, timeZone?: string): Map<number, number> {
   const perWeek = new Map<number, number>();
   for (const w of workouts) {
-    if (w.status !== "COMPLETED") continue;
+    if (w.status !== "COMPLETED" || w.outsideGoal) continue;
     const date = new Date(w.workoutDate);
     if (Number.isNaN(date.getTime())) continue;
     const week = weekIndex(localDayNumber(date, timeZone));

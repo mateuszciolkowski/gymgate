@@ -219,6 +219,8 @@ model Workout {
   workoutPlanId          String?
   /// Plan version this workout was done on (ADR 046). NULL = derived from the plan's version dates.
   workoutPlanVersion     Int?
+  /// Does not count towards the weekly goal (ADR 125); taken from the plan at the start, the user can change it.
+  outsideGoal            Boolean        @default(false)
   skippedPlanExerciseIds String[]       @default([])
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
@@ -317,6 +319,8 @@ model WorkoutPlan {
   dayOrder      Int?
   /// An extra day of a plan with days (ADR 070): never recommended and it does not move the rotation.
   dayOptional   Boolean  @default(false)
+  /// New workouts of this plan do not count towards the weekly goal (ADR 125); the same on every day of a plan with days.
+  outsideGoal   Boolean  @default(false)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 

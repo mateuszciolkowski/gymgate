@@ -40,6 +40,12 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
             <Text style={[styles.summaryValue, { color: c.text }]}>{workout.gymName}</Text>
           </View>
         ) : null}
+        {workout.outsideGoal ? (
+          <View style={[styles.summaryRow, { marginTop: 8 }]}>
+            <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Cel tygodnia</Text>
+            <Text style={[styles.summaryLabel, { color: c.textMuted }]}>poza celem</Text>
+          </View>
+        ) : null}
         {records.length > 0 ? (
           <View testID="summary-records" style={[styles.summaryNotes, styles.records, { borderTopColor: c.border }]}>
             <Text accessibilityRole="header" style={[notesStyles.notesLabel, { color: c.medal }]}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</Text>

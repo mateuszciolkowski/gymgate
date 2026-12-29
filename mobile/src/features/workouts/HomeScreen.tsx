@@ -9,6 +9,7 @@ import { exercisesWord } from "@/domain/formatters";
 import { formatNumber } from "@/domain/numberFormat";
 import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
+import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, planLabel, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard } from "@/features/coach";
@@ -26,6 +27,7 @@ import { LiftedFact } from "./LiftedFact";
 import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
+import { OtherWorkouts } from "./OtherWorkouts";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
 
@@ -54,6 +56,7 @@ export function HomeScreen() {
   const activeKey = useDbQuery(useCallback((db: Db) => getProfile(db)?.activePlanKey ?? null, []));
   const ownPlans = useMemo(() => plans.filter((p) => p.creatorUserId === userId), [plans, userId]);
   const active = useMemo(() => activeGroup(ownPlans, activeKey), [ownPlans, activeKey]);
+  const otherRows = useMemo(() => (active ? otherWorkouts(ownPlans, active.key, workouts) : []), [ownPlans, active, workouts]);
   // An answer kept on the device changes what Start shows.
   const [, flagSaved] = useReducer((n: number) => n + 1, 0);
   const skipKey = planMatchSkipKey(userId);
@@ -146,8 +149,9 @@ export function HomeScreen() {
           />
         </View>
       ) : active ? (
-        <View style={styles.section} testID="home-active-plan">
+        <View style={[styles.section, styles.activePlan]} testID="home-active-plan">
           <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
+          <OtherWorkouts rows={otherRows} testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
       ) : ownPlans.length === 0 ? (
         loadDeviceFlag(skipKey) ? null : <View style={styles.section}>
@@ -223,6 +227,7 @@ export function HomeScreen() {
 const styles = StyleSheet.create({
   title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing: -0.75, marginBottom: 16 },
   section: { marginBottom: 24 },
+  activePlan: { gap: 16 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   labelQuiet: { fontFamily: fonts.dmSans[400] },

@@ -72,6 +72,16 @@ describe("WorkoutEditModal", () => {
   });
 });
 
+describe("WorkoutEditModal: 'Licz do celu tygodnia' (ADR 125)", () => {
+  it("is saved only when it was changed", async () => {
+    const onSave = jest.fn();
+    await renderThemed(<WorkoutEditModal isOpen workout={workout({ outsideGoal: true })} onClose={jest.fn()} onSave={onSave} />);
+    await fireEvent.press(screen.getByTestId("edit-goal"));
+    await fireEvent.press(screen.getByTestId("edit-save"));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ outsideGoal: false }));
+  });
+});
+
 describe("PlanBanner", () => {
   it("adds or skips the next plan exercise", async () => {
     const onAdd = jest.fn();

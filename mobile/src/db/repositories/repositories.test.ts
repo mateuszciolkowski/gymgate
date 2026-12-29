@@ -523,6 +523,38 @@ describe("plans", () => {
     expectWireValid(db);
   });
 
+  it("outside the weekly goal (ADR 125): one value per plan; a workout takes it at its start and keeps it", () => {
+    const { db, ctx } = world();
+    const g = "bbbbbbbb-0000-4000-8000-000000000003";
+    const day = (name: string, dayOrder: number, exerciseId: string) => createPlan(ctx, { name: `FBW - ${name}`, exerciseIds: [exerciseId], isPublic: false, programId: g, programName: "FBW", dayName: name, dayOrder });
+    const [a, b] = [day("A", 0, EX_A), day("B", 1, EX_B)];
+    const before = createWorkout(ctx, { workoutPlanId: b.id });
+    updatePlan(ctx, a.id, { outsideGoal: true });
+    // The server writes it to every day itself, so one change is enough.
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "plan.update", id: a.id, outsideGoal: true });
+    expect([a.id, b.id, day("C", 2, EX_A).id].map((id) => getPlan(db, id)!.outsideGoal)).toEqual([true, true, true]);
+    const after = createWorkout(ctx, { workoutPlanId: b.id });
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "workout.create", outsideGoal: true });
+    updatePlan(ctx, a.id, { outsideGoal: false });
+    expect([before.id, after.id, createWorkout(ctx).id].map((id) => getWorkout(db, id)!.outsideGoal)).toEqual([false, true, false]);
+    updateWorkout(ctx, after.id, { outsideGoal: false });
+    expect(outboxOps(db).at(-1)).toMatchObject({ type: "workout.update", id: after.id, outsideGoal: false });
+    expect(getWorkout(db, after.id)!.outsideGoal).toBe(false);
+    expectWireValid(db);
+  });
+
+  it("a copy keeps the source's weekly goal choice unless another one is given (ADR 125)", () => {
+    const { db, ctx } = world();
+    const p = createPlan(ctx, { name: "Brzuch", exerciseIds: [EX_A], isPublic: false, outsideGoal: true });
+    expect([duplicatePlan(ctx, p.id), duplicatePlan(ctx, p.id, "Drugi", false)].map((c) => c.outsideGoal)).toEqual([true, false]);
+    const [copy] = duplicateProgram(ctx, [p.id], "Nowy", undefined, false);
+    expect(copy!.outsideGoal).toBe(false);
+    // Into a plan that is already there: its value wins.
+    updatePlan(ctx, copy!.id, { outsideGoal: true, dayName: "A" });
+    expect(createPlan(ctx, { name: "Nowy - B", exerciseIds: [EX_B], isPublic: false, programId: copy!.programId, outsideGoal: false }).outsideGoal).toBe(true);
+    expectWireValid(db);
+  });
+
   it("duplicateProgram copies every day into one new plan, named '<plan> - <day>', days and order kept", () => {
     const { db, ctx } = world();
     const g = "bbbbbbbb-0000-4000-8000-000000000002";

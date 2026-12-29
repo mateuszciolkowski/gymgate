@@ -102,6 +102,8 @@ interface StatsWorkout {
   workoutDate: string;
   createdAt: string;
   durationSeconds?: number | null;
+  /** Left out of the week and the streak, counted everywhere else (ADR 125). */
+  outsideGoal?: boolean;
   items: Array<{ exerciseId: string; exercise?: { name: string } | null; sets: Array<{ weight: string | number; repetitions: number }> }>;
 }
 
@@ -187,7 +189,7 @@ export function summaryStats(workouts: StatsWorkout[], now: Date, { goals, timeZ
 
   // Longest run of weeks that met their goal (none = 1 a week); the current week extends a run only once met.
   const perWeek = new Map<number, number>();
-  for (const { day } of done) perWeek.set(weekIndex(day), (perWeek.get(weekIndex(day)) ?? 0) + 1);
+  for (const { w, day } of done) if (!w.outsideGoal) perWeek.set(weekIndex(day), (perWeek.get(weekIndex(day)) ?? 0) + 1);
   const thisWeek = weekIndex(today);
   let streakBest = streak;
   let run = 0;

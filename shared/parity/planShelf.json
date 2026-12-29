@@ -1,5 +1,5 @@
 {
-  "_doc": "The Plany list (ADR 081). shelfOrder: 'Moje' shows the active plan first, then favourites (any favourite day counts), then the rest, each in the input order. openPlans: the active plan is always open; 'picked' is the plan the user opened (null = closed it, undefined/absent = nothing chosen yet). Without an active plan on the list the first one starts open, also when the picked one is not on the list. toolsShown: search and sorting only from 6 plans. programLastDone: the latest completed workout on any of the plan's days.",
+  "_doc": "The Plany list (ADR 081). shelfOrder: 'Moje' shows the active plan first, then favourites (any favourite day counts), then the rest, each in the input order. openPlans: the active plan is always open; 'picked' is the plan the user opened (null = closed it, undefined/absent = nothing chosen yet). Without an active plan on the list the first one starts open, also when the picked one is not on the list. toolsShown: search and sorting only from 6 plans. programLastDone: the latest completed workout on any of the plan's days. other: otherPlans(groups, activeKey), 'Inne treningi' under the active plan (ADR 125): plans outside the weekly goal, then favourites, at most 3, never the active one.",
   "order": [
     { "note": "active, favourites, rest", "activeKey": "c", "groups": [{ "key": "a", "days": [{}] }, { "key": "b", "days": [{ "isFavorite": false }, { "isFavorite": true }] }, { "key": "c", "days": [{}] }, { "key": "d", "days": [{ "isFavorite": true }] }], "expected": ["c", "b", "d", "a"] },
     { "note": "a favourite active plan shows once", "activeKey": "b", "groups": [{ "key": "a", "days": [{ "isFavorite": true }] }, { "key": "b", "days": [{ "isFavorite": true }] }], "expected": ["b", "a"] },
@@ -21,5 +21,11 @@
   "lastDone": [
     { "days": ["a", "b"], "expected": "2026-12-10T10:00:00.000Z", "workouts": [{ "workoutPlanId": "a", "workoutDate": "2026-12-10T10:00:00.000Z", "status": "COMPLETED" }, { "workoutPlanId": "b", "workoutDate": "2026-12-03T10:00:00.000Z", "status": "COMPLETED" }, { "workoutPlanId": "b", "workoutDate": "2026-12-12T10:00:00.000Z", "status": "DRAFT" }, { "workoutPlanId": "x", "workoutDate": "2026-12-14T10:00:00.000Z", "status": "COMPLETED" }] },
     { "days": ["a"], "expected": null, "workouts": [] }
+  ],
+  "other": [
+    { "note": "nothing chosen by the user: no section", "activeKey": "a", "groups": [{ "key": "a", "days": [{}] }, { "key": "b", "days": [{ "outsideGoal": false }] }], "expected": [] },
+    { "note": "outside the goal first, then favourites; the active plan never", "activeKey": "x", "groups": [{ "key": "x", "days": [{ "outsideGoal": true }] }, { "key": "f", "days": [{}, { "isFavorite": true }] }, { "key": "a", "days": [{}] }, { "key": "o", "days": [{ "outsideGoal": true }] }], "expected": ["o", "f"] },
+    { "note": "a plan that is both stands once", "activeKey": null, "groups": [{ "key": "b", "days": [{ "isFavorite": true, "outsideGoal": true }] }], "expected": ["b"] },
+    { "note": "at most three", "activeKey": "a", "groups": [{ "key": "f", "days": [{}, { "isFavorite": true }] }, { "key": "g", "days": [{}, { "isFavorite": true }] }, { "key": "o", "days": [{ "outsideGoal": true }] }, { "key": "p", "days": [{ "outsideGoal": true }] }, { "key": "a", "days": [{}] }], "expected": ["o", "p", "f"] }
   ]
 }

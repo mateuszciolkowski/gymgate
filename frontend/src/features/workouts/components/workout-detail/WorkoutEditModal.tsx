@@ -1,7 +1,7 @@
 import { showToast } from "@/utils/toast";
 import { fmtDuration } from "@/utils/formatDuration";
 import { memo, useState, useEffect } from "react";
-import { Modal, Button, FormField } from "@/components/ui";
+import { Modal, Button, FormField, Switch } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/utils/gyms";
@@ -18,6 +18,7 @@ interface WorkoutEditModalProps {
     workoutDate: string;
     durationSeconds?: number | null;
     createdAt?: string;
+    outsideGoal?: boolean;
   };
   onSave: (data: {
     workoutName?: string;
@@ -25,6 +26,7 @@ interface WorkoutEditModalProps {
     gymId?: string | null;
     workoutDate: string;
     durationSeconds?: number;
+    outsideGoal?: boolean;
   }) => Promise<void> | void;
 }
 
@@ -71,6 +73,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
   );
 
+  const [outsideGoal, setOutsideGoal] = useState(!!initialData.outsideGoal);
+
   // Time handling for completed workouts
   const [startTime, setStartTime] = useState(() => {
     if (initialData.createdAt) {
@@ -93,6 +97,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     if (isOpen) {
       setWorkoutName(initialData.workoutName ?? "");
       setGym({ gymId: initialData.gymId ?? null, gymName: initialData.gymName ?? "" });
+      setOutsideGoal(!!initialData.outsideGoal);
       setWorkoutDate(
         initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
       );
@@ -114,6 +119,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     workoutDate: initialData.workoutDate ? localDayString(new Date(initialData.workoutDate)) : "",
     startTime: isCompleted ? (initialTime(0) ?? "12:00") : null,
     endTime: isCompleted ? (initialTime(initialData.durationSeconds ?? 0) ?? "13:00") : null,
+    outsideGoal: !!initialData.outsideGoal,
   };
   const { isDirty: dirty } = useFormDirty(initialValues, !isOpen ? initialValues : {
     workoutName,
@@ -122,6 +128,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     workoutDate,
     startTime: isCompleted ? startTime : null,
     endTime: isCompleted ? endTime : null,
+    outsideGoal,
   });
 
   const editedDurationSeconds = isCompleted ? calculateDurationSeconds(startTime, endTime) : null;
@@ -136,6 +143,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     gymId?: string | null;
         workoutDate: string;
         durationSeconds?: number;
+        outsideGoal?: boolean;
       } = {
         // Emptied fields are sent as "" so the server clears them (as the app does, D-23).
         workoutName: workoutName.trim(),
@@ -147,6 +155,8 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       if (editedDurationSeconds !== null && (startTime !== initialValues.startTime || endTime !== initialValues.endTime)) {
         payload.durationSeconds = editedDurationSeconds;
       }
+
+      if (outsideGoal !== initialValues.outsideGoal) payload.outsideGoal = outsideGoal;
 
       await onSave(payload);
       onClose();
@@ -225,6 +235,13 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
             )}
           </div>
         )}
+
+        <Switch
+          checked={!outsideGoal}
+          onChange={(on) => setOutsideGoal(!on)}
+          label="Licz do celu tygodnia"
+          description={outsideGoal ? "Ten trening nie zalicza tygodnia. W statystykach zostaje." : "Ten trening zalicza tydzień."}
+        />
 
         {/* Actions */}
         <div className="flex gap-2.5 mt-3 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>

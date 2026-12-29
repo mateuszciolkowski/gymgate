@@ -38,7 +38,7 @@ import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, prog
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitStep, weightText } from "./weightUnit";
 import { unitPlaces } from "./unitPlaces";
 import { workoutLine } from "./workoutLine";
-import { openPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
+import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
@@ -575,6 +575,7 @@ describe("shared parity fixtures", () => {
     const f = fixture("planShelf");
     for (const c of f.order) expect([c.note, shelfOrder(c.groups as { key: string; days: { isFavorite?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.open) expect([c.note, openPlans(c.keys, c.activeKey, c.picked)]).toEqual([c.note, c.expected]);
+    for (const c of f.other) expect([c.note, otherPlans(c.groups as { key: string; days: { isFavorite?: boolean; outsideGoal?: boolean }[] }[], c.activeKey).map((g) => g.key)]).toEqual([c.note, c.expected]);
     for (const c of f.tools) expect([c.count, planToolsShown(c.count)]).toEqual([c.count, c.expected]);
     for (const c of f.lastDone) expect(programLastDone(c.days.map((id: string) => ({ id })), c.workouts)).toBe(c.expected);
   });

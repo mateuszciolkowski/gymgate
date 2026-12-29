@@ -20,6 +20,7 @@ Base URL: `/api/workouts`
   "workoutNotes": "Dobra forma dzisiaj", // optional
   "workoutPlanId": "uuid", // optional, UUID widocznego planu (mine/builtin/community public)
   "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046); the id of a built-in `- vN` plan merged by #338 links to the merged plan and its version N
+  "outsideGoal": true, // optional: does not count towards the weekly goal (ADR 125); omitted = the plan's value, false without a plan
   "clientId": "temp_workout_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
   "startedAt": "2025-12-30T10:00:00Z" // optional: real start of a workout begun offline, stored as createdAt; a future time becomes now, one older than 30 days is ignored
 }
@@ -125,6 +126,7 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
   "status": "COMPLETED", // DRAFT or COMPLETED
   "workoutName": "Updated name",
   "workoutNotes": "New notes",
+  "outsideGoal": false, // optional (ADR 125): omitted = unchanged
   "workoutDate": "2026-03-01" // full ISO timestamp OR date-only YYYY-MM-DD (stored as midnight UTC)
 }
 ```

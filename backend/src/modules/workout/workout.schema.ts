@@ -25,6 +25,8 @@ const createWorkoutBody = z.object({
   workoutPlanId: z.string().uuid().optional(),
   // Plan version the workout is done on; the server fills the plan's current one when omitted (ADR 046).
   workoutPlanVersion: z.number().int().positive().max(2_147_483_647).optional(),
+  // Outside the weekly goal (ADR 125); omitted = the plan's value, without a plan it counts.
+  outsideGoal: z.boolean().optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
   clientId: z.string().max(64).optional(),
@@ -48,6 +50,7 @@ const updateWorkoutBody = z.object({
   location: z.string().optional(),
   workoutNotes: z.string().optional(),
   durationSeconds: z.number().int().nonnegative().max(INT4_MAX).optional(),
+  outsideGoal: z.boolean().optional(),
 });
 
 export const updateWorkoutSchema = z.object({
