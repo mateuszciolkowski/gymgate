@@ -198,7 +198,8 @@ export const WorkoutItemCard = memo(
     const places = setPlaces(item.sets);
     const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
     const nextSetNumber = done.length + 1;
-    const canRate = !isCompleted && loadDeviceFlag(RESERVE_STORAGE_KEY);
+    const reserveOn = loadDeviceFlag(RESERVE_STORAGE_KEY);
+    const canRate = reserveOn && !isCompleted;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
     // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight (#304).
@@ -332,7 +333,7 @@ export const WorkoutItemCard = memo(
                       set={set}
                       position={places[i]!}
                       canWarmUp={canWarmUp}
-                      canRate={canRate}
+                      canRate={canRate || (reserveOn && set.repsInReserve != null)}
                       itemId={item.id}
                       onSave={onUpdateSet}
                       onDelete={deleteSet}
@@ -342,7 +343,7 @@ export const WorkoutItemCard = memo(
                       onUnitChange={changeUnit}
                     />
                   ) : (
-                    <SetRowReadOnly key={clientKey(set)} set={set} position={places[i]!} />
+                    <SetRowReadOnly key={clientKey(set)} set={set} position={places[i]!} canRate={reserveOn} />
                   );
                   return set === firstSet && machine?.newSetup ? (
                     <div key={clientKey(set)} className="flex flex-col">

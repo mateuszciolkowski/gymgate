@@ -24,7 +24,7 @@ interface SetRowEditableProps {
   record?: boolean;
   /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
   canWarmUp?: boolean;
-  /** The option "Zapas powtórzeń" is on, in a workout in progress; a set that has one keeps it without the option. */
+  /** The set shows its reserve; never with the option "Zapas powtórzeń" off (ADR 159). */
   canRate?: boolean;
 }
 
@@ -68,7 +68,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
     );
   }
 
-  const rated = !timed && !set.warmUp && (canRate || set.repsInReserve != null);
+  const rated = !timed && !set.warmUp && canRate;
 
   // Sets and whole exercises swipe-delete (ADR 014). The button lies under the whole row, so the reserve can be a button of its own on it.
   return (
@@ -128,7 +128,7 @@ const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min
 /** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
 function SetValues({ set, position, unit, record, reserve }: { set: WorkoutSet; position: number; unit: WeightUnit; record?: boolean; reserve?: ReactNode }) {
   // With a reserve every row has the same two lines: "Seria 2 … 67,5 kg × 8", then the reserve and the record (ADR 158).
-  const second = reserve || (reserveOf(set) && <span className="text-[13px] leading-7" style={{ color: "var(--gg-text-muted)" }}>{reserveOf(set)}</span>) || null;
+  const second = reserve || null;
   const badge = record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>;
   return (
     <>
@@ -163,10 +163,15 @@ function SetValues({ set, position, unit, record, reserve }: { set: WorkoutSet; 
 }
 
 /** The same row in a finished workout, where nothing can be changed: always in kg, like the history. */
-export function SetRowReadOnly({ set, position }: { set: WorkoutSet; position: number }) {
+export function SetRowReadOnly({ set, position, canRate = false }: { set: WorkoutSet; position: number; canRate?: boolean }) {
   return (
     <div className={SET_ROW}>
-      <SetValues set={set} position={position} unit="kg" />
+      <SetValues
+        set={set}
+        position={position}
+        unit="kg"
+        reserve={canRate && reserveOf(set) && <span className="text-[13px] leading-7" style={{ color: "var(--gg-text-muted)" }}>{reserveOf(set)}</span>}
+      />
     </div>
   );
 }

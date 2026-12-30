@@ -566,3 +566,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-207 (2026-12-30) Zapas powtórzeń (#590, ADR 157).** Oba klienty tak samo, opcja domyślnie wyłączona, na urządzeniu. Pytanie pojawia się po zapisanej serii, a po ostatniej zaplanowanej następne ćwiczenie czeka na odpowiedź albo „Pomiń”. Migracja 0022 czyści kursor, żeby apka dociągnęła odpowiedzi zapisane przed aktualizacją.
 
 **D-208 (2026-12-30) Zapas zaczyna od 2 (#590, ADR 158).** Zastępuje pytanie z D-207, w obu klientach tak samo. Seria zapisuje się z zapasem 2, a „zapas 2” przy serii to przycisk do zmiany. Seria zapisana z ekranu blokady też dostaje 2. W podpowiedziach 2 niczego nie zmienia, liczą się dopiero 3 i więcej albo 0.
+
+**D-209 (2026-12-30) Bez opcji zapasu nie widać (#590, ADR 159).** Przy wyłączonej opcji „Zapas powtórzeń” żadna seria nie pokazuje zapasu ani przycisku, także zapisana wcześniej z zapasem. Oba klienty tak samo.

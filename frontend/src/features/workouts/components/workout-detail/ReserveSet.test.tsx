@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { WorkoutItem, WorkoutSet } from "@/types";
 import { RESERVE_STORAGE_KEY } from "@/utils/timedSets";
+import { SetRowReadOnly } from "./SetRowEditable";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 const set = (n: number, weight: string, repsInReserve: number | null = null) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight, repetitions: 5, repsInReserve, createdAt: "", updatedAt: "" }) as WorkoutSet;
@@ -53,12 +54,22 @@ describe("repetitions in reserve (#590, ADR 158)", () => {
     expect(screen.queryByTestId("reserve-box")).toBeNull();
   });
 
-  it("a set that has a reserve keeps it with the option off; one without it says so with the option on", () => {
+  it("with the option off a stored reserve is not shown; with it on a set without one says so", () => {
     const { unmount } = render(card([set(1, "40", 0)]));
-    expect(screen.getByRole("button", { name: "Seria 1, zapas 0, zmień" })).toBeTruthy();
+    expect(screen.queryByTestId("set-reserve")).toBeNull();
+    expect(screen.queryByText(/zapas/)).toBeNull();
     unmount();
     localStorage.setItem(RESERVE_STORAGE_KEY, "1");
     render(card([set(1, "40")]));
     expect(screen.getByRole("button", { name: "Seria 1, zapas nieznany, zmień" })).toBeTruthy();
+  });
+
+  it("a finished workout shows it only with the option on", () => {
+    const row = (on: boolean) => render(<SetRowReadOnly set={set(1, "40", 3)} position={1} canRate={on} />);
+    const { unmount } = row(false);
+    expect(screen.queryByText(/zapas/)).toBeNull();
+    unmount();
+    row(true);
+    expect(screen.getByText("zapas 3")).toBeTruthy();
   });
 });
