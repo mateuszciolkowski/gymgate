@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { WorkoutItem } from "@/types";
 import { Button, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
+import { GymPhoto } from "@/features/exercises/components/GymPhoto";
 import { mainParts } from "@/features/exercises/musclePick";
 import { bodyPartLabel } from "@/utils/muscles";
 import type { WeightUnit } from "@/utils/weightUnit";
@@ -9,7 +10,7 @@ import { workoutLine } from "@/utils/workoutLine";
 
 interface WorkoutItemHeaderProps {
   item: WorkoutItem;
-  /** Gym of the workout: the photo window then holds the user's own photo too (#502). */
+  /** Gym of the workout: the menu then has "Moje zdjęcie", the user's own photo (#502, #656). */
   gymId?: string | null;
   exerciseNumber: number;
   /** Planned working sets (#304): "1 z 3 serii" under the name. */
@@ -93,6 +94,7 @@ export function WorkoutItemHeader({
   unit,
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   const done = item.sets.length >= targetSets;
   const runAction = (action: () => void) => () => {
     setActionsOpen(false);
@@ -133,7 +135,7 @@ export function WorkoutItemHeader({
           </div>
           {isExpanded && (
             <span className="relative z-[1] flex empty:hidden">
-              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={44} own={gymId ? { exerciseId: item.exerciseId, gymId } : undefined} />
+              <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={44} />
             </span>
           )}
           {isExpanded && (canSwap || canEdit) ? (
@@ -211,6 +213,11 @@ export function WorkoutItemHeader({
               </span>
             </Button>
           )}
+          {canEdit && gymId && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))}>
+              Moje zdjęcie
+            </Button>
+          )}
           {onToggleTimed && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)}>
               {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
@@ -241,6 +248,11 @@ export function WorkoutItemHeader({
           </Button>
         </div>
       </Modal>
+      {gymId && (
+        <Modal isOpen={photoOpen} onClose={() => setPhotoOpen(false)} title={item.exercise.name} subtitle="Moje zdjęcie" maxWidth="md">
+          <GymPhoto exerciseId={item.exerciseId} gymId={gymId} />
+        </Modal>
+      )}
     </>
   );
 }
