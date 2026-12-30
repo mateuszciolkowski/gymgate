@@ -85,7 +85,7 @@ function WorkoutTime({ workout, onPress }: { workout: Workout; onPress: () => vo
   const c = theme.colors;
   const time = fmtTimer(useWorkoutElapsed(workout));
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`Czas treningu ${time}, ustaw timer`} testID="workout-timer-button" hitSlop={slopFor(26)} onPress={onPress} style={styles.time}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Czas treningu ${time}, ustaw timer`} testID="workout-timer-button" hitSlop={slopFor(32)} onPress={onPress} style={[styles.time, { backgroundColor: c.surface, borderColor: c.borderStrong }]}>
       <Text testID="workout-timer" style={[styles.timer, display(800), tabularNums, { color: c.text }]}>
         {time}
       </Text>
@@ -99,9 +99,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: 10 },
   titles: { flex: 1, minWidth: 0 },
   title: { fontFamily: pwaBarlow[800], fontSize: 18, lineHeight: 23 },
-  facts: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", columnGap: 12, marginTop: 2 },
+  facts: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: 12, rowGap: 4, marginTop: 4 },
   progress: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 20 },
-  time: { flexDirection: "row", alignItems: "center", gap: 6 },
+  time: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 },
   timer: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 26 },
   menu: { gap: 10 },
   menuDanger: { marginTop: 12, paddingTop: 20, borderTopWidth: 1 },

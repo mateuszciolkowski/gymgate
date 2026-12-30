@@ -1027,3 +1027,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EI1 „Pomiń ćwiczenie” dla ćwiczenia z planu bez serii: fixture `planNext.json` (`slots`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
 - [~] EI2 „Zobacz historię”: ostatnia i najlepsza seria na każdej siłowni i wcześniejsze treningi: `ExerciseHistoryModal.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
+
+## EJ. Motywy i timery (D-193)
+
+- [~] EJ1 „Gotowe” pod motywami, zawsze widoczne: `ThemePicker.test.tsx` (PWA), `settings.test.tsx` (apka)
+- [~] EJ2 Ramka czasu treningu i timera: obejrzane w PWA przy 390 i 360 px; apka na urządzeniu niesprawdzona
