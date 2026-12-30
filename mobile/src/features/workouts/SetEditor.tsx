@@ -10,7 +10,6 @@ import { isTypedSetValue, pressPadKey, stepSetValue } from "@/domain/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 import { NumPad, useLowWindow, usePanelHost } from "./NumPad";
-import { ReservePicker } from "./ReservePicker";
 import { StepField } from "./StepField";
 import { UnitSwitch } from "./UnitSwitch";
 
@@ -37,9 +36,7 @@ interface SetEditorProps {
   onDelete?: () => void;
   /** The switch "Rozgrzewka" (ADR 154) and how it starts; without it there is no switch. */
   warmUp?: boolean;
-  /** Repetitions left in reserve (ADR 157) and how it starts, in a saved set; without it there is no choice. */
-  reserve?: number | null;
-  onConfirm: (weight: number, reps: number, warmUp?: boolean, reserve?: number | null) => void;
+  onConfirm: (weight: number, reps: number, warmUp?: boolean) => void;
   onCancel: () => void;
 }
 
@@ -58,7 +55,6 @@ export function SetEditor({
   onUnitChange,
   onDelete,
   warmUp,
-  reserve,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -83,7 +79,6 @@ export function SetEditor({
   const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(initialReps)) : initialReps));
   const shownReps = timed ? timeFieldText(reps) : reps;
   const [isWarmUp, setIsWarmUp] = useState(warmUp ?? false);
-  const [left, setLeft] = useState(reserve ?? null);
   const title = isWarmUp ? "Rozgrzewka" : `Seria ${setNumber}`;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
@@ -152,8 +147,7 @@ export function SetEditor({
     const badTime = timed && timeFieldError(reps);
     if (badTime) return setError(badTime);
     const kg = origin === "given" ? parseWeight(initialWeight) : toKg(w, unit);
-    if (reserve !== undefined) onConfirm(kg, r, warmUp === undefined ? undefined : isWarmUp, left);
-    else if (warmUp === undefined) onConfirm(kg, r);
+    if (warmUp === undefined) onConfirm(kg, r);
     else onConfirm(kg, r, isWarmUp);
   };
 
@@ -249,14 +243,6 @@ export function SetEditor({
           </View>
         </Pressable>
       ) : null}
-      {reserve !== undefined && !isWarmUp ? (
-        <View style={styles.reserve}>
-          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.warmUpLabel, { color: c.text }]}>W zapasie</Text>
-          <View style={styles.warmUpText}>
-            <ReservePicker value={left} onPick={setLeft} />
-          </View>
-        </View>
-      ) : null}
       {error ? <Text accessibilityRole="alert" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
       <NumPad decimal={active === "weight"} onKey={press} />
       {/* Full width in thumb reach (#206). */}
@@ -319,7 +305,6 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, paddingHorizontal: 4, paddingVertical: 0, textAlign: "center", fontFamily: pwaBarlow[800], fontSize: 36 },
   inputLow: { fontSize: 28 },
   warmUp: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 4 },
-  reserve: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 4 },
   warmUpText: { flex: 1, minWidth: 0 },
   warmUpLabel: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   warmUpNote: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },

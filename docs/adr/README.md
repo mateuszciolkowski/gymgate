@@ -163,7 +163,8 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 154 | [Warm-up Sets Are Shown but Do Not Count](154-warm-up-sets.md) |
 | 155 | [At Another Branch of a Chain the App Asks "Ta sama maszyna?"](155-same-machine-at-another-branch.md) |
 | 156 | [A Workout Can Be Shared as a Link](156-link-to-a-workout.md) |
-| 157 | [Repetitions in Reserve, Asked After a Set, Off by Default](157-reps-in-reserve.md) |
+| 157 | [Repetitions in Reserve, Asked After a Set, Off by Default](157-reps-in-reserve.md) (partly superseded by 158) |
+| 158 | [The Reserve Starts at 2 and Is Changed on the Set](158-reserve-starts-at-two.md) |
 
 Next free number: 133
 
@@ -337,6 +338,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 154 | [Serie rozgrzewkowe widać, ale się nie liczą](154-warm-up-sets.md) |
 | 155 | [W innym oddziale sieci aplikacja pyta „Ta sama maszyna?”](155-same-machine-at-another-branch.md) |
 | 156 | [Trening można udostępnić linkiem](156-link-to-a-workout.md) |
-| 157 | [Zapas powtórzeń, pytanie po serii, domyślnie wyłączone](157-reps-in-reserve.md) |
+| 157 | [Zapas powtórzeń, pytanie po serii, domyślnie wyłączone](157-reps-in-reserve.md) (częściowo zastąpione przez 158) |
+| 158 | [Zapas zaczyna od 2, a zmienia się go przy serii](158-reserve-starts-at-two.md) |
 
 Następny wolny numer: 133

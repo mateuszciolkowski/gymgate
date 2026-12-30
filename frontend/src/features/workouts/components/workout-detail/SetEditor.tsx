@@ -9,7 +9,6 @@ import { isTypedSetValue, pressPadKey, stepSetValue } from "@/utils/setStep";
 import { fromKg, stepWeight, toKg, unitStep, weightText, type WeightUnit } from "@/utils/weightUnit";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { NumPad } from "./NumPad";
-import { ReservePicker } from "./ReservePicker";
 import { StepField } from "./StepField";
 import { UnitSwitch } from "./UnitSwitch";
 
@@ -37,9 +36,7 @@ interface SetEditorProps {
   onDelete?: () => void;
   /** The switch "Rozgrzewka" (ADR 154) and how it starts; without it there is no switch. */
   warmUp?: boolean;
-  /** Repetitions left in reserve (ADR 157) and how it starts, in a saved set; without it there is no choice. */
-  reserve?: number | null;
-  onConfirm: (weight: number, reps: number, warmUp?: boolean, reserve?: number | null) => void;
+  onConfirm: (weight: number, reps: number, warmUp?: boolean) => void;
   onCancel: () => void;
 }
 
@@ -58,7 +55,6 @@ export function SetEditor({
   onUnitChange,
   onDelete,
   warmUp,
-  reserve,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -83,7 +79,6 @@ export function SetEditor({
   const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(defaultReps)) : defaultReps));
   const shownReps = timed ? timeFieldText(reps) : reps;
   const [isWarmUp, setIsWarmUp] = useState(warmUp ?? false);
-  const [left, setLeft] = useState(reserve ?? null);
   const title = isWarmUp ? "Rozgrzewka" : `Seria ${setNumber}`;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
@@ -179,8 +174,7 @@ export function SetEditor({
     }
     const kg = origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit);
     const value = timed ? timeFieldSeconds(reps) : parsed.reps;
-    if (reserve !== undefined) onConfirm(kg, value, warmUp === undefined ? undefined : isWarmUp, left);
-    else if (warmUp === undefined) onConfirm(kg, value);
+    if (warmUp === undefined) onConfirm(kg, value);
     else onConfirm(kg, value, isWarmUp);
   };
 
@@ -290,13 +284,6 @@ export function SetEditor({
               <span className="block w-[18px] h-[18px] rounded-full transition-transform" style={{ background: isWarmUp ? "var(--gg-on-accent)" : "var(--gg-text-sub)", transform: isWarmUp ? "translateX(20px)" : "none" }} />
             </span>
           </button>
-        )}
-
-        {reserve !== undefined && !isWarmUp && (
-          <div className="grid grid-cols-[auto_1fr] items-center gap-3 px-1">
-            <span className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>W zapasie</span>
-            <ReservePicker value={left} onPick={setLeft} />
-          </div>
         )}
 
         {error && (

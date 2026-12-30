@@ -100,6 +100,7 @@ const createWorkoutSetBody = z.object({
   repetitions: reps,
   durationSeconds: setDuration,
   warmUp: z.boolean().optional(),
+  repsInReserve,
   setNumber: order.optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.

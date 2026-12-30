@@ -212,8 +212,8 @@ const HABIT_SESSIONS = 6;
 const MAX_FREE_STEP = 2.6;
 /** Total reps may differ this much between level sessions: day-to-day noise, not progress. */
 const REPS_NOISE = 1;
-/** This many repetitions left in every rated set make one session enough (ADR 157); people are off by about one. */
-const EASY_RESERVE = 2;
+/** This many repetitions left in every rated set make one session enough (ADR 158); `USUAL_RESERVE` is filled in for the user, so it says nothing. */
+const EASY_RESERVE = 3;
 const DAY_MS = 86_400_000;
 
 export interface ExerciseHistory {
@@ -358,7 +358,7 @@ const repGoal = (from: number, reps: number, to: number, { repMin, repMax }: Rep
  * 5. one rep: two level sessions.
  * The pace "often" also takes one session as enough: `repMax` once in sets that did not fade and with a rep to spare (3), such sets below
  * `repMax` (5; 10, 10, 10 leaves more in reserve than 10, 9, 7), a session worse than the one before it (2).
- * What the user said about the reserve (ADR 157) decides sooner: with `EASY_RESERVE` or more left, `repMax` once in any number of sets (3) or one
+ * What the user said about the reserve (ADR 158) decides sooner: with `EASY_RESERVE` or more left, `repMax` once in any number of sets (3) or one
  * session below it (5) is enough; a set with none left waits for the second session at `repMax` and never raises the weight from a plateau.
  * `bodyKg` (bodyweight exercises with a logged body weight, ADR 039): the 1RM check counts body weight + added load, so
  * a first added load can be advised from 0 kg and a light person gets it later than a heavy one.

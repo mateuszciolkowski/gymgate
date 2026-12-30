@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
 
-/** Repetitions left in reserve (#590, ADR 157): said after the set is saved, so only an update carries them. */
+/** Repetitions left in reserve (#590, ADR 157, 158): saved with the set and changed later. */
 
 const app = createApp();
 let user: Awaited<ReturnType<typeof createTestUser>>;
@@ -36,6 +36,14 @@ describe("repetitions in reserve", () => {
     expect(await saved()).toBe(0);
     expect(await push({ type: "set.update", id: setId, repsInReserve: null })).toMatchObject({ status: "applied" });
     expect(await saved()).toBeNull();
+  });
+
+  it("are saved with a new set, from the PWA and from the app", async () => {
+    const itemId = (await prisma.workoutSet.findUniqueOrThrow({ where: { id: setId } })).itemId;
+    expect((await call("post", `/api/workouts/items/${itemId}/sets`, { weight: 60, repetitions: 8, repsInReserve: 2 })).body.data).toMatchObject({ repsInReserve: 2 });
+    const id = uuid();
+    expect(await push({ type: "set.add", id, itemId, setNumber: 3, weight: "60", repetitions: 8, repsInReserve: 2 })).toMatchObject({ status: "applied" });
+    expect(await prisma.workoutSet.findUniqueOrThrow({ where: { id } })).toMatchObject({ repsInReserve: 2 });
   });
 
   it("stay when an older app edits the set, and anything outside 0 to 4 is refused", async () => {

@@ -3,11 +3,10 @@ import { useState, useEffect, useRef, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
-import { ReserveQuestion } from "./ReservePicker";
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
-import { isTimedSet, repSets, setPlaces, timeText, RESERVE_STORAGE_KEY, WARM_UP_STORAGE_KEY, workSets, type TimeResult } from "@/utils/timedSets";
+import { isTimedSet, repSets, setPlaces, timeText, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets, type TimeResult } from "@/utils/timedSets";
 import { ChainQuestion, MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
@@ -73,7 +72,7 @@ interface WorkoutItemCardProps {
   onToggleExpand: (key: string) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
-  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; setNumber: number }) => void;
+  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number; setNumber: number }) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
   /** Deleting it skips it in the plan too (#653). */
@@ -199,11 +198,7 @@ export const WorkoutItemCard = memo(
     const places = setPlaces(item.sets);
     const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
     const nextSetNumber = done.length + 1;
-    // Asked about the newest set only (ADR 157); answering or skipping it does what the last planned set does.
-    const canRate = loadDeviceFlag(RESERVE_STORAGE_KEY);
-    const [skippedReserve, setSkippedReserve] = useState<string | null>(null);
-    const newest = done[done.length - 1];
-    const rateSet = canRate && canEdit && !isCompleted && !timed && newest && !isTimedSet(newest) && newest.repsInReserve == null && skippedReserve !== clientKey(newest) ? newest : null;
+    const canRate = !isCompleted && loadDeviceFlag(RESERVE_STORAGE_KEY);
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
     // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight (#304).
@@ -251,14 +246,8 @@ export const WorkoutItemCard = memo(
     // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
     const save = (set: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }, limit: number) => {
       revealAt.current = Date.now();
-      onAddSet(item.id, { ...set, setNumber: nextSetNumber });
-      if (!isCompleted && !set.warmUp && done.length + 1 === limit && (!canRate || timed)) onPlannedSetsDone?.(clientKey(item));
-    };
-    const answerReserve = (left: number | null) => {
-      if (!rateSet) return;
-      if (left === null) setSkippedReserve(clientKey(rateSet));
-      else onUpdateSet(rateSet.id, { repsInReserve: left });
-      if (done.length === readyLimit) onPlannedSetsDone?.(clientKey(item));
+      onAddSet(item.id, { ...set, ...(canRate && !timed && !set.warmUp && { repsInReserve: USUAL_RESERVE }), setNumber: nextSetNumber });
+      if (!isCompleted && !set.warmUp && done.length + 1 === limit) onPlannedSetsDone?.(clientKey(item));
     };
     const addSetNow = (v: ReadyValues) => save({ weight: Number(v.weight), repetitions: Number(v.reps) }, readyLimit);
 
@@ -377,7 +366,6 @@ export const WorkoutItemCard = memo(
                     onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                   />
                 )}
-                {rateSet && !draftSet && <ReserveQuestion onAnswer={answerReserve} />}
                 {askChain && <ChainQuestion itemId={item.id} view={machine!} onDecide={decide} />}
                 {showChoices && !draftSet && !askChain && (
                   <SetChoiceRow

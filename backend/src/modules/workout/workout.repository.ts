@@ -384,6 +384,7 @@ export const addSetToWorkoutItem = (
   stamp?: WriteStamp,
   durationSeconds?: number,
   warmUp = false,
+  repsInReserve?: number | null,
 ) => {
   return db().workoutSet.create({
     data: {
@@ -394,6 +395,7 @@ export const addSetToWorkoutItem = (
       clientId: clientId ?? null,
       ...(durationSeconds !== undefined && { durationSeconds }),
       ...(warmUp && { warmUp }),
+      ...(repsInReserve != null && { repsInReserve }),
       ...stampData(stamp),
     },
   });

@@ -105,7 +105,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
-                description="Po serii pytamy, ile powtórzeń jeszcze by weszło. Podpowiedzi ciężaru są wtedy trafniejsze."
+                description="Każda seria dostaje zapas 2 powtórzeń. Zmień go, gdy było inaczej, a podpowiedzi ciężaru będą trafniejsze."
                 icon={<Icon name="stats" size={18} color={reserve ? c.a1 : c.textMuted} />}
               />
               <Switch

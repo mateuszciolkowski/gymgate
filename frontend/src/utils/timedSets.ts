@@ -21,6 +21,8 @@ export const WARM_UP_STORAGE_KEY = "gymgate-warm-up";
 
 /** "Zapas powtórzeń" (ADR 157), on the device, off until switched on. */
 export const RESERVE_STORAGE_KEY = "gymgate-reserve";
+/** What a new set is saved with when the option is on; the user changes only the exceptions (ADR 158). */
+export const USUAL_RESERVE = 2;
 /** Repetitions left after a set; the last one means "or more". */
 export const RESERVE_CHOICES = [0, 1, 2, 3, 4] as const;
 export const reserveText = (left: number): string => (left >= 4 ? "4+" : String(left));
