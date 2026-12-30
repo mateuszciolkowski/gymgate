@@ -63,6 +63,8 @@ interface Props {
   onUpdateSet: ItemCardProps["onUpdateSet"];
   onDeleteSet: ItemCardProps["onDeleteSet"];
   onDeleteItem: ItemCardProps["onDeleteItem"];
+  /** From the plan and still without a set: deleting it skips it (#653). */
+  skips?: (item: WorkoutItem) => boolean;
   onUpdateNotes: ItemCardProps["onUpdateNotes"];
   /** Plan exercises still to add; with a plan the empty state offers to add them. */
   planRemaining?: { count: number; nextName?: string };
@@ -105,6 +107,7 @@ export function WorkoutExerciseList({
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
+  skips,
   onUpdateNotes,
   planRemaining,
   firstExercise,
@@ -192,6 +195,7 @@ export function WorkoutExerciseList({
                     onUpdateSet={onUpdateSet}
                     onDeleteSet={onDeleteSet}
                     onDeleteItem={onDeleteItem}
+                    skips={skips?.(item)}
                     onUpdateNotes={onUpdateNotes}
                   />
                 </View>

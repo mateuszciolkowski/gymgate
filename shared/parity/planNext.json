@@ -188,5 +188,23 @@
    "completed": true,
    "expected": false
   }
+ ],
+ "slots": [
+  {
+   "exerciseId": "a",
+   "expected": "a"
+  },
+  {
+   "exerciseId": "b",
+   "expected": "b"
+  },
+  {
+   "exerciseId": "b3",
+   "expected": "b"
+  },
+  {
+   "exerciseId": "x",
+   "expected": null
+  }
  ]
 }

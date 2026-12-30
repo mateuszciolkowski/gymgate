@@ -1022,3 +1022,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EH1 „Ostatnio słabiej” dopiero po dwóch lżejszych treningach z rzędu, nie gdy ostatni idzie w górę (zmienia DF1): fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` (oba)
 - [~] EH2 Podsumowanie treningu od razu z rysunkiem i porównaniem kilogramów: `WorkoutSummaryModal.test.tsx` (oba)
+
+## EI. Menu ćwiczenia w treningu (ADR 144, D-192)
+
+- [~] EI1 „Pomiń ćwiczenie” dla ćwiczenia z planu bez serii: fixture `planNext.json` (`slots`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
+- [~] EI2 „Zobacz historię”: ostatnia i najlepsza seria na każdej siłowni i wcześniejsze treningi: `ExerciseHistoryModal.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)

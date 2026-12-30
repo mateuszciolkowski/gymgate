@@ -532,3 +532,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-190 (2026-12-30) Karta o dzienniku aktywności na Starcie (ADR 142).** Zgoda właściciela: ludzie czytają o dzienniku, zanim ruszy 7 stycznia 2027. Karta jest w obu klientach; starsze wersje apki jej nie mają.
 
 **D-191 (2026-12-30) „Ostatnio słabiej” po dwóch lub trzech lżejszych treningach, rysunek przy podniesionych kilogramach (#662, #660, ADR 143).** Zgłoszenia właściciela, oba klienty tak samo. Sam wybrałem próg: dwa treningi z rzędu, a ciężar użyty czwarty raz jest już zwykły. Zmienia D-125 (tekst i moment) oraz przycisk z ADR 119.
+
+**D-192 (2026-12-30) „Pomiń ćwiczenie” i „Zobacz historię” w menu ćwiczenia (#653, #657, ADR 144).** Zgłoszenia właściciela, oba klienty tak samo. Sam wybrałem: „Pomiń” zastępuje „Usuń” tylko dla ćwiczenia z planu bez serii, a historia otwiera się w oknie nad treningiem.

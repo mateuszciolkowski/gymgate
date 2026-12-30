@@ -1,6 +1,6 @@
 import { useEffect as mockUseEffect, useState as mockUseState } from "react";
 import { act, fireEvent, screen } from "@testing-library/react-native";
-import { addExercisesWithPairs, addItem, addSet, createPlan, getActiveWorkoutId, getWorkout } from "@/db/repositories";
+import { addExercisesWithPairs, addItem, addSet, completeWorkout, createPlan, createWorkout, getActiveWorkoutId, getWorkout } from "@/db/repositories";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
@@ -180,6 +180,38 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(shown()).toEqual([1]);
     await fireEvent.press(screen.getByTestId("workout-tab-2"));
     expect(screen.getByDisplayValue("wąsko")).toBeOnTheScreen();
+  });
+
+  it("'Pomiń ćwiczenie' skips an exercise of the plan without a set, so it is not offered again (#653)", async () => {
+    const { db, workout, log } = started();
+    log(2, 1);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("workout-tab-2"));
+    await fireEvent.press(screen.getByTestId("item-more-2"));
+    expect(screen.getByTestId("item-delete-2")).toHaveTextContent("Usuń ćwiczenie"); // it has a set
+    await fireEvent.press(screen.getByTestId("item-more-cancel-2"));
+    await fireEvent.press(screen.getByTestId("workout-tab-1"));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    expect(screen.getByTestId("item-delete-1")).toHaveTextContent("Pomiń ćwiczenie");
+    await fireEvent.press(screen.getByTestId("item-delete-1"));
+    expect(screen.getByText("Pominięto ćwiczenie")).toBeOnTheScreen();
+    await act(async () => void jest.advanceTimersByTime(6000));
+    expect(getWorkout(db, workout.id)!.items.map((i) => i.exerciseId)).toEqual(["e2", "e3"]);
+    expect(getWorkout(db, workout.id)!.skippedPlanExerciseIds).toEqual(["e1"]);
+    expect(screen.queryByTestId("plan-add-next")).toBeNull();
+  });
+
+  it("'Zobacz historię' shows the earlier workouts, only when there are any (#657)", async () => {
+    const { ctx, workout } = started();
+    const earlier = createWorkout(ctx, { workoutName: "Wcześniej", workoutDate: "2026-01-05T10:00:00.000Z" });
+    addItem(ctx, earlier.id, "e1");
+    addSet(ctx, getWorkout(ctx.db, earlier.id)!.items[0]!.id, { weight: 62.5, repetitions: 8 });
+    completeWorkout(ctx, earlier.id, 1800);
+    await renderThemed(<WorkoutScreen id={workout.id} />);
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByTestId("item-history-1"));
+    await act(async () => void jest.advanceTimersByTime(1000));
+    expect(screen.getByTestId("stats-session")).toHaveTextContent(/62,5 kg × 8/);
   });
 
   it("an exercise added later opens by itself", async () => {

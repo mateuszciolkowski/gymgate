@@ -23,7 +23,7 @@ import {
 } from "@/db/repositories";
 import type { Ctx } from "@/db/types";
 import { supersetCandidates, startsRestAfterSet } from "@/domain/superset";
-import { nextFromPlan, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
+import { nextFromPlan, planSlotOf, remainingFromPlan, remainingPlanExerciseIds } from "@/domain/planNext";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, screenOf } from "@/domain/nextExercise";
 import { exerciseTargetSets } from "@/domain/progression";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
@@ -65,6 +65,8 @@ export function WorkoutScreen({ id }: { id: string }) {
   const act = useAction();
   const { workout, records, finished, plan, previous, history, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   useScreenAwake(useIsFocused() && !!workout && workout.status !== "COMPLETED");
+  // An exercise of the plan without a set is skipped, not only deleted (#653).
+  const skipWith = (item?: { exerciseId: string; sets: readonly unknown[] }) => (item && workout?.status !== "COMPLETED" && item.sets.length === 0 ? planSlotOf(plan, item.exerciseId) : null);
   // Deleting a set or an exercise (button or swipe) is deferred for the undo window; the row is hidden meanwhile.
   const {
     pending: pendingDelete,
@@ -72,7 +74,15 @@ export function WorkoutScreen({ id }: { id: string }) {
     undo: undoDeleteSet,
     flush: flushPendingSetDelete,
   } = useUndoableSetDelete((p) =>
-    guardWrite(() => act((ctx) => (p.item ? deleteItem(ctx, p.id) : deleteSet(ctx, p.id)))),
+    guardWrite(() =>
+      act((ctx) => {
+        if (!p.item) return deleteSet(ctx, p.id);
+        const slot = skipWith(workout?.items.find((i) => i.id === p.id));
+        deleteItem(ctx, p.id);
+        // Without the skip "Kolejne z planu" would offer the same exercise again.
+        if (slot) skipPlanExercise(ctx, id, slot);
+      }),
+    ),
   );
   const [expanded, setExpanded] = useState<string | null>(null);
   const [editMode, setEditMode] = useState(false);
@@ -361,6 +371,7 @@ export function WorkoutScreen({ id }: { id: string }) {
             requestDelete({ id: setId });
           }}
           onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
+          skips={(item) => skipWith(item) !== null}
           onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
           planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
           onAddNext={addNextFromPlan}
@@ -438,7 +449,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       />
     </KeyboardAwareScrollView>
     {!isCompleted ? <WorkoutActionBar isCompleted={false} workoutId={id} allDone={progress.total > 0 && progress.done === progress.total} editMode={editMode} onAddExercise={addExercise} onFinish={() => finish(plan ? finishQuestion(planned, planRemainingCount) : null)} /> : null}
-    {pendingDelete ? <UndoToast message={pendingDelete.item ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
+    {pendingDelete ? <UndoToast message={!pendingDelete.item ? "Usunięto serię" : skipWith(workout.items.find((i) => i.id === pendingDelete.id)) ? "Pominięto ćwiczenie" : "Usunięto ćwiczenie"} onUndo={undoDeleteSet} bottom={clearance + 8} /> : null}
     </View>
   );
 }

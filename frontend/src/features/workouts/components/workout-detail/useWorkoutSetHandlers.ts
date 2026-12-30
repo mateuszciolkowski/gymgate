@@ -1,6 +1,6 @@
 import { useCallback, type RefObject } from "react";
 import { WorkoutNotFoundError } from "@/contexts/data";
-import type { Workout } from "@/types";
+import type { Workout, WorkoutItem } from "@/types";
 import { startsRestAfterSet } from "@/utils/superset";
 import { dismissRestOffer, startRest } from "./restTimerStore";
 import { useUndoableSetDelete } from "./useUndoableSetDelete";
@@ -13,13 +13,16 @@ interface Params {
   updateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => Promise<unknown>;
   deleteSet: (itemId: string, setId: string) => Promise<unknown>;
   deleteExercise: (itemId: string) => Promise<unknown>;
+  /** The plan exercise to skip along with a deleted one (#653); null for a plain delete. */
+  skipWith?: (item: WorkoutItem) => string | null;
+  skipPlanExercise?: (exerciseId: string) => Promise<unknown>;
   addExercise: (data: { exerciseId: string; supersetGroup?: string | null }) => Promise<unknown>;
   /** What adding an exercise adds (#341): the exercise and, when the plan pairs it, its partner; default just the exercise. */
   entriesFor?: (exerciseId: string, inWorkoutExerciseIds: string[]) => Array<{ exerciseId: string; supersetGroup?: string | null }>;
 }
 
 /** Set and exercise handlers of the workout screen; a vanished workout sends the user back. */
-export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor }: Params) {
+export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, skipWith, skipPlanExercise, addExercise, entriesFor }: Params) {
   const handleAddSet = useCallback(
     async (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId || i.clientId === itemId);
@@ -41,13 +44,21 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
 
   const commitDeleteSet = useCallback(
     async (itemId: string, setId: string | null) => {
-      try { await (setId === null ? deleteExercise(itemId) : deleteSet(itemId, setId)); } catch (error) {
+      try {
+        if (setId !== null) await deleteSet(itemId, setId);
+        else {
+          const item = workoutRef.current?.items.find((i) => i.id === itemId || i.clientId === itemId);
+          const slot = item ? skipWith?.(item) : null;
+          // Without the skip "Kolejne z planu" would offer the same exercise again (#653).
+          await Promise.all([slot && skipPlanExercise?.(slot), deleteExercise(itemId)]);
+        }
+      } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();
         }
       }
     },
-    [deleteExercise, deleteSet, onBack],
+    [deleteExercise, deleteSet, onBack, skipPlanExercise, skipWith, workoutRef],
   );
 
   // The bin button and the swipe both end here and stay undoable for a few seconds (ADR 023).

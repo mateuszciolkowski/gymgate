@@ -23,6 +23,10 @@ interface WorkoutItemHeaderProps {
   onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** From the plan and still without a set: the menu says "Pomiń ćwiczenie" (#653). */
+  skips?: boolean;
+  /** "Zobacz historię" (#657); undefined hides the entry. */
+  onOpenHistory?: () => void;
   /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
   machineChip?: string | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
@@ -72,6 +76,8 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  skips = false,
+  onOpenHistory,
   machineChip,
   onOpenMachine,
   machineLabel,
@@ -187,6 +193,11 @@ export function WorkoutItemHeader({
               {info.record && <div>Rekord: <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>{info.record}</strong></div>}
             </div>
           )}
+          {onOpenHistory && (
+            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-history-${item.id}`} onClick={runAction(onOpenHistory)}>
+              Zobacz historię
+            </Button>
+          )}
           {canEdit && onEditNote && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)}>
               {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
@@ -221,8 +232,8 @@ export function WorkoutItemHeader({
             </Button>
           )}
           {canEdit && (
-            <Button variant="danger" size="lg" fullWidth data-testid={`workout-item-delete-${item.id}`} onClick={runAction(onDelete)}>
-              Usuń ćwiczenie
+            <Button variant={skips ? "secondary" : "danger"} size="lg" fullWidth data-testid={`workout-item-delete-${item.id}`} onClick={runAction(onDelete)}>
+              {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
             </Button>
           )}
           <Button variant="ghost" size="lg" fullWidth onClick={() => setActionsOpen(false)}>

@@ -57,6 +57,8 @@ interface WorkoutExerciseListProps {
   firstExercise?: ReactNode;
   onAddNextFromPlan?: () => void;
   onAddAllFromPlan?: () => void;
+  /** From the plan and still without a set: deleting it skips it (#653). */
+  skips?: (item: WorkoutItem) => boolean;
   /** The next plan exercise, under the exercise with this key; a superset pair is not split (ADR 090). */
   planBanner?: { after: string; node: ReactNode };
   /** The user's workouts, to mark a record in the one in progress. */
@@ -100,6 +102,7 @@ export function WorkoutExerciseList({
   onAddNextFromPlan,
   onAddAllFromPlan,
   planBanner,
+  skips,
   finished,
 }: WorkoutExerciseListProps) {
   const visibleItems = withoutPendingSet(items, pendingSetDelete);
@@ -151,6 +154,7 @@ export function WorkoutExerciseList({
           onDeleteSet={onDeleteSet}
           onAddSet={onAddSet}
           onDeleteExercise={onDeleteExercise}
+          skips={skips?.(item)}
           onUpdateExerciseNotes={onUpdateExerciseNotes}
           supersetLabel={labels[index]}
           onOpenSuperset={onOpenSuperset}

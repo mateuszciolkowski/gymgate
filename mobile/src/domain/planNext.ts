@@ -67,3 +67,9 @@ export function planChecklist<T extends { exerciseId: string; orderInPlan: numbe
 export function canAddAllFromPlan(itemCount: number, remaining: number, isCompleted: boolean): boolean {
   return !isCompleted && itemCount === 0 && remaining > 1;
 }
+
+/** The plan exercise whose place `exerciseId` takes (itself or as an alternative); null outside the plan. What "Pomiń ćwiczenie" skips (#653). */
+export function planSlotOf(plan: PlanLike | null | undefined, exerciseId: string): string | null {
+  const items = plan?.items ?? [];
+  return (items.find((i) => i.exerciseId === exerciseId) ?? items.find((i) => i.alternativeExerciseIds?.includes(exerciseId)))?.exerciseId ?? null;
+}

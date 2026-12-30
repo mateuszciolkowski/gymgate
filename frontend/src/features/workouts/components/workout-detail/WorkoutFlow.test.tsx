@@ -18,6 +18,7 @@ const fake = vi.hoisted(() => {
     NotFound: class NotFound extends Error {},
     addExercise: vi.fn(),
     addExercises: vi.fn(),
+    skipPlanExercise: vi.fn(),
     addSet: vi.fn(),
     deleteExercise: vi.fn(),
     setItemsSuperset: vi.fn(),
@@ -40,7 +41,7 @@ vi.mock("@/contexts/data", () => ({
     workouts: [],
     plans: [pushPlan, otherPlan],
     exercises: Object.entries(fake.names).map(([id, name]) => ({ id, name, muscleGroups: [] })),
-    skipPlanExercise: vi.fn(),
+    skipPlanExercise: fake.skipPlanExercise,
     updatePlan: fake.updatePlan,
     createPlan: fake.createPlan,
   }),
@@ -243,6 +244,29 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     fireEvent.click(screen.getByRole("button", { name: "Więcej akcji" }));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Usuń ćwiczenie" })));
     expect(open()).toEqual([key(1)]);
+  });
+
+  it("an exercise of the plan without a set is skipped, also as an alternative; with a set it is deleted (#653)", async () => {
+    seed({ press: 0, squat: 1, curl: 0 }, "p1");
+    renderScreen();
+    const menu = async (name: string) => {
+      fireEvent.click(tab(name));
+      const card = document.querySelector<HTMLElement>(`[data-item-key="${fake.state.items.find((i) => fake.names[i.exerciseId as string] === name)!.id}"]`)!;
+      await act(async () => fireEvent.click(card.querySelector("[aria-label='Więcej akcji']")!));
+    };
+    await menu(fake.names.squat!);
+    expect(screen.getByRole("button", { name: "Usuń ćwiczenie" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await menu(fake.names.curl!);
+    expect(screen.getByRole("button", { name: "Usuń ćwiczenie" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    await menu(fake.names.press!);
+    fireEvent.click(screen.getByRole("button", { name: "Pomiń ćwiczenie" }));
+    expect(screen.getByTestId("undo-toast").textContent).toContain("Pominięto ćwiczenie");
+    expect(fake.skipPlanExercise).not.toHaveBeenCalled(); // "Cofnij" still works
+    await act(async () => cleanup());
+    expect(fake.skipPlanExercise).toHaveBeenCalledWith("w1", "bench");
+    expect(fake.deleteExercise).toHaveBeenCalledTimes(1);
   });
 
   it("the alternative chosen with 'Zamień na alternatywę' opens", async () => {
