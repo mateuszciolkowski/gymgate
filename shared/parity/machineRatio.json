@@ -2592,6 +2592,18 @@
           "gymMachineId": "mA",
           "usualRatio": false
         }
+      },
+      {
+        "name": "a machine of another branch of the chain is remembered here (ADR 163)",
+        "gymKey": "gHome",
+        "excludeWorkoutId": "w4",
+        "branches": [
+          "gOther"
+        ],
+        "expected": {
+          "gymMachineId": "mB",
+          "usualRatio": false
+        }
       }
     ]
   },

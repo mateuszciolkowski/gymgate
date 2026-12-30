@@ -46,7 +46,7 @@ export function createGym(ctx: Ctx, input: CreateGymInput): Gym {
   return act(ctx, (tx, at) => {
     const street = input.street?.trim() || null;
     const city = input.city?.trim() || null;
-    const row: Gym = { id: ctx.newId(), name, street, city, latitude: null, longitude: null, creatorUserId: input.isGlobal ? null : ctx.userId, createdAt: at, updatedAt: at };
+    const row: Gym = { id: ctx.newId(), name, street, city, latitude: null, longitude: null, website: null, creatorUserId: input.isGlobal ? null : ctx.userId, createdAt: at, updatedAt: at };
     tx.insert(gyms).values(row).run();
     emit(ctx, tx, at, "gym.create", "gym", row.id, { id: row.id, name, ...(street && { street }), ...(city && { city }), ...(input.isGlobal && { isGlobal: true }) });
     return row;

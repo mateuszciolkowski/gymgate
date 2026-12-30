@@ -389,7 +389,8 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": 41.2,
         "referenceLevel": 31.7,
-        "newSetup": false, "chain": null
+        "newSetup": false,
+        "chain": null
       },
       "i11": {
         "setup": "g:gHome",
@@ -426,7 +427,8 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": null,
         "referenceLevel": 31.7,
-        "newSetup": true, "chain": null
+        "newSetup": true,
+        "chain": null
       },
       "i12": {
         "setup": "m:mA",
@@ -461,7 +463,8 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": 40,
         "referenceLevel": 40,
-        "newSetup": false, "chain": null
+        "newSetup": false,
+        "chain": null
       }
     },
     "setupOf": [
@@ -725,21 +728,143 @@
     }
   ],
   "chain": {
-    "_doc": "ADR 155: machineContext(...).items.get(item).chain when the only history of the exercise is at gym `from` and the workout is at gym `at`.",
+    "_doc": "ADR 155, 163: machineContext(...).items.get(item).chain when the history of the exercise is at gym `from` (on the named `machine`) and the workout is at gym `at`. home: days with sessions at gym c, so the reference is there.",
     "gyms": [
-      { "id": "a", "name": "Just Gym", "street": "Piotrkowska 3", "city": "Łódź" },
-      { "id": "b", "name": "Just GYM", "street": "Rewolucji 1905", "city": "Łódź" },
-      { "id": "c", "name": "Zdrofit Saska", "street": "Saska 1", "city": "Kraków" },
-      { "id": "d", "name": "Siłownia", "street": "Długa 1", "city": "Gdańsk" },
-      { "id": "e", "name": "Siłownia", "street": "Krótka 2", "city": "Gdynia" }
+      {
+        "id": "a",
+        "name": "Just Gym",
+        "street": "Piotrkowska 3",
+        "city": "Łódź"
+      },
+      {
+        "id": "b",
+        "name": "Just GYM",
+        "street": "Rewolucji 1905",
+        "city": "Łódź"
+      },
+      {
+        "id": "c",
+        "name": "Zdrofit Saska",
+        "street": "Saska 1",
+        "city": "Kraków"
+      },
+      {
+        "id": "d",
+        "name": "Siłownia",
+        "street": "Długa 1",
+        "city": "Gdańsk"
+      },
+      {
+        "id": "e",
+        "name": "Siłownia",
+        "street": "Krótka 2",
+        "city": "Gdynia"
+      }
     ],
     "cases": [
-      { "name": "another branch of the chain", "from": "a", "at": "b", "expected": "Just Gym, Piotrkowska 3" },
-      { "name": "the same gym", "from": "a", "at": "a", "expected": null },
-      { "name": "another chain", "from": "a", "at": "c", "expected": null },
-      { "name": "a common name is not a chain", "from": "d", "at": "e", "expected": null },
-      { "name": "answered before: the same machine", "from": "a", "at": "b", "usualRatio": true, "expected": null },
-      { "name": "trained there before, answered: another machine", "from": "a", "at": "b", "alsoAt": "b", "expected": null }
+      {
+        "name": "another branch of the chain",
+        "from": "a",
+        "at": "b",
+        "expected": {
+          "from": "Just Gym, Piotrkowska 3",
+          "weight": 40,
+          "same": {
+            "gymMachineId": null,
+            "usualRatio": true
+          }
+        }
+      },
+      {
+        "name": "the same gym",
+        "from": "a",
+        "at": "a",
+        "expected": null
+      },
+      {
+        "name": "another chain",
+        "from": "a",
+        "at": "c",
+        "expected": null
+      },
+      {
+        "name": "a common name is not a chain",
+        "from": "d",
+        "at": "e",
+        "expected": null
+      },
+      {
+        "name": "answered before: the same machine",
+        "from": "a",
+        "at": "b",
+        "usualRatio": true,
+        "expected": null
+      },
+      {
+        "name": "trained there before, answered: another machine",
+        "from": "a",
+        "at": "b",
+        "alsoAt": "b",
+        "expected": null
+      },
+      {
+        "name": "a named machine of another branch is offered itself",
+        "from": "a",
+        "at": "b",
+        "machine": "wide",
+        "expected": {
+          "from": "Brama szeroka · Just Gym, Piotrkowska 3",
+          "weight": 40,
+          "same": {
+            "gymMachineId": "wide",
+            "usualRatio": false
+          }
+        }
+      },
+      {
+        "name": "also when the usual gym is of another chain",
+        "from": "a",
+        "at": "b",
+        "machine": "wide",
+        "home": [
+          "4",
+          "5",
+          "6"
+        ],
+        "expected": {
+          "from": "Brama szeroka · Just Gym, Piotrkowska 3",
+          "weight": 40,
+          "same": {
+            "gymMachineId": "wide",
+            "usualRatio": false
+          }
+        }
+      },
+      {
+        "name": "the ordinary machine of a branch that is not the usual one cannot be joined",
+        "from": "a",
+        "at": "b",
+        "home": [
+          "4",
+          "5",
+          "6"
+        ],
+        "expected": null
+      },
+      {
+        "name": "a named machine of another chain",
+        "from": "a",
+        "at": "c",
+        "machine": "wide",
+        "expected": null
+      }
+    ],
+    "machines": [
+      {
+        "id": "wide",
+        "gymId": "a",
+        "name": "Brama szeroka"
+      }
     ]
   }
 }

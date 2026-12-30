@@ -328,7 +328,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Moja siłownia\",\n  \"city\": \"Warszawa\"\n}"
+              "raw": "{\n  \"name\": \"Moja siłownia\",\n  \"city\": \"Warszawa\",\n  \"latitude\": 52.2297,\n  \"longitude\": 21.0122,\n  \"website\": \"https://example.com\"\n}"
             }
           }
         },

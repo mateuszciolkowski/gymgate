@@ -1,7 +1,8 @@
 import { asc, eq, max } from "drizzle-orm";
-import { workoutItems, workoutSets, exercises, workouts } from "../schema";
+import { gyms, workoutItems, workoutSets, exercises, workouts } from "../schema";
 import { act, type Ctx, type Db } from "../types";
 import { exercisesToAdd, supersetCandidates, supersetRole } from "../../domain/superset";
+import { sameChain } from "../../domain/gymSearch";
 import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machineRatio";
 import { emit, NotFoundLocalError } from "./common";
 import { machineGymMap } from "./gymMachines";
@@ -34,7 +35,9 @@ function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMach
   const home = homeGymId(getProfile(tx)?.defaultGymId ?? null, all);
   const history = all.map((w) => ({ ...w, items: items.filter((i) => i.workoutId === w.id).map((i) => ({ ...i, exerciseId, sets: [] })) }));
   const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
-  const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home);
+  const nameOf = (id: string) => tx.select({ name: gyms.name }).from(gyms).where(eq(gyms.id, id)).get()?.name;
+  const isBranch = (id: string) => gymKey !== null && id !== gymKey && sameChain(nameOf(id), nameOf(gymKey));
+  const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home, isBranch);
   return last.gymMachineId !== null || last.usualRatio ? last : undefined;
 }
 

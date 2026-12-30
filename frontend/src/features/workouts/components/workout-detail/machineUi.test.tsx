@@ -346,7 +346,7 @@ describe("machine UI in the workout (#304)", () => {
   });
 
   it("at another branch of the chain the card asks 'Ta sama maszyna?' instead of the dialog (#658, ADR 155)", () => {
-    const branch = () => baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: "Just Gym, Piotrkowska 3" });
+    const branch = () => baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: { from: "Just Gym, Piotrkowska 3", weight: 40, same: { gymMachineId: null, usualRatio: true } } });
     render(card({ machine: branch() }));
     expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeTruthy();
     expect(screen.queryByText("Inna maszyna niż ostatnio")).toBeNull();

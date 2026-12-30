@@ -38,6 +38,9 @@ export const createGym = async (data: CreateGymDto, actor: Actor, stamp?: Pick<W
     name: data.name,
     street: data.street || null,
     city: data.city || null,
+    latitude: data.latitude ?? null,
+    longitude: data.longitude ?? null,
+    website: data.website || null,
     creatorUserId: data.isGlobal ? null : actor.userId,
     ...stamp,
   });
@@ -49,6 +52,9 @@ export const updateGym = async (id: string, data: UpdateGymDto, actor: Actor, st
     ...(data.name !== undefined && { name: data.name }),
     ...(data.street !== undefined && { street: data.street || null }),
     ...(data.city !== undefined && { city: data.city || null }),
+    ...(data.latitude !== undefined && { latitude: data.latitude }),
+    ...(data.longitude !== undefined && { longitude: data.longitude }),
+    ...(data.website !== undefined && { website: data.website || null }),
     ...stamp,
   });
 };

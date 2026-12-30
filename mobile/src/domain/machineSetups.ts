@@ -31,6 +31,16 @@ export interface MachineChoice {
   name: string | null;
 }
 
+/** The machine of another branch the exercise was last done on. */
+export interface ChainMachine {
+  /** "Zdrofit, Saska 1", or with a named machine "Brama szeroka · Zdrofit, Saska 1". */
+  from: string;
+  /** Top weight there last time, in kg. */
+  weight: number;
+  /** What "Tak" stores on the item: the named machine itself, or "same as usual" for the ordinary one. */
+  same: { gymMachineId: string | null; usualRatio: boolean };
+}
+
 /** What the workout shows about the machine of one item of a machine-type exercise (#304). */
 export interface ItemMachineView {
   /** Raw setup of the item (a deleted machine counts as standard). */
@@ -59,8 +69,8 @@ export interface ItemMachineView {
    * "Punkt wyjścia". Display only: history is per setup (ADR 035 rule 7), so that set is already the reference next time.
    */
   newSetup: boolean;
-  /** First time at another branch of the chain of the reference gym: that gym's name, for "Ta sama maszyna?" (ADR 155). */
-  chain: string | null;
+  /** First time at this branch of a chain, done before at another one: the question "Ta sama maszyna?" (ADR 155, 163). */
+  chain: ChainMachine | null;
   ratios: RatioResult;
 }
 
@@ -113,10 +123,13 @@ export function machineContext(a: {
   };
 
   const label = (key: SetupKey) => setupLabel(key, a.machines, a.gymNames);
+  const isBranch = (other: string | null | undefined) => !!other && !!gymId && other !== gymId && sameChain(a.gymNames[other], a.gymNames[gymId]);
   const choices: MachineChoice[] = [
     { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: label(`g:${gymId ?? "none"}`), name: null },
     ...a.machines.filter((m) => m.gymId === gymId).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: label(`m:${m.id}`), name: m.name })),
   ];
+  // Machines named at the other branches of the chain stand here too: it may be the same one (ADR 163).
+  const branchChoices: MachineChoice[] = a.machines.filter((m) => isBranch(m.gymId)).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: label(`m:${m.id}`), name: m.name }));
 
   const nowMs = new Date(a.now).getTime();
   const items = new Map<string, ItemMachineView>();
@@ -128,20 +141,29 @@ export function machineContext(a: {
     const newestOn = (key: SetupKey | null) => [...own].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, r) === key);
     const ref = newestOn(r.reference);
     const last = newestOn(effectiveSetup(setup, usualRatio, r));
-    const refWorkout = ref && a.workouts.find((w) => w.id === ref.workoutId);
-    // The exercise can be in that workout twice, on another machine too: only the items on the reference count.
-    const referenceWeight = refWorkout
-      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => workSets(i.sets).map((s) => Number(s.weight))))
-      : null;
-    const refGym = r.reference?.startsWith("m:") ? machineGym[r.reference.slice(2)] : r.reference?.slice(2);
-    const branch = !last && !!referenceWeight && !usualRatio && setup.startsWith("g:") && refGym !== setup.slice(2) && sameChain(a.gymNames[refGym ?? ""], a.gymNames[setup.slice(2)]);
+    /** Top weight of a session; the exercise can be in that workout twice, on another machine too: only the items on `key` count. */
+    const topWeight = (workoutId: string, key: SetupKey): number | null => {
+      const w = a.workouts.find((x) => x.id === workoutId);
+      return w ? Math.max(...w.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(w, i) === key).flatMap((i) => workSets(i.sets).map((s) => Number(s.weight)))) : null;
+    };
+    const referenceWeight = ref && r.reference ? topWeight(ref.workoutId, r.reference) : null;
+    // The newest session at another branch: on a named machine, or on the ordinary one when "same as usual" means it.
+    const there = last || usualRatio || !setup.startsWith("g:")
+      ? undefined
+      : [...own].reverse().find((s) => {
+          const key = effectiveSetup(s.setup, s.usualRatio, r);
+          return key.startsWith("m:") ? isBranch(machineGym[key.slice(2)]) : key === r.reference && isBranch(key.slice(2));
+        });
+    const thereKey = there && effectiveSetup(there.setup, there.usualRatio, r);
+    const thereWeight = there ? topWeight(there.workoutId, thereKey!) : null;
+    const named = thereKey?.startsWith("m:") ? thereKey.slice(2) : null;
     items.set(item.id, {
       setup,
       gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
       usualRatio,
       label: label(setup),
       showChip: choices.length > 1 || Object.values(r.setups).filter((s) => s.sessions > 0).length >= 2 || (r.reference !== null && setup !== r.reference),
-      choices,
+      choices: [...choices, ...branchChoices],
       gymId,
       canUsual: usualRatio || (r.reference !== null && setup !== r.reference),
       hint: machineHint({ current: setup, usualRatio, sessions: sessions[item.exerciseId]!, ratios: r, referenceWeight, step: a.step, now: a.now }),
@@ -150,7 +172,7 @@ export function machineContext(a: {
       lastBest: last && nowMs - new Date(last.date).getTime() <= OWN_HISTORY_DAYS * DAY ? last.value : null,
       referenceLevel: ref?.value ?? null,
       newSetup: !last && !!ref,
-      chain: branch ? a.gymNames[refGym!]! : null,
+      chain: thereWeight ? { from: named ? label(thereKey!) : a.gymNames[thereKey!.slice(2)]!, weight: thereWeight, same: { gymMachineId: named, usualRatio: !named } } : null,
       ratios: r,
     });
   }

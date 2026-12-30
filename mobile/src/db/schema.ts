@@ -165,6 +165,7 @@ export const gyms = sqliteTable("gyms", {
   city: text("city"),
   latitude: real("latitude"),
   longitude: real("longitude"),
+  website: text("website"),
   creatorUserId: text("creator_user_id"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),

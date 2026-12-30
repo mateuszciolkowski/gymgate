@@ -217,5 +217,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798631579563,
     "hash": "0022_reps_in_reserve"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `gyms` ADD `website` text;",
+      "-- An older build dropped the page of a pulled gym: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798639047392,
+    "hash": "0023_gym_website"
   }
 ];

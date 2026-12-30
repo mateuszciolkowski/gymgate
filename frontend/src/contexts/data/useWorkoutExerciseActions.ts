@@ -2,6 +2,8 @@ import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
 import type { Exercise, WorkoutItem } from "@/types";
 import { machineGymMap, refreshGymMachines, type GymMachine } from "@/utils/gymMachines";
+import type { Gym } from "@/utils/gyms";
+import { gymNamesById, sameChain } from "@/utils/gymSearch";
 import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
 import { newTempId } from "@/utils/tempId";
 import type { DataStore } from "./useDataStore";
@@ -81,7 +83,9 @@ export function useWorkoutExerciseActions(store: DataStore) {
       }
       const home = homeGymId(user?.defaultGymId ?? null, all);
       const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
-      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home);
+      const names = gymNamesById(await localStore.getAll<Gym>("gyms").catch(() => []));
+      const isBranch = (id: string) => gymKey !== null && id !== gymKey && sameChain(names[id], names[gymKey]);
+      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home, isBranch);
       return last.gymMachineId !== null || last.usualRatio ? last : undefined;
     },
     [user?.defaultGymId, workoutsRef],
