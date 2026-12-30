@@ -209,5 +209,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798627776135,
     "hash": "0021_warm_up_sets"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `workout_sets` ADD `reps_in_reserve` integer;",
+      "-- Builds before ADR 157 dropped the reserve of pulled sets: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798631579563,
+    "hash": "0022_reps_in_reserve"
   }
 ];

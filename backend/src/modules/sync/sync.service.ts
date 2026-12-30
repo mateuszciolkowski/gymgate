@@ -297,6 +297,7 @@ const setHandlers = {
         ...(op.repetitions !== undefined && { repetitions: op.repetitions }),
         ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }),
         ...(op.warmUp !== undefined && { warmUp: op.warmUp }),
+        ...(op.repsInReserve !== undefined && { repsInReserve: op.repsInReserve }),
       },
       wo(c.at),
     );

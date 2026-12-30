@@ -10,7 +10,7 @@ interface Params {
   workoutId: string;
   onBack: () => void;
   addSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; setNumber: number }) => Promise<unknown>;
-  updateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => Promise<unknown>;
+  updateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => Promise<unknown>;
   deleteSet: (itemId: string, setId: string) => Promise<unknown>;
   deleteExercise: (itemId: string) => Promise<unknown>;
   /** The plan exercise to skip along with a deleted one (#653); null for a plain delete. */
@@ -70,7 +70,7 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   }, [requestDelete]);
 
   const handleUpdateSet = useCallback(
-    async (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => {
+    async (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => {
       try { await updateSet(setId, data); } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();

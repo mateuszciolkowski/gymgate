@@ -12,7 +12,7 @@ import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { REST_DURATIONS } from "@/domain/restTimer";
 import { PLATES_STORAGE_KEY } from "@/domain/plates";
-import { WARM_UP_STORAGE_KEY } from "@/domain/timedSets";
+import { RESERVE_STORAGE_KEY, WARM_UP_STORAGE_KEY } from "@/domain/timedSets";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
@@ -43,6 +43,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
   const [warmUp, setWarmUp] = useState(() => loadDeviceValue(WARM_UP_STORAGE_KEY) === "1");
+  const [reserve, setReserve] = useState(() => loadDeviceValue(RESERVE_STORAGE_KEY) === "1");
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -95,6 +96,17 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                 label="Serie rozgrzewkowe"
                 description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
                 icon={<Icon name="statFlame" size={18} color={warmUp ? c.a1 : c.textMuted} />}
+              />
+              <Switch
+                testID="settings-reserve"
+                checked={reserve}
+                onChange={(on) => {
+                  saveDeviceValue(RESERVE_STORAGE_KEY, on ? "1" : "0");
+                  setReserve(on);
+                }}
+                label="Zapas powtórzeń"
+                description="Po serii pytamy, ile powtórzeń jeszcze by weszło. Podpowiedzi ciężaru są wtedy trafniejsze."
+                icon={<Icon name="stats" size={18} color={reserve ? c.a1 : c.textMuted} />}
               />
               <Switch
                 testID="settings-plates"

@@ -60,6 +60,8 @@ export interface LoggedSet {
   /** A timed set (ADR 128): the assistant leaves it out. */
   durationSeconds?: number | null;
   warmUp?: boolean | null;
+  /** Repetitions left in reserve (ADR 157), 4 = four or more; missing = not said. */
+  repsInReserve?: number | null;
 }
 
 export const DEFAULT_SETS = 3;
@@ -210,6 +212,8 @@ const HABIT_SESSIONS = 6;
 const MAX_FREE_STEP = 2.6;
 /** Total reps may differ this much between level sessions: day-to-day noise, not progress. */
 const REPS_NOISE = 1;
+/** This many repetitions left in every rated set make one session enough (ADR 157); people are off by about one. */
+const EASY_RESERVE = 2;
 const DAY_MS = 86_400_000;
 
 export interface ExerciseHistory {
@@ -294,7 +298,7 @@ export function exerciseHistory(
       if (setupOf && currentSetupOf && setupOf(w, item) !== currentSetupOf(item.exerciseId)) continue;
       const sets = counted
         .sort((a, b) => a.setNumber - b.setNumber)
-        .map(({ weight, repetitions }, i) => ({ setNumber: i + 1, weight, repetitions }));
+        .map(({ weight, repetitions, repsInReserve }, i) => ({ setNumber: i + 1, weight, repetitions, ...(repsInReserve != null && { repsInReserve }) }));
       const u = used.get(item.exerciseId) ?? { sessions: 0, weights: [], reps: [], stack: LIGHT_EQUIPMENT.has(item.exercise.equipment ?? "") };
       if (u.sessions < STEP_SESSIONS) used.set(item.exerciseId, { ...u, sessions: u.sessions + 1, weights: [...u.weights, topWeight(sets)], reps: [...u.reps, ...workingSets(sets).map((s) => s.repetitions)] });
       const known = result.get(item.exerciseId);
@@ -354,6 +358,8 @@ const repGoal = (from: number, reps: number, to: number, { repMin, repMax }: Rep
  * 5. one rep: two level sessions.
  * The pace "often" also takes one session as enough: `repMax` once in sets that did not fade and with a rep to spare (3), such sets below
  * `repMax` (5; 10, 10, 10 leaves more in reserve than 10, 9, 7), a session worse than the one before it (2).
+ * What the user said about the reserve (ADR 157) decides sooner: with `EASY_RESERVE` or more left, `repMax` once in any number of sets (3) or one
+ * session below it (5) is enough; a set with none left waits for the second session at `repMax` and never raises the weight from a plateau.
  * `bodyKg` (bodyweight exercises with a logged body weight, ADR 039): the 1RM check counts body weight + added load, so
  * a first added load can be advised from 0 kg and a light person gets it later than a heavy one.
  * `step` is the user's setting; the step seen in the history wins.
@@ -379,7 +385,9 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
     const reps = working.map((s) => s.repetitions);
     const top = topWeight(sets);
     const even = working.length > 1 && working.every((s) => Number(s.weight) === top && s.repetitions >= reps[0]!);
-    return { top, working, reps, count: working.length, minReps: Math.min(...reps), totalReps: sum(reps), even };
+    const left = working.flatMap((s) => (s.repsInReserve != null ? [s.repsInReserve] : []));
+    const reserve = left.length > 0 ? Math.min(...left) : null;
+    return { top, working, reps, reserve, count: working.length, minReps: Math.min(...reps), totalReps: sum(reps), even };
   });
   const [last, previous, older] = sessions as [(typeof sessions)[number], ...typeof sessions];
   const { repMin, repMax } = settings;
@@ -413,8 +421,11 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   const topTwice = previous?.top === last.top && previous.minReps >= repMax && last.minReps >= repMax;
   const spare = reach >= repMin + 1;
   const fullSession = last.minReps >= repMax && last.count >= Math.min(FULL_SETS, settings.targetSets ?? DEFAULT_SETS);
-  const earned = topTwice || fullSession || last.minReps > repMax || (often && last.even && last.minReps >= repMax && spare);
-  if (settings.addWeight && fits && (earned || (levelRun >= PLATEAU_SESSIONS && spare))) {
+  const easy = last.reserve !== null && last.reserve >= EASY_RESERVE;
+  const spent = last.reserve === 0;
+  const once = !spent && (fullSession || (often && last.even && last.minReps >= repMax && spare));
+  const earned = topTwice || last.minReps > repMax || once || (easy && last.minReps >= repMax);
+  if (settings.addWeight && fits && (earned || (levelRun >= PLATEAU_SESSIONS && spare && !spent))) {
     return { kind: "weight", weight: formatWeight(next), reps: repGoal(last.top + body, last.minReps, next + body, settings), sets: last.count, ...(!earned && { why: "level" as const }) };
   }
 
@@ -424,7 +435,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   }
   if (!settings.addReps) return null;
   // At the top the next session decides about the weight, so no rep above it.
-  const early = often && last.even && !(settings.addWeight && fits && last.minReps >= repMax);
+  const early = (easy || (often && last.even && !spent)) && !(settings.addWeight && fits && last.minReps >= repMax);
   return level(last, previous) || early ? { kind: "reps", weight, sets: last.count } : null;
 }
 

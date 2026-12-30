@@ -18,6 +18,12 @@ export const isTimedSet = (set: Kind): boolean => set.durationSeconds != null;
 export const workSets = <S extends { warmUp?: boolean | null }>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp);
 /** The option in Ustawienia → "Podpowiedzi i przerwa", on the device, off until switched on. */
 export const WARM_UP_STORAGE_KEY = "gymgate-warm-up";
+
+/** "Zapas powtórzeń" (ADR 157), on the device, off until switched on. */
+export const RESERVE_STORAGE_KEY = "gymgate-reserve";
+/** Repetitions left after a set; the last one means "or more". */
+export const RESERVE_CHOICES = [0, 1, 2, 3, 4] as const;
+export const reserveText = (left: number): string => (left >= 4 ? "4+" : String(left));
 /** The number each set shows, "Seria N": a warm-up takes none, so it gets the number of the set after it. */
 export const setPlaces = (sets: readonly { warmUp?: boolean | null }[]): number[] => sets.map((_, i) => workSets(sets.slice(0, i)).length + 1);
 export const repSets = <S extends Kind>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp && !isTimedSet(s));
