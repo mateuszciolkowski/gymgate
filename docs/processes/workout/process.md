@@ -97,7 +97,7 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    hours, the client asks whether it is over; finishing it there skips that check and records
    the time from the start to the last activity. Finishing makes the workout finished. After
    a normal finish both clients show a summary (for a workout from a plan "1 z 7 ćwiczeń z planu", time, exercises with sets and best
-   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms compared to a thing behind a quiet button, ADR 119) computed on the device from the workout's own data; "Gotowe"
+   set (with a „Rekord” badge for a heaviest set), a body map of the trained muscle groups behind a small button, totals, the lifted kilograms with a drawing of the thing they compare to, ADR 119, 143) computed on the device from the workout's own data; "Gotowe"
    goes back to where finishing used to go; "Wróć do treningu" makes the workout in progress again (ADR 089). The abandoned-workout dialog shows no summary.
 6. **What the system does by itself.** On finishing, it recounts the records and stats of
    every exercise of the workout, keeps every exercise's note for next time and frees the
@@ -370,7 +370,7 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
    czy się skończył; zakończenie w tym oknie pomija to sprawdzenie i zapisuje czas od startu do
    ostatniej aktywności. Zakończenie zmienia trening w zakończony. Po zwykłym zakończeniu oba
    klienty pokazują podsumowanie (przy treningu z planu „1 z 7 ćwiczeń z planu”, czas, ćwiczenia z seriami i najlepszą serią,
-   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z porównaniem pod dyskretnym przyciskiem, ADR 119) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
+   sylwetkę z trenowanymi partiami mięśni pod małym przyciskiem, sumy, podniesione kilogramy z rysunkiem rzeczy, do której się porównują, ADR 119, 143) liczone na urządzeniu z danych treningu; „Gotowe” wraca tam, gdzie
    wcześniej prowadziło zakończenie, a „Wróć do treningu” sprawia, że trening znów trwa (ADR 089). Okno porzuconego treningu nie pokazuje podsumowania.
 6. **Co system robi sam.** Przy zakończeniu przelicza rekordy i statystyki każdego ćwiczenia
    treningu, odkłada notatkę każdego ćwiczenia na następny raz i zwalnia miejsce na nowy

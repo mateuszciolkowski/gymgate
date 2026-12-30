@@ -50,7 +50,6 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeOnTheScreen();
-    expect(screen.queryByTestId("lifted-picture")).toBeNull(); // behind its button (ADR 119)
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeOnTheScreen();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     expect(screen.queryByTestId("summary-plan")).toBeNull();
@@ -85,15 +84,13 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
-  it("compares the lifted kilograms to a thing behind a quiet button (#598)", async () => {
+  it("compares the lifted kilograms to a thing at once, with its drawing (#660)", async () => {
     await renderThemed(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={jest.fn()} onClose={jest.fn()} />);
-    expect(screen.queryByTestId("lifted-picture")).toBeNull();
-    await fireEvent.press(screen.getByTestId("lifted-toggle"));
     expect(screen.getByTestId("lifted-text")).toHaveTextContent("To tyle, co 3 motocykle");
   });
 
   it("has no kilograms to show without load (#598)", async () => {
     await renderThemed(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={jest.fn()} onClose={jest.fn()} />);
-    expect(screen.queryByTestId("lifted-toggle")).toBeNull();
+    expect(screen.queryByTestId("lifted-row")).toBeNull();
   });
 });

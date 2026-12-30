@@ -168,9 +168,14 @@ export interface DipNote {
   detail: string;
 }
 
+/** A lighter weight kept for longer than this many sessions is the usual one now, not a weaker spell. */
+const DIP_MAX_SESSIONS = 3;
+const LIGHTER = ["", "", "Dwa", "Trzy"];
+
 /**
- * A gentle note on Start (ADR 062, 088): in the newest completed workout (within 14 days), the exercise
- * whose heaviest set is lighter than in its previous session in the same gym (ADR 102), the biggest drop first; null when nothing dropped.
+ * A gentle note on Start (ADR 062, 088, 143): in the newest completed workout (within 14 days), the exercise whose heaviest
+ * set was lighter two or three sessions in a row in the same gym (ADR 102), the biggest drop first. One weaker session says
+ * nothing, and neither does a newest one that already goes up; null when nothing is left.
  */
 export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string | null = null): DipNote | null {
   const done = countedOnly(workouts);
@@ -181,15 +186,21 @@ export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string
   for (const item of last.items) {
     const series = sessionSeries(atLastPlace(done, item.exerciseId, home, true), item.exerciseId, "weight");
     const at = series.findIndex((p) => p.workoutId === last.id);
-    const [before, after] = [series[at - 1]?.value, series[at]?.value];
-    if (before === undefined || after === undefined || after <= 0 || after >= before) continue;
+    if (at < 0 || series[at]!.value <= 0) continue;
+    const after = series[at]!.value;
+    // Back over the sessions that never went up, to the weight before the weaker ones.
+    let from = at;
+    while (from > 0 && at - from < DIP_MAX_SESSIONS && series[from - 1]!.value >= series[from]!.value) from--;
+    const before = series[from]!.value;
+    const weaker = series.slice(from, at + 1).filter((p) => p.value < before).length;
+    if (weaker < 2) continue;
     const drop = (before - after) / before;
     if (dip && drop <= dip.drop) continue;
     dip = {
       exerciseId: item.exerciseId,
       drop,
       title: `Ostatnio słabiej: ${item.exercise.name}`,
-      detail: `${formatNumber(after)} kg, wcześniej ${formatNumber(before)} kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do ${formatNumber(before)} kg.`,
+      detail: `${LIGHTER[weaker]} ostatnie treningi lżej: ${formatNumber(after)} kg, wcześniej ${formatNumber(before)} kg. Tak bywa, wracaj do ${formatNumber(before)} kg spokojnie, po trochu.`,
     };
   }
   return dip && { exerciseId: dip.exerciseId, title: dip.title, detail: dip.detail };

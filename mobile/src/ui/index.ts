@@ -29,7 +29,7 @@ export { showRetryToast, showToast } from "./toast";
 export { BarLabel, barStyles, useBarClearance } from "./navigation/BottomBar";
 export { useGoToTab } from "./navigation/useGoToTab";
 export { successHaptic, tapHaptic } from "./haptics";
-export { LiftedPicture, LiftedToggle } from "./LiftedPicture";
+export { LiftedPicture, LiftedRow } from "./LiftedPicture";
 export { ThingPicture } from "./ThingPicture";
 export { useScreenAwake } from "./useScreenAwake";
 export { MuscleMap, MuscleMapToggle, MusclesToggle, WorkoutMuscleMap } from "./MuscleMap";

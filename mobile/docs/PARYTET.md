@@ -1017,3 +1017,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EG. Karta o polityce prywatności (ADR 142, D-190)
 
 - [~] EG1 Karta na Starcie aż do „Rozumiem”, z linkiem do polityki: `HomeScreen.test.tsx` (oba)
+
+## EH. Słabsze treningi i podniesione kilogramy (ADR 143, D-191)
+
+- [~] EH1 „Ostatnio słabiej” dopiero po dwóch lżejszych treningach z rzędu, nie gdy ostatni idzie w górę (zmienia DF1): fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` (oba)
+- [~] EH2 Podsumowanie treningu od razu z rysunkiem i porównaniem kilogramów: `WorkoutSummaryModal.test.tsx` (oba)

@@ -47,7 +47,6 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeTruthy();
-    expect(screen.queryByTestId("lifted-picture")).toBeNull(); // behind its button (ADR 119)
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeTruthy();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     expect(screen.queryByTestId("summary-plan")).toBeNull();
@@ -82,15 +81,15 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
-  it("compares the lifted kilograms to a thing behind a quiet button (#598)", () => {
+  it("compares the lifted kilograms to a thing at once, with its drawing (#660)", () => {
     render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.queryByTestId("lifted-picture")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /Podniesione kilogramy/ }));
-    expect(screen.getByText("To tyle, co 3 motocykle")).toBeTruthy();
+    const row = screen.getByTestId("lifted-row");
+    expect(row.textContent).toContain("To tyle, co 3 motocykle");
+    expect(row.querySelector("img")!.getAttribute("src")).toContain("motorcycle");
   });
 
   it("has no kilograms to show without load (#598)", () => {
     render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={vi.fn()} onClose={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: /Podniesione kilogramy/ })).toBeNull();
+    expect(screen.queryByTestId("lifted-row")).toBeNull();
   });
 });
