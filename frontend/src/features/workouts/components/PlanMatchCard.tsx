@@ -60,7 +60,7 @@ export function PlanMatchCard({ plans, exercises = NONE, onChoose, busy = false,
   if (step < 0) {
     content = (
       <div className="relative">
-        <Invite photo={available ? "hip" : undefined} title={title(available ? "Znajdźmy plan dla Ciebie" : "Zacznij od treningu bez planu")} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
+        <Invite photo={available ? "hip" : undefined} title={title(available ? "Znajdźmy plan dla Ciebie" : "Zacznij bez planu")} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
           {available ? (
             <div className="flex flex-col gap-1">
               <Button data-tour="plan" size="lg" fullWidth onClick={() => go(0)}>Dobierz plan</Button>
@@ -72,7 +72,7 @@ export function PlanMatchCard({ plans, exercises = NONE, onChoose, busy = false,
         </Invite>
         {/* Its own background: some themes have none, and the photo under it is white. */}
         {onDismiss && (
-          <IconButton label="Nie proponuj planu" size={32} className="!absolute top-2 right-2 !rounded-full" style={{ background: "var(--gg-surface)" }} onClick={onDismiss}>
+          <IconButton label="Nie proponuj planu" size={32} className={`!absolute ${available ? "top-2 right-2" : "-top-2 -right-2"} !rounded-full`} style={{ background: "var(--gg-surface)" }} onClick={onDismiss}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
           </IconButton>
         )}

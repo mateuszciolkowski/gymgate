@@ -2,25 +2,28 @@ import { memo, type ReactNode, useMemo, useReducer, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { LiftedFact } from "@/components/lifted/LiftedFact";
-import { Button } from "@/components/ui";
+import { Button, Modal } from "@/components/ui";
 import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
+import { liftedFact } from "@/utils/liftedKg";
 import { dipNote, homeHints, quickStartPlans } from "@/utils/homeHints";
 import { formatNumber } from "@/utils/numberFormat";
 import { exercisesWord } from "@/utils/plural";
 import { setupDue, setupStorageKey } from "@/utils/firstSetup";
 import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/utils/progressionStore";
 import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
-import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
+import { timeToRead } from "@/utils/articles";
+import { activeGroup, dayTitle, otherDays, recommendedDayId } from "@/utils/planDays";
 import { otherWorkouts } from "@/utils/planShelf";
 import { mainWorkouts, planLabel, trainedToday } from "@/utils/workoutDates";
 import { FirstSetupCard } from "./FirstSetupCard";
 import { planMatchSkipKey } from "@/utils/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { ExtraWorkouts } from "./OtherWorkouts";
-import { TodayPlan } from "./TodayPlan";
+import { StartTile } from "./StartTile";
+import { OtherDays, TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 
 interface HomeScreenProps {
@@ -35,6 +38,8 @@ interface HomeScreenProps {
   /** An article of the knowledge base (ADR 112), and the list of all of them. */
   onOpenArticle: (id: string) => void;
   onOpenKnowledge: () => void;
+  /** The Ćwiczenia tab, for someone who has not trained yet. */
+  onOpenExercises: () => void;
   /** "Twój plan się zmienił" (ADR 079). */
   coachNews?: ReactNode;
 }
@@ -69,10 +74,11 @@ function StartRow({ plan, title, onStart }: { plan: WorkoutPlan; title: string; 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app: what to do now comes first (ADR 076), i.e. the
  * workout in progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan (ADR 067), the
- * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then "Luźny trening" (ADR 130), the
- * weight entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). The app's HomeScreen shows the same.
+ * plan survey (ADR 100) or the favourite plans, and the first steps of a new user; then "Luźny trening" (ADR 130), a note on a
+ * drop, and tiles (ADR 152): the plan's other days, the hints from the user's own data, a fun fact (ADR 120), today's
+ * weight when missing, the articles. One article (ADR 112) only when nobody is about to train. The app's HomeScreen shows the same.
  */
-export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, coachNews }: HomeScreenProps) {
+export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorkout, onStartPlan, onChoosePlan, onOpenPlans, onOpenArticle, onOpenKnowledge, onOpenExercises, coachNews }: HomeScreenProps) {
   const { workouts, plans, exercises, isLoading } = useData();
   const { user } = useAuth();
   const { today, save: saveWeight } = useBodyWeight();
@@ -109,7 +115,27 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   }, [workouts, nextPlan, tracking, weightLog, today, homeGym]);
   const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
 
+  const hasFact = useMemo(() => liftedFact(workouts, new Date()) !== null, [workouts]);
+  const [showing, setShowing] = useState<"days" | "hints" | null>(null);
+
   if (isLoading) return null;
+
+  const main = mainWorkouts(workouts, active?.days ?? []);
+  const doneToday = !draft && trainedToday(main);
+  const lastDone = doneToday ? main.filter((w) => w.status === "COMPLETED").reduce((a, b) => (b.workoutDate > a.workoutDate ? b : a)) : null;
+  // Before today's workout (ADR 152): the other days and the hints wait behind their tiles.
+  const before = !draft && !doneToday;
+  const others = active && before && recommendedId ? otherDays(active, workouts) : [];
+  const reading = !draft && timeToRead(main, active ? active.days.filter((d) => !d.dayOptional).length : null);
+  const tiles = [
+    lastDone && <StartTile key="done" testId="tile-done" icon="dumbbell" label="Dziś" text="Zobacz trening" onClick={() => onSelectWorkout(lastDone.id)} />,
+    others.length > 0 && <StartTile key="days" testId="tile-days" icon="dumbbell" label="Inny dzień planu" text={others.length === 1 ? dayTitle(others[0]!) : `${others.length} do wyboru`} onClick={() => setShowing("days")} />,
+    before && hints.length > 0 && <StartTile key="hints" testId="tile-hints" icon="trendUp" label="Podpowiedź" text={hints[0]!.title} onClick={() => setShowing("hints")} />,
+    !draft && hasFact && <LiftedFact key="fact" workouts={workouts} unit={statsUnit} />,
+    tracking && !weightLog.some((e) => e.date === today) && <StartTile key="weight" testId="weight-due" icon="scale" label={lastKg ? `Ostatnio ${formatNumber(lastKg)} kg` : "Waga"} text="Dodaj dzisiejszą wagę" onClick={() => setWeighing(true)} />,
+    workouts.length === 0 && <StartTile key="exercises" testId="tile-exercises" icon="dumbbell" label="Ćwiczenia" text="Zobacz, jak je robić" onClick={onOpenExercises} />,
+    <StartTile key="knowledge" testId="tile-knowledge" icon="book" label="Wiedza" text="Wszystkie artykuły" onClick={onOpenKnowledge} />,
+  ].filter(Boolean);
 
   return (
     <div className="px-5 pt-6 pb-28 screen-enter gg-stagger max-w-2xl mx-auto wide:max-w-[1120px] wide:px-8 wide:pb-10">
@@ -132,7 +158,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
           </div>
           <DraftWorkoutCard workout={draft} onClick={() => onSelectWorkout(draft.id)} />
         </section>
-      ) : trainedToday(mainWorkouts(workouts, active?.days ?? [])) ? (
+      ) : doneToday ? (
         <section className="gg-card gg-look-card p-4 mb-6" data-testid="done-today">
           <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>Dziś</div>
           <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>
@@ -155,7 +181,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </div>
       ) : active && !choosing ? (
         <section className="mb-6" data-testid="active-plan">
-          <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} onStart={onStartPlan} />
+          <TodayPlan group={active} workouts={workouts} exercises={exercises ?? NO_EXERCISES} todayOnly onStart={onStartPlan} />
         </section>
       ) : ownPlans.length === 0 || choosing ? (
         !loadDeviceFlag(skipKey) && <div className="mb-6">
@@ -194,20 +220,6 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
       </div>
 
       <div className="gg-stagger-col">
-      {tracking && !weightLog.some((e) => e.date === today) && (
-        <button
-          type="button"
-          data-testid="weight-due"
-          onClick={() => setWeighing(true)}
-          className="gg-card gg-look-card w-full min-h-14 px-4 py-3 mb-5 flex items-center justify-between gap-3 text-left cursor-pointer transition-transform active:scale-[0.99]"
-        >
-          <span className="min-w-0">
-            <span className="block text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>Dzisiejsza waga</span>
-            {lastKg && <span className="block text-[12px] num-tabular" style={{ color: "var(--gg-text-muted)" }}>Ostatnio {formatNumber(lastKg)} kg</span>}
-          </span>
-          <span className="shrink-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Dodaj</span>
-        </button>
-      )}
       {dip && (
         <div data-testid="dip-note" className="flex items-start gap-3 rounded-2xl px-4 py-3.5 mb-5" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border-strong)", color: "var(--gg-text)" }}>
           <svg className="gg-icon shrink-0 mt-0.5" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -231,26 +243,33 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         />
       )}
 
-      {hints.length > 0 && (
-        <section className="flex flex-col gap-2 mb-5" data-testid="home-hints">
-          <div className={sectionLabel} style={{ color: "var(--gg-text-sub)", marginBottom: 0 }}>
-            Podpowiedzi
-            {active && nextPlan && <span className="font-normal" style={{ color: "var(--gg-text-muted)" }}> · {dayTitle(nextPlan)}</span>}
-          </div>
+      <div className="flex flex-wrap gap-2.5 mb-5" data-testid="start-tiles">
+        {tiles.slice(0, 2)}
+        {reading && <ArticleCard onOpen={onOpenArticle} />}
+        {tiles.slice(2)}
+      </div>
+      {active && (
+        <Modal isOpen={showing === "days"} onClose={() => setShowing(null)} title="Inny dzień planu" subtitle="Stuknięcie zaczyna trening" maxWidth="sm">
+          <OtherDays
+            group={active}
+            workouts={workouts}
+            onStart={(day) => {
+              setShowing(null);
+              onStartPlan(day);
+            }}
+          />
+        </Modal>
+      )}
+      <Modal isOpen={showing === "hints"} onClose={() => setShowing(null)} title="Podpowiedzi" subtitle={active && nextPlan ? dayTitle(nextPlan) : undefined} maxWidth="sm">
+        <div className="flex flex-col gap-4" data-testid="home-hints">
           {hints.map((h) => (
-            <div key={h.kind} className="rounded-2xl px-4 py-3" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)" }}>
-              <div className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
-                {h.title}
-              </div>
-              <div className="text-[12px] mt-0.5" style={{ color: "var(--gg-text-sub)" }}>
-                {h.detail}
-              </div>
+            <div key={h.kind}>
+              <div className="text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>{h.title}</div>
+              <div className="text-[13px] leading-5 mt-0.5" style={{ color: "var(--gg-text-sub)" }}>{h.detail}</div>
             </div>
           ))}
-        </section>
-      )}
-      {!draft && <LiftedFact workouts={workouts} unit={statsUnit} />}
-      <ArticleCard onOpen={onOpenArticle} onOpenAll={onOpenKnowledge} />
+        </div>
+      </Modal>
       </div>
       </div>
     </div>

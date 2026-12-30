@@ -298,5 +298,200 @@
       ],
       "expected": null
     }
+  ],
+  "timeToRead": [
+    {
+      "name": "nothing trained yet",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [],
+      "expected": false
+    },
+    {
+      "name": "after today's workout",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-30T07:00:00.000Z"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "the day after a workout",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-29T17:00:00.000Z"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "two days after a workout is a training day again",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-28T17:00:00.000Z"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "a workout in progress",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-29T17:00:00.000Z"
+        },
+        {
+          "status": "DRAFT",
+          "workoutDate": "2026-12-30T12:00:00.000Z"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "the week's training is done: Sunday after Friday",
+      "now": "2027-01-03T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-28T17:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-30T17:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-01T17:00:00.000Z"
+        }
+      ],
+      "expected": true
+    },
+    {
+      "name": "last week's training does not count: Monday",
+      "now": "2027-01-04T12:00:00.000Z",
+      "weekDays": 2,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-31T17:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-02T17:00:00.000Z"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "two workouts on one day are one training day",
+      "now": "2027-01-03T12:00:00.000Z",
+      "weekDays": 2,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-01T08:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-01T17:00:00.000Z"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "without a plan only yesterday and today count",
+      "now": "2027-01-03T12:00:00.000Z",
+      "weekDays": null,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-28T17:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-30T17:00:00.000Z"
+        },
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2027-01-01T17:00:00.000Z"
+        }
+      ],
+      "expected": false
+    },
+    {
+      "name": "the local day decides: 23:30 UTC is already the next day in Poland",
+      "now": "2026-12-30T12:00:00.000Z",
+      "weekDays": 3,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-28T23:30:00.000Z"
+        }
+      ],
+      "expected": true
+    }
+  ],
+  "start": [
+    {
+      "name": "first time: the first unread one",
+      "read": [
+        "plan"
+      ],
+      "shown": null,
+      "today": "2026-12-30",
+      "expected": "sets"
+    },
+    {
+      "name": "the shown one stays until read, also after a week",
+      "read": [],
+      "shown": "rest|2026-12-01",
+      "today": "2026-12-30",
+      "expected": "rest"
+    },
+    {
+      "name": "read within the week: nothing new yet",
+      "read": [
+        "plan"
+      ],
+      "shown": "plan|2026-12-24",
+      "today": "2026-12-30",
+      "expected": null
+    },
+    {
+      "name": "a week later: the next one",
+      "read": [
+        "plan"
+      ],
+      "shown": "plan|2026-12-23",
+      "today": "2026-12-30",
+      "expected": "sets"
+    },
+    {
+      "name": "an article that is gone counts as shown",
+      "read": [],
+      "shown": "old|2026-12-01",
+      "today": "2026-12-30",
+      "expected": "plan"
+    },
+    {
+      "name": "a damaged note is ignored",
+      "read": [],
+      "shown": "plan",
+      "today": "2026-12-30",
+      "expected": "plan"
+    }
   ]
 }

@@ -18,7 +18,7 @@ describe("LiftedFact (ADR 120)", () => {
   it("one sentence; a tap shows the kilograms against the same thing", () => {
     render(<LiftedFact workouts={workout("20")} unit="kg" />);
     const card = screen.getByTestId("lifted-fact");
-    expect(card.textContent).toContain("Ciekawostka · ostatnie 7 dniUdało się podnieść");
+    expect(card.textContent).toContain("CiekawostkaUdało się podnieść");
     fireEvent.click(card);
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Ostatnie 7 dni")).toBeTruthy();
