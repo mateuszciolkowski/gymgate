@@ -5,6 +5,11 @@ export const gymFields = {
   name: z.string().trim().min(1, "Nazwa jest wymagana").max(200),
   street: z.string().trim().max(200).nullish(),
   city: z.string().trim().max(100).nullish(),
+  /** The place on the map. */
+  latitude: z.number().min(-90).max(90).nullish(),
+  longitude: z.number().min(-180).max(180).nullish(),
+  // Opened by a tap in both clients, so nothing but a web page.
+  website: z.union([z.literal(""), z.string().trim().max(500).regex(/^https?:\/\/[^\s/]+\.[^\s]+$/i, "Link musi zaczynać się od https://")]).nullish(),
 };
 export const gymPatchFields = { ...gymFields, name: gymFields.name.optional() };
 

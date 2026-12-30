@@ -1,17 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Map as MapLibre, Marker, NavigationControl, setWorkerUrl, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
-import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+import { Map as MapLibre, Marker, NavigationControl, type GeoJSONSource } from "maplibre-gl";
 import type { Gym } from "@/utils/gyms";
 import type { Position } from "@/utils/gymNear";
+import { applyStyle, cssColor, isDarkTheme, POLAND } from "./mapStyle";
 
-setWorkerUrl(workerUrl);
-
-// OpenFreeMap: OpenStreetMap tiles without a key or cookies (ADR 019). MapLibre shows the required attribution itself.
-const STYLE = (dark: boolean) => `https://tiles.openfreemap.org/styles/${dark ? "dark" : "positron"}`;
-// The style labels places in English; "name" is the local name.
-const localNames = (style: StyleSpecification) => JSON.parse(JSON.stringify(style).replaceAll('"name_en"', '"name"')) as StyleSpecification;
-const POLAND = { center: [19.2, 52.1] as [number, number], zoom: 5 };
 const NEARBY_ZOOM = 13;
 
 interface GymMapProps {
@@ -20,18 +12,6 @@ interface GymMapProps {
   onPick: (gym: Gym) => void;
   /** Shown instead of the map when it cannot be drawn. */
   fallback: ReactNode;
-}
-
-const cssColor = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-
-/** Is the app's surface dark? Themes are CSS variables, so the background decides the map style. */
-function isDarkTheme(): boolean {
-  const canvas = document.createElement("canvas").getContext("2d");
-  if (!canvas) return true;
-  canvas.fillStyle = cssColor("--gg-bg") || "#000";
-  canvas.fillRect(0, 0, 1, 1);
-  const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
-  return r + g + b < 382;
 }
 
 const toGeoJson = (gyms: Gym[]) => ({
@@ -64,7 +44,7 @@ export default function GymMap({ gyms, position, onPick, fallback }: GymMapProps
       return;
     }
     let loaded = false;
-    created.setStyle(STYLE(isDarkTheme()), { transformStyle: (_, next) => localNames(next) });
+    applyStyle(created);
     created.touchZoomRotate.disableRotation();
     created.addControl(new NavigationControl({ showCompass: false }), "top-right");
     created.on("error", (e) => {

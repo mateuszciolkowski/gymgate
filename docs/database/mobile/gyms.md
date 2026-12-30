@@ -8,8 +8,9 @@ Purpose: One row is one gym the user can pick: visible to everyone or added by t
 - `name` — name of the gym.
 - `street` — street with the number; NULL when unknown.
 - `city` — city or village; NULL when unknown.
-- `latitude` — latitude (WGS 84); NULL for gyms added by hand.
-- `longitude` — longitude (WGS 84); NULL for gyms added by hand.
+- `latitude` — latitude (WGS 84); NULL when the place is not known.
+- `longitude` — longitude (WGS 84); NULL when the place is not known.
+- `website` — page of the gym (`http(s)://`), NULL when not given.
 - `creator_user_id` — author of a private gym; NULL means visible to everyone.
 - `created_at` — when the row was created.
 - `updated_at` — when the row was last changed.
@@ -33,8 +34,9 @@ Cel: Jeden wiersz to jedna siłownia do wyboru: widoczna dla wszystkich albo dod
 - `name` — nazwa siłowni.
 - `street` — ulica z numerem; NULL, gdy nieznana.
 - `city` — miasto albo wieś; NULL, gdy nieznane.
-- `latitude` — szerokość geograficzna (WGS 84); NULL dla siłowni dodanych ręcznie.
-- `longitude` — długość geograficzna (WGS 84); NULL dla siłowni dodanych ręcznie.
+- `latitude` — szerokość geograficzna (WGS 84); NULL, gdy miejsce jest nieznane.
+- `longitude` — długość geograficzna (WGS 84); NULL, gdy miejsce jest nieznane.
+- `website` — strona siłowni (`http(s)://`), NULL, gdy jej nie podano.
 - `creator_user_id` — autor prywatnej siłowni; NULL oznacza widoczną dla wszystkich.
 - `created_at` — kiedy wiersz powstał.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony.

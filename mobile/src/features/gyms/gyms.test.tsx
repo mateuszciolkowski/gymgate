@@ -52,6 +52,19 @@ describe("GymField (#249)", () => {
     expect(screen.queryByTestId("gym-search")).toBeNull();
   });
 
+  it("links to the page of the chosen gym only when it has one (ADR 164)", async () => {
+    const gym = createGym(mockWorld.ctx, { name: "Siła" });
+    const field = <GymField testID="gym" value={{ gymId: gym.id, gymName: "Siła" }} onChange={jest.fn()} />;
+    const { unmount } = await renderThemed(field);
+    await fireEvent.press(screen.getByTestId("gym"));
+    expect(screen.queryByTestId("gym-website")).toBeNull();
+    await unmount();
+    mockWorld.db.update(gyms).set({ website: "https://sila.pl" }).run();
+    await renderThemed(field);
+    await fireEvent.press(screen.getByTestId("gym"));
+    expect(screen.getByTestId("gym-website")).toHaveTextContent("Strona siłowni");
+  });
+
   it("adds a missing gym with the typed name and picks it", async () => {
     const onChange = jest.fn();
     await renderThemed(<GymField testID="gym" value={none} onChange={onChange} />);

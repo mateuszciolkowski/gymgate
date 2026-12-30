@@ -8,8 +8,9 @@ Purpose: One row is one gym a workout can be linked to. Rows come from the impor
 - `name` — name of the gym.
 - `street` — street with the number; NULL when unknown.
 - `city` — city or village; NULL when unknown.
-- `latitude` — latitude (WGS 84); NULL for gyms added by hand.
-- `longitude` — longitude (WGS 84); NULL for gyms added by hand.
+- `latitude` — latitude (WGS 84); NULL when the place is not known.
+- `longitude` — longitude (WGS 84); NULL when the place is not known.
+- `website` — page of the gym (`http(s)://`), NULL when not given.
 - `osmId` — OpenStreetMap id, e.g. `node/123`; the key of the import, NULL for gyms added by hand.
 - `creatorUserId` — author of a private gym (`users.id`); NULL means visible to everyone.
 - `createdAt` — when the row was created.
@@ -37,8 +38,9 @@ Cel: Jeden wiersz to jedna siłownia, z którą można powiązać trening. Wiers
 - `name` — nazwa siłowni.
 - `street` — ulica z numerem; NULL, gdy nieznana.
 - `city` — miasto albo wieś; NULL, gdy nieznane.
-- `latitude` — szerokość geograficzna (WGS 84); NULL dla siłowni dodanych ręcznie.
-- `longitude` — długość geograficzna (WGS 84); NULL dla siłowni dodanych ręcznie.
+- `latitude` — szerokość geograficzna (WGS 84); NULL, gdy miejsce jest nieznane.
+- `longitude` — długość geograficzna (WGS 84); NULL, gdy miejsce jest nieznane.
+- `website` — strona siłowni (`http(s)://`), NULL, gdy jej nie podano.
 - `osmId` — id z OpenStreetMap, np. `node/123`; klucz importu, NULL dla siłowni dodanych ręcznie.
 - `creatorUserId` — autor prywatnej siłowni (`users.id`); NULL oznacza widoczną dla wszystkich.
 - `createdAt` — kiedy wiersz powstał.
