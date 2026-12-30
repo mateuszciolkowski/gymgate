@@ -67,7 +67,7 @@ export function ExerciseSelectionModal({
       data-testid="exercise-picker"
       className="fixed inset-0 z-50 flex items-end wide:items-center justify-center overflow-hidden"
       onClick={(e) => { e.stopPropagation(); handleClose(); }}
-      style={{ background: "rgba(0,0,0,0.7)", backdropFilter: "blur(4px)" }}
+      style={{ background: "rgba(0,0,0,0.7)" }}
       role="presentation"
     >
       <div

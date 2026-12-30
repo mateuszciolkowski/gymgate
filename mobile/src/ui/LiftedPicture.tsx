@@ -1,4 +1,4 @@
-import { useReducedMotion } from "react-native-reanimated";
+import { useStill } from "./still";
 import { StyleSheet, Text, View, type StyleProp, type TextStyle } from "react-native";
 import { bigWeight, compareLifted, type ThingId } from "@/domain/liftedKg";
 import type { WeightUnit } from "@/domain/weightUnit";
@@ -8,7 +8,7 @@ import { ThingPicture } from "./ThingPicture";
 
 /** The number whose characters come up one after another (#613). The real text keeps the place and is what a screen reader reads. */
 function RollingNumber({ children: text, style }: { children: string; style: StyleProp<TextStyle> }) {
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   if (reduced) return <Text style={style}>{text}</Text>;
   return (
     <View>

@@ -25,7 +25,7 @@ import { SwipeToDelete } from "./SwipeToDelete";
 import { SetRow } from "./SetRow";
 import { recordSetIndex } from "@/domain/workoutSummary";
 import { Enter } from "@/ui/motion";
-import { useReducedMotion } from "react-native-reanimated";
+import { useStill } from "@/ui/still";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
@@ -209,7 +209,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       gone: list.gone && !setIds.includes(list.gone.set.id) && at < 0 ? list.gone : null,
     });
   }
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const removed = list.gone && !setIds.includes(list.gone.set.id) ? list.gone : null;
   const recordAt = useMemo(() => (finished && isExpanded ? recordSetIndex(item.exerciseId, item.sets, finished) : -1), [finished, isExpanded, item.exerciseId, item.sets]);
   const root = useRef<ViewHandle>(null);

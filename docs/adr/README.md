@@ -167,6 +167,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 158 | [The Reserve Starts at 2 and Is Changed on the Set](158-reserve-starts-at-two.md) |
 | 159 | [With the Option Off the Reserve Is Not Shown Anywhere](159-reserve-hidden-when-off.md) |
 | 160 | [The Shared Picture Shows Every Set](160-shared-picture-with-every-set.md) |
+| 161 | [Light Motion, and None When the Phone Saves Energy](161-light-motion-and-none-when-saving-energy.md) |
 
 Next free number: 133
 
@@ -344,5 +345,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 158 | [Zapas zaczyna od 2, a zmienia się go przy serii](158-reserve-starts-at-two.md) |
 | 159 | [Przy wyłączonej opcji zapasu nie widać nigdzie](159-reserve-hidden-when-off.md) |
 | 160 | [Udostępniane zdjęcie pokazuje każdą serię](160-shared-picture-with-every-set.md) |
+| 161 | [Lekki ruch, a przy oszczędzaniu energii żaden](161-light-motion-and-none-when-saving-energy.md) |
 
 Następny wolny numer: 133

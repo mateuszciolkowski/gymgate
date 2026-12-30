@@ -1304,7 +1304,6 @@ html[data-btn-font="display"] .gg-btn {
   background: var(--gg-nav-bg);
   border: 1px solid var(--gg-border-med);
   box-shadow: var(--gg-shadow-elevated);
-  backdrop-filter: blur(20px);
   border-radius: 9999px;
 }
 html[data-nav="bar"] .gg-nav { padding: 0; }
@@ -1526,22 +1525,21 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 
 /* ─── MOTION (ADR 138) ──────────────────────────────────────
    Entrances that play when an element appears; what depends on a change is in utils/motion.ts. */
-:root { --gg-out: cubic-bezier(0.16, 1, 0.3, 1); --gg-spring: cubic-bezier(0.3, 1.35, 0.5, 1); }
-@supports (transition-timing-function: linear(0, 1)) {
-  :root { --gg-spring: linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.045 38%, 1.06 46%, 1.03 58%, 1.004 72%, 0.997 84%, 1); }
-}
+/* Only curves within 0-1: Safari plays `linear()` and curves that overshoot on the busy main thread, so they stutter (ADR 161). */
+:root { --gg-out: cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes ggFade { from { opacity: 0; } }
 @keyframes ggFrom { from { transform: var(--gg-from, none); } }
+@keyframes ggPop { from { transform: scale(0.3); } 55% { transform: scale(1.06); } }
 @keyframes ggPulse { 25%, 75% { transform: scale(1.03); } 50% { transform: none; } }
 .animate-fadeIn { animation: ggFade 0.16s ease-out; }
-.animate-scaleUp { --gg-from: translateY(14px) scale(0.92); animation: ggFrom 0.3s var(--gg-spring); }
-.gg-toast-in { --gg-from: translateY(70px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-spring); }
-.gg-chip-in { --gg-from: translateY(90px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-spring); }
+.animate-scaleUp { --gg-from: translateY(14px) scale(0.92); animation: ggFrom 0.3s var(--gg-out); }
+.gg-toast-in { --gg-from: translateY(70px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-out); }
+.gg-chip-in { --gg-from: translateY(90px); animation: ggFade 0.12s ease-out, ggFrom 0.34s var(--gg-out); }
 .gg-chip-in[data-done] { animation: ggPulse 0.64s ease-in-out; }
 .gg-chip-left { position: absolute; left: 14px; right: 14px; bottom: 2px; height: 2px; border-radius: 2px; background: var(--gg-a1); transform-origin: left; transition: transform 1s linear; }
 /* `--i` is the place in the queue. */
 .gg-rise { --gg-from: translateY(14px); animation: ggFade 0.26s ease-out backwards, ggFrom 0.26s var(--gg-out) backwards; animation-delay: calc(var(--gg-wait, 0ms) + min(var(--i, 0), 8) * 55ms); }
-.gg-pop { --gg-from: scale(0.3); animation: ggFade 0.09s ease-out backwards, ggFrom 0.38s var(--gg-spring) backwards; animation-delay: var(--gg-wait, 0ms); }
+.gg-pop { animation: ggFade 0.09s ease-out backwards, ggPop 0.38s ease-out backwards; animation-delay: var(--gg-wait, 0ms); }
 .gg-grow { --gg-from: scaleX(0); transform-origin: left; animation: ggFrom 0.48s var(--gg-out) backwards; animation-delay: calc(60ms + min(var(--i, 0), 12) * 45ms); }
 .gg-digit { display: inline-block; white-space: pre; --gg-from: translateY(100%); animation: ggFade 0.42s ease-out backwards, ggFrom 0.42s var(--gg-out) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
 /* Start: the title, then its cards one after another instead of the whole screen at once. */
@@ -1593,6 +1591,15 @@ html[data-tabs="boxed"] .gg-tab:is([aria-selected="true"], [aria-pressed="true"]
 }
 
 /* ─── REDUCED MOTION ─────────────────────────────────────── */
+/* The phone saves energy or cannot keep up (`utils/calm.ts`, ADR 161). Only the loading circles still turn. */
+html[data-calm] *:not(.animate-spin),
+html[data-calm] *::before,
+html[data-calm] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

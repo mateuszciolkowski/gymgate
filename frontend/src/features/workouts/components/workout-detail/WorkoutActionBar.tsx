@@ -92,7 +92,6 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
           background: "var(--gg-nav-bg)",
           border: "1px solid var(--gg-border-med)",
           boxShadow: "var(--gg-shadow-elevated)",
-          backdropFilter: "blur(20px)",
         }}
       >
         <button

@@ -141,7 +141,7 @@ Puste miejsce nie mówi, czego brakuje, tylko co da dotknięcie, i ma jeden gł�
 - **Filtry:** jedno okno, wybór działa od razu, włączone filtry jako chipy nad listą (ADR 078).
 - **Szukanie:** `SearchField`, 48 px. Przełącznik widoków ekranu nie ma wypełnienia akcentem.
 - **Usuwanie:** od razu, z „Cofnij” przez 5 s, bez pytania; pyta tylko usunięcie całego treningu (ADR 023).
-- **Ruch:** każda animacja mówi, co się zmieniło: do 300 ms, tylko położenie, skala i przezroczystość, nigdy nie opóźnia stuknięcia (ADR 138). Kolory i kształt znacznika daje motyw. `prefers-reduced-motion` wyłącza wszystko.
+- **Ruch:** każda animacja mówi, co się zmieniło: do 300 ms, tylko położenie, skala i przezroczystość, nigdy nie opóźnia stuknięcia (ADR 138). Kolory i kształt znacznika daje motyw. `prefers-reduced-motion` wyłącza wszystko. Tak samo tryb niskiego zużycia energii. Bez rozmycia tła i bez krzywych poza 0–1 (ADR 161).
 
 ## Do's and Don'ts
 
