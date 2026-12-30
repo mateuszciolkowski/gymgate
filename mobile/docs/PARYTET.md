@@ -1016,7 +1016,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## EG. Karta o polityce prywatności (ADR 142, D-190)
 
-- [~] EG1 Karta na Starcie aż do „Rozumiem”, z linkiem do polityki: `HomeScreen.test.tsx` (oba)
+- [x] EG1 Karty nie ma: właściciel kazał ją usunąć z obu klientów (ADR 145, D-194)
 
 ## EH. Słabsze treningi i podniesione kilogramy (ADR 143, D-191)
 
