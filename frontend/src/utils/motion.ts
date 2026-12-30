@@ -1,15 +1,14 @@
+import { isCalm } from "./calm";
+
 /**
  * The app's motion (ADR 138): one place for curves and helpers. Only transform and opacity move, nothing waits for an
- * animation, and with "reduce motion" on (or without the Web Animations API, as in tests) nothing runs at all.
+ * animation, and with "reduce motion" on, on a phone that saves energy (`calm.ts`) or without the Web Animations API, as in
+ * tests, nothing runs at all. Every curve stays within 0-1: Safari plays the others on the main thread (ADR 161), so an
+ * overshoot is a frame of its own.
  */
 export const EASE_OUT = "cubic-bezier(0.16, 1, 0.3, 1)";
-/** A small overshoot; browsers without `linear()` get a curve close to it. */
-const SPRING_CURVE = "linear(0, 0.22 8%, 0.62 18%, 0.92 28%, 1.045 38%, 1.06 46%, 1.03 58%, 1.004 72%, 0.997 84%, 1)";
-let springCurve: string | null = null;
-export const spring = (): string => (springCurve ??= CSS.supports("transition-timing-function", SPRING_CURVE) ? SPRING_CURVE : "cubic-bezier(0.3, 1.35, 0.5, 1)");
-
 export const motionOn = (): boolean =>
-  typeof Element !== "undefined" && typeof Element.prototype.animate === "function" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches !== true;
+  typeof Element !== "undefined" && typeof Element.prototype.animate === "function" && window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches !== true && !isCalm();
 
 interface Options {
   delay?: number;
@@ -26,13 +25,13 @@ export async function move(el: Element | null | undefined, frames: Keyframe[], d
 const REST = { transform: "none" };
 export const fadeIn = (el: Element | null | undefined, ms: number, delay = 0) => move(el, [{ opacity: 0 }, { opacity: 1 }], ms, { delay, easing: "ease-out" });
 export const slideIn = (el: Element | null | undefined, from: string, ms: number, delay = 0) => move(el, [{ transform: from }, REST], ms, { delay });
-export const springIn = (el: Element | null | undefined, from: string, ms: number, delay = 0) => {
-  if (motionOn()) void move(el, [{ transform: from }, REST], ms, { delay, easing: spring() });
-};
+/** Into its place, a little past it and back; `past` is the frame past it. */
+export const springIn = (el: Element | null | undefined, from: string, past: string, ms: number, delay = 0, pseudo?: string) =>
+  move(el, [{ transform: from, easing: EASE_OUT }, { transform: past, offset: 0.55, easing: "ease-in-out" }, REST], ms, { delay, easing: "linear", pseudo });
 /** Grows with a small overshoot, e.g. a tick. */
 export const bounceIn = (el: Element | null | undefined, from: number, ms: number, delay = 0) => {
   void fadeIn(el, 90, delay);
-  springIn(el, `scale(${from})`, ms, delay);
+  void springIn(el, `scale(${from})`, "scale(1.06)", ms, delay);
 };
 
 /** An element that is only drawn: React and screen readers do not know it. The caller moves it, then it is removed. */
@@ -78,7 +77,7 @@ export function slideMark(from: Element | null | undefined, to: HTMLElement | nu
   const dx = a.left + a.width / 2 - (b.left + b.width / 2);
   for (const el of new Set([to, marker ?? to]))
     for (const pseudo of ["::before", "::after"])
-      if (!["none", "normal"].includes(getComputedStyle(el, pseudo).content)) void move(el, [{ transform: `translateX(${dx}px)` }, REST], 340, { easing: spring(), pseudo });
+      if (!["none", "normal"].includes(getComputedStyle(el, pseudo).content)) void springIn(el, `translateX(${dx}px)`, `translateX(${-dx * 0.03}px)`, 340, 0, pseudo);
 
   const look = getComputedStyle(to);
   if (look.backgroundColor === "rgba(0, 0, 0, 0)" && look.boxShadow === "none") return;
@@ -98,7 +97,7 @@ export function slideMark(from: Element | null | undefined, to: HTMLElement | nu
   box.append(mark);
   const bare = { backgroundColor: "transparent", backgroundImage: "none", boxShadow: "none" };
   const hide = to.animate([bare, bare], { duration: 340 });
-  void move(mark, [{ transform: `translateX(${dx}px) scaleX(${a.width / b.width})` }, REST], 340, { easing: spring() }).then(() => {
+  void springIn(mark, `translateX(${dx}px) scaleX(${a.width / b.width})`, `translateX(${-dx * 0.03}px) scaleX(1)`, 340).then(() => {
     hide.cancel();
     mark.remove();
   });

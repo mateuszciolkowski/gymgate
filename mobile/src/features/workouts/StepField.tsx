@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, radius, tabularNums, useTheme } from "@/theme";
-import { useReducedMotion } from "react-native-reanimated";
+import { useStill } from "@/ui/still";
 import { Enter } from "@/ui/motion";
 import { useLowWindow } from "./NumPad";
 
@@ -66,7 +66,7 @@ interface StepFieldProps {
 
 /** A big set field with − and + under it (ADR 094, PWA StepField): the weight step comes from the settings, reps step by 1 (#207). */
 export function StepField({ label, what, step, unit = "", testID, active, onStep, shown, children }: StepFieldProps) {
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const [roll, setRoll] = useState({ n: 0, dir: 1, old: "" });
   const [last, setLast] = useState({ unit, shown });
   if (last.unit !== unit || last.shown !== shown) {

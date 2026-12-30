@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { motionOn, springIn } from "@/utils/motion";
+import { motionOn, slideIn } from "@/utils/motion";
 
 /** `useSortable` with the look of a held row: it is lifted while dragged and settles softly where it is dropped (ADR 138). */
 export function useSortableRow(id: string) {
@@ -19,7 +19,7 @@ export function useSortableRow(id: string) {
     held.current = null;
     if (!from || !motionOn()) return;
     const to = el.getBoundingClientRect();
-    springIn(el, `translateY(${from.top + from.height / 2 - to.top - to.height / 2}px) scale(1.03)`, 320);
+    void slideIn(el, `translateY(${from.top + from.height / 2 - to.top - to.height / 2}px) scale(1.03)`, 260);
   }, [isDragging, transform]);
   const at = CSS.Transform.toString(transform);
   const style: CSSProperties = isDragging

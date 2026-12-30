@@ -568,3 +568,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-208 (2026-12-30) Zapas zaczyna od 2 (#590, ADR 158).** Zastępuje pytanie z D-207, w obu klientach tak samo. Seria zapisuje się z zapasem 2, a „zapas 2” przy serii to przycisk do zmiany. Seria zapisana z ekranu blokady też dostaje 2. W podpowiedziach 2 niczego nie zmienia, liczą się dopiero 3 i więcej albo 0.
 
 **D-209 (2026-12-30) Bez opcji zapasu nie widać (#590, ADR 159).** Przy wyłączonej opcji „Zapas powtórzeń” żadna seria nie pokazuje zapasu ani przycisku, także zapisana wcześniej z zapasem. Oba klienty tak samo.
+
+**D-210 (2026-12-30) Zdjęcie treningu z każdą serią (ADR 160).** Oba klienty rysują to samo: podniesione kilogramy z rysunkiem, czas, liczbę serii i wszystkie serie z ciężarami. Okno pokazuje podgląd przed wysłaniem, zdjęcie jest nad linkiem. Wspólny opis: `shareCard.json`.
+
+**D-211 (2026-12-30) Przy oszczędzaniu energii bez animacji (ADR 161).** Apka czyta tryb z systemu przez `expo-battery` (wymaga nowego builda), PWA rozpoznaje go po liczbie klatek na sekundę. Lżejsze krzywe i brak rozmycia dotyczą tylko PWA, bo w apce animacje i tak idą poza wątkiem JS.

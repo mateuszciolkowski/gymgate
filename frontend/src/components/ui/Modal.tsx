@@ -76,7 +76,7 @@ export function Modal({
   const panel = createPortal(
     <div
       ref={backdrop}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 animate-fadeIn"
       style={{ padding: "calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 16px)" }}
       onClick={(e) => {
         e.stopPropagation();

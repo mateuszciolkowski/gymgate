@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Modal, StyleSheet, Text, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { useStill } from "@/ui/still";
 import { completeWorkout, getWorkout } from "@/db/repositories";
 import type { Workout } from "@/domain/types";
 import { fmtDuration } from "@/domain/formatters";
@@ -17,7 +17,7 @@ import { Enter } from "@/ui/motion";
  */
 export function AbandonedWorkoutDialog({ workout }: { workout: Workout }) {
   const { theme } = useTheme();
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const c = theme.colors;
   const { db } = useDb();
   const act = useAction();

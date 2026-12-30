@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Modal } from "@/components/ui";
@@ -51,6 +52,13 @@ it("only transform and opacity move; a closed window leaves a copy nobody can us
   expect(animate).toHaveBeenCalled();
   for (const [frames] of animate.mock.calls) for (const f of frames as object[]) for (const k of Object.keys(f)) expect(["transform", "opacity"]).toContain(k);
   await vi.waitFor(() => expect(document.body.textContent).not.toContain("Zapisz"));
+});
+
+it("no curve that Safari cannot play smoothly (ADR 161)", () => {
+  const all = ["index", ...["grafit", "bursztyn", "granat", "talerze"].map((n) => `styles/skins/${n}`)].map((n) => readFileSync(`src/${n}.css`, "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(all.length).toBeGreaterThan(1000);
+  expect(all).not.toMatch(/\blinear\(|backdrop-filter/);
+  for (const [, y1, y2] of all.matchAll(/cubic-bezier\([^,]+,\s*([^,]+),[^,]+,\s*([^)]+)\)/g)) for (const y of [y1, y2]) expect(Math.abs(Number(y) - 0.5)).toBeLessThanOrEqual(0.5);
 });
 
 it("the reached week goal plays once a week", () => {

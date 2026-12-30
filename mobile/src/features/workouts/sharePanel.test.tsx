@@ -11,8 +11,8 @@ const mockToast = jest.fn();
 jest.mock("@/ui", () => ({ ...jest.requireActual("@/ui"), showToast: (m: string) => mockToast(m) }));
 const mockPicture = jest.fn(async () => {});
 jest.mock("./ShareCard", () => ({
-  ShareCard: ({ ref, shapes }: { ref: { current: unknown }; shapes: unknown[] }) => {
-    ref.current = { share: () => mockPicture(...([JSON.stringify(shapes)] as unknown as [])) };
+  ShareCard: ({ ref, picture }: { ref: { current: unknown }; picture: unknown }) => {
+    ref.current = { share: () => mockPicture(...([JSON.stringify(picture)] as unknown as [])) };
     return null;
   },
 }));

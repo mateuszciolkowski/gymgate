@@ -20,16 +20,18 @@ const summary = computeWorkoutSummary(
 );
 
 const workout = { name: "Trening A", date: "2026-12-26T12:00:00.000Z" };
-const send = vi.hoisted(() => vi.fn<(shapes: unknown[], date: string) => Promise<void>>(async () => {}));
-vi.mock("@/utils/shareWorkout", () => ({ shareWorkout: send }));
+const send = vi.hoisted(() => vi.fn<(file: File) => Promise<void>>(async () => {}));
+vi.mock("@/utils/shareWorkout", () => ({ drawShareCard: async (picture: unknown) => new File([], JSON.stringify(picture)), sendPicture: send }));
 vi.mock("@/utils/account", async (original) => ({ ...(await original<object>()), apiRequest: async () => null }));
 
 describe("WorkoutSummaryModal", () => {
   it("Udostępnij sends the picture of this workout; a workout without sets has nothing to send (#510)", async () => {
     const { unmount } = render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Udostępnij" }));
+    expect(await screen.findByRole("img", { name: "Podgląd zdjęcia z treningu" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wyślij zdjęcie" }));
-    await vi.waitFor(() => expect(JSON.stringify(send.mock.calls[0])).toContain("Trening A"));
+    await vi.waitFor(() => expect(send).toHaveBeenCalled());
+    expect(send.mock.calls[0]![0].name).toContain("Trening A");
     // Closing it goes back to the summary, not out of the workout.
     fireEvent.click(screen.getByRole("button", { name: /Zamknij/ }));
     expect(screen.getByTestId("workout-summary")).toBeTruthy();

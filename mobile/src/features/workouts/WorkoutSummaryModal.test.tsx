@@ -22,8 +22,8 @@ const workout = { name: "Trening A", date: "2026-12-26T12:00:00.000Z" };
 jest.mock("@/providers", () => ({ useSession: () => ({ session: { api: { get: async () => ({ data: null }) } } }), useDb: () => ({ db: null }) }));
 const mockShare = jest.fn(async () => {});
 jest.mock("./ShareCard", () => ({
-  ShareCard: ({ ref, shapes }: { ref: { current: unknown }; shapes: unknown[] }) => {
-    ref.current = { share: () => mockShare(...([JSON.stringify(shapes)] as unknown as [])) };
+  ShareCard: ({ ref, picture }: { ref: { current: unknown }; picture: unknown }) => {
+    ref.current = { share: () => mockShare(...([JSON.stringify(picture)] as unknown as [])) };
     return null;
   },
 }));

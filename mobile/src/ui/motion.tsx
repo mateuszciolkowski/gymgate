@@ -1,8 +1,9 @@
 import { Children, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
+import { useStill } from "./still";
 
-/** Every animation of the app that says what just happened (#613): only position, scale and opacity, none with "reduce motion". */
+/** Every animation of the app that says what just happened (#613): only position, scale and opacity, none with "reduce motion" or when the phone saves energy (`still.ts`). */
 export const EASE_OUT = Easing.bezier(0.16, 1, 0.3, 1);
 /** A small overshoot, for things that land: a tick, a badge, a window, a switch. */
 export const SPRING = Easing.bezier(0.3, 1.35, 0.5, 1);
@@ -34,7 +35,7 @@ interface EnterProps extends Pick<ViewProps, "testID" | "pointerEvents" | "acces
 
 /** One element moving into its place (or out of it). It never blocks: the content is drawn and takes touches from the start. */
 export function Enter({ children, style, from, ms, delay = 0, spring = false, fade = 120, play = true, replay, leave = false, ...view }: EnterProps) {
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const start = play && !reduced ? 0 : 1;
   const place = useSharedValue(start);
   const shown = useSharedValue(fade > 0 ? start : 1);
@@ -79,7 +80,7 @@ export function Stagger({ children, replay }: { children: ReactNode; replay?: un
 
 /** A tint of the accent over a row that was just saved; fades away. Over the children, not touchable. */
 export function Glow({ color, from = 0.2 }: { color: string; from?: number }) {
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const opacity = useSharedValue(from);
   useLayoutEffect(() => {
     opacity.set(withTiming(0, { duration: 520, easing: Easing.out(Easing.quad) }));
@@ -91,7 +92,7 @@ export function Glow({ color, from = 0.2 }: { color: string; from?: number }) {
 
 /** One gleam across a badge; its parent clips it. */
 export function Shine({ delay }: { delay: number }) {
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   const [width, setWidth] = useState(0);
   const x = useSharedValue(0);
   useLayoutEffect(() => {
@@ -108,10 +109,11 @@ export function Shine({ delay }: { delay: number }) {
 
 /** Two light pulses when `on` becomes true, e.g. the end of a rest. */
 export function Pulse({ on, children }: { on: boolean; children: ReactNode }) {
+  const still = useStill();
   const scale = useSharedValue(1);
   useLayoutEffect(() => {
-    if (on) scale.set(withRepeat(withSequence(withTiming(1.04, PULSE), withTiming(1, PULSE)), 2));
-  }, [on, scale]);
+    if (on && !still) scale.set(withRepeat(withSequence(withTiming(1.04, PULSE), withTiming(1, PULSE)), 2));
+  }, [on, still, scale]);
   const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
   return <Animated.View style={style}>{children}</Animated.View>;
 }
@@ -120,7 +122,7 @@ export function Pulse({ on, children }: { on: boolean; children: ReactNode }) {
 export function Drain({ ms, color, style }: { ms: number; color: string; style?: StyleProp<ViewStyle> }) {
   const [total, setTotal] = useState(ms);
   if (ms > total) setTotal(ms);
-  if (useReducedMotion()) return null;
+  if (useStill()) return null;
   return <View testID="time-left" pointerEvents="none" style={[style, styles.fromLeft, { backgroundColor: color, transform: [{ scaleX: total > 0 ? Math.max(0, Math.min(1, ms / total)) : 0 }] }]} />;
 }
 
