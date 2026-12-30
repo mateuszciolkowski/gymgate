@@ -82,6 +82,8 @@ const killAndReopen = async () => {
   app.unmount();
   online(false);
   // Requests of the killed app end without a trace: whatever it writes after its death is undone below.
+  // Also one that it only starts now: on a slow machine it would hang past the kill and hold the queue of the new app.
+  network = { before: () => Promise.reject(new TypeError("killed")) };
   endHanging.forEach((end) => end());
   endHanging = [];
   await new Promise((r) => setTimeout(r, 30));
