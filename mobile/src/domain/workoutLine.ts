@@ -1,12 +1,12 @@
 // Identical in the PWA (frontend/src/utils/workoutLine.ts); fixture shared/parity/workoutLine.json.
 import { setsWord } from "./formatters";
-import { longestSet, mainSets, timeText } from "./timedSets";
+import { longestSet, mainSets, timeText, workSets } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 
 interface LineInput {
   /** Main body parts, already joined ("Plecy, Biceps"). */
   parts: string;
-  sets: readonly { weight: string | number; repetitions: number; durationSeconds?: number | null }[];
+  sets: readonly { weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }[];
   /** Planned working sets (#304). */
   target: number;
   open: boolean;
@@ -15,7 +15,8 @@ interface LineInput {
 }
 
 /** The grey line under an exercise's name in a workout (ADR 080): what is done, or what is still to do. */
-export function workoutLine({ parts, sets, target, open, unit = "kg" }: LineInput): string {
+export function workoutLine({ parts, sets: all, target, open, unit = "kg" }: LineInput): string {
+  const sets = workSets(all);
   const n = sets.length;
   if (!open && n > 0 && n >= target) {
     const main = mainSets(sets);

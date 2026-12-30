@@ -2,13 +2,14 @@ import { formatNumber } from "./numberFormat";
 import { isPlanItemAdded } from "./planChecklist";
 import { plural } from "./plural";
 import { liftedKg } from "./liftedKg";
-import { beatsTime, longestSet, mainSets, repSets, timeText, timedSets, timeResult } from "./timedSets";
+import { beatsTime, longestSet, mainSets, repSets, timeText, timedSets, timeResult, workSets } from "./timedSets";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
   weight: string;
   repetitions: number;
   durationSeconds?: number | null;
+  warmUp?: boolean | null;
 }
 interface SummaryItem {
   exerciseId: string;
@@ -52,7 +53,7 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
     let bestReps: number | null = null;
     const main = mainSets(item.sets);
     const time = longestSet(main);
-    if (time) return { exerciseId: item.exerciseId, name: item.exercise.name, sets: item.sets.length, reps: 0, bestWeight: time.weight, bestReps: 0, bestSeconds: time.seconds };
+    if (time) return { exerciseId: item.exerciseId, name: item.exercise.name, sets: workSets(item.sets).length, reps: 0, bestWeight: time.weight, bestReps: 0, bestSeconds: time.seconds };
     for (const s of main) {
       const weight = Number(s.weight) || 0;
       reps += s.repetitions;
@@ -61,7 +62,7 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
         bestReps = s.repetitions;
       }
     }
-    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: item.sets.length, reps, bestWeight, bestReps };
+    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: workSets(item.sets).length, reps, bestWeight, bestReps };
   });
 
   return {
@@ -97,10 +98,10 @@ export interface PlanResult {
 /** Exercises of the plan with at least one set; an alternative counts for its exercise (#295). Null without a plan (#475). */
 export function planResult(
   plan: { items: ReadonlyArray<{ exerciseId: string; alternativeExerciseIds?: readonly string[] | null }> } | null | undefined,
-  items: ReadonlyArray<{ exerciseId: string; sets: readonly unknown[] }>,
+  items: ReadonlyArray<{ exerciseId: string; sets: readonly { warmUp?: boolean | null }[] }>,
 ): PlanResult | null {
   if (!plan || plan.items.length === 0) return null;
-  const trained = new Set(items.filter((i) => i.sets.length > 0).map((i) => i.exerciseId));
+  const trained = new Set(items.filter((i) => workSets(i.sets).length > 0).map((i) => i.exerciseId));
   return { done: plan.items.filter((i) => isPlanItemAdded(i, trained)).length, total: plan.items.length };
 }
 
@@ -229,6 +230,6 @@ export function recordSetIndex(exerciseId: string, sets: readonly SummarySet[], 
   const record = workoutRecords([...earlier, now]).get("")?.[0];
   if (!record) return -1;
   const { seconds } = record;
-  if (seconds !== undefined) return sets.findIndex((s) => s.durationSeconds === seconds && (Number(s.weight) || 0) === record.weight);
-  return sets.findIndex((s) => !s.durationSeconds && (Number(s.weight) || 0) === record.weight && s.repetitions === record.reps);
+  if (seconds !== undefined) return sets.findIndex((s) => !s.warmUp && s.durationSeconds === seconds && (Number(s.weight) || 0) === record.weight);
+  return sets.findIndex((s) => !s.warmUp && !s.durationSeconds && (Number(s.weight) || 0) === record.weight && s.repetitions === record.reps);
 }

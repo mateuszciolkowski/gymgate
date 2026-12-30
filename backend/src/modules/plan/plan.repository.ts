@@ -317,7 +317,7 @@ export class PlanRepository {
         workoutDate: true,
         workoutName: true,
         workoutPlanVersion: true,
-        items: { select: { _count: { select: { sets: true } } } },
+        items: { select: { _count: { select: { sets: { where: { warmUp: false } } } } } },
       },
       orderBy: { workoutDate: "desc" },
     });

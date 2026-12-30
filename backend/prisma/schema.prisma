@@ -435,6 +435,8 @@ model WorkoutSet {
   repetitions Int
   /// Seconds of a timed set (ADR 128); null = a set of repetitions.
   durationSeconds Int?
+  /// A warm-up set (ADR 154): shown, but left out of records, kilograms, counts and hints.
+  warmUp      Boolean  @default(false)
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
   clientId    String?

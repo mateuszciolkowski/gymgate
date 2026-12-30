@@ -1,3 +1,4 @@
+import { workSets } from "@/domain/timedSets";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { mainPartLabels } from "@/domain/exerciseFilter";
@@ -93,7 +94,7 @@ export function WorkoutItemHeader({
   const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onLinkSuperset, canEdit && onUnlink].filter(Boolean).length;
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
-  const done = item.sets.length >= target;
+  const done = workSets(item.sets).length >= target;
   const run = (action: () => void) => () => {
     setMoreOpen(false);
     action();

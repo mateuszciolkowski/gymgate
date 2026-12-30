@@ -63,7 +63,7 @@ interface WorkoutLike {
     gymMachineId?: string | null;
     usualRatio?: boolean;
     orderInWorkout?: number;
-    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null }>;
+    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null; warmUp?: boolean | null }>;
   }>;
 }
 

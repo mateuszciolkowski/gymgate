@@ -1061,3 +1061,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EQ. Talerze na sztangę (D-202)
 
 - [~] EQ1 Po włączeniu w Ustawieniach pod wyborem serii widać talerze na stronę, dotknięcie zmienia gryf: `plates.json`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## ER. Serie rozgrzewkowe (D-203)
+
+- [~] ER1 Po włączeniu w Ustawieniach panel serii ma przełącznik „Rozgrzewka”; na liście „R” i bez numeru: `WarmUpSet.test.tsx` / `warmUpSet.test.tsx`; apka na urządzeniu niesprawdzona
+- [x] ER2 Rozgrzewka nie liczy się do wyników: `warmUp.json` (oba), `warmUp.itest.ts` (serwer)

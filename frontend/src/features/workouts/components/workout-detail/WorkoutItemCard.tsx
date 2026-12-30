@@ -6,7 +6,7 @@ import { SetEditor } from "./SetEditor";
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
-import { isTimedSet, repSets, timeText, type TimeResult } from "@/utils/timedSets";
+import { isTimedSet, repSets, setPlaces, timeText, WARM_UP_STORAGE_KEY, workSets, type TimeResult } from "@/utils/timedSets";
 import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
@@ -70,9 +70,9 @@ interface WorkoutItemCardProps {
   bodyKgToday?: number | null;
   /** Receives `clientKey(item)`, which survives the temp-to-server id swap. */
   onToggleExpand: (key: string) => void;
-  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
+  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => void;
   onDeleteSet: (itemId: string, setId: string) => void;
-  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number }) => void;
+  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; setNumber: number }) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
   /** Deleting it skips it in the plan too (#653). */
@@ -185,7 +185,7 @@ export const WorkoutItemCard = memo(
       }
       if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
       const set = item.sets.find((s) => clientKey(s) === newKey);
-      if (set && !isTimedSet(set) && weightJump(loggedSets, machine.lastBest)) {
+      if (set && !set.warmUp && !isTimedSet(set) && weightJump(loggedSets, machine.lastBest)) {
         saveDeviceFlag(flagKey("machineAsked"));
         setPoundSet(unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest) ? newKey : null);
         setIsJumpOpen(true);
@@ -194,7 +194,10 @@ export const WorkoutItemCard = memo(
     }, [setKeys.join()]);
 
     // The place on the list, not the stored number: a deleted middle set leaves a gap in the stored ones.
-    const nextSetNumber = item.sets.length + 1;
+    const done = workSets(item.sets);
+    const places = setPlaces(item.sets);
+    const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
+    const nextSetNumber = done.length + 1;
     const matchingPreviousForDraft = previousSets?.find((ps) => ps.setNumber === nextSetNumber);
 
     // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight (#304).
@@ -223,7 +226,7 @@ export const WorkoutItemCard = memo(
     const choices = choicesInUnit(setChoices(readyInput), unit, loadWeightStep());
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
-    const showChoices = canEdit && !timed && item.sets.length < readyLimit;
+    const showChoices = canEdit && !timed && done.length < readyLimit;
     // On a machine new to the user the first sets say how heavy it is (#659).
     const correction = hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
     const tip = correction ?? progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
@@ -232,23 +235,23 @@ export const WorkoutItemCard = memo(
     const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
       ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
       : [];
-    const askMachine = !!machine && !!hint && isExpanded && !timed && item.sets.length === 0 && !decision;
+    const askMachine = !!machine && !!hint && isExpanded && !timed && done.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
       saveDeviceValue(flagKey("machineDecision"), d);
       setDecision(d);
     };
 
     // One tap saves the set (#167); without any known values the editor opens instead of saving 0 kg × 1.
-    const save = (set: { weight: number; repetitions: number; durationSeconds?: number }, limit: number) => {
+    const save = (set: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }, limit: number) => {
       revealAt.current = Date.now();
       onAddSet(item.id, { ...set, setNumber: nextSetNumber });
-      if (!isCompleted && item.sets.length + 1 === limit) onPlannedSetsDone?.(clientKey(item));
+      if (!isCompleted && !set.warmUp && done.length + 1 === limit) onPlannedSetsDone?.(clientKey(item));
     };
     const addSetNow = (v: ReadyValues) => save({ weight: Number(v.weight), repetitions: Number(v.reps) }, readyLimit);
 
     const noteToDisplay = item.previousNote ?? lastExerciseNote;
     // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
-    const firstSet = item.sets.length ? item.sets.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
+    const firstSet = done.length ? done.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
 
     useEffect(() => {
       if (!isEditingNotes) setEditNotesValue(item.notes ?? "");
@@ -325,7 +328,8 @@ export const WorkoutItemCard = memo(
                     <SetRowEditable
                       key={clientKey(set)}
                       set={set}
-                      position={i + 1}
+                      position={places[i]!}
+                      canWarmUp={canWarmUp}
                       itemId={item.id}
                       onSave={onUpdateSet}
                       onDelete={deleteSet}
@@ -335,7 +339,7 @@ export const WorkoutItemCard = memo(
                       onUnitChange={changeUnit}
                     />
                   ) : (
-                    <SetRowReadOnly key={clientKey(set)} set={set} position={i + 1} />
+                    <SetRowReadOnly key={clientKey(set)} set={set} position={places[i]!} />
                   );
                   return set === firstSet && machine?.newSetup ? (
                     <div key={clientKey(set)} className="flex flex-col">
@@ -380,8 +384,9 @@ export const WorkoutItemCard = memo(
                     bodyweight={bodyweight}
                     unit={unit}
                     onUnitChange={changeUnit}
-                    onConfirm={(w, r) => {
-                      addSetNow({ weight: String(w), reps: String(r) });
+                    warmUp={canWarmUp ? false : undefined}
+                    onConfirm={(w, r, warmUp) => {
+                      save({ weight: w, repetitions: r, ...(warmUp && { warmUp }) }, readyLimit);
                       setDraftSet(null);
                     }}
                     onCancel={() => setDraftSet(null)}
@@ -481,7 +486,7 @@ export const WorkoutItemCard = memo(
       const ns = ni.sets[i];
       if (ps.id !== ns.id || ps.setNumber !== ns.setNumber) return false;
       if (ps.weight !== ns.weight) return false;
-      if (ps.repetitions !== ns.repetitions || ps.durationSeconds !== ns.durationSeconds) return false;
+      if (ps.repetitions !== ns.repetitions || ps.durationSeconds !== ns.durationSeconds || !!ps.warmUp !== !!ns.warmUp) return false;
     }
     const ps = prevProps.stats;
     const ns = nextProps.stats;

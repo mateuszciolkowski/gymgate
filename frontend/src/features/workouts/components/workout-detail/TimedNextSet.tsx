@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { WorkoutItem } from "@/types";
 import { countedSeconds, firstGoal } from "@/utils/setCount";
-import { timedSets, timeGoal, timeResult, type TimeResult } from "@/utils/timedSets";
+import { timedSets, timeGoal, timeResult, type TimeResult, workSets } from "@/utils/timedSets";
 import type { WeightUnit } from "@/utils/weightUnit";
 import { SetEditor } from "./SetEditor";
 import { endSetCount, loadSetGoal, saveSetGoal, startSetCount, useSetCount } from "./setCountStore";
@@ -37,7 +37,7 @@ export function TimedNextSet({ item, limit, previous, canCount, bodyweight, unit
   const done = timedSets(item.sets).map(timeResult);
   const last = previous?.[done.length] ?? previous?.[previous.length - 1] ?? null;
   const weight = (done[done.length - 1] ?? last)?.weight ?? 0;
-  const setNumber = item.sets.length + 1;
+  const setNumber = workSets(item.sets).length + 1;
 
   const add = (kg: number, seconds: number) => {
     setMore(false);

@@ -38,7 +38,7 @@ import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleL
 import { computeWorkoutSummary, planResult, planResultText, recordSetIndex, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
-import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
+import { mainSets, repSets, setPlaces, shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
@@ -358,6 +358,26 @@ describe("shared parity fixtures", () => {
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
     for (const c of f.timeToRead) expect([c.name, timeToRead(c.workouts, c.weekDays, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
     for (const c of f.start) expect([c.name, startArticle((id) => c.read.includes(id), parseShownArticle(c.shown), c.today)?.id ?? null]).toEqual([c.name, c.expected]);
+  });
+  it("warm-up sets do not count (ADR 154)", () => {
+    const f = fixture("warmUp");
+    const { sets, expected: e } = f;
+    const w = (id: string, day: string, own: unknown[]) => ({ id, status: "COMPLETED", workoutDate: `${day}T10:00:00.000Z`, createdAt: `${day}T10:00:00.000Z`, items: [{ exerciseId: "e1", orderInWorkout: 1, exercise: { name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"] }, sets: own }] }) as any;
+    const done = w("w2", "2026-12-20", sets);
+    expect(setPlaces(sets)).toEqual(e.places);
+    expect(repSets(sets).map((s: any) => s.setNumber)).toEqual(e.repSets);
+    expect(mainSets(sets).map((s: any) => s.setNumber)).toEqual(e.mainSets);
+    const summary = computeWorkoutSummary(done.items, 60);
+    expect(summary.exercises[0]).toMatchObject(e.summary);
+    expect([summary.lifted, summary.muscles.groups[0]!.sets]).toEqual([e.liftedKg, e.muscleSets]);
+    expect(workoutLine({ parts: "Nogi", sets, target: 2, open: false })).toBe(e.line);
+    expect(workoutLine({ parts: "Nogi", sets, target: 3, open: true })).toBe(e.lineOpen);
+    expect(sessionTimeline([done], "e1", { order: "desc", limit: 5, gymOf: () => null }).months[0]!.sessions[0]!.sets).toBe(e.timeline);
+    expect(recordSetIndex("e1", sets, [w("w1", "2026-12-10", [{ setNumber: 1, weight: "90", repetitions: 5 }])])).toBe(e.recordIndex);
+    expect(workoutsCsv([done]).trim().split("\r\n").slice(1).map((r: string) => r.split(";")[3])).toEqual(e.csvNumbers);
+    expect(computePreviousSets([done], "x").previousSetsByExerciseId.get("e1")).toHaveLength(2);
+    expect(workoutLine({ parts: "Nogi", sets: f.warmUpOnly.sets, target: 3, open: false })).toBe(f.warmUpOnly.line);
+    expect(planResult({ items: [{ exerciseId: "e1" }] }, [{ exerciseId: "e1", sets: f.warmUpOnly.sets }])!.done).toBe(f.warmUpOnly.planDone);
   });
   it("plates (ADR 153)", () => {
     const f = fixture("plates");

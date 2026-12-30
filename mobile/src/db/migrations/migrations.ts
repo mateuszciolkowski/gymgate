@@ -201,5 +201,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798622120062,
     "hash": "0020_hint_settings"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `workout_sets` ADD `warm_up` integer DEFAULT false NOT NULL;",
+      "-- Builds before ADR 154 dropped the warm-up mark of pulled sets: without a cursor the next sync takes a full snapshot.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798627776135,
+    "hash": "0021_warm_up_sets"
   }
 ];

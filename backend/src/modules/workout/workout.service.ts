@@ -357,8 +357,8 @@ export const addSetToWorkoutItem = async (
     const { setNumber: _ignored, ...writeStamp } = stamp ?? {};
     const timed = data.durationSeconds != null;
     const args = [itemId, data.weight, timed ? 0 : data.repetitions, setNumber, data.clientId] as const;
-    createdSet = timed
-      ? await workoutRepo.addSetToWorkoutItem(...args, writeStamp, data.durationSeconds!)
+    createdSet = timed || data.warmUp
+      ? await workoutRepo.addSetToWorkoutItem(...args, writeStamp, timed ? data.durationSeconds! : undefined, data.warmUp)
       : stamp
       ? await workoutRepo.addSetToWorkoutItem(...args, writeStamp)
       : await workoutRepo.addSetToWorkoutItem(...args);
@@ -406,6 +406,7 @@ export const updateWorkoutSet = async (
     updateData.repetitions = data.repetitions;
     if (set.durationSeconds != null) updateData.durationSeconds = null;
   }
+  if (data.warmUp !== undefined) updateData.warmUp = data.warmUp;
   if (stamp?.updatedAt !== undefined) updateData.updatedAt = stamp.updatedAt;
   const updatedSet = await workoutRepo.updateWorkoutSet(setId, updateData);
   if (workout.status === "COMPLETED") {

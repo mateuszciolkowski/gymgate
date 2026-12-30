@@ -14,7 +14,7 @@ interface MetricsWorkout {
   status: string;
   workoutDate: string;
   createdAt: string;
-  items: Array<{ exerciseId: string; orderInWorkout?: number; sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null }> }>;
+  items: Array<{ exerciseId: string; orderInWorkout?: number; sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null; warmUp?: boolean | null }> }>;
 }
 
 const round = (x: number, decimals: number) => Math.round(x * 10 ** decimals) / 10 ** decimals;

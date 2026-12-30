@@ -1,6 +1,6 @@
 import type { Workout } from "@/types";
 import { bodyweightRecord, localExerciseStats, sessionSeries, type SessionPoint } from "@/utils/strengthMetrics";
-import { isTimedSet, repSets, timedStats, timeText } from "@/utils/timedSets";
+import { isTimedSet, repSets, timedStats, timeText, workSets } from "@/utils/timedSets";
 import { weightText, type WeightUnit } from "@/utils/weightUnit";
 
 export interface TrainedExercise {
@@ -15,7 +15,8 @@ export interface TrainedExercise {
 /** Exercises with at least one set, the most recently trained first (`workouts` come newest first). */
 export function trainedExercises(workouts: Workout[]): TrainedExercise[] {
   const found = new Map<string, TrainedExercise>();
-  for (const { exercise, sets } of workouts.flatMap((w) => w.items)) {
+  for (const { exercise, sets: all } of workouts.flatMap((w) => w.items)) {
+    const sets = workSets(all);
     if (sets.length > 0 && !found.has(exercise.id)) found.set(exercise.id, { id: exercise.id, name: exercise.name, bodyweight: exercise.equipment === "BODYWEIGHT", timed: isTimedSet(sets[sets.length - 1]!) });
   }
   return [...found.values()];

@@ -93,7 +93,7 @@ export function listPlanWorkouts(db: Db, planId: string) {
   const workoutOfItem = new Map(items.map((i) => [i.id, i.workoutId]));
   const sets = inChunks(
     items.map((i) => i.id),
-    (c) => db.select({ itemId: workoutSets.itemId }).from(workoutSets).where(inArray(workoutSets.itemId, c)).all(),
+    (c) => db.select({ itemId: workoutSets.itemId }).from(workoutSets).where(and(inArray(workoutSets.itemId, c), eq(workoutSets.warmUp, false))).all(),
   );
   const counts = new Map<string, number>();
   for (const s of sets) {

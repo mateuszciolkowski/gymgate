@@ -97,6 +97,7 @@ const createWorkoutSetBody = z.object({
   weight,
   repetitions: reps,
   durationSeconds: setDuration,
+  warmUp: z.boolean().optional(),
   setNumber: order.optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
@@ -114,6 +115,7 @@ const updateWorkoutSetBody = z.object({
   weight: weight.optional(),
   repetitions: reps.optional(),
   durationSeconds: setDuration,
+  warmUp: z.boolean().optional(),
 }).refine(repsOrTime, REPS_OR_TIME);
 
 export const updateWorkoutSetSchema = z.object({

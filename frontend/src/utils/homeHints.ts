@@ -60,7 +60,7 @@ interface HintWorkout {
     exerciseId: string;
     gymMachineId?: string | null;
     exercise: { id: string; name: string; muscleGroups: string[]; primaryMuscleGroups?: string[] | null; compound?: boolean | null; equipment?: string | null };
-    sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null }>;
+    sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }>;
   }>;
 }
 
@@ -68,9 +68,9 @@ interface HintPlan {
   items: Array<{ exerciseId: string; orderInPlan: number; exercise: { name: string } }>;
 }
 
-/** Finished workouts without their timed sets (ADR 128): hints and drops are about weight and repetitions. */
+/** Finished workouts without their timed (ADR 128) and warm-up sets (ADR 154): hints and drops are about weight and repetitions. */
 const countedOnly = (workouts: HintWorkout[]): HintWorkout[] =>
-  workouts.filter((w) => w.status === "COMPLETED").map((w) => (w.items.some((i) => i.sets.some(isTimedSet)) ? { ...w, items: w.items.map((i) => ({ ...i, sets: repSets(i.sets) })) } : w));
+  workouts.filter((w) => w.status === "COMPLETED").map((w) => (w.items.some((i) => i.sets.some((s) => s.warmUp || isTimedSet(s))) ? { ...w, items: w.items.map((i) => ({ ...i, sets: repSets(i.sets) })) } : w));
 
 /** The unit remembered for a machine (`unitKey`, ADR 085). */
 type UnitOf = (key: string) => WeightUnit;

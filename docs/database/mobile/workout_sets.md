@@ -10,6 +10,7 @@ Purpose: One row is one set of an exercise in a workout; the local copy of the s
 - `weight` — weight in kilograms as decimal text, exactly as the server sends it (`"62.5"`, `"60"`).
 - `repetitions` — number of repetitions; 0 in a timed set.
 - `duration_seconds` — seconds of a timed set (ADR 128); NULL = a set of repetitions.
+- `warm_up` — a warm-up set (ADR 154), 0 by default; left out of records, kilograms, set counts and hints.
 - `created_at` — when the row was created; ISO-8601 UTC text.
 - `updated_at` — when the row was last changed; ISO-8601 UTC text.
 
@@ -35,6 +36,7 @@ Cel: Jeden wiersz to jedna seria ćwiczenia w treningu; lokalna kopia serwerowej
 - `weight` — ciężar w kilogramach jako tekst dziesiętny, dokładnie tak, jak wysyła go serwer (`"62.5"`, `"60"`).
 - `repetitions` — liczba powtórzeń; 0 w serii na czas.
 - `duration_seconds` — sekundy serii na czas (ADR 128); NULL = seria powtórzeń.
+- `warm_up` — seria rozgrzewkowa (ADR 154), domyślnie 0; pomijana w rekordach, kilogramach, liczbie serii i podpowiedziach.
 - `created_at` — kiedy wiersz został utworzony; tekst ISO-8601 UTC.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony; tekst ISO-8601 UTC.
 

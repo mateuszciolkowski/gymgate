@@ -12,7 +12,7 @@ type SetRow = typeof workoutSets.$inferSelect;
  * Set number = max + 1 on this device (D-33). Weight is stored and sent as canonical decimal text. With `durationSeconds`
  * it is a timed set and has 0 repetitions (ADR 128).
  */
-export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number; durationSeconds?: number }): SetRow {
+export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number; durationSeconds?: number; warmUp?: boolean }): SetRow {
   const seconds = input.durationSeconds;
   if (seconds === undefined) validateSet(input.weight, input.repetitions);
   else {
@@ -29,6 +29,7 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       weight: normalizeWeight(input.weight),
       repetitions: seconds === undefined ? input.repetitions : 0,
       durationSeconds: seconds ?? null,
+      warmUp: input.warmUp ?? false,
       createdAt: at,
       updatedAt: at,
     };
@@ -40,12 +41,13 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       weight: row.weight,
       repetitions: row.repetitions,
       ...(seconds !== undefined && { durationSeconds: seconds }),
+      ...(row.warmUp && { warmUp: true }),
     });
     return row;
   });
 }
 
-export function updateSet(ctx: Ctx, id: string, patch: { weight?: string | number; repetitions?: number; durationSeconds?: number }): void {
+export function updateSet(ctx: Ctx, id: string, patch: { weight?: string | number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }): void {
   act(ctx, (tx, at) => {
     requireSet(tx, id);
     if (patch.weight !== undefined) validateWeight(patch.weight);
@@ -55,6 +57,7 @@ export function updateSet(ctx: Ctx, id: string, patch: { weight?: string | numbe
       ...(patch.weight !== undefined && { weight: normalizeWeight(patch.weight) }),
       ...(patch.repetitions !== undefined && { repetitions: patch.repetitions }),
       ...(patch.durationSeconds !== undefined && { durationSeconds: patch.durationSeconds }),
+      ...(patch.warmUp !== undefined && { warmUp: patch.warmUp }),
     };
     tx.update(workoutSets).set({ ...fields, updatedAt: at }).where(eq(workoutSets.id, id)).run();
     emit(ctx, tx, at, "set.update", "set", id, { id, ...fields });

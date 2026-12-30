@@ -1,5 +1,6 @@
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
 import { primaryMuscles } from "./primaryMuscles";
+import { workSets } from "./timedSets";
 
 /**
  * Sets per muscle for the body map (#147). The app has the same module in `mobile/src/domain/muscleLoad.ts`;
@@ -31,7 +32,7 @@ const ALL_PARTS = [...new Set(Object.values(PARTS).flat())];
 
 interface LoadItem {
   exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
-  sets: readonly unknown[];
+  sets: readonly { warmUp?: boolean | null }[];
 }
 
 export interface MuscleLoad {
@@ -44,7 +45,8 @@ export interface MuscleLoad {
 export function muscleLoad(items: readonly LoadItem[]): MuscleLoad {
   const groups = new Map<string, number>();
   const parts: Record<string, number> = {};
-  for (const { exercise, sets } of items) {
+  for (const { exercise, sets: all } of items) {
+    const sets = workSets(all);
     if (sets.length === 0) continue;
     const primary = primaryMuscles(exercise);
     const own = new Map<string, number>();
@@ -82,7 +84,7 @@ export function planMuscleLoad(
   exercises: ReadonlyArray<LoadItem["exercise"] & { id: string }>,
 ): MuscleLoad {
   const byId = new Map(exercises.map((e) => [e.id, e]));
-  return muscleLoad(items.map((i) => ({ exercise: byId.get(i.exerciseId) ?? i, sets: [1] })));
+  return muscleLoad(items.map((i) => ({ exercise: byId.get(i.exerciseId) ?? i, sets: [{}] })));
 }
 
 /** Periods of the map in the statistics (#239). `full`: sets that give the full tint, about 10 a week. */

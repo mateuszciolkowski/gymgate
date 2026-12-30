@@ -1,3 +1,4 @@
+import { workSets } from "@/utils/timedSets";
 import { workoutRecords } from "@/utils/workoutSummary";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -274,7 +275,7 @@ export function WorkoutDetailScreen({
     const settings = loadProgressionSettings();
     return visibleItems.map((i) => ({
       key: clientKey(i),
-      sets: i.sets.length,
+      sets: workSets(i.sets).length,
       target: exerciseTargetSets(i.exerciseId, settings).sets,
       supersetGroup: i.supersetGroup,
     }));

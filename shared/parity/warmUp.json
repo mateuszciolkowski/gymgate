@@ -1,0 +1,81 @@
+{
+  "_comment": "A warm-up set (ADR 154) is shown but does not count. The same in frontend/src/utils and mobile/src/domain.",
+  "sets": [
+    {
+      "setNumber": 1,
+      "weight": "60",
+      "repetitions": 10,
+      "warmUp": true
+    },
+    {
+      "setNumber": 2,
+      "weight": "120",
+      "repetitions": 2,
+      "warmUp": true
+    },
+    {
+      "setNumber": 3,
+      "weight": "100",
+      "repetitions": 5
+    },
+    {
+      "setNumber": 4,
+      "weight": "100",
+      "repetitions": 5
+    },
+    {
+      "setNumber": 5,
+      "weight": "40",
+      "repetitions": 8,
+      "warmUp": true
+    }
+  ],
+  "expected": {
+    "places": [
+      1,
+      1,
+      1,
+      2,
+      3
+    ],
+    "repSets": [
+      3,
+      4
+    ],
+    "mainSets": [
+      3,
+      4
+    ],
+    "liftedKg": 1000,
+    "summary": {
+      "sets": 2,
+      "reps": 10,
+      "bestWeight": 100,
+      "bestReps": 5
+    },
+    "muscleSets": 2,
+    "line": "2 serie · 100 kg × 5",
+    "lineOpen": "Nogi · 2 z 3 serii",
+    "timeline": "2 × 5 · 100 kg",
+    "recordIndex": 2,
+    "csvNumbers": [
+      "R",
+      "R",
+      "1",
+      "2",
+      "R"
+    ]
+  },
+  "warmUpOnly": {
+    "sets": [
+      {
+        "setNumber": 1,
+        "weight": "60",
+        "repetitions": 10,
+        "warmUp": true
+      }
+    ],
+    "line": "Nogi · 0 z 3 serii",
+    "planDone": 0
+  }
+}

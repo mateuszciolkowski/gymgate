@@ -2,7 +2,7 @@ import { computeWorkoutLastActivity, STALE_WORKOUT_MS } from "@/domain/workoutTi
 import type { Workout } from "@/domain/types";
 import { draftDefaults } from "@/domain/draftSet";
 import type { PreviousSetData } from "@/domain/previousSets";
-import { isTimedSet, repSets, timeResult, timeText } from "@/domain/timedSets";
+import { isTimedSet, repSets, timeResult, timeText, workSets } from "@/domain/timedSets";
 import { weightText, type WeightUnit } from "@/domain/weightUnit";
 
 /** Everything the Live Activity shows. Plain JSON: it is handed to the system and rendered by the widget extension. */
@@ -91,12 +91,12 @@ export function workoutToActivity(
     workoutId: workout.id,
     name: workout.workoutName?.trim() || "Trening",
     plan: guide.plan && guide.plan.total > 0 ? `Plan ${guide.plan.done}/${guide.plan.total}` : null,
-    setLabel: item ? `seria ${item.sets.length + 1}` : null,
+    setLabel: item ? `seria ${workSets(item.sets).length + 1}` : null,
     startedAt: new Date(workout.createdAt).getTime() - clockOffsetMs,
     lastActivityAt,
     abandoned: now - lastActivityAt > STALE_WORKOUT_MS,
     exercise: item?.exercise.name ?? null,
-    logged: last ? `Seria ${item!.sets.length}: ${isTimedSet(last) ? timeText(timeResult(last), guide.unit) : `${weightText(last.weight, guide.unit ?? "kg")} × ${last.repetitions}`}` : null,
+    logged: last ? `${last.warmUp ? "Rozgrzewka" : `Seria ${workSets(item!.sets).length}`}: ${isTimedSet(last) ? timeText(timeResult(last), guide.unit) : `${weightText(last.weight, guide.unit ?? "kg")} × ${last.repetitions}`}` : null,
     proposal: guide.proposal ? `${weightText(guide.proposal.weight, guide.unit ?? "kg")} × ${guide.proposal.repetitions}` : null,
     next: guide.nextName ? short(guide.nextName, 14) : null,
     accent,

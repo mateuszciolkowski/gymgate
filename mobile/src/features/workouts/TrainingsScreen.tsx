@@ -1,3 +1,4 @@
+import { workSets } from "@/domain/timedSets";
 import { FlashList } from "@shopify/flash-list";
 import { useIsFocused, useRouter } from "expo-router";
 import { memo, useMemo, useState } from "react";
@@ -21,7 +22,7 @@ import { FirstWeekCard } from "./FirstWeekCard";
 import { HistoryFilters } from "./HistoryFilters";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 
-const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + i.sets.length, 0);
+const setsOf = (w: Workout) => w.items.reduce((sum, i) => sum + workSets(i.sets).length, 0);
 
 type Row =
   | { key: string; month: string; count: number }

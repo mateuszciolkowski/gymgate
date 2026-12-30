@@ -1,3 +1,4 @@
+import { workSets } from "@/utils/timedSets";
 import { memo, useMemo } from "react";
 import { useKeptState } from "@/hooks/useKeptState";
 import { useAuth } from "@/contexts/AuthContext";
@@ -40,7 +41,7 @@ const WorkoutRow = memo(function WorkoutRow({
   onSelect: (id: string) => void;
 }) {
   const exercisesCount = workout.items.length;
-  const setsCount = workout.items.reduce((s, i) => s + i.sets.length, 0);
+  const setsCount = workout.items.reduce((s, i) => s + workSets(i.sets).length, 0);
   const duration = workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "";
 
   return (
@@ -101,7 +102,7 @@ const MonthTitle = ({ month }: { month: HistoryMonth<Workout> }) => (
 
 /** The workout in progress: a card that goes back to it; `compact` is the single line above the history (ADR 078). */
 export function DraftWorkoutCard({ workout, onClick, compact = false }: { workout: Workout; onClick: () => void; compact?: boolean }) {
-  const loggedSets = workout.items.reduce((s, i) => s + i.sets.length, 0);
+  const loggedSets = workout.items.reduce((s, i) => s + workSets(i.sets).length, 0);
   return (
     <button
       onClick={onClick}

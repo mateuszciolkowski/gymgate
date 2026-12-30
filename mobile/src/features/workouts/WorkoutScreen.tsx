@@ -1,3 +1,4 @@
+import { workSets } from "@/domain/timedSets";
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Keyboard, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -148,7 +149,7 @@ export function WorkoutScreen({ id }: { id: string }) {
 
   const inProgress = !!workout && workout.status !== "COMPLETED";
   const progression = loadProgressionSettings();
-  const planned = items.map((i) => ({ key: i.id, sets: i.sets.length, target: exerciseTargetSets(i.exercise.id, progression).sets, supersetGroup: i.supersetGroup }));
+  const planned = items.map((i) => ({ key: i.id, sets: workSets(i.sets).length, target: exerciseTargetSets(i.exercise.id, progression).sets, supersetGroup: i.supersetGroup }));
   // The next exercise opens by itself (ADR 076): on entering the workout, after the planned sets, and one just added.
   const [revealId, setRevealId] = useState<string | null>(null);
   // One exercise at a time (ADR 109).

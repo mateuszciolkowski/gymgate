@@ -1,5 +1,6 @@
 // Pure machine logic of the workout and the "Maszyny" tab (#304). Identical in the app (mobile/src/domain/machineSetups.ts); fixture
 // shared/parity/machineSetups.json.
+import { workSets } from "./timedSets";
 import {
   effectiveSetup,
   homeGymId,
@@ -127,7 +128,7 @@ export function machineContext(a: {
     const refWorkout = ref && a.workouts.find((w) => w.id === ref.workoutId);
     // The exercise can be in that workout twice, on another machine too: only the items on the reference count.
     const referenceWeight = refWorkout
-      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => i.sets.map((s) => Number(s.weight))))
+      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => workSets(i.sets).map((s) => Number(s.weight))))
       : null;
     items.set(item.id, {
       setup,
@@ -226,8 +227,8 @@ export function exerciseMachines(a: {
   const itemsOn = (workoutId: string, matches: (w: StatsWorkout, i: StatsWorkout["items"][number]) => boolean) => {
     const w = a.workouts.find((x) => x.id === workoutId);
     if (!w) return [];
-    const items = w.items.filter((i) => i.exerciseId === a.exerciseId && i.sets.length > 0 && matches(w, i));
-    return items.sort((x, y) => (x.orderInWorkout ?? 0) - (y.orderInWorkout ?? 0)).flatMap((i) => [...i.sets].sort((x, y) => (x.setNumber ?? 0) - (y.setNumber ?? 0)));
+    const items = w.items.filter((i) => i.exerciseId === a.exerciseId && workSets(i.sets).length > 0 && matches(w, i));
+    return items.sort((x, y) => (x.orderInWorkout ?? 0) - (y.orderInWorkout ?? 0)).flatMap((i) => workSets(i.sets).sort((x, y) => (x.setNumber ?? 0) - (y.setNumber ?? 0)));
   };
   const rawKey = (w: StatsWorkout, i: StatsWorkout["items"][number]) => setupKey(i, w.gymId, home, machineGym);
   const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);

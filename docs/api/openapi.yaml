@@ -249,6 +249,7 @@ components:
         weight: { type: number, format: double }
         repetitions: { type: integer, description: 0 w serii na czas }
         durationSeconds: { type: integer, nullable: true, description: "Sekundy serii na czas (ADR 128); null = seria powtórzeń" }
+        warmUp: { type: boolean, description: "Seria rozgrzewkowa, pomijana w rekordach, kilogramach i liczbie serii (ADR 154)" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -379,7 +380,7 @@ components:
       description: |
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046, i `outsideGoal`, ADR 125: pominięte = wartość z planu)`|update|complete|delete|skipPlanExercise`,
-        `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128), `exercise.create|update|delete`,
+        `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128, i `warmUp`: rozgrzewka, ADR 154), `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
@@ -1514,6 +1515,7 @@ paths:
                 weight: { type: number, minimum: 0 }
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
+                warmUp: { type: boolean, description: "Seria rozgrzewkowa (ADR 154)" }
                 setNumber: { type: integer }
                 clientId:
                   type: string
@@ -1551,6 +1553,7 @@ paths:
                 weight: { type: number, minimum: 0 }
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
+                warmUp: { type: boolean, description: "Seria rozgrzewkowa (ADR 154)" }
       responses:
         "200":
           description: Zaktualizowana seria
@@ -2259,7 +2262,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer }, durationSeconds: { type: [integer, "null"] } } } } } } } } } } } }
+                  data: { type: object, properties: { workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer }, durationSeconds: { type: [integer, "null"] }, warmUp: { type: boolean } } } } } } } } } } } }
         "403": { description: "To nie jest Twój podopieczny" }
 
   /api/coach/clients/{clientId}/plans/publish:
@@ -2358,7 +2361,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] }, deletionRequestedAt: { type: [string, "null"], format: date-time, description: Zablokowane i czeka na usunięcie od } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer }, durationSeconds: { type: [integer, "null"] } } } } } } } } } } } }
+                  data: { type: object, properties: { user: { type: object, properties: { userId: { type: string }, firstName: { type: string }, lastName: { type: string }, email: { type: string }, isAdmin: { type: boolean }, lastWorkoutAt: { type: [string, "null"], format: date-time }, workoutCount: { type: integer }, activePlanName: { type: [string, "null"] }, deletionRequestedAt: { type: [string, "null"], format: date-time, description: Zablokowane i czeka na usunięcie od } } }, plans: { type: array, items: { $ref: "#/components/schemas/WorkoutPlan" } }, activePlanKey: { type: [string, "null"] }, exercises: { type: array, description: Własne ćwiczenia tej osoby, items: { $ref: "#/components/schemas/Exercise" } }, changedByClient: { type: object, description: Klucz planu i czas zmiany podopiecznego po ostatniej wysyłce, additionalProperties: { type: string, format: date-time } }, workouts: { type: array, items: { type: object, properties: { id: { type: string }, status: { type: string, enum: [COMPLETED] }, workoutName: { type: [string, "null"] }, workoutDate: { type: string, format: date-time }, createdAt: { type: string, format: date-time }, durationSeconds: { type: [integer, "null"] }, items: { type: array, items: { type: object, properties: { id: { type: string }, exerciseId: { type: string }, orderInWorkout: { type: integer }, exercise: { type: object, properties: { id: { type: string }, name: { type: string }, equipment: { type: [string, "null"] }, muscleGroups: { type: array, items: { type: string } }, primaryMuscleGroups: { type: array, items: { type: string } }, muscles: { type: array, items: { type: string } }, primaryMuscles: { type: array, items: { type: string } } } }, sets: { type: array, items: { type: object, properties: { id: { type: string }, setNumber: { type: integer }, weight: { type: string, description: Liczba dziesiętna jako tekst }, repetitions: { type: integer }, durationSeconds: { type: [integer, "null"] }, warmUp: { type: boolean } } } } } } } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie ma takiego konta" }
     delete:
