@@ -17,7 +17,7 @@ The owner wants the full list of gyms, consistent by brand, so that at another b
 
 1. **Clubs of big chains come from the chains' own public pages:** Zdrofit, Well Fitness, 36 Minut, Just GYM, CityFit, RMG GYM and Calypso. Only the name, address, coordinates and page address are kept, in `chain-clubs.json`. A site that forbids automated reading is not read: Xtreme Fitness Gyms stays with the map.
 2. **A club already on the map keeps its key,** so linked workouts stay linked: the same chain nearby, or a club taken over by the chain at the same address (Fabryka Formy by Zdrofit, Smart Gym by Well Fitness). A club missing on the map gets the key `chain/<page>` in `osmId`.
-3. **Every chain has one spelling** (`CHAINS` in `gyms-osm.ts`), then the mall or district: "Zdrofit Arkadia". The clients know the same chains by name; still no column for it.
+3. **Every chain has one spelling** (`CHAINS` in `gyms-osm.ts`), then the mall or district: "Zdrofit Arkadia". Clubs of one city that would still have the same name get the street: "Zdrofit, Pawia 5", because a workout shows only the name. The clients know the same chains by name; still no column for it.
 4. **"Ta sama maszyna?" also asks about a named machine** of another branch, and also when the usual gym is of another chain. "Tak" puts the exercise on that very machine, so the history, hints and records are one, and it is remembered at this branch.
 5. **"Na której maszynie?" lists the named machines of the other branches** after those of this gym.
 
@@ -51,7 +51,7 @@ Właściciel chce pełnej listy siłowni, spójnej markami, żeby w innym oddzia
 
 1. **Kluby dużych sieci pochodzą z ich własnych publicznych stron:** Zdrofit, Well Fitness, 36 Minut, Just GYM, CityFit, RMG GYM i Calypso. Zostają tylko nazwa, adres, współrzędne i adres strony, w `chain-clubs.json`. Strony, która zabrania automatycznego czytania, nie czytamy: Xtreme Fitness Gyms zostaje z mapy.
 2. **Klub, który jest już na mapie, zachowuje klucz,** więc powiązane treningi zostają powiązane: ta sama sieć w pobliżu albo klub przejęty przez sieć pod tym samym adresem (Fabryka Formy przez Zdrofit, Smart Gym przez Well Fitness). Klub, którego nie ma na mapie, dostaje w `osmId` klucz `chain/<page>`.
-3. **Każda sieć ma jedną pisownię** (`CHAINS` w `gyms-osm.ts`), a po niej galerię albo dzielnicę: „Zdrofit Arkadia”. Klienci rozpoznają te same sieci po nazwie; kolumny na to nadal nie ma.
+3. **Każda sieć ma jedną pisownię** (`CHAINS` w `gyms-osm.ts`), a po niej galerię albo dzielnicę: „Zdrofit Arkadia”. Kluby z jednego miasta, które nadal miałyby tę samą nazwę, dostają ulicę: „Zdrofit, Pawia 5”, bo trening pokazuje samą nazwę. Klienci rozpoznają te same sieci po nazwie; kolumny na to nadal nie ma.
 4. **„Ta sama maszyna?” pyta też o maszynę z nazwą** z innego oddziału, także gdy zwykła siłownia jest z innej sieci. „Tak” ustawia ćwiczenie na dokładnie tej maszynie, więc historia, podpowiedzi i rekordy są wspólne, a wybór jest pamiętany w tym oddziale.
 5. **„Na której maszynie?” pokazuje maszyny z nazwą z innych oddziałów** po maszynach tej siłowni.
 

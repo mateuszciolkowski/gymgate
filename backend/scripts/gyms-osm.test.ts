@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { CHAINS, chainName, dedupe, isGym, toSeed, withAddress, withClubs, type ChainClub, type GymSeed } from "./gyms-osm.js";
+import { CHAINS, chainName, dedupe, isGym, tellApart, toSeed, withAddress, withClubs, type ChainClub, type GymSeed } from "./gyms-osm.js";
 
 const seed = (over: Partial<GymSeed> = {}): GymSeed => ({ osmId: "node/1", name: "Zdrofit", street: null, city: null, latitude: 52.2, longitude: 21, ...over });
 
@@ -36,6 +36,7 @@ describe("gyms-osm", () => {
     ["Well Fitness - Warszawa, Bemowo", "Warszawa", "Well Fitness Bemowo"],
     ["Calypso Klub Fitness", "Łódź", "Calypso"],
     ["Zdrofit Kraków Zakopiańska", "Kraków", "Zdrofit Zakopiańska"],
+    ["36 min", "Buk", "36 Minut"],
     ["City Fitness", "Lublin", "City Fitness"],
     ["Siłownia Gladiator", "Łódź", "Siłownia Gladiator"],
   ])("writes a chain one way: %s", (name, city, expected) => {
@@ -53,6 +54,10 @@ describe("gyms-osm", () => {
       ["node/2", "Zdrofit Arkadia"],
       ["node/3", "Inna"],
     ]);
+  });
+  it("adds the street to clubs of a chain with the same name in one city, and only to them", () => {
+    const names = tellApart([seed({ street: "Długa 5" }), seed({ street: "Krótka 1" }), seed({ city: "Łódź" }), seed({ name: "Siła" }), seed({ name: "Siła" })]).map((g) => g.name);
+    expect(names).toEqual(["Zdrofit, Długa 5", "Zdrofit, Krótka 1", "Zdrofit", "Siła", "Siła"]);
   });
   it("the clients know every chain of the list as one (gymSearch.json)", () => {
     const { chains } = JSON.parse(readFileSync(new URL("../../shared/parity/gymSearch.json", import.meta.url), "utf8")) as { chains: string[] };

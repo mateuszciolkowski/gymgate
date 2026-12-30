@@ -111,7 +111,7 @@ export const CHAINS: Array<[name: string, begins: RegExp]> = [
   ["Well Fitness", /^well ?fitt?ness\b/i],
   ["Just GYM", /^just ?gym\b/i],
   ["CityFit", /^city ?fit\b/i],
-  ["36 Minut", /^36 ?minut\b/i],
+  ["36 Minut", /^36 ?min(ut)?\b/i],
   ["Calypso", /^calypso\b/i],
   ["RMG GYM", /^rmg ?gym\b/i],
   ["Fabryka Formy", /^fabryka formy\b/i],
@@ -188,6 +188,14 @@ export function withClubs(gyms: GymSeed[], clubs: ChainClub[]): GymSeed[] {
   return [...gyms.filter((g) => !taken.has(g)), ...fromClubs].sort((a, b) => a.osmId.localeCompare(b.osmId));
 }
 
+/** Clubs of one chain with the same name in one city get their street too, because a workout shows only the name. */
+export function tellApart(gyms: GymSeed[]): GymSeed[] {
+  const key = (g: GymSeed) => `${g.name}|${g.city}`;
+  const count = new Map<string, number>();
+  for (const g of gyms) count.set(key(g), (count.get(key(g)) ?? 0) + 1);
+  return gyms.map((g) => (chainOf(g.name) && g.street && count.get(key(g))! > 1 ? { ...g, name: `${g.name}, ${g.street}` } : g));
+}
+
 // ---- network -----------------------------------------------------------------------------
 
 const HEADERS = { "User-Agent": "gym-list-import/1.0" };
@@ -230,17 +238,21 @@ async function main(): Promise<void> {
   if (!cacheDir) throw new Error("Usage: tsx scripts/gyms-osm.ts <cache-dir>");
   mkdirSync(cacheDir, { recursive: true });
   const gyms = dedupe((await download(cacheDir)).map(toSeed).filter((g) => g !== null));
-  const missing = gyms.filter((g) => !g.street || !g.city).length;
-  console.log(`${gyms.length} gyms, ${missing} without a full address`);
-  const out: GymSeed[] = [];
-  for (const gym of gyms) {
-    out.push(gym.street && gym.city ? gym : withAddress(gym, await reverse(gym, cacheDir)));
-    if (out.length % 100 === 0) console.log(`${out.length}/${gyms.length}`);
-  }
   const data = path.join(path.dirname(fileURLToPath(import.meta.url)), "../prisma/data");
   const target = path.join(data, "gyms-pl.json");
+  const missing = gyms.filter((g) => !g.street || !g.city).length;
+  console.log(`${gyms.length} gyms, ${missing} without a full address`);
+  // A gym that has not moved keeps the address found last time, so the public server is asked only about new ones.
+  const before = new Map((JSON.parse(readFileSync(target, "utf8")) as GymSeed[]).map((g) => [g.osmId, g]));
+  const out: GymSeed[] = [];
+  for (const gym of gyms) {
+    const old = before.get(gym.osmId);
+    const known = old && old.latitude === gym.latitude && old.longitude === gym.longitude ? { ...gym, street: gym.street ?? old.street, city: gym.city ?? old.city } : gym;
+    out.push(known.street && known.city ? known : withAddress(known, await reverse(known, cacheDir)));
+    if (out.length % 100 === 0) console.log(`${out.length}/${gyms.length}`);
+  }
   const clubs = JSON.parse(readFileSync(path.join(data, "chain-clubs.json"), "utf8")) as ChainClub[];
-  const list = withClubs(out, clubs).map((g) => ({ ...g, name: chainName(g.name, g.city) }));
+  const list = tellApart(withClubs(out, clubs).map((g) => ({ ...g, name: chainName(g.name, g.city) })));
   // One gym per line: a later update gives a readable diff.
   writeFileSync(target, `[\n${list.map((g) => JSON.stringify(g)).join(",\n")}\n]\n`);
   console.log(`saved ${list.length}, without city: ${list.filter((g) => !g.city).length}, without street: ${list.filter((g) => !g.street).length}`);
