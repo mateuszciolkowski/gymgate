@@ -26,6 +26,7 @@ import { webpPhotos } from "./common/middleware/webpPhotos.js";
 import { sendPhotoFile } from "./modules/admin/adminExercise.controller.js";
 import { followMerges } from "./modules/exercise/exerciseMerges.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { shareRouter } from "./modules/share/share.routes.js";
 import { coachRouter } from "./modules/coach/coach.routes.js";
 
 // Prisma returns BigInt for some aggregate fields — serialize it as a string.
@@ -123,6 +124,7 @@ export const createApp = (): Express => {
   app.use("/api/gyms", gymRouter);
   app.use("/api/gym-machines", gymMachineRouter);
   app.use("/api/gym-photos", gymPhotoRouter);
+  app.use("/api/shares", shareRouter);
   app.use("/api/users", userRouter);
   app.use("/api/workouts", workoutRouter);
   app.use("/api/plans", planRouter);

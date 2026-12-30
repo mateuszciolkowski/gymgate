@@ -1,5 +1,6 @@
 import { memo, useState, type CSSProperties } from "react";
 import { Modal, Button } from "@/components/ui";
+import { SharePanel } from "@/features/share/SharePanel";
 import { LiftedRow } from "@/components/lifted/LiftedRow";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
@@ -7,13 +8,12 @@ import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
 import { timeText } from "@/utils/timedSets";
 import { setsWord } from "@/utils/plural";
-import { shareCard, type ShareWorkout } from "@/utils/shareCard";
-import { shareWorkout } from "@/utils/shareWorkout";
+import type { ShareWorkout } from "@/utils/shareCard";
 import { shine } from "@/utils/motion";
-import { showToast } from "@/utils/toast";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
+  workoutId: string;
   workout: ShareWorkout;
   /** "Gotowe", the close button, Escape and a backdrop click all end here. */
   onClose: () => void;
@@ -42,20 +42,18 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 }
 
 /** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
-export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
+export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workoutId, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
   const [sharing, setSharing] = useState(false);
   if (!summary) return null;
   const { totals } = summary;
   const cheer = summaryCheer(totals, summary.plan);
-  const share = async () => {
-    setSharing(true);
-    try {
-      await shareWorkout(shareCard(workout, summary), workout.date);
-    } catch {
-      showToast("Nie udało się udostępnić treningu");
-    }
-    setSharing(false);
-  };
+  if (sharing) {
+    return (
+      <Modal isOpen onClose={() => setSharing(false)} title="Udostępnij trening" maxWidth="md">
+        <SharePanel workoutId={workoutId} workout={workout} summary={summary} />
+      </Modal>
+    );
+  }
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
       {/* Only this part scrolls: "Gotowe" is always in view (ADR 151). */}
@@ -122,7 +120,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           Gotowe
         </Button>
         {totals.sets > 0 && (
-          <Button variant="secondary" size="md" fullWidth disabled={sharing} onClick={() => void share()}>
+          <Button variant="secondary" size="md" fullWidth onClick={() => setSharing(true)}>
             Udostępnij
           </Button>
         )}

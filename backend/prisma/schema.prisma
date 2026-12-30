@@ -238,6 +238,7 @@ model Workout {
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   items         WorkoutItem[]
   activeForUser User?         @relation("ActiveWorkout")
+  share         WorkoutShare?
   plan          WorkoutPlan?  @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
   gym           Gym?          @relation(fields: [gymId], references: [id], onDelete: SetNull)
 
@@ -246,6 +247,17 @@ model Workout {
   @@index([userId, status, workoutDate])
   @@index([gymId])
   @@map("workouts")
+}
+
+/// A link to a finished workout that opens without an account (ADR 156). Online only: no sync trigger.
+model WorkoutShare {
+  token     String   @id
+  workoutId String   @unique
+  createdAt DateTime @default(now())
+
+  workout Workout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+
+  @@map("workout_shares")
 }
 
 /// A gym: creatorUserId null = visible to everyone (imported or added by an admin), else only to its author.

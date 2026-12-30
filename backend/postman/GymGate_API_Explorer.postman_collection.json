@@ -12,6 +12,7 @@
     { "key": "loginEmail", "value": "test@gymgate.pl", "type": "string" },
     { "key": "loginPassword", "value": "TestPass123", "type": "string" },
     { "key": "exerciseId", "value": "", "type": "string" },
+    { "key": "shareToken", "value": "" },
     { "key": "workoutId", "value": "", "type": "string" },
     { "key": "workoutItemId", "value": "", "type": "string" },
     { "key": "setId", "value": "", "type": "string" },
@@ -694,6 +695,113 @@
                 "gym-photos",
                 "{{exerciseId}}",
                 "{{gymId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Shares",
+      "item": [
+        {
+          "name": "POST /shares/workouts/{{workoutId}}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shares/workouts/{{workoutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shares",
+                "workouts",
+                "{{workoutId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "if (data) pm.collectionVariables.set(\"shareToken\", data.token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /shares/workouts/{{workoutId}}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shares/workouts/{{workoutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shares",
+                "workouts",
+                "{{workoutId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /shares/{{shareToken}}",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/shares/{{shareToken}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shares",
+                "{{shareToken}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "DELETE /shares/workouts/{{workoutId}}",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/shares/workouts/{{workoutId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "shares",
+                "workouts",
+                "{{workoutId}}"
               ]
             }
           }
