@@ -2535,7 +2535,7 @@
       }
     },
     {
-      "name": "reserve: the top once in two sets with 2 left: more weight",
+      "name": "reserve: the top once in two sets with 3 left: more weight",
       "history": {
         "sessions": [
           [
@@ -2543,13 +2543,13 @@
               "setNumber": 1,
               "weight": "60",
               "repetitions": 12,
-              "repsInReserve": 3
+              "repsInReserve": 4
             },
             {
               "setNumber": 2,
               "weight": "60",
               "repetitions": 12,
-              "repsInReserve": 2
+              "repsInReserve": 3
             }
           ]
         ],
@@ -2565,7 +2565,7 @@
       }
     },
     {
-      "name": "reserve: only 1 left in one of them: hold",
+      "name": "reserve: the usual 2 left in one of them: hold",
       "history": {
         "sessions": [
           [
@@ -2579,7 +2579,7 @@
               "setNumber": 2,
               "weight": "60",
               "repetitions": 12,
-              "repsInReserve": 1
+              "repsInReserve": 2
             }
           ]
         ],
@@ -2814,13 +2814,13 @@
               "setNumber": 2,
               "weight": "60",
               "repetitions": 12,
-              "repsInReserve": 2
+              "repsInReserve": 3
             },
             {
               "setNumber": 3,
               "weight": "60",
               "repetitions": 12,
-              "repsInReserve": 3
+              "repsInReserve": 4
             }
           ]
         ],

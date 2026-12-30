@@ -12,7 +12,7 @@ type SetRow = typeof workoutSets.$inferSelect;
  * Set number = max + 1 on this device (D-33). Weight is stored and sent as canonical decimal text. With `durationSeconds`
  * it is a timed set and has 0 repetitions (ADR 128).
  */
-export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number; durationSeconds?: number; warmUp?: boolean }): SetRow {
+export function addSet(ctx: Ctx, itemId: string, input: { weight: string | number; repetitions: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number }): SetRow {
   const seconds = input.durationSeconds;
   if (seconds === undefined) validateSet(input.weight, input.repetitions);
   else {
@@ -30,7 +30,7 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       repetitions: seconds === undefined ? input.repetitions : 0,
       durationSeconds: seconds ?? null,
       warmUp: input.warmUp ?? false,
-      repsInReserve: null,
+      repsInReserve: input.repsInReserve ?? null,
       createdAt: at,
       updatedAt: at,
     };
@@ -43,6 +43,7 @@ export function addSet(ctx: Ctx, itemId: string, input: { weight: string | numbe
       repetitions: row.repetitions,
       ...(seconds !== undefined && { durationSeconds: seconds }),
       ...(row.warmUp && { warmUp: true }),
+      ...(row.repsInReserve !== null && { repsInReserve: row.repsInReserve }),
     });
     return row;
   });

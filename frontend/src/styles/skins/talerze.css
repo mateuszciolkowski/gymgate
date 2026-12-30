@@ -241,6 +241,11 @@
     var(--gg-surface2);
   background-clip: padding-box;
 }
+/* A weight like 102,5 with the reserve button fills a narrow phone. */
+@media (max-width: 380px) {
+  .talerze-dark .gg-set-row, .talerze-light .gg-set-row { gap: 4px; }
+  .talerze-dark .gg-set-row > svg:last-child, .talerze-light .gg-set-row > svg:last-child { margin-right: 4px !important; }
+}
 .talerze-dark .gg-sets, .talerze-light .gg-sets { gap: 8px; }
 .talerze-dark :is(.gg-set-name, .gg-set-row > svg), .talerze-light :is(.gg-set-name, .gg-set-row > svg) { background: var(--gg-surface2); }
 .talerze-dark .gg-set-name, .talerze-light .gg-set-name { padding-right: 6px; }

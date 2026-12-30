@@ -117,7 +117,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
-                description="Po serii pytamy, ile powtórzeń jeszcze by weszło. Podpowiedzi ciężaru są wtedy trafniejsze."
+                description="Każda seria dostaje zapas 2 powtórzeń. Zmień go, gdy było inaczej, a podpowiedzi ciężaru będą trafniejsze."
                 icon={icon(<><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/></>, reserve ? "var(--gg-a1)" : "var(--gg-text-muted)")}
               />
               <Switch

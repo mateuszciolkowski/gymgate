@@ -11,7 +11,7 @@ import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitK
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
-import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, RESERVE_STORAGE_KEY, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
+import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
 import { newMachineTip, progressTip } from "@/domain/progressTip";
 import { ChainQuestion, MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -20,7 +20,6 @@ import type { WorkoutItem, WorkoutSet } from "@/domain/types";
 import { cardShape, groupedRow, fonts, typeScale, useTheme } from "@/theme";
 import { CardBand } from "@/ui";
 import { SetEditor } from "./SetEditor";
-import { ReserveQuestion } from "./ReservePicker";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
 import { SetRow } from "./SetRow";
@@ -62,7 +61,7 @@ export interface ItemCardProps {
   /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
   bodyKg?: number | null;
   onToggle: (itemId: string) => void;
-  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }) => void;
+  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number }) => void;
   onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => void;
   onDeleteSet: (setId: string) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
@@ -223,11 +222,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const places = setPlaces(item.sets);
   const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
   const nextSetNumber = done.length + 1;
-  // Asked about the newest set only (ADR 157); answering or skipping it does what the last planned set does.
-  const canRate = loadDeviceFlag(RESERVE_STORAGE_KEY);
-  const [skippedReserve, setSkippedReserve] = useState<string | null>(null);
-  const newest = done[done.length - 1];
-  const rateSet = canRate && canEdit && onPlannedSetsDone && !timed && newest && !isTimedSet(newest) && newest.repsInReserve == null && skippedReserve !== newest.id ? newest : null;
+  // Only a workout in progress has the callback.
+  const canRate = !!onPlannedSetsDone && loadDeviceFlag(RESERVE_STORAGE_KEY);
   // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
   const firstSet = done.length ? done.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
@@ -278,14 +274,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // One tap saves the set (#167).
   const save = (set: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }, limit: number) => {
     revealAt.current = Date.now();
-    onAddSet(item.id, set);
-    if (!set.warmUp && done.length + 1 === limit && (!canRate || timed)) onPlannedSetsDone?.(item.id);
-  };
-  const answerReserve = (left: number | null) => {
-    if (!rateSet) return;
-    if (left === null) setSkippedReserve(rateSet.id);
-    else onUpdateSet(rateSet.id, { repsInReserve: left });
-    if (done.length === readyLimit) onPlannedSetsDone?.(item.id);
+    onAddSet(item.id, { ...set, ...(canRate && !timed && !set.warmUp && { repsInReserve: USUAL_RESERVE }) });
+    if (!set.warmUp && done.length + 1 === limit) onPlannedSetsDone?.(item.id);
   };
   // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
   const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
@@ -425,7 +415,6 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                 />
               ) : null}
-              {rateSet && !draft ? <ReserveQuestion onAnswer={answerReserve} /> : null}
               {askChain ? <ChainQuestion number={number} itemId={item.id} view={machine!} onDecide={decide} /> : null}
               {showChoices && !draft && !askChain ? (
                 <SetChoiceRow
