@@ -76,6 +76,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
     );
   };
 
+  const website = gyms.find((g) => g.id === value.gymId)?.website;
   const nearby = <Toggle pressed={position !== null} disabled={locating} onClick={locate}>{locating ? "Szukam…" : "W pobliżu"}</Toggle>;
 
   if (adding) {
@@ -102,6 +103,7 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
         {value.gymName && (
           <Toggle className="w-full mt-2" onClick={() => onPick({ gymId: null, gymName: "" })}>✕ Bez siłowni</Toggle>
         )}
+        {website && <a href={website} target="_blank" rel="noreferrer" className="flex min-h-11 items-center px-1.5 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Strona siłowni</a>}
       </div>
       <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
         {isOnline ? (

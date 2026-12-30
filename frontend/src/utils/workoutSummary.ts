@@ -2,6 +2,8 @@ import { formatNumber } from "./numberFormat";
 import { isPlanItemAdded } from "./planChecklist";
 import { plural } from "./plural";
 import { liftedKg } from "./liftedKg";
+import { effectiveSetup, homeGymId, isMachineExercise, machineRatios, ratioSessions, SAMPLE_NOISE, setupKey, sureFactor, type RatioResult } from "./machineRatio";
+import { estimate1RM } from "./strengthMetrics";
 import { beatsTime, longestSet, mainSets, repSets, timeText, timedSets, timeResult, workSets } from "./timedSets";
 import { formatRest } from "./restTimer";
 import { shownSet, type ShownSet } from "./sessionTimeline";
@@ -142,49 +144,52 @@ export function summaryCheer(totals: { sets: number; reps: number }, plan: PlanR
   return SUMMARY_CHEERS[(totals.sets + totals.reps) % SUMMARY_CHEERS.length] ?? null;
 }
 
+export interface ExerciseComparison {
+  /** A record by the rule of `workoutRecords`. */
+  record: boolean;
+}
+
+interface HistoryItem {
+  exerciseId: string;
+  gymMachineId?: string | null;
+  usualRatio?: boolean;
+  /** Without it the exercise counts as one without machines. */
+  exercise?: { equipment?: string | null };
+  sets: SummarySet[];
+}
 interface HistoryWorkout {
   id: string;
   status: string;
   workoutDate: string;
-  items: Array<{ exerciseId: string; sets: SummarySet[] }>;
+  gymId?: string | null;
+  items: HistoryItem[];
 }
 
-export interface ExerciseComparison {
-  /** Best set beats every earlier set of the exercise (weight, then reps). */
-  record: boolean;
+/** What places an exercise on a machine: the home gym and the gym of each machine of the user. */
+export interface RecordPlace {
+  home: string | null;
+  machineGym: Record<string, string>;
 }
+export const recordPlace = (defaultGymId: string | null, workouts: Parameters<typeof homeGymId>[1], machines: ReadonlyArray<{ id: string; gymId: string }>): RecordPlace => ({
+  home: homeGymId(defaultGymId, workouts),
+  machineGym: Object.fromEntries(machines.map((m) => [m.id, m.gymId])),
+});
+const NO_PLACE: RecordPlace = { home: null, machineGym: {} };
 
-/** Records and for the summary (#203), from finished workouts on the device (fixture `summaryRecords.json`). */
+/** Records of the workout just finished, for its summary (#203): the rule of `workoutRecords` (fixture `summaryRecords.json`). */
 export function summaryRecords(
   exercises: ExerciseSummary[],
-  workouts: HistoryWorkout[],
-  excludeWorkoutId: string,
+  workout: Omit<HistoryWorkout, "status">,
+  workouts: readonly HistoryWorkout[],
+  place: RecordPlace = NO_PLACE,
 ): Record<string, ExerciseComparison> {
-  const history = workouts
-    .filter((w) => w.status === "COMPLETED" && w.id !== excludeWorkoutId)
-    .sort((a, b) => new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime());
-  const result: Record<string, ExerciseComparison> = {};
-  for (const e of exercises) {
-    if (e.sets === 0 || e.bestWeight === null) continue;
-    if (e.bestSeconds !== undefined) {
-      const before = longestSet(history.flatMap((w) => w.items.filter((i) => i.exerciseId === e.exerciseId).flatMap((i) => i.sets)));
-      result[e.exerciseId] = { record: !!before && beatsTime({ seconds: e.bestSeconds, weight: e.bestWeight }, before) };
-      continue;
-    }
-    let best: { weight: number; reps: number } | null = null;
-    for (const w of history) {
-      for (const item of w.items) {
-        if (item.exerciseId !== e.exerciseId || item.sets.length === 0) continue;
-        for (const s of repSets(item.sets)) {
-          const weight = Number(s.weight) || 0;
-          if (!best || weight > best.weight || (weight === best.weight && s.repetitions > best.reps)) best = { weight, reps: s.repetitions };
-        }
-      }
-    }
-    const record = !!best && (e.bestWeight > best.weight || (e.bestWeight === best.weight && (e.bestReps ?? 0) > best.reps));
-    result[e.exerciseId] = { record };
-  }
-  return result;
+  const others = workouts.filter((w) => w.id !== workout.id);
+  const beaten = workoutRecords([...others, { ...workout, status: "COMPLETED" }], place).get(workout.id) ?? [];
+  return Object.fromEntries(
+    exercises
+      .filter((e) => e.sets > 0 && e.bestWeight !== null)
+      .map((e) => [e.exerciseId, { record: beaten.some((r) => r.exerciseId === e.exerciseId && (r.seconds !== undefined) === (e.bestSeconds !== undefined)) }]),
+  );
 }
 
 export interface WorkoutRecord {
@@ -209,49 +214,99 @@ export function recordsLine(records: readonly WorkoutRecord[], items: ReadonlyAr
   return `${n === 1 ? "Rekord" : `${n} ${plural(n, "rekord", "rekordy", "rekordów")}`}: ${names.join(", ")}`;
 }
 
+/** Earlier workouts on a machine before a result there can be a record, unless the exercise was first done on it (ADR 162). */
+const SETTLED_WORKOUTS = 3;
+
 /**
- * Records of each finished workout (ADR 093, #501): the exercises whose best set beat every earlier workout, by the rule
- * of `summaryRecords`, with that set, in workout order. Workouts without a record are left out.
+ * Records of each finished workout (ADR 093, #501): the exercises whose best set beat every earlier workout, with that
+ * set, in workout order. Workouts without a record are left out. The kilograms of two machines are not the same, so an
+ * exercise on machines beats the earlier results of the same machine, and none of another one that is clearly better
+ * after conversion (ADR 162).
  */
-export function workoutRecords(workouts: readonly HistoryWorkout[]): Map<string, WorkoutRecord[]> {
+export function workoutRecords(workouts: readonly HistoryWorkout[], place: RecordPlace = NO_PLACE): Map<string, WorkoutRecord[]> {
   type Best = { weight: number; reps: number; seconds?: number };
-  // Weights and times are two separate lists of bests, so one never beats the other (ADR 128).
-  const best = { reps: new Map<string, Best>(), time: new Map<string, Best>() };
+  /** One machine of an exercise: its best set, best estimated 1RM and earlier workouts. */
+  type Past = { best: Best; level: number; workouts: number };
   const beats = (a: Best, b: Best) =>
     a.seconds !== undefined && b.seconds !== undefined ? beatsTime({ seconds: a.seconds, weight: a.weight }, { seconds: b.seconds, weight: b.weight }) : a.weight > b.weight || (a.weight === b.weight && a.reps > b.reps);
-  const records = new Map<string, WorkoutRecord[]>();
   const done = workouts.filter((w) => w.status === "COMPLETED").sort((a, b) => Date.parse(a.workoutDate) - Date.parse(b.workoutDate));
+
+  // Counted only for an exercise done on 2+ machines, once.
+  const ratioCache = new Map<string, RatioResult | null>();
+  const ratiosOf = (exerciseId: string) => {
+    if (!ratioCache.has(exerciseId)) {
+      const sessions = ratioSessions(done, exerciseId, place.home, place.machineGym);
+      ratioCache.set(exerciseId, new Set(sessions.map((s) => s.setup)).size < 2 ? null : machineRatios(sessions, sessions.at(-1)!.date));
+    }
+    return ratioCache.get(exerciseId)!;
+  };
+  const placeOf = (w: HistoryWorkout, item: HistoryItem, timed: boolean) => {
+    const ratios = !timed && isMachineExercise(item.exercise?.equipment) ? ratiosOf(item.exerciseId) : null;
+    return ratios ? effectiveSetup(setupKey(item, w.gymId, place.home, place.machineGym), item.usualRatio === true, ratios) : "all";
+  };
+  /** Another machine has a result clearly better than this one, by factors that are sure. */
+  const betterElsewhere = (setup: string, level: number, past: Map<string, Past>, ratios: RatioResult | null) => {
+    const here = ratios && sureFactor(setup, ratios);
+    if (!here) return false;
+    return [...past].some(([key, p]) => {
+      const there = key === setup ? null : sureFactor(key, ratios);
+      return !!there && p.level * there.factor > level * here.factor * (1 + Math.hypot(here.margin, there.margin, SAMPLE_NOISE));
+    });
+  };
+
+  // Weights and times are two separate lists of bests, so one never beats the other (ADR 128).
+  const history = { reps: new Map<string, Map<string, Past>>(), time: new Map<string, Map<string, Past>>() };
+  const records = new Map<string, WorkoutRecord[]>();
   for (const w of done) {
     const beaten: WorkoutRecord[] = [];
     for (const kind of ["reps", "time"] as const) {
-      const today = new Map<string, Best>();
-      for (const item of w.items)
-        for (const s of kind === "time" ? timedSets(item.sets) : repSets(item.sets)) {
-          const set = kind === "time" ? { ...timeResult(s), reps: 0 } : { weight: Number(s.weight) || 0, reps: s.repetitions };
-          const top = today.get(item.exerciseId);
-          if (!top || beats(set, top)) today.set(item.exerciseId, set);
+      const timed = kind === "time";
+      const today = new Map<string, Map<string, Past>>();
+      for (const item of w.items) {
+        const sets = timed ? timedSets(item.sets) : repSets(item.sets);
+        if (sets.length === 0) continue;
+        const setups = today.get(item.exerciseId) ?? new Map<string, Past>();
+        today.set(item.exerciseId, setups);
+        const setup = placeOf(w, item, timed);
+        for (const s of sets) {
+          const set = timed ? { ...timeResult(s), reps: 0 } : { weight: Number(s.weight) || 0, reps: s.repetitions };
+          const level = timed ? 0 : estimate1RM(set.weight, set.reps);
+          const top = setups.get(setup);
+          setups.set(setup, { best: !top || beats(set, top.best) ? set : top.best, level: Math.max(level, top?.level ?? 0), workouts: 1 });
         }
-      for (const [id, set] of today) {
-        const before = best[kind].get(id);
-        if (before && beats(set, before)) beaten.push({ exerciseId: id, ...set });
-        if (!before || beats(set, before)) best[kind].set(id, set);
+      }
+      for (const [exerciseId, setups] of today) {
+        const past = history[kind].get(exerciseId) ?? new Map<string, Past>();
+        const first = past.keys().next().value;
+        const won = [...setups].filter(([setup, t]) => {
+          const before = past.get(setup);
+          if (!before || !beats(t.best, before.best) || (setup !== first && before.workouts < SETTLED_WORKOUTS)) return false;
+          return !betterElsewhere(setup, t.level, past, setup === "all" ? null : ratiosOf(exerciseId));
+        });
+        if (won.length > 0) beaten.push({ exerciseId, ...won[0]![1].best });
+        for (const [setup, t] of setups) {
+          const before = past.get(setup);
+          past.set(setup, before ? { best: beats(t.best, before.best) ? t.best : before.best, level: Math.max(t.level, before.level), workouts: before.workouts + 1 } : t);
+        }
+        history[kind].set(exerciseId, past);
       }
     }
-    const place = (r: WorkoutRecord) => w.items.findIndex((i) => i.exerciseId === r.exerciseId);
-    if (beaten.length > 0) records.set(w.id, beaten.sort((a, b) => place(a) - place(b)));
+    const order = (r: WorkoutRecord) => w.items.findIndex((i) => i.exerciseId === r.exerciseId);
+    if (beaten.length > 0) records.set(w.id, beaten.sort((a, b) => order(a) - order(b)));
   }
   return records;
 }
 
 /**
  * The place of the set that is a record in a workout still in progress, or -1 (#613): the exercise's best set so far, when
- * it beats every finished workout by the rule of `workoutRecords` (fixture `recordSet.json`). Only one set carries it.
+ * it is a record by the rule of `workoutRecords` (fixture `recordSet.json`). Only one set carries it.
  */
-export function recordSetIndex(exerciseId: string, sets: readonly SummarySet[], workouts: readonly HistoryWorkout[]): number {
+export function recordSetIndex(item: HistoryItem, workout: Pick<HistoryWorkout, "id" | "workoutDate" | "gymId">, workouts: readonly HistoryWorkout[], place: RecordPlace = NO_PLACE): number {
+  const { sets } = item;
   if (sets.length === 0) return -1;
-  const now = { id: "", status: "COMPLETED", workoutDate: "9999-12-31T00:00:00Z", items: [{ exerciseId, sets: [...sets] }] };
-  const earlier = workouts.filter((w) => w.items.some((i) => i.exerciseId === exerciseId));
-  const record = workoutRecords([...earlier, now]).get("")?.[0];
+  const now = { ...workout, status: "COMPLETED", items: [item] };
+  const earlier = workouts.filter((w) => w.id !== workout.id && w.items.some((i) => i.exerciseId === item.exerciseId));
+  const record = workoutRecords([...earlier, now], place).get(workout.id)?.[0];
   if (!record) return -1;
   const { seconds } = record;
   if (seconds !== undefined) return sets.findIndex((s) => !s.warmUp && s.durationSeconds === seconds && (Number(s.weight) || 0) === record.weight);

@@ -1,3 +1,4 @@
+import { recordPlace } from "@/domain/workoutSummary";
 import { getProfile, listGyms, listMachines } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { gymNamesById } from "@/domain/gymSearch";
@@ -27,3 +28,5 @@ export function readMachineContext(db: Db, workout: Workout, workouts: Workout[]
   });
 }
 
+/** Home gym and machines from the database, for the records of exercises on machines (ADR 162). */
+export const readRecordPlace = (db: Db, workouts: Workout[]) => recordPlace(getProfile(db)?.defaultGymId ?? null, workouts, listMachines(db));

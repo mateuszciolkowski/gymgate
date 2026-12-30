@@ -23,7 +23,6 @@ import { SetEditor } from "./SetEditor";
 import { HIT_SLOP_Y } from "@/ui/touch";
 import { SwipeToDelete } from "./SwipeToDelete";
 import { SetRow } from "./SetRow";
-import { recordSetIndex } from "@/domain/workoutSummary";
 import { Enter } from "@/ui/motion";
 import { useStill } from "@/ui/still";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
@@ -56,8 +55,8 @@ export interface ItemCardProps {
   onSetTimed?: (exerciseId: string, timed: boolean) => void;
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
-  /** Earlier workouts, given only while this one is in progress: the set that beats them all is marked "Rekord" (#613). */
-  finished?: Parameters<typeof recordSetIndex>[2];
+  /** Given only while the workout is in progress: the place of the set marked "Rekord" (#613). */
+  recordOf?: (item: WorkoutItem) => number;
   /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
   bodyKg?: number | null;
   onToggle: (itemId: string) => void;
@@ -125,7 +124,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   bestTime,
   onSetTimed,
   history,
-  finished,
+  recordOf,
   bodyKg = null,
   onToggle,
   onAddSet,
@@ -211,7 +210,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   }
   const reduced = useStill();
   const removed = list.gone && !setIds.includes(list.gone.set.id) ? list.gone : null;
-  const recordAt = useMemo(() => (finished && isExpanded ? recordSetIndex(item.exerciseId, item.sets, finished) : -1), [finished, isExpanded, item.exerciseId, item.sets]);
+  const recordAt = useMemo(() => (recordOf && isExpanded ? recordOf(item) : -1), [recordOf, isExpanded, item]);
   const root = useRef<ViewHandle>(null);
   useEffect(() => {
     if (isExpanded && root.current) onExpanded?.(item.id, root.current);
@@ -416,7 +415,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                 />
               ) : null}
-              {askChain ? <ChainQuestion number={number} itemId={item.id} view={machine!} onDecide={decide} /> : null}
+              {askChain ? <ChainQuestion number={number} itemId={item.id} chain={machine!.chain!} onDecide={decide} /> : null}
               {showChoices && !draft && !askChain ? (
                 <SetChoiceRow
                   setNumber={nextSetNumber}

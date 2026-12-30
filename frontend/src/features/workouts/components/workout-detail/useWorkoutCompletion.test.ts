@@ -16,7 +16,7 @@ const workout = (ids: [string, string]) =>
 describe("useWorkoutCompletion", () => {
   it("'Usuń puste i zakończ': the summary has no empty exercises, also when a sync replaced the temporary ids meanwhile", async () => {
     const deleteExercise = vi.fn().mockResolvedValue(undefined);
-    const params = { workoutId: "w1", elapsed: 60, workouts: [], pendingSetDelete: null, flushPendingSetDelete: vi.fn(), completeWorkout: vi.fn().mockResolvedValue(undefined), reopenWorkout: vi.fn(), deleteExercise, onBack: vi.fn() };
+    const params = { place: { home: null, machineGym: {} }, elapsed: 60, workouts: [], pendingSetDelete: null, flushPendingSetDelete: vi.fn(), completeWorkout: vi.fn().mockResolvedValue(undefined), reopenWorkout: vi.fn(), deleteExercise, onBack: vi.fn() };
     const { result, rerender } = renderHook((w: Workout) => useWorkoutCompletion({ ...params, workout: w }), { initialProps: workout(["temp_1", "temp_2"]) });
     await act(() => result.current.handleCompleteWorkout());
     expect(result.current.emptyExercises).toEqual([{ id: "temp_2", name: "Plank" }]);
@@ -27,7 +27,7 @@ describe("useWorkoutCompletion", () => {
   });
 
   const setup = (over: object = {}) => {
-    const params = { workoutId: "w1", elapsed: 60, workouts: [], pendingSetDelete: null, flushPendingSetDelete: vi.fn(), completeWorkout: vi.fn().mockResolvedValue(undefined), reopenWorkout: vi.fn().mockResolvedValue(undefined), deleteExercise: vi.fn(), onBack: vi.fn() };
+    const params = { place: { home: null, machineGym: {} }, elapsed: 60, workouts: [], pendingSetDelete: null, flushPendingSetDelete: vi.fn(), completeWorkout: vi.fn().mockResolvedValue(undefined), reopenWorkout: vi.fn().mockResolvedValue(undefined), deleteExercise: vi.fn(), onBack: vi.fn() };
     const full = workout(["a", "b"]);
     const done = { ...full, items: full.items.slice(0, 1) };
     return { ...params, ...renderHook(() => useWorkoutCompletion({ ...params, workout: done, ...over })) };

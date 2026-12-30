@@ -1,7 +1,7 @@
 import { Button, Modal } from "@/components/ui";
 import type { MachineDecision } from "@/utils/readySet";
 import { useSetItemMachine } from "./machineContext";
-import type { ItemMachineView } from "@/utils/machineSetups";
+import type { ChainMachine, ItemMachineView } from "@/utils/machineSetups";
 import { settableWeight, weightText, type WeightUnit } from "@/utils/weightUnit";
 import { loadWeightStep } from "@/utils/progressionStore";
 
@@ -73,16 +73,16 @@ export function MachineDialog({
 }
 
 /** "Ta sama maszyna?" in place of the set buttons, the first time at another branch of a chain (ADR 155). */
-export function ChainQuestion({ itemId, view, onDecide }: { itemId: string; view: ItemMachineView; onDecide: (decision: "usual" | "self") => void }) {
+export function ChainQuestion({ itemId, chain, onDecide }: { itemId: string; chain: ChainMachine; onDecide: (decision: "usual" | "self") => void }) {
   const setMachine = useSetItemMachine(itemId);
   const same = () => {
-    setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });
+    setMachine(chain.same);
     onDecide("usual");
   };
   return (
     <div data-testid={`workout-item-chain-${itemId}`} className="mt-3 rounded-xl p-4" style={{ background: "var(--gg-surface2)" }}>
       <h4 className="m-0 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Ta sama maszyna?</h4>
-      <p className="m-0 mt-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{view.chain}: ostatnio {weightText(view.referenceWeight ?? 0, "kg")}</p>
+      <p className="m-0 mt-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{chain.from}: ostatnio {weightText(chain.weight, "kg")}</p>
       <div className="mt-3 grid grid-cols-2 gap-2.5">
         <Button size="lg" onClick={same}>Tak</Button>
         <Button size="lg" variant="secondary" onClick={() => onDecide("self")}>Nie, inna</Button>

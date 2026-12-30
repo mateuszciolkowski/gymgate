@@ -3,7 +3,7 @@ import { db } from "../../config/txContext.js";
 
 /** Row shape of both clients (REST and sync pull). `osmId` stays on the server. */
 export const gymSelect = {
-  id: true, name: true, street: true, city: true, latitude: true, longitude: true,
+  id: true, name: true, street: true, city: true, latitude: true, longitude: true, website: true,
   creatorUserId: true, createdAt: true, updatedAt: true,
 } as const;
 

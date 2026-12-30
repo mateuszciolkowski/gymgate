@@ -57,6 +57,15 @@ describe("gyms", () => {
     expect((await del(user, `/api/gyms/${own.id}`)).status).toBe(204);
   });
 
+  it("a shared gym has its place on the map and its page; the page must be a web address (ADR 164)", async () => {
+    const place = { latitude: 54.35, longitude: 18.65, website: "https://sila.pl" };
+    const made = (await post(admin, "/api/gyms", { name: "Siła", street: "Długa 5", city: "Gdańsk", isGlobal: true, ...place })).body.data;
+    expect((await get(user, "/api/gyms")).body.data.find((g: { id: string }) => g.id === made.id)).toMatchObject(place);
+    expect((await patch(admin, `/api/gyms/${made.id}`, { website: "", latitude: null, longitude: null })).body.data).toMatchObject({ website: null, latitude: null, longitude: null });
+    for (const website of ["javascript:alert(1)", "sila"]) expect((await patch(admin, `/api/gyms/${made.id}`, { website })).status).toBe(400);
+    expect((await patch(admin, `/api/gyms/${made.id}`, { latitude: 91 })).status).toBe(400);
+  });
+
   it("a retried create with the same id gives one gym; a foreign id is refused", async () => {
     const id = uuid();
     expect((await post(user, "/api/gyms", { id, name: "Raz" })).status).toBe(201);

@@ -149,6 +149,7 @@ components:
         city: { type: string, nullable: true }
         latitude: { type: number, nullable: true }
         longitude: { type: number, nullable: true }
+        website: { type: string, nullable: true, description: "Strona siłowni" }
         creatorUserId: { type: string, format: uuid, nullable: true }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -987,6 +988,9 @@ paths:
                 name: { type: string, maxLength: 200 }
                 street: { type: string, maxLength: 200, nullable: true }
                 city: { type: string, maxLength: 100, nullable: true }
+                latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+                longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+                website: { type: string, maxLength: 500, nullable: true, description: "Strona siłowni, http(s)" }
                 isGlobal: { type: boolean, description: "Widoczna dla wszystkich; tylko admin" }
       responses:
         "201":
@@ -1019,6 +1023,9 @@ paths:
                 name: { type: string, maxLength: 200 }
                 street: { type: string, maxLength: 200, nullable: true }
                 city: { type: string, maxLength: 100, nullable: true }
+                latitude: { type: number, minimum: -90, maximum: 90, nullable: true }
+                longitude: { type: number, minimum: -180, maximum: 180, nullable: true }
+                website: { type: string, maxLength: 500, nullable: true, description: "Strona siłowni, http(s)" }
       responses:
         "200":
           description: Zaktualizowana siłownia

@@ -5,6 +5,8 @@
  *   npx tsx scripts/gyms-osm.ts <cache-dir>
  *
  * The cache directory keeps the raw download and every geocoder answer, so an interrupted run continues.
+ * The clubs of the big chains come from prisma/data/chain-clubs.json, read from the chains' own public pages (ADR 163),
+ * and the names of every chain are written one way.
  * Data © OpenStreetMap contributors (ODbL). Nominatim allows at most one request per second, one at a time.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -88,6 +90,112 @@ export function withAddress(gym: GymSeed, a: Record<string, string>): GymSeed {
   };
 }
 
+// ---- chains (ADR 163) --------------------------------------------------------------------
+
+/** One club from the chain's own list. */
+export interface ChainClub {
+  brand: string;
+  /** Mall or district, when the page names one that the street and city do not say. */
+  place: string | null;
+  street: string;
+  city: string;
+  latitude: number;
+  longitude: number;
+  url: string;
+}
+
+/** The one spelling of each chain and how its name begins on the map. Clients know the same chains (`gymSearch.json`). */
+export const CHAINS: Array<[name: string, begins: RegExp]> = [
+  ["Zdrofit", /^zdrofit\b/i],
+  ["Xtreme Fitness Gyms", /^x-?treme ?fitness( gyms?)?\b/i],
+  ["Well Fitness", /^well ?fitt?ness\b/i],
+  ["Just GYM", /^just ?gym\b/i],
+  ["CityFit", /^city ?fit\b/i],
+  ["36 Minut", /^36 ?min(ut)?\b/i],
+  ["Calypso", /^calypso\b/i],
+  ["RMG GYM", /^rmg ?gym\b/i],
+  ["Fabryka Formy", /^fabryka formy\b/i],
+  ["McFit", /^mc ?fit\b/i],
+  ["Smart Gym", /^smart ?gym\b/i],
+  ["Energy Fitness", /^energy fitness\b/i],
+  ["Best Gym", /^best ?gym\b/i],
+  ["FitFabric", /^fit ?fabric\b/i],
+  ["Endorfina Platinium", /^endorfina platinium\b/i],
+  ["Fit Style Zone", /^fit style zone\b/i],
+  ["Fitness For Life", /^fitness for life\b/i],
+  ["Funfit II", /^funfit ii\b/i],
+  ["Mrs. Sporty", /^mrs\.? ?sporty\b/i],
+  ["Cube Fitness", /^cube fitness\b/i],
+  ["Gym For You", /^gym ?for ?you\b/i],
+  ["Gym No. 1", /^gym no\. ?1\b/i],
+  ["GymCity", /^gym ?city\b/i],
+  ["EMS FitFactory", /^ems fit ?factory\b/i],
+];
+/** Chains whose clubs were taken over: a club of the new chain at the same address is the same gym under a new name. */
+const TAKEN_OVER = /^(fabryka formy|saturn|s4 |fitness for life|total fitness?|my fitness place|smart ?gym|well fittness)/i;
+const LEADING = /^(siłownia|klub fitness|fitness klub|fitness club)\s+/i;
+const FILLER = /^((fitness|gyms?|clubs?|klub|i|&|siłownia|24h?(\/7)?|sp\. z o\.o\.|sp\. k\.)(\s+|$)|[\s,.&/–-]+)+/i;
+
+const chainOf = (name: string) => CHAINS.find(([, begins]) => begins.test(name.replace(LEADING, "")));
+
+/** "Klub Fitness Zdrofit Kraków - Arkadia" in Kraków -> "Zdrofit Arkadia"; other names stay as they are. */
+export function chainName(name: string, city: string | null): string {
+  const chain = chainOf(name);
+  if (!chain) return name;
+  let rest = name.replace(LEADING, "").replace(chain[1], "");
+  if (city) rest = rest.replace(new RegExp(`(^|[\\s,(-])${city.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=$|[\\s,)-])`, "i"), " ");
+  rest = rest.replace(FILLER, "").replace(FILLER, "").replace(/[()]/g, "").replace(/\s*-?\s*siłownia 24h?.*$/i, "").replace(/[\s,-]+$/, "").replace(/\s+/g, " ").trim();
+  return rest ? `${chain[0]} ${rest}` : chain[0];
+}
+
+const metres = (a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }) =>
+  111_320 * Math.hypot(a.latitude - b.latitude, (a.longitude - b.longitude) * Math.cos((a.latitude * Math.PI) / 180));
+const streetWords = (street: string | null) => (street ?? "").toLowerCase().split(/[^\p{L}\d]+/u).filter((w) => w.length > 2 || /\d/.test(w));
+
+/**
+ * Puts the chains' own clubs over the map's rows. A club already on the map keeps its `osmId`, so workouts linked to it
+ * stay linked: the same chain up to 250 m away (400 m on the same street), or a taken-over club up to 80 m away.
+ * The rest are added under a key made from their page ("chain/zdrofit.pl/...").
+ */
+export function withClubs(gyms: GymSeed[], clubs: ChainClub[]): GymSeed[] {
+  const pairs = clubs
+    .flatMap((club) =>
+      gyms.flatMap((gym) => {
+        const far = metres(gym, club);
+        if (far > 400) return [];
+        const chain = chainOf(gym.name)?.[0];
+        const street = streetWords(club.street).some((w) => w.length > 3 && streetWords(gym.street).includes(w));
+        const same = chain === club.brand ? far <= 250 || street : TAKEN_OVER.test(gym.name) && far <= 80;
+        return same ? [{ club, gym, far: chain === club.brand ? far : far + 400 }] : [];
+      }),
+    )
+    .sort((a, b) => a.far - b.far);
+  const gymOf = new Map<ChainClub, GymSeed>();
+  const taken = new Set<GymSeed>();
+  for (const { club, gym } of pairs) {
+    if (gymOf.has(club) || taken.has(gym)) continue;
+    gymOf.set(club, gym);
+    taken.add(gym);
+  }
+  const fromClubs = clubs.map((club): GymSeed => ({
+    osmId: gymOf.get(club)?.osmId ?? `chain/${club.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}`,
+    name: club.place ? `${club.brand} ${club.place}` : club.brand,
+    street: club.street,
+    city: club.city,
+    latitude: club.latitude,
+    longitude: club.longitude,
+  }));
+  return [...gyms.filter((g) => !taken.has(g)), ...fromClubs].sort((a, b) => a.osmId.localeCompare(b.osmId));
+}
+
+/** Clubs of one chain with the same name in one city get their street too, because a workout shows only the name. */
+export function tellApart(gyms: GymSeed[]): GymSeed[] {
+  const key = (g: GymSeed) => `${g.name}|${g.city}`;
+  const count = new Map<string, number>();
+  for (const g of gyms) count.set(key(g), (count.get(key(g)) ?? 0) + 1);
+  return gyms.map((g) => (chainOf(g.name) && g.street && count.get(key(g))! > 1 ? { ...g, name: `${g.name}, ${g.street}` } : g));
+}
+
 // ---- network -----------------------------------------------------------------------------
 
 const HEADERS = { "User-Agent": "gym-list-import/1.0" };
@@ -130,18 +238,24 @@ async function main(): Promise<void> {
   if (!cacheDir) throw new Error("Usage: tsx scripts/gyms-osm.ts <cache-dir>");
   mkdirSync(cacheDir, { recursive: true });
   const gyms = dedupe((await download(cacheDir)).map(toSeed).filter((g) => g !== null));
+  const data = path.join(path.dirname(fileURLToPath(import.meta.url)), "../prisma/data");
+  const target = path.join(data, "gyms-pl.json");
   const missing = gyms.filter((g) => !g.street || !g.city).length;
   console.log(`${gyms.length} gyms, ${missing} without a full address`);
+  // A gym that has not moved keeps the address found last time, so the public server is asked only about new ones.
+  const before = new Map((JSON.parse(readFileSync(target, "utf8")) as GymSeed[]).map((g) => [g.osmId, g]));
   const out: GymSeed[] = [];
   for (const gym of gyms) {
-    out.push(gym.street && gym.city ? gym : withAddress(gym, await reverse(gym, cacheDir)));
+    const old = before.get(gym.osmId);
+    const known = old && old.latitude === gym.latitude && old.longitude === gym.longitude ? { ...gym, street: gym.street ?? old.street, city: gym.city ?? old.city } : gym;
+    out.push(known.street && known.city ? known : withAddress(known, await reverse(known, cacheDir)));
     if (out.length % 100 === 0) console.log(`${out.length}/${gyms.length}`);
   }
-  const target = path.join(path.dirname(fileURLToPath(import.meta.url)), "../prisma/data/gyms-pl.json");
-  mkdirSync(path.dirname(target), { recursive: true });
+  const clubs = JSON.parse(readFileSync(path.join(data, "chain-clubs.json"), "utf8")) as ChainClub[];
+  const list = tellApart(withClubs(out, clubs).map((g) => ({ ...g, name: chainName(g.name, g.city) })));
   // One gym per line: a later update gives a readable diff.
-  writeFileSync(target, `[\n${out.map((g) => JSON.stringify(g)).join(",\n")}\n]\n`);
-  console.log(`saved ${out.length}, without city: ${out.filter((g) => !g.city).length}, without street: ${out.filter((g) => !g.street).length}`);
+  writeFileSync(target, `[\n${list.map((g) => JSON.stringify(g)).join(",\n")}\n]\n`);
+  console.log(`saved ${list.length}, without city: ${list.filter((g) => !g.city).length}, without street: ${list.filter((g) => !g.street).length}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

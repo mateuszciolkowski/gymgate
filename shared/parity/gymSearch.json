@@ -1,43 +1,247 @@
 {
   "description": "#249. searchGyms(gyms, query, firstIds): empty query = only the gyms of firstIds (default gym, then recent ones), in that order, no duplicates, unknown ids skipped. Otherwise every typed word must occur in name, street or city (case and Polish diacritics ignored); names starting with the whole query come first, then by name, then by city and street; at most 30. gymAddress(gym): street and city, joined with a comma.",
   "gyms": [
-    { "id": "1", "name": "Zdrofit Mokotów", "street": "Wołoska 12", "city": "Warszawa" },
-    { "id": "2", "name": "Zdrofit", "street": "Długa 3", "city": "Gdańsk" },
-    { "id": "3", "name": "Siłownia Żelazna", "street": "Żelazna 8", "city": "Łódź" },
-    { "id": "4", "name": "Strefa Zdrofit", "street": null, "city": "Warszawa" },
-    { "id": "5", "name": "Just Gym", "street": "Kredowa", "city": "Kielce" },
-    { "id": "6", "name": "Garaż", "street": null, "city": null }
+    {
+      "id": "1",
+      "name": "Zdrofit Mokotów",
+      "street": "Wołoska 12",
+      "city": "Warszawa"
+    },
+    {
+      "id": "2",
+      "name": "Zdrofit",
+      "street": "Długa 3",
+      "city": "Gdańsk"
+    },
+    {
+      "id": "3",
+      "name": "Siłownia Żelazna",
+      "street": "Żelazna 8",
+      "city": "Łódź"
+    },
+    {
+      "id": "4",
+      "name": "Strefa Zdrofit",
+      "street": null,
+      "city": "Warszawa"
+    },
+    {
+      "id": "5",
+      "name": "Just Gym",
+      "street": "Kredowa",
+      "city": "Kielce"
+    },
+    {
+      "id": "6",
+      "name": "Garaż",
+      "street": null,
+      "city": null
+    }
   ],
   "search": [
-    { "name": "empty query: default, then recent", "query": "  ", "firstIds": ["5", "2", "5", "gone"], "expected": ["5", "2"] },
-    { "name": "empty query, nothing chosen before", "query": "", "firstIds": [], "expected": [] },
-    { "name": "name prefix before a match inside", "query": "zdrofit", "firstIds": [], "expected": ["2", "1", "4"] },
-    { "name": "words from name and city, any order", "query": "warszawa zdro", "firstIds": [], "expected": ["4", "1"] },
-    { "name": "street", "query": "dluga", "firstIds": [], "expected": ["2"] },
-    { "name": "no diacritics typed", "query": "lodz silownia", "firstIds": [], "expected": ["3"] },
-    { "name": "diacritics and case typed", "query": "ŁÓDŹ", "firstIds": [], "expected": ["3"] },
-    { "name": "gym without an address", "query": "garaz", "firstIds": [], "expected": ["6"] },
-    { "name": "one word without a match", "query": "zdrofit krakow", "firstIds": [], "expected": [] }
+    {
+      "name": "empty query: default, then recent",
+      "query": "  ",
+      "firstIds": [
+        "5",
+        "2",
+        "5",
+        "gone"
+      ],
+      "expected": [
+        "5",
+        "2"
+      ]
+    },
+    {
+      "name": "empty query, nothing chosen before",
+      "query": "",
+      "firstIds": [],
+      "expected": []
+    },
+    {
+      "name": "name prefix before a match inside",
+      "query": "zdrofit",
+      "firstIds": [],
+      "expected": [
+        "2",
+        "1",
+        "4"
+      ]
+    },
+    {
+      "name": "words from name and city, any order",
+      "query": "warszawa zdro",
+      "firstIds": [],
+      "expected": [
+        "4",
+        "1"
+      ]
+    },
+    {
+      "name": "street",
+      "query": "dluga",
+      "firstIds": [],
+      "expected": [
+        "2"
+      ]
+    },
+    {
+      "name": "no diacritics typed",
+      "query": "lodz silownia",
+      "firstIds": [],
+      "expected": [
+        "3"
+      ]
+    },
+    {
+      "name": "diacritics and case typed",
+      "query": "ŁÓDŹ",
+      "firstIds": [],
+      "expected": [
+        "3"
+      ]
+    },
+    {
+      "name": "gym without an address",
+      "query": "garaz",
+      "firstIds": [],
+      "expected": [
+        "6"
+      ]
+    },
+    {
+      "name": "one word without a match",
+      "query": "zdrofit krakow",
+      "firstIds": [],
+      "expected": []
+    }
   ],
   "address": [
-    { "name": "both", "gym": { "street": "Długa 3", "city": "Gdańsk" }, "expected": "Długa 3, Gdańsk" },
-    { "name": "city only", "gym": { "street": null, "city": "Gdańsk" }, "expected": "Gdańsk" },
-    { "name": "none", "gym": { "street": null, "city": null }, "expected": "" }
+    {
+      "name": "both",
+      "gym": {
+        "street": "Długa 3",
+        "city": "Gdańsk"
+      },
+      "expected": "Długa 3, Gdańsk"
+    },
+    {
+      "name": "city only",
+      "gym": {
+        "street": null,
+        "city": "Gdańsk"
+      },
+      "expected": "Gdańsk"
+    },
+    {
+      "name": "none",
+      "gym": {
+        "street": null,
+        "city": null
+      },
+      "expected": ""
+    }
   ],
-  "names": { "_doc": "ADR 155: gymNamesById. Only gyms that share a name get the street, else the city.", "gyms": [
-    { "id": "1", "name": "Just Gym", "street": "Piotrkowska 3", "city": "Łódź" },
-    { "id": "2", "name": "Just GYM", "street": null, "city": "Kielce" },
-    { "id": "3", "name": "Garaż", "street": "Długa 3", "city": "Gdańsk" }
-  ], "expected": { "1": "Just Gym, Piotrkowska 3", "2": "Just GYM, Kielce", "3": "Garaż" } },
+  "names": {
+    "_doc": "ADR 155: gymNamesById. Only gyms that share a name get the street, else the city.",
+    "gyms": [
+      {
+        "id": "1",
+        "name": "Just Gym",
+        "street": "Piotrkowska 3",
+        "city": "Łódź"
+      },
+      {
+        "id": "2",
+        "name": "Just GYM",
+        "street": null,
+        "city": "Kielce"
+      },
+      {
+        "id": "3",
+        "name": "Garaż",
+        "street": "Długa 3",
+        "city": "Gdańsk"
+      }
+    ],
+    "expected": {
+      "1": "Just Gym, Piotrkowska 3",
+      "2": "Just GYM, Kielce",
+      "3": "Garaż"
+    }
+  },
   "sameChain": [
-    ["Just Gym", "JUST GYM", true],
-    ["Just Gym, Piotrkowska 3", "Just Gym Rewolucji", true],
-    ["Xtreme Fitness Gyms", "XTreme Fitness Radomsko", true],
-    ["City Fit", "CityFit Blue", true],
-    ["Tytan", "Tytan", true],
-    ["Just Gym", "Just Fit", false],
-    ["Zdrofit", "Well Fitness", false],
-    ["Siłownia", "Siłownia", false],
-    ["Zdrofit", null, false]
+    [
+      "Just Gym",
+      "JUST GYM",
+      true
+    ],
+    [
+      "Just Gym, Piotrkowska 3",
+      "Just Gym Rewolucji",
+      true
+    ],
+    [
+      "Xtreme Fitness Gyms",
+      "XTreme Fitness Radomsko",
+      true
+    ],
+    [
+      "City Fit",
+      "CityFit Blue",
+      true
+    ],
+    [
+      "Tytan",
+      "Tytan",
+      true
+    ],
+    [
+      "Just Gym",
+      "Just Fit",
+      false
+    ],
+    [
+      "Zdrofit",
+      "Well Fitness",
+      false
+    ],
+    [
+      "Siłownia",
+      "Siłownia",
+      false
+    ],
+    [
+      "Zdrofit",
+      null,
+      false
+    ]
+  ],
+  "chains": [
+    "Zdrofit",
+    "Xtreme Fitness Gyms",
+    "Well Fitness",
+    "Just GYM",
+    "CityFit",
+    "36 Minut",
+    "Calypso",
+    "RMG GYM",
+    "Fabryka Formy",
+    "McFit",
+    "Smart Gym",
+    "Energy Fitness",
+    "Best Gym",
+    "FitFabric",
+    "Endorfina Platinium",
+    "Fit Style Zone",
+    "Fitness For Life",
+    "Funfit II",
+    "Mrs. Sporty",
+    "Cube Fitness",
+    "Gym For You",
+    "Gym No. 1",
+    "GymCity",
+    "EMS FitFactory"
   ]
 }

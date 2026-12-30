@@ -6,6 +6,7 @@ import { computeWorkoutSummary, planResult, summaryRecords, type WorkoutSummary 
 import { useAction, useDb } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { showToast, successHaptic } from "@/ui";
+import { readRecordPlace } from "./machineContext";
 import { prepareCompletion, type PendingDelete } from "./useUndoableSetDelete";
 
 interface Params {
@@ -38,7 +39,8 @@ export function useWorkoutCompletion({ id, workout, items, plan, pendingDelete, 
     try {
       const elapsed = computeWorkoutElapsed(workout, Date.now() + getClockOffset(db)).elapsed;
       const finished = computeWorkoutSummary(summaryItems, elapsed);
-      finished.comparisons = summaryRecords(finished.exercises, listWorkouts(db, { status: "COMPLETED" }), id);
+      const done = listWorkouts(db, { status: "COMPLETED" });
+      finished.comparisons = summaryRecords(finished.exercises, { ...workout, items: summaryItems }, done, readRecordPlace(db, done));
       finished.plan = planResult(plan, summaryItems);
       act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();

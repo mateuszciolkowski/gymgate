@@ -572,3 +572,9 @@ Format: numer, data, decyzja, powód, skutek.
 **D-210 (2026-12-30) Zdjęcie treningu z każdą serią (ADR 160).** Oba klienty rysują to samo: podniesione kilogramy z rysunkiem, czas, liczbę serii i wszystkie serie z ciężarami. Okno pokazuje podgląd przed wysłaniem, zdjęcie jest nad linkiem. Wspólny opis: `shareCard.json`.
 
 **D-211 (2026-12-30) Przy oszczędzaniu energii bez animacji (ADR 161).** Apka czyta tryb z systemu przez `expo-battery` (wymaga nowego builda), PWA rozpoznaje go po liczbie klatek na sekundę. Lżejsze krzywe i brak rozmycia dotyczą tylko PWA, bo w apce animacje i tak idą poza wątkiem JS.
+
+**D-212 (2026-12-30) Rekord na maszynie osobno i przez ustalony przelicznik (ADR 162).** W ćwiczeniu na maszynach wynik bije wcześniejsze z tej samej maszyny; na innej maszynie dopiero po 3 treningach na niej, a przy pewnym przeliczniku także wtedy, gdy żadna inna nie ma wyraźnie lepszego wyniku. Oba klienty i publiczna strona tak samo. Wspólny opis: `workoutRecords.json`.
+
+**D-213 (2026-12-30) Maszyna z innego oddziału sieci (ADR 163).** „Ta sama maszyna?” pyta też o maszynę z nazwą i działa, gdy zwykła siłownia jest z innej sieci; „Tak” ustawia dokładnie tę maszynę. „Na której maszynie?” pokazuje maszyny z innych oddziałów. Oba klienty tak samo. Wspólny opis: `machineSetups.json`, `machineRatio.json`, `gymSearch.json`.
+
+**D-214 (2026-12-30) Strona siłowni (ADR 164).** Oba klienty pokazują „Strona siłowni” pod wybraną siłownią. Pinezkę i link ustawia tylko panel administratora, a on jest tylko w PWA (ADR 107).

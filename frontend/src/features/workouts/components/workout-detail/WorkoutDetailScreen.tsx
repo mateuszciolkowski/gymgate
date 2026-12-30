@@ -1,5 +1,6 @@
 import { workSets } from "@/utils/timedSets";
-import { workoutRecords } from "@/utils/workoutSummary";
+import { useRecordPlace } from "@/utils/recordPlaceStore";
+import { recordSetIndex, workoutRecords } from "@/utils/workoutSummary";
 import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData, useWorkoutData, WorkoutNotFoundError } from "@/contexts/data";
@@ -132,10 +133,11 @@ export function WorkoutDetailScreen({
     handleDeleteExercise,
     handleSwapExercise,
   } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, skipWith, skipPlanExercise: handleSkipPlanExercise, addExercise, entriesFor });
+  const place = useRecordPlace(workouts);
   const { summary, question, closeQuestion, reopening, handleReopen, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
     useWorkoutCompletion({
+      place,
       workout,
-      workoutId,
       elapsed,
       workouts,
       plan: activePlan,
@@ -217,7 +219,9 @@ export function WorkoutDetailScreen({
     if (!loading && !workout) onBack();
   }, [loading, workout, onBack]);
 
-  const records = useMemo(() => (workout?.status === "COMPLETED" ? workoutRecords(workouts).get(workout.id) : undefined) ?? [], [workout?.status, workout?.id, workouts]);
+  const records = useMemo(() => (workout?.status === "COMPLETED" ? workoutRecords(workouts, place).get(workout.id) : undefined) ?? [], [workout?.status, workout?.id, workouts, place]);
+  const drafted = workout && workout.status !== "COMPLETED" ? workout : null;
+  const recordOf = useMemo(() => (drafted ? (item: typeof drafted.items[number]) => recordSetIndex(item, drafted, workouts, place) : undefined), [drafted, workouts, place]);
   const { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
@@ -441,7 +445,7 @@ export function WorkoutDetailScreen({
         />
 
         <WorkoutExerciseList
-          finished={workout.status === "COMPLETED" ? undefined : workouts}
+          recordOf={recordOf}
           items={orderedWorkoutItems}
           pendingSetDelete={pendingSetDelete}
           isCompleted={isCompleted}

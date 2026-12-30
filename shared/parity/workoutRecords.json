@@ -1,5 +1,5 @@
 {
-  "_doc": "workoutRecords(workouts): the records of each COMPLETED workout (ADR 093, #501), in workout order: exercise and the best set. An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordText(record, bodyweight): the result. recordsLine(records, items): the one line of a row in the history (#576).",
+  "_doc": "workoutRecords(workouts): the records of each COMPLETED workout (ADR 093, #501), in workout order: exercise and the best set. An exercise counts when its best set (highest weight, ties by reps) beats every earlier workout; the first time is no record; workouts without one are left out. recordText(record, bodyweight): the result. recordsLine(records, items): the one line of a row in the history (#576). place: home gym and the gym of each machine; an exercise on machines beats the earlier results of the same machine, elsewhere than on its first one only after 3 workouts there, and no result of another machine that is clearly better by a sure ratio (ADR 162).",
   "cases": [
     {
       "name": "nothing",
@@ -218,6 +218,808 @@
             "exerciseId": "squat",
             "weight": 110,
             "reps": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: a lighter machine of another gym gives no record and does not hide one at home",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "a2": [
+          {
+            "exerciseId": "press",
+            "weight": 55,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: at another gym a record comes only after 3 workouts there",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "40",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-05T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "45",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-07T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-09T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b4": [
+          {
+            "exerciseId": "press",
+            "weight": 55,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: with a sure ratio (50 here is 100 at home) more than ever on both is a record",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-10T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-15T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-17T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-24T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b4": [
+          {
+            "exerciseId": "press",
+            "weight": 60,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: with a sure ratio no record at home when the other gym had a clearly better result",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-10T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-15T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-17T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-30T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "105",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b4": [
+          {
+            "exerciseId": "press",
+            "weight": 80,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: a named machine is apart from the standard one of the same gym",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "m1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 10
+                }
+              ],
+              "gymMachineId": "wide"
+            }
+          ]
+        },
+        {
+          "id": "b2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b2": [
+          {
+            "exerciseId": "press",
+            "weight": 55,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "machines: the same as usual counts with the usual machine",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-05T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ],
+              "usualRatio": true
+            }
+          ]
+        },
+        {
+          "id": "a3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b1": [
+          {
+            "exerciseId": "press",
+            "weight": 55,
+            "reps": 10
+          }
+        ]
+      }
+    },
+    {
+      "name": "free weights: kilograms are the same in every gym",
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "workouts": [
+        {
+          "id": "a1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-01T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "BARBELL"
+              },
+              "sets": [
+                {
+                  "weight": "50",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-03T10:00:00.000Z",
+          "gymId": "b",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "BARBELL"
+              },
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-10-08T10:00:00.000Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "press",
+              "exercise": {
+                "equipment": "BARBELL"
+              },
+              "sets": [
+                {
+                  "weight": "55",
+                  "repetitions": 10
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "b1": [
+          {
+            "exerciseId": "press",
+            "weight": 60,
+            "reps": 10
           }
         ]
       }

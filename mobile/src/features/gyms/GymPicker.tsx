@@ -71,6 +71,7 @@ export function GymPicker({ value, onPick }: Props) {
     }
   };
 
+  const website = gyms.find((g) => g.id === value.gymId)?.website;
   const nearby = { pressed: position !== null, disabled: locating, label: locating ? "Szukam…" : "W pobliżu", onPress: () => void locate() };
   const noticeText = notice ? (
     <Text accessibilityLiveRegion="polite" style={[styles.address, styles.empty, { color: c.textMuted }]}>
@@ -94,6 +95,11 @@ export function GymPicker({ value, onPick }: Props) {
           </View>
         ) : null}
       </View>
+      {website ? (
+        <Pressable testID="gym-website" accessibilityRole="link" onPress={() => void openUrl(website)} style={[styles.link, styles.website]}>
+          <Text style={[styles.add, { color: c.a2 }]}>Strona siłowni</Text>
+        </Pressable>
+      ) : null}
       {mapOpen ? null : noticeText}
       <Modal isOpen={mapOpen} onClose={() => setMapOpen(false)} title="Mapa siłowni" subtitle="Dotknij znacznika, żeby wybrać siłownię" maxWidth="lg">
         {isOffline ? (
@@ -208,6 +214,7 @@ const styles = StyleSheet.create({
   empty: { paddingHorizontal: 14, paddingVertical: 8 },
   footer: { flexDirection: "row", justifyContent: "space-between", gap: 8, paddingHorizontal: 14, borderTopWidth: 1 },
   link: { minHeight: 44, justifyContent: "center" },
+  website: { paddingHorizontal: 14 },
   add: { fontFamily: fonts.dmSans[700], fontSize: 13 },
   source: { fontFamily: fonts.dmSans[400], fontSize: 12 },
   mapFrame: { borderRadius: 12, borderWidth: 1, overflow: "hidden" },

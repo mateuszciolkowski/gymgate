@@ -4,7 +4,7 @@ import type { MachineDecision } from "@/domain/readySet";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Modal } from "@/ui";
-import type { ItemMachineView } from "@/domain/machineSetups";
+import type { ChainMachine, ItemMachineView } from "@/domain/machineSetups";
 import { settableWeight, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 
@@ -70,17 +70,17 @@ export function MachineDialog({
 }
 
 /** "Ta sama maszyna?" in place of the set buttons, the first time at another branch of a chain (ADR 155). */
-export function ChainQuestion({ number, itemId, view, onDecide }: { number: number; itemId: string; view: ItemMachineView; onDecide: (decision: "usual" | "self") => void }) {
+export function ChainQuestion({ number, itemId, chain, onDecide }: { number: number; itemId: string; chain: ChainMachine; onDecide: (decision: "usual" | "self") => void }) {
   const act = useAction();
   const { theme } = useTheme();
   const same = () => {
-    guardWrite(() => act((ctx) => setItemMachine(ctx, itemId, { gymMachineId: view.gymMachineId, usualRatio: true })));
+    guardWrite(() => act((ctx) => setItemMachine(ctx, itemId, chain.same)));
     onDecide("usual");
   };
   return (
     <View testID={`item-chain-${number}`} style={[styles.chain, { backgroundColor: theme.colors.surface2 }]}>
       <Text accessibilityRole="header" style={[styles.chainTitle, { color: theme.colors.text }]}>Ta sama maszyna?</Text>
-      <Text style={[styles.chainText, { color: theme.colors.textSub }]}>{`${view.chain}: ostatnio ${weightText(view.referenceWeight ?? 0, "kg")}`}</Text>
+      <Text style={[styles.chainText, { color: theme.colors.textSub }]}>{`${chain.from}: ostatnio ${weightText(chain.weight, "kg")}`}</Text>
       <View style={styles.chainButtons}>
         <View style={styles.half}>
           <Button fullWidth size="lg" testID={`item-chain-same-${number}`} onPress={same}>Tak</Button>

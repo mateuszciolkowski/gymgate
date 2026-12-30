@@ -253,6 +253,13 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
   return { kind: "sure", weight: steps(Math.floor(w / a.step + 1e-9)) };
 }
 
+/** Factor of a setup that may decide something (the reference or a sure one) and how far off it may be, else null. */
+export function sureFactor(key: SetupKey, ratios: RatioResult): { factor: number; margin: number } | null {
+  if (key === ratios.reference) return { factor: 1, margin: 0 };
+  const r = ratios.setups[key];
+  return r?.status === "sure" && r.factor !== null ? { factor: r.factor, margin: r.margin ?? ROUGH_RANGE } : null;
+}
+
 /** The strength shown on other setups since the last session on the current one, in its scale (ADR 114). */
 export interface Elsewhere {
   /** Days since that session. */
@@ -270,11 +277,7 @@ export function strengthElsewhere(sessions: RatioSession[], ratios: RatioResult,
   const here = past.find((s) => at(s) === current);
   const other = past.find((s) => at(s) !== current);
   if (!here || !other || time(other.date) <= time(here.date)) return null;
-  const known = (key: SetupKey) => {
-    const r = ratios.setups[key];
-    return key === ratios.reference ? { factor: 1, margin: 0 } : r?.status === "sure" && r.factor !== null ? { factor: r.factor, margin: r.margin ?? ROUGH_RANGE } : null;
-  };
-  const [to, from] = [known(current), known(at(other))];
+  const [to, from] = [sureFactor(current, ratios), sureFactor(at(other), ratios)];
   if (!to || !from) return null;
   return {
     days: Math.floor((time(now) - time(other.date)) / DAY),
@@ -305,7 +308,10 @@ export function bestMatchingSetup(currentValue: number, referenceLevel: number, 
   return bestDiff <= MATCH_SHARE + EPS ? best : null;
 }
 
-/** The machine (and "same as usual") of the newest item of the exercise at this gym, any status, current workout excluded. */
+/**
+ * The machine (and "same as usual") of the newest item of the exercise at this gym, any status, current workout excluded.
+ * A machine named at another gym counts when that gym is a branch of the same chain (`isBranch`, ADR 163).
+ */
 export function lastSetupFor(
   workouts: WorkoutLike[],
   exerciseId: string,
@@ -313,14 +319,16 @@ export function lastSetupFor(
   excludeWorkoutId: string,
   machineGym: Record<string, string>,
   home: string | null,
+  isBranch: (gymId: string) => boolean = () => false,
 ): { gymMachineId: string | null; usualRatio: boolean } {
   const newestFirst = workouts.filter((w) => w.id !== excludeWorkoutId).sort((a, b) => time(b.workoutDate) - time(a.workoutDate));
   for (const w of newestFirst) {
     for (const i of w.items) {
       if (i.exerciseId !== exerciseId) continue;
       const machine = i.gymMachineId && machineGym[i.gymMachineId] ? i.gymMachineId : null;
-      const gym = machine ? machineGym[machine] : (w.gymId ?? home);
-      if (gym === gymKey) return { gymMachineId: machine, usualRatio: i.usualRatio === true };
+      const at = w.gymId ?? home;
+      const gym = machine ? machineGym[machine]! : at;
+      if (gym === gymKey || (at === gymKey && machine && isBranch(gym!))) return { gymMachineId: machine, usualRatio: i.usualRatio === true };
     }
   }
   return { gymMachineId: null, usualRatio: false };

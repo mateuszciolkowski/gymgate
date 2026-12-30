@@ -7,6 +7,7 @@ export interface GymLike {
   city?: string | null;
   latitude?: number | null;
   longitude?: number | null;
+  website?: string | null;
 }
 
 const MAX_RESULTS = 30;
@@ -39,7 +40,11 @@ export function gymNamesById(gyms: readonly GymLike[]): Record<string, string> {
 }
 
 /** Chains whose branches carry the district or city in the name ("Zdrofit Adgar Plaza"), without spaces. */
-const CHAINS = ["zdrofit", "wellfitness", "xtremefitness", "justgym", "cityfit", "fabrykaformy", "calypso", "mcfit", "36minut", "energyfitness", "bestgym", "rmggym"];
+const CHAINS = [
+  "zdrofit", "xtremefitness", "wellfitness", "justgym", "cityfit", "36minut", "calypso", "rmggym",
+  "fabrykaformy", "mcfit", "smartgym", "energyfitness", "bestgym", "fitfabric", "endorfinaplatinium", "fitstylezone",
+  "fitnessforlife", "funfitii", "mrssporty", "cubefitness", "gymforyou", "gymno1", "gymcity", "emsfitfactory",
+];
 /** Names many unrelated gyms have. */
 const COMMON_NAMES = ["silownia", "forma", "gym", "fitness", "fitnessclub", "fitnessklub", "klubfitness", "crossfit"];
 

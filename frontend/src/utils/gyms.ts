@@ -50,7 +50,7 @@ export async function refreshGymsIfStale(now = Date.now()): Promise<void> {
 }
 
 /** Adds a gym; the id is made here, so a retry never creates a second one and it can be used at once offline. */
-export async function addGym(input: { name: string; street?: string; city?: string; isGlobal?: boolean }): Promise<Gym> {
+export async function addGym(input: { name: string; street?: string; city?: string; latitude?: number | null; longitude?: number | null; website?: string; isGlobal?: boolean }): Promise<Gym> {
   const data = { id: crypto.randomUUID(), ...input };
   let gym: Gym = data;
   try {
@@ -65,7 +65,7 @@ export async function addGym(input: { name: string; street?: string; city?: stri
 }
 
 /** The panel's change of a shared gym (ADR 110); online only. */
-export async function saveGym(id: string, data: { name: string; street: string; city: string }): Promise<void> {
+export async function saveGym(id: string, data: { name: string; street: string; city: string; latitude: number | null; longitude: number | null; website: string }): Promise<void> {
   await localStore.put("gyms", await apiRequest<Gym>(`${URL}/${id}`, "PATCH", data));
   changed.dispatchEvent(new Event("change"));
 }

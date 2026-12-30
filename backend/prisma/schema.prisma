@@ -268,6 +268,8 @@ model Gym {
   city          String?
   latitude      Float?
   longitude     Float?
+  /// Page of the gym, shown as a link in both clients.
+  website       String?
   /// OpenStreetMap id ("node/123"): the key of the import.
   osmId         String?  @unique
   creatorUserId String?

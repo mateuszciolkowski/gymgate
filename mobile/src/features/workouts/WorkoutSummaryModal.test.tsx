@@ -76,15 +76,16 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.getByTestId("summary-cheer")).toHaveTextContent("Krótszy trening też się liczy!");
   });
 
+  const now = { id: "now", workoutDate: "2026-03-10T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "82.5", repetitions: 4 }] }] };
   it("marks a record and shows no volume change (#203)", async () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
-    await renderThemed(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onReopen={jest.fn()} onClose={jest.fn()} />);
+    await renderThemed(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, now, last) }} onReopen={jest.fn()} onClose={jest.fn()} />);
     expect(screen.getByTestId("summary-record-e1")).toHaveTextContent("Rekord");
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
   it("shows no record without history", async () => {
-    await renderThemed(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={jest.fn()} onClose={jest.fn()} />);
+    await renderThemed(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, now, []) }} onReopen={jest.fn()} onClose={jest.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });

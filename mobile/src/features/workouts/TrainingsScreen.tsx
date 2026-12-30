@@ -148,7 +148,7 @@ export function TrainingsScreen() {
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const router = useRouter();
-  const { workouts, goals } = useTrainings(useIsFocused());
+  const { workouts, place, goals } = useTrainings(useIsFocused());
   const [desc, setDesc] = useState(true);
   const [filter, setFilter] = useState(EMPTY_HISTORY_FILTER);
   const plans = usePlansForNewWorkout(useDb().userId);
@@ -165,7 +165,7 @@ export function TrainingsScreen() {
   }, [workouts, desc, filter]);
   const open = (id: string) => router.push({ pathname: "/workout/[id]", params: { id } });
 
-  const records = useMemo(() => workoutRecords(workouts), [workouts]);
+  const records = useMemo(() => workoutRecords(workouts, place), [workouts, place]);
   // A filtered list shows a part of each week, so the weeks have no goal result then.
   const filtered = filterChips(filter, options).length > 0;
   // The first month's title stands in the header, on the row with sorting and filters.

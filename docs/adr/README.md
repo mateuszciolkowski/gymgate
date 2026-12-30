@@ -168,6 +168,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 159 | [With the Option Off the Reserve Is Not Shown Anywhere](159-reserve-hidden-when-off.md) |
 | 160 | [The Shared Picture Shows Every Set](160-shared-picture-with-every-set.md) |
 | 161 | [Light Motion, and None When the Phone Saves Energy](161-light-motion-and-none-when-saving-energy.md) |
+| 162 | [A Record on a Machine Is Judged Per Machine and Through a Settled Ratio](162-record-per-machine-through-settled-ratio.md) |
+| 163 | [Chains Have One Spelling, and a Machine of One Branch Is Offered at the Others](163-chains-one-spelling-and-shared-machines.md) |
+| 164 | [An Admin Puts a Gym on the Map With a Pin and a Link](164-gym-on-the-map-with-pin-and-link.md) |
 
 Next free number: 133
 
@@ -346,5 +349,8 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 159 | [Przy wyłączonej opcji zapasu nie widać nigdzie](159-reserve-hidden-when-off.md) |
 | 160 | [Udostępniane zdjęcie pokazuje każdą serię](160-shared-picture-with-every-set.md) |
 | 161 | [Lekki ruch, a przy oszczędzaniu energii żaden](161-light-motion-and-none-when-saving-energy.md) |
+| 162 | [Rekord na maszynie liczy się osobno dla maszyny i przez ustalony przelicznik](162-record-per-machine-through-settled-ratio.md) |
+| 163 | [Sieci mają jedną pisownię, a maszyna z jednego oddziału jest proponowana w innych](163-chains-one-spelling-and-shared-machines.md) |
+| 164 | [Administrator stawia siłownię na mapie pinezką i dodaje link](164-gym-on-the-map-with-pin-and-link.md) |
 
 Następny wolny numer: 133

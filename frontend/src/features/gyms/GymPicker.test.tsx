@@ -8,7 +8,7 @@ const { data, gyms } = vi.hoisted(() => ({
   data: { workouts: [], isOnline: true },
   gyms: [
     { id: "far", name: "Gdańsk", latitude: 54.352, longitude: 18.6466 },
-    { id: "near", name: "Mokotów", latitude: 52.1805, longitude: 21.0029 },
+    { id: "near", name: "Mokotów", website: "https://sila.pl", latitude: 52.1805, longitude: 21.0029 },
   ],
 }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false, defaultGymId: null } }) }));
@@ -38,6 +38,13 @@ describe("GymPicker map and nearby (#250)", () => {
     fireEvent.click(screen.getByText("Mapa"));
     fireEvent.click(await screen.findByTestId("marker-near"));
     expect(onPick).toHaveBeenCalledWith({ gymId: "near", gymName: "Mokotów" });
+  });
+
+  it("links to the page of the chosen gym only when it has one (ADR 164)", () => {
+    const { rerender } = render(<GymPicker value={{ gymId: "near", gymName: "Mokotów" }} onPick={vi.fn()} />);
+    expect(screen.getByRole("link", { name: "Strona siłowni" }).getAttribute("href")).toBe("https://sila.pl");
+    rerender(<GymPicker value={{ gymId: "far", gymName: "Gdańsk" }} onPick={vi.fn()} />);
+    expect(screen.queryByRole("link", { name: "Strona siłowni" })).toBeNull();
   });
 
   it("lists the nearest gyms first after consent and opens the map", async () => {
