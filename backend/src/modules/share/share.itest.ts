@@ -49,9 +49,9 @@ describe("a link to a workout", () => {
 
   it("is made once, stops working when switched off, and the next one is new", async () => {
     expect((await as(user, "get")).body.data).toBeNull();
-    const [a, b] = await Promise.all([as(user, "post"), as(user, "post")]);
-    expect(b.body.data).toEqual(a.body.data);
-    const { token } = a.body.data;
+    const [a, ...others] = await Promise.all(Array.from({ length: 5 }, () => as(user, "post")));
+    for (const b of others) expect(b.body.data).toEqual(a!.body.data);
+    const { token } = a!.body.data;
     expect((await as(user, "get")).body.data).toEqual({ token });
     expect((await as(user, "delete")).status).toBe(200);
     expect((await open(token)).status).toBe(404);
@@ -94,8 +94,12 @@ describe("a link to a workout", () => {
     const longer = await workout("2027-01-04", [{ setNumber: 1, weight: 0, repetitions: 0, durationSeconds: 61 }]);
     expect(await record(longer.id)).toBe(true);
   });
+
   it("a machine of another gym is no record the first time (ADR 162)", async () => {
     await prisma.exercise.update({ where: { id: exerciseId }, data: { equipment: "MACHINE" } });
+    // Without a home gym the workouts without a gym would count as done at the most used one.
+    const base = await prisma.gym.create({ data: { name: "Domowa", creatorUserId: user.id } });
+    await prisma.user.update({ where: { id: user.id }, data: { defaultGymId: base.id } });
     const gym = await prisma.gym.create({ data: { name: "Inna", creatorUserId: user.id } });
     const there = await workout("2027-01-02", [{ setNumber: 1, weight: 200, repetitions: 8 }], { gymId: gym.id });
     const { token } = (await as(user, "post", there.id)).body.data;

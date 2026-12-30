@@ -4,9 +4,11 @@ import type { HistoryWorkout, RecordPlace } from "./records.js";
 export const findOwnWorkout = (workoutId: string, userId: string) =>
   prisma.workout.findFirst({ where: { id: workoutId, userId }, select: { status: true, share: { select: { token: true } } } });
 
-/** Two taps at once end with one link: the second finds the first one's row. */
-export const createShare = (workoutId: string, token: string) =>
-  prisma.workoutShare.upsert({ where: { workoutId }, create: { workoutId, token }, update: {}, select: { token: true } });
+/** Two taps at once end with one link: the second adds nothing and reads the first one's row (an upsert failed here). */
+export const createShare = async (workoutId: string, token: string) => {
+  await prisma.workoutShare.createMany({ data: { workoutId, token }, skipDuplicates: true });
+  return prisma.workoutShare.findUniqueOrThrow({ where: { workoutId }, select: { token: true } });
+};
 
 export const deleteShare = (workoutId: string) => prisma.workoutShare.deleteMany({ where: { workoutId } });
 
