@@ -91,6 +91,7 @@ afterEach(() => jest.useRealTimers());
 /** "⋯" then the entry; the entry opens its window once the menu is gone (up to 400 ms). */
 async function openFromMenu(n: number, entry: string) {
   await fireEvent.press(screen.getByTestId(`item-more-${n}`));
+  await fireEvent.press(screen.getByTestId(`item-rare-${n}`));
   await fireEvent.press(screen.getByTestId(`${entry}-${n}`));
   await act(async () => {
     jest.advanceTimersByTime(500);
@@ -183,6 +184,7 @@ describe("supersets in a workout (#341)", () => {
     expect(screen.getByTestId("item-header-2")).toHaveTextContent(/^2.*Martwy ciąg/);
     // unlink clears both
     await fireEvent.press(screen.getByTestId("item-more-1"));
+    await fireEvent.press(screen.getByTestId("item-rare-1"));
     await fireEvent.press(screen.getByTestId("item-superset-unlink-1"));
     expect(ids(db, workout.id).map((r) => r[1])).toEqual([null, null, null]);
     expect(outboxOps(db).slice(-2)).toEqual([

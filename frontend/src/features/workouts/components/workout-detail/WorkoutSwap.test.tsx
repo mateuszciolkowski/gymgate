@@ -133,7 +133,7 @@ describe("WorkoutItemHeader '⋯' sheet (#304)", () => {
     expect(onSwap).toHaveBeenCalledExactlyOnceWith("item-1", "dbpress");
 
     fireEvent.click(screen.getByLabelText("Więcej akcji"));
-    fireEvent.click(screen.getByText("Anuluj"));
+    fireEvent.click(screen.getByLabelText("Zamknij"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(onToggleExpand).not.toHaveBeenCalled();
   });

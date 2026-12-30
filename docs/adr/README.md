@@ -157,6 +157,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 148 | [Gym Names Typed by Hand Are Linked by the Person Who Typed Them](148-typed-gym-names-are-linked-by-their-owner.md) (adds to 018) |
 | 149 | [Hint Settings Live on the Account](149-hint-settings-on-the-account.md) (supersedes the storage in 011, adds to 114) |
 | 150 | [The PWA Downloads Only the Workouts That Changed](150-the-pwa-downloads-only-changed-workouts.md) |
+| 151 | [Rare Actions of an Exercise Wait Behind "Więcej"](151-rare-exercise-actions-behind-more.md) (partly supersedes 146) |
 
 Next free number: 133
 
@@ -324,5 +325,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 148 | [Nazwy siłowni wpisane ręcznie łączy osoba, która je wpisała](148-typed-gym-names-are-linked-by-their-owner.md) (uzupełnia 018) |
 | 149 | [Ustawienia podpowiedzi są na koncie](149-hint-settings-on-the-account.md) (zastępuje zapis z 011, uzupełnia 114) |
 | 150 | [PWA pobiera tylko treningi, które się zmieniły](150-the-pwa-downloads-only-changed-workouts.md) |
+| 151 | [Rzadkie akcje ćwiczenia czekają pod „Więcej”](151-rare-exercise-actions-behind-more.md) (częściowo zastępuje 146) |
 
 Następny wolny numer: 133

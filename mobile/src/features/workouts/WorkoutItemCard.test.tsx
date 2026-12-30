@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/theme";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { WorkoutItemCard } from "./WorkoutItemCard";
+import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { swapChoices, WorkoutExerciseList } from "./WorkoutExerciseList";
 
 // Swiping a set is covered in swipeDeleteSets.test.tsx; here the rows are plain views.
@@ -386,7 +387,6 @@ describe("'⋯' more actions (#304)", () => {
     expect(screen.queryByTestId("item-delete-1")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Więcej akcji"));
     expect(p.onToggle).not.toHaveBeenCalled();
-    expect(screen.getByText("Anuluj")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("item-delete-1"));
     expect(p.onDeleteItem).toHaveBeenCalledWith("i1");
     expect(screen.queryByTestId("item-delete-1")).toBeNull();
@@ -400,6 +400,28 @@ describe("'⋯' more actions (#304)", () => {
     await fireEvent.press(screen.getByTestId("item-swap-1"));
     // Opens once the '⋯' window is gone (iOS fade-out).
     expect(await screen.findByText("Zamień ćwiczenie")).toBeOnTheScreen();
+  });
+
+  it("keeps rare actions behind 'Więcej', and a single one in the menu itself (#634)", async () => {
+    const onToggleTimed = jest.fn();
+    const header = (rare: object) => <WorkoutItemHeader item={item} number={1} isExpanded canEdit canSwap={false} onOpenSwap={jest.fn()} onDelete={jest.fn()} {...rare} />;
+    const { unmount } = await renderThemed(header({ onToggleTimed, onLinkSuperset: jest.fn() }));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    expect(screen.queryByTestId("item-measure-1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("item-rare-1"));
+    expect(screen.queryByTestId("item-delete-1")).toBeNull();
+    await fireEvent.press(screen.getByTestId("modal-back"));
+    expect(screen.getByTestId("item-delete-1")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("item-rare-1"));
+    await fireEvent.press(screen.getByTestId("item-measure-1"));
+    expect(onToggleTimed).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    expect(screen.getByTestId("item-delete-1")).toBeOnTheScreen();
+    await unmount();
+    await renderThemed(header({ onToggleTimed }));
+    await fireEvent.press(screen.getByTestId("item-more-1"));
+    expect(screen.queryByTestId("item-rare-1")).toBeNull();
+    expect(screen.getByTestId("item-measure-1")).toBeOnTheScreen();
   });
 
   it("shows no '⋯' when nothing can be done", async () => {

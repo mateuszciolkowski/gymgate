@@ -95,11 +95,38 @@ export function WorkoutItemHeader({
 }: WorkoutItemHeaderProps) {
   const [actionsOpen, setActionsOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
+  const [rareOpen, setRareOpen] = useState(false);
+  const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onOpenSuperset, canEdit && onUnlinkSuperset].filter(Boolean).length;
   const done = item.sets.length >= targetSets;
   const runAction = (action: () => void) => () => {
     setActionsOpen(false);
     action();
   };
+  const rareActions = (
+    <>
+      {canEdit && gymId && (
+        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))}>
+          Moje zdjęcie
+        </Button>
+      )}
+      {onToggleTimed && (
+        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)}>
+          {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
+        </Button>
+      )}
+      {canEdit && onOpenSuperset && (
+        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)}>
+          ⇄ Połącz w superserię
+        </Button>
+      )}
+      {canEdit && onUnlinkSuperset && (
+        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)}>
+          Rozłącz superserię
+        </Button>
+      )}
+    </>
+  );
   return (
     <>
       {/* The name is the toggle, stretched over the whole header; the photo and "⋯" lie above it as buttons of their own. */}
@@ -143,7 +170,10 @@ export function WorkoutItemHeader({
               type="button"
               data-testid={`workout-item-more-${item.id}`}
               aria-label="Więcej akcji"
-              onClick={() => setActionsOpen(true)}
+              onClick={() => {
+                setRareOpen(false);
+                setActionsOpen(true);
+              }}
               className="relative z-[1] -mr-2 w-11 h-11 shrink-0 p-0 rounded-lg border-none bg-transparent cursor-pointer flex items-center justify-center"
               style={{ color: "var(--gg-text-sub)" }}
             >
@@ -187,8 +217,10 @@ export function WorkoutItemHeader({
       </div>
 
       {/* Outside the header: keys and clicks in the sheet must not toggle the card. */}
-      <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm">
+      <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm" onBack={rareOpen ? () => setRareOpen(false) : undefined}>
         <div className="flex flex-col gap-2.5">
+          {rareOpen ? rareActions : (
+          <>
           {(info?.last || info?.record) && (
             <div data-testid={`workout-item-info-${item.id}`} className="px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
               {info.last && <div>Ostatnio: <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>{info.last}</strong></div>}
@@ -213,26 +245,7 @@ export function WorkoutItemHeader({
               </span>
             </Button>
           )}
-          {canEdit && gymId && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))}>
-              Moje zdjęcie
-            </Button>
-          )}
-          {onToggleTimed && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)}>
-              {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
-            </Button>
-          )}
-          {canEdit && onOpenSuperset && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)}>
-              ⇄ Połącz w superserię
-            </Button>
-          )}
-          {canEdit && onUnlinkSuperset && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)}>
-              Rozłącz superserię
-            </Button>
-          )}
+          {rareCount === 1 && rareActions}
           {canSwap && (
             <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
               Zamień na alternatywę
@@ -243,9 +256,13 @@ export function WorkoutItemHeader({
               {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
             </Button>
           )}
-          <Button variant="ghost" size="lg" fullWidth onClick={() => setActionsOpen(false)}>
-            Anuluj
-          </Button>
+          {rareCount > 1 && (
+            <Button variant="ghost" size="lg" fullWidth data-testid={`workout-item-rare-${item.id}`} onClick={() => setRareOpen(true)}>
+              Więcej
+            </Button>
+          )}
+          </>
+          )}
         </div>
       </Modal>
       {gymId && (

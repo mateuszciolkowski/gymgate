@@ -189,7 +189,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     await fireEvent.press(screen.getByTestId("workout-tab-2"));
     await fireEvent.press(screen.getByTestId("item-more-2"));
     expect(screen.getByTestId("item-delete-2")).toHaveTextContent("Usuń ćwiczenie"); // it has a set
-    await fireEvent.press(screen.getByTestId("item-more-cancel-2"));
+    await fireEvent.press(screen.getByLabelText("Zamknij"));
     await fireEvent.press(screen.getByTestId("workout-tab-1"));
     await fireEvent.press(screen.getByTestId("item-more-1"));
     expect(screen.getByTestId("item-delete-1")).toHaveTextContent("Pomiń ćwiczenie");
