@@ -92,6 +92,13 @@ export function SetRow({
     );
   }
 
+  // With a reserve every row has the same two lines: "Seria 2 … 67,5 kg × 8", then the reserve and the record (ADR 158).
+  const two = rated;
+  const badge = record ? (
+    <View pointerEvents="none">
+      <RecordBadge testID={`set-record-${position}`} play={isNew} delay={180} />
+    </View>
+  ) : null;
   const what = set.warmUp ? "Edytuj rozgrzewkę" : `Edytuj serię ${position}`;
   // Sets and whole exercises swipe-delete (ADR 014); the row swipes only while editable. "✓ Seria 2 … 67,5 kg × 8" (ADR 080).
   // The edit button lies under the whole row, so the reserve can be a button of its own on it.
@@ -115,15 +122,10 @@ export function SetRow({
             {set.warmUp ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.warmUp, { color: c.a2 }]}>R</Text> : <Icon name="check" size={16} strokeWidth={3} color={c.a2} />}
           </Enter>
         </View>
-        <View pointerEvents="box-none" style={styles.left}>
+        <View pointerEvents="box-none" style={two ? styles.twoLines : styles.oneLine}>
           <View pointerEvents="none">
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>{set.warmUp ? "Rozgrzewka" : `Seria ${position}`}</Text>
           </View>
-          {record ? (
-            <View pointerEvents="none">
-              <RecordBadge testID={`set-record-${position}`} play={isNew} delay={180} />
-            </View>
-          ) : null}
           {rated && canEdit ? (
             <Pressable
               accessibilityRole="button"
@@ -137,9 +139,12 @@ export function SetRow({
             </Pressable>
           ) : reserve ? (
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{reserve}</Text>
-          ) : null}
+          ) : (
+            badge
+          )}
         </View>
-        <View pointerEvents="none" style={styles.setValues}>
+        <View pointerEvents="none" style={two ? [styles.right, styles.twoLines] : styles.right}>
+        <View style={styles.setValues}>
           {!timed || Number(set.weight) > 0 ? (
             <>
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{formatNumber(fromKg(Number(set.weight), unit))}</Text>
@@ -148,6 +153,8 @@ export function SetRow({
             </>
           ) : null}
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setBig, display(800), tabularNums, { color: c.text }]}>{timed ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</Text>
+        </View>
+        {two ? <View style={styles.badge}>{badge}</View> : null}
         </View>
         {canEdit ? (
           <View pointerEvents="none">
@@ -181,10 +188,13 @@ const styles = StyleSheet.create({
   check: { width: 28, alignItems: "center" },
   warmUp: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   name: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
-  left: { flexShrink: 1, minHeight: 44, flexDirection: "row", flexWrap: "wrap", alignItems: "center", alignContent: "center", columnGap: 8 },
-  reserve: { minHeight: 44, marginVertical: -8, justifyContent: "center" },
+  oneLine: { flexDirection: "row", alignItems: "center", gap: 10 },
+  twoLines: { alignSelf: "flex-start", paddingTop: 4 },
+  right: { flex: 1, minWidth: 0 },
+  badge: { height: 28, alignItems: "flex-end", justifyContent: "center" },
+  reserve: { minHeight: 44, marginVertical: -8, alignSelf: "flex-start", justifyContent: "center" },
   chip: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 20, paddingHorizontal: 8, paddingVertical: 2, borderWidth: 1, borderRadius: 8, overflow: "hidden" },
-  setValues: { flexGrow: 1, flexShrink: 0, flexDirection: "row", alignItems: "baseline", justifyContent: "flex-end", gap: 6 },
+  setValues: { flexDirection: "row", alignItems: "baseline", justifyContent: "flex-end", gap: 6 },
   setBig: { fontFamily: pwaBarlow[800], fontSize: 17 },
   setUnit: { fontFamily: fonts.dmSans[500], fontSize: 13 },
   setTimes: { fontFamily: fonts.dmSans[700], fontSize: 14 },

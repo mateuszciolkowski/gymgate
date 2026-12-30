@@ -16,7 +16,7 @@ A question after every set is one more tap each time. The owner chose, from four
 ## Decision
 
 1. **With the option on, a new set is saved with a reserve of 2** (`USUAL_RESERVE`), also from the lock screen. Nothing pops up and the last planned set opens the next exercise at once.
-2. **"zapas 2" on the set is a button.** It opens 0, 1, 2, 3, 4+ under the set; the editor of the set does not have it. A set saved before the option was on shows "zapas ?" in a workout in progress.
+2. **"zapas 2" on the set is a button.** It opens 0, 1, 2, 3, 4+ under the set; the editor of the set does not have it. It always stands under "Seria N" and "Rekord" under the result, so nothing moves with the width or the theme. A set saved before the option was on shows "zapas ?" in a workout in progress.
 3. **2 changes nothing in the hints,** because nobody may have looked at it. 3 or more left in every rated working set makes one workout enough; 0 still waits for the second one.
 
 The option stays off by default and on the device.
@@ -48,7 +48,7 @@ Pytanie po każdej serii to za każdym razem jedno dotknięcie więcej. Właści
 ## Decyzja
 
 1. **Przy włączonej opcji nowa seria zapisuje się z zapasem 2** (`USUAL_RESERVE`), także z ekranu blokady. Nic nie wyskakuje, a ostatnia zaplanowana seria od razu otwiera następne ćwiczenie.
-2. **„zapas 2” przy serii to przycisk.** Rozwija pod serią 0, 1, 2, 3, 4+; w edytorze serii go nie ma. Seria zapisana przed włączeniem opcji pokazuje w trwającym treningu „zapas ?”.
+2. **„zapas 2” przy serii to przycisk.** Rozwija pod serią 0, 1, 2, 3, 4+; w edytorze serii go nie ma. Zawsze stoi pod „Seria N”, a „Rekord” pod wynikiem, więc nic się nie przesuwa z szerokością ani motywem. Seria zapisana przed włączeniem opcji pokazuje w trwającym treningu „zapas ?”.
 3. **2 niczego nie zmienia w podpowiedziach,** bo mogło zostać bez spojrzenia. 3 lub więcej w każdej ocenionej roboczej serii sprawia, że wystarcza jeden trening; 0 nadal czeka na drugi.
 
 Opcja zostaje domyślnie wyłączona i na urządzeniu.

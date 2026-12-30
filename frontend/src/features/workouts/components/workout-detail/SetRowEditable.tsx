@@ -127,6 +127,9 @@ const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min
 
 /** "✓ Seria 2 … 67,5 kg × 8" (ADR 080). */
 function SetValues({ set, position, unit, record, reserve }: { set: WorkoutSet; position: number; unit: WeightUnit; record?: boolean; reserve?: ReactNode }) {
+  // With a reserve every row has the same two lines: "Seria 2 … 67,5 kg × 8", then the reserve and the record (ADR 158).
+  const second = reserve || (reserveOf(set) && <span className="text-[13px] leading-7" style={{ color: "var(--gg-text-muted)" }}>{reserveOf(set)}</span>) || null;
+  const badge = record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>;
   return (
     <>
       {set.warmUp ? (
@@ -136,14 +139,14 @@ function SetValues({ set, position, unit, record, reserve }: { set: WorkoutSet; 
         <polyline points="20 6 9 17 4 12" />
       </svg>
       )}
-      <span className="flex flex-wrap items-center gap-x-2">
+      <span className={second ? "shrink-0 self-start pt-1 flex flex-col items-start" : "shrink-0 flex items-center gap-2.5"}>
       <span className="gg-set-name shrink-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
         {set.warmUp ? "Rozgrzewka" : `Seria ${position}`}
       </span>
-      {record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>}
-      {reserve ?? (reserveOf(set) && <span className="shrink-0 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>{reserveOf(set)}</span>)}
+      {second ?? badge}
       </span>
-      <span className="gg-set-values flex-1 min-w-max flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
+      <span className={`flex-1 min-w-0 flex flex-col ${second ? "self-start pt-1" : ""}`}>
+      <span className="gg-set-values flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>
         {(!isTimedSet(set) || Number(set.weight) > 0) && (
           <>
             <span className="gg-set-weight font-barlow font-extrabold text-[17px]">{formatNumber(fromKg(Number(set.weight), unit))}</span>
@@ -152,6 +155,8 @@ function SetValues({ set, position, unit, record, reserve }: { set: WorkoutSet; 
           </>
         )}
         <span className="gg-set-reps font-barlow font-extrabold text-[17px]">{isTimedSet(set) ? formatRest(set.durationSeconds ?? 0) : set.repetitions}</span>
+      </span>
+      {second && <span className="h-7 flex items-center justify-end">{badge}</span>}
       </span>
     </>
   );
