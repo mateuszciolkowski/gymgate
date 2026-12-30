@@ -1,5 +1,7 @@
 // Pure machine logic of the workout and the "Maszyny" tab (#304). Identical in the PWA (frontend/src/utils/machineSetups.ts); fixture
 // shared/parity/machineSetups.json.
+import { sameChain } from "./gymSearch";
+import { workSets } from "./timedSets";
 import {
   effectiveSetup,
   homeGymId,
@@ -57,6 +59,8 @@ export interface ItemMachineView {
    * "Punkt wyjścia". Display only: history is per setup (ADR 035 rule 7), so that set is already the reference next time.
    */
   newSetup: boolean;
+  /** First time at another branch of the chain of the reference gym: that gym's name, for "Ta sama maszyna?" (ADR 155). */
+  chain: string | null;
   ratios: RatioResult;
 }
 
@@ -127,8 +131,10 @@ export function machineContext(a: {
     const refWorkout = ref && a.workouts.find((w) => w.id === ref.workoutId);
     // The exercise can be in that workout twice, on another machine too: only the items on the reference count.
     const referenceWeight = refWorkout
-      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => i.sets.map((s) => Number(s.weight))))
+      ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => workSets(i.sets).map((s) => Number(s.weight))))
       : null;
+    const refGym = r.reference?.startsWith("m:") ? machineGym[r.reference.slice(2)] : r.reference?.slice(2);
+    const branch = !last && !!referenceWeight && !usualRatio && setup.startsWith("g:") && refGym !== setup.slice(2) && sameChain(a.gymNames[refGym ?? ""], a.gymNames[setup.slice(2)]);
     items.set(item.id, {
       setup,
       gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
@@ -144,6 +150,7 @@ export function machineContext(a: {
       lastBest: last && nowMs - new Date(last.date).getTime() <= OWN_HISTORY_DAYS * DAY ? last.value : null,
       referenceLevel: ref?.value ?? null,
       newSetup: !last && !!ref,
+      chain: branch ? a.gymNames[refGym!]! : null,
       ratios: r,
     });
   }
@@ -226,8 +233,8 @@ export function exerciseMachines(a: {
   const itemsOn = (workoutId: string, matches: (w: StatsWorkout, i: StatsWorkout["items"][number]) => boolean) => {
     const w = a.workouts.find((x) => x.id === workoutId);
     if (!w) return [];
-    const items = w.items.filter((i) => i.exerciseId === a.exerciseId && i.sets.length > 0 && matches(w, i));
-    return items.sort((x, y) => (x.orderInWorkout ?? 0) - (y.orderInWorkout ?? 0)).flatMap((i) => [...i.sets].sort((x, y) => (x.setNumber ?? 0) - (y.setNumber ?? 0)));
+    const items = w.items.filter((i) => i.exerciseId === a.exerciseId && workSets(i.sets).length > 0 && matches(w, i));
+    return items.sort((x, y) => (x.orderInWorkout ?? 0) - (y.orderInWorkout ?? 0)).flatMap((i) => workSets(i.sets).sort((x, y) => (x.setNumber ?? 0) - (y.setNumber ?? 0)));
   };
   const rawKey = (w: StatsWorkout, i: StatsWorkout["items"][number]) => setupKey(i, w.gymId, home, machineGym);
   const newestRef = [...sessions].reverse().find((s) => effectiveSetup(s.setup, s.usualRatio, ratios) === reference);

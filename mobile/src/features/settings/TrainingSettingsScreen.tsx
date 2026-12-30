@@ -11,15 +11,18 @@ import { vibrateEnd } from "@/ui/haptics";
 import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { REST_DURATIONS } from "@/domain/restTimer";
+import { PLATES_STORAGE_KEY } from "@/domain/plates";
+import { WARM_UP_STORAGE_KEY } from "@/domain/timedSets";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
 import { progressionSettingDescription } from "@/domain/progression";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
 import { Row, SettingsSection } from "./SettingsRow";
+import { TypedGymsRow } from "./TypedGymsRow";
 
 /** The short screens of Ustawienia → "Trening" (ADR 139). */
 export type SettingsPart = "hints" | "goal" | "gym";
@@ -38,6 +41,8 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
   const [restVibration, setRestVibration] = useState(loadRestVibration);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
+  const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
+  const [warmUp, setWarmUp] = useState(() => loadDeviceValue(WARM_UP_STORAGE_KEY) === "1");
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -45,7 +50,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const hasLog = useBodyWeights().length > 0;
   const [weightTracking, setWeightTracking] = useState(() => loadWeightTracking(hasLog));
   const updateProgression = (change: Partial<typeof progression>) => {
-    const next = { ...progression, ...change };
+    const next = { ...loadProgressionSettings(), ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -80,6 +85,28 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
                 />
               ) : null}
+              <Switch
+                testID="settings-warm-up"
+                checked={warmUp}
+                onChange={(on) => {
+                  saveDeviceValue(WARM_UP_STORAGE_KEY, on ? "1" : "0");
+                  setWarmUp(on);
+                }}
+                label="Serie rozgrzewkowe"
+                description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
+                icon={<Icon name="statFlame" size={18} color={warmUp ? c.a1 : c.textMuted} />}
+              />
+              <Switch
+                testID="settings-plates"
+                checked={plates}
+                onChange={(on) => {
+                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  setPlates(on);
+                }}
+                label="Talerze na sztangę"
+                description="Pokazuje, co założyć na każdą stronę"
+                icon={<Icon name="dumbbell" size={18} color={plates ? c.a1 : c.textMuted} />}
+              />
             </SettingsSection>
             <SettingsSection title="Przerwa">
               <View {...tourTarget("rest")}>
@@ -145,6 +172,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
               desc={defaultGym?.name ?? "Nie wybrano"}
               onPress={() => setChoice("gym")}
             />
+            <TypedGymsRow />
             <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Przyciski − i +" desc={`Zmieniają ciężar o ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
             <StatsUnitRow />
           </SettingsSection>
@@ -156,7 +184,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
           initial={progression}
           onClose={() => setProgressionOpen(false)}
           onSave={(next) => {
-            const merged = { ...progression, ...next };
+            const merged = { ...loadProgressionSettings(), ...next };
             saveProgressionSettings(merged);
             setProgression(merged);
             setProgressionOpen(false);

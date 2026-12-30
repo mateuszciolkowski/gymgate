@@ -149,6 +149,20 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 140 | [The server keeps a journal of what people do, for the admin](140-journal-of-what-people-do.md) |
 | 141 | [An Empty Place Invites Instead of Saying What Is Missing](141-empty-places-invite.md) (partly supersedes 067, 070, 076, 100, 112) |
 | 142 | [People Read About the Journal a Week Before It Starts](142-journal-announced-first.md) (adds to 140) |
+| 143 | [The Weaker Note Waits for a Second Workout, the Lifted Kilograms Show Their Drawing](143-weaker-note-waits.md) (partly supersedes 062, 088, 119) |
+| 144 | [An Exercise of the Plan Is Skipped, and Its History Is One Tap Away](144-skip-and-history-in-the-exercise-menu.md) (adds to 023, 076) |
+| 145 | [Start Says Nothing About the Journal](145-no-journal-card-on-start.md) (partly supersedes 142) |
+| 146 | [The Exercise's Photo Is the Same Everywhere, the Own One Is in the Menu](146-own-photo-in-the-exercise-menu.md) (partly supersedes 105) |
+| 147 | [A Wrong Weight on a New Machine Is Corrected in the Next Set](147-a-wrong-weight-on-a-new-machine.md) (adds to 114) |
+| 148 | [Gym Names Typed by Hand Are Linked by the Person Who Typed Them](148-typed-gym-names-are-linked-by-their-owner.md) (adds to 018) |
+| 149 | [Hint Settings Live on the Account](149-hint-settings-on-the-account.md) (supersedes the storage in 011, adds to 114) |
+| 150 | [The PWA Downloads Only the Workouts That Changed](150-the-pwa-downloads-only-changed-workouts.md) |
+| 151 | [Rare Actions of an Exercise Wait Behind "Więcej"](151-rare-exercise-actions-behind-more.md) (partly supersedes 146) |
+| 152 | [Start Is Today's Workout and Tiles](152-start-tiles.md) (partly supersedes 071, 076, 112) |
+| 153 | [Plates for a Barbell, Off Until Switched On](153-plates-for-a-barbell.md) |
+| 154 | [Warm-up Sets Are Shown but Do Not Count](154-warm-up-sets.md) |
+| 155 | [At Another Branch of a Chain the App Asks "Ta sama maszyna?"](155-same-machine-at-another-branch.md) |
+| 156 | [A Workout Can Be Shared as a Link](156-link-to-a-workout.md) |
 
 Next free number: 133
 
@@ -308,5 +322,19 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 140 | [Serwer prowadzi dziennik tego, co robią ludzie, dla admina](140-journal-of-what-people-do.md) |
 | 141 | [Puste miejsce zachęca, zamiast mówić, czego brakuje](141-empty-places-invite.md) (częściowo zastępuje 067, 070, 076, 100, 112) |
 | 142 | [O dzienniku ludzie czytają tydzień przed jego startem](142-journal-announced-first.md) (uzupełnia 140) |
+| 143 | [Notatka o słabszych treningach czeka na drugi, a podniesione kilogramy od razu mają rysunek](143-weaker-note-waits.md) (częściowo zastępuje 062, 088, 119) |
+| 144 | [Ćwiczenie z planu się pomija, a jego historia jest o jedno dotknięcie](144-skip-and-history-in-the-exercise-menu.md) (uzupełnia 023, 076) |
+| 145 | [Start nie mówi o dzienniku](145-no-journal-card-on-start.md) (częściowo zastępuje 142) |
+| 146 | [Zdjęcie ćwiczenia jest wszędzie takie samo, własne jest w menu](146-own-photo-in-the-exercise-menu.md) (częściowo zastępuje 105) |
+| 147 | [Zły ciężar na nowej maszynie poprawiamy w następnej serii](147-a-wrong-weight-on-a-new-machine.md) (uzupełnia 114) |
+| 148 | [Nazwy siłowni wpisane ręcznie łączy osoba, która je wpisała](148-typed-gym-names-are-linked-by-their-owner.md) (uzupełnia 018) |
+| 149 | [Ustawienia podpowiedzi są na koncie](149-hint-settings-on-the-account.md) (zastępuje zapis z 011, uzupełnia 114) |
+| 150 | [PWA pobiera tylko treningi, które się zmieniły](150-the-pwa-downloads-only-changed-workouts.md) |
+| 151 | [Rzadkie akcje ćwiczenia czekają pod „Więcej”](151-rare-exercise-actions-behind-more.md) (częściowo zastępuje 146) |
+| 152 | [Start to dzisiejszy trening i kafelki](152-start-tiles.md) (częściowo zastępuje 071, 076, 112) |
+| 153 | [Talerze na sztangę, wyłączone do czasu włączenia](153-plates-for-a-barbell.md) |
+| 154 | [Serie rozgrzewkowe widać, ale się nie liczą](154-warm-up-sets.md) |
+| 155 | [W innym oddziale sieci aplikacja pyta „Ta sama maszyna?”](155-same-machine-at-another-branch.md) |
+| 156 | [Trening można udostępnić linkiem](156-link-to-a-workout.md) |
 
 Następny wolny numer: 133

@@ -1,7 +1,7 @@
 import type { ExerciseProgression, ExerciseProgressPoint, StatsOverview, StatsProgressMetric } from "./types";
 import { fromHundredths, normalizeWeight, toHundredths } from "./weight";
 import { formatNumber } from "./numberFormat";
-import { isTimedSet, repSets } from "./timedSets";
+import { isTimedSet, repSets, workSets } from "./timedSets";
 
 /**
  * Local statistics, same rules as backend workout.repository.ts (getExerciseProgression,
@@ -15,6 +15,7 @@ export interface StatsSetRow {
   setNumber?: number;
   /** Seconds of a timed set (ADR 128). */
   durationSeconds?: number | null;
+  warmUp?: boolean | null;
 }
 
 export interface StatsItemRow {
@@ -51,7 +52,7 @@ const byDateThenCreated = (a: StatsWorkoutRow, b: StatsWorkoutRow) =>
   time(a.workoutDate) - time(b.workoutDate) || time(a.createdAt) - time(b.createdAt) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 const orderedSets = (item: StatsItemRow) =>
-  item.sets.some((s) => s.setNumber !== undefined) ? [...item.sets].sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)) : item.sets;
+  item.sets.some((s) => s.setNumber !== undefined) ? workSets(item.sets).sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)) : workSets(item.sets);
 
 const orderedItems = (w: StatsWorkoutRow) =>
   w.items.some((i) => i.orderInWorkout !== undefined) ? [...w.items].sort((a, b) => (a.orderInWorkout ?? 0) - (b.orderInWorkout ?? 0)) : w.items;
@@ -173,7 +174,7 @@ export function exerciseStats(workouts: StatsWorkoutRow[], exerciseId: string): 
 /** Stats for every exercise present in completed workouts, largest record first (GET /stats/all). */
 export function allExerciseStats(workouts: StatsWorkoutRow[]): ExerciseStatsResult[] {
   const ids = new Set<string>();
-  for (const w of workouts) if (w.status === "COMPLETED") for (const i of w.items) if (i.sets.length > 0) ids.add(i.exerciseId);
+  for (const w of workouts) if (w.status === "COMPLETED") for (const i of w.items) if (workSets(i.sets).length > 0) ids.add(i.exerciseId);
   return [...ids]
     .map((id) => exerciseStats(workouts, id))
     .filter((s): s is ExerciseStatsResult => s !== null)
@@ -198,7 +199,7 @@ export function overview(workouts: StatsWorkoutRow[], now: Date = new Date()): S
     const t = time(w.workoutDate);
     if (t >= monthAgo.getTime()) workoutsLastMonth += 1;
     if (t >= yearAgo.getTime()) workoutsLastYear += 1;
-    for (const i of w.items) totalSets += i.sets.length;
+    for (const i of w.items) totalSets += workSets(i.sets).length;
   }
   return { workoutsLastMonth, workoutsLastYear, totalSets };
 }
@@ -225,7 +226,7 @@ export function setSummaries(workouts: StatsWorkoutRow[], exerciseId: string): M
   const map = new Map<string, string>();
   for (const w of workouts) {
     const item = w.items.find((i) => i.exerciseId === exerciseId);
-    if (!item || item.sets.length === 0) continue;
+    if (!item || workSets(item.sets).length === 0) continue;
     map.set(w.id, orderedSets(item).map((s) => `${formatNumber(s.weight)} kg × ${s.repetitions}`).join(", "));
   }
   return map;

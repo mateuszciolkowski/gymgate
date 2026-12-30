@@ -1,3 +1,4 @@
+import { workSets } from "@/domain/timedSets";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { mainPartLabels } from "@/domain/exerciseFilter";
@@ -9,6 +10,7 @@ import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, useOpenAfterClose } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { GymPhoto } from "./GymPhoto";
 
 /**
  * The tappable header of an exercise (ADR 080, PWA WorkoutItemHeader). Closed: one row with the number (✓ when done), the name
@@ -25,6 +27,8 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  skips = false,
+  onOpenHistory,
   machineChip,
   onOpenMachine,
   machineLabel,
@@ -40,7 +44,7 @@ export function WorkoutItemHeader({
   unit,
 }: {
   item: WorkoutItem;
-  /** Gym of the workout: the photo window then holds the user's own photo too (#502). */
+  /** Gym of the workout: the menu then has "Moje zdjęcie", the user's own photo (#502, #656). */
   gymId?: string | null;
   number: number;
   isExpanded: boolean;
@@ -50,6 +54,10 @@ export function WorkoutItemHeader({
   onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** From the plan and still without a set: the menu says "Pomiń ćwiczenie" (#653). */
+  skips?: boolean;
+  /** "Zobacz historię" (#657); undefined hides the entry. */
+  onOpenHistory?: () => void;
   /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
   machineChip?: string | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
@@ -80,17 +88,45 @@ export function WorkoutItemHeader({
   const c = theme.colors;
   const { width } = useWindowDimensions();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
+  // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
+  const [rareOpen, setRareOpen] = useState(false);
+  const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onLinkSuperset, canEdit && onUnlink].filter(Boolean).length;
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
-  const done = item.sets.length >= target;
+  const done = workSets(item.sets).length >= target;
   const run = (action: () => void) => () => {
     setMoreOpen(false);
     action();
   };
   const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
-  const photos = isExpanded && (!!item.exercise.photos?.length || !!gymId);
+  const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
+  const rareActions = (
+    <>
+      {canEdit && gymId ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
+          Moje zdjęcie
+        </Button>
+      ) : null}
+      {onToggleTimed ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
+          {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
+        </Button>
+      ) : null}
+      {canEdit && onLinkSuperset ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
+          ⇄ Połącz w superserię
+        </Button>
+      ) : null}
+      {canEdit && onUnlink ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
+          Rozłącz superserię
+        </Button>
+      ) : null}
+    </>
+  );
   return (
     <>
       <View>
@@ -137,13 +173,16 @@ export function WorkoutItemHeader({
         {/* Over the toggle, not inside it: a button nested in a button cannot be reached with VoiceOver or TalkBack. */}
         {photos || more ? (
           <View style={[styles.headerButtons, { right: more ? PADDING - 8 : PADDING + 16 + GAP }]} pointerEvents="box-none">
-            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} own={gymId ? { exerciseId: item.exerciseId, gymId } : undefined} /> : null}
+            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} /> : null}
             {more ? (
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Więcej akcji"
                 testID={`item-more-${number}`}
-                onPress={() => setMoreOpen(true)}
+                onPress={() => {
+                  setRareOpen(false);
+                  setMoreOpen(true);
+                }}
                 style={styles.headerButton}
               >
                 <Icon name="more" size={18} color={c.textSub} />
@@ -176,8 +215,11 @@ export function WorkoutItemHeader({
         title={item.exercise.name}
         maxWidth="sm"
         onDismiss={onDismiss}
+        onBack={rareOpen ? () => setRareOpen(false) : undefined}
       >
         <View style={styles.actions}>
+          {rareOpen ? rareActions : (
+          <>
           {info?.last || info?.record ? (
             <View testID={`item-info-${number}`} style={styles.info}>
               {info.last ? (
@@ -191,6 +233,11 @@ export function WorkoutItemHeader({
                 </Text>
               ) : null}
             </View>
+          ) : null}
+          {onOpenHistory ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-history-${number}`} onPress={() => openAfterClose(onOpenHistory)}>
+              Zobacz historię
+            </Button>
           ) : null}
           {canEdit && onEditNote ? (
             <Button
@@ -214,21 +261,7 @@ export function WorkoutItemHeader({
               {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
             </Button>
           ) : null}
-          {onToggleTimed ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
-              {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
-            </Button>
-          ) : null}
-          {canEdit && onLinkSuperset ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
-              ⇄ Połącz w superserię
-            </Button>
-          ) : null}
-          {canEdit && onUnlink ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
-              Rozłącz superserię
-            </Button>
-          ) : null}
+          {rareCount === 1 ? rareActions : null}
           {canSwap ? (
             <Button
               fullWidth
@@ -244,24 +277,27 @@ export function WorkoutItemHeader({
             <Button
               fullWidth
               size="lg"
-              variant="danger"
+              variant={skips ? "secondary" : "danger"}
               testID={`item-delete-${number}`}
               onPress={run(onDelete)}
             >
-              Usuń ćwiczenie
+              {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
             </Button>
           ) : null}
-          <Button
-            fullWidth
-            size="lg"
-            variant="ghost"
-            testID={`item-more-cancel-${number}`}
-            onPress={() => setMoreOpen(false)}
-          >
-            Anuluj
-          </Button>
+          {rareCount > 1 ? (
+            <Button fullWidth size="lg" variant="ghost" testID={`item-rare-${number}`} onPress={() => setRareOpen(true)}>
+              Więcej
+            </Button>
+          ) : null}
+          </>
+          )}
         </View>
       </Modal>
+      {gymId ? (
+        <Modal isOpen={photoOpen} onClose={() => setPhotoOpen(false)} title={item.exercise.name} subtitle="Moje zdjęcie">
+          {photoOpen ? <GymPhoto exerciseId={item.exerciseId} gymId={gymId} /> : null}
+        </Modal>
+      ) : null}
     </>
   );
 }

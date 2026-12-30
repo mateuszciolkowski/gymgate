@@ -383,6 +383,7 @@ export const addSetToWorkoutItem = (
   clientId?: string,
   stamp?: WriteStamp,
   durationSeconds?: number,
+  warmUp = false,
 ) => {
   return db().workoutSet.create({
     data: {
@@ -392,6 +393,7 @@ export const addSetToWorkoutItem = (
       setNumber,
       clientId: clientId ?? null,
       ...(durationSeconds !== undefined && { durationSeconds }),
+      ...(warmUp && { warmUp }),
       ...stampData(stamp),
     },
   });
@@ -499,6 +501,7 @@ export const getStatsOverview = async (userId: string) => {
       }),
       db().workoutSet.count({
         where: {
+          warmUp: false,
           item: {
             workout: {
               userId,
@@ -514,6 +517,7 @@ export const getStatsOverview = async (userId: string) => {
         INNER JOIN "workouts" w ON w."id" = wi."workoutId"
         WHERE w."userId" = ${userId}
           AND w."status" = 'COMPLETED'
+          AND NOT ws."warmUp"
       `,
     ]);
 
@@ -528,7 +532,7 @@ export const getStatsOverview = async (userId: string) => {
   };
 };
 
-/** One point a workout. Timed sets add no weight, repetitions or volume; a workout with only such sets has 0 repetitions (ADR 128). */
+/** One point a workout, without warm-up sets (ADR 154). Timed sets add no weight, repetitions or volume; a workout with only such sets has 0 repetitions (ADR 128). */
 export const getExerciseProgression = async (
   userId: string,
   exerciseId: string,
@@ -536,6 +540,7 @@ export const getExerciseProgression = async (
 ): Promise<ExerciseProgressionPoint[]> => {
   const sets = await db().workoutSet.findMany({
     where: {
+      warmUp: false,
       item: {
         exerciseId,
         workout: {

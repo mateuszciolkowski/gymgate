@@ -7,7 +7,9 @@ import type { Db } from "@/db/types";
 import { weightOn } from "@/domain/bodyWeight";
 import { exercisesWord } from "@/domain/formatters";
 import { formatNumber } from "@/domain/numberFormat";
-import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
+import { timeToRead } from "@/domain/articles";
+import { liftedFact } from "@/domain/liftedKg";
+import { activeGroup, dayTitle, otherDays, recommendedDayId } from "@/domain/planDays";
 import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
 import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
@@ -20,7 +22,8 @@ import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTrac
 import { loadWeightUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, PulseDot, showToast, useBarClearance } from "@/ui";
+import { Button, Icon, Modal, PulseDot, showToast, useBarClearance, useOpenAfterClose } from "@/ui";
+import { StartTile } from "@/ui/StartTile";
 import { Stagger } from "@/ui/motion";
 import { useLastTab } from "@/ui/navigation/NavContext";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
@@ -30,14 +33,15 @@ import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
 import { ExtraWorkouts } from "./OtherWorkouts";
-import { PrivacyNewsCard } from "./PrivacyNewsCard";
-import { TodayPlan } from "./TodayPlan";
+import { OtherDays, TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan survey (ADR 100) or the favourite plans; then "Luźny trening" (ADR 130), the weight
- * entry when today's is missing, up to two quiet hints from the user's own data, a fun fact (ADR 120) and one article to read (ADR 112). Same as the PWA's HomeScreen.
+ * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the
+ * plan survey (ADR 100) or the favourite plans; then "Luźny trening" (ADR 130), a note on a drop, and tiles (ADR 152): the plan's
+ * other days, the hints from the user's own data, a fun fact (ADR 120), today's weight when missing, the articles. One article
+ * (ADR 112) only when nobody is about to train. Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
   const { theme, display } = useTheme();
@@ -118,6 +122,26 @@ export function HomeScreen() {
     </Pressable>
   );
 
+  const [showing, setShowing] = useState<"days" | "hints" | null>(null);
+  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setShowing(null));
+  const hasFact = useMemo(() => liftedFact(workouts, new Date()) !== null, [workouts]);
+  const main = mainWorkouts(workouts, active?.days ?? []);
+  const doneToday = !draft && trainedToday(main);
+  const lastDone = doneToday ? main.filter((w) => w.status === "COMPLETED").reduce((a, b) => (b.workoutDate > a.workoutDate ? b : a)) : null;
+  // Before today's workout (ADR 152): the other days and the hints wait behind their tiles.
+  const before = !draft && !doneToday;
+  const others = active && before && recommended ? otherDays(active, workouts) : [];
+  const reading = !draft && timeToRead(main, active ? active.days.filter((d) => !d.dayOptional).length : null);
+  const tiles = [
+    lastDone ? <StartTile key="done" testID="tile-done" icon="dumbbell" label="Dziś" text="Zobacz trening" onPress={() => open(lastDone.id)} /> : null,
+    others.length > 0 ? <StartTile key="days" testID="tile-days" icon="dumbbell" label="Inny dzień planu" text={others.length === 1 ? dayTitle(others[0]!) : `${others.length} do wyboru`} onPress={() => setShowing("days")} /> : null,
+    before && hints.length > 0 ? <StartTile key="hints" testID="tile-hints" icon="trendUp" label="Podpowiedź" text={hints[0]!.title} onPress={() => setShowing("hints")} /> : null,
+    !draft && hasFact ? <LiftedFact key="fact" workouts={workouts} unit={statsUnit} /> : null,
+    tracking && !weights.some((e) => e.date === today) ? <StartTile key="weight" testID="weight-due" icon="scale" label={lastKg ? `Ostatnio ${formatNumber(lastKg)} kg` : "Waga"} text="Dodaj dzisiejszą wagę" onPress={() => setWeighing(true)} /> : null,
+    workouts.length === 0 ? <StartTile key="exercises" testID="tile-exercises" icon="dumbbell" label="Ćwiczenia" text="Zobacz, jak je robić" onPress={() => router.navigate("/exercises")} /> : null,
+    <StartTile key="knowledge" testID="tile-knowledge" icon="book" label="Wiedza" text="Wszystkie artykuły" onPress={() => router.push("/knowledge")} />,
+  ].filter((tile) => tile !== null);
+
   return (
     <ScrollView
       contentContainerStyle={{ paddingTop: insets.top + 24, paddingHorizontal: 20, paddingBottom: clearance }}
@@ -129,7 +153,6 @@ export function HomeScreen() {
       </Text>
 
       {draft ? null : <PlanChangedCard />}
-      <PrivacyNewsCard key={userId} userId={userId} />
 
       {draft ? (
         <View style={styles.section}>
@@ -139,7 +162,7 @@ export function HomeScreen() {
           </View>
           <ActiveCard workout={draft} onPress={open} />
         </View>
-      ) : trainedToday(mainWorkouts(workouts, active?.days ?? [])) ? (
+      ) : doneToday ? (
         <View testID="done-today" style={[styles.section, styles.done, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.label, { color: c.textSub }]}>Dziś</Text>
           <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
@@ -156,7 +179,7 @@ export function HomeScreen() {
         </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">
-          <TodayPlan group={active} workouts={workouts} testIDPrefix="quick-plan" onStart={startPlan} />
+          <TodayPlan group={active} workouts={workouts} todayOnly testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
       ) : ownPlans.length === 0 ? (
         loadDeviceFlag(skipKey) ? null : <View style={styles.section}>
@@ -185,20 +208,6 @@ export function HomeScreen() {
 
       {draft ? null : <ExtraWorkouts rows={extraRows} testIDPrefix="quick-plan" onStart={startPlan} />}
 
-      {tracking && !weights.some((e) => e.date === today) ? (
-        <Pressable
-          accessibilityRole="button"
-          testID="weight-due"
-          onPress={() => setWeighing(true)}
-          style={({ pressed }) => [styles.plan, styles.weight, { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.99 : 1 }] }]}
-        >
-          <View style={styles.planMain}>
-            <Text style={[styles.hintTitle, { color: c.text }]}>Dzisiejsza waga</Text>
-            {lastKg ? <Text style={[styles.planMeta, tabularNums, { color: c.textMuted }]}>Ostatnio {formatNumber(lastKg)} kg</Text> : null}
-          </View>
-          <Text style={[styles.weightAdd, { color: c.a2 }]}>Dodaj</Text>
-        </Pressable>
-      ) : null}
       {dip ? (
         <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: c.surface2, borderColor: c.borderStrong }]}>
           <View style={styles.dipIcon}>
@@ -212,22 +221,32 @@ export function HomeScreen() {
       ) : null}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
-      {hints.length > 0 ? (
-        <View style={[styles.list, styles.hints]} testID="home-hints">
-          <Text style={[styles.label, { color: c.textSub }]}>
-            Podpowiedzi{active && nextPlan ? <Text style={[styles.labelQuiet, { color: c.textMuted }]}> · {dayTitle(nextPlan)}</Text> : null}
-          </Text>
+      <View testID="start-tiles" style={styles.tiles}>
+        {tiles.slice(0, 2)}
+        {reading ? <ArticleCard /> : null}
+        {tiles.slice(2)}
+      </View>
+      </Stagger>
+      {active ? (
+        <Modal isOpen={showing === "days"} onClose={() => setShowing(null)} title="Inny dzień planu" subtitle="Stuknięcie zaczyna trening" maxWidth="sm" scroll onDismiss={onDismiss}>
+          <OtherDays
+            group={active}
+            workouts={workouts}
+            testIDPrefix="quick-plan"
+            onStart={(day) => openAfterClose(() => startPlan(day))}
+          />
+        </Modal>
+      ) : null}
+      <Modal isOpen={showing === "hints"} onClose={() => setShowing(null)} title="Podpowiedzi" subtitle={active && nextPlan ? dayTitle(nextPlan) : undefined} maxWidth="sm">
+        <View testID="home-hints" style={styles.hints}>
           {hints.map((h) => (
-            <View key={h.kind} style={[styles.hint, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <View key={h.kind}>
               <Text style={[styles.hintTitle, { color: c.text }]}>{h.title}</Text>
               <Text style={[styles.hintDetail, { color: c.textSub }]}>{h.detail}</Text>
             </View>
           ))}
         </View>
-      ) : null}
-      {draft ? null : <LiftedFact workouts={workouts} unit={statsUnit} />}
-      <ArticleCard />
-      </Stagger>
+      </Modal>
     </ScrollView>
   );
 }
@@ -237,9 +256,7 @@ const styles = StyleSheet.create({
   section: { marginBottom: 24 },
   labelRow: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 10 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
-  labelQuiet: { fontFamily: fonts.dmSans[400] },
   list: { gap: 10 },
-  row: { flexDirection: "row", gap: 10 },
   flex: { flex: 1 },
   plan: {
     minHeight: 56,
@@ -251,9 +268,8 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     gap: 12,
   },
-  weight: { marginBottom: 20 },
-  weightAdd: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 20 },
-  hints: { marginBottom: 20 },
+  tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 },
+  hints: { gap: 16 },
   activeHint: { marginBottom: 24 },
   done: { borderRadius: 16, borderWidth: 1, padding: 16 },
   doneTitle: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },

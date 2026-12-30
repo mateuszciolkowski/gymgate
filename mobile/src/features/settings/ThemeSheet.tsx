@@ -5,6 +5,7 @@ import { CUSTOM_ACCENTS } from "@/domain/customTheme";
 import { cardShape, fonts, pwaBarlow, tabularNums, themes, useTheme } from "@/theme";
 import { CardBand } from "@/ui/CardBand";
 import { Icon } from "@/ui/icons";
+import { Button } from "@/ui/Button";
 import { Segments } from "@/ui/Segments";
 import { Switch } from "@/ui/Switch";
 import { ColorPalette } from "./ColorPalette";
@@ -42,9 +43,6 @@ function LivePreview() {
         <Text style={[styles.previewValue, display(800), tabularNums, { color: c.text }]}>
           28 <Text style={[styles.previewUnit, { color: c.textMuted }]}>kg ×</Text> 10
         </Text>
-      </View>
-      <View style={[styles.previewButton, { backgroundColor: c.btnBg, borderRadius: theme.button.radius ?? theme.radii.md }]}>
-        <Text style={[styles.previewButtonText, { color: c.onAccent }]}>Zapisz serię</Text>
       </View>
     </View>
   );
@@ -192,16 +190,13 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
               <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, display(800, true), { color: c.text }]}>
                 {editing ? "Własny motyw" : "Wygląd"}
               </Text>
-              <Pressable accessibilityRole="button" testID="theme-done" onPress={close} style={styles.done}>
-                <Text style={[styles.doneText, { color: c.a2 }]}>Gotowe</Text>
-              </Pressable>
             </View>
             <ScrollView
               testID="theme-sheet-scroll"
               showsVerticalScrollIndicator={false}
               scrollEnabled={!dragging}
               keyboardShouldPersistTaps="handled"
-              contentContainerStyle={[styles.content, { paddingBottom: Math.max(insets.bottom, 20) }]}
+              contentContainerStyle={[styles.content, { paddingBottom: 20 }]}
             >
               <Segments quiet options={MODES} value={followSystem ? "system" : mode} onChange={setMode} testID="theme-mode" />
               {editing ? (
@@ -237,6 +232,12 @@ export function ThemeSheet({ isOpen, onClose }: { isOpen: boolean; onClose: () =
                 </>
               )}
             </ScrollView>
+            {/* Under the thumb, always in view; in the theme just picked, so it shows its button too (#655). */}
+            <View style={[styles.footer, { borderTopColor: c.border, paddingBottom: Math.max(insets.bottom, 16) }]}>
+              <Button fullWidth size="lg" testID="theme-done" onPress={close}>
+                Gotowe
+              </Button>
+            </View>
           </View>
         </View>
       </KeyboardAvoidingView>
@@ -249,11 +250,10 @@ const styles = StyleSheet.create({
   window: { flex: 1, width: "100%", maxWidth: 672, alignSelf: "center" },
   previewBox: { paddingHorizontal: 16, paddingBottom: 12 },
   sheet: { flex: 1, borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, borderBottomWidth: 0 },
-  header: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 8 },
+  header: { minHeight: 60, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 8 },
   back: { width: 44, height: 44, marginLeft: -12, alignItems: "center", justifyContent: "center" },
   title: { flex: 1, minWidth: 0, fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 28 },
-  done: { minHeight: 44, justifyContent: "center", paddingLeft: 8 },
-  doneText: { fontFamily: fonts.dmSans[700], fontSize: 16, lineHeight: 22 },
+  footer: { paddingHorizontal: 20, paddingTop: 12, borderTopWidth: 1 },
   content: { paddingHorizontal: 20, paddingTop: 4, gap: 16 },
   sectionTitle: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19, marginBottom: 8 },
   grid: { flexDirection: "row", gap: 6, marginHorizontal: -4 },
@@ -281,8 +281,6 @@ const styles = StyleSheet.create({
   previewRecord: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 16, borderRadius: 8, overflow: "hidden", paddingHorizontal: 8, paddingVertical: 2 },
   previewValue: { fontFamily: pwaBarlow[800], fontSize: 17 },
   previewUnit: { fontFamily: fonts.dmSans[500], fontSize: 13 },
-  previewButton: { height: 44, marginTop: 4, alignItems: "center", justifyContent: "center" },
-  previewButtonText: { fontFamily: fonts.dmSans[700], fontSize: 15, lineHeight: 21 },
   hexRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingTop: 14 },
   currentSwatch: { width: 44, height: 44, borderRadius: 12, borderWidth: 1 },
   hexInput: { flex: 1, minHeight: 44, borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, fontFamily: fonts.dmSans[700], fontSize: 15 },

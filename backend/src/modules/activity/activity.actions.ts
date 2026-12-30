@@ -44,6 +44,7 @@ const profile = (body: Body): Activity[] => {
   if ("weeklyGoals" in body) found.push({ action: "profile.setWeeklyGoals" });
   if ("bodyWeight" in body) found.push({ action: "profile.setBodyWeight" });
   if ("exerciseTimed" in body) found.push({ action: "profile.setExerciseTimed", ...about("exercise", (body.exerciseTimed as Body | null)?.exerciseId) });
+  if ("hintSettings" in body) found.push({ action: "profile.setHintSettings" });
   if ("activePlanKey" in body) found.push({ action: "profile.setActivePlan", ...about("plan", body.activePlanKey) });
   return found;
 };
@@ -72,6 +73,8 @@ const ROUTES: Route[] = [
   ["POST", /^workouts\/([^/]+)\/skip-plan-exercise$/, (_, body) => [{ action: "workout.skipPlanExercise", ...about("exercise", body.exerciseId) }]],
   ["PATCH", /^workouts\/([^/]+)$/, ([id], body) => workoutChange(id!, body)],
   ["DELETE", /^workouts\/([^/]+)$/, one("workout.delete", "workout")],
+  ["POST", /^shares\/workouts\/([^/]+)$/, one("workout.share", "workout")],
+  ["DELETE", /^shares\/workouts\/([^/]+)$/, one("workout.unshare", "workout")],
   ["POST", /^plans$/, (_, body) => [{ action: "plan.create", ...named(body.name) }]],
   ["PUT", /^plans\/([^/]+)$/, one("plan.update", "plan")],
   ["DELETE", /^plans\/([^/]+)$/, one("plan.delete", "plan")],

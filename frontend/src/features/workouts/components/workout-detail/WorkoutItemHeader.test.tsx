@@ -39,4 +39,28 @@ describe("WorkoutItemHeader", () => {
     fireEvent.click(toggle);
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
+
+  it("keeps rare actions behind 'Więcej', and a single one in the menu itself (#634)", () => {
+    const onToggleTimed = vi.fn();
+    const ui = (rare: object) => (
+      <WorkoutItemHeader item={item} exerciseNumber={1} targetSets={3} isExpanded canEdit canSwap={false} onToggle={() => {}} onOpenSwap={() => {}} onDelete={() => {}} {...rare} />
+    );
+    const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
+    const { rerender } = render(ui({ onToggleTimed, onOpenSuperset: () => {} }));
+    click("Więcej akcji");
+    expect(screen.queryByText("Zapisuj czas, nie powtórzenia")).toBeNull();
+    click("Więcej");
+    expect(screen.queryByText("Usuń ćwiczenie")).toBeNull();
+    click("Wróć");
+    expect(screen.getByText("Usuń ćwiczenie")).toBeTruthy();
+    click("Więcej");
+    click("Zapisuj czas, nie powtórzenia");
+    expect(onToggleTimed).toHaveBeenCalledTimes(1);
+    // Opened again, the menu starts from its first step.
+    click("Więcej akcji");
+    expect(screen.getByText("Usuń ćwiczenie")).toBeTruthy();
+    rerender(ui({ onToggleTimed }));
+    expect(screen.queryByRole("button", { name: "Więcej" })).toBeNull();
+    expect(screen.getByText("Zapisuj czas, nie powtórzenia")).toBeTruthy();
+  });
 });

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
-import { bodyWeight, exerciseTimed, weeklyGoals } from "../auth/auth.schema.js";
+import { bodyWeight, exerciseTimed, hintSettings, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema, planAudienceSchema, planDayFields, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
@@ -90,8 +90,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   // Only the fields sent change (#304: older builds always send notes, newer may send only the machine).
   op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachineFields }),
   op("item.delete", { id }),
-  op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps, durationSeconds: setDuration }),
-  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds: setDuration }),
+  op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps, durationSeconds: setDuration, warmUp: z.boolean().optional() }),
+  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds: setDuration, warmUp: z.boolean().optional() }),
   op("set.delete", { id }),
   op("exercise.create", {
     id,
@@ -179,6 +179,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("profile.setActivePlan", { id, planKey: z.string().min(1).max(64).nullable() }),
   op("profile.setBodyWeight", { id, ...bodyWeight.shape }),
   op("profile.setExerciseTimed", { id, ...exerciseTimed.shape }),
+  op("profile.setHintSettings", { id, hintSettings }),
 ]).refine((o) => (o.type !== "set.add" && o.type !== "set.update") || repsOrTime(o), REPS_OR_TIME);
 
 export type Operation = z.infer<typeof operationSchema>;
@@ -196,3 +197,7 @@ export interface OpResult {
   /** Server-side state of the record (null = absent / not visible). Only for rejected / superseded. */
   current?: unknown;
 }
+
+/** What the PWA has: workout id to the version the server gave it (ADR 150). */
+export const changedWorkoutsSchema = z.object({ body: z.object({ known: z.record(z.string().max(64), z.string().max(64)) }) });
+export type ChangedWorkoutsBody = z.infer<typeof changedWorkoutsSchema>["body"];

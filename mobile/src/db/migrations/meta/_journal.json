@@ -141,6 +141,20 @@
       "when": 1798540821197,
       "tag": "0019_timed_exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798622120062,
+      "tag": "0020_hint_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1798627776135,
+      "tag": "0021_warm_up_sets",
+      "breakpoints": true
     }
   ]
 }

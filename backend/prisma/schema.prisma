@@ -181,6 +181,8 @@ model User {
   bodyWeights     Json?
   // The user's own measure per exercise, `{ [exerciseId]: timed }` (ADR 128). Null = never changed.
   timedExercises  Json?
+  // Settings of the weight hints, only what the user changed (ADR 149). Null = never changed.
+  hintSettings    Json?
   // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
   activePlanKey   String?
   /// The admin marked the account for deletion (ADR 110): signing in is refused, the data stays until the final step. NULL = a normal account.
@@ -236,6 +238,7 @@ model Workout {
   user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   items         WorkoutItem[]
   activeForUser User?         @relation("ActiveWorkout")
+  share         WorkoutShare?
   plan          WorkoutPlan?  @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
   gym           Gym?          @relation(fields: [gymId], references: [id], onDelete: SetNull)
 
@@ -244,6 +247,17 @@ model Workout {
   @@index([userId, status, workoutDate])
   @@index([gymId])
   @@map("workouts")
+}
+
+/// A link to a finished workout that opens without an account (ADR 156). Online only: no sync trigger.
+model WorkoutShare {
+  token     String   @id
+  workoutId String   @unique
+  createdAt DateTime @default(now())
+
+  workout Workout @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+
+  @@map("workout_shares")
 }
 
 /// A gym: creatorUserId null = visible to everyone (imported or added by an admin), else only to its author.
@@ -433,6 +447,8 @@ model WorkoutSet {
   repetitions Int
   /// Seconds of a timed set (ADR 128); null = a set of repetitions.
   durationSeconds Int?
+  /// A warm-up set (ADR 154): shown, but left out of records, kilograms, counts and hints.
+  warmUp      Boolean  @default(false)
   // ID wygenerowany po stronie klienta (offline-sync), używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi. Nullable — nie backfillowany.
   clientId    String?

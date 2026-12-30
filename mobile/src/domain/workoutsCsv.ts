@@ -12,7 +12,7 @@ interface CsvWorkout {
   status: string;
   workoutName?: string | null;
   workoutNotes?: string | null;
-  items: Array<{ notes?: string | null; exercise: { name: string }; sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null }> }>;
+  items: Array<{ notes?: string | null; exercise: { name: string }; sets: Array<{ setNumber: number; weight: string; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }>;
 }
 
 /**
@@ -40,8 +40,9 @@ export function workoutsCsv(workouts: CsvWorkout[], timeZone?: string): string {
     for (const item of w.items) {
       const base = [day, name, item.exercise.name];
       if (item.sets.length === 0) rows.push([...base, "", "", "", item.notes, w.workoutNotes, ""]);
-      // Numbered by place: the stored number has gaps after a deleted set.
-      for (const [i, s] of [...item.sets].sort((a, b) => a.setNumber - b.setNumber).entries()) rows.push([...base, i + 1, formatNumber(s.weight), s.durationSeconds == null ? s.repetitions : "", item.notes, w.workoutNotes, s.durationSeconds]);
+      // Numbered by place: the stored number has gaps after a deleted set. A warm-up (ADR 154) is "R" and takes no number.
+      let n = 0;
+      for (const s of [...item.sets].sort((a, b) => a.setNumber - b.setNumber)) rows.push([...base, s.warmUp ? "R" : ++n, formatNumber(s.weight), s.durationSeconds == null ? s.repetitions : "", item.notes, w.workoutNotes, s.durationSeconds]);
     }
   }
   return rows.map((r) => r.map(cell).join(CSV_SEPARATOR)).join("\r\n") + "\r\n";

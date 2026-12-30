@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { exercisesWord, fmtDuration } from "@/domain/formatters";
-import { dayTitle, lastDoneDate, recommendedDayId, startDays, type PlanGroup } from "@/domain/planDays";
+import { dayTitle, lastDoneDate, otherDays, recommendedDayId, type PlanGroup } from "@/domain/planDays";
 import { daySeconds, userPace } from "@/domain/planTime";
 import type { Workout, WorkoutPlan } from "@/domain/types";
 import { mainWorkouts, trainedToday } from "@/domain/workoutDates";
@@ -18,6 +18,8 @@ interface Props {
   group: PlanGroup<WorkoutPlan>;
   workouts: Workout[];
   disabled?: boolean;
+  /** Start shows only today's day and keeps the others behind a tile (ADR 152). */
+  todayOnly?: boolean;
   /** Start buttons get `<prefix>-<plan id>`. */
   testIDPrefix: string;
   onStart: (plan: WorkoutPlan) => void;
@@ -40,13 +42,11 @@ const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
  * The active plan as a start (ADR 076, PWA TodayPlan), the same on Start and in "Nowy trening": the day whose turn it is
  * with one big button and its exercises in pictures (ADR 141), the plan's other days as quiet rows under it (extra days last, ADR 070).
  */
-export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onStart }: Props) {
+export function TodayPlan({ group, workouts, disabled = false, todayOnly, testIDPrefix, onStart }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const todayId = useMemo(() => recommendedDayId(group.days, workouts), [group, workouts]);
-  const days = startDays(group.days);
-  const today = days.find((d) => d.id === todayId);
-  const others = days.filter((d) => d !== today);
+  const today = group.days.find((d) => d.id === todayId);
   const lastDone = today ? lastDoneDate(today.id, workouts) : null;
   const pace = useMemo(() => userPace(workouts), [workouts]);
   const seconds = today ? daySeconds(today.items, loadProgressionSettings(), pace) : 0;
@@ -77,14 +77,22 @@ export function TodayPlan({ group, workouts, disabled = false, testIDPrefix, onS
           </View>
         </View>
       ) : null}
-      {others.length > 0 ? (
-        <View testID="other-days" style={styles.others}>
-          <Text style={[styles.label, { color: c.textSub }]}>{today ? "Inny dzień planu" : group.name}</Text>
-          {others.map((day) => (
-            <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={dayTitle(day)} subLabel={dayNote(day, workouts)} disabled={disabled} onPress={() => onStart(day)} />
-          ))}
-        </View>
-      ) : null}
+      {todayOnly && today ? null : <OtherDays group={group} workouts={workouts} title={today ? "Inny dzień planu" : group.name} disabled={disabled} testIDPrefix={testIDPrefix} onStart={onStart} />}
+    </View>
+  );
+}
+
+/** The plan's days whose turn it is not (extra days last, ADR 070): each starts with one tap. */
+export function OtherDays({ group, workouts, title, disabled = false, testIDPrefix, onStart }: Omit<Props, "todayOnly"> & { title?: string }) {
+  const c = useTheme().theme.colors;
+  const others = otherDays(group, workouts);
+  if (others.length === 0) return null;
+  return (
+    <View testID="other-days" style={styles.others}>
+      {title ? <Text style={[styles.label, { color: c.textSub }]}>{title}</Text> : null}
+      {others.map((day) => (
+        <StartRow key={day.id} testID={`${testIDPrefix}-${day.id}`} label={dayTitle(day)} subLabel={dayNote(day, workouts)} disabled={disabled} onPress={() => onStart(day)} />
+      ))}
     </View>
   );
 }

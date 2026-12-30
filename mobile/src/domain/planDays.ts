@@ -250,3 +250,9 @@ export function editSteps(edits: readonly { at: string; exercises: VersionExerci
   for (let i = 1; i < edits.length; i++) steps.push({ at: edits[i]!.at, ...exerciseChange(edits[i - 1]!.exercises, edits[i]!.exercises) });
   return steps.reverse();
 }
+
+/** The active plan's days besides the recommended one, extra days last (ADR 070). */
+export function otherDays<P extends { id: string; dayOptional?: boolean | null }>(group: { days: readonly P[] }, workouts: readonly DoneWorkout[]): P[] {
+  const today = recommendedDayId(group.days, workouts);
+  return startDays(group.days).filter((d) => d.id !== today);
+}

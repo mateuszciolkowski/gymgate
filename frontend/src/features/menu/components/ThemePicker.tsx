@@ -6,6 +6,7 @@ import { isDarkTheme, loadCustomTheme, saveCustomTheme, switchMode, themeClasses
 import { CUSTOM_ACCENTS, hexToHsv, hsvToHex, type CustomThemeSettings } from "@/utils/customTheme";
 import type { ThemeMode } from "@/utils/themeMode";
 import { RowChevron } from "@/components/icons";
+import { Button } from "@/components/ui";
 import { NavTabIcon } from "@/components/navigation/BottomNavigation";
 import { CALM_THEMES, CLASSIC_THEMES, CRAZY_THEMES, type ThemeFamily } from "./themeOptions";
 
@@ -32,9 +33,6 @@ function LivePreview() {
         <span className="font-barlow font-extrabold text-[17px] num-tabular" style={{ color: "var(--gg-text)" }}>
           28 <span className="text-[13px] font-medium" style={{ color: "var(--gg-text-muted)" }}>kg ×</span> 10
         </span>
-      </div>
-      <div className="gg-btn mt-1 h-11 flex items-center justify-center text-[15px] font-bold" style={{ background: "var(--gg-btn-bg)", color: "var(--gg-on-accent)" }}>
-        Zapisz serię
       </div>
     </div>
   );
@@ -318,7 +316,7 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
           className="min-h-0 flex-1 flex flex-col"
           style={{ background: "var(--gg-surface)", borderRadius: "24px 24px 0 0", border: "1px solid var(--gg-border-med)", borderBottom: "none" }}
         >
-          <div className="shrink-0 px-5 pt-2 pb-2 flex items-center justify-between gap-2">
+          <div className="shrink-0 px-5 pt-2 pb-2 min-h-[60px] flex items-center justify-between gap-2">
             {editing && (
               <button type="button" onClick={back} aria-label="Wróć do motywów" className="w-11 h-11 -ml-3 shrink-0 flex items-center justify-center bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
                 <svg className="gg-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -329,14 +327,11 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
             <h3 id="theme-sheet-title" className="m-0 flex-1 min-w-0 font-barlow font-extrabold truncate" style={{ fontSize: 20, color: "var(--gg-text)" }}>
               {editing ? "Własny motyw" : "Wygląd"}
             </h3>
-            <button type="button" onClick={onClose} className="shrink-0 min-h-11 px-2 -mr-2 text-[16px] font-bold bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-a2)" }}>
-              Gotowe
-            </button>
           </div>
           <div
             data-testid="theme-sheet-scroll"
             className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden flex flex-col gap-4 px-5 pt-1"
-            style={{ overscrollBehavior: "contain", paddingBottom: "max(20px, env(safe-area-inset-bottom, 0px))" }}
+            style={{ overscrollBehavior: "contain", paddingBottom: 20 }}
           >
             <div role="group" aria-label="Wariant motywu" className="gg-tabs gg-tabs-quiet flex shrink-0">
               {MODES.map((m) => (
@@ -385,6 +380,10 @@ export function ThemePicker({ theme, setTheme, followSystem, setFollowSystem, on
                 </button>
               </>
             )}
+          </div>
+          {/* Under the thumb, always in view; in the theme just picked, so it shows its button too (#655). */}
+          <div className="shrink-0 px-5 pt-3" style={{ borderTop: "1px solid var(--gg-border)", paddingBottom: "max(16px, env(safe-area-inset-bottom, 0px))" }}>
+            <Button size="lg" fullWidth onClick={onClose}>Gotowe</Button>
           </div>
         </div>
       </div>

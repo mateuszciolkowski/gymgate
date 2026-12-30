@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import type { Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGymMachines } from "@/utils/gymMachines";
+import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
 import { timedStats } from "@/utils/timedSets";
 import { computePreviousSets } from "@/utils/previousSets";
@@ -19,7 +20,7 @@ export function useWorkoutHistory(workouts: Workout[], workoutId: string, workou
   const defaultGymId = useAuth().user?.defaultGymId ?? null;
   const machine = useMemo(() => {
     if (!workout) return null;
-    const gymNames = Object.fromEntries(gyms.map((g) => [g.id, g.name]));
+    const gymNames = gymNamesById(gyms);
     if (workout.gymId && workout.gymName && !gymNames[workout.gymId]) gymNames[workout.gymId] = workout.gymName;
     return machineContext({ workout, workouts, machines, gymNames, defaultGymId, step: loadWeightStep(), now: new Date().toISOString() });
   }, [workout, workouts, machines, gyms, defaultGymId]);

@@ -14,11 +14,13 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn(), onOpenExercises: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
 };
+
+const trained = (workoutDate: string) => ({ id: `t-${workoutDate}`, status: "COMPLETED", workoutPlanId: null, workoutDate, createdAt: workoutDate, items: [] });
 
 describe("HomeScreen: today's weight and an article (ADR 112)", () => {
   beforeEach(() => {
@@ -36,16 +38,16 @@ describe("HomeScreen: today's weight and an article (ADR 112)", () => {
     vi.useRealTimers();
   });
 
-  it("no weight today: one row opens the entry; the achievements are in Statystyki", () => {
+  it("no weight today: one tile opens the entry; the achievements are in Statystyki", () => {
     renderHome();
     expect(screen.queryByText("Twoje osiągnięcia")).toBeNull();
-    expect(screen.getByTestId("weight-due").textContent).toBe("Dzisiejsza wagaOstatnio 82,4 kgDodaj");
+    expect(screen.getByTestId("weight-due").textContent).toBe("Ostatnio 82,4 kgDodaj dzisiejszą wagę");
     fireEvent.click(screen.getByTestId("weight-due"));
     fireEvent.click(within(screen.getByRole("dialog")).getByText("Zapisz"));
     expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-18", kg: 82.4 });
   });
 
-  it("weight logged today, or tracking off: no row", () => {
+  it("weight logged today, or tracking off: no tile", () => {
     auth.bodyWeights = [{ date: "2026-12-18", kg: 82.4 }];
     renderHome();
     expect(screen.queryByTestId("weight-due")).toBeNull();
@@ -56,29 +58,56 @@ describe("HomeScreen: today's weight and an article (ADR 112)", () => {
     expect(screen.queryByTestId("weight-due")).toBeNull();
   });
 
-  it("says what changes in the privacy policy until 'Rozumiem' (ADR 142)", () => {
-    renderHome();
-    const card = within(screen.getByTestId("privacy-news"));
-    expect(card.getByRole("link", { name: "Polityka prywatności" }).getAttribute("href")).toBe("/polityka-prywatnosci.html");
-    fireEvent.click(card.getByRole("button", { name: "Rozumiem" }));
-    expect(screen.queryByTestId("privacy-news")).toBeNull();
-    cleanup();
-    renderHome();
-    expect(screen.queryByTestId("privacy-news")).toBeNull();
-  });
-
   it("proposes the first article not read yet, and none once all are read", () => {
+    data.workouts = [trained("2026-12-17T16:00:00.000Z")];
     saveDeviceFlag(articleReadKey(ARTICLES[0].id));
     const p = renderHome();
-    const card = within(screen.getByTestId("article-card"));
-    fireEvent.click(card.getByText(ARTICLES[1].title));
+    fireEvent.click(within(screen.getByTestId("article-card")).getByText(ARTICLES[1].title));
     expect(p.onOpenArticle).toHaveBeenCalledWith(ARTICLES[1].id);
-    fireEvent.click(card.getByText("Wszystkie artykuły"));
-    expect(p.onOpenKnowledge).toHaveBeenCalled();
     cleanup();
     for (const a of ARTICLES) saveDeviceFlag(articleReadKey(a.id));
     renderHome();
     expect(screen.queryByTestId("article-card")).toBeNull();
+  });
+
+  it("after a read article the next one waits a week (ADR 152)", () => {
+    data.workouts = [trained("2026-12-17T16:00:00.000Z")];
+    renderHome();
+    saveDeviceFlag(articleReadKey(ARTICLES[0].id));
+    cleanup();
+    renderHome();
+    expect(screen.queryByTestId("article-card")).toBeNull();
+    cleanup();
+    vi.setSystemTime(new Date(2026, 11, 25, 10));
+    data.workouts = [trained("2026-12-24T16:00:00.000Z")];
+    renderHome();
+    expect(screen.getByTestId("article-card").textContent).toContain(ARTICLES[1].title);
+  });
+
+  it("no article before today's workout or during one; the list of all is always there (ADR 152)", () => {
+    data.workouts = [trained("2026-12-15T16:00:00.000Z")];
+    const p = renderHome();
+    expect(screen.queryByTestId("article-card")).toBeNull();
+    fireEvent.click(screen.getByTestId("tile-knowledge"));
+    expect(p.onOpenKnowledge).toHaveBeenCalled();
+    cleanup();
+    data.workouts = [trained("2026-12-17T16:00:00.000Z"), { ...trained("2026-12-18T08:00:00.000Z"), status: "DRAFT" }];
+    renderHome();
+    expect(screen.queryByTestId("article-card")).toBeNull();
+    expect(screen.getByTestId("tile-knowledge")).toBeTruthy();
+  });
+
+  it("after today's workout a tile opens it; someone new gets the exercises (ADR 152)", () => {
+    data.workouts = [trained("2026-12-18T07:00:00.000Z")];
+    const p = renderHome();
+    expect(screen.queryByTestId("tile-exercises")).toBeNull();
+    fireEvent.click(screen.getByTestId("tile-done"));
+    expect(p.onSelectWorkout).toHaveBeenCalledWith("t-2026-12-18T07:00:00.000Z");
+    cleanup();
+    data.workouts = [];
+    const fresh = renderHome();
+    fireEvent.click(screen.getByTestId("tile-exercises"));
+    expect(fresh.onOpenExercises).toHaveBeenCalled();
   });
 });
 
@@ -126,29 +155,32 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   });
 
   it("hints: progress only with suggestions off, the plan target first with them on", () => {
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
     data.plans = (data.plans as ReturnType<typeof plan>[]).map(withSquat);
     renderHome();
+    expect(screen.getByTestId("tile-hints").textContent).toBe("PodpowiedźOstatnio dobrze Ci idzie: Przysiad");
+    fireEvent.click(screen.getByTestId("tile-hints"));
     expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
-      "Podpowiedzi",
       "Ostatnio dobrze Ci idzie: Przysiad",
       "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie",
     ]);
     cleanup();
     saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
     renderHome();
+    fireEvent.click(screen.getByTestId("tile-hints"));
     expect(screen.getByTestId("home-hints").textContent).toContain("Dziś spróbuj 65 kgWyciskanie leżąc · 3 × 6 powt.");
   });
 
   it("no data: no hints", () => {
     data.workouts = [];
     renderHome();
-    expect(screen.queryByTestId("home-hints")).toBeNull();
+    expect(screen.queryByTestId("tile-hints")).toBeNull();
   });
 
-  it("a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
+  it("two weaker workouts in a row show a gentle note; none without a drop (ADR 062, 143)", () => {
     data.workouts = fixture.dip[0].workouts as never;
     renderHome();
-    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżąc75 kg, wcześniej 80 kg.");
+    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżącDwa ostatnie treningi lżej: 75 kg, wcześniej 80 kg.");
     expect(screen.getByTestId("dip-note").outerHTML).not.toContain("--gg-error"); // not an error of the app (ADR 088)
     expect(screen.getByTestId("dip-note").getAttribute("style")).toContain("var(--gg-surface2)"); // stands out from the cards (#511, ADR 096)
     cleanup();
@@ -223,11 +255,12 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     data.plans = [day("a", "Push", 0), withSquat(day("b", "Nogi", 1)), withSquat(plan("fav", "Ulubiony", true))];
     data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
     renderHome();
-    expect(screen.queryByTestId("home-hints")).toBeNull(); // the progress is on a squat, not in Push
+    expect(screen.queryByTestId("tile-hints")).toBeNull(); // the progress is on a squat, not in Push
     cleanup();
     data.workouts = [...data.workouts, done("a", "2026-12-18T10:00:00.000Z")];
     renderHome();
-    expect(screen.getByTestId("home-hints").textContent).toMatch(/^Podpowiedzi · NogiOstatnio dobrze Ci idzie: Przysiad/);
+    fireEvent.click(screen.getByTestId("tile-hints"));
+    expect(screen.getByRole("dialog").textContent).toMatch(/^PodpowiedziNogiOstatnio dobrze Ci idzie: Przysiad/);
   });
 
   const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder, ...over });
@@ -241,16 +274,20 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = null;
   });
 
-  it("the day after the last done has the one big button above the rest, the plan's other days follow; each starts its day (ADR 076)", () => {
+  it("the day after the last done has the one big button above the rest, the plan's other days wait behind a tile; each starts its day (ADR 076, 152)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1\sćwiczenie/);
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Push", "Pull"]);
-    expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("article-card"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening"]);
+    expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("start-tiles"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
-    fireEvent.click(section.getByText("Pull"));
+    expect(screen.getByTestId("tile-days").textContent).toBe("Inny dzień planu2 do wyboru");
+    fireEvent.click(screen.getByTestId("tile-days"));
+    expect(within(screen.getByTestId("other-days")).getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Push", "Pull"]);
+    fireEvent.click(screen.getByText("Pull"));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(p.onStartPlan).toHaveBeenCalledWith(expect.objectContaining({ id: "b" }));
     fireEvent.click(section.getByText("Rozpocznij trening"));
     expect(p.onStartPlan).toHaveBeenLastCalledWith(expect.objectContaining({ id: "c" }));
@@ -335,8 +372,8 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     // The extra day was done last: the rotation goes on from Pull to Push.
     data.workouts = [done("b", "2026-12-10T10:00:00.000Z"), done("x", "2026-12-12T10:00:00.000Z")];
     renderHome();
-    const section = within(screen.getByTestId("active-plan"));
-    expect(section.getAllByRole("button").map((b) => b.textContent)).toEqual(["Rozpocznij trening", expect.stringMatching(/^Pull\d/), expect.stringMatching(/^Ekstradodatkowy, /)]);
+    fireEvent.click(screen.getByTestId("tile-days"));
+    expect(within(screen.getByTestId("other-days")).getAllByRole("button").map((b) => b.textContent)).toEqual([expect.stringMatching(/^Pull\d/), expect.stringMatching(/^Ekstradodatkowy, /)]);
     expect(within(screen.getByTestId("today-plan")).getByText("Push")).toBeTruthy();
   });
 

@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import * as ImagePicker from "expo-image-picker";
 import { NetworkError } from "@/api";
 import { renderThemed } from "@/ui/testUtils";
-import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import type { WorkoutItem } from "@/domain/types";
+import { WorkoutItemHeader } from "./WorkoutItemHeader";
 
 const mockApi = { get: jest.fn(), put: jest.fn(), delete: jest.fn() };
 jest.mock("@/providers", () => ({ useSession: () => ({ session: { api: mockApi } }) }));
@@ -13,12 +14,17 @@ jest.mock("expo-image-manipulator", () => ({
   ImageManipulator: { manipulate: () => ({ resize: mockResize, renderAsync: async () => ({ saveAsync: async () => ({ base64: "/9j/small" }) }) }) },
 }));
 
-const photos = [{ id: "p1", photoStage: "START", photoUrl: "a.jpeg" }] as never;
 const URL = "/api/gym-photos/e1/g1";
+const item = { id: "i1", exerciseId: "e1", exercise: { id: "e1", name: "Wyciskanie", muscleGroups: [], photos: [{ id: "p1", photoStage: "START", photoUrl: "a.jpeg" }] }, sets: [] } as unknown as WorkoutItem;
+const renderMenu = async (gymId?: string) => {
+  await renderThemed(<WorkoutItemHeader item={item} gymId={gymId} number={1} isExpanded canEdit canSwap={false} onOpenSwap={() => {}} onDelete={() => {}} />);
+  await fireEvent.press(screen.getByTestId("item-more-1"));
+};
 const openOwn = async () => {
-  await renderThemed(<ExercisePhotoButton photos={photos} exerciseName="Wyciskanie" own={{ exerciseId: "e1", gymId: "g1" }} />);
-  await fireEvent.press(screen.getByTestId("item-photo"));
-  await fireEvent.press(screen.getByTestId("photo-tabs-own"));
+  await renderMenu("g1");
+  await fireEvent.press(screen.getByTestId("item-machine-photo-1"));
+  // The window opens once the menu is closed.
+  await act(() => new Promise((done) => setTimeout(done, 450)));
 };
 
 describe("own photo of a machine (#502)", () => {
@@ -27,10 +33,12 @@ describe("own photo of a machine (#502)", () => {
     mockApi.get.mockResolvedValue({ data: null });
   });
 
-  it("outside a workout with a gym there is no tab", async () => {
-    await renderThemed(<ExercisePhotoButton photos={photos} exerciseName="Wyciskanie" />);
+  it("without a gym the menu has no own photo, and the photo window never has it (#656)", async () => {
+    await renderMenu();
+    expect(screen.queryByTestId("item-machine-photo-1")).toBeNull();
     await fireEvent.press(screen.getByTestId("item-photo"));
-    expect(screen.queryByTestId("photo-tabs-own")).toBeNull();
+    expect(screen.queryByText("Moje zdjęcie")).toBeNull();
+    expect(mockApi.get).not.toHaveBeenCalled();
   });
 
   it("adds a photo made small, then deletes it after a question", async () => {

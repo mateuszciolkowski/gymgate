@@ -32,6 +32,7 @@ describe("Wiedza o treningu (ADR 112)", () => {
     kv.set(articleReadKey(ARTICLES[1].id), "1");
     await renderThemed(<KnowledgeScreen />);
     expect(screen.getAllByTestId(/^article-row-/)).toHaveLength(ARTICLES.length);
+    for (const title of ["Na początek", "Trening", "Odpoczynek", "Jedzenie"]) expect(screen.getByRole("header", { name: title })).toBeOnTheScreen();
     expect(screen.getAllByText(/przeczytany/)).toHaveLength(1);
     await fireEvent.press(screen.getByTestId(`article-row-${ARTICLES[0].id}`));
     expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/article", params: { id: ARTICLES[0].id } });

@@ -141,6 +141,7 @@ describe("machine UI in the workout (#304)", () => {
     lastBest: null,
     referenceLevel: null,
     newSetup: false,
+    chain: null,
     ratios: { reference: "g:home", setups: { "g:home": { factor: 1, status: "reference", samples: 0, sessions: 3 } } },
     ...over,
   });
@@ -282,6 +283,17 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz30 kg × 9");
   });
 
+  it("a first set far off the range brings a corrected weight, with the suggestions switched on (#659)", async () => {
+    const light = cableItem("i1", { sets: [set(40, 20)] });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: light, machine: sure() })} />);
+    expect(screen.queryByText("Poszło lekko, możesz dołożyć")).toBeNull();
+    await unmount();
+    flags.set("progression", JSON.stringify({ enabled: true, ranges: { [light.exerciseId]: { repMin: 8, repMax: 12 } } }));
+    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: light, machine: sure() })} />);
+    expect(screen.getByText("Poszło lekko, możesz dołożyć")).toBeOnTheScreen();
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/47,5 kg × 10/);
+  });
+
   it("'Przełożenie jak zwykle' stores it on the item and closes the dialog; hidden when it makes no sense", async () => {
     const { ctx, db } = mockWorld;
     seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
@@ -293,6 +305,28 @@ describe("machine UI in the workout (#304)", () => {
     await unmount();
     await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: { ...sure(), canUsual: false } })} />);
     expect(screen.queryByTestId("item-machine-usual-1")).toBeNull();
+  });
+
+  it("at another branch of the chain the card asks 'Ta sama maszyna?' instead of the dialog (#658, ADR 155)", async () => {
+    const { ctx, db } = mockWorld;
+    seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
+    const real = addItem(ctx, createWorkout(ctx, {}).id, "00000000-0000-4000-8000-0000000000e1");
+    const branch = baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: "Just Gym, Piotrkowska 3" });
+    const asked = card({ ...noHistory, item: cableItem(real.id), machine: branch });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...asked} />);
+    expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeOnTheScreen();
+    expect(screen.queryByText(dialogTitle)).toBeNull();
+    expect(screen.queryByTestId("set-choice-own")).toBeNull();
+    await fireEvent.press(screen.getByTestId("item-chain-other-1"));
+    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: false });
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
+    expect(screen.getByText("Wpisz wynik")).toBeOnTheScreen();
+    await unmount();
+    flags.clear();
+    await renderThemed(<WorkoutItemCard {...asked} />);
+    await fireEvent.press(screen.getByTestId("item-chain-same-1"));
+    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: true });
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
   });
 
   it("a rough hint converts to its low end; an unknown one offers only 'jak zwykle' and 'Wpiszę inny ciężar'", async () => {

@@ -2,7 +2,8 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as api from "@/utils/gymPhoto";
-import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { WorkoutItemHeader } from "@/features/workouts/components/workout-detail/WorkoutItemHeader";
+import type { WorkoutItem } from "@/types";
 
 vi.mock("@/utils/gymPhoto", async (original) => ({
   ...(await original<typeof import("@/utils/gymPhoto")>()),
@@ -12,13 +13,14 @@ vi.mock("@/utils/gymPhoto", async (original) => ({
   shrinkPhoto: vi.fn(),
 }));
 
-const photos = [{ id: "p1", photoStage: "START", photoUrl: "a.jpeg" }];
-const own = { exerciseId: "e1", gymId: "g1" };
-const open = () => fireEvent.click(screen.getByRole("button", { name: "Pokaż zdjęcie" }));
+const item = { id: "i1", exerciseId: "e1", exercise: { id: "e1", name: "Wyciskanie", muscleGroups: [], photos: [{ id: "p1", photoStage: "START", photoUrl: "a.jpeg" }] }, sets: [] } as unknown as WorkoutItem;
+const renderMenu = (gymId?: string) => {
+  render(<WorkoutItemHeader item={item} gymId={gymId} exerciseNumber={1} targetSets={3} isExpanded canEdit canSwap={false} onOpenSwap={() => {}} onDelete={() => {}} />);
+  click("Więcej akcji");
+};
 const openOwn = () => {
-  render(<ExercisePhotoButton photos={photos} exerciseName="Wyciskanie" own={own} />);
-  open();
-  fireEvent.click(screen.getByRole("button", { name: "Moje zdjęcie" }));
+  renderMenu("g1");
+  click("Moje zdjęcie");
 };
 const click = (name: string) => fireEvent.click(screen.getByRole("button", { name }));
 
@@ -29,23 +31,22 @@ describe("own photo of a machine (#502)", () => {
     vi.mocked(api.loadGymPhoto).mockResolvedValue(null);
   });
 
-  it("outside a workout with a gym there is no tab, and no button without photos", () => {
-    const { rerender } = render(<ExercisePhotoButton photos={photos} exerciseName="Wyciskanie" />);
-    open();
+  it("without a gym the menu has no own photo", () => {
+    renderMenu();
     expect(screen.queryByRole("button", { name: "Moje zdjęcie" })).toBeNull();
-    rerender(<ExercisePhotoButton photos={[]} exerciseName="Wyciskanie" />);
-    expect(screen.queryByRole("button", { name: "Pokaż zdjęcie" })).toBeNull();
   });
 
-  it("asks the server only once the tab is open; an exercise without photos opens on it", async () => {
-    const { unmount } = render(<ExercisePhotoButton photos={photos} exerciseName="Wyciskanie" own={own} />);
-    open();
+  it("the photo of the exercise stays the same everywhere; the own one is read only once opened (#656)", async () => {
+    renderMenu("g1");
     expect(api.loadGymPhoto).not.toHaveBeenCalled();
-    unmount();
-    render(<ExercisePhotoButton photos={[]} exerciseName="Moje" own={own} />);
-    open();
+    click("Moje zdjęcie");
     expect(await screen.findByRole("button", { name: "Dodaj zdjęcie" })).toBeTruthy();
     expect(api.loadGymPhoto).toHaveBeenCalledWith("e1", "g1");
+    cleanup();
+    renderMenu("g1");
+    click("Zamknij");
+    click("Pokaż zdjęcie");
+    expect(screen.queryByRole("button", { name: "Moje zdjęcie" })).toBeNull();
   });
 
   it("adds a photo, then deletes it after a question", async () => {

@@ -1,4 +1,5 @@
 import { plural } from "./plural";
+import { workSets } from "./timedSets";
 import { fromKg, type WeightUnit } from "./weightUnit";
 
 /**
@@ -7,14 +8,14 @@ import { fromKg, type WeightUnit } from "./weightUnit";
  */
 export interface LiftedItem {
   exercise?: { name: string } | null;
-  sets: readonly { weight: string | number; repetitions: number }[];
+  sets: readonly { weight: string | number; repetitions: number; warmUp?: boolean | null }[];
 }
 
 /** On these the weight takes load off the lifter, so it is not lifted. */
 const HELPED = /wspomagan|podciąganie.*(na maszynie|z gum)/i;
 
 export const liftedKg = (items: readonly LiftedItem[]): number =>
-  items.reduce((sum, item) => (HELPED.test(item.exercise?.name ?? "") ? sum : item.sets.reduce((s, set) => s + (Number(set.weight) || 0) * set.repetitions, sum)), 0);
+  items.reduce((sum, item) => (HELPED.test(item.exercise?.name ?? "") ? sum : workSets(item.sets).reduce((s, set) => s + (Number(set.weight) || 0) * set.repetitions, sum)), 0);
 
 /** Finished workouts only: the calendar month of `now` on this device and everything. */
 export function liftedTotals(workouts: readonly { status: string; workoutDate: string; items: readonly LiftedItem[] }[], now: Date): { month: number; all: number } {

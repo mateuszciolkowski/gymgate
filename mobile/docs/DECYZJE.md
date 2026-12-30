@@ -530,3 +530,35 @@ Format: numer, data, decyzja, powód, skutek.
 **D-189 (2026-12-29) Puste miejsca zachęcają (ADR 141).** Prośba właściciela według zaakceptowanych makiet: okno „Nowy trening”, Start, Historia, Statystyki, Waga, Moje plany i pusty trening, a do tego podobne miejsca w innych ekranach. Od siebie: X na karcie Startu zastępuje „Pomiń”, nowa osoba dostaje podpowiedzi ćwiczeń z gotowych planów, a filtr bez wyników ma przycisk „Pokaż wszystkie ćwiczenia”. Oba klienty działają tak samo.
 
 **D-190 (2026-12-30) Karta o dzienniku aktywności na Starcie (ADR 142).** Zgoda właściciela: ludzie czytają o dzienniku, zanim ruszy 7 stycznia 2027. Karta jest w obu klientach; starsze wersje apki jej nie mają.
+
+**D-191 (2026-12-30) „Ostatnio słabiej” po dwóch lub trzech lżejszych treningach, rysunek przy podniesionych kilogramach (#662, #660, ADR 143).** Zgłoszenia właściciela, oba klienty tak samo. Sam wybrałem próg: dwa treningi z rzędu, a ciężar użyty czwarty raz jest już zwykły. Zmienia D-125 (tekst i moment) oraz przycisk z ADR 119.
+
+**D-192 (2026-12-30) „Pomiń ćwiczenie” i „Zobacz historię” w menu ćwiczenia (#653, #657, ADR 144).** Zgłoszenia właściciela, oba klienty tak samo. Sam wybrałem: „Pomiń” zastępuje „Usuń” tylko dla ćwiczenia z planu bez serii, a historia otwiera się w oknie nad treningiem.
+
+**D-193 (2026-12-30) „Gotowe” w motywach na dole, czas i timer w ramce (#655, #654).** Zgłoszenia właściciela, oba klienty tak samo. „Gotowe” to teraz duży przycisk pod motywami, zawsze widoczny; przykładowy „Zapisz serię” zniknął z podglądu, bo wyglądał jak prawdziwy. Czas treningu ma ramkę, a pigułki przerwy i timera ramkę w kolorze akcentu.
+
+**D-194 (2026-12-30) Bez karty o dzienniku na Starcie (ADR 145).** Polecenie właściciela, oba klienty. Zmienia D-190. Polityka i data startu zapisu bez zmian.
+
+**D-195 (2026-12-30) „Moje zdjęcie” w menu ćwiczenia (#656, #608, ADR 146).** Miniatura otwiera wszędzie te same zdjęcia ćwiczenia, a własne zdjęcie z siłowni ma pozycję w menu „⋯”. Oba klienty tak samo. Zmienia D-151 (zakładka w oknie zdjęć).
+
+**D-196 (2026-12-30) Zły ciężar na nowej maszynie poprawiamy w następnej serii (#659, ADR 147).** Oba klienty tak samo, wspólny fixture. Progi wybrałem sam: 3 powtórzenia ponad zakres albo 2 poniżej.
+
+**D-197 (2026-12-30) „Połącz siłownie” w Ustawieniach (#633, ADR 148).** Oba klienty tak samo. Każdy sam łączy swoje ręcznie wpisane nazwy; historii nikomu nie zmieniamy migracją.
+
+**D-198 (2026-12-30) Ustawienia podpowiedzi na koncie (#592, ADR 149).** PWA i apka mają te same. Wysyłamy tylko zmianę, więc dwa urządzenia nie cofają sobie ustawień. Przerwa, krok ciężaru, jednostka i wygląd zostają na urządzeniu.
+
+**D-199 (2026-12-30) PWA pobiera tylko zmienione treningi (#585, ADR 150).** Tylko PWA: apka od początku pobiera same zmiany przez `GET /api/sync/pull`.
+
+**D-200 (2026-12-30) Krótsze menu „⋯” ćwiczenia (#634, ADR 151).** Oba klienty: zdjęcie, zapis czasu i superseria pod „Więcej”, bez „Anuluj”. „Gotowe” zawsze widoczne w podsumowaniu zmieniło się tylko w PWA, apka już tak miała.
+
+**D-201 (2026-12-30) Start z kafelkami i wąskim artykułem (#641, #629, ADR 152).** Oba klienty tak samo. Artykuł tylko po treningu, dzień po nim albo po zrobionym tygodniu, najwyżej jeden nowy na tydzień; co było pokazane, pamięta urządzenie.
+
+**D-202 (2026-12-30) Talerze na sztangę (#588, ADR 153).** Oba klienty tak samo, domyślnie wyłączone. Przełącznik i waga gryfu są na urządzeniu, sztangę poznajemy po nazwie ćwiczenia.
+
+**D-203 (2026-12-30) Serie rozgrzewkowe (#587, ADR 154).** Oba klienty tak samo, opcja domyślnie wyłączona, na urządzeniu. Lokalna baza ma kolumnę `warm_up`, a po aktualizacji pierwsza synchronizacja pobiera wszystko od nowa, bo starsze wersje gubiły to oznaczenie.
+
+**D-204 (2026-12-30) „Ta sama maszyna?” w innym oddziale sieci (#658, ADR 155).** Oba klienty tak samo, bez zmian na serwerze: „Tak” zapisuje istniejące „jak zwykle”, sieć rozpoznaje nazwa siłowni.
+
+**D-205 (2026-12-30) Link do treningu (#661, ADR 156).** Oba klienty tak samo, tylko online. W apce podsumowanie i udostępnianie to jedno okno ze zmienianą treścią, bo dwa okna po kolei potrafią się zaciąć na iOS.
+
+**D-206 (2026-12-30) 12 nowych artykułów w czterech częściach (#629, #594).** Oba klienty te same teksty i źródła. Lista „Wiedza o treningu” dzieli się na „Na początek”, „Trening”, „Odpoczynek” i „Jedzenie”, bo 18 pozycji to za dużo na jeden ciąg. Lżejszy tydzień (#594) to część artykułu „Ciężar stoi w miejscu”, bez osobnej funkcji: badania nie pokazują, że trzeba go robić regularnie.

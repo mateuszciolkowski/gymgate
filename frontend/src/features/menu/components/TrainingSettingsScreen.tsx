@@ -5,11 +5,13 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { REST_DURATIONS } from "@/utils/restTimer";
+import { PLATES_STORAGE_KEY } from "@/utils/plates";
+import { WARM_UP_STORAGE_KEY } from "@/utils/timedSets";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
@@ -17,6 +19,7 @@ import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
+import { TypedGymsRow } from "./TypedGymsRow";
 import { scaleIcon } from "@/features/bodyWeight";
 import { parseBodyWeights } from "@/utils/bodyWeight";
 import { canVibrate, vibrateEnd } from "@/utils/endSignal";
@@ -42,6 +45,8 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
   const [restSound, setRestSound] = useState(loadRestSound);
   const [restVibration, setRestVibration] = useState(loadRestVibration);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
+  const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
+  const [warmUp, setWarmUp] = useState(() => loadDeviceValue(WARM_UP_STORAGE_KEY) === "1");
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -61,7 +66,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
   };
 
   const saveProgression = (change: Partial<typeof progression>) => {
-    const next = { ...progression, ...change };
+    const next = { ...loadProgressionSettings(), ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -94,6 +99,26 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
                 />
               )}
+              <Switch
+                checked={warmUp}
+                onChange={(on) => {
+                  saveDeviceValue(WARM_UP_STORAGE_KEY, on ? "1" : "0");
+                  setWarmUp(on);
+                }}
+                label="Serie rozgrzewkowe"
+                description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
+                icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>, warmUp ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+              />
+              <Switch
+                checked={plates}
+                onChange={(on) => {
+                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  setPlates(on);
+                }}
+                label="Talerze na sztangę"
+                description="Pokazuje, co założyć na każdą stronę"
+                icon={icon(<><path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/></>, plates ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+              />
             </SettingsSection>
             <SettingsSection title="Przerwa">
               <div data-tour="rest">
@@ -180,6 +205,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
               desc={defaultGym?.name ?? "Nie wybrano"}
               onClick={() => setChoice("gym")}
             />
+            <TypedGymsRow />
             <SettingsRow
               icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
               label="Przyciski − i +"

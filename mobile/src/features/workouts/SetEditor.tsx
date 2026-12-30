@@ -34,7 +34,9 @@ interface SetEditorProps {
   onUnitChange?: (unit: WeightUnit) => void;
   /** A saved set: "Usuń serię" under the save. */
   onDelete?: () => void;
-  onConfirm: (weight: number, reps: number) => void;
+  /** The switch "Rozgrzewka" (ADR 154) and how it starts; without it there is no switch. */
+  warmUp?: boolean;
+  onConfirm: (weight: number, reps: number, warmUp?: boolean) => void;
   onCancel: () => void;
 }
 
@@ -52,6 +54,7 @@ export function SetEditor({
   unit = "kg",
   onUnitChange,
   onDelete,
+  warmUp,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -75,6 +78,8 @@ export function SetEditor({
   // Seconds are kept as the digits typed: "130" is 1:30.
   const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(initialReps)) : initialReps));
   const shownReps = timed ? timeFieldText(reps) : reps;
+  const [isWarmUp, setIsWarmUp] = useState(warmUp ?? false);
+  const title = isWarmUp ? "Rozgrzewka" : `Seria ${setNumber}`;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
   const [active, setActive] = useState<Field>(timed ? "reps" : "weight");
@@ -141,7 +146,9 @@ export function SetEditor({
     }
     const badTime = timed && timeFieldError(reps);
     if (badTime) return setError(badTime);
-    onConfirm(origin === "given" ? parseWeight(initialWeight) : toKg(w, unit), r);
+    const kg = origin === "given" ? parseWeight(initialWeight) : toKg(w, unit);
+    if (warmUp === undefined) onConfirm(kg, r);
+    else onConfirm(kg, r, isWarmUp);
   };
 
   const repsLabel = timed ? "Czas (min:s)" : "Powtórzenia";
@@ -160,7 +167,7 @@ export function SetEditor({
           <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.cancelText, { color: c.textSub }]}>Anuluj</Text>
         </Pressable>
         <View style={styles.titleBox}>
-          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.text }]}>Seria {setNumber}</Text>
+          <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, { color: c.text }]}>{title}</Text>
           {unit === "lb" && Number(weight) > 0 ? (
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} testID={`${testIDPrefix}-in-kg`} style={[styles.hint, tabularNums, { color: c.textMuted }]}>
               {`W historii: ${weightText(toKg(Number(weight), "lb"), "kg")}`}
@@ -225,6 +232,17 @@ export function SetEditor({
           />
         </StepField>
       </View>
+      {warmUp !== undefined ? (
+        <Pressable accessibilityRole="switch" accessibilityState={{ checked: isWarmUp }} accessibilityLabel="Rozgrzewka" accessibilityHint="Nie liczy się do wyników" testID={`${testIDPrefix}-warm-up`} onPress={() => setIsWarmUp((on) => !on)} style={styles.warmUp}>
+          <View style={styles.warmUpText}>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.warmUpLabel, { color: c.text }]}>Rozgrzewka</Text>
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.warmUpNote, { color: c.textSub }]}>Nie liczy się do wyników</Text>
+          </View>
+          <View style={[styles.track, { backgroundColor: isWarmUp ? c.a1 : c.surface2, borderColor: isWarmUp ? c.a1 : c.borderMed, alignItems: isWarmUp ? "flex-end" : "flex-start" }]}>
+            <View style={[styles.thumb, { backgroundColor: isWarmUp ? c.onAccent : c.textSub }]} />
+          </View>
+        </Pressable>
+      ) : null}
       {error ? <Text accessibilityRole="alert" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.error, { color: c.error }]}>{error}</Text> : null}
       <NumPad decimal={active === "weight"} onKey={press} />
       {/* Full width in thumb reach (#206). */}
@@ -256,7 +274,7 @@ export function SetEditor({
         accessibilityElementsHidden
         style={[styles.row, { backgroundColor: c.recordBg }]}
       >
-        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowTitle, { color: c.a2 }]}>Seria {setNumber}</Text>
+        <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.rowTitle, { color: c.a2 }]}>{title}</Text>
         {!timed || Number(weight) > 0 ? (
           <>
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={value}>{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</Text>
@@ -286,6 +304,12 @@ const styles = StyleSheet.create({
   fields: { flexDirection: "row", gap: 12 },
   input: { flex: 1, minWidth: 0, paddingHorizontal: 4, paddingVertical: 0, textAlign: "center", fontFamily: pwaBarlow[800], fontSize: 36 },
   inputLow: { fontSize: 28 },
+  warmUp: { minHeight: 44, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, paddingHorizontal: 4 },
+  warmUpText: { flex: 1, minWidth: 0 },
+  warmUpLabel: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
+  warmUpNote: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
+  track: { width: 48, height: 28, borderRadius: 14, borderWidth: 1, padding: 4 },
+  thumb: { width: 18, height: 18, borderRadius: 9 },
   delete: { minHeight: 44, alignItems: "center", justifyContent: "center" },
   deleteText: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   error: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18, textAlign: "center" },

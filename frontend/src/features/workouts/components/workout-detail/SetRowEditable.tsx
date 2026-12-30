@@ -9,10 +9,10 @@ import { SwipeToDelete } from "./SwipeToDelete";
 
 interface SetRowEditableProps {
   set: WorkoutSet;
-  /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
+  /** From `setPlaces`, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
   itemId: string;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => void;
   onDelete: (itemId: string, setId: string) => void;
   /** Bodyweight exercise: the weight is the added load (ADR 039). */
   bodyweight?: boolean;
@@ -21,20 +21,23 @@ interface SetRowEditableProps {
   onUnitChange?: (unit: WeightUnit) => void;
   /** The best result so far, in a workout in progress (ADR 138). */
   record?: boolean;
+  /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
+  canWarmUp?: boolean;
 }
 
 /** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
-export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record }: SetRowEditableProps) {
+export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record, canWarmUp = false }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   const timed = isTimedSet(set);
 
   // An edit keeps the kind of the set, whatever the exercise is measured in now (ADR 128).
-  const handleSave = (weight: number, value: number) => {
-    const payload: { weight?: number; repetitions?: number; durationSeconds?: number } = {};
+  const handleSave = (weight: number, value: number, warmUp?: boolean) => {
+    const payload: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean } = {};
     if (weight !== Number(set.weight)) payload.weight = weight;
     if (timed && value !== set.durationSeconds) payload.durationSeconds = value;
     if (!timed && value !== set.repetitions) payload.repetitions = value;
+    if (warmUp !== undefined && warmUp !== !!set.warmUp) payload.warmUp = warmUp;
     if (Object.keys(payload).length > 0) onSave(set.id, payload);
     setIsEditing(false);
   };
@@ -45,6 +48,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         setNumber={position}
         defaultWeight={set.weight}
         timed={timed}
+        warmUp={!timed && (canWarmUp || set.warmUp) ? !!set.warmUp : undefined}
         defaultReps={String(timed ? set.durationSeconds : set.repetitions)}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
@@ -67,7 +71,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
+        aria-label={`${set.warmUp ? "Edytuj rozgrzewkę" : `Edytuj serię ${position}`}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
@@ -87,11 +91,15 @@ const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min
 function SetValues({ set, position, unit, record }: { set: WorkoutSet; position: number; unit: WeightUnit; record?: boolean }) {
   return (
     <>
+      {set.warmUp ? (
+        <span aria-hidden="true" className="shrink-0 w-7 text-center text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>R</span>
+      ) : (
       <svg className="shrink-0 mx-1.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color: "var(--gg-a2)" }}>
         <polyline points="20 6 9 17 4 12" />
       </svg>
+      )}
       <span className="gg-set-name shrink-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
-        Seria {position}
+        {set.warmUp ? "Rozgrzewka" : `Seria ${position}`}
       </span>
       {record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>}
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>

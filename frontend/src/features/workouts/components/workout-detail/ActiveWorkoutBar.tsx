@@ -43,14 +43,15 @@ export function ActiveWorkoutBar({ workout, elapsed, progress, onBack, onOpenNot
           <h1 data-testid="workout-title" className="gg-screen-title gg-bar-title text-[18px] font-extrabold font-barlow tracking-tight leading-tight line-clamp-2 break-words m-0" style={{ color: "var(--gg-text)" }}>
             {workout.workoutName || "Trening"}
           </h1>
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3">
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
             <button
               type="button"
               data-testid="workout-timer"
               aria-label={`Czas treningu ${fmtTimer(elapsed)}, ustaw timer`}
               aria-haspopup="dialog"
               onClick={() => setTimerOpen(true)}
-              className="hit-44 flex items-center gap-1.5 p-0 border-none bg-transparent cursor-pointer"
+              className="hit-44 flex items-center gap-1.5 px-2.5 py-0.5 rounded-full cursor-pointer"
+              style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-strong)" }}
             >
               <span className="gg-timer font-barlow font-extrabold text-[20px] leading-[26px] num-tabular" style={{ color: "var(--gg-text)" }}>
                 {fmtTimer(elapsed)}

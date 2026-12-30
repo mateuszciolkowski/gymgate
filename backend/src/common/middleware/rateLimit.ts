@@ -80,3 +80,13 @@ export const coachCodeRateLimiter = rateLimit({
   keyGenerator: (req) => (req as { userId?: string }).userId ?? "anonymous",
   message: { success: false, error: "Zbyt wiele prób. Spróbuj ponownie później." },
 });
+
+/** Per-address limiter for the public page of a shared workout (ADR 156). */
+export const sharedPageRateLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 60,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  skip: () => isTestEnv,
+  message: { success: false, error: "Zbyt wiele prób. Spróbuj ponownie za chwilę." },
+});

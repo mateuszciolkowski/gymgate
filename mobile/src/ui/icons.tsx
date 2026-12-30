@@ -228,7 +228,8 @@ const defs = {
   /** Three shrinking lines of the plans "Sortuj" button. */
   sortDown: { size: 21, stroke: 2.2, round: true, nodes: [["path", { d: "M6 5v14M3 16l3 3 3-3M13 6h8M13 12h6M13 18h4" }]] },
   sortUp: { size: 21, stroke: 2.2, round: true, nodes: [["path", { d: "M6 19V5M3 8l3-3 3 3M13 6h4M13 12h6M13 18h8" }]] },
-  trendDown: { size: 18, stroke: 2.2, round: true, nodes: [["path", { d: "M3 7l6.5 6.5 4-4L21 17" }], ["path", { d: "M15 17h6v-6" }]] },
+  trendUp: { size: 18, stroke: 2, round: true, nodes: [["path", { d: "M3 17l6-6 4 4 8-8M15 7h6v6" }]] },
+    trendDown: { size: 18, stroke: 2.2, round: true, nodes: [["path", { d: "M3 7l6.5 6.5 4-4L21 17" }], ["path", { d: "M15 17h6v-6" }]] },
   /** A question mark in a circle: "Samouczek" in the side menu (ADR 116). */
   help: { size: 22, stroke: 1.8, round: true, nodes: [["circle", { cx: 12, cy: 12, r: 9.5 }], ["path", { d: "M9.3 9.2a2.8 2.8 0 015.4 1c0 1.8-2.7 2.3-2.7 4M12 17.2v.1" }]] },
   /** Open book: "Wiedza o treningu" (ADR 112). */

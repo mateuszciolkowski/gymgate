@@ -226,6 +226,7 @@ describe("a set done for time (#591)", () => {
     addSet(w.ctx, w.plank().id, { weight: 0, repetitions: 0, durationSeconds: 45 });
     await renderThemed(<WorkoutScreen id={w.workout.id} />);
     await press("item-more-1");
+    await press("item-rare-1");
     await fireEvent.press(screen.getByText("Zapisuj powtórzenia, nie czas"));
     expect(screen.queryByTestId("timed-set")).toBeNull();
     expect(screen.queryByTestId("set-choice-last")).toBeNull();

@@ -54,3 +54,9 @@ export function planChecklist(plan: WorkoutPlan | undefined, addedExerciseIds: s
     state: (isPlanItemAdded(i, added) ? "added" : i.exerciseId === next ? "next" : skipped.has(i.exerciseId) ? "skipped" : "todo") as PlanItemState,
   }));
 }
+
+/** The plan exercise whose place `exerciseId` takes (itself or as an alternative); null outside the plan. What "Pomiń ćwiczenie" skips (#653). */
+export function planSlotOf(plan: PlanItems | null | undefined, exerciseId: string): string | null {
+  const items = plan?.items ?? [];
+  return (items.find((i) => i.exerciseId === exerciseId) ?? items.find((i) => i.alternativeExerciseIds?.includes(exerciseId)))?.exerciseId ?? null;
+}

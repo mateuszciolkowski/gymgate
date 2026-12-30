@@ -33,6 +33,10 @@ const create = (list: Row[], row: Row) => {
 };
 
 const server = (path: string, method: string, body: Row): Response => {
+  if (path === "/api/sync/workouts") {
+    const versioned = workouts.map((w): Row => ({ ...w, serverVersion: JSON.stringify(w) }));
+    return json(200, { ids: workouts.map((w) => w.id), changed: versioned.filter((w) => body.known[w.id as string] !== w.serverVersion) });
+  }
   if (method !== "GET") handled.push(`${method} ${path}`);
   const items = workouts.flatMap((w) => w.items as Row[]);
   let m;
@@ -78,6 +82,8 @@ const killAndReopen = async () => {
   app.unmount();
   online(false);
   // Requests of the killed app end without a trace: whatever it writes after its death is undone below.
+  // Also one that it only starts now: on a slow machine it would hang past the kill and hold the queue of the new app.
+  network = { before: () => Promise.reject(new TypeError("killed")) };
   endHanging.forEach((end) => end());
   endHanging = [];
   await new Promise((r) => setTimeout(r, 30));

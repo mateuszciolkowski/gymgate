@@ -4,7 +4,7 @@ import { deleteGymPhoto, loadGymPhoto, photoSrc, saveGymPhoto, shrinkPhoto } fro
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : "Nie udało się. Spróbuj ponownie.");
 
-/** "Moje zdjęcie" in the photo window: the user's own photo of the machine for this exercise in this gym (#502). */
+/** "Moje zdjęcie" in the menu of an exercise (#656): the user's own photo of the machine for this exercise in this gym (#502). */
 export function GymPhoto({ exerciseId, gymId }: { exerciseId: string; gymId: string }) {
   const [image, setImage] = useState<string | null>(null);
   const [state, setState] = useState<"loading" | "failed" | "ready" | "busy">("loading");

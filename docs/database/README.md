@@ -23,6 +23,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`workout_items`](workout_items.md) | exercises performed in a workout |
 | [`exercise_pending_notes`](exercise_pending_notes.md) | notes waiting for the next workout |
 | [`workout_sets`](workout_sets.md) | sets of an exercise in a workout |
+| [`workout_shares`](workout_shares.md) | a link to a finished workout that opens without an account |
 | [`exercise_user_stats`](exercise_user_stats.md) | cached per-exercise statistics of a user |
 | [`user_favorite_plans`](user_favorite_plans.md) | plans a user marked as favourite |
 | [`sync_changes`](sync_changes.md) | change journal for the native app |
@@ -74,6 +75,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`workout_items`](workout_items.md) | ćwiczenia wykonane w treningu |
 | [`exercise_pending_notes`](exercise_pending_notes.md) | notatki czekające na następny trening |
 | [`workout_sets`](workout_sets.md) | serie ćwiczenia w treningu |
+| [`workout_shares`](workout_shares.md) | link do zakończonego treningu, który otwiera się bez konta |
 | [`exercise_user_stats`](exercise_user_stats.md) | zapamiętane statystyki użytkownika dla ćwiczenia |
 | [`user_favorite_plans`](user_favorite_plans.md) | plany oznaczone przez użytkownika jako ulubione |
 | [`sync_changes`](sync_changes.md) | dziennik zmian dla aplikacji natywnej |

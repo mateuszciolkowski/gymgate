@@ -136,6 +136,7 @@ describe("machine UI in the workout (#304)", () => {
     lastBest: null,
     referenceLevel: null,
     newSetup: false,
+    chain: null,
     ratios: { reference: "g:home", setups: { "g:home": { factor: 1, status: "reference", samples: 0, sessions: 3 } } },
     ...over,
   });
@@ -317,6 +318,21 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 30 kg × 9");
   });
 
+  it("a first set far off the range brings a corrected weight, with the suggestions switched on (#659)", () => {
+    const heavy = cableItem("i1", { sets: [set(100, 4)] });
+    const { unmount } = render(card({ ...withStats, item: heavy, machine: sure() }));
+    expect(screen.queryByText("Tu jest ciężej, weź mniej")).toBeNull();
+    unmount();
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { [heavy.exerciseId]: { repMin: 8, repMax: 12 } } }));
+    const on = render(card({ ...withStats, item: heavy, machine: sure() }));
+    expect(screen.getByText("Tu jest ciężej, weź mniej")).toBeTruthy();
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("80 kg × 10");
+    on.unmount();
+    // A machine with its own recent history has no hint: the usual rules apply.
+    render(card({ ...withStats, item: heavy, machine: baseView() }));
+    expect(screen.queryByText("Tu jest ciężej, weź mniej")).toBeNull();
+  });
+
   it("'Przełożenie jak zwykle' stores it on the item; only offered when it makes sense", () => {
     const { unmount } = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Przełożenie jak zwykle"));
@@ -327,6 +343,25 @@ describe("machine UI in the workout (#304)", () => {
 
     render(card({ ...withStats, machine: { ...sure(), canUsual: false } }));
     expect(screen.queryByText("Przełożenie jak zwykle")).toBeNull();
+  });
+
+  it("at another branch of the chain the card asks 'Ta sama maszyna?' instead of the dialog (#658, ADR 155)", () => {
+    const branch = () => baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: "Just Gym, Piotrkowska 3" });
+    render(card({ machine: branch() }));
+    expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeTruthy();
+    expect(screen.queryByText("Inna maszyna niż ostatnio")).toBeNull();
+    expect(screen.queryByTestId("set-choice-own")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tak" }));
+    expect(setItemMachine).toHaveBeenCalledExactlyOnceWith("i1", { gymMachineId: null, usualRatio: true });
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
+    cleanup();
+    localStorage.clear();
+    vi.clearAllMocks();
+    render(card({ machine: branch() }));
+    fireEvent.click(screen.getByRole("button", { name: "Nie, inna" }));
+    expect(setItemMachine).not.toHaveBeenCalled();
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
+    expect(screen.getByText("Wpisz wynik")).toBeTruthy();
   });
 
   it("a rough hint converts to its low end; an unknown one only offers 'jak zwykle' and 'Wpiszę inny ciężar'", () => {

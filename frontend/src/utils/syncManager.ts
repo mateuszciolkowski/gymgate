@@ -5,6 +5,7 @@
 
 import { localStore, type LocalChange, type SyncOperation } from "./localStore";
 import { authFetch, getAuthHeaders } from "./auth";
+import { refreshedWorkouts } from "./workoutsRefresh";
 import { API_BASE } from "@/config/api";
 
 const SYNC_INTERVAL = 2 * 60 * 1000; // 2 minutes
@@ -693,9 +694,9 @@ class SyncManager {
         authFetch(`${API_BASE}${path}`, {
           signal: this.abortController.signal,
         }).catch(() => null);
-      const [workoutsRes, exercisesRes, activeRes, statsRes, overviewRes] =
+      const [workoutsData, exercisesRes, activeRes, statsRes, overviewRes] =
         await Promise.all([
-          hasPendingWorkoutMutations ? null : get("/api/workouts"),
+          hasPendingWorkoutMutations ? null : refreshedWorkouts(this.abortController.signal),
           get("/api/exercises"),
           hasPendingWorkoutMutations ? null : get("/api/workouts/active"),
           get("/api/workouts/stats/all"),
@@ -707,7 +708,6 @@ class SyncManager {
       // pojawiła się lokalna zmiana treningu albo nowa operacja w kolejce.
       // Nadpisanie ich w takiej sytuacji cofnęłoby zmianę użytkownika
       // (np. zakończony trening wracałby do DRAFT).
-      const workoutsData = workoutsRes?.ok ? await workoutsRes.json() : null;
       const activeData = activeRes?.ok ? await activeRes.json() : null;
       // Workouts with a change the server refused are newer on this device - a
       // refresh must keep them (and what they say about the active one).
@@ -719,8 +719,8 @@ class SyncManager {
 
       if (!workoutDataIsStale) {
         const writes: Promise<void>[] = [];
-        if (workoutsData?.data) {
-          writes.push(localStore.replaceAll("workouts", keepLocalWorkouts(localOnlyWorkouts, workoutsData.data)));
+        if (workoutsData) {
+          writes.push(localStore.replaceAll("workouts", keepLocalWorkouts(localOnlyWorkouts, workoutsData)));
         }
         if (activeData) {
           const serverActiveId = activeData.data?.activeWorkoutId || null;

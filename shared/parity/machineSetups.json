@@ -389,7 +389,7 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": 41.2,
         "referenceLevel": 31.7,
-        "newSetup": false
+        "newSetup": false, "chain": null
       },
       "i11": {
         "setup": "g:gHome",
@@ -426,7 +426,7 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": null,
         "referenceLevel": 31.7,
-        "newSetup": true
+        "newSetup": true, "chain": null
       },
       "i12": {
         "setup": "m:mA",
@@ -461,7 +461,7 @@
         "referenceLabel": "Brama wąska · Dom",
         "lastBest": 40,
         "referenceLevel": 40,
-        "newSetup": false
+        "newSetup": false, "chain": null
       }
     },
     "setupOf": [
@@ -723,5 +723,23 @@
       },
       "expected": null
     }
-  ]
+  ],
+  "chain": {
+    "_doc": "ADR 155: machineContext(...).items.get(item).chain when the only history of the exercise is at gym `from` and the workout is at gym `at`.",
+    "gyms": [
+      { "id": "a", "name": "Just Gym", "street": "Piotrkowska 3", "city": "Łódź" },
+      { "id": "b", "name": "Just GYM", "street": "Rewolucji 1905", "city": "Łódź" },
+      { "id": "c", "name": "Zdrofit Saska", "street": "Saska 1", "city": "Kraków" },
+      { "id": "d", "name": "Siłownia", "street": "Długa 1", "city": "Gdańsk" },
+      { "id": "e", "name": "Siłownia", "street": "Krótka 2", "city": "Gdynia" }
+    ],
+    "cases": [
+      { "name": "another branch of the chain", "from": "a", "at": "b", "expected": "Just Gym, Piotrkowska 3" },
+      { "name": "the same gym", "from": "a", "at": "a", "expected": null },
+      { "name": "another chain", "from": "a", "at": "c", "expected": null },
+      { "name": "a common name is not a chain", "from": "d", "at": "e", "expected": null },
+      { "name": "answered before: the same machine", "from": "a", "at": "b", "usualRatio": true, "expected": null },
+      { "name": "trained there before, answered: another machine", "from": "a", "at": "b", "alsoAt": "b", "expected": null }
+    ]
+  }
 }

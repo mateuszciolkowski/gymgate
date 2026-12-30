@@ -1,3 +1,4 @@
+import { workSets } from "@/domain/timedSets";
 import { usePreventRemove } from "expo-router";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
@@ -131,7 +132,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
                             <View key={item.id} style={styles.item}>
                               <Note tone="textSub">{item.exercise.name}</Note>
                               <Text style={[styles.sets, tabularNums, { color: c.text }]}>
-                                {foldSets(item.sets.map(shownSet), unit) || "bez serii"}
+                                {foldSets(workSets(item.sets).map(shownSet), unit) || "bez serii"}
                               </Text>
                             </View>
                           ))

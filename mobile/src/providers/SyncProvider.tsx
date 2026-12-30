@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { Image } from "expo-image";
 import { AppState } from "react-native";
 import { adoptDeviceGoals } from "@/features/settings/adoptDeviceGoals";
+import { setHintListener } from "@/features/settings/progressionStore";
+import { adoptHints, sendHints } from "@/features/settings/syncHints";
 import { createPhotoPrefetcher } from "@/features/workouts/photoPrefetch";
 import { makeClock } from "@/sync/clock";
 import { createSyncEngine, type SyncEngine, type SyncEngineState, type SyncEventSource, type SyncReason } from "@/sync";
@@ -81,7 +83,17 @@ export function SyncProvider({ children }: { children: ReactNode }) {
     if (!dbValue || !engine || state.status !== "idle" || !state.lastSuccessAt) return;
     const { db, userId, newId } = dbValue;
     if (adoptDeviceGoals({ db, userId, newId, now: makeClock(db) })) engine.requestSync("local-write");
+    if (adoptHints({ db, userId, newId, now: makeClock(db) })) engine.requestSync("local-write");
   }, [dbValue, engine, state.status, state.lastSuccessAt]);
+  // A change of the hint settings goes to the account (ADR 149).
+  useEffect(() => {
+    if (!dbValue || !engine) return;
+    const { db, userId, newId } = dbValue;
+    setHintListener(() => {
+      if (sendHints({ db, userId, newId, now: makeClock(db) })) engine.requestSync("local-write");
+    });
+    return () => setHintListener(null);
+  }, [dbValue, engine]);
   const offline = net.isConnected === false || state.status === "offline";
   const value = useMemo(() => ({ engine, state, offline }), [engine, state, offline]);
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;

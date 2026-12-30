@@ -79,6 +79,7 @@ export const mergeExercises = (adminId: string, fromId: string, intoId: string) 
     const people = await repo.moveWorkouts(fromId, intoId);
     await repo.moveNotes(fromId, intoId);
     await repo.moveTimed(fromId, intoId);
+    await repo.moveHints(fromId, intoId);
     await repo.movePhotos(fromId, intoId);
     await movePlans(fromId, into);
     await repo.remember(fromId, intoId);

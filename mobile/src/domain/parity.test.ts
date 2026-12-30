@@ -5,7 +5,8 @@
 import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
-import { ARTICLES, nextArticle } from "./articles";
+import { barOf, isBarbell, platesText } from "./plates";
+import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
@@ -18,7 +19,7 @@ import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
 import { phoneError } from "./phone";
-import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
+import { canAddAllFromPlan, nextFromPlan, planChecklist, planSlotOf, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
 import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "./planVersion";
@@ -28,7 +29,8 @@ import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { editorValues, setChoices } from "./readySet";
-import { progressTip } from "./progressTip";
+import { newMachineTip, progressTip } from "./progressTip";
+import { typedGyms } from "./typedGyms";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, progressionSettingDescription, suggestedSet, usedStep } from "./progression";
 import { swipeIntent, swipeRelease } from "./swipeDelete";
 import { bestE1RM, bodyweightRecord, estimate1RM, exerciseInsights, sessionSeries } from "./strengthMetrics";
@@ -36,7 +38,7 @@ import { loadOpacity, muscleLoad, parseBodyGender, planMuscleLoad, recentMuscleL
 import { computeWorkoutSummary, planResult, planResultText, recordSetIndex, recordsLine, recordText, summaryCheer, summaryRecords, workoutRecords } from "./workoutSummary";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, progressParts, screenOf } from "./nextExercise";
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
-import { shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
+import { mainSets, repSets, setPlaces, shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
@@ -49,7 +51,7 @@ import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourSte
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
-import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
+import { gymAddress, gymNamesById, sameChain, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue, WEIGHT_STEPS } from "./setStep";
@@ -77,6 +79,7 @@ import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { noticeText } from "./coachNotice";
 import { planChanges } from "./planChanges";
 import { DEFAULT_PROGRESSION } from "./progression";
+import { hintChange, hintSettingsOf } from "./hintSettings";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -179,6 +182,12 @@ describe("shared parity fixtures", () => {
     expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], []), remainingPlanExerciseIds(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining, f.noPlan.expectedRemainingIds]);
   });
 
+  it("planNext slots", () => {
+    const f = fixture("planNext");
+    for (const c of f.slots) expect([c.exerciseId, planSlotOf(f.plan, c.exerciseId)]).toEqual([c.exerciseId, c.expected]);
+    expect(planSlotOf(undefined, "a")).toBeNull();
+  });
+
   it("planNext addAll", () => {
     const f = fixture("planNext");
     for (const c of f.addAll) expect([c.name, canAddAllFromPlan(c.itemCount, c.remaining, c.completed)]).toEqual([c.name, c.expected]);
@@ -268,6 +277,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("gymSearch");
     for (const c of f.search) expect([c.name, searchGyms(f.gyms as GymLike[], c.query, c.firstIds).map((g) => g.id)]).toEqual([c.name, c.expected]);
     for (const c of f.address) expect([c.name, gymAddress(c.gym)]).toEqual([c.name, c.expected]);
+    expect(gymNamesById(f.names.gyms)).toEqual(f.names.expected);
+    for (const [x, y, same] of f.sameChain) expect([x, y, sameChain(x ?? undefined, y ?? undefined)]).toEqual([x, y, same]);
     const many = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Gym ${i}` }));
     expect(searchGyms(many, "gym", [])).toHaveLength(30);
   });
@@ -347,6 +358,34 @@ describe("shared parity fixtures", () => {
     const f = fixture("articles");
     expect(ARTICLES).toEqual(f.articles);
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
+    for (const c of f.timeToRead) expect([c.name, timeToRead(c.workouts, c.weekDays, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
+    for (const c of f.start) expect([c.name, startArticle((id) => c.read.includes(id), parseShownArticle(c.shown), c.today)?.id ?? null]).toEqual([c.name, c.expected]);
+  });
+  it("warm-up sets do not count (ADR 154)", () => {
+    const f = fixture("warmUp");
+    const { sets, expected: e } = f;
+    const w = (id: string, day: string, own: unknown[]) => ({ id, status: "COMPLETED", workoutDate: `${day}T10:00:00.000Z`, createdAt: `${day}T10:00:00.000Z`, items: [{ exerciseId: "e1", orderInWorkout: 1, exercise: { name: "Przysiad", muscleGroups: ["QUADS"], primaryMuscleGroups: ["QUADS"] }, sets: own }] }) as any;
+    const done = w("w2", "2026-12-20", sets);
+    expect(setPlaces(sets)).toEqual(e.places);
+    expect(repSets(sets).map((s: any) => s.setNumber)).toEqual(e.repSets);
+    expect(mainSets(sets).map((s: any) => s.setNumber)).toEqual(e.mainSets);
+    const summary = computeWorkoutSummary(done.items, 60);
+    expect(summary.exercises[0]).toMatchObject(e.summary);
+    expect([summary.lifted, summary.muscles.groups[0]!.sets]).toEqual([e.liftedKg, e.muscleSets]);
+    expect(workoutLine({ parts: "Nogi", sets, target: 2, open: false })).toBe(e.line);
+    expect(workoutLine({ parts: "Nogi", sets, target: 3, open: true })).toBe(e.lineOpen);
+    expect(sessionTimeline([done], "e1", { order: "desc", limit: 5, gymOf: () => null }).months[0]!.sessions[0]!.sets).toBe(e.timeline);
+    expect(recordSetIndex("e1", sets, [w("w1", "2026-12-10", [{ setNumber: 1, weight: "90", repetitions: 5 }])])).toBe(e.recordIndex);
+    expect(workoutsCsv([done]).trim().split("\r\n").slice(1).map((r: string) => r.split(";")[3])).toEqual(e.csvNumbers);
+    expect(computePreviousSets([done], "x").previousSetsByExerciseId.get("e1")).toHaveLength(2);
+    expect(workoutLine({ parts: "Nogi", sets: f.warmUpOnly.sets, target: 3, open: false })).toBe(f.warmUpOnly.line);
+    expect(planResult({ items: [{ exerciseId: "e1" }] }, [{ exerciseId: "e1", sets: f.warmUpOnly.sets }])!.done).toBe(f.warmUpOnly.planDone);
+  });
+  it("plates (ADR 153)", () => {
+    const f = fixture("plates");
+    for (const c of f.barbell) expect([c.name, isBarbell(c)]).toEqual([c.name, c.expected]);
+    for (const c of f.bar) expect([c.name, barOf(c.name, c.stored)]).toEqual([c.name, c.expected]);
+    for (const c of f.text) expect([c.weight, platesText(c.weight, c.bar)]).toEqual([c.weight, c.expected]);
   });
   it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");
@@ -430,8 +469,19 @@ describe("shared parity fixtures", () => {
     }
   });
 
+  it("typedGyms", () => {
+    for (const c of fixture("typedGyms").cases) expect([c.name, typedGyms(c.workouts)]).toEqual([c.name, c.expected]);
+  });
+
   it("progressTip", () => {
     for (const c of fixture("progressTip").cases) expect([c.name, progressTip(c.input)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("progressTip").newMachine) expect([c.name, newMachineTip(c.input)]).toEqual([c.name, c.expected]);
+  });
+
+  it("hintSettings", () => {
+    const f = fixture("hintSettings");
+    for (const c of f.changes) expect([c.name, hintChange({ ...DEFAULT_PROGRESSION, ...c.before }, { ...DEFAULT_PROGRESSION, ...c.after })]).toEqual([c.name, c.change]);
+    for (const c of f.settings) expect([c.name, hintSettingsOf(c.account, c.waiting)]).toEqual([c.name, { ...DEFAULT_PROGRESSION, ...c.expected }]);
   });
 
   it("progression", () => {
@@ -979,6 +1029,15 @@ describe("machineSetups (#304)", () => {
       expect([itemId, ctx.setupOf(w as never, w.items.find((i) => i.id === itemId) as never)]).toEqual([itemId, expected]);
     }
     for (const [id, expected] of f.machineContext.currentSetupOf) expect([id, ctx.currentSetupOf(id)]).toEqual([id, expected]);
+  });
+  it("chain: another branch of the same chain (ADR 155)", () => {
+    const done = (id: string, gymId: string) => ({ id, status: "COMPLETED", gymId, workoutDate: `2026-06-0${id}T10:00:00.000Z`, items: [{ id: `i${id}`, exerciseId: "e", orderInWorkout: 1, exercise: { equipment: "MACHINE" }, sets: [{ setNumber: 1, weight: "40", repetitions: 8 }] }] });
+    for (const c of f.chain.cases) {
+      const workout = { id: "now", status: "DRAFT", gymId: c.at, workoutDate: "2026-06-09T10:00:00.000Z", items: [{ id: "i", exerciseId: "e", orderInWorkout: 1, usualRatio: c.usualRatio ?? false, exercise: { equipment: "MACHINE" }, sets: [] }] };
+      const workouts = [done("1", c.from), done("2", c.from), ...(c.alsoAt ? [done("3", c.alsoAt)] : [])];
+      const ctx = machineContext({ workout, workouts, machines: [], gymNames: gymNamesById(f.chain.gyms), defaultGymId: c.from, step: 2.5, now: workout.workoutDate } as never);
+      expect([c.name, ctx.items.get("i")!.chain]).toEqual([c.name, c.expected]);
+    }
   });
   it("exerciseMachines: cards of the Maszyny tab", () => {
     for (const c of f.exerciseMachines) {

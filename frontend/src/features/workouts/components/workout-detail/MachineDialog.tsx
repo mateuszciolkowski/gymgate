@@ -71,3 +71,22 @@ export function MachineDialog({
     </Modal>
   );
 }
+
+/** "Ta sama maszyna?" in place of the set buttons, the first time at another branch of a chain (ADR 155). */
+export function ChainQuestion({ itemId, view, onDecide }: { itemId: string; view: ItemMachineView; onDecide: (decision: "usual" | "self") => void }) {
+  const setMachine = useSetItemMachine(itemId);
+  const same = () => {
+    setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });
+    onDecide("usual");
+  };
+  return (
+    <div data-testid={`workout-item-chain-${itemId}`} className="mt-3 rounded-xl p-4" style={{ background: "var(--gg-surface2)" }}>
+      <h4 className="m-0 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Ta sama maszyna?</h4>
+      <p className="m-0 mt-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{view.chain}: ostatnio {weightText(view.referenceWeight ?? 0, "kg")}</p>
+      <div className="mt-3 grid grid-cols-2 gap-2.5">
+        <Button size="lg" onClick={same}>Tak</Button>
+        <Button size="lg" variant="secondary" onClick={() => onDecide("self")}>Nie, inna</Button>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,25 @@
+{
+  "changes": [
+    { "name": "nothing changed", "before": {}, "after": {}, "change": null },
+    { "name": "one switch", "before": {}, "after": { "enabled": true }, "change": { "enabled": true } },
+    { "name": "both ends of the range go together", "before": {}, "after": { "repMin": 6 }, "change": { "repMin": 6, "repMax": 12 } },
+    { "name": "back to auto range", "before": { "commonRange": { "repMin": 4, "repMax": 6 } }, "after": {}, "change": { "commonRange": null } },
+    {
+      "name": "only the exercises that changed",
+      "before": { "ranges": { "a": { "repMin": 5, "repMax": 8 }, "b": { "repMin": 5, "repMax": 8 } }, "sets": { "a": 4 }, "muted": ["a", "b"] },
+      "after": { "ranges": { "b": { "repMin": 6, "repMax": 8 } }, "sets": { "a": 4, "c": 2 }, "muted": ["b", "c"] },
+      "change": { "ranges": { "a": null, "b": { "repMin": 6, "repMax": 8 } }, "sets": { "c": 2 }, "muted": { "a": false, "c": true } }
+    }
+  ],
+  "settings": [
+    { "name": "nothing anywhere", "account": null, "waiting": null, "expected": {} },
+    { "name": "the account's", "account": { "enabled": true, "pace": "often", "muted": { "a": true } }, "waiting": null, "expected": { "enabled": true, "pace": "often", "muted": ["a"] } },
+    {
+      "name": "a change waiting here wins, the rest stays the account's",
+      "account": { "enabled": true, "pace": "often", "sets": { "a": 4, "b": 2 }, "muted": { "a": true } },
+      "waiting": { "pace": "sure", "sets": { "a": null, "c": 5 }, "muted": { "a": false, "b": true } },
+      "expected": { "enabled": true, "pace": "sure", "sets": { "b": 2, "c": 5 }, "muted": ["b"] }
+    },
+    { "name": "a broken value falls back", "account": { "enabled": true, "defaultSets": 99 }, "waiting": null, "expected": { "enabled": true } }
+  ]
+}

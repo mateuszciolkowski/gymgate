@@ -145,6 +145,7 @@ describe("adding a paired plan exercise (#341)", () => {
 describe("'⇄ Połącz w superserię' dialog (#341)", () => {
   const openDialog = (exerciseId: string) => {
     fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf(exerciseId).id}`));
+    fireEvent.click(screen.getByText("Więcej"));
     fireEvent.click(screen.getByText("⇄ Połącz w superserię"));
     return screen.getByRole("dialog", { name: "Superseria" });
   };
@@ -202,6 +203,7 @@ describe("'⇄ Połącz w superserię' dialog (#341)", () => {
     renderScreen();
     // The first exercise of the pair is open already.
     fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf("curl").id}`));
+    fireEvent.click(screen.getByText("Więcej"));
     fireEvent.click(screen.getByText("Rozłącz superserię"));
     await waitFor(() => expect(fake.setItemsSuperset).toHaveBeenCalledTimes(1));
     expect(fake.setItemsSuperset.mock.calls[0][0]).toEqual([

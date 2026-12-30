@@ -86,7 +86,7 @@ async function createSqlBackup() {
     `ALTER TABLE "exercises" ADD COLUMN IF NOT EXISTS "videoUrl" TEXT;`,
     ``,
     // users point at workouts and gyms, which are inserted later: insert NULL first, restore it at the end.
-    ...generateTableInserts("users", users.map((u) => ({ ...u, weeklyGoals: json(u.weeklyGoals), bodyWeights: json(u.bodyWeights), timedExercises: json(u.timedExercises), activeWorkoutId: null, defaultGymId: null }))),
+    ...generateTableInserts("users", users.map((u) => ({ ...u, weeklyGoals: json(u.weeklyGoals), bodyWeights: json(u.bodyWeights), timedExercises: json(u.timedExercises), hintSettings: json(u.hintSettings), activeWorkoutId: null, defaultGymId: null }))),
     ...generateTableInserts("gyms", gyms),
     // workout_items.gymMachineId points here: machines go in before the items.
     ...generateTableInserts("gym_machines", gymMachines),

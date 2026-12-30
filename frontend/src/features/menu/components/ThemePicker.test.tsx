@@ -141,6 +141,7 @@ describe("ThemePicker custom theme (ADR 033)", () => {
     expect(scroll.className).toContain("overflow-y-auto");
     expect(scroll.contains(screen.getByTestId("theme-preview"))).toBe(false);
     expect(scroll.contains(button("Gotowe"))).toBe(false);
+    expect(scroll.compareDocumentPosition(button("Gotowe")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // under the themes (#655)
   });
 
   it("a swatch stores the accent and selects the custom theme without closing", () => {

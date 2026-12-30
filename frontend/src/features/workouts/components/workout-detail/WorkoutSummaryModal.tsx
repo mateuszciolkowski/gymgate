@@ -1,19 +1,19 @@
 import { memo, useState, type CSSProperties } from "react";
 import { Modal, Button } from "@/components/ui";
-import { LiftedToggle } from "@/components/lifted/LiftedToggle";
+import { SharePanel } from "@/features/share/SharePanel";
+import { LiftedRow } from "@/components/lifted/LiftedRow";
 import { MuscleMapToggle } from "@/components/muscles/MuscleMap";
 import { planResultText, summaryCheer, type WorkoutSummary } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
 import { formatNumber } from "@/utils/numberFormat";
 import { timeText } from "@/utils/timedSets";
 import { setsWord } from "@/utils/plural";
-import { shareCard, type ShareWorkout } from "@/utils/shareCard";
-import { shareWorkout } from "@/utils/shareWorkout";
+import type { ShareWorkout } from "@/utils/shareCard";
 import { shine } from "@/utils/motion";
-import { showToast } from "@/utils/toast";
 
 interface WorkoutSummaryModalProps {
   summary: WorkoutSummary | null;
+  workoutId: string;
   workout: ShareWorkout;
   /** "Gotowe", the close button, Escape and a backdrop click all end here. */
   onClose: () => void;
@@ -42,23 +42,22 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
 }
 
 /** Shown right after a workout is finished (#154): praise (#225), time, reps and the exercises with their sets and best set. */
-export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
+export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, workoutId, workout, onClose, onReopen, reopening = false }: WorkoutSummaryModalProps) {
   const [sharing, setSharing] = useState(false);
   if (!summary) return null;
   const { totals } = summary;
   const cheer = summaryCheer(totals, summary.plan);
-  const share = async () => {
-    setSharing(true);
-    try {
-      await shareWorkout(shareCard(workout, summary), workout.date);
-    } catch {
-      showToast("Nie udało się udostępnić treningu");
-    }
-    setSharing(false);
-  };
+  if (sharing) {
+    return (
+      <Modal isOpen onClose={() => setSharing(false)} title="Udostępnij trening" maxWidth="md">
+        <SharePanel workoutId={workoutId} workout={workout} summary={summary} />
+      </Modal>
+    );
+  }
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
-      <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
+      {/* Only this part scrolls: "Gotowe" is always in view (ADR 151). */}
+      <div className="flex flex-col gap-4 max-h-[max(160px,calc(100dvh-340px))] overflow-y-auto gg-scroll" data-testid="workout-summary">
         {cheer && (
           <p
             className="gg-pop font-barlow font-black text-[26px] leading-tight m-0 origin-left"
@@ -78,7 +77,7 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
           <Stat testId="summary-reps" label="Powtórzenia" value={String(totals.reps)} />
         </div>
 
-        <LiftedToggle kg={summary.lifted} />
+        <LiftedRow kg={summary.lifted} />
 
         <MuscleMapToggle load={summary.muscles} />
 
@@ -115,20 +114,19 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             })}
           </ul>
         </section>
-
-        <div className="flex flex-col gap-2.5">
-          <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
-            Gotowe
+      </div>
+      <div className="flex flex-col gap-2.5 pt-4">
+        <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
+          Gotowe
+        </Button>
+        {totals.sets > 0 && (
+          <Button variant="secondary" size="md" fullWidth onClick={() => setSharing(true)}>
+            Udostępnij
           </Button>
-          {totals.sets > 0 && (
-            <Button variant="secondary" size="md" fullWidth disabled={sharing} onClick={() => void share()}>
-              Udostępnij
-            </Button>
-          )}
-          <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie…" onClick={onReopen}>
-            Wróć do treningu
-          </Button>
-        </div>
+        )}
+        <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie…" onClick={onReopen}>
+          Wróć do treningu
+        </Button>
       </div>
     </Modal>
   );

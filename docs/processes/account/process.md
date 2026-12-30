@@ -24,6 +24,7 @@ code:
   - frontend/src/contexts/AuthContext.tsx
   - backend/src/modules/user/bodyWeights.ts
   - backend/src/modules/user/timedExercises.ts
+  - backend/src/modules/user/hintSettings.ts
   - frontend/src/features/bodyWeight/useBodyWeight.ts
   - mobile/src/db/repositories/profile.ts
   - frontend/src/utils/account.ts
@@ -202,7 +203,8 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   `kg: null` removes that day; merged into `bodyWeights` by day, ADR 038; the app sends it as the sync op
   `profile.setBodyWeight`, offline too) and `exerciseTimed` (`{ exerciseId, timed }`, whether the user measures that
   exercise in time or in repetitions; merged into `timedExercises`, ADR 128; the app sends it as the sync op
-  `profile.setExerciseTimed`) returns the user without the password hash. The
+  `profile.setExerciseTimed`) and `hintSettings` (the changed settings of the weight hints, merged into the stored ones,
+  ADR 149; the app sends it as the sync op `profile.setHintSettings`) returns the user without the password hash. The
   app calls it online only and stores the answer in its local profile.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   own gyms and machines, workouts with items and sets, own plans, favourites, stats and pending notes. No password
@@ -427,7 +429,8 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   `kg: null` usuwa ten dzień; scalane z `bodyWeights` po dniach, ADR 038; apka wysyła to jako operację sync
   `profile.setBodyWeight`, także offline) i `exerciseTimed` (`{ exerciseId, timed }`, czy użytkownik mierzy to
   ćwiczenie czasem, czy powtórzeniami; scalane z `timedExercises`, ADR 128; apka wysyła to jako operację sync
-  `profile.setExerciseTimed`) zwraca użytkownika bez skrótu hasła.
+  `profile.setExerciseTimed`) i `hintSettings` (zmienione ustawienia podpowiedzi ciężaru, scalane z zapisanymi,
+  ADR 149; apka wysyła to jako operację sync `profile.setHintSettings`) zwraca użytkownika bez skrótu hasła.
   Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   własne siłownie i maszyny, treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez

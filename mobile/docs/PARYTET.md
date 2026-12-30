@@ -1016,4 +1016,67 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## EG. Karta o polityce prywatności (ADR 142, D-190)
 
-- [~] EG1 Karta na Starcie aż do „Rozumiem”, z linkiem do polityki: `HomeScreen.test.tsx` (oba)
+- [x] EG1 Karty nie ma: właściciel kazał ją usunąć z obu klientów (ADR 145, D-194)
+
+## EH. Słabsze treningi i podniesione kilogramy (ADR 143, D-191)
+
+- [~] EH1 „Ostatnio słabiej” dopiero po dwóch lżejszych treningach z rzędu, nie gdy ostatni idzie w górę (zmienia DF1): fixture `homeHints.json` (`dip`), `HomeScreen.test.tsx` (oba)
+- [~] EH2 Podsumowanie treningu od razu z rysunkiem i porównaniem kilogramów: `WorkoutSummaryModal.test.tsx` (oba)
+
+## EI. Menu ćwiczenia w treningu (ADR 144, D-192)
+
+- [~] EI1 „Pomiń ćwiczenie” dla ćwiczenia z planu bez serii: fixture `planNext.json` (`slots`), `WorkoutFlow.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
+- [~] EI2 „Zobacz historię”: ostatnia i najlepsza seria na każdej siłowni i wcześniejsze treningi: `ExerciseHistoryModal.test.tsx` (PWA), `workoutFlow.test.tsx` (apka)
+
+## EJ. Motywy i timery (D-193)
+
+- [~] EJ1 „Gotowe” pod motywami, zawsze widoczne: `ThemePicker.test.tsx` (PWA), `settings.test.tsx` (apka)
+- [~] EJ2 Ramka czasu treningu i timera: obejrzane w PWA przy 390 i 360 px; apka na urządzeniu niesprawdzona
+
+## EK. Własne zdjęcie w menu ćwiczenia (D-195)
+
+- [~] EK1 „⋯” ma „Moje zdjęcie” tylko w treningu z siłownią, a okno zdjęć już go nie ma: `GymPhoto.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## EL. Poprawka ciężaru na nowej maszynie (D-196)
+
+- [~] EL1 Po serii daleko od zakresu „Spróbuj” albo „Lżej” z nowym ciężarem: `progressTip.json`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## EM. Łączenie wpisanych nazw siłowni (D-197)
+
+- [~] EM1 „Połącz siłownie” tylko przy ręcznie wpisanych nazwach, łączy wszystkie treningi danej nazwy: `typedGyms.json`, `TypedGymsRow.test.tsx` (PWA), `typedGymsRow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## EN. Ustawienia podpowiedzi na koncie (D-198)
+
+- [~] EN1 Zmiana w jednym kliencie trafia do drugiego, bez internetu czeka: `hintSettings.json`, `AuthContext.test.tsx` (PWA), `syncHints.test.ts` (apka); apka na urządzeniu niesprawdzona
+
+## EO. Krótsze menu ćwiczenia (D-200)
+
+- [~] EO1 Rzadkie akcje pod „Więcej”, strzałka wraca, jedna rzadka stoi od razu w menu: `WorkoutItemHeader.test.tsx` (PWA), `WorkoutItemCard.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## EP. Start z kafelkami (D-201)
+
+- [~] EP1 Pod dzisiejszym treningiem kafelki: inny dzień planu, podpowiedź, ciekawostka, waga, wiedza, po treningu „Zobacz trening” (zmienia CV1, DW1): `HomeScreen.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] EP2 Artykuł jako pasek tylko poza treningiem, nowy najwyżej raz na tydzień (zmienia DW2): `articles.json` (`timeToRead`, `start`), `HomeScreen.test.tsx` (oba)
+
+## EQ. Talerze na sztangę (D-202)
+
+- [~] EQ1 Po włączeniu w Ustawieniach pod wyborem serii widać talerze na stronę, dotknięcie zmienia gryf: `plates.json`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## ER. Serie rozgrzewkowe (D-203)
+
+- [~] ER1 Po włączeniu w Ustawieniach panel serii ma przełącznik „Rozgrzewka”; na liście „R” i bez numeru: `WarmUpSet.test.tsx` / `warmUpSet.test.tsx`; apka na urządzeniu niesprawdzona
+- [x] ER2 Rozgrzewka nie liczy się do wyników: `warmUp.json` (oba), `warmUp.itest.ts` (serwer)
+
+## ES. Inny oddział tej samej sieci (D-204)
+
+- [~] ES1 Pytanie „Ta sama maszyna?” w karcie ćwiczenia: `machineUi.test.tsx` (oba), `machineSetups.json`; apka na urządzeniu niesprawdzona
+- [x] ES2 Siłownie o tej samej nazwie mają ulicę: `gymSearch.json` (oba)
+
+## ET. Link do treningu (D-205)
+
+- [~] ET1 „Udostępnij”: utwórz, wyślij i wyłącz link, obok zdjęcie: `share.test.tsx` / `sharePanel.test.tsx`; apka na urządzeniu niesprawdzona
+- [x] ET2 Strona publiczna pokazuje tylko uzgodnione dane: `share.itest.ts` (serwer)
+
+## EU. Więcej artykułów (D-206)
+
+- [~] EU1 18 artykułów w czterech częściach, te same teksty i źródła: `articles.json`, `knowledge.test.tsx` (oba); apka na urządzeniu niesprawdzona
