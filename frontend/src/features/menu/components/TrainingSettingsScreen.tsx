@@ -5,11 +5,12 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { REST_DURATIONS } from "@/utils/restTimer";
+import { PLATES_STORAGE_KEY } from "@/utils/plates";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
@@ -43,6 +44,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
   const [restSound, setRestSound] = useState(loadRestSound);
   const [restVibration, setRestVibration] = useState(loadRestVibration);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
+  const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -95,6 +97,16 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   icon={<span style={{ color: progression.useBodyWeight ? "var(--gg-a1)" : "var(--gg-text-muted)" }}>{scaleIcon()}</span>}
                 />
               )}
+              <Switch
+                checked={plates}
+                onChange={(on) => {
+                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  setPlates(on);
+                }}
+                label="Talerze na sztangę"
+                description="Pokazuje, co założyć na każdą stronę"
+                icon={icon(<><path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/></>, plates ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+              />
             </SettingsSection>
             <SettingsSection title="Przerwa">
               <div data-tour="rest">

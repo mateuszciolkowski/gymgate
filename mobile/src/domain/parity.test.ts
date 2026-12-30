@@ -5,6 +5,7 @@
 import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
+import { barOf, isBarbell, platesText } from "./plates";
 import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
@@ -357,6 +358,12 @@ describe("shared parity fixtures", () => {
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
     for (const c of f.timeToRead) expect([c.name, timeToRead(c.workouts, c.weekDays, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
     for (const c of f.start) expect([c.name, startArticle((id) => c.read.includes(id), parseShownArticle(c.shown), c.today)?.id ?? null]).toEqual([c.name, c.expected]);
+  });
+  it("plates (ADR 153)", () => {
+    const f = fixture("plates");
+    for (const c of f.barbell) expect([c.name, isBarbell(c)]).toEqual([c.name, c.expected]);
+    for (const c of f.bar) expect([c.name, barOf(c.name, c.stored)]).toEqual([c.name, c.expected]);
+    for (const c of f.text) expect([c.weight, platesText(c.weight, c.bar)]).toEqual([c.weight, c.expected]);
   });
   it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");
