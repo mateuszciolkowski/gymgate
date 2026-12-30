@@ -44,7 +44,7 @@ function Workout({ workout: w }: { workout: SharedWorkout }) {
   return (
     <>
       <header>
-        <h1 className="m-0 font-barlow font-extrabold text-[28px] leading-tight break-words" style={{ color: "var(--gg-text)" }}>{w.firstName} ma trening za sobą</h1>
+        <h1 className="m-0 text-balance font-barlow font-extrabold text-[28px] leading-tight break-words" style={{ color: "var(--gg-text)" }}>{w.firstName} ma trening za sobą</h1>
         <p className="m-0 mt-1.5 text-[15px] break-words" style={{ color: "var(--gg-text-sub)" }}>
           {[w.name, day, w.durationSeconds ? fmtDuration(w.durationSeconds) : null].filter(Boolean).join(" · ")}
         </p>

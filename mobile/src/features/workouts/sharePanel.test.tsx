@@ -49,7 +49,7 @@ describe("SharePanel (#661, ADR 156)", () => {
   });
 
   it("says when the server does not have the workout yet; the picture still works", async () => {
-    mockApi.post.mockRejectedValue(new HttpError(404, "Trening nie znaleziony"));
+    mockApi.post.mockRejectedValue(new HttpError(404, "Trening nie znaleziony", {}));
     await panel();
     await fireEvent.press(screen.getByTestId("share-link-create"));
     await waitFor(() => expect(mockToast).toHaveBeenCalledWith("Ten trening jeszcze się zapisuje. Spróbuj za chwilę."));

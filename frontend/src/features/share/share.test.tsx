@@ -68,7 +68,7 @@ describe("SharedWorkoutPage", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("Ola ma trening za sobą");
     expect(screen.getByText("Push · 30 grudnia 2026 · 55 min")).toBeTruthy();
     expect(screen.getAllByRole("listitem").map((li) => li.textContent)).toEqual(["Wyciskanie2 × 8 · 80 kgRekord", "Plank0:45"]);
-    expect(screen.getByTestId("lifted-row").textContent).toContain("1280 kg");
+    expect(screen.getByTestId("lifted-row").textContent).toMatch(/1\s280\skg/);
     expect(screen.getByRole("button", { name: "Trenuj z GymGate" })).toBeTruthy();
     expect(fetch).toHaveBeenCalledWith(expect.stringMatching(/\/api\/shares\/abc$/));
   });
