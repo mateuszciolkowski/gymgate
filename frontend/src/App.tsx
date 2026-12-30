@@ -3,6 +3,7 @@ import { useNavigation, useTheme } from "./hooks";
 import { useBackLayer } from "./hooks/useBackLayer";
 import { useAuth } from "./contexts/AuthContext";
 import { lazyScreen } from "./utils/lazyScreen";
+import { SHARED_PATH } from "./utils/workoutShare";
 import {
   ConfirmEmailScreen,
   ForgotPasswordScreen,
@@ -12,6 +13,8 @@ import {
 } from "./features/auth";
 
 const loadApp = () => import("./components/app/AuthenticatedApp").then((m) => m.AuthenticatedApp);
+/** For people without an account (ADR 156). */
+const SharedWorkoutPage = lazyScreen(() => import("./features/share/SharedWorkoutPage").then((m) => m.SharedWorkoutPage));
 /** Apart from the login screens (#477); with a saved session it starts loading at once. */
 const AuthenticatedApp = lazyScreen(loadApp);
 if (localStorage.getItem("gymgate_token")) void loadApp().catch(() => undefined);
@@ -35,6 +38,7 @@ function App() {
 
   const PublicPage = PUBLIC_PAGES[window.location.pathname.replace(/\/+$/, "")];
   if (PublicPage) return <PublicPage />;
+  if (window.location.pathname.startsWith(SHARED_PATH)) return <SharedWorkoutPage />;
 
   if (isLoading) {
     return (

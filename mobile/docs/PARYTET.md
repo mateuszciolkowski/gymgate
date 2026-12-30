@@ -1071,3 +1071,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] ES1 Pytanie „Ta sama maszyna?” w karcie ćwiczenia: `machineUi.test.tsx` (oba), `machineSetups.json`; apka na urządzeniu niesprawdzona
 - [x] ES2 Siłownie o tej samej nazwie mają ulicę: `gymSearch.json` (oba)
+
+## ET. Link do treningu (D-205)
+
+- [~] ET1 „Udostępnij”: utwórz, wyślij i wyłącz link, obok zdjęcie: `share.test.tsx` / `sharePanel.test.tsx`; apka na urządzeniu niesprawdzona
+- [x] ET2 Strona publiczna pokazuje tylko uzgodnione dane: `share.itest.ts` (serwer)

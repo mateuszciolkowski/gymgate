@@ -16,6 +16,8 @@ const LABELS: Record<string, string> = {
   "workout.complete": "Zakończony trening",
   "workout.reopen": "Wznowiony trening",
   "workout.delete": "Usunięty trening",
+  "workout.share": "Utworzony link do treningu",
+  "workout.unshare": "Wyłączony link do treningu",
   "workout.leave": "Zamknięty bieżący trening",
   "workout.skipPlanExercise": "Pominięte ćwiczenie z planu",
   "item.add": "Dodane ćwiczenie do treningu",

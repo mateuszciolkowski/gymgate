@@ -15,6 +15,7 @@ import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
+import { ShareButton } from "@/features/share/ShareButton";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
@@ -482,6 +483,7 @@ export function WorkoutDetailScreen({
         {isCompleted && (
           <WorkoutActionBar isCompleted isEditMode={isEditMode} onAddExercise={() => setIsExerciseModalOpen(true)} onComplete={() => void handleCompleteWorkout()} />
         )}
+        {isCompleted && !isEditMode && workout.items.some((i) => i.sets.length > 0) && <ShareButton workout={workout} workouts={workouts} />}
       </div>
 
       {/* Outside the animated screen div (its transform would become the bar's containing block). */}
@@ -577,7 +579,7 @@ export function WorkoutDetailScreen({
         onConfirm={() => void handleCompleteWorkout()}
         onClose={closeQuestion}
       />
-      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
+      <WorkoutSummaryModal summary={summary} workoutId={workout.id} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} reopening={reopening} onReopen={() => void handleReopen()} onClose={onBack} />
     </>
   );
 }

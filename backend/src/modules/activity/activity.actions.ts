@@ -73,6 +73,8 @@ const ROUTES: Route[] = [
   ["POST", /^workouts\/([^/]+)\/skip-plan-exercise$/, (_, body) => [{ action: "workout.skipPlanExercise", ...about("exercise", body.exerciseId) }]],
   ["PATCH", /^workouts\/([^/]+)$/, ([id], body) => workoutChange(id!, body)],
   ["DELETE", /^workouts\/([^/]+)$/, one("workout.delete", "workout")],
+  ["POST", /^shares\/workouts\/([^/]+)$/, one("workout.share", "workout")],
+  ["DELETE", /^shares\/workouts\/([^/]+)$/, one("workout.unshare", "workout")],
   ["POST", /^plans$/, (_, body) => [{ action: "plan.create", ...named(body.name) }]],
   ["PUT", /^plans\/([^/]+)$/, one("plan.update", "plan")],
   ["DELETE", /^plans\/([^/]+)$/, one("plan.delete", "plan")],

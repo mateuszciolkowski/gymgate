@@ -162,6 +162,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 153 | [Plates for a Barbell, Off Until Switched On](153-plates-for-a-barbell.md) |
 | 154 | [Warm-up Sets Are Shown but Do Not Count](154-warm-up-sets.md) |
 | 155 | [At Another Branch of a Chain the App Asks "Ta sama maszyna?"](155-same-machine-at-another-branch.md) |
+| 156 | [A Workout Can Be Shared as a Link](156-link-to-a-workout.md) |
 
 Next free number: 133
 
@@ -334,5 +335,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 153 | [Talerze na sztangę, wyłączone do czasu włączenia](153-plates-for-a-barbell.md) |
 | 154 | [Serie rozgrzewkowe widać, ale się nie liczą](154-warm-up-sets.md) |
 | 155 | [W innym oddziale sieci aplikacja pyta „Ta sama maszyna?”](155-same-machine-at-another-branch.md) |
+| 156 | [Trening można udostępnić linkiem](156-link-to-a-workout.md) |
 
 Następny wolny numer: 133

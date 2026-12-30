@@ -22,26 +22,30 @@ const summary = computeWorkoutSummary(
 const workout = { name: "Trening A", date: "2026-12-26T12:00:00.000Z" };
 const send = vi.hoisted(() => vi.fn<(shapes: unknown[], date: string) => Promise<void>>(async () => {}));
 vi.mock("@/utils/shareWorkout", () => ({ shareWorkout: send }));
+vi.mock("@/utils/account", async (original) => ({ ...(await original<object>()), apiRequest: async () => null }));
 
 describe("WorkoutSummaryModal", () => {
   it("Udostępnij sends the picture of this workout; a workout without sets has nothing to send (#510)", async () => {
-    const { unmount } = render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
+    const { unmount } = render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Udostępnij" }));
-    await vi.waitFor(() => expect((screen.getByRole("button", { name: "Udostępnij" }) as HTMLButtonElement).disabled).toBe(false));
-    expect(JSON.stringify(send.mock.calls[0])).toContain("Trening A");
+    fireEvent.click(screen.getByRole("button", { name: "Wyślij zdjęcie" }));
+    await vi.waitFor(() => expect(JSON.stringify(send.mock.calls[0])).toContain("Trening A"));
+    // Closing it goes back to the summary, not out of the workout.
+    fireEvent.click(screen.getByRole("button", { name: /Zamknij/ }));
+    expect(screen.getByTestId("workout-summary")).toBeTruthy();
     unmount();
-    render(<WorkoutSummaryModal workout={workout} summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByRole("button", { name: "Udostępnij" })).toBeNull();
   });
 
   it("renders nothing without a summary", () => {
-    render(<WorkoutSummaryModal workout={workout} summary={null} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={null} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("workout-summary")).toBeNull();
   });
 
   it("shows duration, reps and exercises, without set totals or muscle groups; Gotowe closes", () => {
     const onClose = vi.fn();
-    render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={onClose} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={summary} onReopen={vi.fn()} onClose={onClose} />);
     expect(screen.getByTestId("summary-duration").textContent).toContain("1 h 2 min");
     expect(screen.getByTestId("summary-reps").textContent).toContain("9");
     expect(screen.queryByTestId("summary-sets")).toBeNull();
@@ -57,41 +61,41 @@ describe("WorkoutSummaryModal", () => {
   });
 
   it("praises a workout with sets and stays quiet without them (#225)", () => {
-    const { unmount } = render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
+    const { unmount } = render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-cheer").textContent).toBe("Świetny trening!");
     unmount();
-    render(<WorkoutSummaryModal workout={workout} summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={computeWorkoutSummary([], 60)} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-cheer")).toBeNull();
   });
 
   it("says how much of the plan was done and does not overpraise a short workout (#475)", () => {
-    render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, plan: { done: 1, total: 7 } }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, plan: { done: 1, total: 7 } }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-plan").textContent).toBe("1 z 7 ćwiczeń z planu");
     expect(screen.getByTestId("summary-cheer").textContent).toBe("Krótszy trening też się liczy!");
   });
 
   it("marks a record and shows no volume change (#203)", () => {
     const last = [{ id: "w0", status: "COMPLETED", workoutDate: "2026-03-01T10:00:00.000Z", items: [{ exerciseId: "e1", sets: [{ weight: "80", repetitions: 8 }] }] }];
-    render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, last, "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByTestId("summary-record-e1").textContent).toBe("Rekord");
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
   it("shows no record without history", () => {
-    render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, comparisons: summaryRecords(summary.exercises, [], "now") }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("summary-record-e1")).toBeNull();
     expect(screen.queryByTestId("summary-change-e1")).toBeNull();
   });
 
   it("compares the lifted kilograms to a thing at once, with its drawing (#660)", () => {
-    render(<WorkoutSummaryModal workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={summary} onReopen={vi.fn()} onClose={vi.fn()} />);
     const row = screen.getByTestId("lifted-row");
     expect(row.textContent).toContain("To tyle, co 3 motocykle");
     expect(row.querySelector("img")!.getAttribute("src")).toContain("motorcycle");
   });
 
   it("has no kilograms to show without load (#598)", () => {
-    render(<WorkoutSummaryModal workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={vi.fn()} onClose={vi.fn()} />);
+    render(<WorkoutSummaryModal workoutId="w1" workout={workout} summary={{ ...summary, lifted: 0 }} onReopen={vi.fn()} onClose={vi.fn()} />);
     expect(screen.queryByTestId("lifted-row")).toBeNull();
   });
 });

@@ -1119,6 +1119,91 @@ paths:
 
   # ── GYM PHOTOS ────────────────────────────────────────────────────────────
 
+  /api/shares/workouts/{workoutId}:
+    parameters:
+      - in: path
+        name: workoutId
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Shares]
+      summary: Link do własnego treningu (ADR 156)
+      responses:
+        "200":
+          description: Token linku albo `null`, gdy linku nie ma
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, nullable: true, properties: { token: { type: string } } }
+        "404": { description: Nie ma takiego treningu albo jest cudzy }
+    post:
+      tags: [Shares]
+      summary: Utwórz link; istniejący wraca bez zmian
+      responses:
+        "200":
+          description: Token linku
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, nullable: true, properties: { token: { type: string } } }
+        "400": { description: Trening nie jest zakończony }
+        "404": { description: Nie ma takiego treningu albo jest cudzy }
+    delete:
+      tags: [Shares]
+      summary: Wyłącz link
+      responses:
+        "200": { description: "Link nie działa, także gdy go nie było" }
+        "404": { description: Nie ma takiego treningu albo jest cudzy }
+  /api/shares/{token}:
+    get:
+      tags: [Shares]
+      summary: Udostępniony trening, bez logowania
+      security: []
+      parameters:
+        - in: path
+          name: token
+          required: true
+          schema: { type: string, minLength: 22, maxLength: 22 }
+      responses:
+        "200":
+          description: Tylko dane pokazywane na stronie
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      firstName: { type: string }
+                      name: { type: string, nullable: true }
+                      date: { type: string, format: date }
+                      durationSeconds: { type: integer, nullable: true }
+                      exercises:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            name: { type: string }
+                            record: { type: boolean }
+                            sets:
+                              type: array
+                              items:
+                                type: object
+                                properties:
+                                  weight: { type: number }
+                                  repetitions: { type: integer }
+                                  durationSeconds: { type: integer, nullable: true }
+                                  warmUp: { type: boolean }
+        "404": { description: Link nie działa }
+        "429": { description: Ponad 60 zapytań na minutę z jednego adresu }
   /api/gym-photos/{exerciseId}/{gymId}:
     parameters:
       - in: path

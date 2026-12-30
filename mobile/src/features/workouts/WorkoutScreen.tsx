@@ -53,6 +53,7 @@ import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutTopBar } from "./WorkoutTopBar";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 import { PlanChecklistModal } from "./PlanChecklistModal";
+import { ShareButton } from "./SharePanel";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { EmptyExercisesModal } from "./EmptyExercisesModal";
 
@@ -384,6 +385,7 @@ export function WorkoutScreen({ id }: { id: string }) {
       {isCompleted ? (
         <WorkoutActionBar isCompleted editMode={editMode} onAddExercise={addExercise} onFinish={() => finish()} />
       ) : null}
+      {isCompleted && !editMode && items.some((i) => i.sets.length > 0) ? <ShareButton workout={workout} /> : null}
       <PlanChecklistModal
         isOpen={planOpen}
         plan={plan}
@@ -435,7 +437,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         onConfirm={() => finish()}
         onClose={closeQuestion}
       />
-      <WorkoutSummaryModal summary={summary} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} onReopen={reopen} onClose={goBack} />
+      <WorkoutSummaryModal summary={summary} workoutId={id} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} onReopen={reopen} onClose={goBack} />
       <WorkoutNotesModal
         isOpen={notesOpen}
         initialNotes={workout.workoutNotes}
