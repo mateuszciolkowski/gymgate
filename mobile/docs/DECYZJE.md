@@ -540,3 +540,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-194 (2026-12-30) Bez karty o dzienniku na Starcie (ADR 145).** Polecenie właściciela, oba klienty. Zmienia D-190. Polityka i data startu zapisu bez zmian.
 
 **D-195 (2026-12-30) „Moje zdjęcie” w menu ćwiczenia (#656, #608, ADR 146).** Miniatura otwiera wszędzie te same zdjęcia ćwiczenia, a własne zdjęcie z siłowni ma pozycję w menu „⋯”. Oba klienty tak samo. Zmienia D-151 (zakładka w oknie zdjęć).
+
+**D-196 (2026-12-30) Zły ciężar na nowej maszynie poprawiamy w następnej serii (#659, ADR 147).** Oba klienty tak samo, wspólny fixture. Progi wybrałem sam: 3 powtórzenia ponad zakres albo 2 poniżej.

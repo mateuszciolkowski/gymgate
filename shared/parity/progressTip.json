@@ -1774,5 +1774,379 @@
         }
       }
     }
+  ],
+  "newMachine": [
+    {
+      "name": "far too light: more weight, for the middle of the range",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 20
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "line": "Poszło lekko, możesz dołożyć",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+7,5 kg",
+          "values": {
+            "weight": "47.5",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "far too heavy: less weight",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "100",
+            "repetitions": 4
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "line": "Tu jest ciężej, weź mniej",
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "80",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "more than 20 reps count as 20",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 40
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "line": "Poszło lekko, możesz dołożyć",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+7,5 kg",
+          "values": {
+            "weight": "47.5",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "two above the range is still fine",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 14
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "one below the range is still fine",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "100",
+            "repetitions": 7
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "the last set decides: already corrected",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 20
+          },
+          {
+            "setNumber": 2,
+            "weight": "47.5",
+            "repetitions": 11
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "the correction was not enough",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "100",
+            "repetitions": 3
+          },
+          {
+            "setNumber": 2,
+            "weight": "80",
+            "repetitions": 6
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "line": "Tu jest ciężej, weź mniej",
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "67.5",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "less than one step of difference: nothing",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "10",
+            "repetitions": 15
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "no set yet: nothing",
+      "input": {
+        "sets": [],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "planned sets done: nothing",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 20
+          },
+          {
+            "setNumber": 2,
+            "weight": "40",
+            "repetitions": 20
+          },
+          {
+            "setNumber": 3,
+            "weight": "40",
+            "repetitions": 20
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "no load: nothing",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "0",
+            "repetitions": 20
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "more weight switched off",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "40",
+            "repetitions": 20
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": false,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "lighter switched off",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "100",
+            "repetitions": 4
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": false
+        },
+        "limit": 3,
+        "unit": "kg",
+        "stepKg": 2.5
+      },
+      "expected": null
+    },
+    {
+      "name": "in pounds the weight is one that can be set",
+      "input": {
+        "sets": [
+          {
+            "setNumber": 1,
+            "weight": "45.36",
+            "repetitions": 20
+          }
+        ],
+        "progression": {
+          "repMin": 8,
+          "repMax": 12,
+          "addWeight": true,
+          "lighter": true
+        },
+        "limit": 3,
+        "unit": "lb",
+        "stepKg": 2.5
+      },
+      "expected": {
+        "line": "Poszło lekko, możesz dołożyć",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+15 lb",
+          "values": {
+            "weight": "52.16",
+            "reps": "10"
+          }
+        }
+      }
+    }
   ]
 }

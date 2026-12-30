@@ -8,7 +8,7 @@ import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult } from "@/utils/timedSets";
 import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
-import { progressTip } from "@/utils/progressTip";
+import { newMachineTip, progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/utils/progression";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
@@ -222,7 +222,9 @@ export const WorkoutItemCard = memo(
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
     const showChoices = canEdit && !timed && item.sets.length < readyLimit;
-    const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
+    // On a machine new to the user the first sets say how heavy it is (#659).
+    const correction = hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
+    const tip = correction ?? progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
     const askMachine = !!machine && !!hint && isExpanded && !timed && item.sets.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {

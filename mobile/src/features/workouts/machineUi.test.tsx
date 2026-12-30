@@ -282,6 +282,17 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz30 kg × 9");
   });
 
+  it("a first set far off the range brings a corrected weight, with the suggestions switched on (#659)", async () => {
+    const light = cableItem("i1", { sets: [set(40, 20)] });
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: light, machine: sure() })} />);
+    expect(screen.queryByText("Poszło lekko, możesz dołożyć")).toBeNull();
+    await unmount();
+    flags.set("progression", JSON.stringify({ enabled: true, ranges: { [light.exerciseId]: { repMin: 8, repMax: 12 } } }));
+    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: light, machine: sure() })} />);
+    expect(screen.getByText("Poszło lekko, możesz dołożyć")).toBeOnTheScreen();
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/47,5 kg × 10/);
+  });
+
   it("'Przełożenie jak zwykle' stores it on the item and closes the dialog; hidden when it makes no sense", async () => {
     const { ctx, db } = mockWorld;
     seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
