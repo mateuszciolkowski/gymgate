@@ -34,6 +34,7 @@ describe("Wiedza o treningu (ADR 112)", () => {
     const onOpen = vi.fn();
     render(<KnowledgeScreen onBack={vi.fn()} onOpen={onOpen} />);
     expect(screen.getAllByTestId(/^article-row-/)).toHaveLength(ARTICLES.length);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Na początek", "Trening", "Odpoczynek", "Jedzenie"]);
     expect(screen.getByTestId(`article-row-${ARTICLES[0].id}`).textContent).not.toContain("przeczytany");
     expect(screen.getByTestId(`article-row-${ARTICLES[1].id}`).textContent).toContain("przeczytany");
     fireEvent.click(screen.getByTestId(`article-row-${ARTICLES[0].id}`));

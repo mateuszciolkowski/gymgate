@@ -57,10 +57,10 @@ Answer (20.12.2026): yes, and for every plan — the owner wants it as a plain o
 ## OQ-6 — What should the training articles become?
 Status: open
 Scope: global
-What we don't know: Whether the owner wants more articles in the app, a public blog, or an editor in the admin panel, and who checks the texts (#579).
+What we don't know: Whether the owner wants a public blog or an editor in the admin panel next to the articles in the app, and who checks the texts (#579). More articles in the app: yes (#629).
 Why it matters: Texts in the code need a new app build for every change; a blog or an editor needs someone who writes and checks sources regularly.
-How to find out: Ask the owner after they read the six articles; see whether users open them.
-Current interim decision: Six short articles with sources, kept in both clients (ADR 112).
+How to find out: Ask the owner after they read the articles; see whether users open them.
+Current interim decision: Eighteen short articles with sources in four parts, kept in both clients (ADR 112, D-206).
 
 ---
 
@@ -125,7 +125,7 @@ Odpowiedź (20.12.2026): tak, i przy każdym planie — właściciel chce tego j
 ## OQ-6 — Czym mają się stać artykuły o treningu?
 Status: open
 Zakres: globalny
-Czego nie wiemy: Czy właściciel chce więcej artykułów w aplikacji, publicznego bloga czy edytora w panelu admina i kto sprawdza teksty (#579).
+Czego nie wiemy: Czy właściciel chce publicznego bloga albo edytora w panelu admina obok artykułów w aplikacji i kto sprawdza teksty (#579). Więcej artykułów w aplikacji: tak (#629).
 Dlaczego to ważne: Teksty w kodzie wymagają nowego buildu apki przy każdej zmianie, a blog albo edytor wymaga kogoś, kto regularnie pisze i sprawdza źródła.
-Jak to ustalić: Zapytać właściciela, gdy przeczyta sześć artykułów; zobaczyć, czy użytkownicy je otwierają.
-Obecna decyzja tymczasowa: Sześć krótkich artykułów ze źródłami, w obu klientach (ADR 112).
+Jak to ustalić: Zapytać właściciela, gdy przeczyta artykuły; zobaczyć, czy użytkownicy je otwierają.
+Obecna decyzja tymczasowa: Osiemnaście krótkich artykułów ze źródłami w czterech częściach, w obu klientach (ADR 112, D-206).

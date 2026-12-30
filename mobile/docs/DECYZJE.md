@@ -560,3 +560,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-204 (2026-12-30) „Ta sama maszyna?” w innym oddziale sieci (#658, ADR 155).** Oba klienty tak samo, bez zmian na serwerze: „Tak” zapisuje istniejące „jak zwykle”, sieć rozpoznaje nazwa siłowni.
 
 **D-205 (2026-12-30) Link do treningu (#661, ADR 156).** Oba klienty tak samo, tylko online. W apce podsumowanie i udostępnianie to jedno okno ze zmienianą treścią, bo dwa okna po kolei potrafią się zaciąć na iOS.
+
+**D-206 (2026-12-30) 12 nowych artykułów w czterech częściach (#629, #594).** Oba klienty te same teksty i źródła. Lista „Wiedza o treningu” dzieli się na „Na początek”, „Trening”, „Odpoczynek” i „Jedzenie”, bo 18 pozycji to za dużo na jeden ciąg. Lżejszy tydzień (#594) to część artykułu „Ciężar stoi w miejscu”, bez osobnej funkcji: badania nie pokazują, że trzeba go robić regularnie.
