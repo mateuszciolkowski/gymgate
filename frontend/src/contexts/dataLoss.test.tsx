@@ -33,6 +33,10 @@ const create = (list: Row[], row: Row) => {
 };
 
 const server = (path: string, method: string, body: Row): Response => {
+  if (path === "/api/sync/workouts") {
+    const versioned = workouts.map((w): Row => ({ ...w, serverVersion: JSON.stringify(w) }));
+    return json(200, { ids: workouts.map((w) => w.id), changed: versioned.filter((w) => body.known[w.id as string] !== w.serverVersion) });
+  }
   if (method !== "GET") handled.push(`${method} ${path}`);
   const items = workouts.flatMap((w) => w.items as Row[]);
   let m;

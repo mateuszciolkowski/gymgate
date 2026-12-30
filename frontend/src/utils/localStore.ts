@@ -187,6 +187,13 @@ const openTx = async (
   }
 };
 
+/** A workout changed here is no longer the server's copy, so the next refresh downloads it whatever it looks like (ADR 150). */
+const changedHere = <T>(workout: T): T => {
+  const copy = { ...workout } as T & { serverVersion?: string };
+  delete copy.serverVersion;
+  return copy;
+};
+
 // Generic CRUD operations
 export const localStore = {
   async get<T>(storeName: keyof StoreConfig, key: string): Promise<T | null> {
@@ -231,7 +238,7 @@ export const localStore = {
     const transaction = await openTx(storeName, "readwrite");
     return new Promise((resolve, reject) => {
       const store = transaction.objectStore(storeName);
-      const request = store.put(data);
+      const request = store.put(storeName === "workouts" ? changedHere(data) : data);
 
       request.onerror = () => reject(request.error);
       request.onsuccess = () => resolve();
@@ -251,7 +258,7 @@ export const localStore = {
       transaction.onabort = () => reject(transaction.error);
       for (const operation of operations) transaction.objectStore("pendingSync").put(operation);
       if (local.removeWorkoutId) transaction.objectStore("workouts").delete(local.removeWorkoutId);
-      if (local.workout) transaction.objectStore("workouts").put(local.workout);
+      if (local.workout) transaction.objectStore("workouts").put(changedHere(local.workout));
       if (local.activeWorkoutId !== undefined) {
         transaction.objectStore("activeWorkout").put({ key: "current", workoutId: local.activeWorkoutId });
       }

@@ -197,3 +197,7 @@ export interface OpResult {
   /** Server-side state of the record (null = absent / not visible). Only for rejected / superseded. */
   current?: unknown;
 }
+
+/** What the PWA has: workout id to the version the server gave it (ADR 150). */
+export const changedWorkoutsSchema = z.object({ body: z.object({ known: z.record(z.string().max(64), z.string().max(64)) }) });
+export type ChangedWorkoutsBody = z.infer<typeof changedWorkoutsSchema>["body"];

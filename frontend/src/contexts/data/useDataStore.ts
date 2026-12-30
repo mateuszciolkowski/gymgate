@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { localStore } from "@/utils/localStore";
 import type { SyncOperation } from "@/utils/localStore";
+import { refreshedWorkouts } from "@/utils/workoutsRefresh";
 import { syncManager, hasPendingWorkoutMutationsNow, keepLocalWorkouts, keepsLocalActive } from "@/utils/syncManager";
 import { authFetch } from "@/utils/auth";
 import { refreshGymsIfStale } from "@/utils/gyms";
@@ -421,10 +422,10 @@ export function useDataStore() {
     const workoutEpochBefore = localStore.getWorkoutWriteEpoch();
 
     try {
-      const [workoutsRes, exercisesRes, activeRes, statsRes, overviewRes, plansMineRes, plansBuiltinRes, plansCommunityRes] =
+      const [data, exercisesRes, activeRes, statsRes, overviewRes, plansMineRes, plansBuiltinRes, plansCommunityRes] =
         await Promise.all([
           !hasPendingWorkoutMutations
-            ? authFetch(`${API_BASE}/api/workouts`).catch(() => null)
+            ? refreshedWorkouts<Workout>()
             : Promise.resolve(null),
           authFetch(`${API_BASE}/api/exercises`).catch(() => null),
           !hasPendingWorkoutMutations
@@ -442,7 +443,6 @@ export function useDataStore() {
       // Workouts with a change the server refused are newer on this device - a
       // refresh must keep them (and what they say about the active one).
       const localOnlyWorkouts = await localStore.getWorkoutsWithFailedChanges<Workout>();
-      const data = workoutsRes?.ok ? await workoutsRes.json() : null;
       const activeData = activeRes?.ok ? await activeRes.json() : null;
       const localActiveId = localOnlyWorkouts.length > 0 ? await localStore.getActiveWorkoutId() : null;
       const hasPending = await hasPendingWorkoutMutationsNow();
@@ -450,7 +450,7 @@ export function useDataStore() {
       const workoutDataIsStale = hasPending || localStore.workoutsChangedSince(workoutEpochBefore);
 
       if (data && !workoutDataIsStale) {
-        const newWorkouts = keepLocalWorkouts<Workout>(localOnlyWorkouts, data.data || []);
+        const newWorkouts = keepLocalWorkouts<Workout>(localOnlyWorkouts, data);
         setWorkouts(newWorkouts);
         persistenceJobs.push(
           (async () => {

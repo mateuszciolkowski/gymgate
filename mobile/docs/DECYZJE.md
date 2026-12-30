@@ -546,3 +546,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-197 (2026-12-30) „Połącz siłownie” w Ustawieniach (#633, ADR 148).** Oba klienty tak samo. Każdy sam łączy swoje ręcznie wpisane nazwy; historii nikomu nie zmieniamy migracją.
 
 **D-198 (2026-12-30) Ustawienia podpowiedzi na koncie (#592, ADR 149).** PWA i apka mają te same. Wysyłamy tylko zmianę, więc dwa urządzenia nie cofają sobie ustawień. Przerwa, krok ciężaru, jednostka i wygląd zostają na urządzeniu.
+
+**D-199 (2026-12-30) PWA pobiera tylko zmienione treningi (#585, ADR 150).** Tylko PWA: apka od początku pobiera same zmiany przez `GET /api/sync/pull`.
