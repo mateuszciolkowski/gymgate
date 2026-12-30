@@ -2,11 +2,13 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState, type ComponentRef
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/domain/progression";
+import { isBarbell, PLATES_STORAGE_KEY } from "@/domain/plates";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
 import { saveWeightUnit, useWeightUnit } from "@/features/settings/weightUnitStore";
 import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitKey, weightText, type WeightUnit } from "@/domain/weightUnit";
+import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult } from "@/domain/timedSets";
@@ -269,6 +271,10 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     onAddSet(item.id, set);
     if (item.sets.length + 1 === limit) onPlannedSetsDone?.(item.id);
   };
+  // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
+  const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
+    ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
+    : [];
   const addSetNow = (v: ReadyValues) => save({ weight: Number(v.weight), repetitions: Number(v.reps) }, readyLimit);
 
   // Collapsing discards an open editor.
@@ -413,6 +419,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   ownTestID={`add-set-${number}`}
                 />
               ) : null}
+              {showChoices && !draft && plateWeights.length > 0 ? <PlatesLine exercise={item.exercise} weights={plateWeights} /> : null}
               {draft && canEdit && !timed ? (
                 <SetEditor
                   key={`${draft.weight}|${draft.reps}`}

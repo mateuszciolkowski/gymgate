@@ -1057,3 +1057,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EP1 Pod dzisiejszym treningiem kafelki: inny dzień planu, podpowiedź, ciekawostka, waga, wiedza, po treningu „Zobacz trening” (zmienia CV1, DW1): `HomeScreen.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] EP2 Artykuł jako pasek tylko poza treningiem, nowy najwyżej raz na tydzień (zmienia DW2): `articles.json` (`timeToRead`, `start`), `HomeScreen.test.tsx` (oba)
+
+## EQ. Talerze na sztangę (D-202)
+
+- [~] EQ1 Po włączeniu w Ustawieniach pod wyborem serii widać talerze na stronę, dotknięcie zmienia gryf: `plates.json`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona

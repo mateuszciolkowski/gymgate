@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, memo } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
+import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult } from "@/utils/timedSets";
@@ -10,6 +11,7 @@ import { MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/utils/progression";
+import { isBarbell, PLATES_STORAGE_KEY } from "@/utils/plates";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
 import { estimate1RM } from "@/utils/strengthMetrics";
@@ -226,6 +228,10 @@ export const WorkoutItemCard = memo(
     const correction = hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
     const tip = correction ?? progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
+    // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
+    const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
+      ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
+      : [];
     const askMachine = !!machine && !!hint && isExpanded && !timed && item.sets.length === 0 && !decision;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
       saveDeviceValue(flagKey("machineDecision"), d);
@@ -364,6 +370,7 @@ export const WorkoutItemCard = memo(
                     unit={unit}
                   />
                 )}
+                {showChoices && !draftSet && plateWeights.length > 0 && <PlatesLine exercise={item.exercise} weights={plateWeights} />}
                 {draftSet && canEdit && !timed && (
                   <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}

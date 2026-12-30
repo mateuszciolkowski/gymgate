@@ -11,11 +11,12 @@ import { vibrateEnd } from "@/ui/haptics";
 import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { REST_DURATIONS } from "@/domain/restTimer";
+import { PLATES_STORAGE_KEY } from "@/domain/plates";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
 import { progressionSettingDescription } from "@/domain/progression";
-import { goalHistory, loadBodyGender, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
@@ -39,6 +40,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const [restEnabled, setRestEnabled] = useState(loadRestEnabled);
   const [restVibration, setRestVibration] = useState(loadRestVibration);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
+  const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -81,6 +83,17 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
                 />
               ) : null}
+              <Switch
+                testID="settings-plates"
+                checked={plates}
+                onChange={(on) => {
+                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  setPlates(on);
+                }}
+                label="Talerze na sztangę"
+                description="Pokazuje, co założyć na każdą stronę"
+                icon={<Icon name="dumbbell" size={18} color={plates ? c.a1 : c.textMuted} />}
+              />
             </SettingsSection>
             <SettingsSection title="Przerwa">
               <View {...tourTarget("rest")}>

@@ -552,3 +552,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-200 (2026-12-30) Krótsze menu „⋯” ćwiczenia (#634, ADR 151).** Oba klienty: zdjęcie, zapis czasu i superseria pod „Więcej”, bez „Anuluj”. „Gotowe” zawsze widoczne w podsumowaniu zmieniło się tylko w PWA, apka już tak miała.
 
 **D-201 (2026-12-30) Start z kafelkami i wąskim artykułem (#641, #629, ADR 152).** Oba klienty tak samo. Artykuł tylko po treningu, dzień po nim albo po zrobionym tygodniu, najwyżej jeden nowy na tydzień; co było pokazane, pamięta urządzenie.
+
+**D-202 (2026-12-30) Talerze na sztangę (#588, ADR 153).** Oba klienty tak samo, domyślnie wyłączone. Przełącznik i waga gryfu są na urządzeniu, sztangę poznajemy po nazwie ćwiczenia.
