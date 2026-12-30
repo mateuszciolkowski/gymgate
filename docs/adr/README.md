@@ -110,7 +110,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 101 | [Before a set: "Powtórz" or "Spróbuj", typing is the quiet third](101-repeat-or-try-before-a-set.md) |
 | 102 | [Start compares results within one gym](102-start-hints-within-one-gym.md) |
 | 103 | [The first settings come right after the first plan](103-first-settings-after-the-plan.md) |
-| 104 | [A finished workout is shared as a picture made on the device](104-share-a-workout-as-a-picture.md) |
+| 104 | [A finished workout is shared as a picture made on the device](104-share-a-workout-as-a-picture.md) (partly superseded by 160) |
 | 105 | [The user's own photo of a machine, per exercise and gym](105-own-photo-of-a-machine.md) |
 | 106 | [Settings Say What They Do, in Plain Words](106-settings-in-plain-words.md) (partly supersedes 054) |
 | 107 | [The Admin Panel Lives in the PWA and Starts With Looking Only](107-admin-panel-inside-the-pwa.md) |
@@ -166,6 +166,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 157 | [Repetitions in Reserve, Asked After a Set, Off by Default](157-reps-in-reserve.md) (partly superseded by 158, 159) |
 | 158 | [The Reserve Starts at 2 and Is Changed on the Set](158-reserve-starts-at-two.md) |
 | 159 | [With the Option Off the Reserve Is Not Shown Anywhere](159-reserve-hidden-when-off.md) |
+| 160 | [The Shared Picture Shows Every Set](160-shared-picture-with-every-set.md) |
 
 Next free number: 133
 
@@ -286,7 +287,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 101 | [Przed serią: „Powtórz” albo „Spróbuj”, a wpisywanie jest cichym trzecim wyborem](101-repeat-or-try-before-a-set.md) |
 | 102 | [Start porównuje wyniki w obrębie jednej siłowni](102-start-hints-within-one-gym.md) |
 | 103 | [Pierwsze ustawienia zaraz po pierwszym planie](103-first-settings-after-the-plan.md) |
-| 104 | [Zakończony trening udostępnia się jako obrazek zrobiony na urządzeniu](104-share-a-workout-as-a-picture.md) |
+| 104 | [Zakończony trening udostępnia się jako obrazek zrobiony na urządzeniu](104-share-a-workout-as-a-picture.md) (częściowo zastąpione przez 160) |
 | 105 | [Własne zdjęcie maszyny, osobno dla ćwiczenia i siłowni](105-own-photo-of-a-machine.md) |
 | 106 | [Ustawienia mówią prostymi słowami, co robią](106-settings-in-plain-words.md) (częściowo zastępuje 054) |
 | 107 | [Panel admina jest w PWA i na początek tylko pokazuje](107-admin-panel-inside-the-pwa.md) |
@@ -342,5 +343,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 157 | [Zapas powtórzeń, pytanie po serii, domyślnie wyłączone](157-reps-in-reserve.md) (częściowo zastąpione przez 158, 159) |
 | 158 | [Zapas zaczyna od 2, a zmienia się go przy serii](158-reserve-starts-at-two.md) |
 | 159 | [Przy wyłączonej opcji zapasu nie widać nigdzie](159-reserve-hidden-when-off.md) |
+| 160 | [Udostępniane zdjęcie pokazuje każdą serię](160-shared-picture-with-every-set.md) |
 
 Następny wolny numer: 133

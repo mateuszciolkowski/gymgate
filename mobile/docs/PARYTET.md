@@ -1085,3 +1085,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EV1 Seria z zapasem 2, zmiana przyciskiem przy serii: `ReserveSet.test.tsx` / `reserveSet.test.tsx`; apka na urządzeniu niesprawdzona
 - [x] EV2 Podpowiedzi z zapasem: `progression.json` (oba)
+
+## EW. Zdjęcie treningu z każdą serią (D-210)
+
+- [x] EW1 Te same teksty i układ: `shareCard.json` (oba)
+- [~] EW2 Podgląd i wysłanie: `WorkoutSummaryModal.test.tsx` (oba), `sharePanel.test.tsx`; rysunek i logo w apce na urządzeniu niesprawdzone

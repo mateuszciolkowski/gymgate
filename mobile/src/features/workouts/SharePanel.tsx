@@ -20,7 +20,7 @@ const linkOf = (answer: Answer) => (answer.data ? `${WEB_URL}/trening/${answer.d
 const errorText = (error: unknown) =>
   error instanceof HttpError && (error.status === 404 || error.status === 400) ? "Ten trening jeszcze się zapisuje. Spróbuj za chwilę." : messageOf(error);
 
-/** "Udostępnij": the picture or a link (#661, ADR 156, PWA SharePanel). The link is made on a tap and can be switched off here at any time. Online only. */
+/** "Udostępnij": the picture, seen before it is sent (ADR 160), or a link (#661, ADR 156, PWA SharePanel). The link is made on a tap and can be switched off here at any time; only the link needs the internet. */
 export function SharePanel({ workoutId, workout, summary }: { workoutId: string; workout: ShareWorkout; summary: WorkoutSummary }) {
   const { api } = useSession().session;
   const { theme } = useTheme();
@@ -54,13 +54,23 @@ export function SharePanel({ workoutId, workout, summary }: { workoutId: string;
   return (
     <View testID="share-panel" style={styles.panel}>
       <View style={box}>
+        <Text accessibilityRole="header" style={title}>Zdjęcie</Text>
+        <Text style={text}>Wszystkie serie i ciężary. Bez imienia i siłowni.</Text>
+        <ShareCard ref={picture} picture={shareCard(workout, summary)} date={workout.date} />
+        <View style={styles.buttons}>
+          <Button fullWidth testID="share-picture" disabled={busy} onPress={() => void run(async () => picture.current?.share(), () => "Nie udało się udostępnić treningu")}>
+            Wyślij zdjęcie
+          </Button>
+        </View>
+      </View>
+      <View style={box}>
         <Text accessibilityRole="header" style={title}>Link</Text>
         <Text style={text}>Każdy, kto go ma, zobaczy Twoje imię, ćwiczenia, ciężary i rekordy. Bez siłowni i notatek.</Text>
         {link ? <Text testID="share-link" selectable style={[styles.link, { color: c.text }]}>{link}</Text> : null}
         <View style={styles.buttons}>
           {link ? (
             <>
-              <Button fullWidth testID="share-link-send" disabled={busy} onPress={() => void run(() => Share.share({ message: link }), () => "Nie udało się wysłać. Skopiuj link ręcznie.")}>
+              <Button fullWidth variant="secondary" testID="share-link-send" disabled={busy} onPress={() => void run(() => Share.share({ message: link }), () => "Nie udało się wysłać. Skopiuj link ręcznie.")}>
                 Wyślij link
               </Button>
               <Button
@@ -74,20 +84,10 @@ export function SharePanel({ workoutId, workout, summary }: { workoutId: string;
               </Button>
             </>
           ) : (
-            <Button fullWidth testID="share-link-create" disabled={busy} onPress={() => void run(async () => setLink(linkOf(await api.post<Answer>(url))))}>
+            <Button fullWidth variant="secondary" testID="share-link-create" disabled={busy} onPress={() => void run(async () => setLink(linkOf(await api.post<Answer>(url))))}>
               Utwórz link
             </Button>
           )}
-        </View>
-      </View>
-      <View style={box}>
-        <Text accessibilityRole="header" style={title}>Zdjęcie</Text>
-        <Text style={text}>Obrazek z najlepszą serią każdego ćwiczenia.</Text>
-        <ShareCard ref={picture} shapes={shareCard(workout, summary)} date={workout.date} />
-        <View style={styles.buttons}>
-          <Button fullWidth variant="secondary" testID="share-picture" disabled={busy} onPress={() => void run(async () => picture.current?.share(), () => "Nie udało się udostępnić treningu")}>
-            Wyślij zdjęcie
-          </Button>
         </View>
       </View>
     </View>

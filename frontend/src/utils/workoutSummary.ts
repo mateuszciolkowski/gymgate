@@ -3,6 +3,9 @@ import { isPlanItemAdded } from "./planChecklist";
 import { plural } from "./plural";
 import { liftedKg } from "./liftedKg";
 import { beatsTime, longestSet, mainSets, repSets, timeText, timedSets, timeResult, workSets } from "./timedSets";
+import { formatRest } from "./restTimer";
+import { shownSet, type ShownSet } from "./sessionTimeline";
+import { weightText } from "./weightUnit";
 import { muscleLoad, type MuscleLoad } from "./muscleLoad";
 
 interface SummarySet {
@@ -23,6 +26,8 @@ export interface ExerciseSummary {
   name: string;
   sets: number;
   reps: number;
+  /** Every working set: "80 kg × 8, 8 · 85 kg × 6" (ADR 160). */
+  line: string;
   /** Best set = highest weight, ties by reps; null when the exercise has no sets. */
   bestWeight: number | null;
   bestReps: number | null;
@@ -44,6 +49,23 @@ export interface WorkoutSummary {
   comparisons?: Record<string, ExerciseComparison>;
 }
 
+/** "80 kg × 8, 8 · 85 kg × 6", "10, 9 powt.", "1:00, 0:45": every set, the weight said once (ADR 160). */
+function setsLine(sets: readonly ShownSet[]): string {
+  const runs: ShownSet[][] = [];
+  for (const s of sets) {
+    const last = runs.at(-1)?.[0];
+    if (last && last.weight === s.weight && (last.seconds === undefined) === (s.seconds === undefined)) runs.at(-1)!.push(s);
+    else runs.push([s]);
+  }
+  return runs
+    .map((run) => {
+      const { weight, seconds } = run[0]!;
+      const values = run.map((s) => (s.seconds !== undefined ? formatRest(s.seconds) : s.reps)).join(", ");
+      return weight > 0 ? `${weightText(weight, "kg")} × ${values}` : seconds !== undefined ? values : `${values} powt.`;
+    })
+    .join(" · ");
+}
+
 /** Summary shown after finishing a workout (shared parity fixture `workoutSummary.json`). */
 export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: number): WorkoutSummary {
   const ordered = [...items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
@@ -52,8 +74,10 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
     let bestWeight: number | null = null;
     let bestReps: number | null = null;
     const main = mainSets(item.sets);
+    const work = workSets(item.sets);
+    const line = setsLine(work.map(shownSet));
     const time = longestSet(main);
-    if (time) return { exerciseId: item.exerciseId, name: item.exercise.name, sets: workSets(item.sets).length, reps: 0, bestWeight: time.weight, bestReps: 0, bestSeconds: time.seconds };
+    if (time) return { exerciseId: item.exerciseId, name: item.exercise.name, sets: work.length, reps: 0, line, bestWeight: time.weight, bestReps: 0, bestSeconds: time.seconds };
     for (const s of main) {
       const weight = Number(s.weight) || 0;
       reps += s.repetitions;
@@ -62,7 +86,7 @@ export function computeWorkoutSummary(items: SummaryItem[], durationSeconds: num
         bestReps = s.repetitions;
       }
     }
-    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: workSets(item.sets).length, reps, bestWeight, bestReps };
+    return { exerciseId: item.exerciseId, name: item.exercise.name, sets: work.length, reps, line, bestWeight, bestReps };
   });
 
   return {
