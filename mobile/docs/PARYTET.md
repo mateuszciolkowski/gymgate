@@ -1048,3 +1048,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EN. Ustawienia podpowiedzi na koncie (D-198)
 
 - [~] EN1 Zmiana w jednym kliencie trafia do drugiego, bez internetu czeka: `hintSettings.json`, `AuthContext.test.tsx` (PWA), `syncHints.test.ts` (apka); apka na urządzeniu niesprawdzona
+
+## EO. Krótsze menu ćwiczenia (D-200)
+
+- [~] EO1 Rzadkie akcje pod „Więcej”, strzałka wraca, jedna rzadka stoi od razu w menu: `WorkoutItemHeader.test.tsx` (PWA), `WorkoutItemCard.test.tsx` (apka); apka na urządzeniu niesprawdzona

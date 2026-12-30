@@ -47,6 +47,8 @@ describe("WorkoutSummaryModal", () => {
     expect(screen.queryByTestId("summary-sets")).toBeNull();
     expect(screen.queryByTestId("summary-volume")).toBeNull();
     expect(screen.getByText("Wyciskanie leżąc")).toBeTruthy();
+    // Outside the part that scrolls, so always in view (#634).
+    expect(screen.getByTestId("workout-summary").contains(screen.getByRole("button", { name: "Gotowe" }))).toBe(false);
     expect(screen.getByText(/2 serie · najlepsza 82,5 kg × 4/)).toBeTruthy();
     expect(screen.queryByText("Grupy mięśniowe")).toBeNull();
     expect(screen.queryByTestId("summary-plan")).toBeNull();

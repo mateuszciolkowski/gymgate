@@ -256,10 +256,10 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     };
     await menu(fake.names.squat!);
     expect(screen.getByRole("button", { name: "Usuń ćwiczenie" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
     await menu(fake.names.curl!);
     expect(screen.getByRole("button", { name: "Usuń ćwiczenie" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Anuluj" }));
+    fireEvent.click(screen.getByRole("button", { name: "Zamknij" }));
     await menu(fake.names.press!);
     fireEvent.click(screen.getByRole("button", { name: "Pomiń ćwiczenie" }));
     expect(screen.getByTestId("undo-toast").textContent).toContain("Pominięto ćwiczenie");

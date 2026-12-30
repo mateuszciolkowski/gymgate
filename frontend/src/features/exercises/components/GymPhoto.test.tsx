@@ -44,7 +44,7 @@ describe("own photo of a machine (#502)", () => {
     expect(api.loadGymPhoto).toHaveBeenCalledWith("e1", "g1");
     cleanup();
     renderMenu("g1");
-    click("Anuluj");
+    click("Zamknij");
     click("Pokaż zdjęcie");
     expect(screen.queryByRole("button", { name: "Moje zdjęcie" })).toBeNull();
   });

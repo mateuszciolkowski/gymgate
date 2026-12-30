@@ -58,7 +58,8 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
   };
   return (
     <Modal isOpen onClose={onClose} title="Trening zakończony" subtitle="Podsumowanie" maxWidth="md">
-      <div className="flex flex-col gap-4 max-h-[70vh] overflow-y-auto" data-testid="workout-summary">
+      {/* Only this part scrolls: "Gotowe" is always in view (ADR 151). */}
+      <div className="flex flex-col gap-4 max-h-[max(160px,calc(100dvh-340px))] overflow-y-auto gg-scroll" data-testid="workout-summary">
         {cheer && (
           <p
             className="gg-pop font-barlow font-black text-[26px] leading-tight m-0 origin-left"
@@ -115,20 +116,19 @@ export const WorkoutSummaryModal = memo(function WorkoutSummaryModal({ summary, 
             })}
           </ul>
         </section>
-
-        <div className="flex flex-col gap-2.5">
-          <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
-            Gotowe
+      </div>
+      <div className="flex flex-col gap-2.5 pt-4">
+        <Button variant="primary" size="md" fullWidth disabled={reopening} onClick={onClose}>
+          Gotowe
+        </Button>
+        {totals.sets > 0 && (
+          <Button variant="secondary" size="md" fullWidth disabled={sharing} onClick={() => void share()}>
+            Udostępnij
           </Button>
-          {totals.sets > 0 && (
-            <Button variant="secondary" size="md" fullWidth disabled={sharing} onClick={() => void share()}>
-              Udostępnij
-            </Button>
-          )}
-          <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie…" onClick={onReopen}>
-            Wróć do treningu
-          </Button>
-        </div>
+        )}
+        <Button variant="secondary" size="md" fullWidth loading={reopening} loadingText="Wznawianie…" onClick={onReopen}>
+          Wróć do treningu
+        </Button>
       </div>
     </Modal>
   );

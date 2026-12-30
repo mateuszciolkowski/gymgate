@@ -548,3 +548,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-198 (2026-12-30) Ustawienia podpowiedzi na koncie (#592, ADR 149).** PWA i apka mają te same. Wysyłamy tylko zmianę, więc dwa urządzenia nie cofają sobie ustawień. Przerwa, krok ciężaru, jednostka i wygląd zostają na urządzeniu.
 
 **D-199 (2026-12-30) PWA pobiera tylko zmienione treningi (#585, ADR 150).** Tylko PWA: apka od początku pobiera same zmiany przez `GET /api/sync/pull`.
+
+**D-200 (2026-12-30) Krótsze menu „⋯” ćwiczenia (#634, ADR 151).** Oba klienty: zdjęcie, zapis czasu i superseria pod „Więcej”, bez „Anuluj”. „Gotowe” zawsze widoczne w podsumowaniu zmieniło się tylko w PWA, apka już tak miała.

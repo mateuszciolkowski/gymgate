@@ -88,6 +88,9 @@ export function WorkoutItemHeader({
   const { width } = useWindowDimensions();
   const [moreOpen, setMoreOpen] = useState(false);
   const [photoOpen, setPhotoOpen] = useState(false);
+  // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
+  const [rareOpen, setRareOpen] = useState(false);
+  const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onLinkSuperset, canEdit && onUnlink].filter(Boolean).length;
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const done = item.sets.length >= target;
@@ -99,6 +102,30 @@ export function WorkoutItemHeader({
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
+  const rareActions = (
+    <>
+      {canEdit && gymId ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
+          Moje zdjęcie
+        </Button>
+      ) : null}
+      {onToggleTimed ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
+          {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
+        </Button>
+      ) : null}
+      {canEdit && onLinkSuperset ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
+          ⇄ Połącz w superserię
+        </Button>
+      ) : null}
+      {canEdit && onUnlink ? (
+        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
+          Rozłącz superserię
+        </Button>
+      ) : null}
+    </>
+  );
   return (
     <>
       <View>
@@ -151,7 +178,10 @@ export function WorkoutItemHeader({
                 accessibilityRole="button"
                 accessibilityLabel="Więcej akcji"
                 testID={`item-more-${number}`}
-                onPress={() => setMoreOpen(true)}
+                onPress={() => {
+                  setRareOpen(false);
+                  setMoreOpen(true);
+                }}
                 style={styles.headerButton}
               >
                 <Icon name="more" size={18} color={c.textSub} />
@@ -184,8 +214,11 @@ export function WorkoutItemHeader({
         title={item.exercise.name}
         maxWidth="sm"
         onDismiss={onDismiss}
+        onBack={rareOpen ? () => setRareOpen(false) : undefined}
       >
         <View style={styles.actions}>
+          {rareOpen ? rareActions : (
+          <>
           {info?.last || info?.record ? (
             <View testID={`item-info-${number}`} style={styles.info}>
               {info.last ? (
@@ -227,26 +260,7 @@ export function WorkoutItemHeader({
               {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
             </Button>
           ) : null}
-          {canEdit && gymId ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
-              Moje zdjęcie
-            </Button>
-          ) : null}
-          {onToggleTimed ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
-              {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
-            </Button>
-          ) : null}
-          {canEdit && onLinkSuperset ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
-              ⇄ Połącz w superserię
-            </Button>
-          ) : null}
-          {canEdit && onUnlink ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
-              Rozłącz superserię
-            </Button>
-          ) : null}
+          {rareCount === 1 ? rareActions : null}
           {canSwap ? (
             <Button
               fullWidth
@@ -269,15 +283,13 @@ export function WorkoutItemHeader({
               {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
             </Button>
           ) : null}
-          <Button
-            fullWidth
-            size="lg"
-            variant="ghost"
-            testID={`item-more-cancel-${number}`}
-            onPress={() => setMoreOpen(false)}
-          >
-            Anuluj
-          </Button>
+          {rareCount > 1 ? (
+            <Button fullWidth size="lg" variant="ghost" testID={`item-rare-${number}`} onPress={() => setRareOpen(true)}>
+              Więcej
+            </Button>
+          ) : null}
+          </>
+          )}
         </View>
       </Modal>
       {gymId ? (
