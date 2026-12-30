@@ -56,17 +56,6 @@ describe("HomeScreen: today's weight and an article (ADR 112)", () => {
     expect(screen.queryByTestId("weight-due")).toBeNull();
   });
 
-  it("says what changes in the privacy policy until 'Rozumiem' (ADR 142)", () => {
-    renderHome();
-    const card = within(screen.getByTestId("privacy-news"));
-    expect(card.getByRole("link", { name: "Polityka prywatności" }).getAttribute("href")).toBe("/polityka-prywatnosci.html");
-    fireEvent.click(card.getByRole("button", { name: "Rozumiem" }));
-    expect(screen.queryByTestId("privacy-news")).toBeNull();
-    cleanup();
-    renderHome();
-    expect(screen.queryByTestId("privacy-news")).toBeNull();
-  });
-
   it("proposes the first article not read yet, and none once all are read", () => {
     saveDeviceFlag(articleReadKey(ARTICLES[0].id));
     const p = renderHome();

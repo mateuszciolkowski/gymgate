@@ -20,7 +20,6 @@ import { FirstSetupCard } from "./FirstSetupCard";
 import { planMatchSkipKey } from "@/utils/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { ExtraWorkouts } from "./OtherWorkouts";
-import { PrivacyNewsCard } from "./PrivacyNewsCard";
 import { TodayPlan } from "./TodayPlan";
 import { DraftWorkoutCard } from "./TrainingsScreen";
 
@@ -119,7 +118,6 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
       </h1>
 
       {coachNews}
-      <PrivacyNewsCard key={user?.id} userId={user?.id ?? ""} />
 
       <div className="gg-stagger-row wide:grid wide:grid-cols-[1.15fr_1fr] wide:gap-8 wide:items-start">
       <div className="gg-stagger-col">

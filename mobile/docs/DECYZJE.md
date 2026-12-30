@@ -536,3 +536,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-192 (2026-12-30) „Pomiń ćwiczenie” i „Zobacz historię” w menu ćwiczenia (#653, #657, ADR 144).** Zgłoszenia właściciela, oba klienty tak samo. Sam wybrałem: „Pomiń” zastępuje „Usuń” tylko dla ćwiczenia z planu bez serii, a historia otwiera się w oknie nad treningiem.
 
 **D-193 (2026-12-30) „Gotowe” w motywach na dole, czas i timer w ramce (#655, #654).** Zgłoszenia właściciela, oba klienty tak samo. „Gotowe” to teraz duży przycisk pod motywami, zawsze widoczny; przykładowy „Zapisz serię” zniknął z podglądu, bo wyglądał jak prawdziwy. Czas treningu ma ramkę, a pigułki przerwy i timera ramkę w kolorze akcentu.
+
+**D-194 (2026-12-30) Bez karty o dzienniku na Starcie (ADR 145).** Polecenie właściciela, oba klienty. Zmienia D-190. Polityka i data startu zapisu bez zmian.
