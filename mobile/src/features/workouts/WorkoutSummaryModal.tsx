@@ -7,7 +7,7 @@ import { planResultText, summaryCheer, type WorkoutSummary } from "@/domain/work
 import { timeText } from "@/domain/timedSets";
 import { loadBodyGender } from "@/features/settings/progressionStore";
 import { fonts, pwaBarlow, tabularNums, typeScale, useTheme } from "@/theme";
-import { Button, LiftedToggle, Modal, MuscleMapToggle, showToast } from "@/ui";
+import { Button, LiftedRow, Modal, MuscleMapToggle, showToast } from "@/ui";
 import { formatNumber } from "@/domain/numberFormat";
 import { Enter } from "@/ui/motion";
 import { RecordBadge } from "./RecordBadge";
@@ -75,7 +75,7 @@ export function WorkoutSummaryModal({ summary, workout, onClose, onReopen }: Pro
           ))}
         </View>
 
-        <LiftedToggle kg={summary.lifted} />
+        <LiftedRow kg={summary.lifted} />
 
         <MuscleMapToggle load={summary.muscles} gender={loadBodyGender()} />
 

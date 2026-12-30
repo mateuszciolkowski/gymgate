@@ -522,17 +522,17 @@
       }
     ]
   },
-  "_dipDoc": "ADR 062, 102: dipNote(workouts, now, defaultGymId) -> the exercise of the newest COMPLETED workout (within 14 days) whose heaviest set is lighter than in its previous session in the same gym (or on the same named machine), the biggest relative drop first; null otherwise.",
+  "_dipDoc": "ADR 062, 102, 143: dipNote(workouts, now, defaultGymId) -> the exercise of the newest COMPLETED workout (within 14 days) whose heaviest set was lighter in the last two or three sessions in a row, in the same gym (or on the same named machine), the biggest relative drop first; null after one weaker session, when the newest one goes up, and when the lighter weight lasts longer.",
   "dip": [
     {
-      "name": "bench 80 -> 75 in the last workout",
+      "name": "bench lighter in the last two workouts",
       "now": "2026-12-20T12:00:00.000Z",
       "workouts": [
         {
           "id": "d1",
           "status": "COMPLETED",
-          "workoutDate": "2026-11-30T10:00:00.000Z",
-          "createdAt": "2026-11-30T10:00:00.000Z",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
           "items": [
             {
               "exerciseId": "bench",
@@ -568,6 +568,44 @@
         },
         {
           "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "exercise": {
+                "id": "squat",
+                "name": "Przysiad",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
           "status": "COMPLETED",
           "workoutDate": "2026-12-15T10:00:00.000Z",
           "createdAt": "2026-12-15T10:00:00.000Z",
@@ -608,7 +646,7 @@
       "expected": {
         "exerciseId": "bench",
         "title": "Ostatnio słabiej: Wyciskanie leżąc",
-        "detail": "75 kg, wcześniej 80 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 80 kg."
+        "detail": "Dwa ostatnie treningi lżej: 75 kg, wcześniej 80 kg. Tak bywa, wracaj do 80 kg spokojnie, po trochu."
       }
     },
     {
@@ -618,8 +656,8 @@
         {
           "id": "d1",
           "status": "COMPLETED",
-          "workoutDate": "2026-11-30T10:00:00.000Z",
-          "createdAt": "2026-11-30T10:00:00.000Z",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
           "items": [
             {
               "exerciseId": "bench",
@@ -655,6 +693,44 @@
         },
         {
           "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "exercise": {
+                "id": "squat",
+                "name": "Przysiad",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "95",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
           "status": "COMPLETED",
           "workoutDate": "2026-12-15T10:00:00.000Z",
           "createdAt": "2026-12-15T10:00:00.000Z",
@@ -695,7 +771,7 @@
       "expected": {
         "exerciseId": "squat",
         "title": "Ostatnio słabiej: Przysiad",
-        "detail": "90 kg, wcześniej 100 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 100 kg."
+        "detail": "Dwa ostatnie treningi lżej: 90 kg, wcześniej 100 kg. Tak bywa, wracaj do 100 kg spokojnie, po trochu."
       }
     },
     {
@@ -705,8 +781,8 @@
         {
           "id": "d1",
           "status": "COMPLETED",
-          "workoutDate": "2026-11-30T10:00:00.000Z",
-          "createdAt": "2026-11-30T10:00:00.000Z",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
           "items": [
             {
               "exerciseId": "bench",
@@ -752,14 +828,14 @@
       "expected": null
     },
     {
-      "name": "a drop in an older workout, the newest is fine: no note",
+      "name": "one weaker workout: no note (#662)",
       "now": "2026-12-20T12:00:00.000Z",
       "workouts": [
         {
           "id": "d1",
           "status": "COMPLETED",
-          "workoutDate": "2026-11-30T10:00:00.000Z",
-          "createdAt": "2026-11-30T10:00:00.000Z",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
           "items": [
             {
               "exerciseId": "bench",
@@ -781,8 +857,84 @@
         {
           "id": "d2",
           "status": "COMPLETED",
-          "workoutDate": "2026-12-08T10:00:00.000Z",
-          "createdAt": "2026-12-08T10:00:00.000Z",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "weaker, then up again but still below the old weight: no note (#662)",
+      "now": "2026-12-20T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
           "items": [
             {
               "exerciseId": "bench",
@@ -828,8 +980,8 @@
       "expected": null
     },
     {
-      "name": "last workout over 14 days ago: no note",
-      "now": "2027-01-10T12:00:00.000Z",
+      "name": "two weaker, then up again: no note",
+      "now": "2026-12-20T12:00:00.000Z",
       "workouts": [
         {
           "id": "d1",
@@ -856,6 +1008,479 @@
         },
         {
           "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "70",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "72.5",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "three weaker in a row",
+      "now": "2026-12-20T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T10:00:00.000Z",
+          "createdAt": "2026-11-30T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "70",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "exerciseId": "bench",
+        "title": "Ostatnio słabiej: Wyciskanie leżąc",
+        "detail": "Trzy ostatnie treningi lżej: 70 kg, wcześniej 80 kg. Tak bywa, wracaj do 80 kg spokojnie, po trochu."
+      }
+    },
+    {
+      "name": "the same lighter weight for the fourth time is the usual one now: no note",
+      "now": "2026-12-20T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-24T10:00:00.000Z",
+          "createdAt": "2026-11-24T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T10:00:00.000Z",
+          "createdAt": "2026-11-30T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d5",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": null
+    },
+    {
+      "name": "still going down: the weight before the last three",
+      "now": "2026-12-20T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-24T10:00:00.000Z",
+          "createdAt": "2026-11-24T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "85",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-11-30T10:00:00.000Z",
+          "createdAt": "2026-11-30T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d4",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "70",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d5",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "65",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "exerciseId": "bench",
+        "title": "Ostatnio słabiej: Wyciskanie leżąc",
+        "detail": "Trzy ostatnie treningi lżej: 65 kg, wcześniej 80 kg. Tak bywa, wracaj do 80 kg spokojnie, po trochu."
+      }
+    },
+    {
+      "name": "last workout over 14 days ago: no note",
+      "now": "2027-01-10T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
           "status": "COMPLETED",
           "workoutDate": "2026-12-15T10:00:00.000Z",
           "createdAt": "2026-12-15T10:00:00.000Z",
@@ -1051,11 +1676,11 @@
       "expected": null
     },
     {
-      "name": "back home: compared with the last time at home, not with the other gym",
+      "name": "back home: compared with the times at home, not with the other gym",
       "now": "2026-12-20T12:00:00.000Z",
       "workouts": [
         {
-          "id": "a",
+          "id": "d1",
           "status": "COMPLETED",
           "workoutDate": "2026-12-01T10:00:00.000Z",
           "createdAt": "2026-12-01T10:00:00.000Z",
@@ -1063,25 +1688,23 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
                   "weight": "100",
-                  "repetitions": 10
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "b",
+          "id": "d2",
           "status": "COMPLETED",
           "workoutDate": "2026-12-05T10:00:00.000Z",
           "createdAt": "2026-12-05T10:00:00.000Z",
@@ -1089,25 +1712,23 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
-                  "weight": "100",
-                  "repetitions": 10
+                  "weight": "95",
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "c",
+          "id": "d3",
           "status": "COMPLETED",
           "workoutDate": "2026-12-10T10:00:00.000Z",
           "createdAt": "2026-12-10T10:00:00.000Z",
@@ -1115,25 +1736,23 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
-                  "weight": "60",
-                  "repetitions": 10
+                  "weight": "120",
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "e",
+          "id": "d4",
           "status": "COMPLETED",
           "workoutDate": "2026-12-15T10:00:00.000Z",
           "createdAt": "2026-12-15T10:00:00.000Z",
@@ -1141,18 +1760,16 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
                   "weight": "90",
-                  "repetitions": 10
+                  "repetitions": 8
                 }
               ]
             }
@@ -1162,7 +1779,7 @@
       "expected": {
         "exerciseId": "press",
         "title": "Ostatnio słabiej: Wypychanie nóg",
-        "detail": "90 kg, wcześniej 100 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 100 kg."
+        "detail": "Dwa ostatnie treningi lżej: 90 kg, wcześniej 100 kg. Tak bywa, wracaj do 100 kg spokojnie, po trochu."
       }
     },
     {
@@ -1253,10 +1870,9 @@
     {
       "name": "a workout without a gym counts as the default one",
       "now": "2026-12-20T12:00:00.000Z",
-      "defaultGymId": "other",
       "workouts": [
         {
-          "id": "a",
+          "id": "d1",
           "status": "COMPLETED",
           "workoutDate": "2026-12-01T10:00:00.000Z",
           "createdAt": "2026-12-01T10:00:00.000Z",
@@ -1264,51 +1880,47 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
                   "weight": "100",
-                  "repetitions": 10
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "b",
+          "id": "d2",
           "status": "COMPLETED",
           "workoutDate": "2026-12-05T10:00:00.000Z",
           "createdAt": "2026-12-05T10:00:00.000Z",
-          "gymId": "home",
+          "gymId": "other",
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
-                  "weight": "100",
-                  "repetitions": 10
+                  "weight": "60",
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "c",
+          "id": "d3",
           "status": "COMPLETED",
           "workoutDate": "2026-12-10T10:00:00.000Z",
           "createdAt": "2026-12-10T10:00:00.000Z",
@@ -1316,54 +1928,50 @@
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
-                  "weight": "60",
-                  "repetitions": 10
+                  "weight": "55",
+                  "repetitions": 8
                 }
               ]
             }
           ]
         },
         {
-          "id": "e",
+          "id": "d4",
           "status": "COMPLETED",
           "workoutDate": "2026-12-15T10:00:00.000Z",
           "createdAt": "2026-12-15T10:00:00.000Z",
-          "gymId": null,
           "items": [
             {
               "exerciseId": "press",
-              "gymMachineId": null,
               "exercise": {
                 "id": "press",
                 "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
+                "muscleGroups": []
               },
               "sets": [
                 {
                   "setNumber": 1,
                   "weight": "50",
-                  "repetitions": 10
+                  "repetitions": 8
                 }
               ]
             }
           ]
         }
       ],
+      "defaultGymId": "other",
       "expected": {
         "exerciseId": "press",
         "title": "Ostatnio słabiej: Wypychanie nóg",
-        "detail": "50 kg, wcześniej 60 kg. Gorszy dzień zdarza się każdemu, następnym razem możesz wrócić do 60 kg."
+        "detail": "Dwa ostatnie treningi lżej: 50 kg, wcześniej 60 kg. Tak bywa, wracaj do 60 kg spokojnie, po trochu."
       }
     }
   ],

@@ -145,10 +145,10 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.queryByTestId("home-hints")).toBeNull();
   });
 
-  it("a drop in the last workout shows a gentle note; none without a drop (ADR 062)", () => {
+  it("two weaker workouts in a row show a gentle note; none without a drop (ADR 062, 143)", () => {
     data.workouts = fixture.dip[0].workouts as never;
     renderHome();
-    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżąc75 kg, wcześniej 80 kg.");
+    expect(screen.getByTestId("dip-note").textContent).toContain("Ostatnio słabiej: Wyciskanie leżącDwa ostatnie treningi lżej: 75 kg, wcześniej 80 kg.");
     expect(screen.getByTestId("dip-note").outerHTML).not.toContain("--gg-error"); // not an error of the app (ADR 088)
     expect(screen.getByTestId("dip-note").getAttribute("style")).toContain("var(--gg-surface2)"); // stands out from the cards (#511, ADR 096)
     cleanup();

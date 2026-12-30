@@ -290,11 +290,11 @@ describe("HomeScreen: quick start and hints (#404)", () => {
   afterEach(() => jest.useRealTimers());
   afterAll(() => setProgressionStore(null));
 
-  it("a drop in the last workout shows a gentle note; none without a drop (ADR 062)", async () => {
+  it("two weaker workouts in a row show a gentle note; none without a drop (ADR 062, 143)", async () => {
     mockData.workouts = fixture.dip[0].workouts as never;
     const first = await renderThemed(<HomeScreen />);
     expect(screen.getByText("Ostatnio słabiej: Wyciskanie leżąc")).toBeOnTheScreen();
-    expect(screen.getByText(/^75 kg, wcześniej 80 kg\..*wrócić do 80 kg\.$/)).toBeOnTheScreen();
+    expect(screen.getByText(/^Dwa ostatnie treningi lżej: 75 kg, wcześniej 80 kg\..*wracaj do 80 kg/)).toBeOnTheScreen();
     const color = (text: string | RegExp) => StyleSheet.flatten(screen.getByText(text).props.style).color;
     expect(color("Ostatnio słabiej: Wyciskanie leżąc")).toBe(themes.dark.colors.text); // not an error of the app (ADR 088)
     expect(screen.getByTestId("dip-note")).toHaveStyle({ backgroundColor: themes.dark.colors.surface2 }); // stands out from the cards (#511, ADR 096)
