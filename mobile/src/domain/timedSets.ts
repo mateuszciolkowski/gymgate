@@ -7,16 +7,26 @@ import { weightText, type WeightUnit } from "./weightUnit";
 
 interface Kind {
   durationSeconds?: number | null;
+  warmUp?: boolean | null;
 }
 interface AnySet extends Kind {
   weight: string | number;
 }
 
 export const isTimedSet = (set: Kind): boolean => set.durationSeconds != null;
-export const repSets = <S extends Kind>(sets: readonly S[]): S[] => sets.filter((s) => !isTimedSet(s));
-export const timedSets = <S extends Kind>(sets: readonly S[]): S[] => sets.filter(isTimedSet);
+/** The sets that count: a warm-up (ADR 154) is left out of records, kilograms, set counts and hints. */
+export const workSets = <S extends { warmUp?: boolean | null }>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp);
+/** The option in Ustawienia → "Podpowiedzi i przerwa", on the device, off until switched on. */
+export const WARM_UP_STORAGE_KEY = "gymgate-warm-up";
+/** The number each set shows, "Seria N": a warm-up takes none, so it gets the number of the set after it. */
+export const setPlaces = (sets: readonly { warmUp?: boolean | null }[]): number[] => sets.map((_, i) => workSets(sets.slice(0, i)).length + 1);
+export const repSets = <S extends Kind>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp && !isTimedSet(s));
+export const timedSets = <S extends Kind>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp && isTimedSet(s));
 /** The sets of one session that say its result: of the same kind as the last one (the measure may have changed halfway). */
-export const mainSets = <S extends Kind>(sets: readonly S[]): S[] => (sets.length > 0 && isTimedSet(sets[sets.length - 1]!) ? timedSets(sets) : repSets(sets));
+export const mainSets = <S extends Kind>(sets: readonly S[]): S[] => {
+  const last = workSets(sets).at(-1);
+  return last && isTimedSet(last) ? timedSets(sets) : repSets(sets);
+};
 
 /** Whether this person measures the exercise in time: their own choice, else the default of the exercise. */
 export const measuredInTime = (exercise: { id: string; timed?: boolean | null }, own: Readonly<Record<string, boolean>> | null | undefined): boolean => own?.[exercise.id] ?? exercise.timed ?? false;

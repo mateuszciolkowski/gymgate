@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text } from "react-native";
 import type { WorkoutItem } from "@/domain/types";
 import { countedSeconds, firstGoal } from "@/domain/setCount";
-import { timedSets, timeGoal, timeResult, type TimeResult } from "@/domain/timedSets";
+import { timedSets, timeGoal, timeResult, type TimeResult, workSets } from "@/domain/timedSets";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { fonts, useTheme } from "@/theme";
 import { HIT_SLOP_Y } from "@/ui/touch";
@@ -44,7 +44,7 @@ export function TimedNextSet({ item, number, limit, previous, canCount, bodyweig
   const done = timedSets(item.sets).map(timeResult);
   const last = previous?.[done.length] ?? previous?.[previous.length - 1] ?? null;
   const weight = (done[done.length - 1] ?? last)?.weight ?? 0;
-  const setNumber = item.sets.length + 1;
+  const setNumber = workSets(item.sets).length + 1;
 
   const add = (kg: number, seconds: number) => {
     setMore(false);

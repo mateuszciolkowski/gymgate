@@ -4,7 +4,7 @@
  * Same module as `frontend/src/utils/sessionTimeline.ts`; fixture `shared/parity/sessionTimeline.json`.
  */
 import { formatRest } from "./restTimer";
-import { isTimedSet, mainSets, timeText } from "./timedSets";
+import { isTimedSet, mainSets, timeText, workSets } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 import { localDayString } from "./workoutDates";
 
@@ -13,7 +13,7 @@ interface TimelineWorkout {
   status: string;
   workoutDate: string;
   createdAt: string;
-  items: Array<{ exerciseId: string; orderInWorkout?: number | null; sets: Array<{ setNumber?: number | null; weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
+  items: Array<{ exerciseId: string; orderInWorkout?: number | null; sets: Array<{ setNumber?: number | null; weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }>;
 }
 
 export interface TimelineSession {
@@ -77,7 +77,7 @@ export function sessionTimeline(
       const sets = w.items
         .filter((i) => i.exerciseId === exerciseId)
         .sort((a, b) => (a.orderInWorkout ?? 0) - (b.orderInWorkout ?? 0))
-        .flatMap((i) => [...i.sets].sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)))
+        .flatMap((i) => workSets(i.sets).sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)))
         .map((s) => ({ ...shownSet(s), durationSeconds: s.durationSeconds }));
       const main = mainSets(sets);
       const timed = main.length > 0 && isTimedSet(main[0]!);

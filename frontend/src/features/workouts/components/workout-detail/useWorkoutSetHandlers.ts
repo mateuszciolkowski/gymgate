@@ -9,8 +9,8 @@ interface Params {
   workoutRef: RefObject<Workout | null | undefined>;
   workoutId: string;
   onBack: () => void;
-  addSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number }) => Promise<unknown>;
-  updateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => Promise<unknown>;
+  addSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; setNumber: number }) => Promise<unknown>;
+  updateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => Promise<unknown>;
   deleteSet: (itemId: string, setId: string) => Promise<unknown>;
   deleteExercise: (itemId: string) => Promise<unknown>;
   /** The plan exercise to skip along with a deleted one (#653); null for a plain delete. */
@@ -24,7 +24,7 @@ interface Params {
 /** Set and exercise handlers of the workout screen; a vanished workout sends the user back. */
 export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, skipWith, skipPlanExercise, addExercise, entriesFor }: Params) {
   const handleAddSet = useCallback(
-    async (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number }) => {
+    async (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }) => {
       const targetItem = workoutRef.current?.items.find((i) => i.id === itemId || i.clientId === itemId);
       // Like the server: the highest number + 1, not the count, so a deleted middle set leaves no duplicate.
       const nextSetNumber = Math.max(0, ...(targetItem?.sets.map((s) => s.setNumber) ?? [])) + 1;
@@ -70,7 +70,7 @@ export function useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, u
   }, [requestDelete]);
 
   const handleUpdateSet = useCallback(
-    async (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => {
+    async (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => {
       try { await updateSet(setId, data); } catch (error) {
         if (error instanceof WorkoutNotFoundError) {
           onBack();

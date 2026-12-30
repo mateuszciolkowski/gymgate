@@ -1,3 +1,4 @@
+import { workSets } from "@/utils/timedSets";
 import { useState } from "react";
 import type { WorkoutItem } from "@/types";
 import { Button, Modal } from "@/components/ui";
@@ -98,7 +99,7 @@ export function WorkoutItemHeader({
   // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
   const [rareOpen, setRareOpen] = useState(false);
   const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onOpenSuperset, canEdit && onUnlinkSuperset].filter(Boolean).length;
-  const done = item.sets.length >= targetSets;
+  const done = workSets(item.sets).length >= targetSets;
   const runAction = (action: () => void) => () => {
     setActionsOpen(false);
     action();

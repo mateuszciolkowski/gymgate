@@ -3,7 +3,7 @@
  * shared/parity/gymResults.json). The gym of an item is its machine's gym, else the workout's gym, else the home gym
  * (the same rule as the machine setups of ADR 035), else "none". Only COMPLETED workouts count.
  */
-import { repSets } from "./timedSets";
+import { repSets, workSets } from "./timedSets";
 import { weightText, type WeightUnit } from "./weightUnit";
 
 export const NO_GYM = "none";
@@ -18,7 +18,7 @@ interface WorkoutLike {
     exerciseId: string;
     gymMachineId?: string | null;
     orderInWorkout?: number;
-    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null }>;
+    sets: Array<{ weight: string | number; repetitions: number; setNumber?: number; durationSeconds?: number | null; warmUp?: boolean | null }>;
   }>;
 }
 
@@ -39,7 +39,7 @@ export function exerciseGyms(workouts: WorkoutLike[], exerciseId: string, home: 
   const gyms: string[] = [];
   for (const w of newestFirst([...workouts])) {
     for (const i of w.items) {
-      if (i.exerciseId !== exerciseId || i.sets.length === 0) continue;
+      if (i.exerciseId !== exerciseId || workSets(i.sets).length === 0) continue;
       const gym = itemGym(i, w.gymId, home, machineGym);
       if (!gyms.includes(gym)) gyms.push(gym);
     }

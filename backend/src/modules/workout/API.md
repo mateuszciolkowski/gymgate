@@ -262,6 +262,7 @@ Every field is optional; a field not sent is left unchanged. The response is the
 - `weight` (optional): number `>= 0`
 - `repetitions` (optional): positive integer; `0` only together with `durationSeconds`
 - `durationSeconds` (optional): 1–86400, makes the set a timed one (`repetitions` 0, ADR 128). `repetitions` sent without it turn a timed set into a set of repetitions
+- `warmUp` (optional): boolean, a warm-up set left out of records, volume and set counts (ADR 154); default `false`, omitted in `PATCH` = unchanged
 
 **Errors:** `404` when the set does not exist; `403` when it belongs to another user. Permissions are checked before any write, so a foreign set is never touched (its `updatedAt` is not bumped).
 

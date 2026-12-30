@@ -94,7 +94,7 @@ export const completedWorkouts = (userId: string) =>
           exerciseId: true,
           orderInWorkout: true,
           exercise: { select: { id: true, name: true, equipment: true, muscleGroups: true, primaryMuscleGroups: true, muscles: true, primaryMuscles: true } },
-          sets: { select: { id: true, setNumber: true, weight: true, repetitions: true, durationSeconds: true }, orderBy: { setNumber: "asc" } },
+          sets: { select: { id: true, setNumber: true, weight: true, repetitions: true, durationSeconds: true, warmUp: true }, orderBy: { setNumber: "asc" } },
         },
         orderBy: { orderInWorkout: "asc" },
       },

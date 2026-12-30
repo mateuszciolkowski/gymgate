@@ -85,8 +85,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("item.add", { id, workoutId: id, exerciseId: id, orderInWorkout: z.number().int().positive(), ...itemMachine, supersetGroup: supersetGroup.optional() }),
   op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachine, supersetGroup: supersetGroup.nullable().optional() }),
   op("item.delete", { id }),
-  op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps, durationSeconds }),
-  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds }),
+  op("set.add", { id, itemId: id, setNumber: z.number().int().positive(), weight, repetitions: reps, durationSeconds, warmUp: z.boolean().optional() }),
+  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds, warmUp: z.boolean().optional() }),
   op("set.delete", { id }),
   op("exercise.create", {
     id,

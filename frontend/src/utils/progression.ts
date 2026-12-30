@@ -1,6 +1,6 @@
 import type { Elsewhere, SetupKey } from "./machineRatio";
 import { primaryMuscles } from "./primaryMuscles";
-import { repSets } from "./timedSets";
+import { repSets, workSets } from "./timedSets";
 
 /**
  * Progression assistant (ADR 020, 114, #125): speaks up only when this workout should differ from the last one.
@@ -59,6 +59,7 @@ export interface LoggedSet {
   repetitions: number;
   /** A timed set (ADR 128): the assistant leaves it out. */
   durationSeconds?: number | null;
+  warmUp?: boolean | null;
 }
 
 export const DEFAULT_SETS = 3;
@@ -277,7 +278,8 @@ export function exerciseHistory(
       .filter((w) => Date.parse(w.workoutDate) <= until && Date.parse(w.workoutDate) > until - 7 * DAY_MS)
       .flatMap((w) => w.items)
       .reduce((total, i) => {
-        const count = i.sets.filter((s) => Number(s.weight) >= WARM_UP * topWeight(i.sets)).length;
+        const sets = workSets(i.sets);
+        const count = sets.filter((s) => Number(s.weight) >= WARM_UP * topWeight(sets)).length;
         if (primaryMuscles(i.exercise).includes(muscle)) return total + count;
         return i.exercise.muscleGroups.includes(muscle) ? total + count / 2 : total;
       }, 0);
@@ -427,7 +429,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
 }
 
 /** The user's usual reps in one exercise, for `exerciseRepRange` outside a workout. */
-export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number; durationSeconds?: number | null }> }> }>, exerciseId: string): number | undefined =>
+export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }> }>, exerciseId: string): number | undefined =>
   exerciseHistory(
     workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId).map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions, durationSeconds: s.durationSeconds })) })) })),
     { id: "", workoutDate: new Date().toISOString() },

@@ -72,6 +72,8 @@ export const workoutSets = sqliteTable(
     repetitions: integer("repetitions").notNull(),
     /** Seconds of a timed set (ADR 128); null = a set of repetitions. */
     durationSeconds: integer("duration_seconds"),
+    /** A warm-up set (ADR 154): left out of records, kilograms, set counts and hints. */
+    warmUp: integer("warm_up", { mode: "boolean" }).notNull().default(false),
     createdAt: text("created_at").notNull(),
     updatedAt: text("updated_at").notNull(),
   },

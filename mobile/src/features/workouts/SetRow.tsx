@@ -24,16 +24,19 @@ export function SetRow({
   position,
   fresh = false,
   record = false,
+  canWarmUp = false,
 }: {
   set: WorkoutSet;
-  /** Place on the list from 1, shown as "Seria N"; the stored number has gaps after a delete. */
+  /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
+  canWarmUp?: boolean;
+  /** From `setPlaces`, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
   canEdit: boolean;
   bodyweight?: boolean;
   /** How this machine is measured (ADR 085); the set itself is in kg. */
   unit?: WeightUnit;
   onUnitChange?: (unit: WeightUnit) => void;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => void;
   /** `fromEditor`: "Usuń serię" in the panel; a swipe already moved the row away itself. */
   onDelete: (id: string, fromEditor?: boolean) => void;
   /** Saved just now: a glow and a tick that lands (#613). */
@@ -47,6 +50,8 @@ export function SetRow({
   // Read once, and over after an edit, so the row does not celebrate again.
   const [isNew, setIsNew] = useState(fresh);
   const timed = isTimedSet(set);
+  // A warm-up shares the number of the set after it.
+  const id = set.warmUp ? `w${position}` : position;
 
   if (editing) {
     return (
@@ -55,7 +60,8 @@ export function SetRow({
         initialWeight={set.weight}
         timed={timed}
         initialReps={String(timed ? set.durationSeconds : set.repetitions)}
-        testIDPrefix={`set-${position}`}
+        testIDPrefix={`set-${id}`}
+        warmUp={!timed && (canWarmUp || set.warmUp) ? !!set.warmUp : undefined}
         bodyweight={bodyweight}
         unit={unit}
         onUnitChange={onUnitChange}
@@ -64,12 +70,13 @@ export function SetRow({
           onDelete(set.id, true);
         }}
         onCancel={() => setEditing(false)}
-        onConfirm={(weight, value) => {
+        onConfirm={(weight, value, warmUp) => {
           // Only what changed; no write at all when nothing did (PWA). An edit keeps the kind of the set (ADR 128).
           const patch = {
             ...(weight !== Number(set.weight) && { weight }),
             ...(timed && value !== set.durationSeconds && { durationSeconds: value }),
             ...(!timed && value !== set.repetitions && { repetitions: value }),
+            ...(warmUp !== undefined && warmUp !== !!set.warmUp && { warmUp }),
           };
           if (Object.keys(patch).length > 0) onSave(set.id, patch);
           setEditing(false);
@@ -83,10 +90,10 @@ export function SetRow({
     <>
       <View style={styles.check}>
         <Enter from={{ scale: 0.2 }} ms={300} fade={90} delay={70} spring play={isNew}>
-          <Icon name="check" size={16} strokeWidth={3} color={c.a2} />
+          {set.warmUp ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.warmUp, { color: c.a2 }]}>R</Text> : <Icon name="check" size={16} strokeWidth={3} color={c.a2} />}
         </Enter>
       </View>
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>Seria {position}</Text>
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.name, { color: c.textSub }]}>{set.warmUp ? "Rozgrzewka" : `Seria ${position}`}</Text>
       {record ? <RecordBadge testID={`set-record-${position}`} play={isNew} delay={180} /> : null}
       <View style={styles.setValues}>
         {!timed || Number(set.weight) > 0 ? (
@@ -101,12 +108,12 @@ export function SetRow({
     </>
   );
   const row = (
-    <View style={[styles.setRow, { borderColor: c.border }]} testID={`set-row-${position}`}>
+    <View style={[styles.setRow, { borderColor: c.border }]} testID={`set-row-${id}`}>
       {canEdit ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Edytuj serię ${position}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
-          testID={`set-edit-${position}`}
+          accessibilityLabel={`${set.warmUp ? "Edytuj rozgrzewkę" : `Edytuj serię ${position}`}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
+          testID={`set-edit-${id}`}
           onPress={() => {
             setIsNew(false);
             setEditing(true);
@@ -129,6 +136,7 @@ const styles = StyleSheet.create({
   setRow: { borderTopWidth: 1 },
   line: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 10 },
   check: { width: 28, alignItems: "center" },
+  warmUp: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
   name: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   setValues: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "baseline", justifyContent: "flex-end", gap: 6 },
   setBig: { fontFamily: pwaBarlow[800], fontSize: 17 },

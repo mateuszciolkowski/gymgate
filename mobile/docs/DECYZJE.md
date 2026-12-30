@@ -554,3 +554,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-201 (2026-12-30) Start z kafelkami i wąskim artykułem (#641, #629, ADR 152).** Oba klienty tak samo. Artykuł tylko po treningu, dzień po nim albo po zrobionym tygodniu, najwyżej jeden nowy na tydzień; co było pokazane, pamięta urządzenie.
 
 **D-202 (2026-12-30) Talerze na sztangę (#588, ADR 153).** Oba klienty tak samo, domyślnie wyłączone. Przełącznik i waga gryfu są na urządzeniu, sztangę poznajemy po nazwie ćwiczenia.
+
+**D-203 (2026-12-30) Serie rozgrzewkowe (#587, ADR 154).** Oba klienty tak samo, opcja domyślnie wyłączona, na urządzeniu. Lokalna baza ma kolumnę `warm_up`, a po aktualizacji pierwsza synchronizacja pobiera wszystko od nowa, bo starsze wersje gubiły to oznaczenie.

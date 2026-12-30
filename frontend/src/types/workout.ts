@@ -34,6 +34,8 @@ export interface WorkoutSet {
   repetitions: number;
   /** Seconds of a timed set (ADR 128); null or missing = repetitions. */
   durationSeconds?: number | null;
+  /** Left out of records, kilograms, set counts and hints (ADR 154). */
+  warmUp?: boolean;
   createdAt: string;
   updatedAt: string;
 }

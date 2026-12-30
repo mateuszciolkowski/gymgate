@@ -1,3 +1,4 @@
+import { workSets } from "@/utils/timedSets";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { Workout } from "@/types";
 import { Button, EmptyState, ScreenHeader } from "@/components/ui";
@@ -134,7 +135,7 @@ export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coa
                       <li key={item.id} className="text-[13px]">
                         <span className="block" style={{ color: "var(--gg-text-sub)" }}>{item.exercise.name}</span>
                         <span className="block font-bold num-tabular" style={text}>
-                          {foldSets(item.sets.map(shownSet), unit) || "bez serii"}
+                          {foldSets(workSets(item.sets).map(shownSet), unit) || "bez serii"}
                         </span>
                       </li>
                     ))}

@@ -99,7 +99,7 @@ export interface LastWorkoutPick {
 interface PickWorkout {
   status: string;
   workoutDate: string;
-  items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number; durationSeconds?: number | null }> }>;
+  items: Array<{ exerciseId: string; orderInWorkout: number; sets: Array<{ setNumber: number; weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }>;
 }
 
 const WEEKDAYS = ["niedz.", "pon.", "wt.", "śr.", "czw.", "pt.", "sob."];

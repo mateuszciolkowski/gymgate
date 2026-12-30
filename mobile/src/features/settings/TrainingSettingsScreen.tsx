@@ -12,6 +12,7 @@ import { workoutsWord } from "@/domain/formatters";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
 import { REST_DURATIONS } from "@/domain/restTimer";
 import { PLATES_STORAGE_KEY } from "@/domain/plates";
+import { WARM_UP_STORAGE_KEY } from "@/domain/timedSets";
 import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
@@ -41,6 +42,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const [restVibration, setRestVibration] = useState(loadRestVibration);
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
+  const [warmUp, setWarmUp] = useState(() => loadDeviceValue(WARM_UP_STORAGE_KEY) === "1");
   const act = useAction();
   const goals = goalHistory(useDbQuery(getProfile)?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -83,6 +85,17 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   icon={<Icon name="scale" color={progression.useBodyWeight ? c.a1 : c.textMuted} />}
                 />
               ) : null}
+              <Switch
+                testID="settings-warm-up"
+                checked={warmUp}
+                onChange={(on) => {
+                  saveDeviceValue(WARM_UP_STORAGE_KEY, on ? "1" : "0");
+                  setWarmUp(on);
+                }}
+                label="Serie rozgrzewkowe"
+                description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
+                icon={<Icon name="statFlame" size={18} color={warmUp ? c.a1 : c.textMuted} />}
+              />
               <Switch
                 testID="settings-plates"
                 checked={plates}

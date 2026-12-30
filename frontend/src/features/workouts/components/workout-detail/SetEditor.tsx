@@ -34,7 +34,9 @@ interface SetEditorProps {
   onUnitChange?: (unit: WeightUnit) => void;
   /** A saved set: "Usuń serię" under the save. */
   onDelete?: () => void;
-  onConfirm: (weight: number, reps: number) => void;
+  /** The switch "Rozgrzewka" (ADR 154) and how it starts; without it there is no switch. */
+  warmUp?: boolean;
+  onConfirm: (weight: number, reps: number, warmUp?: boolean) => void;
   onCancel: () => void;
 }
 
@@ -52,6 +54,7 @@ export function SetEditor({
   unit = "kg",
   onUnitChange,
   onDelete,
+  warmUp,
   onConfirm,
   onCancel,
 }: SetEditorProps) {
@@ -75,6 +78,8 @@ export function SetEditor({
   // Seconds are kept as the digits typed: "130" is 1:30.
   const [reps, setReps] = useState(() => (timed ? secondsToDigits(Number(defaultReps)) : defaultReps));
   const shownReps = timed ? timeFieldText(reps) : reps;
+  const [isWarmUp, setIsWarmUp] = useState(warmUp ?? false);
+  const title = isWarmUp ? "Rozgrzewka" : `Seria ${setNumber}`;
   const [error, setError] = useState<string | null>(null);
   // The field the digits go to; it stays when the focus leaves the panel.
   const [active, setActive] = useState<Field>(timed ? "reps" : "weight");
@@ -167,7 +172,10 @@ export function SetEditor({
       setError(problem || null);
       return;
     }
-    onConfirm(origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit), timed ? timeFieldSeconds(reps) : parsed.reps);
+    const kg = origin === "given" ? Number(defaultWeight) : toKg(parsed.weight, unit);
+    const value = timed ? timeFieldSeconds(reps) : parsed.reps;
+    if (warmUp === undefined) onConfirm(kg, value);
+    else onConfirm(kg, value, isWarmUp);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -189,7 +197,7 @@ export function SetEditor({
     <div
       ref={panel}
       role="group"
-      aria-label={`Seria ${setNumber}`}
+      aria-label={title}
       data-testid="set-panel"
       onPointerDown={(e) => e.stopPropagation()}
       // Buttons do not take the focus, so nothing moves under the finger.
@@ -211,7 +219,7 @@ export function SetEditor({
             Anuluj
           </button>
           <div className="text-center">
-            <h4 className="m-0 text-[16px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>Seria {setNumber}</h4>
+            <h4 className="m-0 text-[16px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>{title}</h4>
             {unit === "lb" && Number(weight) > 0 && (
               <span data-testid="weight-in-kg" className="block text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
                 W historii: {weightText(toKg(Number(weight), "lb"), "kg")}
@@ -266,6 +274,18 @@ export function SetEditor({
           </StepField>
         </div>
 
+        {warmUp !== undefined && (
+          <button type="button" role="switch" aria-checked={isWarmUp} data-testid="set-warm-up" onClick={() => setIsWarmUp((on) => !on)} className="w-full min-h-11 px-1 flex items-center justify-between gap-3 bg-transparent border-none cursor-pointer text-left">
+            <span className="text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
+              Rozgrzewka
+              <span className="block text-[12px] font-normal" style={{ color: "var(--gg-text-sub)" }}>Nie liczy się do wyników</span>
+            </span>
+            <span aria-hidden="true" className="shrink-0 w-12 h-7 rounded-full p-1 transition-colors" style={{ background: isWarmUp ? "var(--gg-a1)" : "var(--gg-surface3, var(--gg-surface2))", border: isWarmUp ? "1px solid var(--gg-a1)" : "1px solid var(--gg-border-med)" }}>
+              <span className="block w-[18px] h-[18px] rounded-full transition-transform" style={{ background: isWarmUp ? "var(--gg-on-accent)" : "var(--gg-text-sub)", transform: isWarmUp ? "translateX(20px)" : "none" }} />
+            </span>
+          </button>
+        )}
+
         {error && (
           <p role="alert" className="m-0 text-[13px] text-center font-semibold" style={{ color: "var(--gg-error)" }}>
             {error}
@@ -300,7 +320,7 @@ export function SetEditor({
       className="flex items-center gap-2.5 min-h-[48px] px-3 rounded-xl num-tabular"
       style={{ background: "var(--gg-record-bg)", color: "var(--gg-text)" }}
     >
-      <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--gg-a2)" }}>Seria {setNumber}</span>
+      <span className="flex-1 text-[14px] font-semibold" style={{ color: "var(--gg-a2)" }}>{title}</span>
       {(!timed || Number(weight) > 0) && (
         <>
           <span className="font-barlow font-extrabold text-[17px]">{weight.trim() === "" ? (bodyweight ? "0" : "?") : formatNumber(Number(weight))}</span>
