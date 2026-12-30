@@ -6,8 +6,8 @@ import { Button } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { messageOf, photoSrc, pickPhoto, useGymPhotoApi } from "./gymPhotoApi";
 
-/** "Moje zdjęcie" in the photo window: the user's own photo of the machine for this exercise in this gym (#502, PWA GymPhoto). */
-export function GymPhoto({ exerciseId, gymId, side }: { exerciseId: string; gymId: string; /** Side of the square the photo fits in. */ side: number }) {
+/** "Moje zdjęcie" in the menu of an exercise (#656): the user's own photo of the machine for this exercise in this gym (#502, PWA GymPhoto). */
+export function GymPhoto({ exerciseId, gymId }: { exerciseId: string; gymId: string }) {
   const c = useTheme().theme.colors;
   const api = useGymPhotoApi(exerciseId, gymId);
   const [image, setImage] = useState<string | null>(null);
@@ -58,7 +58,7 @@ export function GymPhoto({ exerciseId, gymId, side }: { exerciseId: string; gymI
           source={{ uri: photoSrc(image) }}
           accessibilityLabel="Moje zdjęcie maszyny"
           contentFit="contain"
-          style={{ width: side, height: side, alignSelf: "center" }}
+          style={styles.photo}
         />
       ) : null}
       {state !== "loading" && state !== "failed" && !image ? (
@@ -110,6 +110,7 @@ export function GymPhoto({ exerciseId, gymId, side }: { exerciseId: string; gymI
 
 const styles = StyleSheet.create({
   box: { gap: 10 },
+  photo: { width: 260, height: 260, alignSelf: "center" },
   text: { fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 21 },
   center: { textAlign: "center", paddingVertical: 24 },
 });

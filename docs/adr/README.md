@@ -152,6 +152,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 143 | [The Weaker Note Waits for a Second Workout, the Lifted Kilograms Show Their Drawing](143-weaker-note-waits.md) (partly supersedes 062, 088, 119) |
 | 144 | [An Exercise of the Plan Is Skipped, and Its History Is One Tap Away](144-skip-and-history-in-the-exercise-menu.md) (adds to 023, 076) |
 | 145 | [Start Says Nothing About the Journal](145-no-journal-card-on-start.md) (partly supersedes 142) |
+| 146 | [The Exercise's Photo Is the Same Everywhere, the Own One Is in the Menu](146-own-photo-in-the-exercise-menu.md) (partly supersedes 105) |
 
 Next free number: 133
 
@@ -314,5 +315,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 143 | [Notatka o słabszych treningach czeka na drugi, a podniesione kilogramy od razu mają rysunek](143-weaker-note-waits.md) (częściowo zastępuje 062, 088, 119) |
 | 144 | [Ćwiczenie z planu się pomija, a jego historia jest o jedno dotknięcie](144-skip-and-history-in-the-exercise-menu.md) (uzupełnia 023, 076) |
 | 145 | [Start nie mówi o dzienniku](145-no-journal-card-on-start.md) (częściowo zastępuje 142) |
+| 146 | [Zdjęcie ćwiczenia jest wszędzie takie samo, własne jest w menu](146-own-photo-in-the-exercise-menu.md) (częściowo zastępuje 105) |
 
 Następny wolny numer: 133

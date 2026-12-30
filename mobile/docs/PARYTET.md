@@ -1032,3 +1032,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EJ1 „Gotowe” pod motywami, zawsze widoczne: `ThemePicker.test.tsx` (PWA), `settings.test.tsx` (apka)
 - [~] EJ2 Ramka czasu treningu i timera: obejrzane w PWA przy 390 i 360 px; apka na urządzeniu niesprawdzona
+
+## EK. Własne zdjęcie w menu ćwiczenia (D-195)
+
+- [~] EK1 „⋯” ma „Moje zdjęcie” tylko w treningu z siłownią, a okno zdjęć już go nie ma: `GymPhoto.test.tsx` (oba); apka na urządzeniu niesprawdzona

@@ -9,6 +9,7 @@ import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, useOpenAfterClose } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { GymPhoto } from "./GymPhoto";
 
 /**
  * The tappable header of an exercise (ADR 080, PWA WorkoutItemHeader). Closed: one row with the number (✓ when done), the name
@@ -42,7 +43,7 @@ export function WorkoutItemHeader({
   unit,
 }: {
   item: WorkoutItem;
-  /** Gym of the workout: the photo window then holds the user's own photo too (#502). */
+  /** Gym of the workout: the menu then has "Moje zdjęcie", the user's own photo (#502, #656). */
   gymId?: string | null;
   number: number;
   isExpanded: boolean;
@@ -86,6 +87,7 @@ export function WorkoutItemHeader({
   const c = theme.colors;
   const { width } = useWindowDimensions();
   const [moreOpen, setMoreOpen] = useState(false);
+  const [photoOpen, setPhotoOpen] = useState(false);
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const done = item.sets.length >= target;
@@ -94,7 +96,7 @@ export function WorkoutItemHeader({
     action();
   };
   const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
-  const photos = isExpanded && (!!item.exercise.photos?.length || !!gymId);
+  const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
   return (
@@ -143,7 +145,7 @@ export function WorkoutItemHeader({
         {/* Over the toggle, not inside it: a button nested in a button cannot be reached with VoiceOver or TalkBack. */}
         {photos || more ? (
           <View style={[styles.headerButtons, { right: more ? PADDING - 8 : PADDING + 16 + GAP }]} pointerEvents="box-none">
-            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} own={gymId ? { exerciseId: item.exerciseId, gymId } : undefined} /> : null}
+            {photos ? <ExercisePhotoButton photos={item.exercise.photos} exerciseName={item.exercise.name} thumbnail size={BUTTON} /> : null}
             {more ? (
               <Pressable
                 accessibilityRole="button"
@@ -225,6 +227,11 @@ export function WorkoutItemHeader({
               {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
             </Button>
           ) : null}
+          {canEdit && gymId ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
+              Moje zdjęcie
+            </Button>
+          ) : null}
           {onToggleTimed ? (
             <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
               {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
@@ -273,6 +280,11 @@ export function WorkoutItemHeader({
           </Button>
         </View>
       </Modal>
+      {gymId ? (
+        <Modal isOpen={photoOpen} onClose={() => setPhotoOpen(false)} title={item.exercise.name} subtitle="Moje zdjęcie">
+          {photoOpen ? <GymPhoto exerciseId={item.exerciseId} gymId={gymId} /> : null}
+        </Modal>
+      ) : null}
     </>
   );
 }
