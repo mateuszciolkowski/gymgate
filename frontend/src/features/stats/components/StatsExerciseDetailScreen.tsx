@@ -24,6 +24,7 @@ import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { exerciseMachines } from "@/utils/machineSetups";
 import { useGymMachines } from "@/utils/gymMachines";
+import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
 import { convertSeries, homeGymId, isMachineExercise } from "@/utils/machineRatio";
 import { NO_GYM, exerciseGyms, gymLabel, gymSetupResults, itemGym, workoutsAtGym } from "@/utils/gymResults";
@@ -178,7 +179,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   const gymMachines = useGymMachines();
   const gyms = useGyms();
   const defaultGymId = user?.defaultGymId ?? null;
-  const gymNames = useMemo(() => Object.fromEntries(gyms.map((g) => [g.id, g.name])), [gyms]);
+  const gymNames = useMemo(() => gymNamesById(gyms), [gyms]);
   const machineNames = useMemo(() => Object.fromEntries(gymMachines.map((m) => [m.id, m.name])), [gymMachines]);
   const machineGym = useMemo(() => Object.fromEntries(gymMachines.map((m) => [m.id, m.gymId])), [gymMachines]);
   const home = useMemo(() => homeGymId(defaultGymId, workouts), [defaultGymId, workouts]);

@@ -49,7 +49,7 @@ import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourSte
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
 import { bodyParts, exerciseMuscles, exercisePrimaryMuscles, fromLegacy, similarExercises, toLegacy } from "./muscles";
 import { formatDistance, nearestGyms } from "./gymNear";
-import { gymAddress, searchGyms, type GymLike } from "./gymSearch";
+import { gymAddress, gymNamesById, sameChain, searchGyms, type GymLike } from "./gymSearch";
 import { weeklyMuscleSets } from "./weeklyCharts";
 import { changeGoal, parseGoalHistory, parseWeeklyGoal, streakHint, weeklyHistory, weeklyStreak } from "./weeklyStreak";
 import { parseWeightStep, pressPadKey, stepSetValue } from "./setStep";
@@ -266,6 +266,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("gymSearch");
     for (const c of f.search) expect([c.name, searchGyms(f.gyms as GymLike[], c.query, c.firstIds).map((g) => g.id)]).toEqual([c.name, c.expected]);
     for (const c of f.address) expect([c.name, gymAddress(c.gym)]).toEqual([c.name, c.expected]);
+    expect(gymNamesById(f.names.gyms)).toEqual(f.names.expected);
+    for (const [x, y, same] of f.sameChain) expect([x, y, sameChain(x ?? undefined, y ?? undefined)]).toEqual([x, y, same]);
     const many = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Gym ${i}` }));
     expect(searchGyms(many, "gym", [])).toHaveLength(30);
   });
@@ -1016,6 +1018,15 @@ describe("machineSetups (#304)", () => {
       expect([itemId, ctx.setupOf(w as never, w.items.find((i) => i.id === itemId) as never)]).toEqual([itemId, expected]);
     }
     for (const [id, expected] of f.machineContext.currentSetupOf) expect([id, ctx.currentSetupOf(id)]).toEqual([id, expected]);
+  });
+  it("chain: another branch of the same chain (ADR 155)", () => {
+    const done = (id: string, gymId: string) => ({ id, status: "COMPLETED", gymId, workoutDate: `2026-06-0${id}T10:00:00.000Z`, items: [{ id: `i${id}`, exerciseId: "e", orderInWorkout: 1, exercise: { equipment: "MACHINE" }, sets: [{ setNumber: 1, weight: "40", repetitions: 8 }] }] });
+    for (const c of f.chain.cases) {
+      const workout = { id: "now", status: "DRAFT", gymId: c.at, workoutDate: "2026-06-09T10:00:00.000Z", items: [{ id: "i", exerciseId: "e", orderInWorkout: 1, usualRatio: c.usualRatio ?? false, exercise: { equipment: "MACHINE" }, sets: [] }] };
+      const workouts = [done("1", c.from), done("2", c.from), ...(c.alsoAt ? [done("3", c.alsoAt)] : [])];
+      const ctx = machineContext({ workout, workouts, machines: [], gymNames: gymNamesById(f.chain.gyms), defaultGymId: c.from, step: 2.5, now: workout.workoutDate } as never);
+      expect([c.name, ctx.items.get("i")!.chain]).toEqual([c.name, c.expected]);
+    }
   });
   it("exerciseMachines: cards of the Maszyny tab", () => {
     for (const c of f.exerciseMachines) {

@@ -1066,3 +1066,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] ER1 Po włączeniu w Ustawieniach panel serii ma przełącznik „Rozgrzewka”; na liście „R” i bez numeru: `WarmUpSet.test.tsx` / `warmUpSet.test.tsx`; apka na urządzeniu niesprawdzona
 - [x] ER2 Rozgrzewka nie liczy się do wyników: `warmUp.json` (oba), `warmUp.itest.ts` (serwer)
+
+## ES. Inny oddział tej samej sieci (D-204)
+
+- [~] ES1 Pytanie „Ta sama maszyna?” w karcie ćwiczenia: `machineUi.test.tsx` (oba), `machineSetups.json`; apka na urządzeniu niesprawdzona
+- [x] ES2 Siłownie o tej samej nazwie mają ulicę: `gymSearch.json` (oba)

@@ -1,5 +1,6 @@
 // Pure machine logic of the workout and the "Maszyny" tab (#304). Identical in the app (mobile/src/domain/machineSetups.ts); fixture
 // shared/parity/machineSetups.json.
+import { sameChain } from "./gymSearch";
 import { workSets } from "./timedSets";
 import {
   effectiveSetup,
@@ -58,6 +59,8 @@ export interface ItemMachineView {
    * "Punkt wyjścia". Display only: history is per setup (ADR 035 rule 7), so that set is already the reference next time.
    */
   newSetup: boolean;
+  /** First time at another branch of the chain of the reference gym: that gym's name, for "Ta sama maszyna?" (ADR 155). */
+  chain: string | null;
   ratios: RatioResult;
 }
 
@@ -130,6 +133,8 @@ export function machineContext(a: {
     const referenceWeight = refWorkout
       ? Math.max(...refWorkout.items.filter((i) => i.exerciseId === item.exerciseId && setupOf(refWorkout, i) === r.reference).flatMap((i) => workSets(i.sets).map((s) => Number(s.weight))))
       : null;
+    const refGym = r.reference?.startsWith("m:") ? machineGym[r.reference.slice(2)] : r.reference?.slice(2);
+    const branch = !last && !!referenceWeight && !usualRatio && setup.startsWith("g:") && refGym !== setup.slice(2) && sameChain(a.gymNames[refGym ?? ""], a.gymNames[setup.slice(2)]);
     items.set(item.id, {
       setup,
       gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
@@ -145,6 +150,7 @@ export function machineContext(a: {
       lastBest: last && nowMs - new Date(last.date).getTime() <= OWN_HISTORY_DAYS * DAY ? last.value : null,
       referenceLevel: ref?.value ?? null,
       newSetup: !last && !!ref,
+      chain: branch ? a.gymNames[refGym!]! : null,
       ratios: r,
     });
   }

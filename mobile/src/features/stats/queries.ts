@@ -1,3 +1,4 @@
+import { gymNamesById } from "@/domain/gymSearch";
 import { usualReps } from "@/domain/progression";
 import type { WeightUnit } from "@/domain/weightUnit";
 import { useCallback } from "react";
@@ -79,7 +80,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
         // Measured in time (ADR 128): the longest time in place of weight and 1RM. The repetitions stay until the first timed set.
         const times = shownTimes(timedStats(rows).get(exerciseId), exercise?.timed, series.weight.length > 0);
         const equipment = new Map(all.map((e) => [e.id, e.equipment]));
-        const gymNames = Object.fromEntries(gymList.map((g) => [g.id, g.name]));
+        const gymNames = gymNamesById(gymList);
         const machinesOf = (list: typeof rows) =>
           exerciseMachines({
             exerciseId,

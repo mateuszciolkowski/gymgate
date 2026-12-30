@@ -6,6 +6,7 @@ import { ExerciseGymResults } from "@/features/stats/components/ExerciseGymResul
 import { SessionHistoryCard } from "@/features/stats/components/SessionHistoryCard";
 import { useGymMachines } from "@/utils/gymMachines";
 import { gymLabel, gymSetupResults, itemGym, NO_GYM } from "@/utils/gymResults";
+import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
 import { homeGymId, isMachineExercise } from "@/utils/machineRatio";
 
@@ -15,7 +16,7 @@ export function ExerciseHistoryModal({ exerciseId, name, onClose }: { exerciseId
   const defaultGymId = useAuth().user?.defaultGymId ?? null;
   const gyms = useGyms();
   const machines = useGymMachines();
-  const gymNames = useMemo(() => Object.fromEntries(gyms.map((g) => [g.id, g.name])), [gyms]);
+  const gymNames = useMemo(() => gymNamesById(gyms), [gyms]);
   const machineNames = useMemo(() => Object.fromEntries(machines.map((m) => [m.id, m.name])), [machines]);
   const machineGym = useMemo(() => Object.fromEntries(machines.map((m) => [m.id, m.gymId])), [machines]);
   const home = useMemo(() => homeGymId(defaultGymId, workouts), [defaultGymId, workouts]);
