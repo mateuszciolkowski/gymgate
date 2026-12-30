@@ -1,5 +1,5 @@
 {
-  "description": "computeWorkoutSummary(items, durationSeconds): per-exercise sets/reps/best set (max weight, ties by reps), muscle groups with set counts (sorted by sets desc, ties in MUSCLE_GROUPS order), totals.",
+  "description": "computeWorkoutSummary(items, durationSeconds): per-exercise sets/reps/all sets as one line/best set (max weight, ties by reps), muscle groups with set counts (sorted by sets desc, ties in MUSCLE_GROUPS order), totals.",
   "cases": [
     {
       "name": "empty workout",
@@ -33,8 +33,8 @@
       "expected": {
         "durationSeconds": 3725,
         "exercises": [
-          {"exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "bestWeight": 82.5, "bestReps": 4},
-          {"exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "bestWeight": 30, "bestReps": 12}
+          {"exerciseId": "e1", "name": "Wyciskanie leżąc", "sets": 3, "reps": 12, "line": "80 kg × 5 · 82,5 kg × 3, 4", "bestWeight": 82.5, "bestReps": 4},
+          {"exerciseId": "e2", "name": "Triceps na wyciągu", "sets": 1, "reps": 12, "line": "30 kg × 12", "bestWeight": 30, "bestReps": 12}
         ],
         "muscles": {
           "groups": [
@@ -63,8 +63,8 @@
       "expected": {
         "durationSeconds": 900,
         "exercises": [
-          {"exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "bestWeight": 0, "bestReps": 10},
-          {"exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "bestWeight": null, "bestReps": null}
+          {"exerciseId": "e3", "name": "Podciąganie", "sets": 2, "reps": 18, "line": "8, 10 powt.", "bestWeight": 0, "bestReps": 10},
+          {"exerciseId": "e4", "name": "Bez serii", "sets": 0, "reps": 0, "line": "", "bestWeight": null, "bestReps": null}
         ],
         "muscles": {
           "groups": [{"value": "LATS", "label": "Najszersze", "sets": 2}, {"value": "MYSTERY", "label": "MYSTERY", "sets": 1}],

@@ -70,7 +70,7 @@ import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
-import { SHARE_CARD, shareCard, shareFileName } from "./shareCard";
+import { shareCard, shareFileName } from "./shareCard";
 import { WEIGHT_STEPS } from "./setStep";
 import { exerciseResult } from "./exerciseResult";
 import { themeInMode } from "./themeMode";
@@ -836,11 +836,12 @@ describe("shared parity fixtures", () => {
 
   it("shareCard", () => {
     const f = fixture("shareCard");
-    const labels = ["GymGate", "Czas", "Ćwiczenia", "Serie"];
+    const labels = ["GymGate", "Podniesione kilogramy", "Czas", "Ćwiczenia", "Serie"];
     for (const c of f.cases) {
-      const shapes = shareCard(c.workout, c.summary);
+      const { shapes, height } = shareCard(c.workout, c.summary);
       expect([c.name, shapes.flatMap((s) => (s.kind === "text" && !labels.includes(s.text) ? [s.text] : []))]).toEqual([c.name, c.texts]);
-      expect(shapes.every((s) => s.y >= 0 && s.y <= SHARE_CARD.height)).toBe(true);
+      expect(shapes.every((s) => s.y >= 0 && s.y < height)).toBe(true);
+      expect([c.name, height]).toEqual([c.name, c.height]);
     }
     expect(shareFileName(f.fileName.date)).toBe(f.fileName.expected);
   });

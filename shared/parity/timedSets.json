@@ -259,9 +259,9 @@
     "reps": 8,
     "lifted": 500,
     "best": [
-      { "exerciseId": "plank", "sets": 2, "reps": 0, "bestWeight": 0, "bestReps": 0, "bestSeconds": 60 },
-      { "exerciseId": "bench", "sets": 1, "reps": 8, "bestWeight": 62.5, "bestReps": 8 },
-      { "exerciseId": "walk", "sets": 1, "reps": 0, "bestWeight": 32, "bestReps": 0, "bestSeconds": 45 }
+      { "exerciseId": "plank", "sets": 2, "reps": 0, "line": "1:00, 0:50", "bestWeight": 0, "bestReps": 0, "bestSeconds": 60 },
+      { "exerciseId": "bench", "sets": 1, "reps": 8, "line": "62,5 kg × 8", "bestWeight": 62.5, "bestReps": 8 },
+      { "exerciseId": "walk", "sets": 1, "reps": 0, "line": "32 kg × 0:45", "bestWeight": 32, "bestReps": 0, "bestSeconds": 45 }
     ],
     "records": [ "plank", "bench", "walk" ]
   },

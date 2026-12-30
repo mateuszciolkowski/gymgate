@@ -1,192 +1,312 @@
 {
- "description": "ADR 104. texts: every text of shareCard(workout, summary) in order, without the fixed first one and the labels of the tiles. Dates at noon, so every time zone gives the same day.",
- "cases": [
-  {
-   "name": "weights, body weight, a record, an exercise without sets left out",
-   "workout": {
-    "name": "FBW - Trening A",
-    "date": "2026-12-26T12:00:00.000Z"
-   },
-   "summary": {
-    "durationSeconds": 4320,
-    "exercises": [
-     {
-      "exerciseId": "1",
-      "name": "Przysiad <ze> sztangą & pas",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 62.5,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "2",
-      "name": "Podciąganie",
-      "sets": 4,
-      "reps": 36,
-      "bestWeight": 0,
-      "bestReps": 9
-     },
-     {
-      "exerciseId": "3",
-      "name": "Plank",
-      "sets": 0,
-      "reps": 0,
-      "bestWeight": null,
-      "bestReps": null
-     }
-    ],
-    "totals": {
-     "exercises": 3,
-     "sets": 7,
-     "reps": 60
+  "description": "ADR 104, ADR 160. texts: every text of shareCard(workout, summary) in order, without the name of the app and the labels of the tiles; height: of the picture. Dates at noon, so every time zone gives the same day.",
+  "cases": [
+    {
+      "name": "every set with its weight, a record, body weight, a timed one, an exercise without sets left out",
+      "workout": {
+        "name": "FBW - Trening A",
+        "date": "2026-12-26T12:00:00.000Z"
+      },
+      "summary": {
+        "durationSeconds": 4320,
+        "exercises": [
+          {
+            "exerciseId": "1",
+            "name": "Przysiad <ze> sztangą & pas",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8 · 62,5 kg × 8",
+            "bestWeight": 62.5,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "2",
+            "name": "Podciąganie",
+            "sets": 3,
+            "reps": 26,
+            "line": "9, 9, 8 powt.",
+            "bestWeight": 0,
+            "bestReps": 9
+          },
+          {
+            "exerciseId": "4",
+            "name": "Plank",
+            "sets": 2,
+            "reps": 0,
+            "line": "1:00, 0:45",
+            "bestWeight": 0,
+            "bestReps": 0,
+            "bestSeconds": 60
+          },
+          {
+            "exerciseId": "3",
+            "name": "Bez serii",
+            "sets": 0,
+            "reps": 0,
+            "line": "",
+            "bestWeight": null,
+            "bestReps": null
+          }
+        ],
+        "lifted": 1460,
+        "totals": {
+          "exercises": 4,
+          "sets": 8,
+          "reps": 50
+        },
+        "comparisons": {
+          "1": {
+            "record": true
+          }
+        }
+      },
+      "height": 1080,
+      "texts": [
+        "26 grudnia 2026",
+        "FBW - Trening A",
+        "1 460 kg",
+        "To tyle, co 7 motocykli",
+        "1 h 12 min",
+        "3",
+        "8",
+        "Przysiad <ze> sztangą & pas",
+        "3 serie",
+        "60 kg × 8, 8 · 62,5 kg × 8",
+        "Rekord",
+        "Podciąganie",
+        "3 serie",
+        "9, 9, 8 powt.",
+        "Plank",
+        "2 serie",
+        "1:00, 0:45"
+      ]
     },
-    "comparisons": {
-     "1": {
-      "record": true
-     }
-    }
-   },
-   "texts": [
-    "FBW - Trening A",
-    "26 grudnia 2026",
-    "1 h 12 min",
-    "2",
-    "7",
-    "Przysiad <ze> sztangą & pas",
-    "Rekord",
-    "62,5 kg × 8",
-    "Podciąganie",
-    "9 powt."
-   ]
-  },
-  {
-   "name": "too many exercises: the record at the end stays, the order too; long names are cut",
-   "workout": {
-    "name": "Bardzo długa nazwa treningu na górę ciała",
-    "date": "2026-01-02T12:00:00.000Z"
-   },
-   "summary": {
-    "durationSeconds": 1500,
-    "exercises": [
-     {
-      "exerciseId": "20",
-      "name": "Uginanie ramion z hantlami naprzemiennie stojąc",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "0",
-      "name": "A",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "1",
-      "name": "B",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "2",
-      "name": "C",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "3",
-      "name": "D",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "4",
-      "name": "E",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "5",
-      "name": "F",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "6",
-      "name": "G",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "7",
-      "name": "H",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     },
-     {
-      "exerciseId": "8",
-      "name": "I",
-      "sets": 3,
-      "reps": 24,
-      "bestWeight": 60,
-      "bestReps": 8
-     }
-    ],
-    "totals": {
-     "exercises": 10,
-     "sets": 30,
-     "reps": 240
+    {
+      "name": "body weight only: no kilograms",
+      "workout": {
+        "name": "Dom",
+        "date": "2026-12-26T12:00:00.000Z"
+      },
+      "summary": {
+        "durationSeconds": 900,
+        "exercises": [
+          {
+            "exerciseId": "2",
+            "name": "Pompki",
+            "sets": 1,
+            "reps": 20,
+            "line": "20 powt.",
+            "bestWeight": 0,
+            "bestReps": 20
+          }
+        ],
+        "lifted": 0,
+        "totals": {
+          "exercises": 1,
+          "sets": 1,
+          "reps": 20
+        },
+        "comparisons": {}
+      },
+      "height": 1080,
+      "texts": [
+        "26 grudnia 2026",
+        "Dom",
+        "15 min",
+        "1",
+        "1",
+        "Pompki",
+        "1 seria",
+        "20 powt."
+      ]
     },
-    "comparisons": {
-     "8": {
-      "record": true
-     }
+    {
+      "name": "too many exercises: the record at the end stays, the order too; long names and sets are cut",
+      "workout": {
+        "name": "Bardzo długa nazwa treningu na górę ciała",
+        "date": "2026-01-02T12:00:00.000Z"
+      },
+      "summary": {
+        "durationSeconds": 1500,
+        "exercises": [
+          {
+            "exerciseId": "20",
+            "name": "Uginanie ramion z hantlami naprzemiennie stojąc",
+            "sets": 5,
+            "reps": 50,
+            "line": "102,5 kg × 12 · 105 kg × 11 · 107,5 kg × 10 · 110 kg × 9 · 112,5 kg × 8",
+            "bestWeight": 112.5,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "0",
+            "name": "A",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "1",
+            "name": "B",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "2",
+            "name": "C",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "3",
+            "name": "D",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "4",
+            "name": "E",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "5",
+            "name": "F",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "6",
+            "name": "G",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "7",
+            "name": "H",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "8",
+            "name": "I",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "9",
+            "name": "J",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "10",
+            "name": "K",
+            "sets": 3,
+            "reps": 24,
+            "line": "60 kg × 8, 8, 8",
+            "bestWeight": 60,
+            "bestReps": 8
+          },
+          {
+            "exerciseId": "30",
+            "name": "L",
+            "sets": 5,
+            "reps": 45,
+            "line": "100 kg × 12 · 102,5 kg × 10 · 105 kg × 9 · 107,5 kg × 8 · 110 kg × 6",
+            "bestWeight": 110,
+            "bestReps": 6
+          }
+        ],
+        "lifted": 25880,
+        "totals": {
+          "exercises": 13,
+          "sets": 43,
+          "reps": 359
+        },
+        "comparisons": {
+          "30": {
+            "record": true
+          }
+        }
+      },
+      "height": 2042,
+      "texts": [
+        "2 stycznia 2026",
+        "Bardzo długa nazwa treningu…",
+        "25 880 kg",
+        "To tyle, co 2 autobusy",
+        "25 min",
+        "13",
+        "43",
+        "Uginanie ramion z hantlami naprzemi…",
+        "5 serii",
+        "102,5 kg × 12 · 105 kg × 11 · 107,5 kg × 10",
+        "110 kg × 9 · 112,5 kg × 8",
+        "A",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "B",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "C",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "D",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "E",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "F",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "G",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "H",
+        "3 serie",
+        "60 kg × 8, 8, 8",
+        "L",
+        "5 serii",
+        "100 kg × 12 · 102,5 kg × 10 · 105 kg × 9",
+        "107,5 kg × 8 · 110 kg × 6",
+        "Rekord",
+        "i jeszcze 3 ćwiczenia"
+      ]
     }
-   },
-   "texts": [
-    "Bardzo długa nazwa treningu…",
-    "2 stycznia 2026",
-    "25 min",
-    "10",
-    "30",
-    "Uginanie ramion z hantlami naprz…",
-    "60 kg × 8",
-    "A",
-    "60 kg × 8",
-    "B",
-    "60 kg × 8",
-    "C",
-    "60 kg × 8",
-    "D",
-    "60 kg × 8",
-    "E",
-    "60 kg × 8",
-    "I",
-    "Rekord",
-    "60 kg × 8",
-    "i jeszcze 3 ćwiczenia"
-   ]
+  ],
+  "fileName": {
+    "date": "2026-01-02T12:00:00.000Z",
+    "expected": "gymgate-trening-2026-01-02.png"
   }
- ],
- "fileName": {
-  "date": "2026-01-02T12:00:00.000Z",
-  "expected": "gymgate-trening-2026-01-02.png"
- }
 }
