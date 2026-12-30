@@ -407,6 +407,7 @@ export const updateWorkoutSet = async (
     if (set.durationSeconds != null) updateData.durationSeconds = null;
   }
   if (data.warmUp !== undefined) updateData.warmUp = data.warmUp;
+  if (data.repsInReserve !== undefined) updateData.repsInReserve = data.repsInReserve;
   if (stamp?.updatedAt !== undefined) updateData.updatedAt = stamp.updatedAt;
   const updatedSet = await workoutRepo.updateWorkoutSet(setId, updateData);
   if (workout.status === "COMPLETED") {

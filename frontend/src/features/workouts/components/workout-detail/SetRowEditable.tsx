@@ -3,7 +3,7 @@ import { clientKey, type WorkoutSet } from "@/types";
 import { SetEditor } from "./SetEditor";
 import { formatNumber } from "@/utils/numberFormat";
 import { fromKg, weightText, type WeightUnit } from "@/utils/weightUnit";
-import { isTimedSet, timeResult, timeText } from "@/utils/timedSets";
+import { isTimedSet, reserveText, timeResult, timeText } from "@/utils/timedSets";
 import { formatRest } from "@/utils/restTimer";
 import { SwipeToDelete } from "./SwipeToDelete";
 
@@ -12,7 +12,7 @@ interface SetRowEditableProps {
   /** From `setPlaces`, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
   itemId: string;
-  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => void;
+  onSave: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => void;
   onDelete: (itemId: string, setId: string) => void;
   /** Bodyweight exercise: the weight is the added load (ADR 039). */
   bodyweight?: boolean;
@@ -23,21 +23,24 @@ interface SetRowEditableProps {
   record?: boolean;
   /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
   canWarmUp?: boolean;
+  /** The option "Zapas powtórzeń" is on; a set rated before keeps its choice without it. */
+  canRate?: boolean;
 }
 
 /** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
-export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record, canWarmUp = false }: SetRowEditableProps) {
+export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record, canWarmUp = false, canRate = false }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
 
   const timed = isTimedSet(set);
 
   // An edit keeps the kind of the set, whatever the exercise is measured in now (ADR 128).
-  const handleSave = (weight: number, value: number, warmUp?: boolean) => {
-    const payload: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean } = {};
+  const handleSave = (weight: number, value: number, warmUp?: boolean, reserve?: number | null) => {
+    const payload: Parameters<typeof onSave>[1] = {};
     if (weight !== Number(set.weight)) payload.weight = weight;
     if (timed && value !== set.durationSeconds) payload.durationSeconds = value;
     if (!timed && value !== set.repetitions) payload.repetitions = value;
     if (warmUp !== undefined && warmUp !== !!set.warmUp) payload.warmUp = warmUp;
+    if (reserve !== undefined && reserve !== (set.repsInReserve ?? null)) payload.repsInReserve = reserve;
     if (Object.keys(payload).length > 0) onSave(set.id, payload);
     setIsEditing(false);
   };
@@ -49,6 +52,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         defaultWeight={set.weight}
         timed={timed}
         warmUp={!timed && (canWarmUp || set.warmUp) ? !!set.warmUp : undefined}
+        reserve={!timed && (canRate || set.repsInReserve != null) ? (set.repsInReserve ?? null) : undefined}
         defaultReps={String(timed ? set.durationSeconds : set.repetitions)}
         cancelLabel="Anuluj edycję serii"
         bodyweight={bodyweight}
@@ -71,7 +75,7 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         type="button"
         data-set-key={clientKey(set)}
         title="Edytuj serię"
-        aria-label={`${set.warmUp ? "Edytuj rozgrzewkę" : `Edytuj serię ${position}`}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${record ? ", rekord" : ""}`}
+        aria-label={`${set.warmUp ? "Edytuj rozgrzewkę" : `Edytuj serię ${position}`}: ${timed ? timeText(timeResult(set), unit) : `${weightText(set.weight, unit)} × ${set.repetitions}`}${reserveOf(set) ? `, ${reserveOf(set)}` : ""}${record ? ", rekord" : ""}`}
         onClick={() => setIsEditing(true)}
         className={`${SET_ROW} border-0 cursor-pointer text-left`}
       >
@@ -84,6 +88,8 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
     </SwipeToDelete>
   );
 }
+
+const reserveOf = (set: WorkoutSet) => (set.repsInReserve != null && !set.warmUp && !isTimedSet(set) ? `zapas ${reserveText(set.repsInReserve)}` : null);
 
 const SET_ROW = "gg-set-row gg-look-setline flex items-center gap-2.5 w-full min-h-[48px] p-0";
 
@@ -100,6 +106,7 @@ function SetValues({ set, position, unit, record }: { set: WorkoutSet; position:
       )}
       <span className="gg-set-name shrink-0 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>
         {set.warmUp ? "Rozgrzewka" : `Seria ${position}`}
+        {reserveOf(set) && <span className="block text-[12px] leading-4" style={{ color: "var(--gg-text-muted)" }}>{reserveOf(set)}</span>}
       </span>
       {record && <span data-record="" className="gg-medal shrink-0 rounded-md px-1.5 py-0.5 text-label font-bold">Rekord</span>}
       <span className="gg-set-values flex-1 min-w-0 flex items-center justify-end gap-1.5 num-tabular" style={{ color: "var(--gg-text)" }}>

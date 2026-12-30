@@ -2533,6 +2533,307 @@
         "weight": "60",
         "sets": 3
       }
+    },
+    {
+      "name": "reserve: the top once in two sets with 2 left: more weight",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 3
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 2
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      }
+    },
+    {
+      "name": "reserve: only 1 left in one of them: hold",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 3
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 1
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": null
+    },
+    {
+      "name": "reserve: three full sets, the last with none left: wait for the second session",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 2
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 1
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 0
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": null
+    },
+    {
+      "name": "reserve: the top twice counts also with none left",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 0
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 12
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      }
+    },
+    {
+      "name": "reserve: below the top with 3 left: one rep more after one session",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10,
+              "repsInReserve": 4
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9,
+              "repsInReserve": 3
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 2
+      }
+    },
+    {
+      "name": "reserve: below the top with 1 left: hold",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 10,
+              "repsInReserve": 1
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 9,
+              "repsInReserve": 1
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": null
+    },
+    {
+      "name": "reserve: four level sessions with none left: one rep more, not more weight",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 11,
+              "repsInReserve": 0
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 11
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 11
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 11
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 11
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 3
+      }
+    },
+    {
+      "name": "reserve: a rated lighter set does not decide",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "40",
+              "repetitions": 12,
+              "repsInReserve": 0
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 2
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 12,
+              "repsInReserve": 3
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "weight",
+        "weight": "62.5",
+        "reps": 8,
+        "sets": 2
+      }
     }
   ],
   "suggestedSet": [

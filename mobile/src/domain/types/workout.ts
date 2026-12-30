@@ -34,6 +34,8 @@ export interface WorkoutSet {
   durationSeconds?: number | null;
   /** Left out of records, kilograms, set counts and hints (ADR 154). */
   warmUp?: boolean;
+  /** Repetitions left in reserve (ADR 157), 4 = four or more; null or missing = not said. */
+  repsInReserve?: number | null;
   createdAt: string;
   updatedAt: string;
 }
