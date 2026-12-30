@@ -27,7 +27,7 @@ vi.mock("@/utils/gymPhoto", async (load) => ({ ...(await load<typeof import("@/u
 vi.mock("@/utils/viewAs", () => ({ openView: view, DB_NAME: "x", viewedUserId: null }));
 const findAddress = vi.hoisted(() => vi.fn(async (_street: string, city: string) => (city === "Łódź" ? { latitude: 51.7, longitude: 19.4 } : { latitude: 54.35, longitude: 18.6 })));
 vi.mock("@/utils/findAddress", () => ({ findAddress }));
-vi.mock("@/features/gyms/PinMap", () => ({ default: ({ position, onChange }: { position: { latitude: number } | null; onChange: (p: object) => void }) => <button onClick={() => onChange({ latitude: 54.4, longitude: 18.6 })}>{position?.latitude}</button> }));
+vi.mock("@/features/gyms/PinMap", () => ({ default: ({ position, onChange }: { position: { latitude: number } | null; onChange: (p: object) => void }) => <button type="button" onClick={() => onChange({ latitude: 54.4, longitude: 18.6 })}>{position?.latitude}</button> }));
 const gyms = vi.hoisted(() => ({ saveGym: vi.fn(async () => undefined), deleteGym: vi.fn(async () => undefined), addGym: vi.fn(async () => undefined) }));
 vi.mock("@/utils/gyms", () => ({ ...gyms, refreshGyms: vi.fn(), useGyms: () => [{ id: "g", name: "Siła", city: "Łódź", creatorUserId: null }, { id: "own", name: "Siła domowa", creatorUserId: "boss" }] }));
 
