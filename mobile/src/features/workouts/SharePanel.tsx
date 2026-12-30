@@ -11,6 +11,7 @@ import { fonts, useTheme } from "@/theme";
 import { Button, Modal, showToast } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { messageOf } from "./gymPhotoApi";
+import { readRecordPlace } from "./machineContext";
 import { ShareCard, type ShareCardHandle } from "./ShareCard";
 
 type Answer = { data: { token: string } | null };
@@ -100,7 +101,8 @@ export function ShareButton({ workout }: { workout: Workout }) {
   const [summary, setSummary] = useState<WorkoutSummary | null>(null);
   const open = () => {
     const made = computeWorkoutSummary(workout.items, workout.durationSeconds ?? 0);
-    made.comparisons = summaryRecords(made.exercises, listWorkouts(db, { status: "COMPLETED" }), workout.id);
+    const done = listWorkouts(db, { status: "COMPLETED" });
+    made.comparisons = summaryRecords(made.exercises, workout, done, readRecordPlace(db, done));
     setSummary(made);
   };
   return (

@@ -279,6 +279,52 @@
         }
       ],
       "expected": -1
+    },
+    {
+      "name": "first time on a machine of another gym is no record (ADR 162)",
+      "item": {
+        "exercise": {
+          "equipment": "MACHINE"
+        }
+      },
+      "workout": {
+        "gymId": "b"
+      },
+      "place": {
+        "home": "a",
+        "machineGym": {
+          "wide": "b"
+        }
+      },
+      "sets": [
+        {
+          "weight": "100",
+          "repetitions": 8
+        }
+      ],
+      "workouts": [
+        {
+          "id": "w1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-01T10:00:00Z",
+          "gymId": "a",
+          "items": [
+            {
+              "exerciseId": "a",
+              "exercise": {
+                "equipment": "MACHINE"
+              },
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": -1
     }
   ]
 }

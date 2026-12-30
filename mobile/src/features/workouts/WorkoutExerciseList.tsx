@@ -38,7 +38,7 @@ interface Props {
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
   /** Given only while the workout is in progress: marks the set that is a record (#613). */
-  finished?: ItemCardProps["finished"];
+  recordOf?: ItemCardProps["recordOf"];
   /** Timed sets of the last workout and the records (#591). */
   previousTimesByExerciseId?: Map<string, NonNullable<ItemCardProps["previousTimes"]>>;
   timesByExerciseId?: Map<string, { best: NonNullable<ItemCardProps["bestTime"]> }>;
@@ -87,7 +87,7 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
-  finished,
+  recordOf,
   previousTimesByExerciseId,
   timesByExerciseId,
   onSetTimed,
@@ -178,7 +178,7 @@ export function WorkoutExerciseList({
                     bestTime={timesByExerciseId?.get(item.exerciseId)?.best}
                     onSetTimed={onSetTimed}
                     history={historyByExerciseId?.get(item.exerciseId)}
-                    finished={finished}
+                    recordOf={recordOf}
                     bodyKg={bodyKg}
                     gymId={gymId}
                     machine={machineByItemId?.get(item.id)}

@@ -253,6 +253,13 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
   return { kind: "sure", weight: steps(Math.floor(w / a.step + 1e-9)) };
 }
 
+/** Factor of a setup that may decide something (the reference or a sure one) and how far off it may be, else null. */
+export function sureFactor(key: SetupKey, ratios: RatioResult): { factor: number; margin: number } | null {
+  if (key === ratios.reference) return { factor: 1, margin: 0 };
+  const r = ratios.setups[key];
+  return r?.status === "sure" && r.factor !== null ? { factor: r.factor, margin: r.margin ?? ROUGH_RANGE } : null;
+}
+
 /** The strength shown on other setups since the last session on the current one, in its scale (ADR 114). */
 export interface Elsewhere {
   /** Days since that session. */
@@ -270,11 +277,7 @@ export function strengthElsewhere(sessions: RatioSession[], ratios: RatioResult,
   const here = past.find((s) => at(s) === current);
   const other = past.find((s) => at(s) !== current);
   if (!here || !other || time(other.date) <= time(here.date)) return null;
-  const known = (key: SetupKey) => {
-    const r = ratios.setups[key];
-    return key === ratios.reference ? { factor: 1, margin: 0 } : r?.status === "sure" && r.factor !== null ? { factor: r.factor, margin: r.margin ?? ROUGH_RANGE } : null;
-  };
-  const [to, from] = [known(current), known(at(other))];
+  const [to, from] = [sureFactor(current, ratios), sureFactor(at(other), ratios)];
   if (!to || !from) return null;
   return {
     days: Math.floor((time(now) - time(other.date)) / DAY),

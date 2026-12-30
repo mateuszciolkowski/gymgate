@@ -2,14 +2,14 @@ import { useState } from "react";
 import { WorkoutNotFoundError } from "@/contexts/data";
 import type { Workout, WorkoutPlan } from "@/types";
 import { showToast } from "@/utils/toast";
-import { computeWorkoutSummary, planResult, summaryRecords, type WorkoutSummary } from "@/utils/workoutSummary";
+import { computeWorkoutSummary, planResult, summaryRecords, type RecordPlace, type WorkoutSummary } from "@/utils/workoutSummary";
 import { prepareCompletion, withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 
 interface Params {
   workout: Workout | null | undefined;
-  workoutId: string;
   elapsed: number;
   workouts: Workout[];
+  place: RecordPlace;
   /** The plan the workout was started from. */
   plan?: WorkoutPlan;
   pendingSetDelete: PendingSetDelete | null;
@@ -26,9 +26,9 @@ interface Params {
  */
 export function useWorkoutCompletion({
   workout,
-  workoutId,
   elapsed,
   workouts,
+  place,
   plan,
   pendingSetDelete,
   flushPendingSetDelete,
@@ -46,7 +46,7 @@ export function useWorkoutCompletion({
   const finishWorkout = async (items: Workout["items"]) => {
     try {
       const finished = computeWorkoutSummary(items, elapsed);
-      finished.comparisons = summaryRecords(finished.exercises, workouts, workoutId);
+      finished.comparisons = workout ? summaryRecords(finished.exercises, { ...workout, items }, workouts, place) : {};
       finished.plan = planResult(plan, items);
       await completeWorkout(elapsed);
       setSummary(finished); // "Gotowe" then goes back, where completion used to go

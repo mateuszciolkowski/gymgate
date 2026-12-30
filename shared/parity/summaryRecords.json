@@ -1,57 +1,311 @@
 {
-  "description": "summaryRecords(exercises, workouts, excludeWorkoutId): per exercise with sets in the finished workout, against COMPLETED workouts other than excludeWorkoutId. record: its best set (highest weight, ties by reps) beats the best earlier set of that exercise the same way; false without an earlier set.",
+  "description": "summaryRecords(exercises, workout, workouts, place): per exercise with sets in the finished workout: whether it is a record by the rule of workoutRecords (ADR 162). Only COMPLETED workouts before it count.",
   "cases": [
     {
       "name": "no history",
-      "excludeWorkoutId": "now",
-      "exercises": [{ "exerciseId": "bench", "sets": 1, "reps": 5, "bestWeight": 100, "bestReps": 5 }],
+      "exercises": [
+        {
+          "exerciseId": "bench",
+          "sets": 1,
+          "reps": 5,
+          "bestWeight": 100,
+          "bestReps": 5
+        }
+      ],
       "workouts": [],
-      "expected": { "bench": { "record": false } }
+      "expected": {
+        "bench": {
+          "record": false
+        }
+      },
+      "workout": {
+        "id": "now",
+        "workoutDate": "2026-03-10T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "bench",
+            "sets": [
+              {
+                "weight": "100",
+                "repetitions": 5
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "heavier best set is a record; drafts and the current workout ignored",
-      "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "bench", "sets": 2, "reps": 10, "bestWeight": 87.5, "bestReps": 5 },
-        { "exerciseId": "squat", "sets": 0, "reps": 0, "bestWeight": null, "bestReps": null }
+        {
+          "exerciseId": "bench",
+          "sets": 2,
+          "reps": 10,
+          "bestWeight": 87.5,
+          "bestReps": 5
+        },
+        {
+          "exerciseId": "squat",
+          "sets": 0,
+          "reps": 0,
+          "bestWeight": null,
+          "bestReps": null
+        }
       ],
       "workouts": [
-        { "id": "now", "status": "COMPLETED", "workoutDate": "2026-03-10T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "87.5", "repetitions": 5 }] }] },
-        { "id": "draft", "status": "DRAFT", "workoutDate": "2026-03-09T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "120", "repetitions": 1 }] }] },
-        { "id": "last", "status": "COMPLETED", "workoutDate": "2026-03-05T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "80", "repetitions": 5 }, { "weight": "80", "repetitions": 5 }] }] },
-        { "id": "older", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [{ "exerciseId": "bench", "sets": [{ "weight": "85", "repetitions": 3 }] }] }
+        {
+          "id": "now",
+          "status": "COMPLETED",
+          "workoutDate": "2026-03-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "87.5",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "draft",
+          "status": "DRAFT",
+          "workoutDate": "2026-03-09T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "120",
+                  "repetitions": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "last",
+          "status": "COMPLETED",
+          "workoutDate": "2026-03-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "80",
+                  "repetitions": 5
+                },
+                {
+                  "weight": "80",
+                  "repetitions": 5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "older",
+          "status": "COMPLETED",
+          "workoutDate": "2026-03-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "85",
+                  "repetitions": 3
+                }
+              ]
+            }
+          ]
+        }
       ],
-      "expected": { "bench": { "record": true } }
+      "expected": {
+        "bench": {
+          "record": true
+        }
+      },
+      "workout": {
+        "id": "now",
+        "workoutDate": "2026-03-10T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "bench",
+            "sets": [
+              {
+                "weight": "87.5",
+                "repetitions": 5
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "more reps at the best weight is a record; the same best set is not",
-      "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "bench", "sets": 1, "reps": 6, "bestWeight": 100, "bestReps": 6 },
-        { "exerciseId": "row", "sets": 1, "reps": 8, "bestWeight": 60, "bestReps": 8 }
+        {
+          "exerciseId": "bench",
+          "sets": 1,
+          "reps": 6,
+          "bestWeight": 100,
+          "bestReps": 6
+        },
+        {
+          "exerciseId": "row",
+          "sets": 1,
+          "reps": 8,
+          "bestWeight": 60,
+          "bestReps": 8
+        }
       ],
       "workouts": [
-        { "id": "a", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [
-          { "exerciseId": "bench", "sets": [{ "weight": "100", "repetitions": 5 }] },
-          { "exerciseId": "row", "sets": [{ "weight": "60", "repetitions": 8 }, { "weight": "60", "repetitions": 8 }] }
-        ] }
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-03-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "sets": [
+                {
+                  "weight": "100",
+                  "repetitions": 5
+                }
+              ]
+            },
+            {
+              "exerciseId": "row",
+              "sets": [
+                {
+                  "weight": "60",
+                  "repetitions": 8
+                },
+                {
+                  "weight": "60",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
       ],
-      "expected": { "bench": { "record": true }, "row": { "record": false } }
+      "expected": {
+        "bench": {
+          "record": true
+        },
+        "row": {
+          "record": false
+        }
+      },
+      "workout": {
+        "id": "now",
+        "workoutDate": "2026-03-10T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "bench",
+            "sets": [
+              {
+                "weight": "100",
+                "repetitions": 6
+              }
+            ]
+          },
+          {
+            "exerciseId": "row",
+            "sets": [
+              {
+                "weight": "60",
+                "repetitions": 8
+              }
+            ]
+          }
+        ]
+      }
     },
     {
       "name": "bodyweight: more reps at weight 0 is a record; added weight beats weight 0",
-      "excludeWorkoutId": "now",
       "exercises": [
-        { "exerciseId": "pullup", "sets": 2, "reps": 15, "bestWeight": 0, "bestReps": 8 },
-        { "exerciseId": "dip", "sets": 1, "reps": 10, "bestWeight": 10, "bestReps": 10 }
+        {
+          "exerciseId": "pullup",
+          "sets": 2,
+          "reps": 15,
+          "bestWeight": 0,
+          "bestReps": 8
+        },
+        {
+          "exerciseId": "dip",
+          "sets": 1,
+          "reps": 10,
+          "bestWeight": 10,
+          "bestReps": 10
+        }
       ],
       "workouts": [
-        { "id": "a", "status": "COMPLETED", "workoutDate": "2026-03-01T10:00:00.000Z", "items": [
-          { "exerciseId": "pullup", "sets": [{ "weight": "0", "repetitions": 6 }, { "weight": "0", "repetitions": 6 }] },
-          { "exerciseId": "dip", "sets": [{ "weight": "0", "repetitions": 12 }] }
-        ] }
+        {
+          "id": "a",
+          "status": "COMPLETED",
+          "workoutDate": "2026-03-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "pullup",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 6
+                },
+                {
+                  "weight": "0",
+                  "repetitions": 6
+                }
+              ]
+            },
+            {
+              "exerciseId": "dip",
+              "sets": [
+                {
+                  "weight": "0",
+                  "repetitions": 12
+                }
+              ]
+            }
+          ]
+        }
       ],
-      "expected": { "pullup": { "record": true }, "dip": { "record": true } }
+      "expected": {
+        "pullup": {
+          "record": true
+        },
+        "dip": {
+          "record": true
+        }
+      },
+      "workout": {
+        "id": "now",
+        "workoutDate": "2026-03-10T10:00:00.000Z",
+        "items": [
+          {
+            "exerciseId": "pullup",
+            "sets": [
+              {
+                "weight": "0",
+                "repetitions": 8
+              }
+            ]
+          },
+          {
+            "exerciseId": "dip",
+            "sets": [
+              {
+                "weight": "10",
+                "repetitions": 10
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

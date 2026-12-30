@@ -9,6 +9,7 @@ import { ThemedIcon } from "@/components/icons/ThemedIcon";
 import { fmtDuration } from "@/utils/formatDuration";
 import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
+import { useRecordPlace } from "@/utils/recordPlaceStore";
 import { recordsLine, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions, type HistoryMonth } from "@/utils/historyFilter";
 import { FirstWeekCard } from "./FirstWeekCard";
@@ -179,7 +180,8 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     [workouts, dateSort, filter],
   );
   const { user } = useAuth();
-  const records = useMemo(() => workoutRecords(workouts), [workouts]);
+  const place = useRecordPlace(workouts);
+  const records = useMemo(() => workoutRecords(workouts, place), [workouts, place]);
   // A filtered list shows a part of each week, so the weeks have no goal result then.
   const filtered = filterChips(filter, options).length > 0;
   const months = useMemo(
