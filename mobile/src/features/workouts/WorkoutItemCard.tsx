@@ -223,7 +223,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
   const nextSetNumber = done.length + 1;
   // Only a workout in progress has the callback.
-  const canRate = !!onPlannedSetsDone && loadDeviceFlag(RESERVE_STORAGE_KEY);
+  const reserveOn = loadDeviceFlag(RESERVE_STORAGE_KEY);
+  const canRate = reserveOn && !!onPlannedSetsDone;
   // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
   const firstSet = done.length ? done.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
@@ -317,7 +318,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const leavingRow = removed && !reduced ? (
     <View key={`gone-${removed.set.id}`} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.gone}>
       <Enter leave from={{ x: 200 }} ms={200} fade={200} style={styles.goneRow}>
-        <SetRow set={removed.set} position={places[removed.at] ?? nextSetNumber} canEdit={false} unit={unit} onSave={onUpdateSet} onDelete={onDeleteSet} />
+        <SetRow set={removed.set} position={places[removed.at] ?? nextSetNumber} canEdit={false} canRate={reserveOn} unit={unit} onSave={onUpdateSet} onDelete={onDeleteSet} />
       </Enter>
     </View>
   ) : null;
@@ -384,7 +385,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                     set={s}
                     position={places[i]!}
                     canWarmUp={canWarmUp}
-                    canRate={canRate}
+                    canRate={canRate || (reserveOn && s.repsInReserve != null)}
                     canEdit={canEdit}
                     bodyweight={bodyweight}
                     unit={unit}

@@ -31,7 +31,7 @@ export function SetRow({
   set: WorkoutSet;
   /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
   canWarmUp?: boolean;
-  /** The option "Zapas powtórzeń" is on, in a workout in progress; a set that has one keeps it without the option. */
+  /** The set shows its reserve; never with the option "Zapas powtórzeń" off (ADR 159). */
   canRate?: boolean;
   /** From `setPlaces`, shown as "Seria N"; the stored number has gaps after a delete. */
   position: number;
@@ -56,7 +56,7 @@ export function SetRow({
   const [isNew, setIsNew] = useState(fresh);
   const timed = isTimedSet(set);
   const reserve = set.repsInReserve != null && !set.warmUp && !timed ? `zapas ${reserveText(set.repsInReserve)}` : null;
-  const rated = !timed && !set.warmUp && (canRate || set.repsInReserve != null);
+  const rated = !timed && !set.warmUp && canRate;
   // A warm-up shares the number of the set after it.
   const id = set.warmUp ? `w${position}` : position;
 
@@ -93,7 +93,7 @@ export function SetRow({
   }
 
   // With a reserve every row has the same two lines: "Seria 2 … 67,5 kg × 8", then the reserve and the record (ADR 158).
-  const two = rated;
+  const two = rated && (canEdit || reserve !== null);
   const badge = record ? (
     <View pointerEvents="none">
       <RecordBadge testID={`set-record-${position}`} play={isNew} delay={180} />
@@ -137,7 +137,7 @@ export function SetRow({
             >
               <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.chip, { color: c.textSub, backgroundColor: c.surface2, borderColor: c.borderMed }]}>{reserve ?? "zapas ?"}</Text>
             </Pressable>
-          ) : reserve ? (
+          ) : rated && reserve ? (
             <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.setUnit, { color: c.textMuted }]}>{reserve}</Text>
           ) : (
             badge

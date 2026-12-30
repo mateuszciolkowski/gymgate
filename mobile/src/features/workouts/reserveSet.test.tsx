@@ -54,8 +54,10 @@ describe("repetitions in reserve (#590, ADR 158)", () => {
     expect(screen.queryByTestId("reserve-box")).toBeNull();
   });
 
-  it("a set that has a reserve keeps it with the option off", async () => {
+  it("with the option off a stored reserve is not shown, also in a finished workout", async () => {
     await renderThemed(<WorkoutItemCard {...props([set(1, "40", 0)])} />);
-    expect(screen.getByTestId("set-reserve-1")).toHaveTextContent("zapas 0");
+    expect(screen.queryByText(/zapas/)).toBeNull();
+    await renderThemed(<WorkoutItemCard {...props([set(1, "40", 0)])} canEdit={false} />);
+    expect(screen.queryByText(/zapas/)).toBeNull();
   });
 });
