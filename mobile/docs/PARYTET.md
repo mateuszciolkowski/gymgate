@@ -1040,3 +1040,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EL. Poprawka ciężaru na nowej maszynie (D-196)
 
 - [~] EL1 Po serii daleko od zakresu „Spróbuj” albo „Lżej” z nowym ciężarem: `progressTip.json`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## EM. Łączenie wpisanych nazw siłowni (D-197)
+
+- [~] EM1 „Połącz siłownie” tylko przy ręcznie wpisanych nazwach, łączy wszystkie treningi danej nazwy: `typedGyms.json`, `TypedGymsRow.test.tsx` (PWA), `typedGymsRow.test.tsx` (apka); apka na urządzeniu niesprawdzona

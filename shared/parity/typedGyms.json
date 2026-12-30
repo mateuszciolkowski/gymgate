@@ -1,0 +1,130 @@
+{
+ "cases": [
+  {
+   "name": "spellings that differ in case, spaces and accents are one gym, under the most used spelling",
+   "workouts": [
+    {
+     "id": "1",
+     "gymId": null,
+     "gymName": "Just Gym rewolucji"
+    },
+    {
+     "id": "2",
+     "gymId": null,
+     "gymName": "Just Gym Rewolucji"
+    },
+    {
+     "id": "3",
+     "gymId": null,
+     "gymName": "Just Gym Rewolucji"
+    },
+    {
+     "id": "4",
+     "gymId": null,
+     "gymName": "JustGym  Rewolucji"
+    },
+    {
+     "id": "5",
+     "gymId": null,
+     "gymName": "just-gym rewolucji"
+    }
+   ],
+   "expected": [
+    {
+     "name": "Just Gym Rewolucji",
+     "ids": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "most workouts first, then by name; a typo stays apart",
+   "workouts": [
+    {
+     "id": "1",
+     "gymId": null,
+     "gymName": "Żółta"
+    },
+    {
+     "id": "2",
+     "gymId": null,
+     "gymName": "Just Gym Rewolucij"
+    },
+    {
+     "id": "3",
+     "gymId": null,
+     "gymName": "Miejska"
+    },
+    {
+     "id": "4",
+     "gymId": null,
+     "gymName": "zolta"
+    }
+   ],
+   "expected": [
+    {
+     "name": "Żółta",
+     "ids": [
+      "1",
+      "4"
+     ]
+    },
+    {
+     "name": "Just Gym Rewolucij",
+     "ids": [
+      "2"
+     ]
+    },
+    {
+     "name": "Miejska",
+     "ids": [
+      "3"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "linked workouts, workouts without a gym and blank names do not count",
+   "workouts": [
+    {
+     "id": "1",
+     "gymId": "g1",
+     "gymName": "Just GYM"
+    },
+    {
+     "id": "2",
+     "gymId": null,
+     "gymName": null
+    },
+    {
+     "id": "3",
+     "gymId": null,
+     "gymName": "  "
+    },
+    {
+     "id": "4",
+     "gymId": null,
+     "gymName": "?"
+    }
+   ],
+   "expected": [
+    {
+     "name": "?",
+     "ids": [
+      "4"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nothing typed",
+   "workouts": [],
+   "expected": []
+  }
+ ]
+}

@@ -20,6 +20,7 @@ import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
 import { Row, SettingsSection } from "./SettingsRow";
+import { TypedGymsRow } from "./TypedGymsRow";
 
 /** The short screens of Ustawienia → "Trening" (ADR 139). */
 export type SettingsPart = "hints" | "goal" | "gym";
@@ -145,6 +146,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
               desc={defaultGym?.name ?? "Nie wybrano"}
               onPress={() => setChoice("gym")}
             />
+            <TypedGymsRow />
             <Row testID="settings-weight-step" icon={<Icon name="dumbbell" color={c.textSub} />} label="Przyciski − i +" desc={`Zmieniają ciężar o ${formatNumber(weightStep)} kg`} onPress={() => setChoice("step")} />
             <StatsUnitRow />
           </SettingsSection>

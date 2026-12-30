@@ -542,3 +542,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-195 (2026-12-30) „Moje zdjęcie” w menu ćwiczenia (#656, #608, ADR 146).** Miniatura otwiera wszędzie te same zdjęcia ćwiczenia, a własne zdjęcie z siłowni ma pozycję w menu „⋯”. Oba klienty tak samo. Zmienia D-151 (zakładka w oknie zdjęć).
 
 **D-196 (2026-12-30) Zły ciężar na nowej maszynie poprawiamy w następnej serii (#659, ADR 147).** Oba klienty tak samo, wspólny fixture. Progi wybrałem sam: 3 powtórzenia ponad zakres albo 2 poniżej.
+
+**D-197 (2026-12-30) „Połącz siłownie” w Ustawieniach (#633, ADR 148).** Oba klienty tak samo. Każdy sam łączy swoje ręcznie wpisane nazwy; historii nikomu nie zmieniamy migracją.

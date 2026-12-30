@@ -26,6 +26,7 @@ const mockSession = {
   session: { deleteAccount: jest.fn(), updateProfile: jest.fn(), changePassword: jest.fn(), changeEmail: jest.fn(), api: { get: jest.fn(async () => ({ data: { coach: null, isCoach: false, notices: [] } })) } },
 };
 const mockSync = { engine: null as unknown, state: { pending: 0 }, offline: false };
+jest.mock("./TypedGymsRow", () => ({ TypedGymsRow: () => null })); // reads the database; its own test: typedGymsRow.test.tsx
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
 jest.mock("@/providers", () => ({ useSession: () => mockSession, useSync: () => mockSync, useDb: () => ({ db: null, userId: "u1" }), useAction: () => jest.fn(), useDbQuery: () => null }));
 const mockRouter = { push: jest.fn(), back: jest.fn(), navigate: jest.fn() };
