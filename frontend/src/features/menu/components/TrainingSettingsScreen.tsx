@@ -17,6 +17,7 @@ import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { SettingsRow, SettingsSection } from "./SettingsRow";
+import { TypedGymsRow } from "./TypedGymsRow";
 import { scaleIcon } from "@/features/bodyWeight";
 import { parseBodyWeights } from "@/utils/bodyWeight";
 import { canVibrate, vibrateEnd } from "@/utils/endSignal";
@@ -180,6 +181,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
               desc={defaultGym?.name ?? "Nie wybrano"}
               onClick={() => setChoice("gym")}
             />
+            <TypedGymsRow />
             <SettingsRow
               icon={icon(<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>)}
               label="Przyciski − i +"

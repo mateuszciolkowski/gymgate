@@ -154,6 +154,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 145 | [Start Says Nothing About the Journal](145-no-journal-card-on-start.md) (partly supersedes 142) |
 | 146 | [The Exercise's Photo Is the Same Everywhere, the Own One Is in the Menu](146-own-photo-in-the-exercise-menu.md) (partly supersedes 105) |
 | 147 | [A Wrong Weight on a New Machine Is Corrected in the Next Set](147-a-wrong-weight-on-a-new-machine.md) (adds to 114) |
+| 148 | [Gym Names Typed by Hand Are Linked by the Person Who Typed Them](148-typed-gym-names-are-linked-by-their-owner.md) (adds to 018) |
 
 Next free number: 133
 
@@ -318,5 +319,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 145 | [Start nie mówi o dzienniku](145-no-journal-card-on-start.md) (częściowo zastępuje 142) |
 | 146 | [Zdjęcie ćwiczenia jest wszędzie takie samo, własne jest w menu](146-own-photo-in-the-exercise-menu.md) (częściowo zastępuje 105) |
 | 147 | [Zły ciężar na nowej maszynie poprawiamy w następnej serii](147-a-wrong-weight-on-a-new-machine.md) (uzupełnia 114) |
+| 148 | [Nazwy siłowni wpisane ręcznie łączy osoba, która je wpisała](148-typed-gym-names-are-linked-by-their-owner.md) (uzupełnia 018) |
 
 Następny wolny numer: 133

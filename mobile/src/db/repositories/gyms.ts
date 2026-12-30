@@ -27,6 +27,10 @@ export function recentGymIds(db: Db): string[] {
   return [...new Set(rows.map((r) => r.id as string))].slice(0, 5);
 }
 
+/** What `typedGyms` groups, newest first (#633). */
+export const workoutGyms = (db: Db) =>
+  db.select({ id: workouts.id, gymId: workouts.gymId, gymName: workouts.gymName }).from(workouts).orderBy(desc(workouts.workoutDate)).all();
+
 export interface CreateGymInput {
   name: string;
   street?: string;
