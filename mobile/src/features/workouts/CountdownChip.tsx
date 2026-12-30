@@ -52,7 +52,7 @@ export function CountdownChip({ testID, label, time, done, leftMs, closeLabel, o
       testID={testID}
       accessibilityRole="timer"
       accessibilityLabel={label}
-      style={[styles.chip, { backgroundColor: done ? c.a1 : c.navBg, borderColor: c.borderMed, boxShadow: toBoxShadow(theme.shadowElevated) }]}
+      style={[styles.chip, { backgroundColor: done ? c.a1 : c.navBg, borderColor: c.a1, boxShadow: toBoxShadow(theme.shadowElevated) }]}
     >
       <Text accessibilityLiveRegion="polite" style={[styles.label, { color: fg }]}>{label}</Text>
       {time ? <Text testID={`${testID}-time`} style={[styles.time, { color: fg }]}>{time}</Text> : null}
@@ -73,8 +73,8 @@ export const chipStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 1, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, marginBottom: 8 },
+  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: 999, borderWidth: 2, paddingLeft: 14, paddingRight: 6, paddingVertical: 4, marginBottom: 8 },
   drain: { position: "absolute", left: 20, right: 20, bottom: 2, height: 3, borderRadius: 2 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 19.5 },
-  time: { fontFamily: fonts.dmSans[700], fontSize: 18, lineHeight: 26, minWidth: 44, textAlign: "center", fontVariant: ["tabular-nums"] },
+  time: { fontFamily: fonts.dmSans[700], fontSize: 20, lineHeight: 28, minWidth: 48, textAlign: "center", fontVariant: ["tabular-nums"] },
 });

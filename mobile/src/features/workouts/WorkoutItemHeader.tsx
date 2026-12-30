@@ -25,6 +25,8 @@ export function WorkoutItemHeader({
   onToggle,
   onOpenSwap,
   onDelete,
+  skips = false,
+  onOpenHistory,
   machineChip,
   onOpenMachine,
   machineLabel,
@@ -50,6 +52,10 @@ export function WorkoutItemHeader({
   onToggle?: () => void;
   onOpenSwap: () => void;
   onDelete: () => void;
+  /** From the plan and still without a set: the menu says "Pomiń ćwiczenie" (#653). */
+  skips?: boolean;
+  /** "Zobacz historię" (#657); undefined hides the entry. */
+  onOpenHistory?: () => void;
   /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
   machineChip?: string | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
@@ -192,6 +198,11 @@ export function WorkoutItemHeader({
               ) : null}
             </View>
           ) : null}
+          {onOpenHistory ? (
+            <Button fullWidth size="lg" variant="secondary" testID={`item-history-${number}`} onPress={() => openAfterClose(onOpenHistory)}>
+              Zobacz historię
+            </Button>
+          ) : null}
           {canEdit && onEditNote ? (
             <Button
               fullWidth
@@ -244,11 +255,11 @@ export function WorkoutItemHeader({
             <Button
               fullWidth
               size="lg"
-              variant="danger"
+              variant={skips ? "secondary" : "danger"}
               testID={`item-delete-${number}`}
               onPress={run(onDelete)}
             >
-              Usuń ćwiczenie
+              {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
             </Button>
           ) : null}
           <Button

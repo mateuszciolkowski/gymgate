@@ -150,6 +150,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 141 | [An Empty Place Invites Instead of Saying What Is Missing](141-empty-places-invite.md) (partly supersedes 067, 070, 076, 100, 112) |
 | 142 | [People Read About the Journal a Week Before It Starts](142-journal-announced-first.md) (adds to 140) |
 | 143 | [The Weaker Note Waits for a Second Workout, the Lifted Kilograms Show Their Drawing](143-weaker-note-waits.md) (partly supersedes 062, 088, 119) |
+| 144 | [An Exercise of the Plan Is Skipped, and Its History Is One Tap Away](144-skip-and-history-in-the-exercise-menu.md) (adds to 023, 076) |
 
 Next free number: 133
 
@@ -310,5 +311,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 141 | [Puste miejsce zachęca, zamiast mówić, czego brakuje](141-empty-places-invite.md) (częściowo zastępuje 067, 070, 076, 100, 112) |
 | 142 | [O dzienniku ludzie czytają tydzień przed jego startem](142-journal-announced-first.md) (uzupełnia 140) |
 | 143 | [Notatka o słabszych treningach czeka na drugi, a podniesione kilogramy od razu mają rysunek](143-weaker-note-waits.md) (częściowo zastępuje 062, 088, 119) |
+| 144 | [Ćwiczenie z planu się pomija, a jego historia jest o jedno dotknięcie](144-skip-and-history-in-the-exercise-menu.md) (uzupełnia 023, 076) |
 
 Następny wolny numer: 133

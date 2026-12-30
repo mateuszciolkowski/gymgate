@@ -27,13 +27,13 @@ export function CountdownChip({ testId, label, time, done, closeLabel, onClose, 
       style={{
         background: done ? "var(--gg-a1)" : "var(--gg-nav-bg)",
         color: done ? "var(--gg-on-accent)" : "var(--gg-text)",
-        border: "1px solid var(--gg-border-med)",
+        border: "2px solid var(--gg-a1)",
         boxShadow: "var(--gg-shadow-elevated)",
         backdropFilter: "blur(20px)",
       }}
     >
       <span className="text-[13px] font-bold mr-1" aria-live="polite">{label}</span>
-      {time && <span className="text-[18px] font-extrabold num-tabular min-w-[3ch] text-center" aria-live="off">{time}</span>}
+      {time && <span className="text-[20px] font-extrabold num-tabular min-w-[3ch] text-center" aria-live="off">{time}</span>}
       {children}
       <button type="button" aria-label={closeLabel} className={chipButton} onClick={onClose} style={{ background: "transparent", color: "inherit" }}>
         ✕

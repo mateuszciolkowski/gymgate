@@ -26,6 +26,7 @@ import { Enter } from "@/ui/motion";
 import { useReducedMotion } from "react-native-reanimated";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
+import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { MachineSheet } from "./MachineSheet";
@@ -63,6 +64,8 @@ export interface ItemCardProps {
   onDeleteSet: (setId: string) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteItem: (itemId: string) => void;
+  /** Deleting it skips it in the plan too (#653). */
+  skips?: boolean;
   onUpdateNotes: (itemId: string, notes: string) => void;
   /** Other choices of the item's plan slot (#295); "Zamień" shows when there are any. */
   swapChoices?: Array<{ id: string; name: string }>;
@@ -127,6 +130,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   onUpdateSet,
   onDeleteSet,
   onDeleteItem,
+  skips = false,
   onUpdateNotes,
   swapChoices,
   onSwap,
@@ -153,6 +157,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
   const [swapOpen, setSwapOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
   const [notesValue, setNotesValue] = useState(item.notes ?? "");
   const [machineOpen, setMachineOpen] = useState(false);
   const [jumpOpen, setJumpOpen] = useState(false);
@@ -326,6 +331,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onToggle={paged && isExpanded ? undefined : () => onToggle(item.id)}
         onOpenSwap={() => setSwapOpen(true)}
         onDelete={() => onDeleteItem(item.id)}
+        skips={skips}
+        onOpenHistory={canEdit && (stats || bestTime) ? () => setHistoryOpen(true) : undefined}
         // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
         machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
         onOpenMachine={machine && canEdit ? () => setMachineOpen(true) : undefined}
@@ -489,6 +496,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
           />
         </>
       ) : null}
+      <ExerciseHistoryModal isOpen={historyOpen} exerciseId={item.exerciseId} name={item.exercise.name} onClose={() => setHistoryOpen(false)} />
       {canSwap ? (
         <ExerciseSwapModal
           isOpen={swapOpen}

@@ -18,7 +18,7 @@ import { formatNumber } from "./numberFormat";
 import { isFormDirty } from "./formDirty";
 import { newPasswordError } from "./newPassword";
 import { phoneError } from "./phone";
-import { canAddAllFromPlan, nextFromPlan, planChecklist, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
+import { canAddAllFromPlan, nextFromPlan, planChecklist, planSlotOf, remainingFromPlan, remainingPlanExerciseIds } from "./planNext";
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
 import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "./planVersion";
@@ -177,6 +177,12 @@ describe("shared parity fixtures", () => {
       expect(remainingPlanExerciseIds(f.plan, c.added, c.skipped)).toEqual(c.expectedRemainingIds);
     }
     expect([nextFromPlan(null, [], []), remainingFromPlan(undefined, [], []), remainingPlanExerciseIds(undefined, [], [])]).toEqual([f.noPlan.expectedNext, f.noPlan.expectedRemaining, f.noPlan.expectedRemainingIds]);
+  });
+
+  it("planNext slots", () => {
+    const f = fixture("planNext");
+    for (const c of f.slots) expect([c.exerciseId, planSlotOf(f.plan, c.exerciseId)]).toEqual([c.exerciseId, c.expected]);
+    expect(planSlotOf(undefined, "a")).toBeNull();
   });
 
   it("planNext addAll", () => {

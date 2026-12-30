@@ -17,7 +17,7 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutSummaryModal } from "./WorkoutSummaryModal";
 import { useWorkoutTimer } from "./useWorkoutTimer";
 import { useWorkoutPlan } from "./useWorkoutPlan";
-import { remainingPlanExerciseIds } from "@/utils/planChecklist";
+import { planSlotOf, remainingPlanExerciseIds } from "@/utils/planChecklist";
 import { useWorkoutSetHandlers } from "./useWorkoutSetHandlers";
 import { useWorkoutCompletion } from "./useWorkoutCompletion";
 import { useWorkoutHistory } from "./useWorkoutHistory";
@@ -29,7 +29,7 @@ import { EmptyExercisesModal } from "./EmptyExercisesModal";
 import { useBodyWeight } from "@/features/bodyWeight/useBodyWeight";
 import { weightOn } from "@/utils/bodyWeight";
 import { entriesForAll, exercisesToAdd, supersetCandidates, unlinkSuperset } from "@/utils/superset";
-import { clientKey } from "@/types";
+import { clientKey, type WorkoutItem } from "@/types";
 import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, screenOf } from "@/utils/nextExercise";
 import { exerciseTargetSets } from "@/utils/progression";
 import { loadProgressionSettings } from "@/utils/progressionStore";
@@ -104,6 +104,22 @@ export function WorkoutDetailScreen({
     (exerciseId: string, inWorkout: string[]) => exercisesToAdd(activePlan?.items, exerciseId, inWorkout),
     [activePlan],
   );
+  const handleSkipPlanExercise = useCallback(
+    async (exerciseId: string) => {
+      try {
+        await skipPlanExercise(workoutId, exerciseId);
+      } catch {
+        // silent — optimistic already applied
+      }
+    },
+    [skipPlanExercise, workoutId],
+  );
+
+  // An exercise of the plan without a set is skipped, not only deleted (#653).
+  const skipWith = useCallback(
+    (item: WorkoutItem) => (workoutRef.current?.status !== "COMPLETED" && item.sets.length === 0 ? planSlotOf(activePlan, item.exerciseId) : null),
+    [activePlan],
+  );
   const {
     pendingSetDelete,
     undoDeleteSet,
@@ -113,7 +129,7 @@ export function WorkoutDetailScreen({
     handleUpdateSet,
     handleDeleteExercise,
     handleSwapExercise,
-  } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, addExercise, entriesFor });
+  } = useWorkoutSetHandlers({ workoutRef, workoutId, onBack, addSet, updateSet, deleteSet, deleteExercise, skipWith, skipPlanExercise: handleSkipPlanExercise, addExercise, entriesFor });
   const { summary, question, closeQuestion, reopening, handleReopen, emptyExercises, finishing, closeEmptyExercises, handleCompleteWorkout, handleRemoveEmptyAndComplete } =
     useWorkoutCompletion({
       workout,
@@ -186,17 +202,6 @@ export function WorkoutDetailScreen({
       setIsExerciseModalOpen(false);
     },
     [handleAddFromPlan],
-  );
-
-  const handleSkipPlanExercise = useCallback(
-    async (exerciseId: string) => {
-      try {
-        await skipPlanExercise(workoutId, exerciseId);
-      } catch {
-        // silent — optimistic already applied
-      }
-    },
-    [skipPlanExercise, workoutId],
   );
 
   useEffect(() => {
@@ -357,6 +362,7 @@ export function WorkoutDetailScreen({
   }
 
   const isCompleted = workout.status === "COMPLETED";
+  const pendingItem = pendingSetDelete && workout.items.find((i) => i.id === pendingSetDelete.itemId || i.clientId === pendingSetDelete.itemId);
   // Plan exercises not added yet count too, so going one by one shows the whole plan (ADR 083).
   const progress = {
     done: doneCount(plannedItems),
@@ -463,6 +469,7 @@ export function WorkoutDetailScreen({
           onOpenSuperset={setSupersetForId}
           onUnlinkSuperset={handleUnlinkSuperset}
           onPlannedSetsDone={handlePlannedSetsDone}
+          skips={(item) => skipWith(item) !== null}
           planItems={activePlan?.items}
           planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name } : undefined}
           firstExercise={isCompleted ? undefined : <FirstExercise lastSets={latestSetsByExerciseId} onAdd={(id) => void startPlanOnce(() => handleAddFromPlan(id))} onOpenAll={() => setIsExerciseModalOpen(true)} />}
@@ -488,7 +495,7 @@ export function WorkoutDetailScreen({
         onConfirm={() => void handleDeleteWorkout()}
         onClose={() => setConfirmDelete(false)}
       />
-      {pendingSetDelete && <UndoToast message={pendingSetDelete.setId === null ? "Usunięto ćwiczenie" : "Usunięto serię"} onUndo={undoDeleteSet} />}
+      {pendingSetDelete && <UndoToast message={pendingSetDelete.setId !== null ? "Usunięto serię" : pendingItem && skipWith(pendingItem) ? "Pominięto ćwiczenie" : "Usunięto ćwiczenie"} onUndo={undoDeleteSet} />}
 
       {isExerciseModalOpen && (
         <ExerciseSelectionModal

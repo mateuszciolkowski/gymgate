@@ -18,6 +18,7 @@ import { saveWeightUnit, useWeightUnit } from "@/utils/weightUnitStore";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { useSetMotion } from "./useSetMotion";
+import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { MachineSheet } from "./MachineSheet";
@@ -72,6 +73,8 @@ interface WorkoutItemCardProps {
   onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; setNumber: number }) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteExercise: (itemId: string) => void;
+  /** Deleting it skips it in the plan too (#653). */
+  skips?: boolean;
   onUpdateExerciseNotes: (itemId: string, notes: string) => Promise<void>;
   /** "A1", "B2", … when the exercise is in a superset pair (#341). */
   supersetLabel?: string | null;
@@ -117,6 +120,7 @@ export const WorkoutItemCard = memo(
     onDeleteSet,
     onAddSet,
     onDeleteExercise,
+    skips = false,
     onUpdateExerciseNotes,
     supersetLabel = null,
     recordIndex = -1,
@@ -136,6 +140,7 @@ export const WorkoutItemCard = memo(
     const unit = canEdit ? savedUnit : "kg";
     const changeUnit = (next: WeightUnit) => saveWeightUnit(poundKey, next);
     const [isSwapOpen, setIsSwapOpen] = useState(false);
+    const [isHistoryOpen, setIsHistoryOpen] = useState(false);
     // Only before the first set: once sets are logged the exercise was done (#295).
     const canSwap = !isCompleted && item.sets.length === 0 && !!onSwap && !!swapOptions?.length;
 
@@ -284,6 +289,8 @@ export const WorkoutItemCard = memo(
           onToggle={paged && isExpanded ? undefined : () => onToggleExpand(clientKey(item))}
           onOpenSwap={() => setIsSwapOpen(true)}
           onDelete={() => onDeleteExercise(item.id)}
+          skips={skips}
+          onOpenHistory={canEdit && (allStats || bestTime) ? () => setIsHistoryOpen(true) : undefined}
           // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
           machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
           onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
@@ -421,6 +428,7 @@ export const WorkoutItemCard = memo(
       <>
         {canEdit ? <SwipeToDelete disabled={isExpanded} onDelete={() => onDeleteExercise(item.id)}>{card}</SwipeToDelete> : card}
         {swapModal}
+        {isHistoryOpen && <ExerciseHistoryModal exerciseId={item.exerciseId} name={item.exercise.name} onClose={() => setIsHistoryOpen(false)} />}
         {machine && (
           <>
             {machine.hint && canEdit && (
@@ -481,6 +489,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.onSetTimed !== nextProps.onSetTimed) return false;
     if (prevProps.history !== nextProps.history) return false;
     if (prevProps.machine !== nextProps.machine) return false;
+    if (prevProps.skips !== nextProps.skips) return false;
     if (prevProps.gymId !== nextProps.gymId || pi.gymMachineId !== ni.gymMachineId) return false;
     if (prevProps.bodyKgToday !== nextProps.bodyKgToday) return false;
     if (pi.exercise.equipment !== ni.exercise.equipment) return false;
