@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { getProfile, listExercises, listGyms, listMachines, loadCompletedForStats } from "@/db/repositories";
 import type { Db } from "@/db/types";
+import { gymNamesById } from "@/domain/gymSearch";
 import { fmtListDate } from "@/domain/formatters";
 import { gymLabel, gymSetText, gymSetupResults, resultGyms } from "@/domain/gymResults";
 import { homeGymId, isMachineExercise } from "@/domain/machineRatio";
@@ -31,7 +32,7 @@ export function GymWeightsScreen() {
       const results = gymSetupResults(workouts, homeGymId(getProfile(db)?.defaultGymId ?? null, workouts), machineGym, (id) => isMachineExercise(equipment.get(id)?.equipment));
       return {
         results,
-        gymNames: Object.fromEntries(listGyms(db).map((g) => [g.id, g.name])),
+        gymNames: gymNamesById(listGyms(db)),
         machineNames: Object.fromEntries(machines.map((m) => [m.id, m.name])),
         exerciseNames: Object.fromEntries([...equipment].map(([id, e]) => [id, e.name])),
       };

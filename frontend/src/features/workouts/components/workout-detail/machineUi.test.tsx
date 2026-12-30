@@ -136,6 +136,7 @@ describe("machine UI in the workout (#304)", () => {
     lastBest: null,
     referenceLevel: null,
     newSetup: false,
+    chain: null,
     ratios: { reference: "g:home", setups: { "g:home": { factor: 1, status: "reference", samples: 0, sessions: 3 } } },
     ...over,
   });
@@ -342,6 +343,25 @@ describe("machine UI in the workout (#304)", () => {
 
     render(card({ ...withStats, machine: { ...sure(), canUsual: false } }));
     expect(screen.queryByText("Przełożenie jak zwykle")).toBeNull();
+  });
+
+  it("at another branch of the chain the card asks 'Ta sama maszyna?' instead of the dialog (#658, ADR 155)", () => {
+    const branch = () => baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: "Just Gym, Piotrkowska 3" });
+    render(card({ machine: branch() }));
+    expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeTruthy();
+    expect(screen.queryByText("Inna maszyna niż ostatnio")).toBeNull();
+    expect(screen.queryByTestId("set-choice-own")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Tak" }));
+    expect(setItemMachine).toHaveBeenCalledExactlyOnceWith("i1", { gymMachineId: null, usualRatio: true });
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
+    cleanup();
+    localStorage.clear();
+    vi.clearAllMocks();
+    render(card({ machine: branch() }));
+    fireEvent.click(screen.getByRole("button", { name: "Nie, inna" }));
+    expect(setItemMachine).not.toHaveBeenCalled();
+    expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
+    expect(screen.getByText("Wpisz wynik")).toBeTruthy();
   });
 
   it("a rough hint converts to its low end; an unknown one only offers 'jak zwykle' and 'Wpiszę inny ciężar'", () => {

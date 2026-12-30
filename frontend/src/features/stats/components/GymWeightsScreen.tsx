@@ -3,6 +3,7 @@ import { EmptyState, ScreenHeader } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { useGymMachines } from "@/utils/gymMachines";
+import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
 import { gymLabel, gymSetText, gymSetupResults, resultGyms } from "@/utils/gymResults";
 import { homeGymId, isMachineExercise } from "@/utils/machineRatio";
@@ -21,7 +22,7 @@ export function GymWeightsScreen({ onBack, onOpenExercise }: { onBack: () => voi
   const { user } = useAuth();
   const gyms = useGyms();
   const machines = useGymMachines();
-  const gymNames = useMemo(() => Object.fromEntries(gyms.map((g) => [g.id, g.name])), [gyms]);
+  const gymNames = useMemo(() => gymNamesById(gyms), [gyms]);
   const machineNames = useMemo(() => Object.fromEntries(machines.map((m) => [m.id, m.name])), [machines]);
   const machineGym = useMemo(() => Object.fromEntries(machines.map((m) => [m.id, m.gymId])), [machines]);
   const equipment = useMemo(() => new Map(exercises.map((e) => [e.id, e.equipment])), [exercises]);

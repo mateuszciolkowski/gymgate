@@ -161,6 +161,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 152 | [Start Is Today's Workout and Tiles](152-start-tiles.md) (partly supersedes 071, 076, 112) |
 | 153 | [Plates for a Barbell, Off Until Switched On](153-plates-for-a-barbell.md) |
 | 154 | [Warm-up Sets Are Shown but Do Not Count](154-warm-up-sets.md) |
+| 155 | [At Another Branch of a Chain the App Asks "Ta sama maszyna?"](155-same-machine-at-another-branch.md) |
 
 Next free number: 133
 
@@ -332,5 +333,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 152 | [Start to dzisiejszy trening i kafelki](152-start-tiles.md) (częściowo zastępuje 071, 076, 112) |
 | 153 | [Talerze na sztangę, wyłączone do czasu włączenia](153-plates-for-a-barbell.md) |
 | 154 | [Serie rozgrzewkowe widać, ale się nie liczą](154-warm-up-sets.md) |
+| 155 | [W innym oddziale sieci aplikacja pyta „Ta sama maszyna?”](155-same-machine-at-another-branch.md) |
 
 Następny wolny numer: 133

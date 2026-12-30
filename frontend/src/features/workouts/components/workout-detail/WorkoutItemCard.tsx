@@ -7,7 +7,7 @@ import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, setPlaces, timeText, WARM_UP_STORAGE_KEY, workSets, type TimeResult } from "@/utils/timedSets";
-import { MachineDialog } from "./MachineDialog";
+import { ChainQuestion, MachineDialog } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/utils/progression";
@@ -236,6 +236,7 @@ export const WorkoutItemCard = memo(
       ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
       : [];
     const askMachine = !!machine && !!hint && isExpanded && !timed && done.length === 0 && !decision;
+    const askChain = askMachine && !!machine?.chain;
     const decide = (d: Exclude<MachineDecision, "pending">) => {
       saveDeviceValue(flagKey("machineDecision"), d);
       setDecision(d);
@@ -363,7 +364,8 @@ export const WorkoutItemCard = memo(
                     onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                   />
                 )}
-                {showChoices && !draftSet && (
+                {askChain && <ChainQuestion itemId={item.id} view={machine!} onDecide={decide} />}
+                {showChoices && !draftSet && !askChain && (
                   <SetChoiceRow
                     setNumber={nextSetNumber}
                     limit={readyLimit}
@@ -374,7 +376,7 @@ export const WorkoutItemCard = memo(
                     unit={unit}
                   />
                 )}
-                {showChoices && !draftSet && plateWeights.length > 0 && <PlatesLine exercise={item.exercise} weights={plateWeights} />}
+                {showChoices && !draftSet && !askChain && plateWeights.length > 0 && <PlatesLine exercise={item.exercise} weights={plateWeights} />}
                 {draftSet && canEdit && !timed && (
                   <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}
@@ -446,7 +448,7 @@ export const WorkoutItemCard = memo(
         {machine && (
           <>
             {machine.hint && canEdit && (
-              <MachineDialog itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine} onDecide={decide} unit={unit} />
+              <MachineDialog itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine && !askChain} onDecide={decide} unit={unit} />
             )}
             <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} />
             <WeightJumpSheet

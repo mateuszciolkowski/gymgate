@@ -23,5 +23,21 @@
     { "name": "both", "gym": { "street": "Długa 3", "city": "Gdańsk" }, "expected": "Długa 3, Gdańsk" },
     { "name": "city only", "gym": { "street": null, "city": "Gdańsk" }, "expected": "Gdańsk" },
     { "name": "none", "gym": { "street": null, "city": null }, "expected": "" }
+  ],
+  "names": { "_doc": "ADR 155: gymNamesById. Only gyms that share a name get the street, else the city.", "gyms": [
+    { "id": "1", "name": "Just Gym", "street": "Piotrkowska 3", "city": "Łódź" },
+    { "id": "2", "name": "Just GYM", "street": null, "city": "Kielce" },
+    { "id": "3", "name": "Garaż", "street": "Długa 3", "city": "Gdańsk" }
+  ], "expected": { "1": "Just Gym, Piotrkowska 3", "2": "Just GYM, Kielce", "3": "Garaż" } },
+  "sameChain": [
+    ["Just Gym", "JUST GYM", true],
+    ["Just Gym, Piotrkowska 3", "Just Gym Rewolucji", true],
+    ["Xtreme Fitness Gyms", "XTreme Fitness Radomsko", true],
+    ["City Fit", "CityFit Blue", true],
+    ["Tytan", "Tytan", true],
+    ["Just Gym", "Just Fit", false],
+    ["Zdrofit", "Well Fitness", false],
+    ["Siłownia", "Siłownia", false],
+    ["Zdrofit", null, false]
   ]
 }
