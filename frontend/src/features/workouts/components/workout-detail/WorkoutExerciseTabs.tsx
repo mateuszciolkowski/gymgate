@@ -120,7 +120,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
     if (!finishedTab || before.finishedTab || before.key !== finishedTab) return;
     const button = next.current?.querySelector("[data-ready]");
     void fadeIn(button, 160, 160);
-    springIn(button, "translateX(28px)", 340, 160);
+    void springIn(button, "translateX(28px)", "translateX(-2px)", 340, 160);
   });
   if (at < 0 || tabs.length < 2) return <div style={{ height: room }} />;
   const step = (next: boolean) => {

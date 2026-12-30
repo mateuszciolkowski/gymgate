@@ -29,7 +29,6 @@ export function CountdownChip({ testId, label, time, done, closeLabel, onClose, 
         color: done ? "var(--gg-on-accent)" : "var(--gg-text)",
         border: "2px solid var(--gg-a1)",
         boxShadow: "var(--gg-shadow-elevated)",
-        backdropFilter: "blur(20px)",
       }}
     >
       <span className="text-[13px] font-bold mr-1" aria-live="polite">{label}</span>

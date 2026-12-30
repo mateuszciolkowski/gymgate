@@ -1090,3 +1090,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [x] EW1 Te same teksty i układ: `shareCard.json` (oba)
 - [~] EW2 Podgląd i wysłanie: `WorkoutSummaryModal.test.tsx` (oba), `sharePanel.test.tsx`; rysunek i logo w apce na urządzeniu niesprawdzone
+
+## EX. Bez animacji przy oszczędzaniu energii (D-211)
+
+- [~] EX1 Tryb niskiego zużycia energii wyłącza ruch: `calm.test.ts` / `still.test.tsx`; na telefonie niesprawdzone

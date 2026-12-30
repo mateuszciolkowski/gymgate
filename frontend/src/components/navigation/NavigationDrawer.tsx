@@ -175,7 +175,6 @@ export const NavigationDrawer = memo(function NavigationDrawer({
         className="absolute inset-0 z-40"
         style={{
           background: "rgba(0,0,0,0.6)",
-          backdropFilter: "blur(2px)",
           opacity: backdropOpacity,
           pointerEvents: isOpen ? "auto" : "none",
           transition: isDragging ? "none" : "opacity 0.3s",

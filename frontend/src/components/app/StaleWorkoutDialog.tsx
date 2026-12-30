@@ -27,7 +27,7 @@ export function StaleWorkoutDialog({ workout, onComplete, onDismiss }: StaleWork
       aria-modal="true"
       aria-label="Trening się skończył?"
       className="outline-none fixed inset-0 z-50 flex items-end justify-center pb-8 px-4"
-      style={{ background: "rgba(0,0,0,0.55)", backdropFilter: "blur(4px)" }}
+      style={{ background: "rgba(0,0,0,0.55)" }}
     >
       <div
         className="gg-modal gg-look-dialog w-full max-w-sm rounded-[16px] p-5"

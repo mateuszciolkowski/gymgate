@@ -34,6 +34,7 @@ import { ErrorBoundary } from "./components/app/ErrorBoundary";
 import { AuthProvider } from "./contexts/AuthContext";
 import { DataProvider } from "./contexts/data";
 import { showLegalPageInsteadOfApp } from "./utils/legalBoot";
+import { watchCalm } from "./utils/calm";
 import { initPwaUpdates } from "./utils/pwaUpdate";
 import { requestPersistentStorage } from "./utils/localStore";
 
@@ -41,6 +42,7 @@ async function boot() {
   // Before anything else: a stale service worker may hand us the SPA shell for a legal page (#156).
   if (await showLegalPageInsteadOfApp()) return;
 
+  watchCalm();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <ErrorBoundary>

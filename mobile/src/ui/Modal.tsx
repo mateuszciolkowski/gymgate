@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useReducedMotion } from "react-native-reanimated";
+import { useStill } from "./still";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import { confirmDiscard } from "./alerts";
 import { Icon } from "./icons";
@@ -56,7 +56,7 @@ export function Modal({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const insets = useSafeAreaInsets();
-  const reduced = useReducedMotion();
+  const reduced = useStill();
   // Screens under StatusFrame get a zero top inset, but this window covers the whole screen.
   const top = Math.max(insets.top, initialWindowMetrics?.insets.top ?? 0);
   const dismiss = () => (dirty ? void confirmDiscard(!!onSave).then((answer) => (answer === "save" ? onSave?.() : answer && onClose())) : onClose());

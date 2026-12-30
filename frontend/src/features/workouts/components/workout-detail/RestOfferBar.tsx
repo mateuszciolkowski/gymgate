@@ -14,7 +14,7 @@ export function RestOfferBar({ workoutId }: { workoutId: string }) {
       data-testid="rest-offer"
       role="status"
       className="w-full max-w-md rounded-2xl p-3 pointer-events-auto"
-      style={{ background: "var(--gg-nav-bg)", border: "1px solid var(--gg-border-med)", boxShadow: "var(--gg-shadow-elevated)", backdropFilter: "blur(20px)" }}
+      style={{ background: "var(--gg-nav-bg)", border: "1px solid var(--gg-border-med)", boxShadow: "var(--gg-shadow-elevated)" }}
     >
       <p className="text-[14px] font-bold m-0" style={{ color: "var(--gg-text)" }}>
         Odliczać przerwę po serii?
