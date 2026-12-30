@@ -11,7 +11,7 @@ import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
 import { REST_DURATIONS } from "@/utils/restTimer";
 import { PLATES_STORAGE_KEY } from "@/utils/plates";
-import { WARM_UP_STORAGE_KEY } from "@/utils/timedSets";
+import { RESERVE_STORAGE_KEY, WARM_UP_STORAGE_KEY } from "@/utils/timedSets";
 import { WEIGHT_STEPS } from "@/utils/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/utils/muscleLoad";
 import { formatNumber } from "@/utils/numberFormat";
@@ -47,6 +47,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
   const [restSeconds, setRestSeconds] = useState(loadRestSeconds);
   const [plates, setPlates] = useState(() => loadDeviceValue(PLATES_STORAGE_KEY) === "1");
   const [warmUp, setWarmUp] = useState(() => loadDeviceValue(WARM_UP_STORAGE_KEY) === "1");
+  const [reserve, setReserve] = useState(() => loadDeviceValue(RESERVE_STORAGE_KEY) === "1");
   const { user, refreshUser } = useAuth();
   const goals = goalHistory(user?.weeklyGoals);
   const weeklyGoal = goals.at(-1)?.goal ?? 1;
@@ -108,6 +109,16 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                 label="Serie rozgrzewkowe"
                 description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
                 icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>, warmUp ? "var(--gg-a1)" : "var(--gg-text-muted)")}
+              />
+              <Switch
+                checked={reserve}
+                onChange={(on) => {
+                  saveDeviceValue(RESERVE_STORAGE_KEY, on ? "1" : "0");
+                  setReserve(on);
+                }}
+                label="Zapas powtórzeń"
+                description="Każda seria dostaje zapas 2 powtórzeń. Zmień go, gdy było inaczej, a podpowiedzi ciężaru będą trafniejsze."
+                icon={icon(<><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/></>, reserve ? "var(--gg-a1)" : "var(--gg-text-muted)")}
               />
               <Switch
                 checked={plates}

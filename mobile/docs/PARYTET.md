@@ -1080,3 +1080,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EU. Więcej artykułów (D-206)
 
 - [~] EU1 18 artykułów w czterech częściach, te same teksty i źródła: `articles.json`, `knowledge.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## EV. Zapas powtórzeń (D-207, D-208)
+
+- [~] EV1 Seria z zapasem 2, zmiana przyciskiem przy serii: `ReserveSet.test.tsx` / `reserveSet.test.tsx`; apka na urządzeniu niesprawdzona
+- [x] EV2 Podpowiedzi z zapasem: `progression.json` (oba)

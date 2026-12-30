@@ -4,7 +4,7 @@ import { bodyWeight, exerciseTimed, hintSettings, weeklyGoals } from "../auth/au
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema, planAudienceSchema, planDayFields, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
-import { itemMachineFields, REPS_OR_TIME, repsOrTime, setDuration } from "../workout/workout.schema.js";
+import { itemMachineFields, REPS_OR_TIME, repsOrTime, repsInReserve, setDuration } from "../workout/workout.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
 export const MAX_PUSH_OPS = 100;
@@ -90,8 +90,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   // Only the fields sent change (#304: older builds always send notes, newer may send only the machine).
   op("item.update", { id, notes: z.string().nullable().optional(), ...itemMachineFields }),
   op("item.delete", { id }),
-  op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps, durationSeconds: setDuration, warmUp: z.boolean().optional() }),
-  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds: setDuration, warmUp: z.boolean().optional() }),
+  op("set.add", { id, itemId: id, setNumber: int4.positive(), weight, repetitions: reps, durationSeconds: setDuration, warmUp: z.boolean().optional(), repsInReserve }),
+  op("set.update", { id, weight: weight.optional(), repetitions: reps.optional(), durationSeconds: setDuration, warmUp: z.boolean().optional(), repsInReserve }),
   op("set.delete", { id }),
   op("exercise.create", {
     id,

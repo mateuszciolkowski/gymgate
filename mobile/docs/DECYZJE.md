@@ -562,3 +562,9 @@ Format: numer, data, decyzja, powód, skutek.
 **D-205 (2026-12-30) Link do treningu (#661, ADR 156).** Oba klienty tak samo, tylko online. W apce podsumowanie i udostępnianie to jedno okno ze zmienianą treścią, bo dwa okna po kolei potrafią się zaciąć na iOS.
 
 **D-206 (2026-12-30) 12 nowych artykułów w czterech częściach (#629, #594).** Oba klienty te same teksty i źródła. Lista „Wiedza o treningu” dzieli się na „Na początek”, „Trening”, „Odpoczynek” i „Jedzenie”, bo 18 pozycji to za dużo na jeden ciąg. Lżejszy tydzień (#594) to część artykułu „Ciężar stoi w miejscu”, bez osobnej funkcji: badania nie pokazują, że trzeba go robić regularnie.
+
+**D-207 (2026-12-30) Zapas powtórzeń (#590, ADR 157).** Oba klienty tak samo, opcja domyślnie wyłączona, na urządzeniu. Pytanie pojawia się po zapisanej serii, a po ostatniej zaplanowanej następne ćwiczenie czeka na odpowiedź albo „Pomiń”. Migracja 0022 czyści kursor, żeby apka dociągnęła odpowiedzi zapisane przed aktualizacją.
+
+**D-208 (2026-12-30) Zapas zaczyna od 2 (#590, ADR 158).** Zastępuje pytanie z D-207, w obu klientach tak samo. Seria zapisuje się z zapasem 2, a „zapas 2” przy serii to przycisk do zmiany. Seria zapisana z ekranu blokady też dostaje 2. W podpowiedziach 2 niczego nie zmienia, liczą się dopiero 3 i więcej albo 0.
+
+**D-209 (2026-12-30) Bez opcji zapasu nie widać (#590, ADR 159).** Przy wyłączonej opcji „Zapas powtórzeń” żadna seria nie pokazuje zapasu ani przycisku, także zapisana wcześniej z zapasem. Oba klienty tak samo.

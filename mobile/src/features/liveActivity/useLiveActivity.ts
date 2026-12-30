@@ -10,8 +10,9 @@ import { nextFromPlan, remainingFromPlan } from "@/domain/planNext";
 import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { machineKeyOf, readMachineContext } from "@/features/workouts/machineContext";
 import { useAction, useDb, useDbQuery } from "@/providers";
+import { RESERVE_STORAGE_KEY, USUAL_RESERVE } from "@/domain/timedSets";
 import { settableWeight, unitKey } from "@/domain/weightUnit";
-import { loadWeightStep } from "@/features/settings/progressionStore";
+import { loadDeviceFlag, loadWeightStep } from "@/features/settings/progressionStore";
 import { loadWeightUnit, useWeightUnits } from "@/features/settings/weightUnitStore";
 import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
@@ -83,7 +84,7 @@ export function runActivityButton(target: string, w: Workout, g: Guide, act: Ret
   if (target === "add-set" && g.proposal) {
     const { itemId, weight, repetitions } = g.proposal;
     guardWrite(() => {
-      act((ctx) => addSet(ctx, itemId, { weight, repetitions }));
+      act((ctx) => addSet(ctx, itemId, { weight, repetitions, ...(loadDeviceFlag(RESERVE_STORAGE_KEY) && { repsInReserve: USUAL_RESERVE }) }));
       // No rest after the first exercise of a superset pair (#341).
       const ordered = [...w.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout);
       if (startsRestAfterSet(ordered, ordered.findIndex((i) => i.id === itemId))) startRest(w.id);

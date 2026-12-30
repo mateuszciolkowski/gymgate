@@ -250,6 +250,7 @@ components:
         repetitions: { type: integer, description: 0 w serii na czas }
         durationSeconds: { type: integer, nullable: true, description: "Sekundy serii na czas (ADR 128); null = seria powtórzeń" }
         warmUp: { type: boolean, description: "Seria rozgrzewkowa, pomijana w rekordach, kilogramach i liczbie serii (ADR 154)" }
+        repsInReserve: { type: integer, minimum: 0, maximum: 4, nullable: true, description: "Powtórzenia w zapasie (ADR 157): 4 = cztery lub więcej, null = brak odpowiedzi" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -380,7 +381,7 @@ components:
       description: |
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046, i `outsideGoal`, ADR 125: pominięte = wartość z planu)`|update|complete|delete|skipPlanExercise`,
-        `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128, i `warmUp`: rozgrzewka, ADR 154), `exercise.create|update|delete`,
+        `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128, `warmUp`: rozgrzewka, ADR 154, i `repsInReserve`: zapas powtórzeń, ADR 157), `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
@@ -1601,6 +1602,7 @@ paths:
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
                 warmUp: { type: boolean, description: "Seria rozgrzewkowa (ADR 154)" }
+                repsInReserve: { type: integer, minimum: 0, maximum: 4, nullable: true, description: "Powtórzenia w zapasie (ADR 157): 4 = cztery lub więcej, null = brak odpowiedzi" }
                 setNumber: { type: integer }
                 clientId:
                   type: string
@@ -1639,6 +1641,7 @@ paths:
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
                 warmUp: { type: boolean, description: "Seria rozgrzewkowa (ADR 154)" }
+                repsInReserve: { type: integer, minimum: 0, maximum: 4, nullable: true, description: "Powtórzenia w zapasie (ADR 157): 4 = cztery lub więcej, null = brak odpowiedzi" }
       responses:
         "200":
           description: Zaktualizowana seria

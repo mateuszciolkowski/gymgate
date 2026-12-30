@@ -94,11 +94,11 @@ export function useWorkoutData(id: string) {
         setItemsSuperset(id, changes),
       addSet: (
         itemId: string,
-        data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; setNumber: number },
+        data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number; setNumber: number },
       ) => addSet(id, itemId, data),
       updateSet: (
         setId: string,
-        data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean },
+        data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null },
       ) => updateSet(id, setId, data),
       deleteSet: (itemId: string, setId: string) =>
         deleteSet(id, itemId, setId),

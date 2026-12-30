@@ -7,6 +7,8 @@ const weight = z.number().nonnegative().max(9999.99);
 const reps = z.number().int().nonnegative().max(10_000);
 /** Seconds of a timed set (ADR 128); null / omitted = a set of repetitions. Shared with sync push. */
 export const setDuration = z.number().int().positive().max(86_400).nullish();
+/** Repetitions left in reserve (ADR 157): 4 = four or more, null = not said. Shared with sync push. */
+export const repsInReserve = z.number().int().min(0).max(4).nullable().optional();
 /** 0 repetitions only in a timed set. */
 export const repsOrTime = (set: { repetitions?: number | undefined; durationSeconds?: number | null | undefined }) =>
   set.repetitions !== 0 || set.durationSeconds != null;
@@ -98,6 +100,7 @@ const createWorkoutSetBody = z.object({
   repetitions: reps,
   durationSeconds: setDuration,
   warmUp: z.boolean().optional(),
+  repsInReserve,
   setNumber: order.optional(),
   // ID wygenerowany po stronie klienta (offline-sync) — używany do deduplikacji
   // przy retry po timeout/utracie odpowiedzi.
@@ -116,6 +119,7 @@ const updateWorkoutSetBody = z.object({
   repetitions: reps.optional(),
   durationSeconds: setDuration,
   warmUp: z.boolean().optional(),
+  repsInReserve,
 }).refine(repsOrTime, REPS_OR_TIME);
 
 export const updateWorkoutSetSchema = z.object({

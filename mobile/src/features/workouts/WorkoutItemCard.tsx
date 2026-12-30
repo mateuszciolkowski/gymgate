@@ -11,7 +11,7 @@ import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitK
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
-import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
+import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
 import { newMachineTip, progressTip } from "@/domain/progressTip";
 import { ChainQuestion, MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
@@ -61,8 +61,8 @@ export interface ItemCardProps {
   /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
   bodyKg?: number | null;
   onToggle: (itemId: string) => void;
-  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }) => void;
-  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean }) => void;
+  onAddSet: (itemId: string, data: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number }) => void;
+  onUpdateSet: (setId: string, data: { weight?: number; repetitions?: number; durationSeconds?: number; warmUp?: boolean; repsInReserve?: number | null }) => void;
   onDeleteSet: (setId: string) => void;
   /** The bin button, or the card swiped right (ADR 015); "Cofnij" follows (ADR 023). */
   onDeleteItem: (itemId: string) => void;
@@ -222,6 +222,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const places = setPlaces(item.sets);
   const canWarmUp = loadDeviceFlag(WARM_UP_STORAGE_KEY);
   const nextSetNumber = done.length + 1;
+  // Only a workout in progress has the callback.
+  const reserveOn = loadDeviceFlag(RESERVE_STORAGE_KEY);
+  const canRate = reserveOn && !!onPlannedSetsDone;
   // First logged set of a first session on a new machine: the reference for the next one (#332, display only).
   const firstSet = done.length ? done.reduce((a, b) => (b.setNumber < a.setNumber ? b : a)) : null;
   // On a machine without own previous sets the all-machine stats would pre-fill another machine's weight.
@@ -272,7 +275,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // One tap saves the set (#167).
   const save = (set: { weight: number; repetitions: number; durationSeconds?: number; warmUp?: boolean }, limit: number) => {
     revealAt.current = Date.now();
-    onAddSet(item.id, set);
+    onAddSet(item.id, { ...set, ...(canRate && !timed && !set.warmUp && { repsInReserve: USUAL_RESERVE }) });
     if (!set.warmUp && done.length + 1 === limit) onPlannedSetsDone?.(item.id);
   };
   // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
@@ -315,7 +318,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const leavingRow = removed && !reduced ? (
     <View key={`gone-${removed.set.id}`} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={styles.gone}>
       <Enter leave from={{ x: 200 }} ms={200} fade={200} style={styles.goneRow}>
-        <SetRow set={removed.set} position={places[removed.at] ?? nextSetNumber} canEdit={false} unit={unit} onSave={onUpdateSet} onDelete={onDeleteSet} />
+        <SetRow set={removed.set} position={places[removed.at] ?? nextSetNumber} canEdit={false} canRate={reserveOn} unit={unit} onSave={onUpdateSet} onDelete={onDeleteSet} />
       </Enter>
     </View>
   ) : null;
@@ -382,6 +385,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                     set={s}
                     position={places[i]!}
                     canWarmUp={canWarmUp}
+                    canRate={canRate || (reserveOn && s.repsInReserve != null)}
                     canEdit={canEdit}
                     bodyweight={bodyweight}
                     unit={unit}

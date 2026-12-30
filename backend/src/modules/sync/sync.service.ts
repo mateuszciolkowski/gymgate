@@ -278,7 +278,7 @@ const setHandlers = {
     await workoutService.addSetToWorkoutItem(
       op.itemId,
       c.userId,
-      { weight: op.weight, repetitions: op.repetitions, ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }), ...(op.warmUp && { warmUp: true }) },
+      { weight: op.weight, repetitions: op.repetitions, ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }), ...(op.warmUp && { warmUp: true }), ...(op.repsInReserve != null && { repsInReserve: op.repsInReserve }) },
       { id: op.id, createdAt: c.at, updatedAt: c.at, setNumber: op.setNumber },
     );
     return "applied";
@@ -297,6 +297,7 @@ const setHandlers = {
         ...(op.repetitions !== undefined && { repetitions: op.repetitions }),
         ...(op.durationSeconds != null && { durationSeconds: op.durationSeconds }),
         ...(op.warmUp !== undefined && { warmUp: op.warmUp }),
+        ...(op.repsInReserve !== undefined && { repsInReserve: op.repsInReserve }),
       },
       wo(c.at),
     );

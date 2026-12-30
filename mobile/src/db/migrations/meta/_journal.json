@@ -155,6 +155,13 @@
       "when": 1798627776135,
       "tag": "0021_warm_up_sets",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1798631579563,
+      "tag": "0022_reps_in_reserve",
+      "breakpoints": true
     }
   ]
 }
