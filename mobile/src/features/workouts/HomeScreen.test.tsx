@@ -89,6 +89,15 @@ describe("HomeScreen: a new user (ADR 100)", () => {
     expect(screen.getByTestId("plan-match")).toBeOnTheScreen();
   });
 
+  it("says what changes in the privacy policy until 'Rozumiem' (ADR 142)", async () => {
+    await renderThemed(<HomeScreen />);
+    await press("privacy-news-ok");
+    expect(screen.queryByTestId("privacy-news")).toBeNull();
+    await screen.unmount();
+    await renderThemed(<HomeScreen />);
+    expect(screen.queryByTestId("privacy-news")).toBeNull();
+  });
+
   it("'Pomiń' ends the proposals for good (#578)", async () => {
     await renderThemed(<HomeScreen />);
     await press("plan-match-dismiss");

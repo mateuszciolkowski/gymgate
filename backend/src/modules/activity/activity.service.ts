@@ -2,10 +2,12 @@ import type { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { KINDS, operationActivity, requestActivities, type Activity, type Kind } from "./activity.actions.js";
 import * as repo from "./activity.repository.js";
+import { journal } from "./activity.start.js";
 
 /** The journal of what people do in both clients (#637, ADR 140). It never delays or fails their request. */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+const notYet = () => Date.now() < journal.starts;
 /** The privacy policy promises it. */
 const KEEP_MS = 90 * DAY_MS;
 /** A request after a longer break is a new visit. */
@@ -62,6 +64,7 @@ const save = async (userId: string, client: Client, activities: Activity[], know
 
 /** Signing in, signing up and links from e-mails: there is no session yet, so the controller says who it was. */
 export const recordAccount = (req: Request, userId: string, action: string): void => {
+  if (notYet()) return;
   // All of it inside, so that not even reading the request can fail a sign-in.
   inBackground(async () => {
     const client = clientOf(req);
@@ -74,6 +77,7 @@ const isPush = (req: Request) => req.method === "POST" && /^\/api\/sync\/push\/?
 
 /** Called once the person is known: notes what the request changes and writes it after a successful answer. */
 export const watchActivity = async (req: Request, res: Response, userId: string): Promise<void> => {
+  if (notYet()) return;
   const url = req.originalUrl;
   // The panel has its own log; a deleted account takes its journal with it.
   if (!url || /^\/api\/(admin|auth\/account)(\/|\?|$)/.test(url)) return;
@@ -98,7 +102,11 @@ export const watchActivity = async (req: Request, res: Response, userId: string)
   }
   res.once("finish", () => {
     if (res.statusCode >= 400) return;
-    const done = planned.filter(({ opId }) => !isPush(req) || applied?.has(opId)).map((p) => p.activity);
+    const done = planned
+      .filter(({ opId }) => !isPush(req) || applied?.has(opId))
+      .map((p) => p.activity)
+      // The app also sends what was done offline before the journal began.
+      .filter((a) => !a.at || a.at.getTime() >= journal.starts);
     inBackground(async () => {
       const opened: Activity[] = (await isNewVisit(userId, client, now.getTime())) ? [{ action: "app.open", at: now }] : [];
       await save(userId, client, [...opened, ...done], known);

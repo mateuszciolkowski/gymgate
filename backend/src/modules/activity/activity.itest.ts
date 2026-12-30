@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../../app.js";
 import { TEST_PASSWORD, createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
 import { activityWritten } from "./activity.service.js";
+import { journal as start } from "./activity.start.js";
 
 /** The admin's journal of what people do in both clients (#637, ADR 140). */
 
@@ -30,7 +31,9 @@ const journal = async (query = "") => {
 };
 const push = (ops: object[]) => as(anna, "post", "/sync/push", APP).send({ deviceId: "phone", ops: ops.map((op) => ({ opId: randomUUID(), at: new Date().toISOString(), ...op })) });
 
+const DAY_MS = 24 * 60 * 60 * 1000;
 beforeEach(async () => {
+  start.starts = 0;
   await resetDb();
   admin = await createTestUser({ isAdmin: true });
   anna = await createTestUser();
@@ -39,6 +42,17 @@ beforeEach(async () => {
 });
 
 describe("activity journal", () => {
+  it("writes nothing before the day people were told about, also when the app sends it later", async () => {
+    start.starts = Date.now() + DAY_MS;
+    expect((await as(anna, "post", "/workouts").send({ workoutName: "Nogi" })).status).toBe(201);
+    expect((await request(app).post("/api/auth/login").set("User-Agent", BROWSER).send({ email: anna.email, password: TEST_PASSWORD })).status).toBe(200);
+    expect(await entries()).toEqual([]);
+    start.starts = Date.now() - 1000;
+    const made = new Date(start.starts - DAY_MS).toISOString();
+    await push([{ at: made, type: "workout.create", id: randomUUID(), workoutDate: made, startedAt: made, workoutName: "Offline" }]);
+    expect((await entries()).map((r) => r.action)).toEqual(["app.open"]);
+  });
+
   it("writes what the PWA changes, with names, also of a deleted record", async () => {
     const workout = (await as(anna, "post", "/workouts").send({ workoutName: "Nogi" })).body.data;
     const added = await as(anna, "post", `/workouts/${workout.id}/exercises`).send({ exerciseId: squat.id, orderInWorkout: 1, notes: "tajna notatka" });

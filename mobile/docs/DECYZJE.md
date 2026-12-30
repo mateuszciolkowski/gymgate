@@ -528,3 +528,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-188 (2026-12-29) Dziennik aktywności jest tylko w panelu admina w PWA (ADR 140, #637).** Zapisuje go serwer, więc obejmuje też to, co ludzie robią w apce, bez nowej wersji. Zmiany zrobione bez internetu trafiają do niego po synchronizacji, z prawdziwą godziną. Apka się nie zmienia.
 
 **D-189 (2026-12-29) Puste miejsca zachęcają (ADR 141).** Prośba właściciela według zaakceptowanych makiet: okno „Nowy trening”, Start, Historia, Statystyki, Waga, Moje plany i pusty trening, a do tego podobne miejsca w innych ekranach. Od siebie: X na karcie Startu zastępuje „Pomiń”, nowa osoba dostaje podpowiedzi ćwiczeń z gotowych planów, a filtr bez wyników ma przycisk „Pokaż wszystkie ćwiczenia”. Oba klienty działają tak samo.
+
+**D-190 (2026-12-30) Karta o dzienniku aktywności na Starcie (ADR 142).** Zgoda właściciela: ludzie czytają o dzienniku, zanim ruszy 7 stycznia 2027. Karta jest w obu klientach; starsze wersje apki jej nie mają.

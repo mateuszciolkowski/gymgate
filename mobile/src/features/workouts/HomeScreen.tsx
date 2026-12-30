@@ -30,6 +30,7 @@ import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
 import { ExtraWorkouts } from "./OtherWorkouts";
+import { PrivacyNewsCard } from "./PrivacyNewsCard";
 import { TodayPlan } from "./TodayPlan";
 import { ActiveCard } from "./TrainingsScreen";
 
@@ -128,6 +129,7 @@ export function HomeScreen() {
       </Text>
 
       {draft ? null : <PlanChangedCard />}
+      <PrivacyNewsCard key={userId} userId={userId} />
 
       {draft ? (
         <View style={styles.section}>
