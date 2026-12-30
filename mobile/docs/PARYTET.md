@@ -1094,3 +1094,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EX. Bez animacji przy oszczędzaniu energii (D-211)
 
 - [~] EX1 Tryb niskiego zużycia energii wyłącza ruch: `calm.test.ts` / `still.test.tsx`; na telefonie niesprawdzone
+
+## EY. Rekord na maszynie przez przelicznik (D-212)
+
+- [x] EY1 Ta sama reguła w historii, podsumowaniu i w trakcie treningu: `workoutRecords.json`, `summaryRecords.json`, `recordSet.json` (oba)

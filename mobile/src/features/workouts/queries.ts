@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { completedStatsKey, getActiveWorkout, getProfile, hasFinishedWorkout, planOfWorkout, statsMapForKey, getWorkout, listPlans, listPlansForWorkoutPicker, listWorkouts, listExercises } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
+import { recordSetIndex, workoutRecords, type WorkoutRecord } from "@/domain/workoutSummary";
 import { timedStats } from "@/domain/timedSets";
 import { computePreviousSets } from "@/domain/previousSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
@@ -14,12 +14,15 @@ import { getClockOffset } from "@/sync/clock";
 import { initialPullDone } from "@/sync";
 import { deviceGoals } from "@/features/settings/progressionStore";
 import type { ItemMachineView } from "@/domain/machineSetups";
-import { machineKeyOf, readMachineContext } from "./machineContext";
+import { machineKeyOf, readMachineContext, readRecordPlace } from "./machineContext";
 
 /** Trainings tab: every workout (newest first), the weekly goals for the summary card and the built-in plans for the empty list (#209). */
 export function useTrainings(active = true) {
   const read = useCallback(
-    (db: Db) => ({ workouts: listWorkouts(db), goals: getProfile(db)?.weeklyGoals ?? deviceGoals(), builtinPlans: listPlans(db, "builtin", "") }),
+    (db: Db) => {
+      const workouts = listWorkouts(db);
+      return { workouts, place: readRecordPlace(db, workouts), goals: getProfile(db)?.weeklyGoals ?? deviceGoals(), builtinPlans: listPlans(db, "builtin", "") };
+    },
     [],
   );
   return useDbQuery(read, active);
@@ -68,11 +71,12 @@ export function useWorkoutScreen(id: string) {
   const w = data.workout;
   const exerciseKey = w?.items.map((i) => `${i.id}:${i.exerciseId}:${i.gymMachineId ?? ""}:${i.usualRatio ? 1 : 0}`).join(",") ?? "";
   const workoutDate = w?.status === "DRAFT" ? w.workoutDate : null;
-  const { finished, previous, times, history, machineViews, gymId } = useMemo(() => {
+  const { recordOf, previous, times, history, machineViews, gymId } = useMemo(() => {
     const all = listWorkouts(db);
     const m = w ? readMachineContext(db, w, all) : null;
+    const place = readRecordPlace(db, all);
     return {
-      finished: workoutDate ? all : undefined,
+      recordOf: w && workoutDate ? (item: Workout["items"][number]) => recordSetIndex(item, w, all, place) : undefined,
       previous: computePreviousSets(all, id, m?.setupOf, m?.currentSetupOf),
       times: timedStats(all),
       history: workoutDate ? exerciseHistory(all, { id, workoutDate }, m?.setupOf, m?.currentSetupOf, m?.elsewhereOf) : null,
@@ -82,8 +86,13 @@ export function useWorkoutScreen(id: string) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, exerciseKey, machineKey, workoutDate]);
   // Only for a finished workout, again after each edit of it (#501).
-  const records = useMemo((): readonly WorkoutRecord[] => (w?.status === "COMPLETED" ? workoutRecords(listWorkouts(db)).get(id) : undefined) ?? [], [db, id, w]);
-  return { ...data, records, finished, stats, previous, times, history, machineViews, gymId };
+  const records = useMemo((): readonly WorkoutRecord[] => {
+    if (w?.status !== "COMPLETED") return [];
+    const all = listWorkouts(db);
+    return workoutRecords(all, readRecordPlace(db, all)).get(id) ?? [];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db, id, w, machineKey]);
+  return { ...data, records, recordOf, stats, previous, times, history, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {

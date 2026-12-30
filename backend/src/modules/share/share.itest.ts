@@ -94,4 +94,14 @@ describe("a link to a workout", () => {
     const longer = await workout("2027-01-04", [{ setNumber: 1, weight: 0, repetitions: 0, durationSeconds: 61 }]);
     expect(await record(longer.id)).toBe(true);
   });
+  it("a machine of another gym is no record the first time (ADR 162)", async () => {
+    await prisma.exercise.update({ where: { id: exerciseId }, data: { equipment: "MACHINE" } });
+    const gym = await prisma.gym.create({ data: { name: "Inna", creatorUserId: user.id } });
+    const there = await workout("2027-01-02", [{ setNumber: 1, weight: 200, repetitions: 8 }], { gymId: gym.id });
+    const { token } = (await as(user, "post", there.id)).body.data;
+    expect((await open(token)).body.data.exercises[0].record).toBe(false);
+    await workout("2027-01-03", [{ setNumber: 1, weight: 210, repetitions: 8 }], { gymId: gym.id });
+    const home = await workout("2027-01-04", [{ setNumber: 1, weight: 82, repetitions: 8 }]);
+    expect((await open((await as(user, "post", home.id)).body.data.token)).body.data.exercises[0].record).toBe(true);
+  });
 });

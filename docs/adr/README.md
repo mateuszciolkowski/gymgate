@@ -168,6 +168,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 159 | [With the Option Off the Reserve Is Not Shown Anywhere](159-reserve-hidden-when-off.md) |
 | 160 | [The Shared Picture Shows Every Set](160-shared-picture-with-every-set.md) |
 | 161 | [Light Motion, and None When the Phone Saves Energy](161-light-motion-and-none-when-saving-energy.md) |
+| 162 | [A Record on a Machine Is Judged Per Machine and Through a Settled Ratio](162-record-per-machine-through-settled-ratio.md) |
 
 Next free number: 133
 
@@ -346,5 +347,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 159 | [Przy wyłączonej opcji zapasu nie widać nigdzie](159-reserve-hidden-when-off.md) |
 | 160 | [Udostępniane zdjęcie pokazuje każdą serię](160-shared-picture-with-every-set.md) |
 | 161 | [Lekki ruch, a przy oszczędzaniu energii żaden](161-light-motion-and-none-when-saving-energy.md) |
+| 162 | [Rekord na maszynie liczy się osobno dla maszyny i przez ustalony przelicznik](162-record-per-machine-through-settled-ratio.md) |
 
 Następny wolny numer: 133

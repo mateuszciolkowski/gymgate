@@ -1,6 +1,5 @@
 import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 import { useMemo, type ComponentProps, type ReactNode } from "react";
-import { recordSetIndex } from "@/utils/workoutSummary";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
 import type { ExerciseHistory } from "@/utils/progression";
 import { Button } from "@/components/ui";
@@ -62,7 +61,7 @@ interface WorkoutExerciseListProps {
   /** The next plan exercise, under the exercise with this key; a superset pair is not split (ADR 090). */
   planBanner?: { after: string; node: ReactNode };
   /** The user's workouts, to mark a record in the one in progress. */
-  finished?: Parameters<typeof recordSetIndex>[2];
+  recordOf?: (item: WorkoutItem) => number;
 }
 
 /** The exercise cards of the workout, or the empty state. */
@@ -103,13 +102,13 @@ export function WorkoutExerciseList({
   onAddAllFromPlan,
   planBanner,
   skips,
-  finished,
+  recordOf,
 }: WorkoutExerciseListProps) {
   const visibleItems = withoutPendingSet(items, pendingSetDelete);
   // A record shows as it is set (ADR 138); a finished workout has its own list of them.
   const recordAt = useMemo(
-    () => new Map(finished ? withoutPendingSet(items, pendingSetDelete).map((i) => [clientKey(i), recordSetIndex(i.exerciseId, i.sets, finished)]) : []),
-    [items, pendingSetDelete, finished],
+    () => new Map(recordOf ? withoutPendingSet(items, pendingSetDelete).map((i) => [clientKey(i), recordOf(i)]) : []),
+    [items, pendingSetDelete, recordOf],
   );
   const labels = supersetLabels(visibleItems);
   const order = supersetDisplayOrder(visibleItems);
