@@ -156,6 +156,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 147 | [A Wrong Weight on a New Machine Is Corrected in the Next Set](147-a-wrong-weight-on-a-new-machine.md) (adds to 114) |
 | 148 | [Gym Names Typed by Hand Are Linked by the Person Who Typed Them](148-typed-gym-names-are-linked-by-their-owner.md) (adds to 018) |
 | 149 | [Hint Settings Live on the Account](149-hint-settings-on-the-account.md) (supersedes the storage in 011, adds to 114) |
+| 150 | [The PWA Downloads Only the Workouts That Changed](150-the-pwa-downloads-only-changed-workouts.md) |
 
 Next free number: 133
 
@@ -322,5 +323,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 147 | [Zły ciężar na nowej maszynie poprawiamy w następnej serii](147-a-wrong-weight-on-a-new-machine.md) (uzupełnia 114) |
 | 148 | [Nazwy siłowni wpisane ręcznie łączy osoba, która je wpisała](148-typed-gym-names-are-linked-by-their-owner.md) (uzupełnia 018) |
 | 149 | [Ustawienia podpowiedzi są na koncie](149-hint-settings-on-the-account.md) (zastępuje zapis z 011, uzupełnia 114) |
+| 150 | [PWA pobiera tylko treningi, które się zmieniły](150-the-pwa-downloads-only-changed-workouts.md) |
 
 Następny wolny numer: 133

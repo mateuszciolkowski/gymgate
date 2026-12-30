@@ -2060,6 +2060,24 @@ paths:
         "400": { description: Błędna koperta żądania }
         "429": { description: Zbyt wiele żądań }
 
+  /api/sync/workouts:
+    post:
+      tags: [Sync]
+      summary: Treningi, które różnią się od kopii w PWA (ADR 150)
+      description: "`known` = id treningu i wersja od serwera. W odpowiedzi `ids` wszystkich treningów (od najnowszego) i w całości tylko te nowe albo zmienione; trening spoza `ids` już nie istnieje. 60 żądań na minutę na użytkownika."
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [known]
+              properties:
+                known: { type: object, additionalProperties: { type: string, maxLength: 64 } }
+      responses:
+        "200":
+          description: "`data`: `ids` i `changed` (treningi jak w `GET /api/workouts`, z polem `serverVersion`)"
+        "400": { description: Nieprawidłowe dane }
   /api/sync/pull:
     get:
       tags: [Sync]

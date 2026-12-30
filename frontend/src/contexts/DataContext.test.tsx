@@ -24,8 +24,11 @@ vi.mock("../utils/syncManager", async (importOriginal) => {
   return { ...actual, syncManager, default: syncManager };
 });
 
+const mockedFetch = vi.hoisted(() => vi.fn());
 vi.mock("../utils/auth", () => ({
-  authFetch: vi.fn(),
+  // A server from before ADR 150: the whole list is read. The changed-only refresh runs in dataLoss.test.tsx.
+  authFetch: (url: string, options?: RequestInit) =>
+    url.endsWith("/api/sync/workouts") ? Promise.resolve({ ok: false, status: 404 }) : options ? mockedFetch(url, options) : mockedFetch(url),
   getAuthHeaders: vi.fn(() => ({ "Content-Type": "application/json" })),
 }));
 
@@ -34,10 +37,8 @@ vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 
 import { DataProvider, useData } from "./data";
 import { syncManager } from "../utils/syncManager";
-import { authFetch } from "../utils/auth";
 import { localStore, trackWorkoutRequest } from "../utils/localStore";
 
-const mockedFetch = authFetch as unknown as ReturnType<typeof vi.fn>;
 const mockedSync = syncManager as unknown as Record<string, ReturnType<typeof vi.fn>>;
 
 const makeRes = (status: number, body: unknown = {}) => ({

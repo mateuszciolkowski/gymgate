@@ -1,6 +1,6 @@
 # Sync module
 
-Mobile-app only. PWA keeps using the old endpoints. All responses use `{ success, data }` / `{ success: false, error }`.
+`push` and `pull` are for the mobile app; the PWA uses only `workouts` here and the old endpoints elsewhere. All responses use `{ success, data }` / `{ success: false, error }`.
 
 ## POST /api/sync/push
 
@@ -26,6 +26,10 @@ Response `data`: `{ serverTime, results: [{ opId, status, code?, error?, current
 Integer fields are bounded: `repetitions` 1–10000 (0 only with `durationSeconds`); `setNumber`, `orderInWorkout`, `durationSeconds` fit Postgres INT4. An out-of-range value (or other invalid data the database refuses) rejects that single operation (`validation` / `bad_request`) instead of failing the whole request with 500.
 
 Rules: operations run in order, each in its own transaction starting with `SELECT ... FOR UPDATE` on the user row; one rejection never aborts the rest. A rejected/superseded result is stored too, so a replay returns it unchanged. Newer change wins; equal timestamps apply; write sets `updatedAt = at`. `workout.create` always creates a workout (never returns the existing active one); the later `startedAt` becomes the active workout, the other stays DRAFT. `startedAt` older than 30 days is rejected. Deleting or unfavoriting a missing record succeeds.
+
+## POST /api/sync/workouts
+
+The PWA's refresh (ADR 150). Auth: Bearer JWT, shares the limit of `pull`. Request `{ known: { [workoutId]: serverVersion } }`. Response `data`: `{ ids, changed }`: ids of all the user's workouts, newest first, and in full (as in `GET /api/workouts`, plus `serverVersion`) only those missing from `known` or with another version. A workout missing from `ids` is gone.
 
 ## GET /api/sync/pull
 
