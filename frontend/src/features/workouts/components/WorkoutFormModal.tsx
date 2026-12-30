@@ -1,20 +1,25 @@
-import { useState, useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
-import { Button, FormField, Modal, TextField } from "@/components/ui";
+import { Button, FormField, Invite, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
 import { activeGroup } from "@/utils/planDays";
 import { otherWorkouts } from "@/utils/planShelf";
 import { OtherWorkouts, StartRow } from "./OtherWorkouts";
+import { PlanMatchCard } from "./PlanMatchCard";
 import { TodayPlan } from "./TodayPlan";
+import { SettingsRow, SettingsSection } from "@/features/menu/components/SettingsRow";
+import { canMatchPlan } from "@/utils/planMatch";
 import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
   /** Without a plan: to the ready plans. */
   onOpenPlans: () => void;
+  /** Saves the plan of the survey as the active one; false when it failed. */
+  onChoosePlan: (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => Promise<boolean>;
   onSubmit: (data: {
     workoutName?: string;
     gymName?: string;
@@ -24,7 +29,11 @@ interface WorkoutFormModalProps {
   }) => void | Promise<void>;
 }
 
-export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutFormModalProps) {
+const icon = (d: string) => (
+  <svg className="gg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+
+export function WorkoutFormModal({ onClose, onOpenPlans, onChoosePlan, onSubmit }: WorkoutFormModalProps) {
   const today = localDayString(new Date());
   const [workoutName, setWorkoutName] = useState("");
   const { user } = useAuth();
@@ -46,6 +55,9 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
     return active ? { favorites: [], others: [...rest.favorites, ...rest.others] } : rest;
   }, [plans, active, otherRows, user?.id]);
   const [showOthers, setShowOthers] = useState(false);
+  /** "Dobierz plan": the survey of Start in this window, and its plan being saved. */
+  const [matching, setMatching] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   /** One tap starts the workout (#166), with the plan or empty; the options are used when filled in. */
   const start = async (plan?: WorkoutPlan) => {
@@ -64,18 +76,39 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
     }
   };
 
+  const noPlans = !active && favorites.length + others.length === 0;
+  const matchable = canMatchPlan(plans);
+  const choosePlan = async (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
+    setSaving(true);
+    // The chosen plan is active now, so the window shows its first day, ready to start.
+    if (await onChoosePlan(firstDay, fitted)) setMatching(false);
+    setSaving(false);
+  };
+  const optionsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showOptions) optionsRef.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [showOptions]);
+
   const formattedDate = parseDay(workoutDate).toLocaleDateString("pl-PL", {
     day: "numeric",
     month: "long",
     year: "numeric",
   });
 
+  if (matching) {
+    return (
+      <Modal isOpen onClose={onClose} onBack={saving ? undefined : () => setMatching(false)} title="Dobierz plan">
+        <PlanMatchCard plans={plans} exercises={exercises} busy={saving} onChoose={(day, fitted) => void choosePlan(day, fitted)} onOpenPlans={onOpenPlans} onClose={() => setMatching(false)} />
+      </Modal>
+    );
+  }
+
   return (
     <Modal
       isOpen
       onClose={onClose}
       dirty={!isSubmitting && (workoutName.trim() !== "" || pickedGym !== null || workoutDate !== today)}
-      title="Nowy trening" subtitle="Dotknij, żeby zacząć">
+      title="Nowy trening">
       <div className="flex flex-col gap-4 overflow-y-auto" style={{ maxHeight: "calc(100dvh - 180px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))" }}>
         {active && (
           <div data-testid="sheet-active-plan">
@@ -84,23 +117,53 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
         )}
         <OtherWorkouts rows={otherRows} disabled={isSubmitting} onStart={(day) => void start(day)} />
 
-        {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
-        <div className="flex gap-2">
-          <Button variant="secondary" className="flex-1 min-w-0" disabled={isSubmitting} onClick={() => void start()}>
-            Pusty trening
-          </Button>
-          <Button variant="secondary" className="flex-1 min-w-0 !px-2" aria-expanded={showOptions} onClick={() => setShowOptions((v) => !v)}>
-            <span className="inline-flex items-center justify-center gap-1.5">
-              Data i siłownia
-              <svg className={`gg-icon shrink-0 transition-transform ${showOptions ? "rotate-180" : ""}`} width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </span>
-          </Button>
-        </div>
+        {noPlans && matchable && (
+          <Invite photo="squat" title="Dobierzemy Ci plan" text="7 krótkich pytań i wiesz, co dziś ćwiczyć.">
+            <Button size="lg" fullWidth onClick={() => setMatching(true)}>Dobierz plan</Button>
+          </Invite>
+        )}
+        {noPlans && (
+          <SettingsSection>
+            <SettingsRow icon={icon("M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h4")} label="Wybierz gotowy plan" desc="FBW, góra/dół i inne" onClick={onOpenPlans} />
+            <SettingsRow icon={icon("M6 6v12M18 6v12M3 9v6M21 9v6M6 12h12")} label="Trenuj bez planu" desc="Ćwiczenia dodasz w trakcie" onClick={() => void start()} />
+          </SettingsSection>
+        )}
+        {!noPlans && (
+          <div className="flex flex-col gap-2">
+            {favorites.map((plan) => (
+              <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+            ))}
+            {/* Above the other plans, so they fold back from the same place (#287). */}
+            {others.length > 0 && (
+              <button
+                type="button"
+                aria-expanded={showOthers}
+                onClick={() => setShowOthers((v) => !v)}
+                className="gg-link w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
+                style={{ color: "var(--gg-a2)" }}
+              >
+                {showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}
+              </button>
+            )}
+            {showOthers &&
+              others.map((plan) => (
+                <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+              ))}
+            <StartRow label="Trenuj bez planu" subLabel="Ćwiczenia dodasz w trakcie" disabled={isSubmitting} onClick={() => void start()} />
+          </div>
+        )}
 
+        {/* What applies to whichever start is tapped, said out loud (ADR 141). */}
+        <button type="button" aria-expanded={showOptions} onClick={() => setShowOptions((v) => !v)} className="w-full min-h-11 px-1 flex items-center gap-2 text-left text-[14px] bg-transparent border-none cursor-pointer" style={{ color: "var(--gg-text-sub)" }}>
+          <svg className="gg-icon shrink-0" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <span className="flex-1 min-w-0 truncate">{workoutDate === today ? "Dziś" : formattedDate}, {gym.gymName || "bez siłowni"}</span>
+          <span className="shrink-0 font-bold" style={{ color: "var(--gg-a2)" }}>{showOptions ? "Zwiń" : "Zmień"}</span>
+        </button>
         {showOptions && (
-          <>
+          <div ref={optionsRef} className="flex flex-col gap-4">
           <FormField label="Nazwa treningu" optional className="">
             <TextField
               value={workoutName}
@@ -144,41 +207,8 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onSubmit }: WorkoutForm
               </svg>
             </button>
           </div>
-
-          </>
+          </div>
         )}
-
-        <div className="flex flex-col gap-2">
-          {!active && favorites.length + others.length === 0 && (
-            <>
-              <p className="text-[13px] m-0 mt-1 text-center" style={{ color: "var(--gg-text-muted)" }}>
-                Nie masz jeszcze planu.
-              </p>
-              <Button variant="secondary" onClick={onOpenPlans}>
-                Zobacz gotowe plany
-              </Button>
-            </>
-          )}
-          {favorites.map((plan) => (
-            <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
-          ))}
-          {/* Above the other plans, so they fold back from the same place (#287). */}
-          {others.length > 0 && (
-            <button
-              type="button"
-              aria-expanded={showOthers}
-              onClick={() => setShowOthers((v) => !v)}
-              className="gg-link w-full min-h-11 rounded-xl text-[14px] font-semibold cursor-pointer border-none bg-transparent"
-              style={{ color: "var(--gg-a2)" }}
-            >
-              {showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}
-            </button>
-          )}
-          {showOthers &&
-            others.map((plan) => (
-              <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
-            ))}
-        </div>
       </div>
     </Modal>
   );

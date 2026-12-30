@@ -7,13 +7,15 @@ import { Icon } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 
 /** An exercise of a plan's day: photo, name and a line under it; the same on Plany and in the survey (ADR 117, PWA PlanExerciseRow). */
-export function PlanExerciseRow({ exercise, name, sub, first, mark, children }: {
+export function PlanExerciseRow({ exercise, name, sub, first, mark, action, children }: {
   exercise: Pick<Exercise, "name" | "photos"> | undefined;
   name: string;
   sub: string;
   first: boolean;
   /** Beside the name, e.g. of a superset. */
   mark?: ReactNode;
+  /** At the end of the row. */
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   const c = useTheme().theme.colors;
@@ -34,6 +36,7 @@ export function PlanExerciseRow({ exercise, name, sub, first, mark, children }: 
         <Text style={[styles.sub, { color: c.textSub }]}>{sub}</Text>
         {children}
       </View>
+      {action}
     </View>
   );
 }

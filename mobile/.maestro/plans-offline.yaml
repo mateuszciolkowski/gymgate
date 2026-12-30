@@ -7,7 +7,7 @@ appId: com.gymgate.app
 - tapOn:
     text: "Open"
     optional: true
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 - tapOn:
     id: "top-menu"
 - tapOn:

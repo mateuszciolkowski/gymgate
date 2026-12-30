@@ -8,6 +8,8 @@ import { eraseAccount } from "../auth/auth.service.js";
 import { completedWorkouts, planNames } from "../coach/coach.repository.js";
 import type { PublishDto } from "../coach/coach.schema.js";
 import { deletePlanAs, plansForEditor, publishPlanAs, setActivePlanAs, type PlanEditor } from "../coach/coach.service.js";
+import * as activity from "../activity/activity.service.js";
+import type { ActivityQuery } from "./admin.schema.js";
 import * as repo from "./admin.repository.js";
 
 /** Admin panel (ADR 107, 108, 110): looking at people, changing their plans and accounts. Everything leaves an entry in the log. */
@@ -39,9 +41,11 @@ const withActivity = async (people: Person[]) => {
   });
 };
 
+const wordsOf = (q: string) => q.split(/\s+/).filter(Boolean);
+
 /** The most recently active first; `more` = there are people the list does not show, so search. */
 export const listUsers = async (q = "") => {
-  const people = await repo.findUsers(q.split(/\s+/).filter(Boolean), MAX_USERS + 1);
+  const people = await repo.findUsers(wordsOf(q), MAX_USERS + 1);
   const users = await withActivity(people.slice(0, MAX_USERS));
   users.sort((a, b) => (b.lastWorkoutAt?.getTime() ?? 0) - (a.lastWorkoutAt?.getTime() ?? 0));
   return { users, more: people.length > MAX_USERS };
@@ -172,3 +176,6 @@ export const listLog = async () => {
   };
   return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, exerciseName: (e.details as { exerciseName?: string } | null)?.exerciseName ?? null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
 };
+
+/** What people do in both clients (ADR 140); `q` finds the person as in the list of people. */
+export const listActivity = ({ q = "", ...filter }: ActivityQuery) => activity.listActivity(repo.matchesWords(wordsOf(q)), filter);

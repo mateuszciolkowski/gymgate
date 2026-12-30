@@ -4,7 +4,7 @@ import { showRetryToast, showToast } from "@/utils/toast";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
 import type { WorkoutPlan } from "@/types";
-import { Button, FilterChip, FormField, Modal, SearchField, TextField } from "@/components/ui";
+import { Button, FilterChip, FormField, Invite, Modal, SearchField, TextField } from "@/components/ui";
 import { copyName, copyNameError, defaultPlanTab, planTabs, type PlanTab } from "@/utils/planTabs";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
@@ -13,6 +13,8 @@ import { activeGroup, dayRowName, dayTitle, groupPlanDays, planKey, programCopyE
 import { openPlans, planToolsShown, shelfOrder } from "@/utils/planShelf";
 import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho } from "@/utils/planFamilies";
 import { PlanMatchCard } from "@/features/workouts/components/PlanMatchCard";
+import { SettingsRow, SettingsSection } from "@/features/menu/components/SettingsRow";
+import { canMatchPlan } from "@/utils/planMatch";
 import { copyBuiltInPlan } from "../startFromPlan";
 import { NewPlanModal } from "./NewPlanModal";
 import { PlanCard } from "./PlanCard";
@@ -20,6 +22,10 @@ import { PlanCard } from "./PlanCard";
 type SortOption = "az" | "za" | "newest" | "oldest";
 
 const SORTS: [SortOption, string][] = [["az", "A-Z"], ["za", "Z-A"], ["newest", "Najnowsze"], ["oldest", "Najstarsze"]];
+
+const PlanIcon = ({ d }: { d: string }) => (
+  <svg className="gg-icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
 
 interface PlansScreenProps {
   /** "+ Nowy plan" (ADR 070): the name from the "Nowy plan" dialog; the plan's days are added on "Edytuj plan". */
@@ -251,32 +257,27 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
           <Button variant="secondary" fullWidth data-tour="match" onClick={() => setMatching(true)}>
             Dobierz plan do mnie
           </Button>
-          <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" maxWidth="md">
-            <PlanMatchCard
-              plans={plans}
-              exercises={exercises}
-              busy={saving}
-              onChoose={(day, fitted) => void chooseMatched(day, fitted)}
-              onOpenPlans={() => setMatching(false)}
-              onClose={() => setMatching(false)}
-            />
-          </Modal>
         </div>
       )}
 
       {shelf.length === 0 ? (
-        <div className="gg-empty text-center py-12" style={{ color: "var(--gg-text-muted)" }}>
-          {filtered ? (
-            <p className="text-[15px] font-medium">Nic nie pasuje</p>
-          ) : mine ? (
-            <>
-              <p className="text-[15px] font-medium mb-1">Brak planów</p>
-              <p className="text-[13px]">Stwórz swój pierwszy plan treningowy</p>
-            </>
-          ) : (
-            <p className="text-[15px] font-medium">Brak wbudowanych planów</p>
-          )}
-        </div>
+        mine && !filtered ? (
+          <div className="flex flex-col gap-3" data-testid="first-plan">
+            {canMatchPlan(plans) && (
+              <section className="gg-card gg-look-card p-4">
+                <Invite title="Pierwszy plan w minutę" text="Odpowiedz na 7 pytań, a dni i ćwiczenia ułożą się same.">
+                  <Button size="lg" fullWidth onClick={() => setMatching(true)}>Dobierz plan do mnie</Button>
+                </Invite>
+              </section>
+            )}
+            <SettingsSection>
+              <SettingsRow icon={<PlanIcon d="M9 4h6v3H9zM9 5H6v16h12V5h-3M9 12h6M9 16h4" />} label="Wybierz gotowy plan" desc="FBW, góra/dół i inne" onClick={() => setPickedTab("builtin")} />
+              <SettingsRow icon={<PlanIcon d="M12 5v14M5 12h14" />} label="Ułóż własny" desc="Sam wybierasz dni i ćwiczenia" onClick={() => setNewPlanOpen(true)} />
+            </SettingsSection>
+          </div>
+        ) : (
+          <p className="gg-empty text-center py-12 text-[15px] font-medium" style={{ color: "var(--gg-text-muted)" }}>{filtered ? "Nic nie pasuje" : "Brak wbudowanych planów"}</p>
+        )
       ) : (
         <div className="flex flex-col gap-3">
           {shelf.map((family) => {
@@ -316,6 +317,16 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
 
       <div className="h-6" />
     </div>
+    <Modal isOpen={matching} onClose={() => setMatching(false)} title="Dobierz plan" maxWidth="md">
+      <PlanMatchCard
+        plans={plans}
+        exercises={exercises}
+        busy={saving}
+        onChoose={(day, fitted) => void chooseMatched(day, fitted)}
+        onOpenPlans={() => setMatching(false)}
+        onClose={() => setMatching(false)}
+      />
+    </Modal>
     {pending && <UndoToast message="Usunięto plan" onUndo={undo} />}
     {newPlanOpen && (
       <NewPlanModal

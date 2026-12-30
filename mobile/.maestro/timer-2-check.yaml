@@ -26,4 +26,4 @@ appId: com.gymgate.app
 - tapOn:
     id: "workout-delete"
 - tapOn: "Usuń"
-- assertVisible: "Zacznij trening|Trening w toku|Nie masz jeszcze planu"
+- assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"

@@ -11,6 +11,7 @@ import { useAction } from "@/providers";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, IconButton, ScreenContainer, ScreenHeader, useBarClearance } from "@/ui";
 import { BodyWeightDialog } from "./BodyWeightDialog";
+import { FirstWeight } from "./FirstWeight";
 import { kgText, useBodyWeights } from "./bodyWeights";
 
 const dayText = (date: string) => date.split("-").reverse().join(".");
@@ -40,12 +41,11 @@ export function WeightScreen() {
     <View style={styles.flex}>
       <ScreenContainer>
         <ScreenHeader title="Waga" onBack={() => router.back()} />
-        {log.length === 0 || (latest && latest.gapDays > STALE_DAYS) ? (
+        {log.length === 0 ? <FirstWeight onSave={(kg) => act((ctx) => setBodyWeight(ctx, today, kg))} /> : null}
+        {latest && latest.gapDays > STALE_DAYS ? (
           <View testID="weight-note" style={[styles.note, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
             <Text style={[styles.noteText, { color: c.textSub }]}>
-              {log.length === 0
-                ? "Nie masz jeszcze wpisów wagi."
-                : `Ostatni wpis ${latest!.gapDays} dni temu. Wyniki liczone z wagi mogą być niedokładne.`}
+              {`Ostatni wpis ${latest.gapDays} dni temu. Wyniki liczone z wagi mogą być niedokładne.`}
             </Text>
             {addButton}
           </View>

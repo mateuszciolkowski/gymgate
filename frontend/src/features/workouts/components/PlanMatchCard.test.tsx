@@ -85,8 +85,8 @@ describe("PlanMatchCard (ADR 100)", () => {
   it("without built-in plans on the device only the blank workout is offered", () => {
     const p = show([]);
     expect(screen.queryByText("Dobierz plan")).toBeNull();
-    expect(screen.queryByText("Gotowe plany")).toBeNull();
-    tap("Pusty trening");
+    expect(screen.queryByText("Zobacz gotowe plany")).toBeNull();
+    tap("Trenuj bez planu");
     expect(p.onEmptyWorkout).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState, type ReactNode } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createWorkout, getDefaultGym, getProfile, listWorkouts } from "@/db/repositories";
+import { createWorkout, getDefaultGym, getProfile, listPlans, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { activeGroup } from "@/domain/planDays";
 import { otherWorkouts } from "@/domain/planShelf";
@@ -12,14 +12,17 @@ import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
-import { Button, confirmDiscard, Icon, showToast, TextField } from "@/ui";
+import { Button, confirmDiscard, Icon, Invite, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
 import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
-import { startFromPlan } from "./startFromPlan";
+import { copyBuiltInPlan, startFromPlan } from "./startFromPlan";
 import { OtherWorkouts, StartRow } from "./OtherWorkouts";
+import { PlanMatchCard } from "./PlanMatchCard";
 import { TodayPlan } from "./TodayPlan";
+import { canMatchPlan } from "@/domain/planMatch";
+import { Row, SettingsSection } from "@/features/settings/SettingsRow";
 
 const longDate = (d: Date) => d.toLocaleDateString("pl-PL", { day: "numeric", month: "long", year: "numeric" });
 
@@ -44,6 +47,9 @@ export function NewWorkoutSheet() {
     return active ? { favorites: [], others: [...rest.favorites, ...rest.others] } : rest;
   }, [plans, active, otherRows, userId]);
   const [showOthers, setShowOthers] = useState(false);
+  /** "Dobierz plan": the survey of Start in this sheet. */
+  const [matching, setMatching] = useState(false);
+  const builtin = useDbQuery(useCallback((db: Db) => listPlans(db, "builtin", ""), []));
   const today = new Date();
   const [name, setName] = useState("");
   const defaultGym = useDbQuery(getDefaultGym);
@@ -82,6 +88,18 @@ export function NewWorkoutSheet() {
     }
   };
 
+  const noPlans = !active && favorites.length + others.length === 0;
+  const matchable = canMatchPlan(builtin);
+  // The chosen plan is active now, so the sheet shows its first day, ready to start.
+  const choosePlan = (firstDay: WorkoutPlan, fitted: ReadonlyMap<string, string[]> | null) => {
+    try {
+      act((ctx) => copyBuiltInPlan(ctx, firstDay, fitted));
+      setMatching(false);
+    } catch {
+      showToast("Nie udało się zapisać planu. Spróbuj ponownie.");
+    }
+  };
+
   const input = [styles.input, { backgroundColor: c.surface2, borderColor: c.border, color: c.text }];
 
   return (
@@ -95,71 +113,77 @@ export function NewWorkoutSheet() {
           ]}
         >
           <View style={[styles.handle, { backgroundColor: c.surface3 }]} />
-          <Text style={[styles.title, display(800, true), { color: c.text }]}>Nowy trening</Text>
-          <Text style={[styles.subtitle, { color: c.textMuted }]}>Dotknij, żeby zacząć</Text>
+          <Text accessibilityRole="header" style={[styles.title, display(800, true), { color: c.text }]}>{matching ? "Dobierz plan" : "Nowy trening"}</Text>
 
           <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} style={styles.form} contentContainerStyle={styles.formContent}>
+            {matching ? (
+              <PlanMatchCard plans={builtin} onChoose={choosePlan} onOpenPlans={() => router.dismissTo("/plans")} onClose={() => setMatching(false)} />
+            ) : (
+            <>
             {active ? (
               <View testID="sheet-active-plan">
                 <TodayPlan group={active} workouts={workouts} disabled={busy} testIDPrefix="plan-option" onStart={start} />
               </View>
             ) : null}
             <OtherWorkouts rows={otherRows} disabled={busy} testIDPrefix="plan-option" onStart={start} />
-            {/* The rarer ways to start come after the plan (ADR 076); the options apply to whichever start is tapped. */}
-            <View style={styles.rareRow}>
-              <Button variant="secondary" testID="workout-submit" disabled={busy} onPress={() => start()} style={styles.flex}>
-                Pusty trening
-              </Button>
-              <Button variant="secondary" testID="workout-options" expanded={showOptions} onPress={() => setShowOptions((v) => !v)} lines={2} style={[styles.flex, styles.options]}>
-                Data i siłownia
-              </Button>
-            </View>
+            {noPlans && matchable ? (
+              <Invite photo="squat" title="Dobierzemy Ci plan" text="7 krótkich pytań i wiesz, co dziś ćwiczyć.">
+                <Button size="lg" fullWidth testID="workout-match" onPress={() => setMatching(true)}>
+                  Dobierz plan
+                </Button>
+              </Invite>
+            ) : null}
+            {noPlans ? (
+              <SettingsSection>
+                <Row icon={<Icon name="plans" size={19} color={c.textSub} />} label="Wybierz gotowy plan" desc="FBW, góra/dół i inne" testID="workout-open-plans" onPress={() => router.dismissTo("/plans")} />
+                <Row icon={<Icon name="dumbbell" size={19} color={c.textSub} />} label="Trenuj bez planu" desc="Ćwiczenia dodasz w trakcie" testID="workout-submit" onPress={() => start()} />
+              </SettingsSection>
+            ) : (
+              <View style={styles.rows}>
+                {favorites.map((p) => (
+                  <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                ))}
+                {/* Above the other plans, so they fold back from the same place (#287). */}
+                {others.length > 0 ? (
+                  <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOthers }} testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers((v) => !v)} style={styles.others}>
+                    <Text style={[styles.othersText, { color: c.a2 }]}>{showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}</Text>
+                  </Pressable>
+                ) : null}
+                {showOthers
+                  ? others.map((p) => (
+                      <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                    ))
+                  : null}
+                <StartRow testID="workout-submit" label="Trenuj bez planu" subLabel="Ćwiczenia dodasz w trakcie" disabled={busy} onPress={() => start()} />
+              </View>
+            )}
+            {/* What applies to whichever start is tapped, said out loud (ADR 141). */}
+            <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOptions }} testID="workout-options" onPress={() => setShowOptions((v) => !v)} style={styles.where}>
+              <Icon name="pin" size={16} color={c.textSub} />
+              <Text numberOfLines={1} style={[styles.whereText, { color: c.textSub }]}>{`${day.getTime() === startDay ? "Dziś" : longDate(day)}, ${gym.gymName || "bez siłowni"}`}</Text>
+              <Text style={[styles.change, { color: c.a2 }]}>{showOptions ? "Zwiń" : "Zmień"}</Text>
+            </Pressable>
             {showOptions ? (
               <>
-            <Field label="Nazwa treningu" optional>
-              <TextField testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" />
-            </Field>
-            <Field label="Siłownia" optional>
-              <GymField testID="workout-gym" value={gym} onChange={setPickedGym} />
-            </Field>
-            <Field label="Data treningu">
-              <Pressable accessibilityRole="button" testID="workout-date" onPress={openDate} style={[input, styles.picker]}>
-                <Text style={[styles.pickerText, { color: c.text }]}>{longDate(day)}</Text>
-                <Icon name="calendar" color={c.textMuted} />
-              </Pressable>
-              {dateOpen && Platform.OS === "ios" ? (
-                <DateTimePicker value={day} mode="date" display="inline" maximumDate={today} locale="pl-PL" themeVariant={theme.isDark ? "dark" : "light"} accentColor={c.a1} onChange={(_e, d) => d && setDay(d)} />
-              ) : null}
-            </Field>
+                <Field label="Nazwa treningu" optional>
+                  <TextField testID="workout-name" value={name} onChangeText={setName} placeholder="np. Klatka + Triceps" />
+                </Field>
+                <Field label="Siłownia" optional>
+                  <GymField testID="workout-gym" value={gym} onChange={setPickedGym} />
+                </Field>
+                <Field label="Data treningu">
+                  <Pressable accessibilityRole="button" testID="workout-date" onPress={openDate} style={[input, styles.picker]}>
+                    <Text style={[styles.pickerText, { color: c.text }]}>{longDate(day)}</Text>
+                    <Icon name="calendar" color={c.textMuted} />
+                  </Pressable>
+                  {dateOpen && Platform.OS === "ios" ? (
+                    <DateTimePicker value={day} mode="date" display="inline" maximumDate={today} locale="pl-PL" themeVariant={theme.isDark ? "dark" : "light"} accentColor={c.a1} onChange={(_e, d) => d && setDay(d)} />
+                  ) : null}
+                </Field>
               </>
             ) : null}
-
-            <View style={styles.rows}>
-              {!active && favorites.length + others.length === 0 ? (
-                <>
-                  <Text testID="no-own-plans" style={[styles.subtitle, { color: c.textMuted, textAlign: "center" }]}>
-                    Nie masz jeszcze planu.
-                  </Text>
-                  <Button variant="secondary" testID="workout-open-plans" onPress={() => router.dismissTo("/plans")}>
-                    Zobacz gotowe plany
-                  </Button>
-                </>
-              ) : null}
-              {favorites.map((p) => (
-                <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
-              ))}
-              {/* Above the other plans, so they fold back from the same place (#287). */}
-              {others.length > 0 ? (
-                <Pressable accessibilityRole="button" accessibilityState={{ expanded: showOthers }} testID="plans-show-others" hitSlop={HIT_SLOP} onPress={() => setShowOthers((v) => !v)} style={styles.others}>
-                  <Text style={[styles.othersText, { color: c.a2 }]}>{showOthers ? "Zwiń pozostałe plany" : `Pozostałe plany (${others.length})`}</Text>
-                </Pressable>
-              ) : null}
-              {showOthers
-                ? others.map((p) => (
-                    <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
-                  ))
-                : null}
-            </View>
+            </>
+            )}
           </ScrollView>
         </View>
       </KeyboardAvoidingView>
@@ -188,8 +212,7 @@ const styles = StyleSheet.create({
   avoid: { flex: 1, justifyContent: "flex-end" },
   sheet: { maxHeight: "92%", borderTopLeftRadius: 24, borderTopRightRadius: 24, borderWidth: 1, paddingTop: 24, paddingHorizontal: 24 },
   handle: { alignSelf: "center", width: 36, height: 4, borderRadius: 2, marginBottom: 20 },
-  title: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 33, letterSpacing: -0.33, marginBottom: 4 },
-  subtitle: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19.5, marginBottom: 20 },
+  title: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 33, letterSpacing: -0.33, marginBottom: 16 },
   form: { flexGrow: 0 },
   formContent: { gap: 16 },
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginBottom: 6 },
@@ -197,9 +220,8 @@ const styles = StyleSheet.create({
   input: { minHeight: 46, paddingHorizontal: 14, paddingVertical: 12, borderRadius: 12, borderWidth: 1, fontFamily: fonts.dmSans[400], fontSize: 14 },
   picker: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
   pickerText: { fontFamily: fonts.dmSans[400], fontSize: 14 },
-  rareRow: { flexDirection: "row", gap: 8 },
   rows: { gap: 8 },
-  flex: { flex: 1 },
-  // Room for the label and the chevron on one line.
-  options: { paddingHorizontal: 8 },
+  where: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 4 },
+  whereText: { flex: 1, minWidth: 0, fontFamily: fonts.dmSans[400], fontSize: 14, lineHeight: 20 },
+  change: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
 });

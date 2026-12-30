@@ -1006,3 +1006,14 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EE1 Grupy „Trening”, „Aplikacja”, „Trener”, „Twoje dane”; w „Trening” trzy wiersze z bieżącymi wartościami i trzy krótkie ekrany; karta profilu otwiera konto (zmienia układ z ADR 054 i 106): `MenuScreen.test.tsx`, `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka)
 - [~] EE2 „Wibracja na koniec” wyłączona, dopóki się jej nie włączy; działa dla przerwy, timera i serii na czas; w PWA bez śladu tam, gdzie przeglądarka nie wibruje: `TrainingSettingsScreen.test.tsx` (PWA), `settings.test.tsx` (apka), `CustomTimer.test.tsx`, `RestTimerChip.test.tsx` (oba)
+
+## EF. Puste miejsca zachęcają (ADR 141, D-189)
+
+- [~] EF1 „Nowy trening” bez planu: ankieta w tym samym oknie, „Wybierz gotowy plan”, „Trenuj bez planu”; linijka z dniem i siłownią zamiast „Data i siłownia” (zmienia BE1 i DK5): `WorkoutFormModal.test.tsx` (PWA), `newWorkoutSheet.test.tsx` (apka)
+- [~] EF2 Dzień planu ze zdjęciami ćwiczeń, pozostałe dni z liczbą ćwiczeń i ostatnią datą; X zamiast „Pomiń” (zmienia DW3): `HomeScreen.test.tsx`, `PlanMatchCard.test.tsx` (oba)
+- [~] EF3 Historia i Statystyki przed pierwszym treningiem, pierwsza waga, pierwszy plan: `TrainingsScreen.test.tsx`, `StatsScreen.test.tsx`, `bodyWeight.test.tsx` (PWA), `stats.test.tsx`, `bodyWeight.test.tsx`, `plans.test.tsx` (apka)
+- [~] EF4 Pusty trening bez planu podpowiada ćwiczenia: `FirstExercise.test.tsx` (PWA), `WorkoutItemCard.test.tsx` (apka)
+
+## EG. Karta o polityce prywatności (ADR 142, D-190)
+
+- [~] EG1 Karta na Starcie aż do „Rozumiem”, z linkiem do polityki: `HomeScreen.test.tsx` (oba)

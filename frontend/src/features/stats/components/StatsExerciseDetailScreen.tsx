@@ -280,7 +280,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
 
   const noHistory = (
     <p data-testid="exercise-no-history" className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>
-      Brak treningów z tym ćwiczeniem.
+      Dodaj to ćwiczenie do treningu, a zobaczysz tu rekord i wykres.
     </p>
   );
 

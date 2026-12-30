@@ -139,8 +139,34 @@ it("an error can be tried again", async () => {
 it("the log names a deleted account", async () => {
   render(<Tools />);
   fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Administratorzy" }));
   await waitFor(() => expect(screen.getByText("Usunięty plan: FBW")).toBeTruthy());
   await waitFor(() => expect(screen.getByText("Usunięte konto")).toBeTruthy());
+});
+
+it("the journal says who did what and where; filters ask the server, older entries join the list", async () => {
+  const entry = (id: string, over: object) => ({ id, action: "set.add", client: "APP", details: { name: "Przysiad", weight: 62.5, repetitions: 8 }, at: "2026-12-29T10:00:00.000Z", userId: "a", userName: "Anna Kowalska", ...over });
+  const asked = () => calls().filter((c) => c?.startsWith("/activity")).map((c) => new URLSearchParams(c!.split("?")[1]));
+  const rest = api.getMockImplementation()!;
+  api.mockImplementation(async (url: string) => {
+    if (!url.includes("/activity")) return rest(url);
+    if (url.includes("after=")) return { entries: [entry("2", { action: "account.login", client: "PWA", details: null })], next: null };
+    return { entries: [entry("1", {})], next: "1" };
+  });
+  render(<Tools />);
+  fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+  fireEvent.click(await screen.findByRole("button", { name: /Anna Kowalska/ }));
+  expect(screen.getByText("62,5 kg × 8 powt.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pokaż starsze" }));
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Pokaż starsze" })).toBeNull());
+  // Both entries are one visit now, in both clients.
+  expect(screen.getByText(/Przez przeglądarkę i aplikację/)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
+  for (const name of ["Treningi", "Aplikacja", "7 dni"]) fireEvent.click(screen.getByRole("button", { name }));
+  fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+  expect(await screen.findByRole("button", { name: "Usuń filtr: Treningi" })).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Imię, nazwisko lub e-mail"), { target: { value: "Anna Kowalska" } });
+  await waitFor(() => expect(Object.fromEntries(asked().at(-1)!)).toMatchObject({ q: "Anna Kowalska", kind: "workout", client: "APP", from: expect.any(String) }));
 });
 
 const openAccount = async (person = anna) => {

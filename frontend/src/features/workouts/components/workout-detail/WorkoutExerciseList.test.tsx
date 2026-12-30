@@ -135,8 +135,15 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     expect(screen.queryByText(/Dodaj wszystkie/)).toBeNull();
   });
 
-  it("falls back to the hint without a plan", () => {
+  it("without a plan it suggests the first exercise; a plan with exercises left goes first (ADR 141)", () => {
+    const { rerender } = render(<WorkoutExerciseList {...base} items={[]} firstExercise={<p>Od czego zaczynasz?</p>} />);
+    expect(screen.getByText("Od czego zaczynasz?")).toBeTruthy();
+    rerender(<WorkoutExerciseList {...base} items={[]} firstExercise={<p>Od czego zaczynasz?</p>} planRemaining={{ count: 2, planName: "Push" } as never} />);
+    expect(screen.queryByText("Od czego zaczynasz?")).toBeNull();
+  });
+
+  it("a finished workout without exercises has no hint to add one", () => {
     render(<WorkoutExerciseList {...base} items={[]} />);
-    expect(screen.getByText("Dotknij „Dodaj ćwiczenie” na dole ekranu")).toBeTruthy();
+    expect(screen.queryByText("Od czego zaczynasz?")).toBeNull();
   });
 });

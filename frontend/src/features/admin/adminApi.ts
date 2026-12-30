@@ -38,6 +38,27 @@ export interface AdminLogEntry {
   subjectName: string | null;
 }
 
+/** One thing a person did in a client (ADR 140). */
+export interface Activity {
+  id: string;
+  action: string;
+  client: "PWA" | "APP";
+  details: { name?: string; weight?: number; repetitions?: number; durationSeconds?: number } | null;
+  at: string;
+  userId: string;
+  userName: string;
+}
+
+export interface ActivityFilter {
+  q?: string;
+  kind?: "visit" | "workout" | "plan" | "exercise" | "gym" | "account" | "other";
+  client?: Activity["client"];
+  /** ISO time. */
+  from?: string;
+  /** The last entry already shown. */
+  after?: string;
+}
+
 export type PhotoStage = "START" | "END";
 
 export interface AdminExercise extends Exercise {
@@ -79,5 +100,6 @@ export const adminApi = {
   mergeExercise: (id: string, intoId: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/merge`, "POST", { intoId }),
   savePhoto: (id: string, stage: PhotoStage, image: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "PUT", { image }),
   deletePhoto: (id: string, stage: PhotoStage) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "DELETE"),
+  activity: (filter: ActivityFilter) => apiRequest<{ entries: Activity[]; next: string | null }>(`${URL}/activity?${new URLSearchParams({ ...filter })}`, "GET"),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,
 };

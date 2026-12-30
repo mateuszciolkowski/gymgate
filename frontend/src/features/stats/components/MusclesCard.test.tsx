@@ -25,7 +25,9 @@ it("shows the parts of the last 7 days, then of 30 days (#239)", () => {
 it("says when the last 7 days are empty, and disappears after 30", () => {
   const { rerender } = render(<MusclesCard workouts={[done(20, "BICEPS")]} />);
   fireEvent.click(screen.getByRole("button", { name: "Partie mięśni" }));
-  expect(screen.getByText("Brak treningów w ostatnich 7 dniach.")).toBeTruthy();
+  expect(screen.getByText("W ostatnich 7 dniach bez treningu.")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Pokaż 30 dni" }));
+  expect(screen.queryByText("W ostatnich 7 dniach bez treningu.")).toBeNull();
   rerender(<MusclesCard workouts={[done(40, "BICEPS")]} />);
   expect(screen.queryByText("Partie mięśni")).toBeNull();
 });

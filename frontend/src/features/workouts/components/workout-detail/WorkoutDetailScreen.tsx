@@ -8,6 +8,7 @@ import { WorkoutTopBar } from "./WorkoutTopBar";
 import { PlanBanner } from "./PlanBanner";
 import { WorkoutOverview } from "./WorkoutOverview";
 import { WorkoutActionBar } from "./WorkoutActionBar";
+import { FirstExercise } from "./FirstExercise";
 import { WorkoutExerciseList } from "./WorkoutExerciseList";
 import { WorkoutExerciseSteps, WorkoutExerciseTabs } from "./WorkoutExerciseTabs";
 import { WorkoutEditModal } from "./WorkoutEditModal";
@@ -464,6 +465,7 @@ export function WorkoutDetailScreen({
           onPlannedSetsDone={handlePlannedSetsDone}
           planItems={activePlan?.items}
           planRemaining={activePlan ? { count: remainingFromPlanCount, nextName: nextFromPlan?.exercise.name } : undefined}
+          firstExercise={isCompleted ? undefined : <FirstExercise lastSets={latestSetsByExerciseId} onAdd={(id) => void startPlanOnce(() => handleAddFromPlan(id))} onOpenAll={() => setIsExerciseModalOpen(true)} />}
           onAddNextFromPlan={() => nextFromPlan && void startPlanOnce(() => handleAddFromPlan(nextFromPlan.exerciseId))}
           onAddAllFromPlan={() => void startPlanOnce(handleAddAllFromPlan)}
           planBanner={bannerKey !== null && nextFromPlan ? { after: bannerKey, node: planBanner(true) } : undefined}

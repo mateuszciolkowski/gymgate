@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, EmptyState, ScreenHeader } from "@/components/ui";
+import { Button, ScreenHeader } from "@/components/ui";
 import { StatsProgressChart } from "@/features/stats/components/StatsProgressChart";
 import { UndoToast } from "@/features/workouts/components/workout-detail/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/components/workout-detail/useUndoableSetDelete";
@@ -7,6 +7,7 @@ import { weightOn } from "@/utils/bodyWeight";
 import { formatNumber } from "@/utils/numberFormat";
 import { useBodyWeight } from "../useBodyWeight";
 import { BodyWeightDialog } from "./BodyWeightDialog";
+import { FirstWeight } from "./FirstWeight";
 
 const dayLabel = (date: string) => `${date.slice(8, 10)}.${date.slice(5, 7)}.${date.slice(0, 4)}`;
 
@@ -29,10 +30,7 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Waga" onBack={onBack} />
       {log.length === 0 ? (
-        <div className="gg-empty rounded-2xl p-6 text-center" style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}>
-          <EmptyState title="Nie masz jeszcze wpisów wagi." />
-          <div className="mt-4">{addButton}</div>
-        </div>
+        <FirstWeight onSave={(kg) => save({ date: today, kg })} />
       ) : (
         <div className="flex flex-col gap-4">
           {latest?.stale && (

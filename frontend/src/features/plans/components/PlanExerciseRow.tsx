@@ -4,13 +4,15 @@ import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePho
 import type { Exercise } from "@/types";
 
 /** An exercise of a plan's day: photo, name and a line under it; the same on Plany and in the survey (ADR 117). */
-export function PlanExerciseRow({ exercise, name, sub, first, mark, children }: {
+export function PlanExerciseRow({ exercise, name, sub, first, mark, action, children }: {
   exercise: Pick<Exercise, "name" | "photos"> | undefined;
   name: string;
   sub: string;
   first: boolean;
   /** Beside the name, e.g. of a superset. */
   mark?: ReactNode;
+  /** At the end of the row. */
+  action?: ReactNode;
   children?: ReactNode;
 }) {
   return (
@@ -22,7 +24,7 @@ export function PlanExerciseRow({ exercise, name, sub, first, mark, children }: 
           <DumbbellIcon className="w-5 h-5" />
         </span>
       )}
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <div className="text-[15px] leading-5 font-bold" style={{ color: "var(--gg-text)" }}>
           {name}
           {mark}
@@ -30,6 +32,7 @@ export function PlanExerciseRow({ exercise, name, sub, first, mark, children }: 
         <div className="text-[13px] leading-[18px]" style={{ color: "var(--gg-text-sub)" }}>{sub}</div>
         {children}
       </div>
+      {action}
     </li>
   );
 }

@@ -1,6 +1,5 @@
 import { memo, useMemo } from "react";
 import { useKeptState } from "@/hooks/useKeptState";
-import { EmptyState } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
 import type { Workout } from "@/types";
@@ -11,9 +10,12 @@ import { exercisesWord, setsWord, workoutsWord } from "@/utils/plural";
 import { goalHistory } from "@/utils/progressionStore";
 import { recordsLine, workoutRecords, type WorkoutRecord } from "@/utils/workoutSummary";
 import { EMPTY_HISTORY_FILTER, filterChips, filterHistory, historyMonths, historyOptions, type HistoryMonth } from "@/utils/historyFilter";
+import { FirstWeekCard } from "./FirstWeekCard";
 import { HistoryFilters } from "./HistoryFilters";
 
 interface TrainingsScreenProps {
+  /** Opens the new-workout window. */
+  onNewWorkout: () => void;
   /** The workout open beside the list on a computer (ADR 095). */
   selectedId?: string | null;
   onSelectWorkout: (workoutId: string) => void;
@@ -153,6 +155,7 @@ export function DraftWorkoutCard({ workout, onClick, compact = false }: { workou
 
 export const TrainingsScreen = memo(function TrainingsScreen({
   onSelectWorkout,
+  onNewWorkout,
   selectedId,
 }: TrainingsScreenProps) {
   const { workouts, plans, isLoading: loading } = useData();
@@ -242,20 +245,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
             </button>
           </div>
         ) : completedWorkouts.length === 0 ? (
-          <div
-            className="gg-empty rounded-2xl p-8 text-center"
-            style={{ background: "var(--gg-surface)", border: "1px dashed var(--gg-border-med)" }}
-          >
-            <EmptyState
-              title="Brak ukończonych treningów"
-              description="Rozpocznij swój pierwszy trening przyciskiem „Trenuj” na dole."
-              icon={
-                <svg className="gg-icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--gg-text-muted)" }}>
-                  <path d="M6 5v14M18 5v14M2 9h4M18 9h4M2 15h4M18 15h4M6 12h12"/>
-                </svg>
-              }
-            />
-          </div>
+          <FirstWeekCard onStart={draftWorkouts.length > 0 ? undefined : onNewWorkout} />
         ) : (
           <div className="flex flex-col gap-6">
             {months.map((m, i) => (
