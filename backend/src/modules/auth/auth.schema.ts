@@ -73,6 +73,30 @@ export const bodyWeight = z.object({
 });
 /** One exercise the user measures in time (true) or in repetitions (false) (ADR 128). */
 export const exerciseTimed = z.object({ exerciseId: z.string().uuid(), timed: z.boolean() });
+const repCount = z.number().int().min(1).max(50);
+const repRange = z.object({ repMin: repCount, repMax: repCount }).refine((r) => r.repMax >= r.repMin, "Zakres powtórzeń jest odwrócony");
+const setCount = z.number().int().min(1).max(10);
+const perExercise = <T extends z.ZodTypeAny>(value: T) =>
+  z.record(z.string().min(1).max(64), value).refine((map) => Object.keys(map).length <= 2000, "Za dużo ćwiczeń");
+/** Changed settings of the weight hints (ADR 149); null (or `muted: false`) takes an exercise's own choice away. */
+export const hintSettings = z
+  .object({
+    enabled: z.boolean(),
+    repMin: repCount,
+    repMax: repCount,
+    extraSets: z.boolean(),
+    addWeight: z.boolean(),
+    addReps: z.boolean(),
+    lighter: z.boolean(),
+    pace: z.enum(["sure", "often"]),
+    commonRange: repRange.nullable(),
+    defaultSets: setCount,
+    useBodyWeight: z.boolean(),
+    ranges: perExercise(repRange.nullable()),
+    sets: perExercise(setCount.nullable()),
+    muted: perExercise(z.boolean()),
+  })
+  .partial();
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
@@ -82,6 +106,7 @@ export const updateProfileSchema = z.object({
     weeklyGoals: weeklyGoals.optional(),
     bodyWeight: bodyWeight.optional(),
     exerciseTimed: exerciseTimed.optional(),
+    hintSettings: hintSettings.optional(),
     // ADR 067: the active plan (programId of a plan with days, or a plan id); null clears it.
     activePlanKey: z.string().min(1).max(64).nullable().optional(),
   }),

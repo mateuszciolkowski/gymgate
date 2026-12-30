@@ -64,6 +64,7 @@ export const findUserExport = (id: string) => {
       weeklyGoals: true,
       bodyWeights: true,
       timedExercises: true,
+      hintSettings: true,
       gyms: true,
       gymMachines: true,
       gymPhotos: { select: { exerciseId: true, gymId: true, image: true, updatedAt: true } },
@@ -99,3 +100,9 @@ export const findTimedExercises = async (id: string) =>
 
 export const updateTimedExercises = (id: string, timedExercises: Prisma.InputJsonValue) =>
   db().user.update({ where: { id }, data: { timedExercises } });
+
+export const findHintSettings = async (id: string) =>
+  (await db().user.findUnique({ where: { id }, select: { hintSettings: true } }))?.hintSettings ?? null;
+
+export const updateHintSettings = (id: string, hintSettings: Prisma.InputJsonObject) =>
+  db().user.update({ where: { id }, data: { hintSettings } });

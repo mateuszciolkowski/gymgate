@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { loadProgressionSettings, saveProgressionSettings, waitingHints } from "@/utils/progressionStore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import React from "react";
@@ -414,5 +415,57 @@ describe("AuthContext body weight (ADR 038)", () => {
       await expect(result.current.saveExerciseTimed("bench", true)).rejects.toThrow();
     });
     expect(result.current.user?.timedExercises).toEqual({ plank: true });
+  });
+
+  describe("hint settings of the account (#592)", () => {
+    const account = (hintSettings: unknown) => response(200, JSON.stringify({ success: true, data: { ...withLog, hintSettings } }));
+    const change = (next: object) => saveProgressionSettings({ ...loadProgressionSettings(), ...next });
+
+    it("the account's settings replace the ones kept in this browser", async () => {
+      seedLog();
+      localStorage.setItem("progression", JSON.stringify({ enabled: false }));
+      stubFetch(async () => account({ enabled: true, muted: { bench: true } }));
+      await renderAuth();
+      await waitFor(() => expect(loadProgressionSettings()).toMatchObject({ enabled: true, muted: ["bench"] }));
+    });
+
+    it("an account without any takes this browser's; a change waits for the connection", async () => {
+      seedLog();
+      localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+      const patches: unknown[] = [];
+      let stored: object | null = null;
+      let down = false;
+      stubFetch(async (_url, init) => {
+        if (init?.method === "PATCH") {
+          if (down) throw new TypeError("Failed to fetch");
+          const { hintSettings } = JSON.parse(String(init.body));
+          patches.push(hintSettings);
+          stored = { ...stored, ...hintSettings };
+        }
+        return account(stored);
+      });
+      await renderAuth();
+      await waitFor(() => expect(patches).toEqual([{ enabled: true }]));
+      await waitFor(() => expect(waitingHints()).toBeNull());
+
+      down = true;
+      await act(async () => change({ pace: "often" }));
+      expect(waitingHints()).toEqual({ pace: "often" });
+      expect(loadProgressionSettings()).toMatchObject({ enabled: true, pace: "often" });
+      down = false;
+      await act(async () => void window.dispatchEvent(new Event("online")));
+      await waitFor(() => expect(patches).toEqual([{ enabled: true }, { pace: "often" }]));
+      await waitFor(() => expect(waitingHints()).toBeNull());
+    });
+
+    it("another account in this browser does not get them", async () => {
+      seedLog();
+      localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+      localStorage.setItem("progression:owner", "someone-else");
+      stubFetch(async () => account(null));
+      await renderAuth();
+      await waitFor(() => expect(loadProgressionSettings().enabled).toBe(false));
+      expect(waitingHints()).toBeNull();
+    });
   });
 });

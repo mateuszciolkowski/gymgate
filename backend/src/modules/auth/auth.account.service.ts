@@ -11,6 +11,7 @@ import { ACCESS_TTL_SECONDS } from "./auth.mobile.service.js";
 import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
 import { saveTimedExercise } from "../user/timedExercises.js";
+import { saveHintSettings } from "../user/hintSettings.js";
 import { runInUserTx } from "../../config/txContext.js";
 import type { ChangePasswordDto, UpdateProfileDto } from "./auth.schema.js";
 
@@ -162,6 +163,7 @@ export const updateProfile = async (userId: string, data: UpdateProfileDto) => {
   if (data.weeklyGoals !== undefined) await runInUserTx(userId, () => saveWeeklyGoals(userId, data.weeklyGoals!));
   if (data.bodyWeight !== undefined) await runInUserTx(userId, () => saveBodyWeight(userId, data.bodyWeight!));
   if (data.exerciseTimed !== undefined) await runInUserTx(userId, () => saveTimedExercise(userId, data.exerciseTimed!));
+  if (data.hintSettings !== undefined) await runInUserTx(userId, () => saveHintSettings(userId, data.hintSettings!));
   return withoutPassword(
     await userRepo.updateUser(userId, {
       ...(data.firstName !== undefined && { firstName: data.firstName }),

@@ -7,7 +7,8 @@ import { API_BASE } from "@/config/api";
 import { localStore } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, IS_COACH_KEY, isSessionRejected } from "@/utils/auth";
-import { clearDeviceGoals, deviceGoals } from "@/utils/progressionStore";
+import { adoptAccountHints, clearDeviceGoals, deviceGoals, hintsSent, setHintListener, waitingHints } from "@/utils/progressionStore";
+import type { HintChange } from "@/utils/hintSettings";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
 import { applyBodyWeight, parseBodyWeights, type BodyWeight } from "@/utils/bodyWeight";
 import { serverErrorText } from "@/utils/serverMessages";
@@ -35,6 +36,8 @@ interface User {
   activePlanKey?: string | null;
   /** How this person measures an exercise (ADR 128): true = time, false = repetitions; absent on an older server. */
   timedExercises?: Record<string, boolean> | null;
+  /** Settings of the weight hints (ADR 149), only what was changed; null = none, absent on an older server. */
+  hintSettings?: HintChange | null;
 }
 
 interface AuthContextType {
@@ -339,6 +342,46 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw error;
     }
   };
+
+  // Hint settings (ADR 149): the device's copy follows the account, and changes made here wait until the account has them.
+  const userId = user?.id;
+  const accountHints = user?.hintSettings;
+  useEffect(() => {
+    // An admin looking at a person changes neither that person's settings nor their own.
+    if (!userId || viewedUserId || accountHints === undefined) return;
+    adoptAccountHints(userId, accountHints);
+    let sending = false;
+    let stopped = false;
+    const send = async () => {
+      const waiting = waitingHints();
+      if (!waiting || sending || stopped || !navigator.onLine) return;
+      sending = true;
+      try {
+        const fresh = await accountRequest<User>("/me", "PATCH", { hintSettings: waiting });
+        // Logged out meanwhile: a late answer must not bring the user back.
+        if (localStorage.getItem(TOKEN_KEY)) {
+          hintsSent(waiting);
+          localStorage.setItem(USER_KEY, JSON.stringify(fresh));
+          setUser(fresh);
+        }
+      } catch (error) {
+        console.warn("[Auth] Hint settings wait for the next try:", error);
+        return;
+      } finally {
+        sending = false;
+      }
+      void send(); // a change made while this one was on its way
+    };
+    const retry = () => void send();
+    setHintListener(retry);
+    window.addEventListener("online", retry);
+    retry();
+    return () => {
+      stopped = true;
+      setHintListener(null);
+      window.removeEventListener("online", retry);
+    };
+  }, [userId, accountHints]);
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
     setToken(await requestPasswordChange(currentPassword, newPassword));

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { Equipment, MuscleGroup } from "@prisma/client";
-import { bodyWeight, exerciseTimed, weeklyGoals } from "../auth/auth.schema.js";
+import { bodyWeight, exerciseTimed, hintSettings, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema, planAudienceSchema, planDayFields, supersetGroupsSchema } from "../plan/plan.schema.js";
 import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
@@ -179,6 +179,7 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("profile.setActivePlan", { id, planKey: z.string().min(1).max(64).nullable() }),
   op("profile.setBodyWeight", { id, ...bodyWeight.shape }),
   op("profile.setExerciseTimed", { id, ...exerciseTimed.shape }),
+  op("profile.setHintSettings", { id, hintSettings }),
 ]).refine((o) => (o.type !== "set.add" && o.type !== "set.update") || repsOrTime(o), REPS_OR_TIME);
 
 export type Operation = z.infer<typeof operationSchema>;

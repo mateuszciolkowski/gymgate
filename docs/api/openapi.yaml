@@ -91,6 +91,26 @@ components:
           nullable: true
           description: "Wybór użytkownika: id ćwiczenia -> true (czas) albo false (powtórzenia) (ADR 128); null = nigdy nie zmieniono"
           additionalProperties: { type: boolean }
+        hintSettings: { allOf: [{ $ref: "#/components/schemas/HintSettings" }], nullable: true }
+
+    HintSettings:
+      type: object
+      description: "Ustawienia podpowiedzi ciężaru, tylko zmienione (ADR 149). W zapisie null (albo muted: false) usuwa wybór ćwiczenia; serwer scala po ćwiczeniach"
+      properties:
+        enabled: { type: boolean }
+        repMin: { type: integer, minimum: 1, maximum: 50 }
+        repMax: { type: integer, minimum: 1, maximum: 50 }
+        extraSets: { type: boolean }
+        addWeight: { type: boolean }
+        addReps: { type: boolean }
+        lighter: { type: boolean }
+        pace: { type: string, enum: [sure, often] }
+        commonRange: { type: object, nullable: true, properties: { repMin: { type: integer }, repMax: { type: integer } } }
+        defaultSets: { type: integer, minimum: 1, maximum: 10 }
+        useBodyWeight: { type: boolean }
+        ranges: { type: object, additionalProperties: { type: object, nullable: true, properties: { repMin: { type: integer }, repMax: { type: integer } } } }
+        sets: { type: object, additionalProperties: { type: integer, minimum: 1, maximum: 10, nullable: true } }
+        muted: { type: object, additionalProperties: { type: boolean } }
 
     BodyWeightEntry:
       type: object
@@ -362,7 +382,7 @@ components:
         `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128), `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
-        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
+        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
       properties:
@@ -392,7 +412,7 @@ components:
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, activePlanKey" }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, activePlanKey" }
 
     SyncPullResponse:
       type: object
@@ -537,6 +557,7 @@ paths:
                 weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
                 bodyWeight: { $ref: "#/components/schemas/BodyWeightChange" }
                 exerciseTimed: { type: object, required: [exerciseId, timed], description: "Pomiar jednego ćwiczenia: czas albo powtórzenia; serwer scala (ADR 128)", properties: { exerciseId: { type: string, format: uuid }, timed: { type: boolean } } }
+                hintSettings: { $ref: "#/components/schemas/HintSettings" }
       responses:
         "200": { description: Zaktualizowany użytkownik }
         "404": { description: Nie znaleziono siłowni }

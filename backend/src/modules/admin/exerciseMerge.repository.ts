@@ -15,7 +15,7 @@ export const findUserIds = async (id: string): Promise<string[]> => {
       UNION SELECT "userId" FROM "exercise_pending_notes" WHERE "exerciseId" = ${id}
       UNION SELECT "userId" FROM "exercise_gym_photos" WHERE "exerciseId" = ${id}
       UNION SELECT p."creatorUserId" FROM "workout_plan_items" i JOIN "workout_plans" p ON p."id" = i."planId" WHERE i."exerciseId" = ${id} OR ${id} = ANY(i."alternativeExerciseIds")
-      UNION SELECT "id" FROM "users" WHERE "timedExercises" ? ${id}
+      UNION SELECT "id" FROM "users" WHERE "timedExercises" ? ${id} OR strpos("hintSettings"::text, ${id}) > 0
       UNION SELECT "creatorUserId" FROM "exercises" WHERE "id" = ${id}
     )`;
   return rows.map((r) => r.id);
@@ -60,6 +60,16 @@ export const moveTimed = async (fromId: string, intoId: string) => {
   await db().$executeRaw`
     UPDATE "users" SET "timedExercises" = jsonb_build_object(${intoId}::text, "timedExercises" -> ${fromId}::text) || ("timedExercises" - ${fromId}::text)
     WHERE "timedExercises" ? ${fromId}`;
+};
+
+/** Own hint settings of the exercise (ADR 149); what they chose for the right exercise wins. */
+export const moveHints = async (fromId: string, intoId: string) => {
+  for (const key of ["ranges", "sets", "muted"]) {
+    await db().$executeRaw`
+      UPDATE "users" SET "hintSettings" = jsonb_set("hintSettings", ARRAY[${key}::text],
+        jsonb_build_object(${intoId}::text, "hintSettings" -> ${key}::text -> ${fromId}::text) || (("hintSettings" -> ${key}::text) - ${fromId}::text))
+      WHERE "hintSettings" -> ${key}::text ? ${fromId}`;
+  }
 };
 
 /** Items of every plan that names the exercise, also as an alternative. */
