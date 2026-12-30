@@ -59,7 +59,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
   if (step < 0) {
     content = (
       <View>
-        <Invite photo={available ? "hip" : undefined} title={available ? "Znajdźmy plan dla Ciebie" : "Zacznij od treningu bez planu"} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
+        <Invite photo={available ? "hip" : undefined} title={available ? "Znajdźmy plan dla Ciebie" : "Zacznij bez planu"} text={available ? "Odpowiedz na 7 krótkich pytań. Plan zawsze możesz zmienić." : "Gotowe plany pobiorą się po połączeniu z internetem."}>
           {available ? (
             <View style={styles.invite}>
               <View {...tourTarget("plan")}>
@@ -78,7 +78,7 @@ export function PlanMatchCard({ plans, onChoose, onOpenPlans, onEmptyWorkout, on
           )}
         </Invite>
         {onDismiss ? (
-          <View style={styles.dismiss}>
+          <View style={[styles.dismiss, !available && styles.dismissCorner]}>
             <IconButton label="Nie proponuj planu" size={32} testID="plan-match-dismiss" style={{ borderRadius: 16, backgroundColor: c.surface }} onPress={onDismiss}>
               <Icon name="close" size={15} color={c.text} />
             </IconButton>
@@ -196,6 +196,8 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   week: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 21, marginTop: 4 },
   invite: { gap: 4 },
+  /** Without the photo it would cover the text. */
+  dismissCorner: { top: -8, right: -8 },
   dismiss: { position: "absolute", top: 8, right: 8 },
   links: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 8 },
   nav: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", gap: 8 },

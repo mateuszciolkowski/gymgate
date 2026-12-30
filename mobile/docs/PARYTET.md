@@ -1052,3 +1052,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EO. Krótsze menu ćwiczenia (D-200)
 
 - [~] EO1 Rzadkie akcje pod „Więcej”, strzałka wraca, jedna rzadka stoi od razu w menu: `WorkoutItemHeader.test.tsx` (PWA), `WorkoutItemCard.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## EP. Start z kafelkami (D-201)
+
+- [~] EP1 Pod dzisiejszym treningiem kafelki: inny dzień planu, podpowiedź, ciekawostka, waga, wiedza, po treningu „Zobacz trening” (zmienia CV1, DW1): `HomeScreen.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] EP2 Artykuł jako pasek tylko poza treningiem, nowy najwyżej raz na tydzień (zmienia DW2): `articles.json` (`timeToRead`, `start`), `HomeScreen.test.tsx` (oba)

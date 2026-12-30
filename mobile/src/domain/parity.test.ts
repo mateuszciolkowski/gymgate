@@ -5,7 +5,7 @@
 import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
-import { ARTICLES, nextArticle } from "./articles";
+import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
@@ -355,6 +355,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("articles");
     expect(ARTICLES).toEqual(f.articles);
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
+    for (const c of f.timeToRead) expect([c.name, timeToRead(c.workouts, c.weekDays, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
+    for (const c of f.start) expect([c.name, startArticle((id) => c.read.includes(id), parseShownArticle(c.shown), c.today)?.id ?? null]).toEqual([c.name, c.expected]);
   });
   it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");

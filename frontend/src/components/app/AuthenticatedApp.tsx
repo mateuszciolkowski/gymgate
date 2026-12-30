@@ -752,6 +752,7 @@ export function AuthenticatedApp({
             onOpenPlans={() => changeTab("plans")}
             onOpenArticle={(id) => openArticle(id, "home")}
             onOpenKnowledge={() => setScreen("knowledge")}
+            onOpenExercises={() => changeTab("exercises")}
             coachNews={<PlanChangedCard {...coachNews} />}
           />
         );
