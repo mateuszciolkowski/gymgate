@@ -1013,3 +1013,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] EF2 Dzień planu ze zdjęciami ćwiczeń, pozostałe dni z liczbą ćwiczeń i ostatnią datą; X zamiast „Pomiń” (zmienia DW3): `HomeScreen.test.tsx`, `PlanMatchCard.test.tsx` (oba)
 - [~] EF3 Historia i Statystyki przed pierwszym treningiem, pierwsza waga, pierwszy plan: `TrainingsScreen.test.tsx`, `StatsScreen.test.tsx`, `bodyWeight.test.tsx` (PWA), `stats.test.tsx`, `bodyWeight.test.tsx`, `plans.test.tsx` (apka)
 - [~] EF4 Pusty trening bez planu podpowiada ćwiczenia: `FirstExercise.test.tsx` (PWA), `WorkoutItemCard.test.tsx` (apka)
+
+## EG. Karta o polityce prywatności (ADR 142, D-190)
+
+- [~] EG1 Karta na Starcie aż do „Rozumiem”, z linkiem do polityki: `HomeScreen.test.tsx` (oba)
