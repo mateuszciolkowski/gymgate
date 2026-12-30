@@ -1044,3 +1044,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EM. Łączenie wpisanych nazw siłowni (D-197)
 
 - [~] EM1 „Połącz siłownie” tylko przy ręcznie wpisanych nazwach, łączy wszystkie treningi danej nazwy: `typedGyms.json`, `TypedGymsRow.test.tsx` (PWA), `typedGymsRow.test.tsx` (apka); apka na urządzeniu niesprawdzona
+
+## EN. Ustawienia podpowiedzi na koncie (D-198)
+
+- [~] EN1 Zmiana w jednym kliencie trafia do drugiego, bez internetu czeka: `hintSettings.json`, `AuthContext.test.tsx` (PWA), `syncHints.test.ts` (apka); apka na urządzeniu niesprawdzona

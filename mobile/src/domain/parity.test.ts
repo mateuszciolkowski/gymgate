@@ -78,6 +78,7 @@ import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { noticeText } from "./coachNotice";
 import { planChanges } from "./planChanges";
 import { DEFAULT_PROGRESSION } from "./progression";
+import { hintChange, hintSettingsOf } from "./hintSettings";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -444,6 +445,12 @@ describe("shared parity fixtures", () => {
   it("progressTip", () => {
     for (const c of fixture("progressTip").cases) expect([c.name, progressTip(c.input)]).toEqual([c.name, c.expected]);
     for (const c of fixture("progressTip").newMachine) expect([c.name, newMachineTip(c.input)]).toEqual([c.name, c.expected]);
+  });
+
+  it("hintSettings", () => {
+    const f = fixture("hintSettings");
+    for (const c of f.changes) expect([c.name, hintChange({ ...DEFAULT_PROGRESSION, ...c.before }, { ...DEFAULT_PROGRESSION, ...c.after })]).toEqual([c.name, c.change]);
+    for (const c of f.settings) expect([c.name, hintSettingsOf(c.account, c.waiting)]).toEqual([c.name, { ...DEFAULT_PROGRESSION, ...c.expected }]);
   });
 
   it("progression", () => {

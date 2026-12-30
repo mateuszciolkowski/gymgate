@@ -1,19 +1,64 @@
 import { parseTourSeen, tourStorageKey, type TourMark } from "./tour";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
+import { hintChange, hintSettingsOf, joinHintChanges, type HintChange } from "./hintSettings";
+import { DEFAULT_PROGRESSION, parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
 import { parseRestSound, REST_SOUND_STORAGE_KEY } from "./restSound";
 import { parseRestEnabled, parseRestSeconds, REST_SECONDS_STORAGE_KEY, REST_TIMER_STORAGE_KEY, REST_VIBRATION_STORAGE_KEY } from "./restTimer";
 import { parseWeightTracking, WEIGHT_TRACKING_STORAGE_KEY } from "./bodyWeight";
 
-/** Progression settings live on the device, like the theme (ADR 011). */
+/**
+ * Hint settings: this device's copy is what the screens read, the account's is the shared one (ADR 149). A change is
+ * used at once and waits under WAITING_KEY until it reached the account.
+ */
+const WAITING_KEY = "progression:waiting";
+/** Whose settings this device holds, so another account on it never gets them. */
+const OWNER_KEY = "progression:owner";
+let onHintChange: (() => void) | null = null;
+
 export function loadProgressionSettings(): ProgressionSettings {
   return parseProgressionSettings(localStorage.getItem(PROGRESSION_STORAGE_KEY));
 }
 
+export function waitingHints(): HintChange | null {
+  const raw = localStorage.getItem(WAITING_KEY);
+  return raw ? (JSON.parse(raw) as HintChange) : null;
+}
+
+const keepWaiting = (change: HintChange | null) => localStorage.setItem(WAITING_KEY, change ? JSON.stringify(change) : "");
+
 export function saveProgressionSettings(settings: ProgressionSettings): void {
+  const change = hintChange(loadProgressionSettings(), settings);
   localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(settings));
+  if (!change) return;
+  keepWaiting(joinHintChanges(waitingHints(), change));
+  onHintChange?.();
+}
+
+/** Who sends the waiting changes to the account; called after every change. */
+export function setHintListener(listener: (() => void) | null): void {
+  onHintChange = listener;
+}
+
+/** After `sent` reached the account; a change made meanwhile keeps waiting. */
+export function hintsSent(sent: HintChange): void {
+  if (JSON.stringify(waitingHints()) === JSON.stringify(sent)) keepWaiting(null);
+}
+
+/** Whether this device's settings already belong to the account. */
+export const ownsHints = (userId: string): boolean => localStorage.getItem(OWNER_KEY) === userId;
+
+/** Takes the account's settings over; an account without any gets this device's. */
+export function adoptAccountHints(userId: string, account: HintChange | null): void {
+  const owner = localStorage.getItem(OWNER_KEY);
+  if (owner && owner !== userId) {
+    keepWaiting(null);
+    localStorage.setItem(PROGRESSION_STORAGE_KEY, "");
+  }
+  if (account) localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(hintSettingsOf(account, waitingHints())));
+  else keepWaiting(hintChange(DEFAULT_PROGRESSION, loadProgressionSettings()));
+  localStorage.setItem(OWNER_KEY, userId);
 }
 
 /** Sets or clears (null) one exercise's own rep range (#137). */

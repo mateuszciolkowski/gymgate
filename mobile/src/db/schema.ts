@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import type { BodyWeight } from "../domain/bodyWeight";
 import type { PlanAudience, WorkoutPlan } from "../domain/types/workout";
+import type { HintChange } from "../domain/hintSettings";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
 // Timestamps are ISO-8601 UTC strings with milliseconds (what the server sends), so text order == time order.
@@ -193,6 +194,8 @@ export const profile = sqliteTable("profile", {
   activePlanKey: text("active_plan_key"),
   /** Own choice per exercise (ADR 128): true = time, false = repetitions; null = none. */
   timedExercises: text("timed_exercises", { mode: "json" }).$type<Record<string, boolean>>(),
+  /** Settings of the weight hints (ADR 149), only what the person changed; null = never. */
+  hintSettings: text("hint_settings", { mode: "json" }).$type<HintChange>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

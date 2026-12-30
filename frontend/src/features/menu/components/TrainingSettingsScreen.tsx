@@ -62,7 +62,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
   };
 
   const saveProgression = (change: Partial<typeof progression>) => {
-    const next = { ...progression, ...change };
+    const next = { ...loadProgressionSettings(), ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };

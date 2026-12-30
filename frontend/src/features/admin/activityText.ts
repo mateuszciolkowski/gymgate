@@ -47,6 +47,7 @@ const LABELS: Record<string, string> = {
   "profile.setActivePlan": "Aktywny plan",
   "profile.setBodyWeight": "Zapisana waga",
   "profile.setExerciseTimed": "Ćwiczenie na czas albo na powtórzenia",
+  "profile.setHintSettings": "Ustawienia podpowiedzi",
   "coach.invite": "Kod dla podopiecznego",
   "coach.accept": "Przyjęte zaproszenie trenera",
   "coach.end": "Koniec współpracy z trenerem",

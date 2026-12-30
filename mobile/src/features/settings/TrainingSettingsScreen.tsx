@@ -46,7 +46,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
   const hasLog = useBodyWeights().length > 0;
   const [weightTracking, setWeightTracking] = useState(() => loadWeightTracking(hasLog));
   const updateProgression = (change: Partial<typeof progression>) => {
-    const next = { ...progression, ...change };
+    const next = { ...loadProgressionSettings(), ...change };
     saveProgressionSettings(next);
     setProgression(next);
   };
@@ -158,7 +158,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
           initial={progression}
           onClose={() => setProgressionOpen(false)}
           onSave={(next) => {
-            const merged = { ...progression, ...next };
+            const merged = { ...loadProgressionSettings(), ...next };
             saveProgressionSettings(merged);
             setProgression(merged);
             setProgressionOpen(false);

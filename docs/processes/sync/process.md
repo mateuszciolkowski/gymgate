@@ -139,6 +139,7 @@ changes only the fields it carries. And
 the weekly goals, merged into the stored ones by week under the user-row lock (ADR 026);
 `profile.setBodyWeight` sets or removes one day of the body weight log, merged the same way (ADR 038);
 `profile.setExerciseTimed` keeps whether the user measures one exercise in time or in repetitions, merged by exercise (ADR 128);
+`profile.setHintSettings` changes the settings of the weight hints: only the changed ones are sent, merged exercise by exercise (ADR 149);
 `profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067); a plan that no longer exists answers `superseded`.
 
 ### Change log (triggers)
@@ -351,6 +352,7 @@ zmienia tylko pola, które niesie. A
 cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytkownika (ADR 026);
 `profile.setBodyWeight` ustawia albo usuwa jeden dzień dziennika wagi ciała, scalany tak samo (ADR 038);
 `profile.setExerciseTimed` zapisuje, czy użytkownik mierzy jedno ćwiczenie czasem, czy powtórzeniami, scalane po ćwiczeniu (ADR 128);
+`profile.setHintSettings` zmienia ustawienia podpowiedzi ciężaru: idą tylko zmienione, scalane ćwiczenie po ćwiczeniu (ADR 149);
 `profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067); plan, którego już nie ma, daje `superseded`.
 
 ### Dziennik zmian (wyzwalacze)
