@@ -308,7 +308,10 @@ export function bestMatchingSetup(currentValue: number, referenceLevel: number, 
   return bestDiff <= MATCH_SHARE + EPS ? best : null;
 }
 
-/** The machine (and "same as usual") of the newest item of the exercise at this gym, any status, current workout excluded. */
+/**
+ * The machine (and "same as usual") of the newest item of the exercise at this gym, any status, current workout excluded.
+ * A machine named at another gym counts when that gym is a branch of the same chain (`isBranch`, ADR 163).
+ */
 export function lastSetupFor(
   workouts: WorkoutLike[],
   exerciseId: string,
@@ -316,14 +319,16 @@ export function lastSetupFor(
   excludeWorkoutId: string,
   machineGym: Record<string, string>,
   home: string | null,
+  isBranch: (gymId: string) => boolean = () => false,
 ): { gymMachineId: string | null; usualRatio: boolean } {
   const newestFirst = workouts.filter((w) => w.id !== excludeWorkoutId).sort((a, b) => time(b.workoutDate) - time(a.workoutDate));
   for (const w of newestFirst) {
     for (const i of w.items) {
       if (i.exerciseId !== exerciseId) continue;
       const machine = i.gymMachineId && machineGym[i.gymMachineId] ? i.gymMachineId : null;
-      const gym = machine ? machineGym[machine] : (w.gymId ?? home);
-      if (gym === gymKey) return { gymMachineId: machine, usualRatio: i.usualRatio === true };
+      const at = w.gymId ?? home;
+      const gym = machine ? machineGym[machine]! : at;
+      if (gym === gymKey || (at === gymKey && machine && isBranch(gym!))) return { gymMachineId: machine, usualRatio: i.usualRatio === true };
     }
   }
   return { gymMachineId: null, usualRatio: false };

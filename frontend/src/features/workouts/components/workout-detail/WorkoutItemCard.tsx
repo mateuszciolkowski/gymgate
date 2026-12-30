@@ -367,7 +367,7 @@ export const WorkoutItemCard = memo(
                     onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                   />
                 )}
-                {askChain && <ChainQuestion itemId={item.id} view={machine!} onDecide={decide} />}
+                {askChain && <ChainQuestion itemId={item.id} chain={machine!.chain!} onDecide={decide} />}
                 {showChoices && !draftSet && !askChain && (
                   <SetChoiceRow
                     setNumber={nextSetNumber}

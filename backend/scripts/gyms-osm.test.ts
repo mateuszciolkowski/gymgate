@@ -1,5 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { dedupe, isGym, toSeed, withAddress, type GymSeed } from "./gyms-osm.js";
+import { CHAINS, chainName, dedupe, isGym, toSeed, withAddress, withClubs, type ChainClub, type GymSeed } from "./gyms-osm.js";
 
 const seed = (over: Partial<GymSeed> = {}): GymSeed => ({ osmId: "node/1", name: "Zdrofit", street: null, city: null, latitude: 52.2, longitude: 21, ...over });
 
@@ -26,5 +27,35 @@ describe("gyms-osm", () => {
   it("fills only missing address parts", () => {
     expect(withAddress(seed({ city: "Łódź" }), { road: "Piotrkowska", house_number: "1", city: "Inne" })).toMatchObject({ street: "Piotrkowska 1", city: "Łódź" });
     expect(withAddress(seed(), { road: "16", municipality: "gmina Dobra" })).toMatchObject({ street: null, city: "Dobra" });
+  });
+  it.each([
+    ["Xtreme Fitness Gym", null, "Xtreme Fitness Gyms"],
+    ["XTreme Fitness Radomsko", "Radomsko", "Xtreme Fitness Gyms"],
+    ["Xtreme Fitness Gyms - Kielce", "Kielce", "Xtreme Fitness Gyms"],
+    ["Siłownia Just Gym", "Radom", "Just GYM"],
+    ["Well Fitness - Warszawa, Bemowo", "Warszawa", "Well Fitness Bemowo"],
+    ["Calypso Klub Fitness", "Łódź", "Calypso"],
+    ["Zdrofit Kraków Zakopiańska", "Kraków", "Zdrofit Zakopiańska"],
+    ["City Fitness", "Lublin", "City Fitness"],
+    ["Siłownia Gladiator", "Łódź", "Siłownia Gladiator"],
+  ])("writes a chain one way: %s", (name, city, expected) => {
+    expect(chainName(name, city)).toBe(expected);
+  });
+  it("puts the chain's own clubs over the map: same club, taken-over club, new club; others stay", () => {
+    const club = (over: Partial<ChainClub> = {}): ChainClub => ({ brand: "Zdrofit", place: null, street: "Długa 5", city: "Warszawa", latitude: 52.2, longitude: 21, url: "https://zdrofit.pl/kluby-fitness/warszawa-dluga/", ...over });
+    const rows = withClubs(
+      [seed({ latitude: 52.201 }), seed({ osmId: "node/2", name: "Fabryka Formy", latitude: 53 }), seed({ osmId: "node/3", name: "Inna", latitude: 54 })],
+      [club(), club({ place: "Arkadia", latitude: 53.0002 }), club({ latitude: 54 })],
+    );
+    expect(rows.map((g) => [g.osmId, g.name])).toEqual([
+      ["chain/zdrofit.pl/kluby-fitness/warszawa-dluga", "Zdrofit"],
+      ["node/1", "Zdrofit"],
+      ["node/2", "Zdrofit Arkadia"],
+      ["node/3", "Inna"],
+    ]);
+  });
+  it("the clients know every chain of the list as one (gymSearch.json)", () => {
+    const { chains } = JSON.parse(readFileSync(new URL("../../shared/parity/gymSearch.json", import.meta.url), "utf8")) as { chains: string[] };
+    expect(chains).toEqual(CHAINS.map(([name]) => name));
   });
 });

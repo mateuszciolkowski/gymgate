@@ -311,7 +311,7 @@ describe("machine UI in the workout (#304)", () => {
     const { ctx, db } = mockWorld;
     seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
     const real = addItem(ctx, createWorkout(ctx, {}).id, "00000000-0000-4000-8000-0000000000e1");
-    const branch = baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: "Just Gym, Piotrkowska 3" });
+    const branch = baseView({ setup: "g:b", canUsual: true, newSetup: true, hint: { kind: "unknown" }, referenceWeight: 40, chain: { from: "Just Gym, Piotrkowska 3", weight: 40, same: { gymMachineId: null, usualRatio: true } } });
     const asked = card({ ...noHistory, item: cableItem(real.id), machine: branch });
     const { unmount } = await renderThemed(<WorkoutItemCard {...asked} />);
     expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeOnTheScreen();

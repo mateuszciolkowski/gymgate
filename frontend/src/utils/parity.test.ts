@@ -268,6 +268,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.address) expect([c.name, gymAddress(c.gym)]).toEqual([c.name, c.expected]);
     expect(gymNamesById(f.names.gyms)).toEqual(f.names.expected);
     for (const [x, y, same] of f.sameChain) expect([x, y, sameChain(x ?? undefined, y ?? undefined)]).toEqual([x, y, same]);
+    for (const name of fixture("gymSearch").chains) expect([name, sameChain(`${name} Arkadia`, `${name} Mokotów`)]).toEqual([name, true]);
     const many = Array.from({ length: 40 }, (_, i) => ({ id: String(i), name: `Gym ${i}` }));
     expect(searchGyms(many, "gym", [])).toHaveLength(30);
   });
@@ -955,7 +956,7 @@ describe("machineRatio (#304)", () => {
   });
   it("reads the last setup at a gym", () => {
     const l = f.lastSetup;
-    for (const c of l.cases) expect([c.name, lastSetupFor(l.workouts, l.exerciseId, c.gymKey, c.excludeWorkoutId, l.machineGym, l.home)]).toEqual([c.name, c.expected]);
+    for (const c of l.cases) expect([c.name, lastSetupFor(l.workouts, l.exerciseId, c.gymKey, c.excludeWorkoutId, l.machineGym, l.home, (id: string) => (c.branches ?? []).includes(id))]).toEqual([c.name, c.expected]);
   });
 });
 
@@ -1021,11 +1022,11 @@ describe("machineSetups (#304)", () => {
     for (const [id, expected] of f.machineContext.currentSetupOf) expect([id, ctx.currentSetupOf(id)]).toEqual([id, expected]);
   });
   it("chain: another branch of the same chain (ADR 155)", () => {
-    const done = (id: string, gymId: string) => ({ id, status: "COMPLETED", gymId, workoutDate: `2026-06-0${id}T10:00:00.000Z`, items: [{ id: `i${id}`, exerciseId: "e", orderInWorkout: 1, exercise: { equipment: "MACHINE" }, sets: [{ setNumber: 1, weight: "40", repetitions: 8 }] }] });
+    const done = (id: string, gymId: string, gymMachineId: string | null = null) => ({ id, status: "COMPLETED", gymId, workoutDate: `2026-06-0${id}T10:00:00.000Z`, items: [{ id: `i${id}`, exerciseId: "e", orderInWorkout: 1, gymMachineId, exercise: { equipment: "MACHINE" }, sets: [{ setNumber: 1, weight: "40", repetitions: 8 }] }] });
     for (const c of f.chain.cases) {
       const workout = { id: "now", status: "DRAFT", gymId: c.at, workoutDate: "2026-06-09T10:00:00.000Z", items: [{ id: "i", exerciseId: "e", orderInWorkout: 1, usualRatio: c.usualRatio ?? false, exercise: { equipment: "MACHINE" }, sets: [] }] };
-      const workouts = [done("1", c.from), done("2", c.from), ...(c.alsoAt ? [done("3", c.alsoAt)] : [])];
-      const ctx = machineContext({ workout, workouts, machines: [], gymNames: gymNamesById(f.chain.gyms), defaultGymId: c.from, step: 2.5, now: workout.workoutDate } as never);
+      const workouts = [done("1", c.from, c.machine), done("2", c.from, c.machine), ...(c.home ?? []).map((n: string) => done(n, "c")), ...(c.alsoAt ? [done("3", c.alsoAt)] : [])];
+      const ctx = machineContext({ workout, workouts, machines: f.chain.machines, gymNames: gymNamesById(f.chain.gyms), defaultGymId: c.from, step: 2.5, now: workout.workoutDate } as never);
       expect([c.name, ctx.items.get("i")!.chain]).toEqual([c.name, c.expected]);
     }
   });
