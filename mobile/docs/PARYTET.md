@@ -1036,3 +1036,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## EK. Własne zdjęcie w menu ćwiczenia (D-195)
 
 - [~] EK1 „⋯” ma „Moje zdjęcie” tylko w treningu z siłownią, a okno zdjęć już go nie ma: `GymPhoto.test.tsx` (oba); apka na urządzeniu niesprawdzona
+
+## EL. Poprawka ciężaru na nowej maszynie (D-196)
+
+- [~] EL1 Po serii daleko od zakresu „Spróbuj” albo „Lżej” z nowym ciężarem: `progressTip.json`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona

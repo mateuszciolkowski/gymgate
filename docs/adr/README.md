@@ -153,6 +153,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 144 | [An Exercise of the Plan Is Skipped, and Its History Is One Tap Away](144-skip-and-history-in-the-exercise-menu.md) (adds to 023, 076) |
 | 145 | [Start Says Nothing About the Journal](145-no-journal-card-on-start.md) (partly supersedes 142) |
 | 146 | [The Exercise's Photo Is the Same Everywhere, the Own One Is in the Menu](146-own-photo-in-the-exercise-menu.md) (partly supersedes 105) |
+| 147 | [A Wrong Weight on a New Machine Is Corrected in the Next Set](147-a-wrong-weight-on-a-new-machine.md) (adds to 114) |
 
 Next free number: 133
 
@@ -316,5 +317,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 144 | [Ćwiczenie z planu się pomija, a jego historia jest o jedno dotknięcie](144-skip-and-history-in-the-exercise-menu.md) (uzupełnia 023, 076) |
 | 145 | [Start nie mówi o dzienniku](145-no-journal-card-on-start.md) (częściowo zastępuje 142) |
 | 146 | [Zdjęcie ćwiczenia jest wszędzie takie samo, własne jest w menu](146-own-photo-in-the-exercise-menu.md) (częściowo zastępuje 105) |
+| 147 | [Zły ciężar na nowej maszynie poprawiamy w następnej serii](147-a-wrong-weight-on-a-new-machine.md) (uzupełnia 114) |
 
 Następny wolny numer: 133

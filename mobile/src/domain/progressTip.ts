@@ -1,7 +1,7 @@
 import { formatNumber } from "./numberFormat";
 import { firstWorkingSet, suggestedSet, type LoggedSet, type ProgressionAdvice, type ProgressionRange } from "./progression";
 import type { ReadyValues } from "./readySet";
-import { fromKg, settableWeight, weightText, type WeightUnit } from "./weightUnit";
+import { adviceStep, fromKg, settableWeight, weightText, type WeightUnit } from "./weightUnit";
 
 /**
  * What the assistant adds to the choice of the next set (ADR 101): one plain line under "Seria 2 z 3" and the button next to "Powtórz".
@@ -106,4 +106,32 @@ export function progressTip({ advice, lastSession, progression, sets, last, sugg
   if (more && !missed) return { line: null, second: attempt };
   const left = limit - sets.length;
   return { line: done[now] ? (left === 1 ? "Jeszcze raz to samo" : `Jeszcze ${left} razy to samo`) : null, second: null };
+}
+
+/** Reps this far outside the range are a wrongly chosen weight, not a better or worse day. */
+const REPS_OVER = 3;
+const REPS_UNDER = 2;
+/** Above this many reps the 1RM formula says too much. */
+const COUNTED_REPS = 20;
+
+/**
+ * The first workout on a machine whose weights are not known yet (#659, ADR 147): when the last set was far too light or too heavy, the weight
+ * that should give the middle of the range, with some reps to spare. Null when the set was close enough: then "Powtórz" is right.
+ */
+export function newMachineTip({ sets, progression, limit, unit, stepKg }: Pick<ProgressTipInput, "sets" | "progression" | "limit" | "unit" | "stepKg">): ProgressTip | null {
+  const last = sets[sets.length - 1];
+  if (!last || !progression || sets.length >= limit) return null;
+  const { repMin, repMax } = progression;
+  const light = last.repetitions >= repMax + REPS_OVER;
+  const heavy = last.repetitions <= repMin - REPS_UNDER;
+  if (!(light && progression.addWeight) && !(heavy && progression.lighter)) return null;
+  const from = Number(last.weight);
+  const step = adviceStep(stepKg, unit);
+  const fits = (from * (1 + Math.min(last.repetitions, COUNTED_REPS) / 30)) / (1 + repMax / 30);
+  const weight = settableWeight(String(Number((Math.floor(fits / step + 1e-9) * step).toFixed(2))), unit, stepKg);
+  if (!(Number(weight) > 0) || (light ? Number(weight) <= from + 0.01 : Number(weight) >= from - 0.01)) return null;
+  const values = { weight, reps: String(Math.round((repMin + repMax) / 2)) };
+  return light
+    ? { line: "Poszło lekko, możesz dołożyć", second: { label: "Spróbuj", more: moreText(values, { weight: last.weight, reps: String(last.repetitions) }, unit), values } }
+    : { line: "Tu jest ciężej, weź mniej", second: { label: "Lżej", more: null, values } };
 }

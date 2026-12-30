@@ -317,6 +317,21 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("set-choice-last").textContent).toBe("Powtórz 30 kg × 9");
   });
 
+  it("a first set far off the range brings a corrected weight, with the suggestions switched on (#659)", () => {
+    const heavy = cableItem("i1", { sets: [set(100, 4)] });
+    const { unmount } = render(card({ ...withStats, item: heavy, machine: sure() }));
+    expect(screen.queryByText("Tu jest ciężej, weź mniej")).toBeNull();
+    unmount();
+    localStorage.setItem("progression", JSON.stringify({ enabled: true, ranges: { [heavy.exerciseId]: { repMin: 8, repMax: 12 } } }));
+    const on = render(card({ ...withStats, item: heavy, machine: sure() }));
+    expect(screen.getByText("Tu jest ciężej, weź mniej")).toBeTruthy();
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("80 kg × 10");
+    on.unmount();
+    // A machine with its own recent history has no hint: the usual rules apply.
+    render(card({ ...withStats, item: heavy, machine: baseView() }));
+    expect(screen.queryByText("Tu jest ciężej, weź mniej")).toBeNull();
+  });
+
   it("'Przełożenie jak zwykle' stores it on the item; only offered when it makes sense", () => {
     const { unmount } = render(card({ ...withStats, machine: sure() }));
     fireEvent.click(screen.getByText("Przełożenie jak zwykle"));

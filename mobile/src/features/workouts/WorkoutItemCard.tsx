@@ -10,7 +10,7 @@ import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitK
 import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult } from "@/domain/timedSets";
-import { progressTip } from "@/domain/progressTip";
+import { newMachineTip, progressTip } from "@/domain/progressTip";
 import { MachineDialog } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
@@ -249,7 +249,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const targetSets = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
   const showChoices = canEdit && !timed && item.sets.length < readyLimit;
-  const tip = progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
+  // On a machine new to the user the first sets say how heavy it is (#659).
+  const correction = hint && progression && suggestsFor(item.exercise.id, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
+  const tip = correction ?? progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
   const askMachine = !!machine && !!hint && isExpanded && !timed && item.sets.length === 0 && !decision;
   const decide = (d: Exclude<MachineDecision, "pending">) => {
     saveDeviceValue(`machineDecision:${item.id}`, d);
