@@ -177,7 +177,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 168 | [The Machine Sets Itself; the Admin Adds a Brand and a Photo](168-machine-sets-itself.md) (partly supersedes 167) |
 | 169 | [A Machine Has a Brand; Nothing Opens by Itself](169-machine-brand-and-no-windows.md) (partly supersedes 168) |
 | 170 | [Exercise Filters Behind One Button, With the Body to Tap](170-exercise-filters-behind-one-button.md) (partly supersedes 034) |
-| 171 | [Plates Are Drawn in the Button of Their Weight](171-plates-drawn-in-the-buttons.md) (partly supersedes 153) |
+| 171 | [One Barbell Drawn Under the Choice](171-barbell-drawn-under-the-choice.md) (partly supersedes 153) |
 
 Next free number: 133
 
@@ -365,6 +365,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 168 | [Maszyna ustawia się sama; administrator dodaje markę i zdjęcie](168-machine-sets-itself.md) (częściowo zastępuje 167) |
 | 169 | [Maszyna ma markę; nic nie otwiera się samo](169-machine-brand-and-no-windows.md) (częściowo zastępuje 168) |
 | 170 | [Filtry ćwiczeń pod jednym przyciskiem, z ciałem do dotykania](170-exercise-filters-behind-one-button.md) (częściowo zastępuje 034) |
-| 171 | [Talerze narysowane w przycisku swojego ciężaru](171-plates-drawn-in-the-buttons.md) (częściowo zastępuje 153) |
+| 171 | [Jedna sztanga narysowana pod wyborem](171-barbell-drawn-under-the-choice.md) (częściowo zastępuje 153) |
 
 Następny wolny numer: 133

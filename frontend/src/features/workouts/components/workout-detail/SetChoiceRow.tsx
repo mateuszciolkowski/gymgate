@@ -1,4 +1,3 @@
-import { Plates } from "./PlatesLine";
 import type { ProgressTip } from "@/utils/progressTip";
 import type { ReadyValues } from "@/utils/readySet";
 import { formatNumber } from "@/utils/numberFormat";
@@ -18,8 +17,6 @@ interface SetChoiceRowProps {
   onOwn: () => void;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
-  /** The bar in kg: the buttons draw the plates for it (ADR 171); absent without a barbell or with the option off. */
-  bar?: number;
 }
 
 const UNIT = "text-[13px] font-medium";
@@ -43,7 +40,7 @@ function Values({ weight, reps, unit }: ReadyValues & { unit: WeightUnit }) {
 }
 
 /** The choice before a new set (ADR 101): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
-export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", tip, onPick, onOwn, unit = "kg", bar }: SetChoiceRowProps) {
+export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
   const { line, second } = tip;
   const option = (testId: string, label: string, more: string | null, values: ReadyValues) => (
     <button
@@ -58,7 +55,6 @@ export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", t
         {more && <b style={{ color: "var(--gg-a2)" }}> {more}</b>}
       </span>{" "}
       <Values {...values} unit={unit} />
-      {bar !== undefined && Number(values.weight) > 0 && <Plates weight={Number(values.weight)} bar={bar} />}
     </button>
   );
   const known = last || second;

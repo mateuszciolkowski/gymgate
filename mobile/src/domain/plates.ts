@@ -42,19 +42,39 @@ export function platesPerSide(weight: number, bar: number): PlateLoad | null {
   return { plates, left: Math.max(0, Math.round(left * 1000) / 1000) };
 }
 
-/** Plates of one side as they are drawn, heaviest first; three or more of one plate are one with a count. */
-export function plateStack(plates: readonly number[]): string[] {
+/** Plates of one side to read, heaviest first; three or more of one plate are one with a count. */
+function plateStack(plates: readonly number[]): string[] {
   return [...new Set(plates)].flatMap((p) => {
     const count = plates.filter((x) => x === p).length;
     return count > 2 ? [`${count} × ${formatNumber(p)}`] : Array<string>(count).fill(formatNumber(p));
   });
 }
 
-/** "Na stronę: 20 + 10 + 2,5 kg". */
-export function platesText(weight: number, bar: number): string {
+/** What to put on each side: "20 + 10 + 2,5" and the line under it. */
+export function platesLabel(weight: number, bar: number): { title: string; note: string | null } {
   const load = platesPerSide(weight, bar);
-  if (!load) return "Sam gryf waży więcej";
-  if (!load.plates.length) return load.left ? `Sam gryf, brakuje ${formatNumber(load.left * 2)} kg` : "Sam gryf, bez talerzy";
-  const side = `Na stronę: ${plateStack(load.plates).join(" + ")} kg`;
-  return load.left ? `${side}, brakuje ${formatNumber(load.left * 2)} kg` : side;
+  if (!load) return { title: "Sam gryf waży więcej", note: null };
+  const missing = load.left ? `brakuje ${formatNumber(load.left * 2)} kg` : null;
+  if (!load.plates.length) return { title: "Sam gryf", note: missing };
+  return { title: plateStack(load.plates).join(" + "), note: ["kg na każdą stronę", missing].filter(Boolean).join(", ") };
+}
+
+/** The barbell is drawn in a box of this size, its middle at `BARBELL.width / 2` (ADR 171). */
+export const BARBELL = { width: 320, height: 84, grip: 66, room: 74 };
+const DRAWN: Record<number, { w: number; h: number }> = {
+  20: { w: 15, h: 80 }, 15: { w: 13, h: 68 }, 10: { w: 11, h: 56 }, 5: { w: 9, h: 44 }, 2.5: { w: 8, h: 34 }, 1.25: { w: 7, h: 26 },
+};
+
+/** Plates of the right side: `x` from the middle of the bar; a full bar gets thinner plates instead of running out of the box. */
+export function drawnPlates(plates: readonly number[]): { x: number; w: number; h: number }[] {
+  const gap = 2;
+  const full = plates.reduce((sum, p) => sum + DRAWN[p]!.w + gap, 0);
+  const scale = Math.min(1, BARBELL.room / full);
+  let x = BARBELL.grip + 6;
+  return plates.map((p) => {
+    const { w, h } = DRAWN[p]!;
+    const plate = { x, w: w * scale, h };
+    x += (w + gap) * scale;
+    return plate;
+  });
 }

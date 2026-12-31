@@ -1,12 +1,10 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { formatNumber } from "@/domain/numberFormat";
-import { platesText } from "@/domain/plates";
 import type { ProgressTip } from "@/domain/progressTip";
 import type { ReadyValues } from "@/domain/readySet";
 import { fromKg, type WeightUnit } from "@/domain/weightUnit";
 import { Icon, tourTarget } from "@/ui";
-import { Plates } from "./PlatesLine";
 import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme";
 
 /** The choice before a new set (ADR 101, PWA SetChoiceRow): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
@@ -20,7 +18,6 @@ export function SetChoiceRow({
   onOwn,
   ownTestID = "set-choice-own",
   unit = "kg",
-  bar,
 }: {
   /** The set about to be added and how many are planned: "Seria 2 z 3". */
   setNumber: number;
@@ -37,8 +34,6 @@ export function SetChoiceRow({
   ownTestID?: string;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
-  /** The bar in kg: the buttons draw the plates for it (ADR 171); absent without a barbell or with the option off. */
-  bar?: number;
 }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
@@ -51,7 +46,7 @@ export function SetChoiceRow({
       <Pressable
         testID={testID}
         accessibilityRole="button"
-        accessibilityLabel={`${label}${more ? ` ${more}` : ""}, ${loaded ? `${shown} ${unit} × ${reps}` : `${reps} powt.`}${bar !== undefined && loaded ? `. ${platesText(Number(weight), bar)}` : ""}`}
+        accessibilityLabel={`${label}${more ? ` ${more}` : ""}, ${loaded ? `${shown} ${unit} × ${reps}` : `${reps} powt.`}`}
         onPress={() => onPick({ weight, reps })}
         style={({ pressed }) => [styles.option, { backgroundColor: c.surface2, borderColor: c.borderMed }, pressed && styles.pressed]}
       >
@@ -70,7 +65,6 @@ export function SetChoiceRow({
             </>
           )}
         </Text>
-        {bar !== undefined && loaded ? <Plates weight={Number(weight)} bar={bar} /> : null}
       </Pressable>
     );
   };

@@ -1,63 +1,86 @@
 import { useState } from "react";
 import { ChoiceModal } from "@/features/menu/components/ChoiceModal";
 import { formatNumber } from "@/utils/numberFormat";
-import { BARS, platesPerSide, platesText, plateStack } from "@/utils/plates";
+import { BARBELL, barKey, barOf, BARS, drawnPlates, platesLabel, platesPerSide } from "@/utils/plates";
+import { loadDeviceValue, saveDeviceValue } from "@/utils/progressionStore";
 
-/** One end of the barbell with the plates to put on it, inside the button of that weight (ADR 171). */
-export function Plates({ weight, bar }: { weight: number; bar: number }) {
-  const load = platesPerSide(weight, bar);
-  const drawn = !!load?.plates.length;
-  return (
-    <span data-testid="plates-drawing" className="mt-1.5 flex flex-col items-center gap-0.5">
-      <span className="sr-only">{platesText(weight, bar)}</span>
-      {drawn && (
-        <span aria-hidden="true" className="flex items-center h-10">
-          <span className="w-3 h-[5px] rounded-l-full" style={{ background: "var(--gg-text-muted)" }} />
-          {plateStack(load.plates).map((label, i) => (
-            <span
-              key={i}
-              className="mr-0.5 min-w-[22px] px-1 rounded-[5px] flex items-center justify-center text-[12px] leading-none font-bold num-tabular"
-              style={{ height: plateHeight(label), background: "var(--gg-surface3)", border: "1px solid var(--gg-a1)", color: "var(--gg-text)" }}
-            >
-              {label.replaceAll(" ", "")}
-            </span>
-          ))}
-          <span className="w-2 h-[5px] rounded-r-full" style={{ background: "var(--gg-text-muted)" }} />
-        </span>
-      )}
-      {(!drawn || load.left > 0) && (
-        <span aria-hidden="true" className="text-[12px] leading-4 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          {!load ? "Gryf waży więcej" : load.left > 0 ? `${drawn ? "" : "Sam gryf, "}brakuje ${formatNumber(load.left * 2)} kg` : "Sam gryf"}
-        </span>
-      )}
-    </span>
-  );
-}
-
-/** Heavier is taller, and the smallest still holds its number. */
-const plateHeight = (label: string) => 20 + Number(label.split(" ").at(-1)!.replace(",", "."));
-
-/** Under the buttons: what the drawings mean and the bar they count with; a tap changes the bar of this exercise (ADR 153). */
-export function PlatesLine({ exerciseName, bar, onBar }: { exerciseName: string; bar: number; onBar: (bar: number) => void }) {
+/** The barbell to load for the offered weights, in kg (#588, ADR 171); the bar is changed once for the exercise. */
+export function PlatesLine({ exercise, weights }: { exercise: { id: string; name: string }; weights: number[] }) {
+  const [bar, setBar] = useState(() => barOf(exercise.name, loadDeviceValue(barKey(exercise.id))));
+  const [picked, setPicked] = useState<number | null>(null);
   const [choosing, setChoosing] = useState(false);
+  if (!weights.length) return null;
+  // After a set the buttons offer other weights; then the first one is shown again.
+  const weight = weights.find((w) => w === picked) ?? weights[0]!;
+  const { title, note } = platesLabel(weight, bar);
   return (
-    <>
-      <button type="button" data-testid="plates" onClick={() => setChoosing(true)} className="w-full min-h-11 border-0 bg-transparent cursor-pointer text-center text-[13px] leading-[18px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-        Talerze na jedną stronę. Gryf {formatNumber(bar)} kg, <span className="underline underline-offset-2">zmień</span>
+    <div data-testid="plates" className="mt-2 pt-3.5 flex flex-col items-center text-center" style={{ borderTop: "1px solid var(--gg-border)" }}>
+      {weights.length > 1 && (
+        <div role="group" aria-label="Talerze dla ciężaru" className="flex gap-1 mb-2">
+          {weights.map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={w === weight}
+              onClick={() => setPicked(w)}
+              className="hit-44 min-h-8 px-3 rounded-lg border-0 text-[13px] font-semibold num-tabular cursor-pointer transition-colors"
+              style={{ background: w === weight ? "var(--gg-surface3)" : "transparent", color: w === weight ? "var(--gg-text)" : "var(--gg-text-sub)" }}
+            >
+              {formatNumber(w)} kg
+            </button>
+          ))}
+        </div>
+      )}
+      <Barbell plates={platesPerSide(weight, bar)?.plates ?? []} />
+      <p role="status" className="m-0 mt-2">
+        <span className="block text-[22px] leading-7 font-extrabold num-tabular" style={{ color: "var(--gg-text)" }}>{title}</span>
+        {note && <span className="block text-[13px] leading-[18px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>{note}</span>}
+      </p>
+      <button type="button" data-testid="plates-bar" onClick={() => setChoosing(true)} className="min-h-11 px-3 border-0 bg-transparent cursor-pointer text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+        Gryf {formatNumber(bar)} kg, <span className="underline underline-offset-2">zmień</span>
       </button>
       {choosing && (
         <ChoiceModal
           title="Ile waży gryf?"
-          subtitle={`W kilogramach, dla: ${exerciseName}`}
+          subtitle={`W kilogramach, dla: ${exercise.name}`}
           options={BARS.map((b) => ({ value: b, label: formatNumber(b) }))}
           value={bar}
           onClose={() => setChoosing(false)}
           onSave={(next) => {
-            onBar(next);
+            saveDeviceValue(barKey(exercise.id), String(next));
+            setBar(next);
             setChoosing(false);
           }}
         />
       )}
-    </>
+    </div>
+  );
+}
+
+/** The whole barbell from the front, the same plates on both ends. */
+function Barbell({ plates }: { plates: number[] }) {
+  const drawn = drawnPlates(plates);
+  const mid = BARBELL.height / 2;
+  const end = BARBELL.width / 2;
+  const out = drawn.length ? drawn.at(-1)!.x + drawn.at(-1)!.w + 2 : 0;
+  return (
+    <svg data-testid="barbell" viewBox={`0 0 ${BARBELL.width} ${BARBELL.height}`} className="block w-full max-w-[320px] h-auto" aria-hidden="true">
+      <g transform={`translate(${end} 0)`}>
+        <rect x={-BARBELL.grip} y={mid - 3} width={BARBELL.grip * 2} height={6} fill="var(--gg-text-muted)" />
+        {[-1, 1].map((s) => (
+          <g key={s} transform={`scale(${s} 1)`}>
+            <rect x={BARBELL.grip} y={mid - 5} width={end - BARBELL.grip - 2} height={10} rx={3} fill="var(--gg-surface3)" />
+            <rect x={BARBELL.grip - 1} y={mid - 9} width={6} height={18} rx={2} fill="var(--gg-text-muted)" />
+            {drawn.map((p, i) => (
+              <g key={i}>
+                <rect x={p.x} y={mid - p.h / 2} width={p.w} height={p.h} rx={Math.min(3.5, p.w / 2)} fill="var(--gg-a1)" />
+                <rect x={p.x + p.w * 0.62} y={mid - p.h / 2 + 4} width={p.w * 0.2} height={p.h - 8} rx={1} fill="var(--gg-on-accent)" fillOpacity={0.22} />
+              </g>
+            ))}
+            {out > 0 && <rect x={out} y={mid - 8} width={5} height={16} rx={2} fill="var(--gg-text-sub)" />}
+          </g>
+        ))}
+      </g>
+    </svg>
   );
 }
