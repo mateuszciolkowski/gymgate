@@ -10,7 +10,7 @@ Purpose: One row is the user's own full photo of one of their machines (#694, AD
 
 ## Invariants
 
-- At most one photo per machine; private, only the owner of the machine reads it. At most 200 per user, checked by the API.
+- At most one photo per machine; read by the owner of the machine and, at a shared gym, by an admin (ADR 167). At most 200 per user, checked by the API.
 - Deleting the machine deletes the photo (`onDelete: Cascade`).
 - Not synced: no trigger and no local table in the app.
 
@@ -30,6 +30,6 @@ Cel: Jeden wiersz to własne pełne zdjęcie jednej z maszyn użytkownika (#694,
 
 ## Niezmienniki
 
-- Najwyżej jedno zdjęcie na maszynę; prywatne, czyta je tylko właściciel maszyny. Najwyżej 200 na użytkownika, pilnuje tego API.
+- Najwyżej jedno zdjęcie na maszynę; czyta je właściciel maszyny, a na wspólnej siłowni też administrator (ADR 167). Najwyżej 200 na użytkownika, pilnuje tego API.
 - Usunięcie maszyny usuwa zdjęcie (`onDelete: Cascade`).
 - Bez synchronizacji: nie ma wyzwalacza ani tabeli lokalnej w apce.

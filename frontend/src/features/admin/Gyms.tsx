@@ -7,6 +7,7 @@ import type { Position } from "@/utils/gymNear";
 import { addGym, deleteGym, refreshGyms, saveGym, useGyms, type Gym } from "@/utils/gyms";
 import { gymAddress, searchGyms } from "@/utils/gymSearch";
 import { showToast } from "@/utils/toast";
+import { Machines } from "./Machines";
 import { Row } from "./Row";
 
 // The map library is large, so it loads with the first pin.
@@ -98,8 +99,24 @@ function GymForm({ gym, onSaved, onClose }: { gym: Gym | null; onSaved: (name: s
   );
 }
 
-/** "Siłownie": the shared ones (ADR 110). */
+const VIEWS = [["gyms", "Siłownie"], ["machines", "Maszyny"]] as const;
+
+/** What everybody finds at gyms: the shared gyms (ADR 110) and the ready machines there (ADR 167). */
 export function Gyms() {
+  const [view, setView] = useKeptState<(typeof VIEWS)[number][0]>("admin.gymView", "gyms");
+  return (
+    <>
+      <div role="tablist" aria-label="Siłownie czy maszyny" className="gg-tabs gg-tabs-quiet flex mb-4">
+        {VIEWS.map(([key, name]) => (
+          <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className="gg-tab flex-1 min-h-11 px-2 text-[14px] font-bold cursor-pointer transition-all">{name}</button>
+        ))}
+      </div>
+      {view === "gyms" ? <GymList /> : <Machines />}
+    </>
+  );
+}
+
+function GymList() {
   const gyms = useGyms();
   const [query, setQuery] = useKeptState("admin.gyms", "");
   /** undefined = closed, null = a new one. */

@@ -1115,3 +1115,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FB2 Wybór maszyny na treningu i pytanie o ten sam ciężar: `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FB3 Zakładka „Maszyny” ćwiczenia: `StatsExerciseDetailScreen.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] FB4 Nowa maszyna bez okna, pytanie po pierwszej serii i samonaprawa „Tak”: `machineUi.test.tsx` (oba), `machineRatio.json`, `machineSetups.json`; apka na urządzeniu niesprawdzona
+
+## FC. Gotowe maszyny (D-218)
+
+- [~] FC1 Wybór gotowej maszyny na treningu i w oknie maszyny: `myMachines.json` (`ready`), `machineUi.test.tsx` (oba), `MyMachinesScreen.test.tsx`, `machines.test.tsx`; apka na urządzeniu niesprawdzona

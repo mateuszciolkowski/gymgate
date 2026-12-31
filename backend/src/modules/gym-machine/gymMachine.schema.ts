@@ -10,6 +10,8 @@ export const gymMachineFields = {
 export const gymMachineUse = {
   station: z.string().trim().min(1).max(60).nullable().optional(),
   exerciseIds: z.array(z.string().uuid()).max(100).optional(),
+  /** The ready machine the user picked (ADR 167); one that is gone meanwhile is ignored. */
+  sharedId: z.string().uuid().optional(),
 };
 /** Set once, at the create: whether the row names the machine of items without `gymMachineId`. */
 export const gymMachineOrdinary = { ordinary: z.boolean().optional() };
@@ -26,6 +28,7 @@ export const createGymMachineSchema = z.object({ body: z.object(createGymMachine
 export const updateGymMachineSchema = z.object({ params: z.object({ id }), body: z.object(updateGymMachineBody) });
 export const gymMachineIdSchema = z.object({ params: z.object({ id }) });
 export const listGymMachinesSchema = z.object({ query: z.object({ ordinary: z.literal("1").optional() }) });
+export const sharedMachinesSchema = z.object({ query: z.object({ gymId: id }) });
 export const saveMachinePhotoSchema = z.object({
   params: z.object({ id }),
   body: z.object({ image: imageSchema, thumb: imageSchema.max(MAX_THUMB_CHARS, "Miniatura jest za duża") }),

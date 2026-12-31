@@ -69,7 +69,7 @@ import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengt
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { asksSame, exerciseMachines, machineContext, newMachineLine, setupPlace, statsForDefaults } from "./machineSetups";
-import { exercisesToPick, machineOfWorkout, myMachines, stationOf } from "./myMachines";
+import { exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
@@ -1077,5 +1077,13 @@ describe("myMachines (ADR 165)", () => {
   it("the machine a first item starts on, and what a machine can be used for", () => {
     for (const c of f.ofWorkout) expect([c.name, machineOfWorkout(c.items, f.machines, f.exercises.find((e: { id: string }) => e.id === c.exercise))]).toEqual([c.name, c.expected]);
     for (const c of f.pick) expect([c.name, exercisesToPick(c.machine, f.exercises).map((e) => (e as { id: string }).id)]).toEqual([c.name, c.expected]);
+  });
+  it("ready machines of the gym and of its chain (ADR 167)", () => {
+    const { list, gymNames, cases } = f.ready;
+    for (const c of cases) {
+      const exercises = f.exercises.filter((e: { id: string }) => c.exercises.includes(e.id));
+      const { here, chain } = readyMachines(list, { ...c, exercises, gymNames });
+      expect([c.name, here.map((m) => m.id), chain.map((m) => m.id)]).toEqual([c.name, c.here, c.chain]);
+    }
   });
 });
