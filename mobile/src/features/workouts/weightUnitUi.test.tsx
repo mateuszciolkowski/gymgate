@@ -117,6 +117,7 @@ describe("pounds on one machine (ADR 085)", () => {
     }
     await renderThemed(<Harness />);
     await fireEvent.press(screen.getByTestId("save-set"));
+    await fireEvent.press(screen.getByText("Funty czy inna maszyna?"));
     await fireEvent.press(screen.getByTestId("jump-pounds"));
     expect(p.onUpdateSet).toHaveBeenCalledWith("s1", { weight: 61.23 });
     expect(loadWeightUnit("e1@g1")).toBe("lb");

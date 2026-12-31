@@ -4,13 +4,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { createMachine, deleteMachine, setMachineThumb, updateMachine } from "@/db/repositories";
 import { exercisesWord } from "@/domain/formatters";
 import { gymLabel, gymSetText } from "@/domain/gymResults";
-import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
+import { brandName, exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
 import { messageOf, photoSrc, pickPhotoWithThumb } from "@/features/workouts/gymPhotoApi";
 import { useAction, useDb, useSession, useSync } from "@/providers";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, SearchField } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { BrandField } from "./BrandField";
 import { keepUnnamed } from "./DefaultMachine";
 import { MachineNameField } from "./MachineNameField";
 import { ReadyMachines, useReadyMachines } from "./ReadyMachines";
@@ -42,6 +43,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const c = useTheme().theme.colors;
   const [step, setStep] = useState<"main" | "ready" | "name" | "uses" | "photo" | "delete">("main");
   const [name, setName] = useState(m.named ? m.name : "");
+  const [typedBrand, setBrand] = useState<string | null>(null);
   const [uses, setUses] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -74,10 +76,14 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const ready = useReadyMachines(m.gym, (mine?.exercises ?? []).filter((e) => marked.includes(e.id)), m.id);
   if (!mine) return null;
   const { rows, exercises, gymNames } = mine;
+  const savedBrand = rows.find((r) => r.id === m.id)?.brand ?? "";
+  const brand = typedBrand ?? savedBrand;
+  /** An exercise done on it, to find the same machine at other gyms. */
+  const about = exercises.find((e) => marked.includes(e.id));
 
   /** An ordinary machine gets its row with the first change. */
-  const saveRow = (change: { name?: string; exerciseIds?: string[] } = {}): string => {
-    if (!m.id) return act((ctx) => createMachine(ctx, { gymId: m.gym, name: change.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(change.exerciseIds && { exerciseIds: change.exerciseIds }) })).id;
+  const saveRow = (change: { name?: string; brand?: string; exerciseIds?: string[] } = {}): string => {
+    if (!m.id) return act((ctx) => createMachine(ctx, { gymId: m.gym, name: change.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(change.brand && { brand: change.brand }), ...(change.exerciseIds && { exerciseIds: change.exerciseIds }) })).id;
     const id = m.id;
     if (Object.keys(change).length > 0) act((ctx) => updateMachine(ctx, id, change));
     return id;
@@ -94,12 +100,12 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
     setBusy(false);
   };
   /** The name and the photo of a ready machine; the results and the exercises stay the user's. */
-  const pickReady = ({ id: sharedId, name: picked, thumb }: ReadyMachine) =>
+  const pickReady = ({ id: sharedId, name: picked, brand: maker, thumb }: ReadyMachine) =>
     run(() => {
       setName(picked);
       act((ctx) => {
-        if (m.id) updateMachine(ctx, m.id, { name: picked, sharedId, thumb });
-        else createMachine(ctx, { gymId: m.gym, name: picked, ordinary: true, station: m.station, sharedId, thumb });
+        if (m.id) updateMachine(ctx, m.id, { name: picked, brand: maker, sharedId, thumb });
+        else createMachine(ctx, { gymId: m.gym, name: picked, ordinary: true, station: m.station, brand: maker, sharedId, thumb });
       });
     });
   const savePhoto = (from: "camera" | "library") =>
@@ -178,7 +184,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             ) : null}
           </>
         ) : null}
-        {step === "ready" ? <ReadyMachines {...ready} disabled={busy} onPick={(r) => void pickReady(r)} /> : null}
+        {step === "ready" ? <ReadyMachines {...ready} gymId={m.gym} disabled={busy} onPick={(r) => void pickReady(r)} /> : null}
         {step === "photo" ? (
           <>
             <Button fullWidth loading={busy} testID="machine-photo-camera" onPress={() => void savePhoto("camera")}>Zrób zdjęcie</Button>
@@ -188,7 +194,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
         {step === "name" ? (
           <>
             <MachineNameField autoFocus label="Jak ją nazywasz?" value={name} station={m.station} taken={rows.filter((r) => r.gymId === m.gym && r.id !== m.id).map((r) => r.name)} onChange={setName} testID="machine-name" />
-            <Button fullWidth disabled={!name.trim() || (m.named && name.trim() === m.name)} testID="machine-name-save" onPress={() => void run(() => saveRow({ name }))}>Zapisz</Button>
+            {about ? <BrandField gymId={m.gym} exercise={about} value={brand} onChange={setBrand} used={ready.brands} names={ready.names} disabled={busy} onPick={(r) => void pickReady(r)} /> : null}
+            <Button fullWidth disabled={!name.trim() || (m.named && name.trim() === m.name && brand.trim() === savedBrand)} testID="machine-name-save" onPress={() => void run(() => saveRow({ name, ...(brand.trim() !== savedBrand && { brand: brandName(brand, ready.brands) }) }))}>Zapisz</Button>
           </>
         ) : null}
         {step === "uses" ? (

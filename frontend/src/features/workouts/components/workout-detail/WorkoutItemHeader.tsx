@@ -32,6 +32,8 @@ interface WorkoutItemHeaderProps {
   onOpenHistory?: () => void;
   /** "Brama szeroka · Dom" under the name (#304), with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
   machineChip?: { text: string; thumb: string | null } | null;
+  /** "Która to maszyna?": a quiet button in the place of the machine, which can be left alone (ADR 169). */
+  machineAsk?: { text: string; thumbs: string[]; onOpen: () => void } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
   /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
@@ -82,6 +84,7 @@ export function WorkoutItemHeader({
   skips = false,
   onOpenHistory,
   machineChip,
+  machineAsk,
   onOpenMachine,
   machineLabel,
   hasNote = false,
@@ -205,6 +208,22 @@ export function WorkoutItemHeader({
             {machineChip.thumb && <MachineThumb thumb={machineChip.thumb} size={28} />}
             <span className="truncate">{machineChip.text}</span>
           </span>
+        )}
+
+        {isExpanded && machineAsk && (
+          <button
+            type="button"
+            data-testid={`workout-item-machine-ask-${item.id}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              machineAsk.onOpen();
+            }}
+            className="hit-44 mt-2 flex items-center gap-2 max-w-full text-left text-label font-semibold px-2 py-1 rounded-lg bg-transparent cursor-pointer"
+            style={{ border: "1px dashed var(--gg-border-med)", color: "var(--gg-text-sub)" }}
+          >
+            {machineAsk.thumbs.map((thumb, i) => <MachineThumb key={i} thumb={thumb} size={28} />)}
+            <span>{machineAsk.text}</span>
+          </button>
         )}
 
         {/* Carry-over note directly in header */}

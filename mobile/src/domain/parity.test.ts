@@ -69,7 +69,7 @@ import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengt
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { asksSame, exerciseMachines, machineContext, newMachineLine, setupPlace, statsForDefaults } from "./machineSetups";
-import { defaultReady, exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
+import { brandedName, brandIdeas, brandMatches, brandName, defaultReady, exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
@@ -1084,6 +1084,16 @@ describe("myMachines (ADR 165)", () => {
       const exercises = f.exercises.filter((e: { id: string }) => c.exercises.includes(e.id));
       const { here, chain } = readyMachines(list, { ...c, exercises, gymNames });
       expect([c.name, here.map((m) => m.id), chain.map((m) => m.id)]).toEqual([c.name, c.here, c.chain]);
+    }
+  });
+  it("brands: ideas, one spelling, a name by itself, the same machine elsewhere (ADR 169)", () => {
+    const b = f.brand;
+    for (const [typed, used, expected] of b.ideas) expect(brandIdeas(typed, used)).toEqual(expected);
+    for (const [typed, used, expected] of b.names) expect(brandName(typed, used)).toBe(expected);
+    for (const [station, brand, taken, expected] of b.named) expect(brandedName(station, brand, taken)).toBe(expected);
+    for (const c of b.matches) {
+      const exercise = f.exercises.find((e: { id: string }) => e.id === c.exercise);
+      expect([c.name, brandMatches(b.list, { ...c, exercise }).map((m) => m.id)]).toEqual([c.name, c.expected]);
     }
   });
   it("the ready machine an unnamed one turns out to be (ADR 168)", () => {

@@ -23,7 +23,7 @@ Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every en
 | `POST /exercises/:id/merge` | `{ intoId }`: workouts, statistics, notes, photos and plans of `:id` move to `intoId` and `:id` is deleted; answers the exercise that stays. 400: the same exercise, or `intoId` is a private exercise of another person. Entry `EXERCISE_MERGED` with both names |
 | `PUT /exercises/:id/photos/:stage` | `{ image }`, JPEG in base64, at most 500 000 characters; `stage` is `START`, `MIDDLE` or `END`. Replaces the photo of that stage under a new address |
 | `DELETE /exercises/:id/photos/:stage` | Removes the photo of that stage |
-| `GET /machines` | `{ shared, offered }` (ADR 167): ready machines `[{ id, name, brand, station, thumb, gym, users }]` and people's machines at shared gyms that are not ready ones yet `[{ id, name, station, thumb, createdAt, gym, itemCount }]`, at most 200, without telling whose they are |
+| `GET /machines` | `{ shared, offered }` (ADR 167): ready machines `[{ id, name, brand, station, thumb, gym, users }]` and people's machines at shared gyms that are not ready ones yet `[{ id, name, brand, station, thumb, createdAt, gym, itemCount }]`, at most 200, without telling whose they are; also those picked from a ready one of another gym (ADR 169) |
 | `GET /machines/:id/photo`, `GET /shared-machines/:id/photo` | `{ image }`, `null` without a photo |
 | `POST /machines/:id/share` | `{ name, brand? }`; makes a copy everybody can pick and answers it. 409: shared already, only for a private exercise, or it does not say what it is for. Entry `MACHINE_SHARED` |
 | `PUT /shared-machines/:id/photo` | `{ image, thumb }` as in `gym-machine/API.md`; the photo also for everybody who has the machine and no photo of their own (ADR 168) |

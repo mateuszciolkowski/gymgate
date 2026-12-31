@@ -183,6 +183,13 @@
       "when": 1798715446431,
       "tag": "0025_shared_machines",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1798725054633,
+      "tag": "0026_machine_brand",
+      "breakpoints": true
     }
   ]
 }

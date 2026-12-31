@@ -111,6 +111,7 @@ describe("pounds on one machine (ADR 085)", () => {
     const { props, node } = card({ machine });
     const { rerender } = render(node);
     act(() => rerender(<WorkoutItemCard {...(props as unknown as CardProps)} item={item([set("135")])} />));
+    fireEvent.click(screen.getByText("Funty czy inna maszyna?"));
     fireEvent.click(screen.getByTestId("jump-pounds"));
     expect(props.onUpdateSet).toHaveBeenCalledWith("s1", { weight: 61.23 });
     expect(loadWeightUnit("e1@g1")).toBe("lb");

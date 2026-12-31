@@ -6,8 +6,9 @@ import { loadGymPhoto, photoSrc, photoWithThumb } from "@/utils/gymPhoto";
 import { gymLabel, gymSetText } from "@/utils/gymResults";
 import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
-import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
+import { brandName, exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
 import { useStatsUnit } from "@/utils/weightUnitStore";
+import { BrandField } from "./BrandField";
 import { MachineNameField } from "./MachineNameField";
 import { ReadyMachines } from "./ReadyMachines";
 import { useReadyMachines } from "./useReadyMachines";
@@ -35,6 +36,9 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const gyms = useGyms();
   const [step, setStep] = useState<"main" | "ready" | "name" | "uses" | "delete">("main");
   const [name, setName] = useState(m.named ? m.name : "");
+  const savedBrand = rows.find((r) => r.id === m.id)?.brand ?? "";
+  const [typedBrand, setBrand] = useState<string | null>(null);
+  const brand = typedBrand ?? savedBrand;
   const [uses, setUses] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
@@ -43,6 +47,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const input = useRef<HTMLInputElement>(null);
   const marked = usesOf(m, rows, exercises);
   const ready = useReadyMachines(m.gym, exercises.filter((e) => marked.includes(e.id)), m.id);
+  /** An exercise done on it, to find the same machine at other gyms. */
+  const about = exercises.find((e) => marked.includes(e.id));
   // One with a photo is already told apart; a picked one is not asked about again.
   const canPick = !photo && !m.thumb && !rows.find((r) => r.id === m.id)?.sharedId && ready.here.length + ready.chain.length > 0;
 
@@ -68,8 +74,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   }, [m.id, m.thumb, m.gym, m.ordinary]);
 
   /** The id of the row; an ordinary machine gets its row with the first change. */
-  const rowId = async (with_: { name?: string; exerciseIds?: string[] } = {}) =>
-    m.id ?? (await addGymMachine({ gymId: m.gym, name: with_.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(with_.exerciseIds && { exerciseIds: with_.exerciseIds }) })).id;
+  const rowId = async (with_: { name?: string; brand?: string; exerciseIds?: string[] } = {}) =>
+    m.id ?? (await addGymMachine({ gymId: m.gym, name: with_.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(with_.brand && { brand: with_.brand }), ...(with_.exerciseIds && { exerciseIds: with_.exerciseIds }) })).id;
   const run = async (change: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
@@ -82,12 +88,12 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
     setBusy(false);
   };
   /** The name and the photo of a ready machine; the results and the exercises stay the user's. */
-  const pickReady = ({ id: sharedId, name: picked, thumb }: ReadyMachine) =>
+  const pickReady = ({ id: sharedId, name: picked, brand: maker, thumb }: ReadyMachine) =>
     run(async () => {
       setName(picked);
-      await (m.id ? updateGymMachine(m.id, { name: picked, sharedId, thumb }) : addGymMachine({ gymId: m.gym, name: picked, ordinary: true, station: m.station, sharedId, thumb }));
+      await (m.id ? updateGymMachine(m.id, { name: picked, brand: maker, sharedId, thumb }) : addGymMachine({ gymId: m.gym, name: picked, ordinary: true, station: m.station, brand: maker, sharedId, thumb }));
     });
-  const saveChange = (change: { name?: string; exerciseIds?: string[] }) =>
+  const saveChange = (change: { name?: string; brand?: string; exerciseIds?: string[] }) =>
     run(() => (m.id ? updateGymMachine(m.id, change) : rowId(change)));
   const savePhoto = (file: File) =>
     run(async () => {
@@ -157,11 +163,12 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             {m.id && <Button variant="ghost" fullWidth onClick={() => setStep("delete")}>{m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"}</Button>}
           </>
         )}
-        {step === "ready" && <ReadyMachines {...ready} disabled={busy} onPick={(r) => void pickReady(r)} />}
+        {step === "ready" && <ReadyMachines {...ready} gymId={m.gym} disabled={busy} onPick={(r) => void pickReady(r)} />}
         {step === "name" && (
-          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void saveChange({ name }); }}>
+          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void saveChange({ name, ...(brand.trim() !== savedBrand && { brand: brandName(brand, ready.brands) }) }); }}>
             <MachineNameField autoFocus label="Jak ją nazywasz?" value={name} station={m.station} taken={rows.filter((r) => r.gymId === m.gym && r.id !== m.id).map((r) => r.name)} onChange={setName} testId="machine-name" />
-            <Button type="submit" loading={busy} disabled={!name.trim() || (m.named && name.trim() === m.name)}>Zapisz</Button>
+            {about && <BrandField gymId={m.gym} exercise={about} value={brand} onChange={setBrand} used={ready.brands} names={ready.names} disabled={busy} onPick={(r) => void pickReady(r)} />}
+            <Button type="submit" loading={busy} disabled={!name.trim() || (m.named && name.trim() === m.name && brand.trim() === savedBrand)}>Zapisz</Button>
           </form>
         )}
         {step === "uses" && (

@@ -36,6 +36,12 @@ export interface MachineChoice {
   thumb: string | null;
 }
 
+/** What a list of machines calls one: without the gym when it is the gym of the workout, as that of the first one is. */
+export function choiceName(choices: readonly MachineChoice[], c: MachineChoice): string {
+  const gym = choices[0]?.label.split(" · ").slice(1).join(" · ");
+  return gym && c.label.endsWith(` · ${gym}`) ? c.label.slice(0, -gym.length - 3) : c.label;
+}
+
 /** The machine of another branch the exercise was last done on. */
 export interface ChainMachine {
   /** "Zdrofit, Saska 1", or with a named machine "Brama szeroka · Zdrofit, Saska 1". */

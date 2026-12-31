@@ -21,6 +21,8 @@ export interface GymMachine {
   exerciseIds?: string[];
   /** Small photo for lists, JPEG in base64; the full one is read on demand (`machinePhoto.ts`). */
   thumb?: string | null;
+  /** Who made it (ADR 169). */
+  brand?: string | null;
   /** The ready machine it was picked from (ADR 167). */
   sharedId?: string | null;
   createdAt?: string;
@@ -82,7 +84,7 @@ export async function refreshGymMachines(): Promise<boolean> {
 }
 
 /** Adds a machine; the id is made here, so a retry never creates a second one and it can be used at once offline. */
-export async function addGymMachine({ thumb, ...input }: Pick<GymMachine, "gymId" | "name" | "ordinary" | "station" | "exerciseIds" | "sharedId" | "thumb">): Promise<GymMachine> {
+export async function addGymMachine({ thumb, ...input }: Pick<GymMachine, "gymId" | "name" | "ordinary" | "station" | "exerciseIds" | "brand" | "sharedId" | "thumb">): Promise<GymMachine> {
   const data = { ...input, id: crypto.randomUUID(), name: machineName(input.name) };
   // The gym may itself still wait in the queue; the server would refuse the machine without it.
   await sendQueuedGym(data.gymId).catch(() => {});
@@ -93,7 +95,7 @@ export async function addGymMachine({ thumb, ...input }: Pick<GymMachine, "gymId
 }
 
 /** A new name, other exercises it is used for, or a ready machine picked for it (`thumb`: its photo, only for this device). */
-export async function updateGymMachine(id: string, { thumb, ...change }: Partial<Pick<GymMachine, "name" | "exerciseIds" | "sharedId" | "thumb">>): Promise<void> {
+export async function updateGymMachine(id: string, { thumb, ...change }: Partial<Pick<GymMachine, "name" | "exerciseIds" | "brand" | "sharedId" | "thumb">>): Promise<void> {
   const data = { ...change, ...(change.name !== undefined && { name: machineName(change.name) }) };
   // A machine added offline may still wait in the queue; the server would answer 404 without it.
   await sendQueuedGymMachine(id).catch(() => {});
@@ -111,26 +113,33 @@ const ownKey = (gymId: string, station: string | null) => `ownMachine:${gymId}|$
 /** The user removed the name of the ordinary machine: no ready one takes its place by itself (on this device). */
 export const keepUnnamed = (gymId: string, station: string | null) => saveDeviceFlag(ownKey(gymId, station));
 
-const naming = new Set<string>();
-/** Gives the unnamed machine at the gym the name and photo of a ready one, without asking (ADR 168); nothing without a network. */
-export async function nameByReady(gymId: string, exercise: StationExercise, trained: boolean): Promise<void> {
+const naming = new Map<string, Promise<ReadyMachine[]>>();
+/**
+ * Gives the unnamed machine at the gym the name and photo of a ready one, without asking (ADR 168); nothing without a network.
+ * Resolves to the machines it could be when nobody knows which: the card then mentions them (ADR 169).
+ */
+export function nameByReady(gymId: string, exercise: StationExercise, trained: boolean): Promise<ReadyMachine[]> {
   const station = stationOf(exercise);
   const key = ownKey(gymId, station);
-  if (naming.has(key) || loadDeviceFlag(key)) return;
-  naming.add(key);
-  try {
+  if (loadDeviceFlag(key)) return Promise.resolve([]);
+  const name = async (): Promise<ReadyMachine[]> => {
     const { here } = readyMachines(await loadReadyMachines(gymId), { gymId, exercises: [exercise], machines: [], gymNames: {} });
     // Another device may have named it already.
-    if (here.length === 0 || !(await refreshGymMachines())) return;
-    const ready = defaultReady(here, { gymId, exercise, machines: await localStore.getAll<GymMachine>("gymMachines"), trained });
+    if (here.length === 0 || !(await refreshGymMachines())) return [];
+    const machines = await localStore.getAll<GymMachine>("gymMachines");
     // An older photo of this exercise here is the user's own (ADR 105); a ready one would hide it.
-    if (ready && !(trained && (await loadGymPhoto(exercise.id, gymId)))) await addGymMachine({ gymId, name: ready.name, ordinary: true, station: ready.station ?? station, exerciseIds: ready.exerciseIds, sharedId: ready.id, thumb: ready.thumb });
-  } catch {
-    // Only a help: the exercise works without a name.
-  } finally {
-    naming.delete(key);
-  }
+    if (trained && (await loadGymPhoto(exercise.id, gymId))) return [];
+    const ready = defaultReady(here, { gymId, exercise, machines, trained });
+    if (ready) await addGymMachine({ gymId, name: ready.name, ordinary: true, station: ready.station ?? station, exerciseIds: ready.exerciseIds, brand: ready.brand, sharedId: ready.id, thumb: ready.thumb });
+    return ready || defaultReady(here, { gymId, exercise, machines, trained: false }) === null ? [] : here;
+  };
+  const running = naming.get(key) ?? name().catch(() => []).finally(() => naming.delete(key)); // only a help: the exercise works without a name
+  naming.set(key, running);
+  return running;
 }
+
+/** Ready machines of one maker at any gym, for this equipment (ADR 169); online only. */
+export const loadBrandMachines = (gymId: string, brand: string, station: string) => apiRequest<ReadyMachine[]>(`${URL}/shared?${new URLSearchParams({ gymId, brand, station })}`, "GET");
 
 /** The full photo of a machine; online only (ADR 105, 165). */
 export const loadMachinePhoto = async (id: string) => (await apiRequest<{ image: string } | null>(`${URL}/${id}/photo`, "GET"))?.image ?? null;

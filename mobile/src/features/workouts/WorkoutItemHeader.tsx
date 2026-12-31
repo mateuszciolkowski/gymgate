@@ -31,6 +31,7 @@ export function WorkoutItemHeader({
   skips = false,
   onOpenHistory,
   machineChip,
+  machineAsk,
   onOpenMachine,
   machineLabel,
   hasNote = false,
@@ -61,6 +62,8 @@ export function WorkoutItemHeader({
   onOpenHistory?: () => void;
   /** "Brama szeroka · Dom", with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
   machineChip?: { text: string; thumb: string | null } | null;
+  /** "Która to maszyna?": a quiet button in the place of the machine, which can be left alone (ADR 169). */
+  machineAsk?: { text: string; thumbs: string[]; onOpen: () => void } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
   /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
@@ -202,6 +205,12 @@ export function WorkoutItemHeader({
           </Text>
         </View>
       ) : null}
+      {isExpanded && machineAsk ? (
+        <Pressable accessibilityRole="button" testID={`item-machine-ask-${number}`} hitSlop={8} onPress={machineAsk.onOpen} style={[styles.machineChip, styles.machineAsk, { borderColor: c.borderMed }]}>
+          {machineAsk.thumbs.map((thumb, i) => <MachineThumb key={i} thumb={thumb} size={28} />)}
+          <Text style={[styles.machineChipText, { color: c.textSub }]}>{machineAsk.text}</Text>
+        </Pressable>
+      ) : null}
       {isExpanded && item.previousNote ? (
         <View
           style={[styles.carry, { backgroundColor: c.surface2, borderColor: c.border }]}
@@ -321,6 +330,7 @@ const styles = StyleSheet.create({
   nameOpen: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 23.5 },
   count: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
   machineChip: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", maxWidth: "90%", marginTop: -4, marginBottom: 12, marginHorizontal: PADDING, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
+  machineAsk: { borderStyle: "dashed", minHeight: 32 },
   machineChipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
   carry: {
     flexDirection: "row",

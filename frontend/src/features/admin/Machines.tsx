@@ -6,7 +6,7 @@ import { MachineThumb } from "@/features/machines/MachineThumb";
 import { useKeptState } from "@/hooks/useKeptState";
 import { photoSrc, photoWithThumb } from "@/utils/gymPhoto";
 import { gymAddress } from "@/utils/gymSearch";
-import { isShared, stationName } from "@/utils/myMachines";
+import { brandIdeas, brandName, isShared, stationName } from "@/utils/myMachines";
 import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { adminApi, type OfferedMachine, type SharedMachine } from "./adminApi";
@@ -17,9 +17,6 @@ const isReady = (m: Entry): m is SharedMachine => "users" in m;
 const people = (n: number) => `${n} ${plural(n, "osoba", "osoby", "osób")}`;
 const muted = { color: "var(--gg-text-muted)" } as const;
 const sub = { color: "var(--gg-text-sub)" } as const;
-
-/** Makers met most often in gyms; the ones already used come first. */
-const BRANDS = ["Technogym", "Life Fitness", "Hammer Strength", "Matrix", "Panatta", "gym80", "Precor", "Cybex"];
 
 interface FormProps {
   machine: Entry;
@@ -34,7 +31,7 @@ interface FormProps {
 function MachineForm({ machine: m, use, brands, onDone, children }: FormProps & { /** The second button. */ children: (busy: boolean) => ReactNode }) {
   const ready = isReady(m);
   const [name, setName] = useState(m.name);
-  const [brand, setBrand] = useState((ready && m.brand) || "");
+  const [brand, setBrand] = useState(m.brand ?? "");
   const [photo, setPhoto] = useState(m.thumb);
   const [added, setAdded] = useState<{ image: string; thumb: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,13 +54,9 @@ function MachineForm({ machine: m, use, brands, onDone, children }: FormProps & 
     }
     setBusy(false);
   };
-  const all = [...new Set([...brands, ...BRANDS])];
-  const typed = brand.trim().toLowerCase();
-  const ideas = all.filter((b) => b.toLowerCase().includes(typed) && b.toLowerCase() !== typed).slice(0, 4);
   const save = () =>
     attempt(async () => {
-      // One spelling of a brand, or the same machines would not match.
-      const data = { name: name.trim(), brand: all.find((b) => b.toLowerCase() === typed) ?? brand.trim() };
+      const data = { name: name.trim(), brand: brandName(brand, brands) };
       const { id } = await (ready ? adminApi.changeMachine(m.id, data) : adminApi.shareMachine(m.id, data));
       if (added) {
         try {
@@ -111,8 +104,8 @@ function MachineForm({ machine: m, use, brands, onDone, children }: FormProps & 
       </p>
       <FormField label="Nazwa"><TextField value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></FormField>
       <div className="flex flex-col gap-2">
-        <FormField label="Marka (możesz pominąć)"><TextField value={brand} maxLength={40} placeholder="np. Technogym" onChange={(e) => setBrand(e.target.value)} /></FormField>
-        {ideas.length > 0 && <div className="flex flex-wrap gap-1.5">{ideas.map((b) => <FilterChip key={b} quiet label={b} isActive={false} onClick={() => setBrand(b)} />)}</div>}
+        <FormField label="Marka (opcjonalnie)"><TextField value={brand} maxLength={40} placeholder="np. Technogym" onChange={(e) => setBrand(e.target.value)} /></FormField>
+        <div className="flex flex-wrap gap-1.5">{brandIdeas(brand, brands).map((b) => <FilterChip key={b} quiet label={b} isActive={false} onClick={() => setBrand(b)} />)}</div>
       </div>
       {error && <p role="alert" className="m-0 text-[13px] font-semibold" style={{ color: "var(--gg-error)" }}>{error}</p>}
       <Button type="submit" fullWidth loading={busy} disabled={!name.trim() || !changed}>{ready ? "Zapisz" : "Dodaj dla wszystkich"}</Button>
@@ -189,7 +182,7 @@ export function Machines() {
   if (!lists) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
   if (lists.shared.length + lists.offered.length === 0) return <EmptyState title="Nie ma jeszcze maszyn" description="Zobaczysz tu te, które użytkownicy nazwą lub sfotografują na wspólnych siłowniach." />;
   const words = query.toLocaleLowerCase("pl").split(/\s+/).filter(Boolean);
-  const found = (m: Entry) => words.every((w) => `${m.name} ${m.gym.name} ${gymAddress(m.gym)} ${purposeOf(m)} ${isReady(m) ? (m.brand ?? "") : ""}`.toLocaleLowerCase("pl").includes(w));
+  const found = (m: Entry) => words.every((w) => `${m.name} ${m.gym.name} ${gymAddress(m.gym)} ${purposeOf(m)} ${m.brand ?? ""}`.toLocaleLowerCase("pl").includes(w));
   // With a photo first: those can be told apart at once.
   const waiting = lists.offered.filter(found).sort((a, b) => Number(!!b.thumb) - Number(!!a.thumb));
   const checked = waiting.find((m) => m.id === current) ?? waiting.find((m) => !skipped.includes(m.id));
@@ -200,7 +193,7 @@ export function Machines() {
     showToast(text, undo && { label: "Cofnij", onPress: () => void undo().then(again, (e) => showToast(message(e))) });
     again();
   };
-  const brands = [...new Set(lists.shared.flatMap((m) => m.brand ?? []))];
+  const brands = [...new Set([...lists.shared, ...lists.offered].flatMap((m) => m.brand ?? []))];
   const section = <T extends Entry>(title: string, list: T[], empty: string, onOpen: (m: T) => void) => (
     (list.length > 0 || !!empty) && <section>
       <h2 className="font-barlow font-bold text-[18px] leading-tight m-0 mt-4 mb-2" style={{ color: "var(--gg-text)" }}>{title}</h2>

@@ -37,7 +37,7 @@ it("first time at the gym: the most picked one, once", async () => {
 });
 
 it("leaves it alone with results and several to choose from, an own photo, a machine from another device or a removed name", async () => {
-  await nameByReady("g", face, true);
+  expect(await nameByReady("g", face, true)).toHaveLength(2); // the card asks which one (ADR 169)
   world.ready = [ready("a")];
   world.oldPhoto = "mine";
   await nameByReady("g", face, true);
@@ -45,6 +45,6 @@ it("leaves it alone with results and several to choose from, an own photo, a mac
   await nameByReady("g", face, false);
   world.server = [];
   keepUnnamed("g", "cable");
-  await nameByReady("g", face, false);
+  expect(await nameByReady("g", face, false)).toEqual([]);
   expect(world.posts).toEqual([]);
 });

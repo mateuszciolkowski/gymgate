@@ -17,5 +17,7 @@ export function useReadyMachines(gymId: string, exercises: readonly StationExerc
       alive = false;
     };
   }, [gymId]);
-  return { ...readyMachines(ready, { gymId, exercises, machines: rows.filter((m) => m.id !== except), gymNames: names }), names };
+  // Of this gym first: the same maker often delivers the whole room.
+  const brands = [...rows.filter((m) => m.gymId === gymId), ...ready.filter((r) => r.gymId === gymId), ...ready].flatMap((m) => m.brand ?? []);
+  return { brands, ...readyMachines(ready, { gymId, exercises, machines: rows.filter((m) => m.id !== except), gymNames: names }), names };
 }

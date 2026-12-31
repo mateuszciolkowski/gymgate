@@ -1,14 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { setItemMachine, type ItemMachine } from "@/db/repositories";
 import { bestMatchingSetup } from "@/domain/machineRatio";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { guardWrite, Modal } from "@/ui";
-import type { ItemMachineView } from "@/domain/machineSetups";
+import { choiceName, type ItemMachineView } from "@/domain/machineSetups";
 import type { StationExercise } from "@/domain/myMachines";
 import { showToast } from "@/ui/toast";
-import { AddMachine, MachineRow } from "./MachineSheet";
+import { AddMachineButton, MachineRow, NewMachine } from "./MachineSheet";
 
 /**
  * "To inna maszyna?" after a set far off the last session on this machine (#304). The setup whose factor explains
@@ -16,6 +16,7 @@ import { AddMachine, MachineRow } from "./MachineSheet";
  * `onPounds`: about 2.2 times more than last time, so the number was probably in pounds (ADR 085).
  */
 export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, currentValue, onPounds }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise; currentValue: number; onPounds?: () => void }) {
+  const [adding, setAdding] = useState(false);
   const act = useAction();
   const { theme } = useTheme();
   const setMachine = (machine: ItemMachine) => guardWrite(() => act((ctx) => setItemMachine(ctx, itemId, machine)));
@@ -36,6 +37,13 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, curre
     setMachine({ gymMachineId, usualRatio: false });
     onClose();
   };
+  if (adding && view.gymId) {
+    return (
+      <Modal scroll isOpen={isOpen} onClose={onClose} onBack={() => setAdding(false)} title="Nowa maszyna" maxWidth="sm">
+        <NewMachine gymId={view.gymId} choices={view.choices} exercise={exercise} testIDPrefix="jump" onAdded={move} />
+      </Modal>
+    );
+  }
   return (
     <Modal isOpen={isOpen && !apart} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
       <Text style={[styles.text, { color: theme.colors.textSub }]}>To inna maszyna?</Text>
@@ -43,9 +51,9 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, curre
         {onPounds ? <MachineRow label="Ta sama, ale to były funty (lb)" testID="jump-pounds" onPress={() => { onPounds(); onClose(); }} /> : null}
         <MachineRow label="Nie, ta sama" testID="jump-same" onPress={onClose} />
         {ordered.map((ch) => (
-          <MachineRow key={ch.key} label={ch.label} thumb={ch.thumb} badge={ch.key === match ? "pasuje" : undefined} testID={`jump-choice-${ch.key}`} onPress={() => move(ch.gymMachineId)} />
+          <MachineRow key={ch.key} label={choiceName(view.choices, ch)} thumb={ch.thumb} badge={ch.key === match ? "pasuje" : undefined} testID={`jump-choice-${ch.key}`} onPress={() => move(ch.gymMachineId)} />
         ))}
-        <AddMachine view={view} exercise={exercise} testIDPrefix="jump" onAdded={move} />
+        <AddMachineButton gymId={view.gymId} testIDPrefix="jump" onPress={() => setAdding(true)} />
       </View>
     </Modal>
   );

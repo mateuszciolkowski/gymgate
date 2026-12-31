@@ -588,3 +588,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-218 (2026-12-31) Gotowe maszyny (ADR 167).** Administrator robi z maszyny użytkownika kopię dla wszystkich, bez autora. Na treningu i w oknie maszyny wybiera się gotową jednym dotknięciem albo dodaje swoją. Inne kluby sieci to tylko propozycja. Panel administratora jest tylko w PWA (D-156).
 
 **D-219 (2026-12-31) Maszyna ustawia się sama (ADR 168).** Ćwiczenie zaczyna na ostatniej maszynie z tej siłowni, a maszyna bez nazwy sama bierze najczęściej wybieraną gotową. Karta pokazuje nazwę i zdjęcie, o nic nie pyta; zmiana jest w „⋯”. Marka i zdjęcie od administratora są w panelu, tylko w PWA (D-156); apka pokazuje markę na liście gotowych.
+
+**D-220 (2026-12-31) Marka maszyny i nic nie wyskakuje samo (ADR 169).** Przy dodawaniu maszyny i w jej oknie można podać markę: nadaje nazwę i pokazuje maszyny tej marki z innych siłowni. Gdy nie wiadomo, która to maszyna, albo ciężar jest mocno inny, karta pokazuje jedną linijkę, którą można pominąć. Dotyczy tylko maszyn i wyciągów, nie wolnych ciężarów.

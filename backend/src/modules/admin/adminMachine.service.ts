@@ -33,7 +33,10 @@ const findShared = async (id: string) => {
   return shared;
 };
 
-export const machinePhoto = async (id: string) => ({ image: (await findOffered(id)).photo?.image ?? null });
+export const machinePhoto = async (id: string) => {
+  const m = await findOffered(id);
+  return { image: m.photo?.image ?? m.shared?.image ?? null };
+};
 export const sharedPhoto = async (id: string) => ({ image: (await findShared(id)).image });
 
 export const shareMachine = async (adminId: string, id: string, { name, brand }: MachineNameDto) => {
@@ -41,7 +44,7 @@ export const shareMachine = async (adminId: string, id: string, { name, brand }:
   // The owner's lock: their own edit or sync does not run in the middle.
   return runInUserTx(userId, async () => {
     const m = await findOffered(id);
-    if (m.sharedId) throw new ConflictError("Ta maszyna jest już na wspólnej liście");
+    if (m.shared && m.shared.gymId === m.gymId) throw new ConflictError("Ta maszyna jest już na wspólnej liście");
     if (!m.station && !m.exerciseIds.length) throw new ConflictError("Nie wiadomo, do jakich ćwiczeń jest ta maszyna");
     const own = OWN_EXERCISE.exec(m.station ?? "")?.[1];
     const everybodys = await repo.findSharedExercises([...m.exerciseIds, ...(own ? [own] : [])]);
@@ -50,7 +53,8 @@ export const shareMachine = async (adminId: string, id: string, { name, brand }:
       throw new ConflictError("Ta maszyna jest do prywatnego ćwiczenia tej osoby. Najpierw zrób to ćwiczenie globalnym.");
     // A station of a private exercise would show its id; the picked exercises say enough.
     const station = own && !everybodys.includes(own) ? null : m.station;
-    const shared = await repo.share(id, { gymId: m.gymId, name, brand, station, exerciseIds, thumb: m.photo ? m.thumb : null, image: m.photo?.image ?? null });
+    const image = m.photo?.image ?? m.shared?.image ?? null;
+    const shared = await repo.share(id, m.sharedId, { gymId: m.gymId, name, brand: brand === undefined ? m.brand : brand, station, exerciseIds, thumb: image ? m.thumb : null, image });
     await addLog(adminId, userId, "MACHINE_SHARED", { machineName: name });
     return sharedRow(shared);
   });
