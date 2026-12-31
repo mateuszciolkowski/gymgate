@@ -11,6 +11,7 @@ import { useAction, useDb, useSession, useSync } from "@/providers";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, SearchField } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
+import { keepUnnamed } from "./DefaultMachine";
 import { MachineNameField } from "./MachineNameField";
 import { ReadyMachines, useReadyMachines } from "./ReadyMachines";
 import { useMyMachines } from "./useMyMachines";
@@ -226,7 +227,11 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             <Text style={text}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi zostają. Wyniki z tej maszyny połączą się ze zwykłą na tej siłowni."}</Text>
             <View style={styles.pair}>
               <Button style={styles.half} variant="secondary" onPress={() => setStep("main")}>Zostaw</Button>
-              <Button style={styles.half} variant="danger" testID="machine-delete-yes" onPress={() => void run(() => (act((ctx) => deleteMachine(ctx, m.id!)), onClose()))}>Usuń</Button>
+              <Button style={styles.half} variant="danger" testID="machine-delete-yes" onPress={() => void run(() => {
+                act((ctx) => deleteMachine(ctx, m.id!));
+                if (m.ordinary) keepUnnamed(m.gym, m.station);
+                onClose();
+              })}>Usuń</Button>
             </View>
           </>
         ) : null}

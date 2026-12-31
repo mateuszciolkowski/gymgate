@@ -177,6 +177,7 @@ components:
         id: { type: string, format: uuid }
         gymId: { type: string, format: uuid }
         name: { type: string, maxLength: 40 }
+        brand: { type: string, maxLength: 40, nullable: true, description: "Who made it (ADR 168)" }
         station: { type: string, maxLength: 60, nullable: true }
         exerciseIds: { type: array, items: { type: string, format: uuid } }
         thumb: { type: string, nullable: true, description: "Small photo, JPEG in base64" }
@@ -188,6 +189,7 @@ components:
       properties:
         id: { type: string, format: uuid }
         name: { type: string, maxLength: 40 }
+        brand: { type: string, maxLength: 40, nullable: true, description: "Who made it (ADR 168)" }
         station: { type: string, maxLength: 60, nullable: true }
         thumb: { type: string, nullable: true }
         gym: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, street: { type: string, nullable: true }, city: { type: string, nullable: true } } }
@@ -2918,6 +2920,23 @@ paths:
               schema: { type: object, properties: { success: { type: boolean }, data: { type: object, properties: { image: { type: string, nullable: true } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono maszyny" }
+    put:
+      tags: [Admin]
+      summary: Zdjęcie gotowej maszyny od administratora; dostaje je też każdy, kto ją ma i nie ma własnego (ADR 168)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [image, thumb], properties: { image: { type: string, description: "JPEG w base64" }, thumb: { type: string, maxLength: 24000 } } }
+      responses:
+        "200":
+          description: Gotowa maszyna
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { $ref: "#/components/schemas/AdminMachine" } } }
+        "400": { description: "To nie jest zdjęcie JPEG albo jest za duże" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
 
   /api/admin/machines/{id}/share:
     parameters:
@@ -2929,7 +2948,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 } } }
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 }, brand: { type: string, maxLength: 40, nullable: true, description: "Marka; pusta czyści, niewysłana zostaje" } } }
       responses:
         "200":
           description: Gotowa maszyna
@@ -2950,7 +2969,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 } } }
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 }, brand: { type: string, maxLength: 40, nullable: true, description: "Marka; pusta czyści, niewysłana zostaje" } } }
       responses:
         "200":
           description: Gotowa maszyna

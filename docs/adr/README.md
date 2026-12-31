@@ -174,6 +174,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 165 | ["Moje maszyny": Each Machine Has a Name, a Photo and Its Exercises](165-my-machines.md) (partly supersedes 105, 146) |
 | 166 | [A New Machine Opens No Window; the First Set Tells How Heavy It Is](166-first-set-tells-the-machine.md) (partly supersedes 035) |
 | 167 | [Ready Machines: an Admin Shares a User's Machine with Everybody](167-ready-machines-shared-by-an-admin.md) |
+| 168 | [The Machine Sets Itself; the Admin Adds a Brand and a Photo](168-machine-sets-itself.md) (partly supersedes 167) |
 
 Next free number: 133
 
@@ -358,5 +359,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 165 | [„Moje maszyny”: każda maszyna ma nazwę, zdjęcie i swoje ćwiczenia](165-my-machines.md) (częściowo zastępuje 105, 146) |
 | 166 | [Nowa maszyna nie otwiera okna; pierwsza seria mówi, jak jest na niej ciężko](166-first-set-tells-the-machine.md) (częściowo zastępuje 035) |
 | 167 | [Gotowe maszyny: administrator udostępnia maszynę użytkownika wszystkim](167-ready-machines-shared-by-an-admin.md) |
+| 168 | [Maszyna ustawia się sama; administrator dodaje markę i zdjęcie](168-machine-sets-itself.md) (częściowo zastępuje 167) |
 
 Następny wolny numer: 133

@@ -41,7 +41,7 @@ export function ReadyMachines({ here, chain, names, disabled, onPick }: ReturnTy
             <MachineThumb thumb={m.thumb} size={48} />
             <View style={styles.text}>
               <Text style={[styles.name, { color: c.text }]}>{m.name}</Text>
-              {withGym ? <Text style={[styles.gym, { color: c.textSub }]}>{gymLabel(m.gymId, names)}</Text> : null}
+              {m.brand || withGym ? <Text style={[styles.gym, { color: c.textSub }]}>{[m.brand, withGym && gymLabel(m.gymId, names)].filter(Boolean).join(" · ")}</Text> : null}
             </View>
             <Text style={[styles.pick, { color: c.a2 }]}>Wybierz</Text>
           </Pressable>

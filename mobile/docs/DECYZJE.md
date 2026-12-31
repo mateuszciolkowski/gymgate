@@ -586,3 +586,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-217 (2026-12-31) Nowa maszyna bez okna (ADR 166).** Okno „Inna maszyna niż ostatnio” znika. Karta mówi, ile było gdzie indziej, a o to, czy jest tak samo ciężko, pyta dopiero po pierwszej zbliżonej serii. Błędne „Tak” poprawia się samo. Własne wyniki na maszynie są zawsze ważniejsze od przeliczonych.
 
 **D-218 (2026-12-31) Gotowe maszyny (ADR 167).** Administrator robi z maszyny użytkownika kopię dla wszystkich, bez autora. Na treningu i w oknie maszyny wybiera się gotową jednym dotknięciem albo dodaje swoją. Inne kluby sieci to tylko propozycja. Panel administratora jest tylko w PWA (D-156).
+
+**D-219 (2026-12-31) Maszyna ustawia się sama (ADR 168).** Ćwiczenie zaczyna na ostatniej maszynie z tej siłowni, a maszyna bez nazwy sama bierze najczęściej wybieraną gotową. Karta pokazuje nazwę i zdjęcie, o nic nie pyta; zmiana jest w „⋯”. Marka i zdjęcie od administratora są w panelu, tylko w PWA (D-156); apka pokazuje markę na liście gotowych.

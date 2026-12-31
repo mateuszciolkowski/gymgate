@@ -1694,7 +1694,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\"name\": \"Brama przy oknie\"}"
+              "raw": "{\"name\": \"Brama przy oknie\", \"brand\": \"Technogym\"}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/admin/machines/{{gymMachineId}}/share",

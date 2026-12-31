@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { API_BASE } from "@/config/api";
 import { apiRequest, ApiResponseError, OfflineError } from "./account";
+import { loadGymPhoto } from "./gymPhoto";
 import { sendQueuedGym } from "./gyms";
 import { localStore, type SyncOperation } from "./localStore";
-import type { ReadyMachine } from "./myMachines";
+import { defaultReady, readyMachines, stationOf, type ReadyMachine, type StationExercise } from "./myMachines";
+import { loadDeviceFlag, saveDeviceFlag } from "./progressionStore";
 import { syncManager } from "./syncManager";
 
 /** A named machine of one gym, private to the user (#304): "Brama wąska", "Brama szeroka". Kept in IndexedDB. */
@@ -96,13 +98,39 @@ export async function updateGymMachine(id: string, { thumb, ...change }: Partial
   // A machine added offline may still wait in the queue; the server would answer 404 without it.
   await sendQueuedGymMachine(id).catch(() => {});
   const current = await localStore.get<GymMachine>("gymMachines", id);
-  await sendOrQueue("update", "PATCH", `${ENDPOINT}/${id}`, data);
-  if (current) await localStore.put("gymMachines", { ...current, ...data, thumb: current.thumb ?? thumb ?? null });
+  const saved = await sendOrQueue<GymMachine>("update", "PATCH", `${ENDPOINT}/${id}`, data);
+  // The server knows whether the photo is the user's own, which no ready one replaces.
+  if (current) await localStore.put("gymMachines", { ...current, ...data, thumb: saved ? (saved.thumb ?? null) : (current.thumb ?? thumb ?? null) });
   notify();
 }
 
 /** Ready machines for a gym and its chain (ADR 167); online only. */
 export const loadReadyMachines = (gymId: string) => apiRequest<ReadyMachine[]>(`${URL}/shared?gymId=${gymId}`, "GET");
+
+const ownKey = (gymId: string, station: string | null) => `ownMachine:${gymId}|${station}`;
+/** The user removed the name of the ordinary machine: no ready one takes its place by itself (on this device). */
+export const keepUnnamed = (gymId: string, station: string | null) => saveDeviceFlag(ownKey(gymId, station));
+
+const naming = new Set<string>();
+/** Gives the unnamed machine at the gym the name and photo of a ready one, without asking (ADR 168); nothing without a network. */
+export async function nameByReady(gymId: string, exercise: StationExercise, trained: boolean): Promise<void> {
+  const station = stationOf(exercise);
+  const key = ownKey(gymId, station);
+  if (naming.has(key) || loadDeviceFlag(key)) return;
+  naming.add(key);
+  try {
+    const { here } = readyMachines(await loadReadyMachines(gymId), { gymId, exercises: [exercise], machines: [], gymNames: {} });
+    // Another device may have named it already.
+    if (here.length === 0 || !(await refreshGymMachines())) return;
+    const ready = defaultReady(here, { gymId, exercise, machines: await localStore.getAll<GymMachine>("gymMachines"), trained });
+    // An older photo of this exercise here is the user's own (ADR 105); a ready one would hide it.
+    if (ready && !(trained && (await loadGymPhoto(exercise.id, gymId)))) await addGymMachine({ gymId, name: ready.name, ordinary: true, station: ready.station ?? station, exerciseIds: ready.exerciseIds, sharedId: ready.id, thumb: ready.thumb });
+  } catch {
+    // Only a help: the exercise works without a name.
+  } finally {
+    naming.delete(key);
+  }
+}
 
 /** The full photo of a machine; online only (ADR 105, 165). */
 export const loadMachinePhoto = async (id: string) => (await apiRequest<{ image: string } | null>(`${URL}/${id}/photo`, "GET"))?.image ?? null;

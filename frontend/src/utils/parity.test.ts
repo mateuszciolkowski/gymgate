@@ -68,7 +68,7 @@ import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengt
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { asksSame, exerciseMachines, machineContext, newMachineLine, setupPlace, statsForDefaults } from "./machineSetups";
-import { exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
+import { defaultReady, exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
@@ -1073,6 +1073,13 @@ describe("myMachines (ADR 165)", () => {
       const exercises = f.exercises.filter((e: { id: string }) => c.exercises.includes(e.id));
       const { here, chain } = readyMachines(list, { ...c, exercises, gymNames });
       expect([c.name, here.map((m) => m.id), chain.map((m) => m.id)]).toEqual([c.name, c.here, c.chain]);
+    }
+  });
+  it("the ready machine an unnamed one turns out to be (ADR 168)", () => {
+    for (const c of f.defaultReady) {
+      const exercise = f.exercises.find((e: { id: string }) => e.id === c.exercise);
+      const { here } = readyMachines(f.ready.list, { ...c, exercises: [exercise], gymNames: f.ready.gymNames });
+      expect([c.name, defaultReady(here, { ...c, exercise })?.id ?? null]).toEqual([c.name, c.expected]);
     }
   });
 });

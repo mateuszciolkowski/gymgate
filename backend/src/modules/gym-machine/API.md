@@ -13,7 +13,7 @@ GymMachine: `{ id, userId, gymId, name, ordinary, station, exerciseIds, thumb, s
 Endpoints:
 
 - `GET /api/gym-machines` -> the user's own machines without the ordinary ones, which older clients would show as a second machine. `?ordinary=1` -> all of them.
-- `GET /api/gym-machines/shared?gymId=` -> ready machines everybody can pick: `[{ id, gymId, name, station, exerciseIds, thumb, users }]`, at most 100, those used by most people first. Those of the gym and of gyms whose name begins with the same word; the client keeps the ones of one chain (`sameChain`).
+- `GET /api/gym-machines/shared?gymId=` -> ready machines everybody can pick: `[{ id, gymId, name, brand, station, exerciseIds, thumb, users }]`, at most 100, those used by most people first. Those of the gym and of gyms whose name begins with the same word; the client keeps the ones of one chain (`sameChain`).
 - `POST /api/gym-machines` `{ id?, gymId, name, ordinary?, station?, exerciseIds?, sharedId? }` -> `201`. `name` is 1-40 characters. `id` is an optional client UUID: a repeated create returns the same machine; an id owned by someone else answers `403`. A gym the user cannot see answers `404`.
 - `PATCH /api/gym-machines/:id` `{ name?, station?, exerciseIds?, sharedId? }` -> the updated machine. `sharedId` here and in the create gives the machine the photo of that ready one, never in place of the user's own; an id that is gone is ignored.
 - `DELETE /api/gym-machines/:id` -> `204`. Workout items that used it keep existing and lose `gymMachineId`; the photo is deleted.

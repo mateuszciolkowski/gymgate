@@ -216,7 +216,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   and with the `usualRatio`, of the newest item of that exercise at the workout's gym (a workout
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". Never
   done at this gym, it starts on the shared machine (a cable station) another exercise of the workout is on (ADR 165). In
-  the workout the user changes it with "⋯" → "Wybierz maszynę", where ready machines of the gym, shared by an admin, can be picked too (ADR 167); after a set far off the
+  the workout the user changes it with "⋯" → "Wybierz maszynę", where ready machines of the gym, shared by an admin, can be picked too (ADR 167);
+  at a machine without a name the client takes the most picked ready one by itself, without a question (ADR 168); after a set far off the
   last session on that machine the client asks once per item "To inna maszyna?".
 - The exercise card in a running workout shows the choice before the next set (ADR 101):
   "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
@@ -490,7 +491,8 @@ brakujący 404.
   z `usualRatio`, najnowszej pozycji tego ćwiczenia na siłowni treningu (trening bez siłowni
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Nierobione
   na tej siłowni zaczyna na wspólnej maszynie (bramie), na której jest inne ćwiczenie treningu (ADR 165). Na
-  treningu użytkownik zmienia ją przez „⋯” → „Wybierz maszynę”, gdzie są też gotowe maszyny siłowni udostępnione przez administratora (ADR 167); po serii mocno innej niż
+  treningu użytkownik zmienia ją przez „⋯” → „Wybierz maszynę”, gdzie są też gotowe maszyny siłowni udostępnione przez administratora (ADR 167);
+  przy maszynie bez nazwy klient sam bierze najczęściej wybieraną gotową, bez pytania (ADR 168); po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „To inna maszyna?”.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
   „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile

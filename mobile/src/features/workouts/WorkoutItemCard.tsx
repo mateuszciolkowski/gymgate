@@ -30,6 +30,7 @@ import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
+import { DefaultMachine } from "@/features/machines/DefaultMachine";
 import { machineChip } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
@@ -499,6 +500,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
       {machine ? (
         <>
+          {isExpanded && canEdit && machine.gymId && !machine.gymMachineId && !machineChip(machine) ? <DefaultMachine gymId={machine.gymId} exercise={item.exercise} /> : null}
           <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
           <WeightJumpSheet
             isOpen={jumpOpen}

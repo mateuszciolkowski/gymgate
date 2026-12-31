@@ -28,7 +28,7 @@ export const savePhoto = (id: string, image: string, thumb: string) =>
   db().gymMachine.update({ where: { id }, data: { thumb, photo: { upsert: { create: { image }, update: { image } } } }, select: machineSelect });
 
 /** Shared by the list of ready machines and the admin panel; never the full photo. */
-export const sharedSelect = { id: true, gymId: true, name: true, station: true, exerciseIds: true, thumb: true, _count: { select: { machines: true } } } as const;
+export const sharedSelect = { id: true, gymId: true, name: true, brand: true, station: true, exerciseIds: true, thumb: true, _count: { select: { machines: true } } } as const;
 
 /** Ready machines of the gym and of gyms whose name begins the same; the clients keep those of one chain (`sameChain`). */
 export const findShared = (gymId: string, nameStart: string, take: number) =>
