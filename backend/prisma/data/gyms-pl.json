@@ -82,6 +82,7 @@
 {"osmId":"chain/cityfit.pl/silownie/rzeszow","name":"CityFit Plaza","street":"Aleja Tadeusza Rejtana 65","city":"Rzeszów","latitude":50.0197128,"longitude":22.0177877},
 {"osmId":"chain/cityfit.pl/silownie/siedlce","name":"CityFit","street":"Piłsudskiego 74","city":"Siedlce","latitude":52.1744571,"longitude":22.2703134},
 {"osmId":"chain/cityfit.pl/silownie/warszawa/wiatraczna","name":"CityFit Galeria Rondo Wiatraczna","street":"Grochowska 207","city":"Warszawa","latitude":52.2476194,"longitude":21.086591},
+{"osmId":"chain/fitfabric.pl/kluby-fitness/lodz-kilinskiego","name":"FitFabric Kilińskiego","street":"Kilińskiego 122/128","city":"Łódź","latitude":51.7613575,"longitude":19.469806},
 {"osmId":"chain/fitfabric.pl/kluby-fitness/lodz-zatoka-sportu","name":"FitFabric Pro Zatoka Sportu","street":"Aleje Politechniki 10","city":"Łódź","latitude":51.7462766,"longitude":19.4516095},
 {"osmId":"chain/justgym.pl/silownie/bydgoszcz","name":"Just GYM","street":"Artura Grottgera 4","city":"Bydgoszcz","latitude":53.1265328,"longitude":17.9939782},
 {"osmId":"chain/justgym.pl/silownie/czestochowa","name":"Just GYM","street":"1 maja 21","city":"Częstochowa","latitude":50.7991227,"longitude":19.1155467},
