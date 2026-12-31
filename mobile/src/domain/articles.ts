@@ -1,5 +1,4 @@
 // TODO(OQ-6): short built-in texts are the interim form of the articles.
-import { localDayString } from "./workoutDates";
 
 /**
  * "Wiedza o treningu" (#579, ADR 112): short articles kept in the app, so they open without internet. Every claim from
@@ -792,19 +791,6 @@ export function parseShownArticle(raw: string | null): ShownArticle | null {
 
 /** Whole days since 1 January 1970, which was a Thursday. */
 const dayNumber = (day: string): number => Date.parse(`${day}T00:00:00Z`) / 86_400_000;
-
-/**
- * Reading never competes with training (ADR 152): only after today's workout, the day after one, or once this week has
- * as many training days as the active plan (`weekDays`, null without a plan). `workouts` are those that count as training.
- */
-export function timeToRead(workouts: readonly { status: string; workoutDate: string }[], weekDays: number | null, now: Date = new Date(), timeZone?: string): boolean {
-  if (workouts.some((w) => w.status === "DRAFT")) return false;
-  const today = dayNumber(localDayString(now, timeZone));
-  const trained = new Set(workouts.filter((w) => w.status === "COMPLETED").map((w) => dayNumber(localDayString(new Date(w.workoutDate), timeZone))));
-  if (trained.has(today) || trained.has(today - 1)) return true;
-  const monday = today - ((today + 3) % 7);
-  return !!weekDays && [...trained].filter((d) => d >= monday && d <= today).length >= weekDays;
-}
 
 /** The article on Start: the shown one until it is read, then a new one, at most one a week (ADR 152). */
 export function startArticle(isRead: (id: string) => boolean, shown: ShownArticle | null, today: string): Article | null {

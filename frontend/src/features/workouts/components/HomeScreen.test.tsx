@@ -2,8 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ARTICLES, articleReadKey } from "@/utils/articles";
-import { saveDeviceFlag, saveProgressionSettings, saveWeightTracking } from "@/utils/progressionStore";
-import { DEFAULT_PROGRESSION } from "@/utils/progression";
+import { saveDeviceFlag, saveWeightTracking } from "@/utils/progressionStore";
 import fixture from "../../../../../shared/parity/homeHints.json";
 import { HomeScreen } from "./HomeScreen";
 
@@ -14,7 +13,7 @@ vi.mock("@/contexts/AuthContext", () => ({
 }));
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
-const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn(), onOpenExercises: vi.fn() });
+const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn(), onOpenExercise: vi.fn(), onOpenStats: vi.fn() });
 const renderHome = (p = props()) => {
   render(<HomeScreen {...p} />);
   return p;
@@ -84,30 +83,28 @@ describe("HomeScreen: today's weight and an article (ADR 112)", () => {
     expect(screen.getByTestId("article-card").textContent).toContain(ARTICLES[1].title);
   });
 
-  it("no article before today's workout or during one; the list of all is always there (ADR 152)", () => {
+  it("one tile to read: an article, the list during a workout (ADR 172)", () => {
     data.workouts = [trained("2026-12-15T16:00:00.000Z")];
-    const p = renderHome();
-    expect(screen.queryByTestId("article-card")).toBeNull();
-    fireEvent.click(screen.getByTestId("tile-knowledge"));
-    expect(p.onOpenKnowledge).toHaveBeenCalled();
+    renderHome();
+    expect(screen.getByTestId("article-card")).toBeTruthy();
+    expect(screen.queryByTestId("tile-knowledge")).toBeNull();
     cleanup();
     data.workouts = [trained("2026-12-17T16:00:00.000Z"), { ...trained("2026-12-18T08:00:00.000Z"), status: "DRAFT" }];
-    renderHome();
+    const p = renderHome();
     expect(screen.queryByTestId("article-card")).toBeNull();
-    expect(screen.getByTestId("tile-knowledge")).toBeTruthy();
+    expect(screen.queryByTestId("day-card")).toBeNull();
+    fireEvent.click(screen.getByTestId("tile-knowledge"));
+    expect(p.onOpenKnowledge).toHaveBeenCalled();
   });
 
-  it("after today's workout a tile opens it; someone new gets the exercises (ADR 152)", () => {
+  it("after today's workout its card opens it; the week counts against the goal (ADR 172)", () => {
     data.workouts = [trained("2026-12-18T07:00:00.000Z")];
     const p = renderHome();
-    expect(screen.queryByTestId("tile-exercises")).toBeNull();
-    fireEvent.click(screen.getByTestId("tile-done"));
+    fireEvent.click(screen.getByText("Zobacz, jak poszło"));
     expect(p.onSelectWorkout).toHaveBeenCalledWith("t-2026-12-18T07:00:00.000Z");
-    cleanup();
-    data.workouts = [];
-    const fresh = renderHome();
-    fireEvent.click(screen.getByTestId("tile-exercises"));
-    expect(fresh.onOpenExercises).toHaveBeenCalled();
+    expect(screen.getByTestId("tile-week").textContent).toBe("Ten tydzień1 z 1 treningu");
+    fireEvent.click(screen.getByTestId("tile-week"));
+    expect(p.onOpenStats).toHaveBeenCalled();
   });
 });
 
@@ -154,27 +151,36 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(p.onSelectWorkout).toHaveBeenCalledWith("draft");
   });
 
-  it("hints: progress only with suggestions off, the plan target first with them on", () => {
+  it("a chart alone or two short cards, other ones tomorrow; progress goes to the next exercise and its history (ADR 172)", () => {
     data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
     data.plans = (data.plans as ReturnType<typeof plan>[]).map(withSquat);
-    renderHome();
-    expect(screen.getByTestId("tile-hints").textContent).toBe("PodpowiedźOstatnio dobrze Ci idzie: Przysiad");
-    fireEvent.click(screen.getByTestId("tile-hints"));
-    expect(within(screen.getByTestId("home-hints")).getAllByText(/./).map((el) => el.textContent)).toEqual([
-      "Ostatnio dobrze Ci idzie: Przysiad",
-      "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie",
-    ]);
-    cleanup();
-    saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
-    renderHome();
-    fireEvent.click(screen.getByTestId("tile-hints"));
-    expect(screen.getByTestId("home-hints").textContent).toContain("Dziś spróbuj 65 kgWyciskanie leżąc · 3 × 6 powt.");
+    const seen = new Set<string>();
+    for (const day of ["17", "18", "19", "20", "21", "22", "23", "24"]) {
+      vi.setSystemTime(new Date(`2026-12-${day}T12:00:00.000Z`));
+      const p = renderHome();
+      const cards = [...screen.queryAllByTestId("day-card"), ...screen.queryAllByTestId("lifted-fact")];
+      cards.forEach((card) => seen.add(card.textContent!));
+      const chart = cards[0]!.textContent!.includes("od pierwszego treningu");
+      expect(cards).toHaveLength(chart ? 1 : 2);
+      if (chart && !seen.has("chart")) {
+        const [first, second] = [/^Przysiad\+10 kgod pierwszego treningu, 1 listopada/, /^Wyciskanie leżąc\+2,5 kg/];
+        const squatFirst = first.test(cards[0]!.textContent!.replace(/\u00a0/g, " "));
+        fireEvent.click(screen.getByText("Następne ćwiczenie"));
+        expect(cards[0]!.textContent!.replace(/\u00a0/g, " ")).toMatch(squatFirst ? second : first);
+        fireEvent.click(screen.getByText("Zobacz historię"));
+        expect(p.onOpenExercise).toHaveBeenCalledWith(squatFirst ? "bench" : "squat");
+        seen.add("chart");
+      }
+      cleanup();
+    }
+    expect(seen.has("chart")).toBe(true);
+    expect(seen.size).toBeGreaterThan(5);
   });
 
-  it("no data: no hints", () => {
+  it("no workouts yet: how far to the first progress", () => {
     data.workouts = [];
     renderHome();
-    expect(screen.queryByTestId("tile-hints")).toBeNull();
+    expect(screen.getByTestId("day-card").textContent).toBe("Tu zobaczysz swój postępPo trzech treningach, na razie 0 z 3");
   });
 
   it("two weaker workouts in a row show a gentle note; none without a drop (ADR 062, 143)", () => {
@@ -250,19 +256,6 @@ describe("HomeScreen: a new user (ADR 100)", () => {
 });
 
 describe("HomeScreen: active plan (ADR 067)", () => {
-  it("the hints are about the recommended day only, named in the heading (ADR 071)", () => {
-    auth.activePlanKey = "g";
-    data.plans = [day("a", "Push", 0), withSquat(day("b", "Nogi", 1)), withSquat(plan("fav", "Ulubiony", true))];
-    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
-    renderHome();
-    expect(screen.queryByTestId("tile-hints")).toBeNull(); // the progress is on a squat, not in Push
-    cleanup();
-    data.workouts = [...data.workouts, done("a", "2026-12-18T10:00:00.000Z")];
-    renderHome();
-    fireEvent.click(screen.getByTestId("tile-hints"));
-    expect(screen.getByRole("dialog").textContent).toMatch(/^PodpowiedziNogiOstatnio dobrze Ci idzie: Przysiad/);
-  });
-
   const day = (id: string, dayName: string, dayOrder: number, over: Record<string, unknown> = {}) => ({ ...plan(id, `Split - ${dayName}`, false), programId: "g", programName: "Split", dayName, dayOrder, ...over });
   const done = (planId: string, date: string) => ({ id: `w-${planId}-${date}`, status: "COMPLETED", workoutPlanId: planId, workoutDate: date, createdAt: date, items: [] });
   beforeEach(() => {
@@ -274,17 +267,16 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = null;
   });
 
-  it("the day after the last done has the one big button above the rest, the plan's other days wait behind a tile; each starts its day (ADR 076, 152)", () => {
+  it("the day after the last done has the one big button above the rest, the plan's other days wait under it; each starts its day (ADR 076, 152)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy treningNogiSplit · 1\sćwiczenie/);
-    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening"]);
+    expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening", "Inny dzień planu"]);
     expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("start-tiles"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("active-plan-hint")).toBeNull();
-    expect(screen.getByTestId("tile-days").textContent).toBe("Inny dzień planu2 do wyboru");
-    fireEvent.click(screen.getByTestId("tile-days"));
+    fireEvent.click(screen.getByTestId("open-days"));
     expect(within(screen.getByTestId("other-days")).getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Push", "Pull"]);
     fireEvent.click(screen.getByText("Pull"));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -318,7 +310,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     renderHome();
     expect([!!screen.getByTestId("done-today"), !!screen.getByTestId("extra-workouts")]).toEqual([true, true]);
     cleanup();
-    data.workouts = [{ ...done("abs", now) }, ...before];
+    data.workouts = [...[1, 2, 3].map((n) => ({ ...done("abs", now), id: `abs${n}` })), ...before];
     renderHome();
     expect(screen.queryByTestId("done-today")).toBeNull();
     expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy trening/);
@@ -340,13 +332,13 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     data.workouts = [{ ...done("x", now), workoutPlanId: null }, ...data.workouts];
     auth.activePlanKey = "g";
     renderHome();
-    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobionyNastępnym razem: Nogi");
+    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobiony0 seriiNastępnym razem: NogiZobacz, jak poszło");
     expect(screen.queryByTestId("active-plan")).toBeNull();
     expect(screen.queryByText("Rozpocznij trening")).toBeNull();
     cleanup();
     auth.activePlanKey = null;
     renderHome();
-    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobiony");
+    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobiony0 seriiZobacz, jak poszło");
     expect(screen.queryByTestId("quick-start")).toBeNull();
     cleanup();
     data.workouts = [{ ...done("a", now), id: "draft", status: "DRAFT" }, ...data.workouts];
@@ -372,7 +364,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     // The extra day was done last: the rotation goes on from Pull to Push.
     data.workouts = [done("b", "2026-12-10T10:00:00.000Z"), done("x", "2026-12-12T10:00:00.000Z")];
     renderHome();
-    fireEvent.click(screen.getByTestId("tile-days"));
+    fireEvent.click(screen.getByTestId("open-days"));
     expect(within(screen.getByTestId("other-days")).getAllByRole("button").map((b) => b.textContent)).toEqual([expect.stringMatching(/^Pull\d/), expect.stringMatching(/^Ekstradodatkowy, /)]);
     expect(within(screen.getByTestId("today-plan")).getByText("Push")).toBeTruthy();
   });

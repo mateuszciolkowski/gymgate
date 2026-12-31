@@ -1,48 +1,22 @@
 import { useIsFocused, useRouter } from "expo-router";
 import { useEffect } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
 import { ARTICLE_SHOWN_KEY, articleReadKey, parseShownArticle, readMinutes, startArticle } from "@/domain/articles";
 import { localDayString } from "@/domain/workoutDates";
 import { loadDeviceFlag, loadDeviceValue, saveDeviceValue } from "@/features/settings/progressionStore";
-import { cardShape, fonts, useTheme } from "@/theme";
-import { ArticlePicture } from "./ArticlePicture";
+import { StartTile } from "@/ui/StartTile";
 
-/** One article on Start as a slim strip (ADR 112, 152): the same one until it is read, a new one at most once a week. Same as the PWA's ArticleCard. */
-export function ArticleCard() {
-  const { theme } = useTheme();
-  const c = theme.colors;
+/** The one tile to read (ADR 172, PWA ArticleCard): the same article until it is read, a new one at most once a week, in between and during a workout the list. */
+export function ArticleCard({ listOnly }: { listOnly: boolean }) {
   const router = useRouter();
   // Start stays mounted under the article, so it reads the marks again when it comes back.
   useIsFocused();
   const shown = parseShownArticle(loadDeviceValue(ARTICLE_SHOWN_KEY));
   const today = localDayString(new Date());
-  const article = startArticle((id) => loadDeviceFlag(articleReadKey(id)), shown, today);
+  const article = listOnly ? null : startArticle((id) => loadDeviceFlag(articleReadKey(id)), shown, today);
   const fresh = article && article.id !== shown?.id ? `${article.id}|${today}` : null;
   useEffect(() => {
     if (fresh) saveDeviceValue(ARTICLE_SHOWN_KEY, fresh);
   }, [fresh]);
-  if (!article) return null;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      testID="article-card"
-      onPress={() => router.push({ pathname: "/article", params: { id: article.id } })}
-      style={({ pressed }) => [styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border, transform: [{ scale: pressed ? 0.99 : 1 }] }]}
-    >
-      <ArticlePicture article={article} />
-      <View style={styles.main}>
-        <Text style={[styles.label, { color: c.textMuted }]}>Artykuł · {readMinutes(article)} min</Text>
-        <Text numberOfLines={2} style={[styles.title, { color: c.text }]}>
-          {article.title}
-        </Text>
-      </View>
-    </Pressable>
-  );
+  if (!article) return <StartTile testID="tile-knowledge" icon="book" label="Wiedza" text="Wszystkie artykuły" onPress={() => router.push("/knowledge")} />;
+  return <StartTile testID="article-card" picture={article.picture} label={`Artykuł · ${readMinutes(article)} min`} text={article.title} onPress={() => router.push({ pathname: "/article", params: { id: article.id } })} />;
 }
-
-const styles = StyleSheet.create({
-  card: { width: "100%", flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 16, borderWidth: 1, padding: 8, paddingRight: 14 },
-  main: { flex: 1, minWidth: 0 },
-  label: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
-  title: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
-});

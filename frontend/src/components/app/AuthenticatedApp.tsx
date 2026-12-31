@@ -179,7 +179,7 @@ export function AuthenticatedApp({
     string | null
   >(null);
   // The exercise screen opens from Ćwiczenia and from Statystyki; back returns there.
-  const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats">("stats");
+  const [exerciseDetailOrigin, setExerciseDetailOrigin] = useState<"exercises" | "stats" | "home">("stats");
   const [adminTab, setAdminTab] = useState<AdminTab>("people");
   // A tab chosen while something is open in it goes back to its list.
   const [adminVisit, setAdminVisit] = useState(0);
@@ -205,7 +205,7 @@ export function AuthenticatedApp({
     if (editingProgramId) setScreen("plan-edit");
     else leavePlans();
   };
-  const openExercise = (exerciseId: string, origin: "exercises" | "stats") => {
+  const openExercise = (exerciseId: string, origin: typeof exerciseDetailOrigin) => {
     setSelectedStatsExerciseId(exerciseId);
     setExerciseDetailOrigin(origin);
     setScreen("stats-exercise-detail");
@@ -759,7 +759,8 @@ export function AuthenticatedApp({
             onOpenPlans={() => changeTab("plans")}
             onOpenArticle={(id) => openArticle(id, "home")}
             onOpenKnowledge={() => setScreen("knowledge")}
-            onOpenExercises={() => changeTab("exercises")}
+            onOpenExercise={(id) => openExercise(id, "home")}
+            onOpenStats={() => changeTab("stats")}
             coachNews={<PlanChangedCard {...coachNews} />}
           />
         );
