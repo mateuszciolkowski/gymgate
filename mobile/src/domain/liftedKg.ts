@@ -65,7 +65,7 @@ const FACT_PERIODS = [
 ];
 const FACT_MAX = 30;
 /** The card comes back every so many days, so it stays a treat. */
-const FACT_EVERY = 4;
+export const FACT_EVERY = 4;
 
 /**
  * One comparison every few days, null in between. The period changes every time and then the thing, the same on both clients. A longer period that

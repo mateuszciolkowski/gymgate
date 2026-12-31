@@ -1122,3 +1122,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC2 Maszyna bez nazwy sama bierze gotową (D-219): `myMachines.json` (`defaultReady`), `nameByReady.test.ts`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC3 Marka maszyny, podpowiedzi po marce i linijka na karcie zamiast okna (D-220): `myMachines.json` (`brand`), `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC4 Filtr ćwiczeń z ciałem, narysowana sztanga, listy w menu ćwiczenia i oknie maszyny (D-221): `plates.json` (`drawn`), `ExerciseList.test.tsx`, `exercises.test.tsx`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] FC5 Karta dnia, tydzień i jeden artykuł na Starcie (D-222): `dayCard.json`, `HomeScreen.test.tsx`, `LiftedFact.test.tsx` (oba); apka na urządzeniu niesprawdzona

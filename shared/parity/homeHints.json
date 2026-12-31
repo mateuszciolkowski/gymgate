@@ -1,5 +1,5 @@
 {
-  "_doc": "Start screen (#404, ADR 056). quickStart: the user's own favourite plans only (built-in ones are templates, ADR 058; none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): 'target' = the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on; 'progress' = an exercise whose last session (within 14 days, 3+ sessions) set an e1RM record with a 4-week gain, the biggest gain wins, not the target's exercise; with a next plan only its exercises count, none of them = no progress hint (ADR 071, `planItems` = the plan cut to these exercises). Only completed workouts count.",
+  "_doc": "Start screen (#404, ADR 056). quickStart: the user's own favourite plans only (built-in ones are templates, ADR 058; none = section hidden), the one done longest ago first (next in the rotation), never-done ones last in list order, drafts ignored, at most 3. hints = todayTarget (suggestion settings = defaults with `enabled` from the case, step 2.5 kg, no body weight): the progression advice (ADR 020) for the plan's exercises in plan order, a weight step preferred, named machines skipped, only with suggestions on (`planItems` = the plan cut to these exercises). Only completed workouts count.",
   "quickStart": [
     {
       "name": "favourites, next in rotation first",
@@ -427,73 +427,39 @@
     "step": 2.5,
     "cases": [
       {
-        "name": "suggestions on: a weight step for the next plan, then the best progress",
+        "name": "suggestions on: a weight step for the next plan",
         "now": "2026-12-20T12:00:00.000Z",
         "progression": true,
         "withPlan": true,
-        "expected": [
-          {
-            "kind": "target",
-            "exerciseId": "bench",
-            "title": "Dziś spróbuj 65 kg",
-            "detail": "Wyciskanie leżąc · 3 × 6 powt."
-          },
-          {
-            "kind": "progress",
-            "exerciseId": "squat",
-            "title": "Ostatnio dobrze Ci idzie: Przysiad",
-            "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
-          }
-        ]
+        "expected": {
+          "exerciseId": "bench",
+          "title": "Dziś spróbuj 65 kg",
+          "detail": "Wyciskanie leżąc · 3 × 6 powt."
+        }
       },
       {
-        "name": "suggestions off: only the progress hint",
+        "name": "suggestions off: nothing",
         "now": "2026-12-20T12:00:00.000Z",
         "progression": false,
         "withPlan": true,
-        "expected": [
-          {
-            "kind": "progress",
-            "exerciseId": "squat",
-            "title": "Ostatnio dobrze Ci idzie: Przysiad",
-            "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
-          }
-        ]
+        "expected": null
       },
       {
-        "name": "thin data: two sessions give no progress hint",
-        "now": "2026-12-20T12:00:00.000Z",
-        "progression": false,
-        "withPlan": true,
-        "workoutIds": [
-          "w2",
-          "w3"
-        ],
-        "expected": []
-      },
-      {
-        "name": "no plan, suggestions on: only progress",
+        "name": "no plan: nothing",
         "now": "2026-12-20T12:00:00.000Z",
         "progression": true,
         "withPlan": false,
-        "expected": [
-          {
-            "kind": "progress",
-            "exerciseId": "squat",
-            "title": "Ostatnio dobrze Ci idzie: Przysiad",
-            "detail": "Rekord w ostatnim treningu, +12,5% siły w 4 tygodnie"
-          }
-        ]
+        "expected": null
       },
       {
-        "name": "long break: no hints",
+        "name": "long break: nothing",
         "now": "2027-01-25T12:00:00.000Z",
         "progression": true,
         "withPlan": true,
-        "expected": []
+        "expected": null
       },
       {
-        "name": "the best progress is outside the plan: only the plan's target",
+        "name": "the plan cut to other exercises",
         "now": "2026-12-20T12:00:00.000Z",
         "progression": true,
         "withPlan": true,
@@ -501,24 +467,11 @@
           "row",
           "bench"
         ],
-        "expected": [
-          {
-            "kind": "target",
-            "exerciseId": "bench",
-            "title": "Dziś spróbuj 65 kg",
-            "detail": "Wyciskanie leżąc · 3 × 6 powt."
-          }
-        ]
-      },
-      {
-        "name": "suggestions off, the best progress is outside the plan: nothing about another day",
-        "now": "2026-12-20T12:00:00.000Z",
-        "progression": false,
-        "withPlan": true,
-        "planItems": [
-          "row"
-        ],
-        "expected": []
+        "expected": {
+          "exerciseId": "bench",
+          "title": "Dziś spróbuj 65 kg",
+          "detail": "Wyciskanie leżąc · 3 × 6 powt."
+        }
       }
     ]
   },
@@ -1975,10 +1928,10 @@
       }
     }
   ],
-  "_gymsDoc": "ADR 102: homeHints with sessions in two gyms, suggestions on. The plan has this one exercise; noPlan: no plan, so only a record can show.",
+  "_gymsDoc": "ADR 102: todayTarget with sessions in two gyms, suggestions on. The plan has this one exercise.",
   "gyms": [
     {
-      "name": "a heavier weight on another gym's machine is not a record and gives no target",
+      "name": "a heavier weight on another gym's machine gives no target",
       "now": "2026-12-20T12:00:00.000Z",
       "workouts": [
         {
@@ -2086,233 +2039,7 @@
           ]
         }
       ],
-      "expected": []
-    },
-    {
-      "name": "the same without a plan: still no record",
-      "now": "2026-12-20T12:00:00.000Z",
-      "workouts": [
-        {
-          "id": "a",
-          "status": "COMPLETED",
-          "workoutDate": "2026-11-20T10:00:00.000Z",
-          "createdAt": "2026-11-20T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "b",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-01T10:00:00.000Z",
-          "createdAt": "2026-12-01T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-08T10:00:00.000Z",
-          "createdAt": "2026-12-08T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "x",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-15T10:00:00.000Z",
-          "createdAt": "2026-12-15T10:00:00.000Z",
-          "gymId": "other",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "MACHINE"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "120",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "expected": [],
-      "noPlan": true
-    },
-    {
-      "name": "the same with a free weight is a record",
-      "now": "2026-12-20T12:00:00.000Z",
-      "workouts": [
-        {
-          "id": "a",
-          "status": "COMPLETED",
-          "workoutDate": "2026-11-20T10:00:00.000Z",
-          "createdAt": "2026-11-20T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "FREE_WEIGHT"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "b",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-01T10:00:00.000Z",
-          "createdAt": "2026-12-01T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "FREE_WEIGHT"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "c",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-08T10:00:00.000Z",
-          "createdAt": "2026-12-08T10:00:00.000Z",
-          "gymId": "home",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "FREE_WEIGHT"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "80",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "id": "x",
-          "status": "COMPLETED",
-          "workoutDate": "2026-12-15T10:00:00.000Z",
-          "createdAt": "2026-12-15T10:00:00.000Z",
-          "gymId": "other",
-          "items": [
-            {
-              "exerciseId": "press",
-              "gymMachineId": null,
-              "exercise": {
-                "id": "press",
-                "name": "Wypychanie nóg",
-                "muscleGroups": [],
-                "equipment": "FREE_WEIGHT"
-              },
-              "sets": [
-                {
-                  "setNumber": 1,
-                  "weight": "120",
-                  "repetitions": 10
-                }
-              ]
-            }
-          ]
-        }
-      ],
-      "expectedKinds": [
-        "progress"
-      ],
-      "noPlan": true
+      "expected": null
     },
     {
       "name": "back home: the visit elsewhere does not change the target",

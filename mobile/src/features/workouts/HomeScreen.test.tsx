@@ -31,7 +31,7 @@ jest.mock("@/providers", () => ({
 const mockData: { workouts: unknown[]; plans: unknown[]; builtin: unknown[] } = { workouts: [], plans: [], builtin: [] };
 jest.mock("./queries", () => ({
   useExercises: () => [],
-  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: mockData.builtin }),
+  useTrainings: () => ({ workouts: mockData.workouts, goals: null, builtinPlans: mockData.builtin, place: { home: null, machineGym: {} } }),
   usePlansForNewWorkout: () => mockData.plans,
 }));
 
@@ -154,26 +154,23 @@ describe("HomeScreen: today's weight and an article (ADR 112)", () => {
     expect(screen.queryByTestId("article-card")).toBeNull();
   });
 
-  it("no article before today's workout; the list of all is always there (ADR 152)", async () => {
-    mockData.workouts = [trained("2026-12-15T16:00:00.000Z")];
+  it("during a workout the tile to read is the list, and there is no card of the day (ADR 172)", async () => {
+    mockData.workouts = [{ ...trained("2026-12-18T08:00:00.000Z"), status: "DRAFT" }];
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("article-card")).toBeNull();
+    expect(screen.queryByTestId("day-card")).toBeNull();
     await fireEvent.press(screen.getByTestId("tile-knowledge"));
     expect(mockRouter.push).toHaveBeenCalledWith("/knowledge");
   });
 
-  it("after today's workout a tile opens it (ADR 152)", async () => {
+  it("after today's workout its card opens it; the week counts against the goal (ADR 172)", async () => {
     mockData.workouts = [trained("2026-12-18T07:00:00.000Z")];
     await renderThemed(<HomeScreen />);
-    expect(screen.queryByTestId("tile-exercises")).toBeNull();
-    await fireEvent.press(screen.getByTestId("tile-done"));
+    await fireEvent.press(screen.getByTestId("open-done"));
     expect(mockRouter.navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: "t-2026-12-18T07:00:00.000Z" } });
-  });
-
-  it("someone new gets the exercises (ADR 152)", async () => {
-    await renderThemed(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("tile-exercises"));
-    expect(mockRouter.navigate).toHaveBeenCalledWith("/exercises");
+    expect(screen.getByTestId("tile-week")).toHaveTextContent(/1 z 1 treningu/);
+    await fireEvent.press(screen.getByTestId("tile-week"));
+    expect(mockRouter.navigate).toHaveBeenLastCalledWith("/stats");
   });
 
   it("no card once every article is read", async () => {
@@ -206,14 +203,13 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     jest.useRealTimers();
   });
 
-  it("today's day of the plan has the one big button above the rest, the other days wait behind a tile; a day starts its workout (ADR 076, 152)", async () => {
+  it("today's day of the plan has the one big button above the rest, the other days wait under it; a day starts its workout (ADR 076, 152)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dzisiejszy trening.*Ręce.*Split · 1 ćwiczenie · ok\. 5 min.*Rozpocznij trening$/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dzisiejszy trening.*Ręce.*Split · 1 ćwiczenie · ok\. 5 min.*Rozpocznij trening.*Inny dzień planu$/);
     expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
     expect(screen.queryByTestId("other-days")).toBeNull();
-    expect(screen.getByTestId("tile-days")).toHaveTextContent(/Inny dzień planu.*2 do wyboru/);
-    await fireEvent.press(screen.getByTestId("tile-days"));
+    await fireEvent.press(screen.getByTestId("open-days"));
     expect(screen.getByTestId("other-days")).toHaveTextContent(/^Góra.*Dół/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
     expect(screen.queryByTestId("home-active-hint")).toBeNull();
@@ -229,17 +225,6 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("today-plan")).toHaveTextContent(/0 ćwiczeń/);
     expect(screen.getByTestId("today-plan")).not.toHaveTextContent(/ok\./);
-  });
-
-  it("the hints are about the recommended day only, not a favourite plan, and name it (ADR 071)", async () => {
-    mockData.plans = [day("d1", "Góra", 0), withSquat(day("d2", "Nogi", 1)), plan("fav", "Ulubiony", true)];
-    mockData.workouts = [...done(), doneOn("d1", "2026-12-18T10:00:00.000Z")];
-    setActivePlan(mockWorld.ctx, "split");
-    await renderThemed(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("tile-hints"));
-    expect(screen.getByText("Podpowiedzi")).toBeOnTheScreen();
-    expect(screen.getAllByText("Nogi").length).toBe(2); // today's day and the window's subtitle
-    expect(screen.getByTestId("home-hints")).toHaveTextContent(/^Ostatnio dobrze Ci idzie: Przysiad/);
   });
 
   it("'Luźny trening' is a card of its own with the user's other plans, favourites first, never the active one (ADR 130)", async () => {
@@ -273,7 +258,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     mockData.workouts = [...mockData.workouts, { ...doneOn("x", "2026-12-20T08:00:00.000Z"), workoutPlanId: null }];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("done-today")).toHaveTextContent(/^Dzisiejszy trening.*Zrobiony.*Następnym razem: Ręce$/);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/^Dzisiejszy trening.*Zrobiony.*Następnym razem: Ręce.*Zobacz, jak poszło$/);
     expect(screen.queryByTestId("home-active-plan")).toBeNull();
     expect(screen.queryByText("Rozpocznij trening")).toBeNull();
   });
@@ -281,7 +266,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
   it("after a finished workout today without an active plan the quick start waits too (#526)", async () => {
     mockData.workouts = [doneOn("fav", "2026-12-20T08:00:00.000Z")];
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("done-today")).toHaveTextContent(/Zrobiony$/);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/Zrobiony.*Zobacz, jak poszło$/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
   });
 
@@ -291,7 +276,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
     expect(screen.getByTestId("today-plan")).toHaveTextContent(/Góra/);
-    await fireEvent.press(screen.getByTestId("tile-days"));
+    await fireEvent.press(screen.getByTestId("open-days"));
     expect(screen.getByTestId("other-days")).toHaveTextContent(/Dół.*Ręce.*dodatkowy, /);
   });
 
@@ -358,24 +343,26 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.getByText("Nogi")).toBeOnTheScreen();
   });
 
-  it("hints: progress only with suggestions off, the plan target first with them on", async () => {
+  it("the card of the day: progress goes to the next exercise and its history (ADR 172)", async () => {
     mockData.plans = mockData.plans.map(withSquat as never);
-    await renderThemed(<HomeScreen />);
-    expect(screen.getByText("Ostatnio dobrze Ci idzie: Przysiad")).toBeOnTheScreen();
-    expect(screen.queryByText("Dziś spróbuj 65 kg")).toBeNull();
-    saveProgressionSettings({ ...DEFAULT_PROGRESSION, enabled: true });
-    await screen.unmount();
-    await renderThemed(<HomeScreen />);
-    expect(screen.getByText("Dziś spróbuj 65 kg")).toBeOnTheScreen();
-    await fireEvent.press(screen.getByTestId("tile-hints"));
-    expect(screen.getByText("Wyciskanie leżąc · 3 × 6 powt.")).toBeOnTheScreen();
+    // The cards take turns: go day by day to the chart of the squat.
+    for (const day of ["13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24"]) {
+      jest.setSystemTime(new Date(`2026-12-${day}T12:00:00.000Z`));
+      await renderThemed(<HomeScreen />);
+      if (screen.queryByText("Przysiad") && screen.queryByTestId("day-card-next")) break;
+      await screen.unmount();
+    }
+    expect(screen.getByTestId("day-card")).toHaveTextContent(/Przysiad.*\+10 kg.*od pierwszego treningu, 1 listopada/);
+    await fireEvent.press(screen.getByTestId("day-card-next"));
+    expect(screen.getByTestId("day-card")).toHaveTextContent(/Wyciskanie leżąc.*\+2,5 kg/);
+    await fireEvent.press(screen.getByTestId("day-card-history"));
+    expect(mockRouter.push).toHaveBeenCalledWith({ pathname: "/stats-exercise", params: { id: "bench" } });
   });
 
-  it("no data: no hints", async () => {
+  it("no workouts yet: how far to the first progress", async () => {
     mockData.workouts = [];
     await renderThemed(<HomeScreen />);
-    expect(screen.getByText("Start")).toBeOnTheScreen();
-    expect(screen.queryByTestId("tile-hints")).toBeNull();
+    expect(screen.getByTestId("day-card")).toHaveTextContent(/Tu zobaczysz swój postęp.*na razie 0 z 3/);
   });
 
   it("the coach's change is a card on Start until it is accepted (ADR 079)", async () => {
