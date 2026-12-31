@@ -23,7 +23,7 @@ export function ReadyMachines({ here, chain, names, disabled, onPick }: ReturnTy
                 <MachineThumb thumb={m.thumb} size={48} />
                 <span className="flex-1 min-w-0">
                   <span className="block text-[14px] font-semibold break-words">{m.name}</span>
-                  {withGym && <span className="block text-[13px] break-words" style={{ color: "var(--gg-text-sub)" }}>{gymLabel(m.gymId, names)}</span>}
+                  {(m.brand || withGym) && <span className="block text-[13px] break-words" style={{ color: "var(--gg-text-sub)" }}>{[m.brand, withGym && gymLabel(m.gymId, names)].filter(Boolean).join(" · ")}</span>}
                 </span>
                 <span className="shrink-0 text-[13px] font-bold" style={{ color: "var(--gg-a2)" }}>Wybierz</span>
               </button>

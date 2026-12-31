@@ -323,6 +323,8 @@ model SharedMachine {
   id          String   @id @default(uuid())
   gymId       String
   name        String
+  /// Who made it ("Technogym"), to tell the same machine at other gyms.
+  brand       String?
   station     String?
   /// Shared exercises only; empty = those of the station.
   exerciseIds String[] @default([])

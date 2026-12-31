@@ -79,7 +79,7 @@ interface MachineBase {
   gym: { id: string; name: string; street: string | null; city: string | null };
 }
 /** On the list for everybody (ADR 167); `users`: how many people have it. */
-export type SharedMachine = MachineBase & { users: number };
+export type SharedMachine = MachineBase & { brand: string | null; users: number };
 /** Added by somebody, not shared yet; without telling whose it is. */
 export type OfferedMachine = MachineBase & { itemCount: number };
 
@@ -116,8 +116,9 @@ export const adminApi = {
   deletePhoto: (id: string, stage: PhotoStage) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "DELETE"),
   machines: () => apiRequest<{ shared: SharedMachine[]; offered: OfferedMachine[] }>(`${URL}/machines`, "GET"),
   machinePhoto: async (id: string, shared: boolean) => (await apiRequest<{ image: string | null }>(`${URL}/${shared ? "shared-machines" : "machines"}/${id}/photo`, "GET")).image,
-  shareMachine: (id: string, name: string) => apiRequest<SharedMachine>(`${URL}/machines/${id}/share`, "POST", { name }),
-  renameMachine: (id: string, name: string) => apiRequest<SharedMachine>(`${URL}/shared-machines/${id}`, "PATCH", { name }),
+  shareMachine: (id: string, data: { name: string; brand: string }) => apiRequest<SharedMachine>(`${URL}/machines/${id}/share`, "POST", data),
+  changeMachine: (id: string, data: { name: string; brand: string }) => apiRequest<SharedMachine>(`${URL}/shared-machines/${id}`, "PATCH", data),
+  saveMachinePhoto: (id: string, photo: { image: string; thumb: string }) => apiRequest<SharedMachine>(`${URL}/shared-machines/${id}/photo`, "PUT", photo),
   removeMachine: (id: string) => apiRequest(`${URL}/shared-machines/${id}`, "DELETE"),
   activity: (filter: ActivityFilter) => apiRequest<{ entries: Activity[]; next: string | null }>(`${URL}/activity?${new URLSearchParams({ ...filter })}`, "GET"),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,

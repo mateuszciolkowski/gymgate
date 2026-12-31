@@ -1030,5 +1030,13 @@
       {"name": "the user's machine at another gym hides nothing", "gymId": "b", "exercises": ["side"], "machines": [{"id": "m1", "gymId": "a", "name": "Brama wąska", "sharedId": "r3"}], "here": ["r3", "r4"], "chain": []},
       {"name": "free weights have no machine", "gymId": "a", "exercises": ["squat"], "machines": [], "here": [], "chain": []}
     ]
-  }
+  },
+  "defaultReady": [
+    {"name": "first time here: the most picked one", "gymId": "a", "exercise": "face", "machines": [], "trained": false, "expected": "r1"},
+    {"name": "results here and several to choose from: nobody knows which", "gymId": "a", "exercise": "face", "machines": [], "trained": true, "expected": null},
+    {"name": "results here and only one", "gymId": "a", "exercise": "hack", "machines": [], "trained": true, "expected": "r2"},
+    {"name": "the user has a machine of their own here", "gymId": "a", "exercise": "side", "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "station": "cable"}], "trained": false, "expected": null},
+    {"name": "a machine for something else does not count", "gymId": "a", "exercise": "hack", "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "station": "cable"}], "trained": false, "expected": "r2"},
+    {"name": "the chain only suggests", "gymId": "c", "exercise": "hack", "machines": [], "trained": false, "expected": null}
+  ]
 }

@@ -1119,3 +1119,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 ## FC. Gotowe maszyny (D-218)
 
 - [~] FC1 Wybór gotowej maszyny na treningu i w oknie maszyny: `myMachines.json` (`ready`), `machineUi.test.tsx` (oba), `MyMachinesScreen.test.tsx`, `machines.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] FC2 Maszyna bez nazwy sama bierze gotową (D-219): `myMachines.json` (`defaultReady`), `nameByReady.test.ts`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona

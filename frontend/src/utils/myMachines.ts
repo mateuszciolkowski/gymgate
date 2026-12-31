@@ -25,6 +25,8 @@ export interface ReadyMachine {
   id: string;
   gymId: string;
   name: string;
+  /** Who made it, when the admin knows. */
+  brand?: string | null;
   station: string | null;
   exerciseIds: string[];
   thumb: string | null;
@@ -187,6 +189,15 @@ export function usesOf(m: Pick<MyMachine, "id" | "station" | "exercises">, machi
 export function usesToSave(ids: readonly string[], station: string | null, exercises: readonly StationExercise[]): string[] {
   const all = station ? exercises.filter((e) => stationOf(e) === station).map((e) => e.id) : [];
   return all.length > 0 && all.length === ids.length && all.every((id) => ids.includes(id)) ? [] : [...ids];
+}
+
+/**
+ * The ready machine an unnamed one at a gym turns out to be, without asking (ADR 168): the most picked one (`here` keeps the
+ * server's order). Null when the user told machines apart here themselves, or has results here and there are several to choose from.
+ */
+export function defaultReady(here: readonly ReadyMachine[], a: { gymId: string; exercise: StationExercise; machines: readonly MachineRow[]; trained: boolean }): ReadyMachine | null {
+  const known = a.machines.some((m) => m.gymId === a.gymId && machineFits(m, a.exercise));
+  return known || (a.trained && here.length > 1) ? null : (here[0] ?? null);
 }
 
 /** Names to tap when a machine gets one, without those already given at the gym. */

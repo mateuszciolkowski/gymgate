@@ -37,7 +37,7 @@ beforeEach(async () => {
 it("only an admin gets in", async () => {
   for (const [method, path] of [
     ["get", "/api/admin/machines"], ["get", `/api/admin/machines/${machineId}/photo`], ["post", `/api/admin/machines/${machineId}/share`],
-    ["get", `/api/admin/shared-machines/${GONE}/photo`], ["patch", `/api/admin/shared-machines/${GONE}`], ["delete", `/api/admin/shared-machines/${GONE}`],
+    ["get", `/api/admin/shared-machines/${GONE}/photo`], ["patch", `/api/admin/shared-machines/${GONE}`], ["put", `/api/admin/shared-machines/${GONE}/photo`], ["delete", `/api/admin/shared-machines/${GONE}`],
   ] as const) expect((await call(anna, method, path, { name: "X" })).status).toBe(403);
   expect(await prisma.sharedMachine.count()).toBe(0);
 });
@@ -98,6 +98,22 @@ describe("a shared machine", () => {
     const pull = await call(ola, "get", "/api/sync/pull?ordinaryMachines=1");
     expect(pull.body.data.upserts.gymMachines).toMatchObject([{ id, sharedId, thumb: jpeg(2) }]);
     expect(await addMachine(ola, { gymId, name: "Druga", sharedId: GONE })).toMatchObject({ sharedId: null, thumb: null });
+  });
+
+  it("the admin's photo and brand: for everybody without a photo of their own (ADR 168)", async () => {
+    const theirs = await addMachine(ola, { gymId, name: "Brama przy oknie", station: "cable", sharedId });
+    const path = `/api/admin/shared-machines/${sharedId}`;
+    expect((await call(admin, "patch", path, { name: "Brama 1", brand: " Technogym " })).body.data).toMatchObject({ name: "Brama 1", brand: "Technogym" });
+    expect((await call(admin, "patch", path, { name: "Brama 1" })).body.data.brand).toBe("Technogym");
+    expect((await ready(ola))[0].brand).toBe("Technogym");
+    const seq = await lastChangeSeq();
+    expect((await call(admin, "put", `${path}/photo`, { image: jpeg(5), thumb: jpeg(6) })).body.data.thumb).toBe(jpeg(6));
+    expect((await call(admin, "put", `${path}/photo`, { image: "no", thumb: jpeg(6) })).status).toBe(400);
+    expect((await call(ola, "get", `/api/gym-machines/${theirs.id}/photo`)).body.data.image).toBe(jpeg(5));
+    expect(await prisma.gymMachine.findUnique({ where: { id: theirs.id } })).toMatchObject({ thumb: jpeg(6) });
+    expect(await prisma.gymMachine.findUnique({ where: { id: machineId } })).toMatchObject({ thumb: jpeg(2) });
+    expect(await changesAfter(seq)).toContainEqual(expect.objectContaining({ scopeUserId: ola.id, entity: "gymMachine", entityId: theirs.id }));
+    expect((await call(admin, "patch", path, { name: "Brama 1", brand: "" })).body.data.brand).toBeNull();
   });
 
   it("renamed: people keep the name they have; removed: its photo goes away from them, their machine stays", async () => {

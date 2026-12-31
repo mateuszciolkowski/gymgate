@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Modal, SearchField } from "@/components/ui";
 import { exercisesWord } from "@/utils/plural";
-import { addGymMachine, deleteGymMachine, loadMachinePhoto, saveMachinePhoto, updateGymMachine } from "@/utils/gymMachines";
+import { addGymMachine, deleteGymMachine, keepUnnamed, loadMachinePhoto, saveMachinePhoto, updateGymMachine } from "@/utils/gymMachines";
 import { loadGymPhoto, photoSrc, photoWithThumb } from "@/utils/gymPhoto";
 import { gymLabel, gymSetText } from "@/utils/gymResults";
 import { gymNamesById } from "@/utils/gymSearch";
@@ -202,7 +202,11 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             <p className="m-0 text-[14px]" style={sub}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi zostają. Wyniki z tej maszyny połączą się ze zwykłą na tej siłowni."}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <Button variant="secondary" fullWidth disabled={busy} onClick={back}>Zostaw</Button>
-              <Button variant="danger" fullWidth loading={busy} onClick={() => void run(async () => (await deleteGymMachine(m.id!), onClose()))}>Usuń</Button>
+              <Button variant="danger" fullWidth loading={busy} onClick={() => void run(async () => {
+                await deleteGymMachine(m.id!);
+                if (m.ordinary) keepUnnamed(m.gym, m.station);
+                onClose();
+              })}>Usuń</Button>
             </div>
           </>
         )}

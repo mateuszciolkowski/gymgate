@@ -2,6 +2,7 @@ import { ConflictError, NotFoundError } from "../../common/errors.js";
 import { runInUserTx } from "../../config/txContext.js";
 import { addLog } from "./admin.repository.js";
 import * as repo from "./adminMachine.repository.js";
+import type { MachineNameDto, MachinePhotoDto } from "./adminMachine.schema.js";
 
 /** Ready machines (ADR 167): an admin makes a copy of a person's machine available to everybody. */
 
@@ -35,7 +36,7 @@ const findShared = async (id: string) => {
 export const machinePhoto = async (id: string) => ({ image: (await findOffered(id)).photo?.image ?? null });
 export const sharedPhoto = async (id: string) => ({ image: (await findShared(id)).image });
 
-export const shareMachine = async (adminId: string, id: string, name: string) => {
+export const shareMachine = async (adminId: string, id: string, { name, brand }: MachineNameDto) => {
   const { userId } = await findOffered(id);
   // The owner's lock: their own edit or sync does not run in the middle.
   return runInUserTx(userId, async () => {
@@ -49,16 +50,25 @@ export const shareMachine = async (adminId: string, id: string, name: string) =>
       throw new ConflictError("Ta maszyna jest do prywatnego ćwiczenia tej osoby. Najpierw zrób to ćwiczenie globalnym.");
     // A station of a private exercise would show its id; the picked exercises say enough.
     const station = own && !everybodys.includes(own) ? null : m.station;
-    const shared = await repo.share(id, { gymId: m.gymId, name, station, exerciseIds, thumb: m.photo ? m.thumb : null, image: m.photo?.image ?? null });
+    const shared = await repo.share(id, { gymId: m.gymId, name, brand, station, exerciseIds, thumb: m.photo ? m.thumb : null, image: m.photo?.image ?? null });
     await addLog(adminId, userId, "MACHINE_SHARED", { machineName: name });
-    const { image: _, ...row } = await findShared(shared);
-    return toShared(row);
+    return sharedRow(shared);
   });
 };
 
-export const renameShared = async (id: string, name: string) => {
+export const updateShared = async (id: string, data: MachineNameDto) => {
   await findShared(id);
-  await repo.rename(id, name);
+  await repo.update(id, data);
+  return sharedRow(id);
+};
+
+export const saveSharedPhoto = async (id: string, photo: MachinePhotoDto) => {
+  await findShared(id);
+  await repo.savePhoto(id, photo);
+  return sharedRow(id);
+};
+
+const sharedRow = async (id: string) => {
   const { image: _, ...row } = await findShared(id);
   return toShared(row);
 };

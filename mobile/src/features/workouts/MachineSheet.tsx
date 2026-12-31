@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { createMachine, setItemMachine, type ItemMachine } from "@/db/repositories";
+import { createMachine, setItemMachine, updateMachine, type ItemMachine } from "@/db/repositories";
 import { isShared, machineOfChoice, stationOf, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
 import { ValidationError } from "@/domain/validation";
 import { ChoiceModal } from "@/features/machines/MachineModal";
@@ -80,42 +80,36 @@ export function AddMachine({ view, exercise, testIDPrefix, onAdded }: { view: Pi
 }
 
 /**
- * Ready machines of the gym (ADR 167). The first one picked names the ordinary machine, so a gym with one machine keeps
- * one; when there are results here already, the user says whether they come from it. `onPicked`: the machine of the item.
+ * Ready machines of the gym (ADR 167, 168). One picked names the ordinary machine, so a gym with one machine keeps one; it takes
+ * the place of a ready one nobody trained on yet, else it is one more machine. `onPicked`: the machine of the item.
  */
 export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: string; view: Pick<ItemMachineView, "choices">; exercise: StationExercise; onPicked: (gymMachineId: string | null) => void }) {
   const act = useAction();
   const c = useTheme().theme.colors;
   const ready = useReadyMachines(gymId, [exercise]);
   const mine = useMyMachines();
-  const [asked, setAsked] = useState<ReadyMachine | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const unnamed = view.choices.find((ch) => ch.gymMachineId === null && !ch.rowId);
-  const take = (r: ReadyMachine, ordinary: boolean) => {
+  const usual = view.choices.find((ch) => ch.gymMachineId === null);
+  const pick = (r: ReadyMachine) => {
+    const replaced = mine?.rows.find((m) => m.id === usual?.rowId && m.sharedId);
+    const trained = !!usual && machineOfChoice(mine?.machines ?? [], usual, gymId, exercise).exercises.some((e) => e.last);
+    const ordinary = !!usual && !usual.rowId;
+    const taken = { name: r.name, exerciseIds: r.exerciseIds, sharedId: r.id, thumb: r.thumb };
     try {
-      const added = act((ctx) => createMachine(ctx, { gymId, name: r.name, station: r.station ?? stationOf(exercise), exerciseIds: r.exerciseIds, sharedId: r.id, thumb: r.thumb, ...(ordinary && { ordinary }) }));
-      onPicked(ordinary ? null : added.id);
+      if (replaced && !trained) {
+        act((ctx) => updateMachine(ctx, replaced.id, taken));
+        onPicked(null);
+      } else {
+        const added = act((ctx) => createMachine(ctx, { gymId, station: r.station ?? stationOf(exercise), ...taken, ...(ordinary && { ordinary }) }));
+        onPicked(ordinary ? null : added.id);
+      }
     } catch (e) {
       setError(errorText(e));
     }
   };
-  const pick = (r: ReadyMachine) => {
-    if (unnamed && machineOfChoice(mine?.machines ?? [], unnamed, gymId, exercise).exercises.some((e) => e.last)) setAsked(r);
-    else take(r, !!unnamed);
-  };
   return (
     <>
-      {asked ? (
-        <View style={[styles.same, { borderTopColor: c.border }]}>
-          <Text testID="ready-same" style={[styles.rowText, styles.question, { color: c.text }]}>{`Czy „${asked.name}” to maszyna, na której ćwiczysz tu do tej pory?`}</Text>
-          <View style={styles.answers}>
-            <Button style={styles.half} variant="secondary" testID="ready-same-yes" onPress={() => take(asked, true)}>Tak</Button>
-            <Button style={styles.half} variant="secondary" testID="ready-same-no" onPress={() => take(asked, false)}>Nie, to inna</Button>
-          </View>
-        </View>
-      ) : (
-        <ReadyMachines {...ready} onPick={pick} />
-      )}
+      <ReadyMachines {...ready} onPick={pick} />
       {error ? <Text accessibilityRole="alert" style={[styles.note, { color: c.error }]}>{error}</Text> : null}
     </>
   );

@@ -24,6 +24,7 @@ import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { machineChip } from "./machineContext";
+import { DefaultMachine } from "@/features/machines/DefaultMachine";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -454,6 +455,7 @@ export const WorkoutItemCard = memo(
         {isHistoryOpen && <ExerciseHistoryModal exerciseId={item.exerciseId} name={item.exercise.name} onClose={() => setIsHistoryOpen(false)} />}
         {machine && (
           <>
+            {isExpanded && !isCompleted && canEdit && machine.gymId && !machine.gymMachineId && !machineChip(machine) && <DefaultMachine gymId={machine.gymId} exercise={item.exercise} />}
             <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
             <WeightJumpSheet
               isOpen={isJumpOpen}

@@ -42,7 +42,7 @@ export function updateMachine(ctx: Ctx, id: string, change: { name?: string; exe
     if (!row) throw new NotFoundLocalError("Nie znaleziono maszyny");
     // The name goes with every change: the operation requires it.
     const data = { name: machineName(change.name ?? row.name), ...(change.exerciseIds && { exerciseIds: change.exerciseIds }), ...(change.sharedId && { sharedId: change.sharedId }) };
-    tx.update(gymMachines).set({ ...data, thumb: row.thumb ?? change.thumb ?? null, updatedAt: at }).where(eq(gymMachines.id, id)).run();
+    tx.update(gymMachines).set({ ...data, thumb: (row.sharedId ? (change.thumb ?? row.thumb) : (row.thumb ?? change.thumb)) ?? null, updatedAt: at }).where(eq(gymMachines.id, id)).run();
     emit(ctx, tx, at, "gymMachine.update", "gymMachine", id, { id, ...data });
   });
 }

@@ -28,13 +28,19 @@ export const findSharedExercises = async (ids: string[]) =>
   (await db().exercise.findMany({ where: { id: { in: ids }, OR: [{ creatorUserId: null }, { creatorUserId: BUILT_IN_USER_ID }] }, select: { id: true } })).map((e) => e.id);
 
 /** The copy, and the link that keeps it from being proposed to its author. */
-export const share = async (machineId: string, data: { gymId: string; name: string; station: string | null; exerciseIds: string[]; thumb: string | null; image: string | null }) => {
-  const shared = await db().sharedMachine.create({ data, select: { id: true } });
+export const share = async (machineId: string, data: { gymId: string; name: string; brand?: string | null | undefined; station: string | null; exerciseIds: string[]; thumb: string | null; image: string | null }) => {
+  const shared = await db().sharedMachine.create({ data: { ...data, brand: data.brand ?? null }, select: { id: true } });
   await db().gymMachine.update({ where: { id: machineId }, data: { sharedId: shared.id }, select: { id: true } });
   return shared.id;
 };
 
-export const rename = (id: string, name: string) => db().sharedMachine.update({ where: { id }, data: { name }, select: { id: true } });
+export const update = (id: string, data: { name: string; brand?: string | null | undefined }) => db().sharedMachine.update({ where: { id }, data: { name: data.name, ...(data.brand !== undefined && { brand: data.brand }) }, select: { id: true } });
+
+/** The admin's photo of it, also for everybody who has the machine and no photo of their own. */
+export const savePhoto = async (id: string, data: { image: string; thumb: string }) => {
+  await db().sharedMachine.update({ where: { id }, data, select: { id: true } });
+  await db().gymMachine.updateMany({ where: { sharedId: id, photo: { is: null } }, data: { thumb: data.thumb } });
+};
 
 /** The photo goes away from everybody who took it; their machines, names and results stay. */
 export const remove = async (id: string) => {
