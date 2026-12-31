@@ -74,7 +74,7 @@ function MachineForm({ machine: m, use, onDone, onClose }: { machine: Entry; use
         )}
         <p className="m-0 text-[14px]" style={sub}>
           {`${use}. `}
-          {ready ? `Na liście maszyn ma ją ${people(m.users)}.` : `Zobaczą ją wszyscy na tej siłowni, bez informacji, kto ją dodał.${photo ? " Sprawdź, czy na zdjęciu nie ma ludzi." : ""}`}
+          {ready ? `Osoby, które ją mają: ${m.users}.` : `Zobaczą ją wszyscy na tej siłowni, bez informacji, kto ją dodał.${photo ? " Sprawdź, czy na zdjęciu nie ma ludzi." : ""}`}
         </p>
         <FormField label="Nazwa na wspólnej liście"><TextField value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></FormField>
         {failed}
@@ -100,7 +100,7 @@ export function Machines() {
     setError("");
     setAttempt((n) => n + 1);
   };
-  const useOf = (m: Entry) => {
+  const purposeOf = (m: Entry) => {
     if (isShared(m.station)) return stationName(m.station);
     return m.station ? (exercises.find((e) => `ex:${e.id}` === m.station)?.name ?? "Do prywatnego ćwiczenia") : "Do wybranych ćwiczeń";
   };
@@ -108,7 +108,7 @@ export function Machines() {
   if (!lists) return <p className="text-[14px]" style={muted}>Wczytywanie…</p>;
   if (lists.shared.length + lists.offered.length === 0) return <EmptyState title="Nie ma jeszcze maszyn" description="Zobaczysz tu te, które użytkownicy nazwą lub sfotografują na wspólnych siłowniach." />;
   const words = query.toLocaleLowerCase("pl").split(/\s+/).filter(Boolean);
-  const found = (m: Entry) => words.every((w) => `${m.name} ${m.gym.name} ${gymAddress(m.gym)} ${useOf(m)}`.toLocaleLowerCase("pl").includes(w));
+  const found = (m: Entry) => words.every((w) => `${m.name} ${m.gym.name} ${gymAddress(m.gym)} ${purposeOf(m)}`.toLocaleLowerCase("pl").includes(w));
   const section = (title: string, list: Entry[], empty: string) => (
     <section>
       <h2 className="font-barlow font-bold text-[18px] leading-tight m-0 mt-4 mb-2" style={{ color: "var(--gg-text)" }}>{title}</h2>
@@ -120,7 +120,7 @@ export function Machines() {
             <span className="min-w-0 flex-1">
               <span className="block text-[15px] font-bold break-words" style={{ color: "var(--gg-text)" }}>{m.name}</span>
               <span className="block text-[13px] break-words" style={sub}>{m.gym.name}</span>
-              <span className="block text-[13px]" style={muted}>{useOf(m)}{isReady(m) ? ` · ${people(m.users)}` : m.thumb ? "" : " · bez zdjęcia"}</span>
+              <span className="block text-[13px]" style={muted}>{purposeOf(m)}{isReady(m) ? ` · ${people(m.users)}` : m.thumb ? "" : " · bez zdjęcia"}</span>
             </span>
           </button>
         ))}
@@ -136,7 +136,7 @@ export function Machines() {
         <MachineForm
           key={open.id}
           machine={open}
-          use={useOf(open)}
+          use={purposeOf(open)}
           onClose={() => setOpen(null)}
           onDone={() => {
             setOpen(null);

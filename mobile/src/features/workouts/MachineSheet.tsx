@@ -107,7 +107,7 @@ export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: strin
     <>
       {asked ? (
         <View style={[styles.same, { borderTopColor: c.border }]}>
-          <Text testID="ready-same" style={[styles.rowText, styles.question, { color: c.text }]}>{`Czy to na „${asked.name}” ćwiczysz tu do tej pory?`}</Text>
+          <Text testID="ready-same" style={[styles.rowText, styles.question, { color: c.text }]}>{`Czy „${asked.name}” to maszyna, na której ćwiczysz tu do tej pory?`}</Text>
           <View style={styles.answers}>
             <Button style={styles.half} variant="secondary" testID="ready-same-yes" onPress={() => take(asked, true)}>Tak</Button>
             <Button style={styles.half} variant="secondary" testID="ready-same-no" onPress={() => take(asked, false)}>Nie, to inna</Button>

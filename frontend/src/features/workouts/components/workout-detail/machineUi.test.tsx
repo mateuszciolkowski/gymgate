@@ -284,7 +284,7 @@ describe("machine UI in the workout (#304)", () => {
       world.workouts = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
       open();
       fireEvent.click(await screen.findByTestId("ready-r1"));
-      expect(screen.getByText("Czy to na „Brama przy oknie” ćwiczysz tu do tej pory?")).toBeTruthy();
+      expect(screen.getByText("Czy „Brama przy oknie” to maszyna, na której ćwiczysz tu do tej pory?")).toBeTruthy();
       fireEvent.click(screen.getByTestId("ready-same-no"));
       await waitFor(() => expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: "new", usualRatio: false }));
       expect(addGymMachine).toHaveBeenLastCalledWith(picked);

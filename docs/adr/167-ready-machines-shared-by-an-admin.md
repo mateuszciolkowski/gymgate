@@ -18,7 +18,7 @@ Naming and photographing machines is work each user repeats at the same gym. The
 1. **The admin makes a copy** (`shared_machines`): name, photo, what it is for. It does not say who added it, and it stays when the author changes or deletes theirs. The panel shows the machines without the person, only those at shared gyms.
 2. **The admin decides, the user is not asked to share.** The photo screen says an admin may do it and asks for a picture without people. Photos added before ADR 165, promised to be private, are never offered.
 3. **Picking takes one tap** in "Na której maszynie?" and in the window of a machine without a photo. The machine becomes the user's own: they can rename it and change the photo.
-4. **A gym with one machine keeps one.** The first ready machine picked names the ordinary one. When there are results here already, one question comes first: "Czy to na „…” ćwiczysz tu do tej pory?".
+4. **A gym with one machine keeps one.** The first ready machine picked names the ordinary one. When there are results here already, one question comes first: "Czy „…” to maszyna, na której ćwiczysz tu do tej pory?".
 5. **Other branches of the chain are only a suggestion**, listed apart with the name of the branch.
 6. **Nothing shows when there is nothing to pick,** also offline.
 7. **The user's name and photo are never replaced** by a later change of the ready machine. Removing it takes its photo away from everybody, because a wrong photo is the likely reason; names and results stay.
@@ -55,7 +55,7 @@ Nazywanie i fotografowanie maszyn każdy użytkownik powtarza na tej samej siło
 1. **Administrator robi kopię** (`shared_machines`): nazwa, zdjęcie, do czego jest. Nie mówi, kto ją dodał, i zostaje, gdy autor zmieni albo usunie swoją. Panel pokazuje maszyny bez osoby, tylko te na wspólnych siłowniach.
 2. **Decyduje administrator, użytkownik nie jest pytany o udostępnienie.** Ekran zdjęcia mówi, że administrator może to zrobić, i prosi o zdjęcie bez ludzi. Zdjęcia dodane przed ADR 165, obiecane jako prywatne, nigdy nie są pokazywane do udostępnienia.
 3. **Wybór to jedno dotknięcie** w „Na której maszynie?” i w oknie maszyny bez zdjęcia. Maszyna staje się własną maszyną użytkownika: może zmienić jej nazwę i zdjęcie.
-4. **Siłownia z jedną maszyną nadal ma jedną.** Pierwsza wybrana gotowa maszyna nazywa zwykłą. Gdy są tu już wyniki, najpierw pada jedno pytanie: „Czy to na „…” ćwiczysz tu do tej pory?”.
+4. **Siłownia z jedną maszyną nadal ma jedną.** Pierwsza wybrana gotowa maszyna nazywa zwykłą. Gdy są tu już wyniki, najpierw pada jedno pytanie: „Czy „…” to maszyna, na której ćwiczysz tu do tej pory?”.
 5. **Inne kluby sieci to tylko propozycja,** wymieniona osobno, z nazwą klubu.
 6. **Gdy nie ma z czego wybrać, nic się nie pokazuje,** także bez internetu.
 7. **Nazwa i zdjęcie użytkownika nigdy nie są podmieniane** przez późniejszą zmianę gotowej maszyny. Usunięcie jej zabiera zdjęcie wszystkim, bo powodem jest najpewniej złe zdjęcie; nazwy i wyniki zostają.

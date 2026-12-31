@@ -4,7 +4,8 @@ import { EditIcon } from "@/components/icons";
 import { ChoiceModal } from "@/features/machines/MachineModal";
 import { MachineNameField } from "@/features/machines/MachineNameField";
 import { MachineThumb } from "@/features/machines/MachineThumb";
-import { ReadyMachines, useReadyMachines } from "@/features/machines/ReadyMachines";
+import { ReadyMachines } from "@/features/machines/ReadyMachines";
+import { useReadyMachines } from "@/features/machines/useReadyMachines";
 import { useMyMachines } from "@/features/machines/useMyMachines";
 import { addGymMachine } from "@/utils/gymMachines";
 import { isShared, machineOfChoice, stationOf, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
@@ -109,7 +110,7 @@ export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: strin
     <>
       {asked ? (
         <div role="group" aria-labelledby="ready-same" className="mt-2 pt-4 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--gg-border)" }}>
-          <p id="ready-same" className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{`Czy to na „${asked.name}” ćwiczysz tu do tej pory?`}</p>
+          <p id="ready-same" className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{`Czy „${asked.name}” to maszyna, na której ćwiczysz tu do tej pory?`}</p>
           <div className="grid grid-cols-2 gap-2.5">
             <Button variant="secondary" fullWidth disabled={busy} data-testid="ready-same-yes" onClick={() => void take(asked, true)}>Tak</Button>
             <Button variant="secondary" fullWidth disabled={busy} data-testid="ready-same-no" onClick={() => void take(asked, false)}>Nie, to inna</Button>

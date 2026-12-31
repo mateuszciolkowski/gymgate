@@ -9,7 +9,8 @@ import { useGyms } from "@/utils/gyms";
 import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { MachineNameField } from "./MachineNameField";
-import { ReadyMachines, useReadyMachines } from "./ReadyMachines";
+import { ReadyMachines } from "./ReadyMachines";
+import { useReadyMachines } from "./useReadyMachines";
 import { useMyMachines } from "./useMyMachines";
 
 const messageOf = (e: unknown) => (e instanceof Error && e.message && !(e instanceof TypeError) ? e.message : "Nie udało się zapisać. Spróbuj ponownie.");

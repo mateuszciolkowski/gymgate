@@ -245,7 +245,7 @@ describe("machine UI in the workout (#304)", () => {
     const next = addItem(ctx, createWorkout(ctx, { gymId: gym.id }).id, e1);
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={next.id} view={view} />);
     await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a1"));
-    expect(screen.getByTestId("ready-same")).toHaveTextContent("Czy to na „Brama przy oknie” ćwiczysz tu do tej pory?");
+    expect(screen.getByTestId("ready-same")).toHaveTextContent("Czy „Brama przy oknie” to maszyna, na której ćwiczysz tu do tej pory?");
     await fireEvent.press(screen.getByTestId("ready-same-no"));
     const [added] = listMachines(db);
     expect(added).toMatchObject({ ordinary: false });
