@@ -181,7 +181,7 @@ describe("machine UI in the workout (#304)", () => {
     await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ showChip: false }) })} />);
     expect(screen.queryByTestId("item-machine-chip-1")).toBeNull();
     await fireEvent.press(screen.getByTestId("item-more-1"));
-    expect(screen.getByTestId("item-machine-1")).toHaveTextContent("Wybierz maszynę Brama · Dom");
+    expect(screen.getByTestId("item-machine-1")).toHaveTextContent("Wybierz maszynę Brama");
   });
 
   it("the standard machine has no chip (#332); a named one shows a label that is no button", async () => {

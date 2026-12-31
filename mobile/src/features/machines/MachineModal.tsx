@@ -143,7 +143,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             {shown ? (
               <Image source={{ uri: photoSrc(shown) }} accessibilityLabel={`Zdjęcie: ${m.name}`} contentFit="cover" style={styles.photo} />
             ) : (
-              <Text style={text}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Administrator może je dodać do wspólnej listy, więc zrób je bez ludzi w kadrze.</Text>
+              <Text style={text}>Zrób zdjęcie bez ludzi w kadrze. Administrator może je dodać do wspólnej listy.</Text>
             )}
             {canPick ? <Button fullWidth disabled={busy} testID="machine-ready" onPress={() => setStep("ready")}>Wybierz z gotowych</Button> : null}
             <View style={styles.pair}>

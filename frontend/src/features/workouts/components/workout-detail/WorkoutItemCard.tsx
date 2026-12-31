@@ -22,7 +22,7 @@ import { ExerciseNotes } from "./ExerciseNotes";
 import { useSetMotion } from "./useSetMotion";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
-import { asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
+import { choiceName, asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { machineChip } from "./machineContext";
 import { DefaultMachine } from "@/features/machines/DefaultMachine";
 import { keepUnnamed } from "@/utils/gymMachines";
@@ -202,6 +202,8 @@ export const WorkoutItemCard = memo(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [setKeys.join()]);
 
+    const chosen = machine?.choices.find((c) => c.key === machine.setup);
+    const machineName = machine && chosen ? choiceName(machine.choices, chosen) : machine?.label;
     const mayBe = canEdit && item.sets.length === 0 && !machineChip(machine) ? unsure : [];
     const ask = jumped
       ? { text: poundSet ? "Funty czy inna maszyna?" : "Inny ciężar niż ostatnio. Inna maszyna?", thumbs: [], onOpen: () => setIsJumpOpen(true) }
@@ -332,7 +334,7 @@ export const WorkoutItemCard = memo(
           machineChip={machineChip(machine)}
           machineAsk={ask}
           onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
-          machineLabel={machine?.label}
+          machineLabel={machineName}
           hasNote={!!displayedNotes}
           onEditNote={canEdit ? startEditingNote : undefined}
           info={canEdit ? menuInfo : undefined}
