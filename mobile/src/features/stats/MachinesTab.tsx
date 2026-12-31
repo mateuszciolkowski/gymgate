@@ -16,8 +16,8 @@ type Compared = NonNullable<ReturnType<typeof exerciseMachines>>;
 const STATUS: Record<RatioStatus, string> = {
   reference: "Tu ćwiczysz najczęściej",
   sure: "",
-  rough: "Przelicznik wstępny",
-  unknown: "Przelicznik poznamy po kilku treningach",
+  rough: "Porównanie na razie przybliżone",
+  unknown: "Za mało treningów, żeby porównać ciężary",
   usual: "Wyniki liczone razem z najczęstszą",
 };
 
@@ -35,7 +35,7 @@ export function MachinesTab({ exerciseId, machines, compared, gymNames }: { exer
           {machines.filter((m) => m.gym === gym).map((m, i) => {
             const last = m.exercises.find((e) => e.id === exerciseId)?.last;
             const card = compared?.cards.find((x) => x.key === (m.ordinary ? `g:${m.gym}` : m.key));
-            const note = card && (card.equivalence ? `${weightText(card.equivalence.reference, unit)} na ${compared!.referenceLabel} to tutaj ok. ${weightText(card.equivalence.here, unit)}` : STATUS[card.status]);
+            const note = card && (card.equivalence ? `${weightText(card.equivalence.reference, unit)} ${compared!.referencePlace} to tutaj ok. ${weightText(card.equivalence.here, unit)}` : STATUS[card.status]);
             const line = [last ? `Ostatnio ${gymSetText(last, unit)}` : "Jeszcze bez wyniku", card && `${card.sessions} ${workoutsWord(card.sessions)}`].filter(Boolean).join(" · ");
             return <MachineRow key={m.key} first={i === 0} machine={m} line={line} note={note || undefined} onPress={() => setOpen(m.key)} />;
           })}

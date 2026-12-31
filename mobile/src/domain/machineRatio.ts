@@ -41,6 +41,8 @@ export interface SetupRatio {
 export interface RatioResult {
   reference: SetupKey | null;
   setups: Record<SetupKey, SetupRatio>;
+  /** What "the same weights" on a setup means, where it is not the reference of today (ADR 166). */
+  same?: Record<SetupKey, SetupKey>;
 }
 export interface RatioSession {
   workoutId: string;
@@ -148,14 +150,26 @@ function ratioFromSamples(samples: number[], sessions: number, loose: boolean): 
   return { factor, status: sure ? "sure" : "rough", samples: samples.length, sessions, margin: ratioMargin(kept, factor, loose ? LOOSE_NOISE : SAMPLE_NOISE) };
 }
 
+/** The setup with most sessions in the 90 days before `at`, else ever. */
+function referenceAt(own: RatioSession[], at: string): SetupKey | null {
+  const recent = own.filter((s) => time(s.date) <= time(at) && time(at) - time(s.date) <= REFERENCE_RECENT_DAYS * DAY);
+  return pickReference(recent.length > 0 ? recent : own);
+}
+
 export function machineRatios(sessions: RatioSession[], now: string): RatioResult {
   const own = sessions.filter((s) => !s.usualRatio);
-  const recent = own.filter((s) => time(s.date) <= time(now) && time(now) - time(s.date) <= REFERENCE_RECENT_DAYS * DAY);
-  const reference = pickReference(recent.length > 0 ? recent : own);
+  const reference = referenceAt(own, now);
   const setups: Record<SetupKey, SetupRatio> = {};
   if (reference === null) return { reference, setups };
 
-  const placed = sessions.map((s) => (s.usualRatio ? { ...s, setup: reference } : s));
+  // "The same" was said about the usual machine of that day; a new favourite must not take those sessions over (ADR 166).
+  const same: Record<SetupKey, SetupKey> = {};
+  for (const key of new Set(sessions.filter((s) => s.usualRatio).map((s) => s.setup))) {
+    const first = sessions.filter((s) => s.usualRatio && s.setup === key).reduce((a, b) => (time(b.date) < time(a.date) ? b : a));
+    const target = referenceAt(own.filter((s) => s.setup !== key && time(s.date) <= time(first.date)), first.date);
+    if (target !== null && target !== reference) same[key] = target;
+  }
+  const placed = sessions.map((s) => (s.usualRatio ? { ...s, setup: same[s.setup] ?? reference } : s));
   const refSessions = placed.filter((s) => s.setup === reference);
   setups[reference] = { factor: 1, status: "reference", samples: 0, sessions: refSessions.length };
   for (const key of new Set(placed.map((s) => s.setup))) {
@@ -172,37 +186,45 @@ export function machineRatios(sessions: RatioSession[], now: string): RatioResul
     // Pairs with similar reps are enough on their own; the others count only when there is nothing better.
     setups[key] = samples.length > 0 ? ratioFromSamples(samples, onKey.length, false) : ratioFromSamples(looseSamples, onKey.length, true);
   }
-  // A setup used only as "same as usual" has no own sessions left; it still shows, at factor 1.
+  // A setup used only as "same as usual" has no own sessions left; it still shows, with the factor of the machine it equals.
   for (const s of sessions) {
-    if (!(s.setup in setups)) setups[s.setup] = { factor: 1, status: "usual", samples: 0, sessions: sessions.filter((x) => x.setup === s.setup).length };
+    if (!(s.setup in setups)) setups[s.setup] = { factor: setups[same[s.setup] ?? reference]?.factor ?? null, status: "usual", samples: 0, sessions: sessions.filter((x) => x.setup === s.setup).length };
   }
-  return { reference, setups };
+  return { reference, setups, ...(Object.keys(same).length > 0 && { same }) };
 }
 
-/** A named machine without own samples borrows the median factor the other exercises have on it, as "rough". */
-export function withMachinePriors(byExercise: Record<string, RatioResult>): Record<string, RatioResult> {
-  const machineKeys = new Set(Object.values(byExercise).flatMap((r) => Object.keys(r.setups).filter((k) => k.startsWith("m:"))));
+/**
+ * A machine without own samples borrows the median factor the other exercises have on it, as "rough". Only from exercises
+ * with the same reference machine: a factor measured against another one says nothing (ADR 166). `stations`: the shared
+ * equipment of an exercise (a cable station); there the ordinary machine of a gym is one machine for all of them.
+ */
+export function withMachinePriors(byExercise: Record<string, RatioResult>, stations: Record<string, string> = {}): Record<string, RatioResult> {
   const out: Record<string, RatioResult> = {};
   for (const [exerciseId, result] of Object.entries(byExercise)) {
     const setups = { ...result.setups };
-    if (result.reference !== null) {
-      for (const key of machineKeys) {
+    const { reference } = result;
+    if (reference !== null) {
+      const station = stations[exerciseId];
+      const others = Object.entries(byExercise)
+        .filter(([other, r]) => other !== exerciseId && r.reference === reference && (reference.startsWith("m:") || stations[other] === station))
+        .map(([other, r]) => ({ setups: r.setups, sharesOrdinary: !!station && stations[other] === station }));
+      for (const key of new Set(others.flatMap((o) => Object.keys(o.setups)))) {
         const current = setups[key];
-        if (key === result.reference || (current && current.samples > 0) || current?.status === "usual") continue;
-        const factors = Object.entries(byExercise)
-          .filter(([other]) => other !== exerciseId)
-          .map(([, r]) => r.setups[key])
+        if (key === reference || (current && current.samples > 0) || current?.status === "usual") continue;
+        const factors = others
+          .filter((o) => key.startsWith("m:") || o.sharesOrdinary)
+          .map((o) => o.setups[key])
           .filter((s) => s && (s.status === "sure" || s.status === "rough") && s.factor !== null)
-          .map((s) => s.factor as number);
+          .map((s) => s!.factor as number);
         if (factors.length > 0) setups[key] = { factor: median(factors), status: "rough", samples: 0, sessions: current?.sessions ?? 0, margin: ratioMargin(factors, median(factors), PRIOR_NOISE) };
       }
     }
-    out[exerciseId] = { reference: result.reference, setups };
+    out[exerciseId] = { ...result, setups };
   }
   return out;
 }
 
-export const effectiveSetup = (key: SetupKey, usualRatio: boolean, ratios: RatioResult): SetupKey => (usualRatio ? (ratios.reference ?? key) : key);
+export const effectiveSetup = (key: SetupKey, usualRatio: boolean, ratios: RatioResult): SetupKey => (usualRatio ? (ratios.same?.[key] ?? ratios.reference ?? key) : key);
 
 /** Factor of a setup: 1 for the reference and "usual" setups, null when unknown. */
 function factorOf(key: SetupKey, ratios: RatioResult): number | null {
@@ -237,7 +259,8 @@ export function machineHint(a: { current: SetupKey; usualRatio: boolean; session
   if (a.usualRatio || current === a.ratios.reference) return null;
   const onSetup = (s: RatioSession) => effectiveSetup(s.setup, s.usualRatio, a.ratios) === current;
   const nowMs = time(a.now);
-  if (a.sessions.some((s) => onSetup(s) && time(s.date) <= nowMs && nowMs - time(s.date) <= OWN_HISTORY_DAYS * DAY)) return null;
+  // Own results say more than a ratio, however old they are (ADR 166).
+  if (a.sessions.some((s) => onSetup(s) && time(s.date) <= nowMs)) return null;
   if (!a.sessions.some((s) => !onSetup(s))) return null;
   const ratio = a.ratios.setups[current];
   const margin = ratio?.margin ?? ROUGH_RANGE;

@@ -186,7 +186,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
         )}
         {step === "delete" && (
           <>
-            <p className="m-0 text-[14px]" style={sub}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi i wyniki zostają, ale już bez nazwy tej maszyny."}</p>
+            <p className="m-0 text-[14px]" style={sub}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi zostają. Wyniki z tej maszyny połączą się ze zwykłą na tej siłowni."}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <Button variant="secondary" fullWidth disabled={busy} onClick={back}>Zostaw</Button>
               <Button variant="danger" fullWidth loading={busy} onClick={() => void run(async () => (await deleteGymMachine(m.id!), onClose()))}>Usuń</Button>

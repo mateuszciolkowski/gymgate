@@ -622,9 +622,9 @@ describe("StatsExerciseScreen machines (#304)", () => {
 
     const page = within(screen.getByTestId("exercise-page-machines"));
     expect(screen.getByTestId("exercise-tab-machines")).toHaveTextContent("Maszyny");
-    expect(page.getByTestId(`machine-m:${gate.id}`)).toHaveTextContent("Brama szerokaOstatnio 15 kg × 10 · 3 treningi30 kg na Brama · Dom to tutaj ok. 15 kg");
+    expect(page.getByTestId(`machine-m:${gate.id}`)).toHaveTextContent("Brama szerokaOstatnio 15 kg × 10 · 3 treningi30 kg na „Brama · Dom” to tutaj ok. 15 kg");
     expect(page.getByTestId(`machine-o:${gym.id}|cable`)).toHaveTextContent("BramaOstatnio 30 kg × 10 · 4 treningiTu ćwiczysz najczęściejNazwij i dodaj zdjęcie");
-    expect(page.getByTestId(`machine-m:${narrow.id}`)).toHaveTextContent("Brama wąskaOstatnio 30 kg × 10 · 1 treningPrzelicznik poznamy po kilku treningach");
+    expect(page.getByTestId(`machine-m:${narrow.id}`)).toHaveTextContent("Brama wąskaOstatnio 30 kg × 10 · 1 treningZa mało treningów, żeby porównać ciężary");
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");

@@ -10,7 +10,8 @@ import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Icon, IconButton, Modal, useOpenAfterClose } from "@/ui";
 import { WRITE_FAILED } from "@/ui/alerts";
-import { sameWeightQuestion, type ItemMachineView, type MachineChoice } from "@/domain/machineSetups";
+import { sameWeightQuestion, setupUnitKey, type ItemMachineView, type MachineChoice } from "@/domain/machineSetups";
+import { useWeightUnit } from "@/features/settings/weightUnitStore";
 import { weightText } from "@/domain/weightUnit";
 
 const errorText = (e: unknown) => (e instanceof ValidationError ? e.message : WRITE_FAILED);
@@ -78,6 +79,7 @@ export function AddMachine({ view, exercise, testIDPrefix, onAdded }: { view: Pi
 
 /** "Na której maszynie?" (#304, ADR 165): the machines of this exercise at the gym with photos; the pencil opens one to name it, add a photo or delete it. */
 export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise }) {
+  const thereUnit = useWeightUnit(setupUnitKey(exercise.id, view.reference));
   const act = useAction();
   const { theme } = useTheme();
   const c = theme.colors;
@@ -105,7 +107,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
         {view.canUsual ? (
           <View style={[styles.same, { borderTopColor: c.border }]}>
             <Text testID="machine-same" style={[styles.rowText, styles.question, { color: c.text }]}>
-              {sameWeightQuestion(view.referenceLabel, view.referenceWeight === null ? null : weightText(view.referenceWeight, "kg"))}
+              {sameWeightQuestion(view.referencePlace, view.referenceWeight === null ? null : weightText(view.referenceWeight, thereUnit))}
             </Text>
             <View style={styles.answers}>
               {[true, false].map((same) => {

@@ -12,6 +12,7 @@ export function SetChoiceRow({
   setNumber,
   limit,
   last,
+  lastLabel = "Powtórz",
   tip,
   onPick,
   onOwn,
@@ -23,6 +24,8 @@ export function SetChoiceRow({
   limit: number;
   /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
+  /** "Zacznij od" on a machine new to the user (ADR 166). */
+  lastLabel?: string;
   /** The line under the heading and the second button (ADR 101). */
   tip: ProgressTip;
   onPick: (values: ReadyValues) => void;
@@ -78,7 +81,7 @@ export function SetChoiceRow({
       <View {...tourTarget("set")} testID="set-choices" style={styles.choices}>
         {known ? (
           <View style={styles.row}>
-            {last ? option("set-choice-last", "Powtórz", null, last) : null}
+            {last ? option("set-choice-last", lastLabel, null, last) : null}
             {second ? option("set-choice-suggested", second.label, second.more, second.values) : null}
           </View>
         ) : null}

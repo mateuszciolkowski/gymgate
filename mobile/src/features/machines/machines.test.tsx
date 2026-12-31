@@ -136,7 +136,7 @@ describe("Moje maszyny (ADR 165)", () => {
     await renderThemed(<MyMachinesScreen />);
     await fireEvent.press(screen.getByTestId(`machine-m:${m.id}`));
     await fireEvent.press(screen.getByTestId("machine-delete"));
-    expect(within(screen.getByTestId("machine-modal")).getByText(/bez nazwy tej maszyny/)).toBeOnTheScreen();
+    expect(within(screen.getByTestId("machine-modal")).getByText(/połączą się ze zwykłą/)).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId("machine-delete-yes"));
     await act(async () => {});
     expect(listMachines(mockWorld.db)).toEqual([]);

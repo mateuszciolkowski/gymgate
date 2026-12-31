@@ -7,7 +7,8 @@ import { MachineThumb } from "@/features/machines/MachineThumb";
 import { addGymMachine } from "@/utils/gymMachines";
 import { isShared, stationOf, type StationExercise } from "@/utils/myMachines";
 import { useSetItemMachine, WRITE_FAILED } from "./machineContext";
-import { sameWeightQuestion, type ItemMachineView, type MachineChoice } from "@/utils/machineSetups";
+import { sameWeightQuestion, setupUnitKey, type ItemMachineView, type MachineChoice } from "@/utils/machineSetups";
+import { useWeightUnit } from "@/utils/weightUnitStore";
 import { weightText } from "@/utils/weightUnit";
 
 // Validation and server refusals carry a Polish message; anything else gets the generic one.
@@ -78,6 +79,7 @@ export function AddMachine({ view, exercise, testIdPrefix, onAdded }: { view: Pi
 
 /** "Na której maszynie?" (#304, ADR 165): the machines of this exercise at the gym with photos; the pencil opens one to name it, add a photo or delete it. */
 export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise }) {
+  const thereUnit = useWeightUnit(setupUnitKey(exercise.id, view.reference));
   const setMachine = useSetItemMachine(itemId);
   const [editing, setEditing] = useState<MachineChoice | null>(null);
   const pick = (choice: MachineChoice) => {
@@ -100,7 +102,7 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
         {view.canUsual && (
           <div role="group" aria-labelledby="machine-same" className="mt-2 pt-4 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--gg-border)" }}>
             <p id="machine-same" className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
-              {sameWeightQuestion(view.referenceLabel, view.referenceWeight === null ? null : weightText(view.referenceWeight, "kg"))}
+              {sameWeightQuestion(view.referencePlace, view.referenceWeight === null ? null : weightText(view.referenceWeight, thereUnit))}
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               {[true, false].map((same) => (

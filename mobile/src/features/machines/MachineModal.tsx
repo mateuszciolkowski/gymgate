@@ -208,7 +208,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
         ) : null}
         {step === "delete" ? (
           <>
-            <Text style={text}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi i wyniki zostają, ale już bez nazwy tej maszyny."}</Text>
+            <Text style={text}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi zostają. Wyniki z tej maszyny połączą się ze zwykłą na tej siłowni."}</Text>
             <View style={styles.pair}>
               <Button style={styles.half} variant="secondary" onPress={() => setStep("main")}>Zostaw</Button>
               <Button style={styles.half} variant="danger" testID="machine-delete-yes" onPress={() => void run(() => (act((ctx) => deleteMachine(ctx, m.id!)), onClose()))}>Usuń</Button>

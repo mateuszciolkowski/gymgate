@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Modal } from "@/components/ui";
 import { bestMatchingSetup } from "@/utils/machineRatio";
 import { useSetItemMachine } from "./machineContext";
 import type { ItemMachineView } from "@/utils/machineSetups";
 import type { StationExercise } from "@/utils/myMachines";
+import { showToast } from "@/utils/toast";
 import { AddMachine, MachineRow } from "./MachineSheet";
 
 /**
@@ -12,6 +14,16 @@ import { AddMachine, MachineRow } from "./MachineSheet";
  */
 export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, currentValue, onPounds }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise; currentValue: number; onPounds?: () => void }) {
   const setMachine = useSetItemMachine(itemId);
+  // "Tak, tak samo" was wrong here: the weights differ, so the results are counted apart from now on (ADR 166).
+  const apart = isOpen && view.usualRatio && !onPounds;
+  useEffect(() => {
+    if (!apart) return;
+    const { gymMachineId } = view;
+    setMachine({ gymMachineId, usualRatio: false });
+    showToast("Ciężar jest tu inny, więc liczę tę maszynę osobno", { label: "Cofnij", onPress: () => setMachine({ gymMachineId, usualRatio: true }) });
+    onClose();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apart]);
   const others = view.choices.filter((ch) => ch.key !== view.setup);
   const match = view.referenceLevel === null ? null : bestMatchingSetup(currentValue, view.referenceLevel, view.ratios, others.map((ch) => ch.key));
   const ordered = [...others.filter((ch) => ch.key === match), ...others.filter((ch) => ch.key !== match)];
@@ -20,7 +32,7 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, curre
     onClose();
   };
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
+    <Modal isOpen={isOpen && !apart} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
       <p className="m-0 mb-3 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>To inna maszyna?</p>
       <div className="flex flex-col gap-2">
         {onPounds ? <MachineRow label="Ta sama, ale to były funty (lb)" testId="jump-pounds" onClick={() => { onPounds(); onClose(); }} /> : null}

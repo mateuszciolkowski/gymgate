@@ -1114,3 +1114,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FB1 Lista, nazwa, zdjęcie i ćwiczenia maszyny: `myMachines.json`, `MyMachinesScreen.test.tsx`, `machines.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] FB2 Wybór maszyny na treningu i pytanie o ten sam ciężar: `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FB3 Zakładka „Maszyny” ćwiczenia: `StatsExerciseDetailScreen.test.tsx`, `stats.test.tsx`; apka na urządzeniu niesprawdzona
+- [~] FB4 Nowa maszyna bez okna, pytanie po pierwszej serii i samonaprawa „Tak”: `machineUi.test.tsx` (oba), `machineRatio.json`, `machineSetups.json`; apka na urządzeniu niesprawdzona

@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setItemMachine, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
@@ -10,6 +10,7 @@ import type { Ctx, Db } from "@/db/types";
 import type { Workout, WorkoutItem } from "@/domain/types";
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
+import { subscribeToast, type Toast } from "@/ui/toast";
 import { exerciseMachines, machineContext, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { machineKeyOf } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
@@ -99,11 +100,11 @@ describe("machine context (#304)", () => {
     expect(view.showChip).toBe(false);
   });
 
-  it("on the reference after the standard history, the hint of a 'sure' machine rounds down to the step", () => {
+  it("a machine with own results gives no hint, also when the last one was long ago (ADR 166)", () => {
     const history = [...learned, workout("last", day(5), cableItem("last", { sets: [set(45, 10)] }))];
     const view = context(cableItem("i1", { gymMachineId: "gate" }), history).items.get("i1")!;
     expect(view.ratios.setups["m:gate"]?.status).toBe("sure");
-    expect(view.hint).toEqual({ kind: "sure", weight: 22.5 });
+    expect(view.hint).toBeNull();
     expect(view.referenceWeight).toBe(45);
   });
 
@@ -146,7 +147,8 @@ describe("machine UI in the workout (#304)", () => {
     canUsual: false,
     hint: null,
     referenceWeight: null,
-    referenceLabel: "",
+    reference: null,
+    referencePlace: "tam, gdzie ćwiczysz najczęściej",
     lastBest: null,
     referenceLevel: null,
     newSetup: false,
@@ -221,7 +223,7 @@ describe("machine UI in the workout (#304)", () => {
 
   it("asks in plain words whether the weights are the same, and says what the answer does (#386, ADR 165)", async () => {
     const { unmount } = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={PULLS} itemId="i1" view={baseView({ canUsual: true, usualRatio: false })} />);
-    expect(screen.getByTestId("machine-same")).toHaveTextContent("Czy ciężary są tu takie same jak na maszynie, na której ćwiczysz najczęściej?");
+    expect(screen.getByTestId("machine-same")).toHaveTextContent("Czy ciężary są tu takie same jak tam, gdzie ćwiczysz najczęściej?");
     expect(screen.getByTestId("machine-same-hint")).toHaveTextContent(/osobno/);
     await unmount();
     await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={PULLS} itemId="i1" view={baseView({ canUsual: true, usualRatio: true })} />);
@@ -242,56 +244,44 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByText("Nazwij")).toBeOnTheScreen();
   });
 
-  const sure = () => baseView({ setup: "m:gate", gymMachineId: "gate", canUsual: true, hint: { kind: "sure", weight: 72.5 }, referenceWeight: 40, referenceLabel: "Brama wąska · Dom" });
+  const sure = () => baseView({ setup: "m:gate", gymMachineId: "gate", canUsual: true, hint: { kind: "sure", weight: 72.5 }, referenceWeight: 40, reference: "g:home", referencePlace: "na „Brama wąska · Dom”" });
   const noHistory = { previousSets: [], stats: { lastWeight: "40", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never };
-  const dialogTitle = "Inna maszyna niż ostatnio";
 
-  it("a machine with a hint asks once, right after the exercise is added (#333)", async () => {
+  it("a new machine opens no window: one line says what was lifted elsewhere and 'Zacznij od' has the weight that should match (ADR 166)", async () => {
     await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
-    expect(screen.getByText(dialogTitle)).toBeOnTheScreen();
-    expect(screen.getByText("Czy 40 kg jest tu tak samo ciężkie jak na maszynie „Brama wąska · Dom”?")).toBeOnTheScreen();
-    expect(screen.getByTestId("item-machine-convert-1")).toHaveTextContent("Nie, przelicz na ok. 72,5 kg");
-    expect(screen.getByTestId("item-machine-usual-1")).toHaveTextContent("Tak, tak samo");
-    expect(screen.getByTestId("item-machine-self-1")).toHaveTextContent("Nie, wpiszę inny ciężar");
+    expect(screen.getByText("Ostatnio na „Brama wąska · Dom”: 40 kg, tu to ok. 72,5 kg")).toBeOnTheScreen();
+    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Zacznij od72,5 kg × 8");
   });
 
-  it("'Przelicz' makes the converted weight the 'Powtórz' values; it is not asked again for the item, but is for a re-added one (#333)", async () => {
-    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
-    await fireEvent.press(screen.getByTestId("item-machine-convert-1"));
-    expect(screen.queryByText(dialogTitle)).toBeNull();
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz72,5 kg × 8");
-    expect(flags.get("machineDecision:i1")).toBe("convert");
-    await unmount();
-    const again = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
-    expect(screen.queryByText(dialogTitle)).toBeNull();
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent(/72,5/);
-    await again.unmount();
-    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem("i2"), machine: sure() })} />);
-    expect(screen.getByText(dialogTitle)).toBeOnTheScreen();
-  });
+  const unknown = () => baseView({ canUsual: true, hint: { kind: "unknown" }, reference: "g:gym", referenceWeight: 50, referencePlace: "w „Dom”", referenceLevel: 66.7 });
 
-  it("'Wpiszę inny ciężar' and closing: only 'Wpisz wynik' on the first set, the editor has the reps and an empty weight (#333)", async () => {
-    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
-    await fireEvent.press(screen.getByTestId("item-machine-self-1"));
-    expect(screen.queryByText(dialogTitle)).toBeNull();
+  it("weights not known here: the line only, the editor has the reps and an empty weight", async () => {
+    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: unknown() })} />);
+    expect(screen.getByText("Ostatnio w „Dom”: 50 kg")).toBeOnTheScreen();
     expect(screen.queryByTestId("set-choice-last")).toBeNull();
     await fireEvent.press(screen.getByText("Wpisz wynik"));
     expect(screen.getByTestId("draft-weight").props.value).toBe("");
     expect(screen.getByTestId("draft-reps").props.value).toBe("8");
-    await unmount();
-    flags.clear();
-
-    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: sure() })} />);
-    await fireEvent.press(screen.getByLabelText("Zamknij"));
-    expect(screen.queryByText(dialogTitle)).toBeNull();
-    expect(flags.get("machineDecision:i1")).toBe("self");
-    expect(screen.queryByTestId("set-choice-last")).toBeNull();
   });
 
-  it("from the second set on 'Powtórz' is back after 'Wpiszę inny ciężar'", async () => {
-    flags.set("machineDecision:i1", "self");
-    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem("i1", { sets: [set(30, 9)] }), machine: sure() })} />);
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent("Powtórz30 kg × 9");
+  it("asks whether it is as heavy only after a set close to the usual one, once (ADR 166)", async () => {
+    const { ctx, db } = mockWorld;
+    seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
+    const real = addItem(ctx, createWorkout(ctx, {}).id, "00000000-0000-4000-8000-0000000000e1");
+    const title = "Jest tu tak samo ciężko jak w „Dom”?";
+    const at = (kg: number) => <WorkoutItemCard {...card({ ...noHistory, item: cableItem(real.id, { sets: [{ ...set(kg), repetitions: 10 }] }), machine: unknown() })} />;
+    const far = await renderThemed(at(30));
+    expect(screen.queryByText(title)).toBeNull();
+    await far.unmount();
+    const { unmount } = await renderThemed(at(50));
+    expect(screen.getByText(title)).toBeOnTheScreen();
+    expect(screen.getByTestId("set-choice-last")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("item-same-same-1"));
+    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: true });
+    expect(screen.queryByText(title)).toBeNull();
+    await unmount();
+    await renderThemed(at(50));
+    expect(screen.queryByText(title)).toBeNull();
   });
 
   it("a first set far off the range brings a corrected weight, with the suggestions switched on (#659)", async () => {
@@ -305,19 +295,6 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/47,5 kg × 10/);
   });
 
-  it("'Tak, tak samo' stores it on the item and closes the dialog; hidden when it makes no sense", async () => {
-    const { ctx, db } = mockWorld;
-    seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
-    const real = addItem(ctx, createWorkout(ctx, {}).id, "00000000-0000-4000-8000-0000000000e1");
-    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, item: cableItem(real.id), machine: sure() })} />);
-    await fireEvent.press(screen.getByTestId("item-machine-usual-1"));
-    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: true });
-    expect(screen.queryByText(dialogTitle)).toBeNull();
-    await unmount();
-    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: { ...sure(), canUsual: false } })} />);
-    expect(screen.queryByTestId("item-machine-usual-1")).toBeNull();
-  });
-
   it("at another branch of the chain the card asks 'Ta sama maszyna?' instead of the dialog (#658, ADR 155)", async () => {
     const { ctx, db } = mockWorld;
     seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
@@ -326,7 +303,6 @@ describe("machine UI in the workout (#304)", () => {
     const asked = card({ ...noHistory, item: cableItem(real.id), machine: branch });
     const { unmount } = await renderThemed(<WorkoutItemCard {...asked} />);
     expect(screen.getByText("Just Gym, Piotrkowska 3: ostatnio 40 kg")).toBeOnTheScreen();
-    expect(screen.queryByText(dialogTitle)).toBeNull();
     expect(screen.queryByTestId("set-choice-own")).toBeNull();
     await fireEvent.press(screen.getByTestId("item-chain-other-1"));
     expect(requireItem(db, real.id)).toMatchObject({ usualRatio: false });
@@ -340,18 +316,31 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.queryByText("Ta sama maszyna?")).toBeNull();
   });
 
-  it("a rough hint converts to its low end; an unknown one offers only 'Tak' and 'Wpiszę inny ciężar'", async () => {
-    const rough = baseView({ setup: "m:gate", canUsual: true, hint: { kind: "rough", min: 20, max: 25 }, referenceWeight: 40, referenceLabel: "Brama wąska · Dom" });
-    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: rough })} />);
-    await fireEvent.press(screen.getByText("Nie, przelicz na ok. 20-25 kg"));
-    expect(screen.getByTestId("set-choice-last")).toHaveTextContent(/20/);
-    await unmount();
-    flags.clear();
-    await renderThemed(<WorkoutItemCard {...card({ ...noHistory, machine: baseView({ setup: "m:gate", canUsual: true, hint: { kind: "unknown" } }) })} />);
-    expect(screen.getByText("Czy ciężary są tu takie same jak na maszynie, na której ćwiczysz najczęściej?")).toBeOnTheScreen();
-    expect(screen.queryByTestId("item-machine-convert-1")).toBeNull();
-    await fireEvent.press(screen.getByTestId("item-machine-self-1"));
-    expect(screen.queryByText(dialogTitle)).toBeNull();
+  it("a wrong 'Tak' corrects itself: far weights are counted apart, with 'Cofnij' (ADR 166)", async () => {
+    const { ctx, db } = mockWorld;
+    seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
+    const real = addItem(ctx, createWorkout(ctx, {}).id, "00000000-0000-4000-8000-0000000000e1");
+    setItemMachine(ctx, real.id, { gymMachineId: null, usualRatio: true });
+    const toasts: Toast[] = [];
+    const stop = subscribeToast((toast) => void (toast && toasts.push(toast)));
+    const p = card({ machine: baseView({ usualRatio: true, canUsual: true, lastBest: 50 }) });
+    function Harness() {
+      const [sets, setSets] = useState<ReturnType<typeof set>[]>([]);
+      return (
+        <>
+          <Text testID="save-set" onPress={() => setSets([set(60)])} />
+          <WorkoutItemCard {...p} item={cableItem(real.id, { sets })} />
+        </>
+      );
+    }
+    await renderThemed(<Harness />);
+    await fireEvent.press(screen.getByTestId("save-set"));
+    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: false });
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(toasts[0]).toMatchObject({ message: "Ciężar jest tu inny, więc liczę tę maszynę osobno", action: { label: "Cofnij" } });
+    await act(() => toasts[0]!.action!.onPress());
+    expect(requireItem(db, real.id)).toMatchObject({ usualRatio: true });
+    stop();
   });
 
   it("a far heavier saved set asks 'To inna maszyna?' once per item", async () => {
@@ -422,7 +411,7 @@ describe("machine UI in the workout (#304)", () => {
   });
 
   it("a sure hint gives the weight, with the usual reps", () => {
-    const view = baseView({ setup: "m:gate", hint: { kind: "sure", weight: 40 }, referenceWeight: 80, referenceLabel: "Brama · Dom" });
+    const view = baseView({ setup: "m:gate", hint: { kind: "sure", weight: 40 }, referenceWeight: 80, reference: "g:home", referencePlace: "na „Brama · Dom”" });
     expect(statsForDefaults(allMachineStats, [{}], view)).toBe(allMachineStats);
     expect(statsForDefaults(allMachineStats, [], view)).toMatchObject({ lastWeight: "40", lastReps: 8 });
   });

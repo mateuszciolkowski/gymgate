@@ -392,11 +392,12 @@
         "canUsual": true,
         "hint": null,
         "referenceWeight": 25,
-        "referenceLabel": "Brama wąska · Dom",
         "lastBest": 41.2,
         "referenceLevel": 31.7,
         "newSetup": false,
-        "chain": null
+        "chain": null,
+        "reference": "m:mA",
+        "referencePlace": "na „Brama wąska · Dom”"
       },
       "i11": {
         "setup": "g:gHome",
@@ -436,11 +437,12 @@
           "kind": "unknown"
         },
         "referenceWeight": 25,
-        "referenceLabel": "Brama wąska · Dom",
         "lastBest": null,
         "referenceLevel": 31.7,
         "newSetup": true,
-        "chain": null
+        "chain": null,
+        "reference": "m:mA",
+        "referencePlace": "na „Brama wąska · Dom”"
       },
       "i12": {
         "setup": "m:mA",
@@ -478,11 +480,12 @@
         "canUsual": true,
         "hint": null,
         "referenceWeight": 30,
-        "referenceLabel": "Brama wąska · Dom",
         "lastBest": 40,
         "referenceLevel": 40,
         "newSetup": false,
-        "chain": null
+        "chain": null,
+        "reference": "m:mA",
+        "referencePlace": "na „Brama wąska · Dom”"
       }
     },
     "setupOf": [
@@ -884,5 +887,216 @@
         "name": "Brama szeroka"
       }
     ]
-  }
+  },
+  "newMachineLine": [
+    {
+      "name": "known elsewhere, not here",
+      "view": {
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceWeight": 50,
+        "referencePlace": "w „Dom”"
+      },
+      "units": {
+        "here": "kg",
+        "there": "kg"
+      },
+      "expected": "Ostatnio w „Dom”: 50 kg"
+    },
+    {
+      "name": "sure",
+      "view": {
+        "hint": {
+          "kind": "sure",
+          "weight": 47.5
+        },
+        "referenceWeight": 50,
+        "referencePlace": "w „Dom”"
+      },
+      "units": {
+        "here": "kg",
+        "there": "kg"
+      },
+      "expected": "Ostatnio w „Dom”: 50 kg, tu to ok. 47,5 kg"
+    },
+    {
+      "name": "rough",
+      "view": {
+        "hint": {
+          "kind": "rough",
+          "min": 20,
+          "max": 25
+        },
+        "referenceWeight": 50,
+        "referencePlace": "w „Dom”"
+      },
+      "units": {
+        "here": "kg",
+        "there": "kg"
+      },
+      "expected": "Ostatnio w „Dom”: 50 kg, tu to ok. 20-25 kg"
+    },
+    {
+      "name": "pounds there stay pounds",
+      "view": {
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceWeight": 61.23,
+        "referencePlace": "w „Dom”"
+      },
+      "units": {
+        "here": "kg",
+        "there": "lb"
+      },
+      "expected": "Ostatnio w „Dom”: 135 lb"
+    },
+    {
+      "name": "own results here",
+      "view": {
+        "hint": null,
+        "referenceWeight": 50,
+        "referencePlace": "w „Dom”"
+      },
+      "units": {
+        "here": "kg",
+        "there": "kg"
+      },
+      "expected": null
+    }
+  ],
+  "asksSame": [
+    {
+      "name": "close",
+      "view": {
+        "canUsual": true,
+        "usualRatio": false,
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceLevel": 100
+      },
+      "value": 90,
+      "expected": true
+    },
+    {
+      "name": "clearly lighter: no question",
+      "view": {
+        "canUsual": true,
+        "usualRatio": false,
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceLevel": 100
+      },
+      "value": 80,
+      "expected": false
+    },
+    {
+      "name": "clearly heavier: no question",
+      "view": {
+        "canUsual": true,
+        "usualRatio": false,
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceLevel": 100
+      },
+      "value": 120,
+      "expected": false
+    },
+    {
+      "name": "already the same",
+      "view": {
+        "canUsual": true,
+        "usualRatio": true,
+        "hint": {
+          "kind": "unknown"
+        },
+        "referenceLevel": 100
+      },
+      "value": 100,
+      "expected": false
+    },
+    {
+      "name": "the ratio is known",
+      "view": {
+        "canUsual": true,
+        "usualRatio": false,
+        "hint": {
+          "kind": "sure",
+          "weight": 40
+        },
+        "referenceLevel": 100
+      },
+      "value": 100,
+      "expected": false
+    },
+    {
+      "name": "own results here",
+      "view": {
+        "canUsual": true,
+        "usualRatio": false,
+        "hint": null,
+        "referenceLevel": 100
+      },
+      "value": 100,
+      "expected": false
+    }
+  ],
+  "setupPlace": [
+    {
+      "key": "g:d",
+      "exercise": {
+        "id": "e",
+        "name": "Prostowanie nóg",
+        "equipment": "MACHINE"
+      },
+      "machines": [],
+      "gymNames": {
+        "d": "Dom"
+      },
+      "expected": "w „Dom”"
+    },
+    {
+      "key": "g:d",
+      "exercise": {
+        "id": "e",
+        "name": "Face pulls",
+        "equipment": "CABLE"
+      },
+      "machines": [],
+      "gymNames": {
+        "d": "Dom"
+      },
+      "expected": "na „Brama · Dom”"
+    },
+    {
+      "key": "g:none",
+      "exercise": {
+        "id": "e",
+        "name": "Prostowanie nóg",
+        "equipment": "MACHINE"
+      },
+      "machines": [],
+      "gymNames": {
+        "d": "Dom"
+      },
+      "expected": "tam, gdzie ćwiczysz najczęściej"
+    },
+    {
+      "key": null,
+      "exercise": {
+        "id": "e",
+        "name": "Prostowanie nóg",
+        "equipment": "MACHINE"
+      },
+      "machines": [],
+      "gymNames": {
+        "d": "Dom"
+      },
+      "expected": "tam, gdzie ćwiczysz najczęściej"
+    }
+  ]
 }
