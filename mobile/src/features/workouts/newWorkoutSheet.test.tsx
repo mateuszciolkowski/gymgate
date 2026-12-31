@@ -65,7 +65,7 @@ describe("NewWorkoutSheet", () => {
     const [a, b] = [day("Góra", 0), day("Dół", 1)];
     setActivePlan(mockWorld.ctx, G);
     await renderThemed(<NewWorkoutSheet />);
-    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Dziś.*Góra.*Split · 1 ćwiczenie.*Rozpocznij trening.*Inny dzień planu.*Dół/);
+    expect(screen.getByTestId("sheet-active-plan")).toHaveTextContent(/^Dzisiejszy trening.*Góra.*Split · 1 ćwiczenie.*Rozpocznij trening.*Inny dzień planu.*Dół/);
     expect(screen.getByTestId(`plan-option-${a}`)).toHaveTextContent("Rozpocznij trening");
     // The favourite stands in "Inne treningi" (ADR 130), so nothing is left to fold away.
     expect(screen.getByTestId("other-workouts")).toHaveTextContent(/^Inne treningi.*Push dzień.*1 ćw\./);

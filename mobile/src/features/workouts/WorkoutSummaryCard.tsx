@@ -4,16 +4,18 @@ import { fmtDuration } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { recordText, type WorkoutRecord } from "@/domain/workoutSummary";
 import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
+import { Button } from "@/ui";
 import { notesStyles } from "./notesStyles";
 
 interface Props {
   workout: Workout;
   records: readonly WorkoutRecord[];
   onOpenNotes: () => void;
+  onOpenDetails: () => void;
 }
 
 /** Completed workout header: duration, gym, records (#501) and notes (PWA WorkoutSummaryCard). */
-export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
+export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetails }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
   return (
@@ -34,12 +36,13 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: Props) {
             {workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}
           </Text>
         </View>
-        {workout.gymName ? (
-          <View style={[styles.summaryRow, { marginTop: 8 }]}>
-            <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Siłownia</Text>
-            <Text style={[styles.summaryValue, { color: c.text }]}>{workout.gymName}</Text>
-          </View>
-        ) : null}
+        <View style={[styles.summaryRow, { marginTop: 8, gap: 12 }]}>
+          <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Siłownia</Text>
+          <Text style={[styles.summaryValue, { color: workout.gymName ? c.text : c.textMuted, flexShrink: 1 }]}>{workout.gymName || "Nie podano"}</Text>
+        </View>
+        <Button testID="workout-details" variant="secondary" fullWidth onPress={onOpenDetails} style={{ marginTop: 12 }}>
+          Zmień siłownię, datę lub czas
+        </Button>
         {records.length > 0 ? (
           <View testID="summary-records" style={[styles.summaryNotes, styles.records, { borderTopColor: c.border }]}>
             <Text accessibilityRole="header" style={[notesStyles.notesLabel, { color: c.medal }]}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</Text>

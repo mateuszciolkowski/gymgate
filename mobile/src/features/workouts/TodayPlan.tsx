@@ -56,7 +56,7 @@ export function TodayPlan({ group, workouts, disabled = false, todayOnly, testID
       {today ? (
         <View testID="today-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.a1 }]}>
           <View>
-            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</Text>
+            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening"}</Text>
             <Text numberOfLines={2} style={[styles.title, display(800, true), { color: c.text }]}>
               {dayTitle(today)}
             </Text>

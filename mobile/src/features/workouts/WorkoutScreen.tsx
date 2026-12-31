@@ -289,7 +289,6 @@ export function WorkoutScreen({ id }: { id: string }) {
           workoutDate={workout.workoutDate}
           editMode={editMode}
           onBack={goBack}
-          onOpenDetails={() => setDetailsOpen(true)}
           onToggleEditMode={() => setEditMode((v) => !v)}
           onDelete={() => setConfirmDelete(true)}
         />
@@ -313,6 +312,7 @@ export function WorkoutScreen({ id }: { id: string }) {
         items={items}
         planBanner={bannerId === null ? planBanner(false) : null}
         onOpenNotes={() => setNotesOpen(true)}
+        onOpenDetails={() => setDetailsOpen(true)}
       />
 
       <ExercisePage screen={shownScreen}>

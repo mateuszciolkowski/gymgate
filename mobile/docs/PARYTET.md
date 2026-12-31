@@ -1103,3 +1103,8 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 - [~] EZ1 Pytanie i lista maszyn sieci: `machineSetups.json`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] EZ2 Link pod wybraną siłownią: `GymPicker.test.tsx` / `gyms.test.tsx`; apka na urządzeniu niesprawdzona
+
+## FA. Historia, artykuły i nazwy na Starcie (D-215)
+
+- [~] FA1 „Zmień siłownię, datę lub czas”: `WorkoutSummaryCard.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] FA2 Rysunki artykułów: `articles.json` (oba); apka na urządzeniu niesprawdzona

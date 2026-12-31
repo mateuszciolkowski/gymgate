@@ -11,6 +11,8 @@ interface WorkoutOverviewProps {
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
   planBanner: ReactNode;
   onOpenNotes: () => void;
+  /** Opens the details (name, gym, date, duration) of a finished workout. */
+  onOpenDetails: () => void;
 }
 
 /** Under the top bar: the notes and a missing plan exercise while in progress; summary card and muscle map once finished. */
@@ -19,11 +21,12 @@ export function WorkoutOverview({
   records,
   planBanner,
   onOpenNotes,
+  onOpenDetails,
 }: WorkoutOverviewProps) {
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} />
+        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={workout.items} />
       </>

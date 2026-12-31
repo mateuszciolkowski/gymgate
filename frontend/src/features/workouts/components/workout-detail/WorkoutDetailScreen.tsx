@@ -418,7 +418,6 @@ export function WorkoutDetailScreen({
             workoutDate={workout.workoutDate}
             isEditMode={isEditMode}
             onBack={embedded ? undefined : onBack}
-            onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
             onToggleEditMode={() => setIsEditMode((v) => !v)}
             onDelete={() => setConfirmDelete(true)}
           />
@@ -442,6 +441,7 @@ export function WorkoutDetailScreen({
           records={records}
           planBanner={bannerKey === null ? planBanner(false) : null}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
+          onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
         />
 
         <WorkoutExerciseList

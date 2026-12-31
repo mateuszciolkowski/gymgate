@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui";
 import type { Workout } from "@/types";
 import { recordText, type WorkoutRecord } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
@@ -6,10 +7,11 @@ interface WorkoutSummaryCardProps {
   workout: Workout;
   records: readonly WorkoutRecord[];
   onOpenNotes: () => void;
+  onOpenDetails: () => void;
 }
 
 /** Completed workout header: duration, gym, records (#501) and notes. */
-export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSummaryCardProps) {
+export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetails }: WorkoutSummaryCardProps) {
   return (
     <div
       className="mb-4 rounded-2xl p-4 sm:p-5"
@@ -23,12 +25,11 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes }: WorkoutSum
         <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Czas treningu</span>
         <span className="text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>{workout.durationSeconds ? fmtDuration(workout.durationSeconds) : "Brak danych"}</span>
       </div>
-      {workout.gymName && (
-        <div className="flex justify-between items-center mt-2">
+        <div className="flex justify-between items-center gap-3 mt-2">
           <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Siłownia</span>
-          <span className="text-[13px] font-semibold" style={{ color: "var(--gg-text)" }}>{workout.gymName}</span>
+          <span className="text-[13px] font-semibold" style={{ color: workout.gymName ? "var(--gg-text)" : "var(--gg-text-muted)" }}>{workout.gymName || "Nie podano"}</span>
         </div>
-      )}
+      <Button variant="secondary" fullWidth className="mt-3" onClick={onOpenDetails}>Zmień siłownię, datę lub czas</Button>
       {records.length > 0 && (
         <div data-testid="summary-records" className="mt-3 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
           <h3 className="m-0 mb-1 text-label font-bold" style={{ color: "var(--gg-medal)" }}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</h3>

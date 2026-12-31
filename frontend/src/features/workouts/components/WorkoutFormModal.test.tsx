@@ -42,7 +42,7 @@ describe("WorkoutFormModal: the active plan (ADR 073)", () => {
     const onSubmit = vi.fn().mockResolvedValue(undefined);
     render(<WorkoutFormModal onClose={vi.fn()} onOpenPlans={vi.fn()} onChoosePlan={vi.fn()} onSubmit={onSubmit} />);
     const rows = screen.getAllByRole("button").map((b) => b.textContent);
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśDół/);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy treningDół/);
     expect(rows.slice(-7)).toEqual(["Rozpocznij trening", "Góra0 ćwiczeń, ostatnio 12 lipca", "Ręcedodatkowy, 0 ćwiczeń", "Push dzień0 ćw.", "Bez gwiazdki0 ćw.", EMPTY, WHERE]);
     fireEvent.click(screen.getByText("Rozpocznij trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
@@ -50,7 +50,7 @@ describe("WorkoutFormModal: the active plan (ADR 073)", () => {
     cleanup();
     state.workouts = [{ status: "COMPLETED", workoutPlanId: "a", workoutDate: "2026-07-14T22:10:00.000Z" }]; // today in Poland
     render(<WorkoutFormModal onClose={vi.fn()} onOpenPlans={vi.fn()} onChoosePlan={vi.fn()} onSubmit={onSubmit} />);
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^NastępnyDół/); // ADR 098
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Następny treningDół/); // ADR 098
   });
 });
 
