@@ -74,12 +74,13 @@ export interface AdminExercise extends Exercise {
 interface MachineBase {
   id: string;
   name: string;
+  brand: string | null;
   station: string | null;
   thumb: string | null;
   gym: { id: string; name: string; street: string | null; city: string | null };
 }
 /** On the list for everybody (ADR 167); `users`: how many people have it. */
-export type SharedMachine = MachineBase & { brand: string | null; users: number };
+export type SharedMachine = MachineBase & { users: number };
 /** Added by somebody, not shared yet; without telling whose it is. */
 export type OfferedMachine = MachineBase & { itemCount: number };
 

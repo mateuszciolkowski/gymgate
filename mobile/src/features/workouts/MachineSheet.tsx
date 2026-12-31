@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { createMachine, setItemMachine, updateMachine, type ItemMachine } from "@/db/repositories";
-import { isShared, machineOfChoice, stationOf, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
+import { brandedName, brandName, machineOfChoice, stationOf, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
 import { ValidationError } from "@/domain/validation";
 import { ChoiceModal } from "@/features/machines/MachineModal";
+import { BrandField } from "@/features/machines/BrandField";
 import { MachineNameField } from "@/features/machines/MachineNameField";
 import { MachineThumb } from "@/features/machines/MachineThumb";
 import { ReadyMachines, useReadyMachines } from "@/features/machines/ReadyMachines";
@@ -12,7 +13,7 @@ import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Icon, IconButton, Modal, useOpenAfterClose } from "@/ui";
 import { WRITE_FAILED } from "@/ui/alerts";
-import { sameWeightQuestion, setupUnitKey, type ItemMachineView, type MachineChoice } from "@/domain/machineSetups";
+import { choiceName, sameWeightQuestion, setupUnitKey, type ItemMachineView, type MachineChoice } from "@/domain/machineSetups";
 import { useWeightUnit } from "@/features/settings/weightUnitStore";
 import { weightText } from "@/domain/weightUnit";
 
@@ -37,30 +38,33 @@ export function MachineRow({ label, thumb, selected = false, badge, testID, onPr
   );
 }
 
-/** "+ Dodaj inną maszynę": its name, and a name for the one used so far when it has none, so the two can be told apart. */
-export function AddMachine({ view, exercise, testIDPrefix, onAdded }: { view: Pick<ItemMachineView, "gymId" | "choices">; exercise: StationExercise; testIDPrefix: string; onAdded: (id: string) => void }) {
+/** The last row of a machine list: opens the step that adds one. */
+export function AddMachineButton({ gymId, testIDPrefix, onPress }: { gymId: string | null; testIDPrefix: string; onPress: () => void }) {
+  const c = useTheme().theme.colors;
+  if (!gymId) return <Text style={[styles.note, { color: c.textSub }]}>Wybierz siłownię treningu, żeby dodać maszynę.</Text>;
+  return (
+    <Button fullWidth variant="ghost" testID={`${testIDPrefix}-add`} onPress={onPress}>
+      + Dodaj inną
+    </Button>
+  );
+}
+
+/** The step of its own that adds a machine (ADR 169): the name is there already, the brand is optional and may find the machine at another gym. */
+export function NewMachine({ gymId, choices, exercise, testIDPrefix, onAdded }: { gymId: string; choices: MachineChoice[]; exercise: StationExercise; testIDPrefix: string; onAdded: (id: string) => void }) {
   const act = useAction();
-  const { theme } = useTheme();
-  const [name, setName] = useState<string | null>(null);
-  const [old, setOld] = useState("");
+  const c = useTheme().theme.colors;
+  /** Null until typed: a brand then names the machine. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const [brand, setBrand] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const { gymId } = view;
-  if (!gymId) return <Text style={[styles.note, { color: theme.colors.textSub }]}>Wybierz siłownię treningu, żeby dodać maszynę.</Text>;
-  if (name === null) {
-    return (
-      <Button fullWidth variant="ghost" testID={`${testIDPrefix}-add`} onPress={() => setName("")}>
-        + Dodaj inną maszynę
-      </Button>
-    );
-  }
+  const { brands, names: gyms } = useReadyMachines(gymId, [exercise]);
   const station = stationOf(exercise);
-  const names = view.choices.map((ch) => ch.name);
-  const oldUnnamed = view.choices.some((ch) => ch.gymMachineId === null && !ch.rowId);
-  const add = () => {
+  const taken = choices.map((ch) => choiceName(choices, ch));
+  const maker = brandName(brand, brands);
+  const name = typed ?? brandedName(station, maker, taken);
+  const add = (ready?: ReadyMachine) => {
     try {
-      const machine = act((ctx) => createMachine(ctx, { gymId, name, station }));
-      if (oldUnnamed && old.trim()) act((ctx) => createMachine(ctx, { gymId, name: old, ordinary: true, station }));
-      setName(null);
+      const machine = act((ctx) => createMachine(ctx, ready ? { ...copyOf(ready), gymId, station: ready.station ?? station } : { gymId, name, station, ...(maker && { brand: maker }) }));
       onAdded(machine.id);
     } catch (e) {
       setError(errorText(e));
@@ -68,16 +72,18 @@ export function AddMachine({ view, exercise, testIDPrefix, onAdded }: { view: Pi
   };
   return (
     <View style={styles.form}>
-      <MachineNameField autoFocus label="Nowa maszyna" value={name} station={station} taken={[...names, old]} onChange={setName} testID={`${testIDPrefix}-name`} />
-      {oldUnnamed ? <MachineNameField label="Ta, której używasz do tej pory (możesz pominąć)" value={old} station={station} taken={[...names, name]} onChange={setOld} testID={`${testIDPrefix}-old-name`} /> : null}
-      {isShared(station) ? <Text style={[styles.note, { color: theme.colors.textSub }]}>Nazwa będzie też przy innych ćwiczeniach na tym sprzęcie.</Text> : null}
-      <Button disabled={!name.trim()} testID={`${testIDPrefix}-add-save`} onPress={add}>
+      <MachineNameField label="Nazwa" value={name} station={station} taken={taken} ideas={false} onChange={setTyped} testID={`${testIDPrefix}-name`} />
+      <BrandField gymId={gymId} exercise={exercise} value={brand} onChange={setBrand} used={brands} names={gyms} onPick={add} />
+      <Button disabled={!name.trim()} testID={`${testIDPrefix}-add-save`} onPress={() => add()}>
         Dodaj
       </Button>
-      {error ? <Text accessibilityRole="alert" style={[styles.note, { color: theme.colors.error }]}>{error}</Text> : null}
+      {error ? <Text accessibilityRole="alert" style={[styles.note, { color: c.error }]}>{error}</Text> : null}
     </View>
   );
 }
+
+/** What a user's machine takes over from a ready one. */
+const copyOf = (r: ReadyMachine) => ({ name: r.name, exerciseIds: r.exerciseIds, brand: r.brand, sharedId: r.id, thumb: r.thumb });
 
 /**
  * Ready machines of the gym (ADR 167, 168). One picked names the ordinary machine, so a gym with one machine keeps one; it takes
@@ -94,7 +100,7 @@ export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: strin
     const replaced = mine?.rows.find((m) => m.id === usual?.rowId && m.sharedId);
     const trained = !!usual && machineOfChoice(mine?.machines ?? [], usual, gymId, exercise).exercises.some((e) => e.last);
     const ordinary = !!usual && !usual.rowId;
-    const taken = { name: r.name, exerciseIds: r.exerciseIds, sharedId: r.id, thumb: r.thumb };
+    const taken = copyOf(r);
     try {
       if (replaced && !trained) {
         act((ctx) => updateMachine(ctx, replaced.id, taken));
@@ -109,7 +115,7 @@ export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: strin
   };
   return (
     <>
-      <ReadyMachines {...ready} onPick={pick} />
+      <ReadyMachines {...ready} gymId={gymId} onPick={pick} />
       {error ? <Text accessibilityRole="alert" style={[styles.note, { color: c.error }]}>{error}</Text> : null}
     </>
   );
@@ -124,6 +130,15 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
   const [editing, setEditing] = useState<MachineChoice | null>(null);
   const { openAfterClose, onDismiss } = useOpenAfterClose(onClose);
   const setMachine = (machine: ItemMachine) => guardWrite(() => act((ctx) => setItemMachine(ctx, itemId, machine)));
+  const [adding, setAdding] = useState(false);
+  const close = () => {
+    setAdding(false);
+    onClose();
+  };
+  const added = (id: string) => {
+    setMachine({ gymMachineId: id, usualRatio: false });
+    close();
+  };
   const pick = (choice: MachineChoice) => {
     if (choice.key !== view.setup) setMachine({ gymMachineId: choice.gymMachineId, usualRatio: false });
     onClose();
@@ -131,12 +146,13 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
   return (
     <>
     {editing && view.gymId ? <ChoiceModal choice={editing} gymId={view.gymId} exercise={exercise} onClose={() => setEditing(null)} /> : null}
-    <Modal scroll isOpen={isOpen} onClose={onClose} onDismiss={onDismiss} title="Na której maszynie?" maxWidth="sm">
+    <Modal scroll isOpen={isOpen} onClose={close} onDismiss={onDismiss} onBack={adding ? () => setAdding(false) : undefined} title={adding ? "Nowa maszyna" : "Na której maszynie?"} maxWidth="sm">
+      {adding && view.gymId ? <NewMachine gymId={view.gymId} choices={view.choices} exercise={exercise} testIDPrefix="machine" onAdded={added} /> : (
       <View style={styles.list}>
         {view.choices.map((choice) => (
-          <MachineRow key={choice.key} label={choice.label} thumb={choice.thumb} selected={choice.key === view.setup} testID={`machine-choice-${choice.key}`} onPress={() => pick(choice)}>
+          <MachineRow key={choice.key} label={choiceName(view.choices, choice)} thumb={choice.thumb} selected={choice.key === view.setup} testID={`machine-choice-${choice.key}`} onPress={() => pick(choice)}>
             {view.gymId ? (
-              <IconButton label={`Nazwa i zdjęcie: ${choice.label}`} variant="ghost" size={44} testID={`machine-edit-${choice.key}`} onPress={() => openAfterClose(() => setEditing(choice))}>
+              <IconButton label={`Nazwa i zdjęcie: ${choiceName(view.choices, choice)}`} variant="ghost" size={44} testID={`machine-edit-${choice.key}`} onPress={() => openAfterClose(() => setEditing(choice))}>
                 <Icon name="pencil" color={c.textMuted} />
               </IconButton>
             ) : null}
@@ -180,16 +196,9 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
             }}
           />
         ) : null}
-        <AddMachine
-          view={view}
-          exercise={exercise}
-          testIDPrefix="machine"
-          onAdded={(id) => {
-            setMachine({ gymMachineId: id, usualRatio: false });
-            onClose();
-          }}
-        />
+        <AddMachineButton gymId={view.gymId} testIDPrefix="machine" onPress={() => setAdding(true)} />
       </View>
+      )}
     </Modal>
     </>
   );

@@ -2,7 +2,7 @@ import { BadRequestError, ForbiddenError, NotFoundError } from "../../common/err
 import { findVisibleGym } from "../gym/gym.service.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import * as repo from "./gymMachine.repository.js";
-import type { CreateGymMachineDto, SaveMachinePhotoDto, UpdateGymMachineDto } from "./gymMachine.schema.js";
+import type { CreateGymMachineDto, SaveMachinePhotoDto, SharedMachinesQuery, UpdateGymMachineDto } from "./gymMachine.schema.js";
 
 const NOT_FOUND = "Nie znaleziono maszyny";
 
@@ -14,14 +14,18 @@ export const MAX_PHOTOS = 200;
 
 /** Most ready machines in one answer; those used by most people come first. */
 const MAX_SHARED = 100;
+const MAX_BRAND = 20;
 
-/** Ready machines for a gym (ADR 167), its own and those of gyms with a similar name. */
-export const listShared = async (gymId: string, userId: string) => {
+/** Ready machines for a gym (ADR 167), its own and those of gyms with a similar name; with a `brand` those of that maker anywhere (ADR 169). */
+export const listShared = async ({ gymId, brand, station }: SharedMachinesQuery, userId: string) => {
   const gym = await findVisibleGym(gymId, userId);
   if (!gym) throw new NotFoundError("Nie znaleziono siłowni");
+  const answer = (rows: Awaited<ReturnType<typeof repo.findShared>>) => rows.map(({ _count, ...m }) => ({ ...m, users: _count.machines }));
+  // Escaped for the same reason as below.
+  if (brand) return answer(await repo.findByBrand(brand.replace(/[\\%_]/g, "\\$&"), station, MAX_BRAND));
   // "Just GYM, Piotrkowska 157A" -> "Just". Escaped: Prisma leaves % and _ as wildcards.
   const first = (/[\p{L}\d]{3,}/u.exec(gym.name)?.[0] ?? gym.name).replace(/[\\%_]/g, "\\$&");
-  return (await repo.findShared(gymId, first, MAX_SHARED)).map(({ _count, ...m }) => ({ ...m, users: _count.machines }));
+  return answer(await repo.findShared(gymId, first, MAX_SHARED));
 };
 
 /** The picked ready machine and its small photo, which never replaces the user's own. */
@@ -37,8 +41,9 @@ const getOwn = async (id: string, userId: string) => {
   return machine;
 };
 
-const useOf = (data: Pick<UpdateGymMachineDto, "station" | "exerciseIds">) => ({
+const useOf = (data: Pick<UpdateGymMachineDto, "station" | "exerciseIds" | "brand">) => ({
   ...(data.station !== undefined && { station: data.station }),
+  ...(data.brand !== undefined && { brand: data.brand }),
   ...(data.exerciseIds !== undefined && { exerciseIds: [...new Set(data.exerciseIds)] }),
 });
 

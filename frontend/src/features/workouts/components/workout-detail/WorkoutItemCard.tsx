@@ -25,6 +25,8 @@ import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
 import { machineChip } from "./machineContext";
 import { DefaultMachine } from "@/features/machines/DefaultMachine";
+import { keepUnnamed } from "@/utils/gymMachines";
+import { stationOf, type ReadyMachine } from "@/utils/myMachines";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -154,6 +156,9 @@ export const WorkoutItemCard = memo(
     const flagKey = (name: string) => `${name}:${clientKey(item)}`;
     const [isMachineOpen, setIsMachineOpen] = useState(false);
     const [isJumpOpen, setIsJumpOpen] = useState(false);
+    // Said quietly on the card, never in a window that opens by itself (ADR 169).
+    const [jumped, setJumped] = useState(false);
+    const [unsure, setUnsure] = useState<ReadyMachine[]>([]);
     // The set that opened the question, when its number looks like pounds typed as kg (ADR 085).
     const [poundSet, setPoundSet] = useState<string | null>(null);
     // One question about a new machine per item (ADR 155, 166): the answer is kept on this device.
@@ -190,10 +195,25 @@ export const WorkoutItemCard = memo(
         saveDeviceFlag(flagKey("machineAsked"));
         const pounds = unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest);
         setPoundSet(pounds ? newKey : null);
-        setIsJumpOpen(true);
+        // Counted together so far: the sheet only sets them apart, with a toast.
+        if (machine.usualRatio && !pounds) setIsJumpOpen(true);
+        else setJumped(true);
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [setKeys.join()]);
+
+    const mayBe = canEdit && item.sets.length === 0 && !machineChip(machine) ? unsure : [];
+    const ask = jumped
+      ? { text: poundSet ? "Funty czy inna maszyna?" : "Inny ciężar niż ostatnio. Inna maszyna?", thumbs: [], onOpen: () => setIsJumpOpen(true) }
+      : mayBe.length > 0
+        ? { text: "Która to maszyna?", thumbs: mayBe.flatMap((m) => m.thumb ?? []).slice(0, 3), onOpen: () => setIsMachineOpen(true) }
+        : null;
+    // A set without an answer is an answer: the card does not mention it at this gym again.
+    const ignored = unsure.length > 0 && item.sets.length > 0 && !machineChip(machine) ? machine?.gymId : null;
+    useEffect(() => {
+      if (ignored) keepUnnamed(ignored, stationOf(item.exercise));
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [ignored]);
 
     // The place on the list, not the stored number: a deleted middle set leaves a gap in the stored ones.
     const done = workSets(item.sets);
@@ -310,6 +330,7 @@ export const WorkoutItemCard = memo(
           skips={skips}
           onOpenHistory={canEdit && (allStats || bestTime) ? () => setIsHistoryOpen(true) : undefined}
           machineChip={machineChip(machine)}
+          machineAsk={ask}
           onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
           machineLabel={machine?.label}
           hasNote={!!displayedNotes}
@@ -455,11 +476,14 @@ export const WorkoutItemCard = memo(
         {isHistoryOpen && <ExerciseHistoryModal exerciseId={item.exerciseId} name={item.exercise.name} onClose={() => setIsHistoryOpen(false)} />}
         {machine && (
           <>
-            {isExpanded && !isCompleted && canEdit && machine.gymId && !machine.gymMachineId && !machineChip(machine) && <DefaultMachine gymId={machine.gymId} exercise={item.exercise} />}
+            {isExpanded && !isCompleted && canEdit && machine.gymId && !machine.gymMachineId && !machineChip(machine) && <DefaultMachine gymId={machine.gymId} exercise={item.exercise} onUnsure={setUnsure} />}
             <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
             <WeightJumpSheet
               isOpen={isJumpOpen}
-              onClose={() => setIsJumpOpen(false)}
+              onClose={() => {
+                setIsJumpOpen(false);
+                setJumped(false);
+              }}
               itemId={item.id}
               view={machine}
               exercise={item.exercise}

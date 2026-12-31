@@ -17,6 +17,8 @@ export interface MachineRow {
   /** Picked by the user; empty = every exercise of the station. */
   exerciseIds?: readonly string[];
   thumb?: string | null;
+  /** Who made it (ADR 169). */
+  brand?: string | null;
   /** The ready machine it was picked from (ADR 167). */
   sharedId?: string | null;
 }
@@ -198,6 +200,33 @@ export function usesToSave(ids: readonly string[], station: string | null, exerc
 export function defaultReady(here: readonly ReadyMachine[], a: { gymId: string; exercise: StationExercise; machines: readonly MachineRow[]; trained: boolean }): ReadyMachine | null {
   const known = a.machines.some((m) => m.gymId === a.gymId && machineFits(m, a.exercise));
   return known || (a.trained && here.length > 1) ? null : (here[0] ?? null);
+}
+
+/** Makers met most often in gyms, proposed after those already used. */
+const BRANDS = ["Technogym", "Life Fitness", "Hammer Strength", "Matrix", "Panatta", "gym80", "Precor", "Cybex"];
+const sameText = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
+/** Brands to tap while one is typed; `used`: those of this gym first (ADR 169). */
+export function brandIdeas(typed: string, used: readonly string[]): string[] {
+  const all = [...used, ...BRANDS].filter((b, i, list) => list.findIndex((x) => sameText(x, b)) === i);
+  return all.filter((b) => b.toLowerCase().includes(typed.trim().toLowerCase()) && !sameText(b, typed)).slice(0, 4);
+}
+/** One spelling of a brand, or the same machines would not match. */
+export const brandName = (typed: string, used: readonly string[]): string => [...used, ...BRANDS].find((b) => sameText(b, typed)) ?? typed.trim();
+/** "Brama Technogym", "Brama 2": a name nobody has to type; `brand` may be empty. */
+export function brandedName(station: string | null, brand: string, taken: readonly (string | null)[]): string {
+  const what = isShared(station) ? stationName(station) : brand ? "Maszyna" : "Inna maszyna";
+  const base = `${what} ${brand}`.trim().slice(0, 37);
+  for (let n = 1; ; n++) {
+    const name = n === 1 ? base : `${base} ${n}`;
+    if (!taken.some((t) => t && sameText(t, name))) return name;
+  }
+}
+/** Of the ready machines of one brand, those that may stand at this gym too: its own first, one of each name, none the user has here. */
+export function brandMatches(list: readonly ReadyMachine[], a: { gymId: string; exercise: StationExercise; machines: readonly MachineRow[] }): ReadyMachine[] {
+  const mine = a.machines.filter((m) => m.gymId === a.gymId);
+  const free = list.filter((r) => machineFits(r, a.exercise) && !mine.some((m) => m.sharedId === r.id || sameText(m.name, r.name)));
+  const here = [...free.filter((r) => r.gymId === a.gymId), ...free.filter((r) => r.gymId !== a.gymId)];
+  return here.filter((r, i) => here.findIndex((x) => sameText(x.name, r.name)) === i).slice(0, 5);
 }
 
 /** Names to tap when a machine gets one, without those already given at the gym. */

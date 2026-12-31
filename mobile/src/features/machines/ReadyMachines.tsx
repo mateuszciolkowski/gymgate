@@ -26,32 +26,38 @@ export function useReadyMachines(gymId: string, exercises: readonly StationExerc
     };
   }, [api, gymId]);
   const names = local?.names ?? {};
-  return { ...readyMachines(ready, { gymId, exercises, machines: (local?.rows ?? []).filter((m) => m.id !== except), gymNames: names }), names };
+  // Of this gym first: the same maker often delivers the whole room.
+  const brands = [...(local?.rows ?? []).filter((m) => m.gymId === gymId), ...ready.filter((r) => r.gymId === gymId), ...ready].flatMap((m) => m.brand ?? []);
+  return { brands, ...readyMachines(ready, { gymId, exercises, machines: (local?.rows ?? []).filter((m) => m.id !== except), gymNames: names }), names };
+}
+
+/** One group of ready machines, each taken with one tap; `gymId`: the gym that needs no name next to its machines. */
+export function ReadyList({ title, machines, names, gymId, disabled, onPick }: { title?: string; machines: ReadyMachine[]; names: Record<string, string>; gymId: string; disabled?: boolean; onPick: (machine: ReadyMachine) => void }) {
+  const c = useTheme().theme.colors;
+  if (machines.length === 0) return null;
+  return (
+    <View style={styles.list}>
+      {title ? <Text accessibilityRole="header" style={[styles.title, { color: c.textSub }]}>{title}</Text> : null}
+      {machines.map((m) => (
+        <Pressable key={m.id} accessibilityRole="button" disabled={disabled} testID={`ready-${m.id}`} onPress={() => onPick(m)} style={[styles.row, { backgroundColor: c.surface2, borderColor: c.border }]}>
+          <MachineThumb thumb={m.thumb} size={48} />
+          <View style={styles.text}>
+            <Text style={[styles.name, { color: c.text }]}>{m.name}</Text>
+            {m.brand || m.gymId !== gymId ? <Text style={[styles.gym, { color: c.textSub }]}>{[m.brand, m.gymId !== gymId && gymLabel(m.gymId, names)].filter(Boolean).join(" · ")}</Text> : null}
+          </View>
+        </Pressable>
+      ))}
+    </View>
+  );
 }
 
 /** Ready machines to take with one tap: those of this gym, then those of the chain, which only may be here (PWA ReadyMachines). */
-export function ReadyMachines({ here, chain, names, disabled, onPick }: ReturnType<typeof useReadyMachines> & { disabled?: boolean; onPick: (machine: ReadyMachine) => void }) {
-  const c = useTheme().theme.colors;
-  const list = (title: string, machines: ReadyMachine[], withGym: boolean) =>
-    machines.length > 0 ? (
-      <View style={styles.list}>
-        <Text accessibilityRole="header" style={[styles.title, { color: c.textSub }]}>{title}</Text>
-        {machines.map((m) => (
-          <Pressable key={m.id} accessibilityRole="button" disabled={disabled} testID={`ready-${m.id}`} onPress={() => onPick(m)} style={[styles.row, { borderColor: c.borderMed }]}>
-            <MachineThumb thumb={m.thumb} size={48} />
-            <View style={styles.text}>
-              <Text style={[styles.name, { color: c.text }]}>{m.name}</Text>
-              {m.brand || withGym ? <Text style={[styles.gym, { color: c.textSub }]}>{[m.brand, withGym && gymLabel(m.gymId, names)].filter(Boolean).join(" · ")}</Text> : null}
-            </View>
-            <Text style={[styles.pick, { color: c.a2 }]}>Wybierz</Text>
-          </Pressable>
-        ))}
-      </View>
-    ) : null;
+export function ReadyMachines({ here, chain, names, gymId, disabled, onPick }: ReturnType<typeof useReadyMachines> & { gymId: string; disabled?: boolean; onPick: (machine: ReadyMachine) => void }) {
+  const list = { names, gymId, disabled, onPick };
   return (
     <>
-      {list("Gotowe na tej siłowni", here, false)}
-      {list("W innym klubie tej sieci, może być też tu", chain, true)}
+      <ReadyList machines={here} {...list} />
+      <ReadyList title="Mogą być też tutaj" machines={chain} {...list} />
     </>
   );
 }
@@ -63,5 +69,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, minWidth: 0 },
   name: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
   gym: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
-  pick: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 18 },
 });

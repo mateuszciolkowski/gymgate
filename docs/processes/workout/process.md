@@ -217,8 +217,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". Never
   done at this gym, it starts on the shared machine (a cable station) another exercise of the workout is on (ADR 165). In
   the workout the user changes it with "⋯" → "Wybierz maszynę", where ready machines of the gym, shared by an admin, can be picked too (ADR 167);
-  at a machine without a name the client takes the most picked ready one by itself, without a question (ADR 168); after a set far off the
-  last session on that machine the client asks once per item "To inna maszyna?".
+  at a machine without a name the client takes the most picked ready one by itself, without a question (ADR 168), and with several to choose from
+  and results here the card shows one line, "Która to maszyna?", until the first set (ADR 169); after a set far off the
+  last session on that machine the card shows one line once per item, and only a tap opens "To inna maszyna?".
 - The exercise card in a running workout shows the choice before the next set (ADR 101):
   "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
   more it is (only when the progression assistant has a clear reason, ADR 114; "Lżej" after a long
@@ -492,8 +493,9 @@ brakujący 404.
   liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Nierobione
   na tej siłowni zaczyna na wspólnej maszynie (bramie), na której jest inne ćwiczenie treningu (ADR 165). Na
   treningu użytkownik zmienia ją przez „⋯” → „Wybierz maszynę”, gdzie są też gotowe maszyny siłowni udostępnione przez administratora (ADR 167);
-  przy maszynie bez nazwy klient sam bierze najczęściej wybieraną gotową, bez pytania (ADR 168); po serii mocno innej niż
-  ostatnia sesja na tej maszynie klient pyta raz na pozycję „To inna maszyna?”.
+  przy maszynie bez nazwy klient sam bierze najczęściej wybieraną gotową, bez pytania (ADR 168), a przy kilku do wyboru
+  i wynikach tutaj karta pokazuje jedną linijkę „Która to maszyna?” do pierwszej serii (ADR 169); po serii mocno innej niż
+  ostatnia sesja na tej maszynie karta pokazuje raz na pozycję jedną linijkę, a „To inna maszyna?” otwiera dopiero dotknięcie.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
   „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile
   więcej (tylko gdy asystent progresji ma jasny powód, ADR 114; „Lżej” po długiej przerwie, po

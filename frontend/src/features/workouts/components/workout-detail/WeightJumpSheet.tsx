@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Modal } from "@/components/ui";
 import { bestMatchingSetup } from "@/utils/machineRatio";
 import { useSetItemMachine } from "./machineContext";
-import type { ItemMachineView } from "@/utils/machineSetups";
+import { choiceName, type ItemMachineView } from "@/utils/machineSetups";
 import type { StationExercise } from "@/utils/myMachines";
 import { showToast } from "@/utils/toast";
-import { AddMachine, MachineRow } from "./MachineSheet";
+import { AddMachineButton, MachineRow, NewMachine } from "./MachineSheet";
 
 /**
  * "To inna maszyna?" after a set far off the last session on this machine (#304). The setup whose factor explains
@@ -14,6 +14,7 @@ import { AddMachine, MachineRow } from "./MachineSheet";
  */
 export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, currentValue, onPounds }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise; currentValue: number; onPounds?: () => void }) {
   const setMachine = useSetItemMachine(itemId);
+  const [adding, setAdding] = useState(false);
   // "Tak, tak samo" was wrong here: the weights differ, so the results are counted apart from now on (ADR 166).
   const apart = isOpen && view.usualRatio && !onPounds;
   useEffect(() => {
@@ -31,6 +32,13 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, curre
     setMachine({ gymMachineId, usualRatio: false });
     onClose();
   };
+  if (adding && view.gymId) {
+    return (
+      <Modal isOpen={isOpen} onClose={onClose} onBack={() => setAdding(false)} title="Nowa maszyna" maxWidth="sm">
+        <NewMachine gymId={view.gymId} choices={view.choices} exercise={exercise} testIdPrefix="jump" onAdded={move} />
+      </Modal>
+    );
+  }
   return (
     <Modal isOpen={isOpen && !apart} onClose={onClose} title="Ciężar mocno inny niż ostatnio" maxWidth="sm">
       <p className="m-0 mb-3 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>To inna maszyna?</p>
@@ -38,9 +46,9 @@ export function WeightJumpSheet({ isOpen, onClose, itemId, view, exercise, curre
         {onPounds ? <MachineRow label="Ta sama, ale to były funty (lb)" testId="jump-pounds" onClick={() => { onPounds(); onClose(); }} /> : null}
         <MachineRow label="Nie, ta sama" testId="jump-same" onClick={onClose} />
         {ordered.map((ch) => (
-          <MachineRow key={ch.key} label={ch.label} thumb={ch.thumb} badge={ch.key === match ? "pasuje" : undefined} testId={`jump-choice-${ch.key}`} onClick={() => move(ch.gymMachineId)} />
+          <MachineRow key={ch.key} label={choiceName(view.choices, ch)} thumb={ch.thumb} badge={ch.key === match ? "pasuje" : undefined} testId={`jump-choice-${ch.key}`} onClick={() => move(ch.gymMachineId)} />
         ))}
-        <AddMachine view={view} exercise={exercise} testIdPrefix="jump" onAdded={move} />
+        <AddMachineButton gymId={view.gymId} testIdPrefix="jump" onClick={() => setAdding(true)} />
       </div>
     </Modal>
   );

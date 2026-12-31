@@ -1038,5 +1038,36 @@
     {"name": "the user has a machine of their own here", "gymId": "a", "exercise": "side", "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "station": "cable"}], "trained": false, "expected": null},
     {"name": "a machine for something else does not count", "gymId": "a", "exercise": "hack", "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "station": "cable"}], "trained": false, "expected": "r2"},
     {"name": "the chain only suggests", "gymId": "c", "exercise": "hack", "machines": [], "trained": false, "expected": null}
-  ]
+  ],
+  "brand": {
+    "ideas": [
+      ["", [], ["Technogym", "Life Fitness", "Hammer Strength", "Matrix"]],
+      ["", ["Panatta", "technogym"], ["Panatta", "technogym", "Life Fitness", "Hammer Strength"]],
+      ["ma", [], ["Matrix"]],
+      ["Matrix ", [], []]
+    ],
+    "names": [
+      ["technogym", [], "Technogym"],
+      [" LIFE fitness ", [], "Life Fitness"],
+      ["atlas", ["Atlas"], "Atlas"],
+      [" Nowa ", [], "Nowa"]
+    ],
+    "named": [
+      ["cable", "Technogym", [], "Brama Technogym"],
+      ["cable", "Technogym", ["brama technogym", null], "Brama Technogym 2"],
+      ["ex:hack", "Matrix", [], "Maszyna Matrix"],
+      ["cable", "", ["Brama"], "Brama 2"],
+      ["ex:hack", "", [], "Inna maszyna"]
+    ],
+    "list": [
+      {"id": "b1", "gymId": "z", "name": "Brama", "brand": "Technogym", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "b2", "gymId": "a", "name": "Brama przy oknie", "brand": "Technogym", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "b3", "gymId": "b", "name": "brama", "brand": "Technogym", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "b4", "gymId": "b", "name": "Hack", "brand": "Technogym", "station": "ex:hack", "exerciseIds": [], "thumb": null}
+    ],
+    "matches": [
+      {"name": "this gym first, one of each name, only for this exercise", "gymId": "a", "exercise": "face", "machines": [], "expected": ["b2", "b1"]},
+      {"name": "not one the user has here", "gymId": "a", "exercise": "face", "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "sharedId": "b2"}, {"id": "m2", "gymId": "b", "name": "Brama"}], "expected": ["b1"]}
+    ]
+  }
 }

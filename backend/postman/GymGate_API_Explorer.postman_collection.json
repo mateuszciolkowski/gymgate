@@ -554,6 +554,16 @@
                 {
                   "key": "gymId",
                   "value": "{{gymId}}"
+                },
+                {
+                  "key": "brand",
+                  "value": "Technogym",
+                  "disabled": true
+                },
+                {
+                  "key": "station",
+                  "value": "cable",
+                  "disabled": true
                 }
               ]
             }

@@ -130,6 +130,47 @@ describe("a shared machine", () => {
   });
 });
 
+describe("the brand (ADR 169)", () => {
+  const byBrand = async (gym: string, brand: string, station = "cable") =>
+    (await call(ola, "get", `/api/gym-machines/shared?${new URLSearchParams({ gymId: gym, brand, station })}`)).body.data.map((m: { name: string }) => m.name);
+
+  it("typed by a user, it goes with the machine to the ready ones and is found from any gym", async () => {
+    const zdrofit = (await prisma.gym.create({ data: { name: "Zdrofit" } })).id;
+    expect((await call(anna, "patch", `/api/gym-machines/${machineId}`, { brand: " Technogym " })).body.data).toMatchObject({ name: "Moja brama", brand: "Technogym" });
+    expect((await call(admin, "get", "/api/admin/machines")).body.data.offered).toMatchObject([{ brand: "Technogym" }]);
+    expect((await share()).body.data.brand).toBe("Technogym");
+    expect(await byBrand(zdrofit, "technogym")).toEqual(["Brama przy oknie"]);
+    expect(await byBrand(zdrofit, "techno")).toEqual([]);
+    expect(await byBrand(zdrofit, "%")).toEqual([]);
+    expect(await byBrand(zdrofit, "Technogym", "butterfly")).toEqual([]);
+    expect(await ready(ola, zdrofit)).toEqual([]);
+    expect((await call(anna, "patch", `/api/gym-machines/${machineId}`, { brand: "" })).body.data.brand).toBeNull();
+    expect((await call(anna, "patch", `/api/gym-machines/${machineId}`, { brand: "x".repeat(41) })).status).toBe(400);
+  });
+
+  it("a machine picked from another gym is offered for this one, with its photo, and those who have it move to the new row", async () => {
+    const sharedId = (await share()).body.data.id;
+    const mine = await addMachine(ola, { gymId: branch, name: "Brama u nas", station: "cable", brand: "Matrix", sharedId });
+    const too = await addMachine(anna, { gymId: branch, name: "Brama", station: "cable", sharedId });
+    const offered = (await call(admin, "get", "/api/admin/machines")).body.data.offered.map((m: { id: string }) => m.id);
+    expect(offered.sort()).toEqual([mine.id, too.id].sort());
+    expect((await call(admin, "get", `/api/admin/machines/${mine.id}/photo`)).body.data.image).toBe(jpeg(1));
+    const copy = (await share(mine.id, "Brama u nas")).body.data;
+    expect(copy).toMatchObject({ brand: "Matrix", thumb: jpeg(2) });
+    expect((await prisma.gymMachine.findMany({ where: { gymId: branch } })).map((m) => m.sharedId)).toEqual([copy.id, copy.id]);
+    expect((await prisma.gymMachine.findUnique({ where: { id: machineId } }))?.sharedId).toBe(sharedId);
+    expect((await call(admin, "get", "/api/admin/machines")).body.data.offered).toEqual([]);
+    expect((await share(mine.id)).status).toBe(409);
+  });
+
+  it("comes from the app through sync and back", async () => {
+    const id = "0b0e6c1e-6f0e-4a57-9d0c-1f4f5a5b8c01";
+    const ops = [{ opId: crypto.randomUUID(), type: "gymMachine.create", at: new Date().toISOString(), id, gymId, name: "Brama", station: "cable", brand: "Panatta" }];
+    expect((await call(ola, "post", "/api/sync/push", { deviceId: "d", ops })).status).toBe(200);
+    expect((await call(ola, "get", "/api/sync/pull")).body.data.upserts.gymMachines).toMatchObject([{ id, brand: "Panatta" }]);
+  });
+});
+
 it("a machine that does not say what it is for is not offered", async () => {
   const old = await addMachine(anna, { gymId, name: "Stara" });
   expect((await call(admin, "get", "/api/admin/machines")).body.data.offered.map((m: { id: string }) => m.id)).toEqual([machineId]);

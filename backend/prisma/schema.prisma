@@ -301,6 +301,8 @@ model GymMachine {
   exerciseIds String[] @default([])
   /// Small JPEG in base64 for lists, synced; the full photo is in `gym_machine_photos`.
   thumb     String?
+  /// Who made it, when the user knows (ADR 169).
+  brand     String?
   /// The ready machine it was picked from, or was made into (ADR 167).
   sharedId  String?
   createdAt DateTime @default(now())
