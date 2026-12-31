@@ -104,7 +104,7 @@ function MachineForm({ machine: m, use, brands, onDone, children }: FormProps & 
       </p>
       <FormField label="Nazwa"><TextField value={name} maxLength={40} onChange={(e) => setName(e.target.value)} /></FormField>
       <div className="flex flex-col gap-2">
-        <FormField label="Marka (możesz pominąć)"><TextField value={brand} maxLength={40} placeholder="np. Technogym" onChange={(e) => setBrand(e.target.value)} /></FormField>
+        <FormField label="Marka (opcjonalnie)"><TextField value={brand} maxLength={40} placeholder="np. Technogym" onChange={(e) => setBrand(e.target.value)} /></FormField>
         <div className="flex flex-wrap gap-1.5">{brandIdeas(brand, brands).map((b) => <FilterChip key={b} quiet label={b} isActive={false} onClick={() => setBrand(b)} />)}</div>
       </div>
       {error && <p role="alert" className="m-0 text-[13px] font-semibold" style={{ color: "var(--gg-error)" }}>{error}</p>}
