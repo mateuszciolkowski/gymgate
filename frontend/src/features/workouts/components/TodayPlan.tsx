@@ -53,7 +53,7 @@ export function TodayPlan({ group, workouts, exercises, disabled, todayOnly, onS
       {today && (
         <div className="gg-card gg-look-card p-4 flex flex-col gap-3" data-testid="today-plan" style={{ borderColor: "var(--gg-a1)" }}>
           <div className="min-w-0">
-            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny" : "Dziś"}</div>
+            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening"}</div>
             <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0 line-clamp-2" style={{ color: "var(--gg-text)" }}>
               {dayTitle(today)}
             </h2>

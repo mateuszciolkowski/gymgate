@@ -133,7 +133,7 @@ export function HomeScreen() {
   const others = active && before && recommended ? otherDays(active, workouts) : [];
   const reading = !draft && timeToRead(main, active ? active.days.filter((d) => !d.dayOptional).length : null);
   const tiles = [
-    lastDone ? <StartTile key="done" testID="tile-done" icon="dumbbell" label="Dziś" text="Zobacz trening" onPress={() => open(lastDone.id)} /> : null,
+    lastDone ? <StartTile key="done" testID="tile-done" icon="dumbbell" label="Dzisiejszy trening" text="Zobacz, jak poszło" onPress={() => open(lastDone.id)} /> : null,
     others.length > 0 ? <StartTile key="days" testID="tile-days" icon="dumbbell" label="Inny dzień planu" text={others.length === 1 ? dayTitle(others[0]!) : `${others.length} do wyboru`} onPress={() => setShowing("days")} /> : null,
     before && hints.length > 0 ? <StartTile key="hints" testID="tile-hints" icon="trendUp" label="Podpowiedź" text={hints[0]!.title} onPress={() => setShowing("hints")} /> : null,
     !draft && hasFact ? <LiftedFact key="fact" workouts={workouts} unit={statsUnit} /> : null,
@@ -164,8 +164,8 @@ export function HomeScreen() {
         </View>
       ) : doneToday ? (
         <View testID="done-today" style={[styles.section, styles.done, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.label, { color: c.textSub }]}>Dziś</Text>
-          <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Trening zrobiony</Text>
+          <Text style={[styles.label, { color: c.textSub }]}>Dzisiejszy trening</Text>
+          <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Zrobiony</Text>
           {active && nextPlan ? <Text style={[styles.doneNext, { color: c.textMuted }]}>Następnym razem: {dayTitle(nextPlan)}</Text> : null}
         </View>
       ) : setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (

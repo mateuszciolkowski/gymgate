@@ -578,3 +578,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-213 (2026-12-30) Maszyna z innego oddziału sieci (ADR 163).** „Ta sama maszyna?” pyta też o maszynę z nazwą i działa, gdy zwykła siłownia jest z innej sieci; „Tak” ustawia dokładnie tę maszynę. „Na której maszynie?” pokazuje maszyny z innych oddziałów. Oba klienty tak samo. Wspólny opis: `machineSetups.json`, `machineRatio.json`, `gymSearch.json`.
 
 **D-214 (2026-12-30) Strona siłowni (ADR 164).** Oba klienty pokazują „Strona siłowni” pod wybraną siłownią. Pinezkę i link ustawia tylko panel administratora, a on jest tylko w PWA (ADR 107).
+
+**D-215 (2026-12-31) Zmiana siłowni w historii, rysunki artykułów, „Dzisiejszy trening” (#695, #691, #693).** W zakończonym treningu ikonka kalendarza znika, a pod siłownią jest przycisk „Zmień siłownię, datę lub czas”; bez siłowni widać „Nie podano”. Każdy artykuł ma swój rysunek (`picture` w `articles.json`), na Starcie i na liście. Na Starcie zamiast „Dziś” jest „Dzisiejszy trening”. Oba klienty tak samo.

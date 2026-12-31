@@ -21,6 +21,8 @@ export const ARTICLE_GROUPS = [
 export interface Article {
   id: string;
   group: (typeof ARTICLE_GROUPS)[number]["id"];
+  /** Its line drawing, one path on a 24 × 24 grid. */
+  picture: string;
   title: string;
   lead: string;
   sections: Array<{ heading: string; paragraphs: string[] }>;
@@ -31,6 +33,7 @@ export const ARTICLES: Article[] = [
   {
     id: "plan",
     group: "start",
+    picture: "M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 3h6v4H9zM9 12h6M9 16h4",
     title: "Jak ułożyć plan treningowy",
     lead: "Dobry plan to pięć prostych decyzji. Zacznij od liczby dni, na którą naprawdę masz czas.",
     sections: [
@@ -76,6 +79,7 @@ export const ARTICLES: Article[] = [
   {
     id: "sets",
     group: "training",
+    picture: "M4 20v-6M12 20V9M20 20V4",
     title: "Ile serii i powtórzeń robić",
     lead: "Na siłę i na masę robi się to trochę inaczej. Oto liczby z badań.",
     sections: [
@@ -116,6 +120,7 @@ export const ARTICLES: Article[] = [
   {
     id: "progress",
     group: "training",
+    picture: "M3 17l6-6 4 4 8-8M15 7h6v6",
     title: "Kiedy dołożyć ciężar",
     lead: "Bez postępu ciało nie ma powodu się zmieniać. Postęp to nie tylko cięższa sztanga.",
     sections: [
@@ -153,6 +158,7 @@ export const ARTICLES: Article[] = [
   {
     id: "rest",
     group: "training",
+    picture: "M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2",
     title: "Ile odpoczywać między seriami",
     lead: "Krótka przerwa męczy bardziej, ale to nie znaczy, że daje więcej.",
     sections: [
@@ -183,6 +189,7 @@ export const ARTICLES: Article[] = [
   {
     id: "technique",
     group: "start",
+    picture: "M2 9.5v5M5 7v10M19 7v10M22 9.5v5M5 12h14",
     title: "Technika: na co zwrócić uwagę",
     lead: "Nie ma jednej idealnej techniki, ale jest kilka zasad, które pasują do każdego ćwiczenia.",
     sections: [
@@ -226,6 +233,7 @@ export const ARTICLES: Article[] = [
   {
     id: "protein",
     group: "food",
+    picture: "M12 3c3.5 0 6.5 5.5 6.5 10.5a6.5 6.5 0 01-13 0C5.5 8.5 8.5 3 12 3zM9 13.5a3 3 0 003 3",
     title: "Ile białka naprawdę potrzebujesz",
     lead: "Mniej, niż mówią reklamy. Jedna liczba wystarczy, żeby to policzyć.",
     sections: [
@@ -261,6 +269,7 @@ export const ARTICLES: Article[] = [
   {
     id: "firstTime",
     group: "start",
+    picture: "M6 21V5a2 2 0 012-2h8a2 2 0 012 2v16M3 21h18M14 12v1.5",
     title: "Pierwszy raz na siłowni",
     lead: "Na początek wystarczy kilka ćwiczeń i lekki ciężar. Reszta przyjdzie z czasem.",
     sections: [
@@ -300,6 +309,7 @@ export const ARTICLES: Article[] = [
   {
     id: "comeback",
     group: "start",
+    picture: "M4 12a8 8 0 108-8 8.5 8.5 0 00-6 2.6L4 9M4 4v5h5",
     title: "Wracasz po przerwie",
     lead: "Dwa tygodnie bez treningu to nie problem. Po kilku miesiącach zacznij lżej, a forma szybko wróci.",
     sections: [
@@ -341,6 +351,7 @@ export const ARTICLES: Article[] = [
   {
     id: "warmUp",
     group: "training",
+    picture: "M12 3c1 3.5 5.5 5.5 5.5 11a5.5 5.5 0 01-11 0c0-2 1-3.7 2-4.7.3 1.7 1 2.7 2 3.2.3-3.5-.2-6.5 1.5-9.5z",
     title: "Jak się rozgrzać przed ciężką serią",
     lead: "Najlepiej tym samym ćwiczeniem, tylko lżej. Zajmie to kilka minut.",
     sections: [
@@ -386,6 +397,7 @@ export const ARTICLES: Article[] = [
   {
     id: "weakDay",
     group: "training",
+    picture: "M5 8h11a2 2 0 012 2v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4a2 2 0 012-2zM21 11v2M6.5 11v2",
     title: "Masz słabszy dzień. Co teraz?",
     lead: "Jeden gorszy trening to nie utrata siły. Zrób mniej serii i idź dalej.",
     sections: [
@@ -423,6 +435,7 @@ export const ARTICLES: Article[] = [
   {
     id: "plateau",
     group: "training",
+    picture: "M3 18l5-7h13M17 7l4 4-4 4",
     title: "Ciężar stoi w miejscu",
     lead: "Wolniejszy postęp jest normalny. Zanim zmienisz plan, sprawdź kilka rzeczy po kolei.",
     sections: [
@@ -464,6 +477,7 @@ export const ARTICLES: Article[] = [
   {
     id: "failure",
     group: "training",
+    picture: "M8 3h8l5 5v8l-5 5H8l-5-5V8zM12 8v5M12 16.5h.01",
     title: "Czy robić serie do upadku",
     lead: "Seria do upadku to taka, po której nie zrobisz już ani jednego powtórzenia. Rzadko jej potrzebujesz.",
     sections: [
@@ -501,6 +515,7 @@ export const ARTICLES: Article[] = [
   {
     id: "machines",
     group: "training",
+    picture: "M5 21V3h14v18M3 21h18M12 3v6M9 9h6v3H9zM9 12h6v3H9zM9 15h6v3H9z",
     title: "Maszyny czy wolne ciężary",
     lead: "Mięśnie rosną podobnie. Wybierz to, na czym ćwiczysz pewnie i chętnie.",
     sections: [
@@ -537,6 +552,7 @@ export const ARTICLES: Article[] = [
   {
     id: "soreness",
     group: "recovery",
+    picture: "M13 2L5 13h6l-1 9 8-12h-6z",
     title: "Zakwasy: trenować czy odpuścić",
     lead: "Zwykła bolesność mija sama. Są jednak objawy, z którymi trzeba iść do lekarza.",
     sections: [
@@ -582,6 +598,7 @@ export const ARTICLES: Article[] = [
   {
     id: "sleep",
     group: "recovery",
+    picture: "M20 14.5A8.5 8.5 0 119.5 4 7 7 0 0020 14.5z",
     title: "Sen a siła",
     lead: "Jedna gorsza noc niewiele zmienia. Kilka krótkich nocy z rzędu już tak.",
     sections: [
@@ -626,6 +643,7 @@ export const ARTICLES: Article[] = [
   {
     id: "running",
     group: "recovery",
+    picture: "M3 8v8a2 2 0 002 2h14a2 2 0 002-2c0-2.4-2-3-4.4-3.7C14.2 11.6 13 9.6 12 7L9.5 9C7.5 10.2 5 10 3 8zM3 14.8h18M13.5 10.5l-1.5 1",
     title: "Bieganie i siłownia razem",
     lead: "Można łączyć jedno z drugim. Wystarczy dobrze ułożyć tydzień.",
     sections: [
@@ -665,6 +683,7 @@ export const ARTICLES: Article[] = [
   {
     id: "meals",
     group: "food",
+    picture: "M7 3v18M4 3v5a3 3 0 006 0V3M17 21v-7M17 14c-2 0-3-2-3-5s1.5-6 3-6z",
     title: "Co zjeść przed treningiem i po nim",
     lead: "Liczy się cały dzień, a nie pół godziny po ostatniej serii.",
     sections: [
@@ -708,6 +727,7 @@ export const ARTICLES: Article[] = [
   {
     id: "creatine",
     group: "food",
+    picture: "M8 3h8v3H8zM7 6h10a2 2 0 012 2v11a2 2 0 01-2 2H7a2 2 0 01-2-2V8a2 2 0 012-2zM5 11h14M5 16h14",
     title: "Kreatyna: czy warto",
     lead: "Pomaga trochę, jest dobrze zbadana i nie jest konieczna.",
     sections: [
