@@ -123,7 +123,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             {shown ? (
               <Image source={{ uri: photoSrc(shown) }} accessibilityLabel={`Zdjęcie: ${m.name}`} contentFit="cover" style={styles.photo} />
             ) : (
-              <Text style={text}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Widzisz je tylko Ty.</Text>
+              <Text style={text}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Administrator może je dodać do wspólnej listy, więc zrób je bez ludzi w kadrze.</Text>
             )}
             <View style={styles.pair}>
               <Button style={styles.half} variant={m.named ? "secondary" : "primary"} disabled={busy} testID="machine-rename" onPress={() => setStep("name")}>

@@ -99,7 +99,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             {shown ? (
               <img src={photoSrc(shown)} alt={`Zdjęcie: ${m.name}`} className="block w-full rounded-2xl object-cover" style={{ height: 210 }} />
             ) : (
-              <p className="m-0 text-[14px]" style={sub}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Widzisz je tylko Ty.</p>
+              <p className="m-0 text-[14px]" style={sub}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Administrator może je dodać do wspólnej listy, więc zrób je bez ludzi w kadrze.</p>
             )}
             <input
               ref={input}
