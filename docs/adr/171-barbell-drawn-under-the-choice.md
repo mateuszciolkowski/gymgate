@@ -16,9 +16,9 @@ With two weights offered, the plates were two lines of text under the buttons, a
 ## Decision
 
 1. **One whole barbell** under the buttons, as SVG, with the same plates on both ends. A heavier plate is taller and thicker; a very full bar gets thinner plates.
-2. **Under it** a large "20 + 15" and "kg na każdą stronę". What the plates cannot make is said there ("brakuje 1 kg"). Three or more of one plate are counted ("3 × 20").
+2. **Under it** a large "20 + 15" and "kg na stronę". What the plates cannot make is said there ("brakuje 1 kg"). Three or more of one plate are counted ("3 × 20").
 3. **With two weights offered** a small switch above the barbell shows the other one. "Powtórz" is shown first.
-4. The bar is a line of its own ("Gryf 20 kg, zmień").
+4. **It stays low:** the switch and the bar ("Gryf 20 kg, zmień") share one line, so a workout fits on a phone without scrolling.
 
 ## Alternatives considered
 
@@ -43,9 +43,9 @@ Przy dwóch proponowanych ciężarach talerze były dwiema linijkami tekstu pod 
 ## Decyzja
 
 1. **Jedna cała sztanga** pod przyciskami, jako SVG, z tymi samymi talerzami na obu końcach. Cięższy talerz jest wyższy i grubszy, a przy bardzo pełnym gryfie talerze są cieńsze.
-2. **Pod nią** duże „20 + 15” i „kg na każdą stronę”. Tam też jest, czego talerzami nie da się złożyć („brakuje 1 kg”). Od trzech takich samych talerzy podana jest liczba („3 × 20”).
+2. **Pod nią** duże „20 + 15” i „kg na stronę”. Tam też jest, czego talerzami nie da się złożyć („brakuje 1 kg”). Od trzech takich samych talerzy podana jest liczba („3 × 20”).
 3. **Przy dwóch ciężarach** mały przełącznik nad sztangą pokazuje ten drugi. Najpierw widać „Powtórz”.
-4. Gryf ma własną linijkę („Gryf 20 kg, zmień”).
+4. **Blok jest niski:** przełącznik i gryf („Gryf 20 kg, zmień”) są w jednej linijce, żeby trening mieścił się na telefonie bez przewijania.
 
 ## Rozważone alternatywy
 

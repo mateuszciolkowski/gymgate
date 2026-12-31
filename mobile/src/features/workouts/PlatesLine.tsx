@@ -22,33 +22,38 @@ export function PlatesLine({ exercise, weights }: { exercise: { id: string; name
   const { title, note } = platesLabel(weight, bar);
   return (
     <View testID="plates" style={[styles.root, { borderTopColor: c.border }]}>
-      {weights.length > 1 ? (
-        <View style={styles.weights}>
-          {weights.map((w) => (
-            <Pressable
-              key={w}
-              hitSlop={HIT_SLOP_Y}
-              accessibilityRole="button"
-              accessibilityState={{ selected: w === weight }}
-              testID={`plates-${w}`}
-              onPress={() => setPicked(w)}
-              style={[styles.weight, w === weight && { backgroundColor: c.surface3 }]}
-            >
-              <Text style={[styles.weightText, tabularNums, { color: w === weight ? c.text : c.textSub }]}>{formatNumber(w)} kg</Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
-      <Barbell plates={platesPerSide(weight, bar)?.plates ?? []} />
-      <View accessible accessibilityLiveRegion="polite" style={styles.texts}>
-        <Text testID="plates-title" style={[styles.title, display(800), tabularNums, { color: c.text }]}>{title}</Text>
-        {note ? <Text testID="plates-note" style={[styles.note, tabularNums, { color: c.textSub }]}>{note}</Text> : null}
+      {/* One short block: the workout must fit on a phone without scrolling. */}
+      <View style={styles.head}>
+        {weights.length > 1 ? (
+          <View style={styles.weights}>
+            {weights.map((w) => (
+              <Pressable
+                key={w}
+                hitSlop={HIT_SLOP_Y}
+                accessibilityRole="button"
+                accessibilityState={{ selected: w === weight }}
+                testID={`plates-${w}`}
+                onPress={() => setPicked(w)}
+                style={[styles.weight, w === weight && { backgroundColor: c.surface3 }]}
+              >
+                <Text style={[styles.weightText, tabularNums, { color: w === weight ? c.text : c.textSub }]}>{formatNumber(w)} kg</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : (
+          <Text style={[styles.weightText, { color: c.textSub }]}>Talerze</Text>
+        )}
+        <Pressable accessibilityRole="button" testID="plates-bar" hitSlop={HIT_SLOP_Y} onPress={() => setChoosing(true)} style={styles.change}>
+          <Text style={[styles.note, tabularNums, { color: c.textSub }]}>
+            Gryf {formatNumber(bar)} kg, <Text style={styles.underline}>zmień</Text>
+          </Text>
+        </Pressable>
       </View>
-      <Pressable accessibilityRole="button" testID="plates-bar" onPress={() => setChoosing(true)} style={styles.change}>
-        <Text style={[styles.note, tabularNums, { color: c.textSub }]}>
-          Gryf {formatNumber(bar)} kg, <Text style={styles.underline}>zmień</Text>
-        </Text>
-      </Pressable>
+      <Barbell plates={platesPerSide(weight, bar)?.plates ?? []} />
+      <Text testID="plates-label" accessibilityLiveRegion="polite" style={[styles.note, styles.label, tabularNums, { color: c.textSub }]}>
+        <Text style={[styles.title, display(800), { color: c.text }]}>{title}</Text>
+        {note ? ` ${note}` : null}
+      </Text>
       {choosing ? (
         <ChoiceModal
           title="Ile waży gryf?"
@@ -100,14 +105,15 @@ function Barbell({ plates }: { plates: number[] }) {
 }
 
 const styles = StyleSheet.create({
-  root: { marginTop: 8, paddingTop: 14, borderTopWidth: 1, alignItems: "center" },
-  weights: { flexDirection: "row", gap: 4, marginBottom: 8 },
-  weight: { minHeight: 32, paddingHorizontal: 12, borderRadius: 8, justifyContent: "center" },
+  root: { marginTop: 4, paddingTop: 8, borderTopWidth: 1 },
+  head: { minHeight: 32, flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", columnGap: 8 },
+  weights: { flexDirection: "row", gap: 4 },
+  weight: { minHeight: 32, paddingHorizontal: 10, borderRadius: 8, justifyContent: "center" },
   weightText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
-  barbell: { width: "100%", maxWidth: 320, aspectRatio: BARBELL.width / BARBELL.height },
-  texts: { alignItems: "center", marginTop: 8 },
-  title: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28, textAlign: "center" },
-  note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18, textAlign: "center" },
-  change: { minHeight: 44, paddingHorizontal: 12, justifyContent: "center" },
+  barbell: { height: 56 },
+  label: { marginTop: 4, lineHeight: 24, textAlign: "center" },
+  title: { fontFamily: pwaBarlow[800], fontSize: 20, lineHeight: 24 },
+  note: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
+  change: { minHeight: 32, justifyContent: "center" },
   underline: { textDecorationLine: "underline" },
 });

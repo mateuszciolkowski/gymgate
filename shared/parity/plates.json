@@ -85,7 +85,7 @@
       "bar": 20,
       "expected": {
         "title": "5 × 20 + 2,5 + 1,25",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -93,7 +93,7 @@
       "bar": 20,
       "expected": {
         "title": "20 + 20",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -101,7 +101,7 @@
       "bar": 20,
       "expected": {
         "title": "20 + 10 + 2,5",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -109,7 +109,7 @@
       "bar": 20,
       "expected": {
         "title": "3 × 20",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -117,7 +117,7 @@
       "bar": 20,
       "expected": {
         "title": "20 + 1,25",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -125,7 +125,7 @@
       "bar": 20,
       "expected": {
         "title": "20 + 2,5",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -133,7 +133,7 @@
       "bar": 20,
       "expected": {
         "title": "20 + 15",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     },
     {
@@ -157,7 +157,7 @@
       "bar": 20,
       "expected": {
         "title": "20",
-        "note": "kg na każdą stronę, brakuje 1 kg"
+        "note": "kg na stronę, brakuje 1 kg"
       }
     },
     {
@@ -173,7 +173,7 @@
       "bar": 10,
       "expected": {
         "title": "10",
-        "note": "kg na każdą stronę"
+        "note": "kg na stronę"
       }
     }
   ],

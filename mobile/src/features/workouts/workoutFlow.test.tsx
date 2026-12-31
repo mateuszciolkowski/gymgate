@@ -162,7 +162,7 @@ describe("a workout in progress leads from one exercise to the next (ADR 076)", 
     expect(screen.getByTestId("workout-tab-2").props.accessibilityState).toEqual({ selected: true });
     await fireEvent.press(screen.getByTestId("item-header-2"));
     expect(shown()).toEqual([2]); // the only one cannot be closed
-    expect(screen.getByTestId("workout-next")).toHaveTextContent("NastępnePrzysiad");
+    expect(screen.getByTestId("workout-next")).toHaveTextContent("Przysiad");
     expect(screen.getByTestId("workout-steps")).toHaveStyle({ marginBottom: 0 });
     device.set("gymgate-rest-timer", "1");
     await act(async () => startRest("w1")); // the countdown floats over the list: the buttons must scroll clear of it

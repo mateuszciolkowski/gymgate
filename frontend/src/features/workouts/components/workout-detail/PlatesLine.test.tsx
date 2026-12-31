@@ -43,15 +43,15 @@ describe("plates for a barbell (#588, ADR 153)", () => {
     render(<PlatesLine exercise={{ id: "e1", name: "Przysiady ze sztangą" }} weights={[60, 62.5]} />);
     const rects = () => screen.getByTestId("barbell").querySelectorAll("rect").length;
     const before = rects();
-    expect(screen.getByRole("status").textContent).toBe("20kg na każdą stronę");
+    expect(screen.getByRole("status").textContent).toBe("20 kg na stronę");
     fireEvent.click(screen.getByRole("button", { name: "62,5 kg" }));
-    expect(screen.getByRole("status").textContent).toBe("20 + 1,25kg na każdą stronę");
+    expect(screen.getByRole("status").textContent).toBe("20 + 1,25 kg na stronę");
     // One more plate on both ends, two shapes each.
     expect(rects()).toBe(before + 4);
   });
 
   it("says what the plates cannot make", () => {
     render(<PlatesLine exercise={{ id: "e1", name: "Przysiady ze sztangą" }} weights={[61]} />);
-    expect(screen.getByRole("status").textContent).toBe("20kg na każdą stronę, brakuje 1 kg");
+    expect(screen.getByRole("status").textContent).toBe("20 kg na stronę, brakuje 1 kg");
   });
 });

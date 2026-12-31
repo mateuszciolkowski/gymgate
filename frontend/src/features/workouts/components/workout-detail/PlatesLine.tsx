@@ -14,31 +14,36 @@ export function PlatesLine({ exercise, weights }: { exercise: { id: string; name
   const weight = weights.find((w) => w === picked) ?? weights[0]!;
   const { title, note } = platesLabel(weight, bar);
   return (
-    <div data-testid="plates" className="mt-2 pt-3.5 flex flex-col items-center text-center" style={{ borderTop: "1px solid var(--gg-border)" }}>
-      {weights.length > 1 && (
-        <div role="group" aria-label="Talerze dla ciężaru" className="flex gap-1 mb-2">
-          {weights.map((w) => (
-            <button
-              key={w}
-              type="button"
-              aria-pressed={w === weight}
-              onClick={() => setPicked(w)}
-              className="hit-44 min-h-8 px-3 rounded-lg border-0 text-[13px] font-semibold num-tabular cursor-pointer transition-colors"
-              style={{ background: w === weight ? "var(--gg-surface3)" : "transparent", color: w === weight ? "var(--gg-text)" : "var(--gg-text-sub)" }}
-            >
-              {formatNumber(w)} kg
-            </button>
-          ))}
-        </div>
-      )}
+    <div data-testid="plates" className="mt-1 pt-2" style={{ borderTop: "1px solid var(--gg-border)" }}>
+      {/* One short block: the workout must fit on a phone without scrolling. */}
+      <div className="flex items-center justify-between gap-2 min-h-8">
+        {weights.length > 1 ? (
+          <div role="group" aria-label="Talerze dla ciężaru" className="flex gap-1">
+            {weights.map((w) => (
+              <button
+                key={w}
+                type="button"
+                aria-pressed={w === weight}
+                onClick={() => setPicked(w)}
+                className="hit-44 min-h-8 px-2.5 rounded-lg border-0 text-[13px] font-semibold num-tabular cursor-pointer transition-colors"
+                style={{ background: w === weight ? "var(--gg-surface3)" : "transparent", color: w === weight ? "var(--gg-text)" : "var(--gg-text-sub)" }}
+              >
+                {formatNumber(w)} kg
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>Talerze</span>
+        )}
+        <button type="button" data-testid="plates-bar" onClick={() => setChoosing(true)} className="hit-44 min-h-8 p-0 border-0 bg-transparent cursor-pointer text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+          Gryf {formatNumber(bar)} kg, <span className="underline underline-offset-2">zmień</span>
+        </button>
+      </div>
       <Barbell plates={platesPerSide(weight, bar)?.plates ?? []} />
-      <p role="status" className="m-0 mt-2">
-        <span className="block text-[22px] leading-7 font-extrabold num-tabular" style={{ color: "var(--gg-text)" }}>{title}</span>
-        {note && <span className="block text-[13px] leading-[18px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>{note}</span>}
+      <p role="status" className="m-0 mt-1 text-center text-[13px] leading-6 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+        <span className="text-[20px] font-extrabold" style={{ color: "var(--gg-text)" }}>{title}</span>
+        {note && ` ${note}`}
       </p>
-      <button type="button" data-testid="plates-bar" onClick={() => setChoosing(true)} className="min-h-11 px-3 border-0 bg-transparent cursor-pointer text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-        Gryf {formatNumber(bar)} kg, <span className="underline underline-offset-2">zmień</span>
-      </button>
       {choosing && (
         <ChoiceModal
           title="Ile waży gryf?"
@@ -64,7 +69,7 @@ function Barbell({ plates }: { plates: number[] }) {
   const end = BARBELL.width / 2;
   const out = drawn.length ? drawn.at(-1)!.x + drawn.at(-1)!.w + 2 : 0;
   return (
-    <svg data-testid="barbell" viewBox={`0 0 ${BARBELL.width} ${BARBELL.height}`} className="block w-full max-w-[320px] h-auto" aria-hidden="true">
+    <svg data-testid="barbell" viewBox={`0 0 ${BARBELL.width} ${BARBELL.height}`} className="block w-full h-14" aria-hidden="true">
       <g transform={`translate(${end} 0)`}>
         <rect x={-BARBELL.grip} y={mid - 3} width={BARBELL.grip * 2} height={6} fill="var(--gg-text-muted)" />
         {[-1, 1].map((s) => (

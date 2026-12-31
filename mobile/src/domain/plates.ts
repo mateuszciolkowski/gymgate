@@ -56,7 +56,7 @@ export function platesLabel(weight: number, bar: number): { title: string; note:
   if (!load) return { title: "Sam gryf waży więcej", note: null };
   const missing = load.left ? `brakuje ${formatNumber(load.left * 2)} kg` : null;
   if (!load.plates.length) return { title: "Sam gryf", note: missing };
-  return { title: plateStack(load.plates).join(" + "), note: ["kg na każdą stronę", missing].filter(Boolean).join(", ") };
+  return { title: plateStack(load.plates).join(" + "), note: ["kg na stronę", missing].filter(Boolean).join(", ") };
 }
 
 /** The barbell is drawn in a box of this size, its middle at `BARBELL.width / 2` (ADR 171). */
