@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal, SearchField } from "@/components/ui";
+import { ActionList, ActionRow, Button, Modal, SearchField } from "@/components/ui";
 import { exercisesWord } from "@/utils/plural";
-import { addGymMachine, deleteGymMachine, loadMachinePhoto, saveMachinePhoto, updateGymMachine } from "@/utils/gymMachines";
+import { addGymMachine, deleteGymMachine, keepUnnamed, loadMachinePhoto, saveMachinePhoto, updateGymMachine } from "@/utils/gymMachines";
 import { loadGymPhoto, photoSrc, photoWithThumb } from "@/utils/gymPhoto";
 import { gymLabel, gymSetText } from "@/utils/gymResults";
 import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
-import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type StationExercise } from "@/utils/myMachines";
+import { brandName, exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
 import { useStatsUnit } from "@/utils/weightUnitStore";
+import { BrandField } from "./BrandField";
 import { MachineNameField } from "./MachineNameField";
+import { ReadyMachines } from "./ReadyMachines";
+import { useReadyMachines } from "./useReadyMachines";
 import { useMyMachines } from "./useMyMachines";
 
 const messageOf = (e: unknown) => (e instanceof Error && e.message && !(e instanceof TypeError) ? e.message : "Nie udało się zapisać. Spróbuj ponownie.");
@@ -31,14 +34,23 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const { rows, exercises } = useMyMachines();
   const unit = useStatsUnit();
   const gyms = useGyms();
-  const [step, setStep] = useState<"main" | "name" | "uses" | "delete">("main");
+  const [step, setStep] = useState<"main" | "ready" | "name" | "uses" | "delete">("main");
   const [name, setName] = useState(m.named ? m.name : "");
+  const savedBrand = rows.find((r) => r.id === m.id)?.brand ?? "";
+  const [typedBrand, setBrand] = useState<string | null>(null);
+  const brand = typedBrand ?? savedBrand;
   const [uses, setUses] = useState<string[]>([]);
   const [query, setQuery] = useState("");
   const [photo, setPhoto] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  const marked = usesOf(m, rows, exercises);
+  const ready = useReadyMachines(m.gym, exercises.filter((e) => marked.includes(e.id)), m.id);
+  /** An exercise done on it, to find the same machine at other gyms. */
+  const about = exercises.find((e) => marked.includes(e.id));
+  // One with a photo is already told apart; a picked one is not asked about again.
+  const canPick = !photo && !m.thumb && !rows.find((r) => r.id === m.id)?.sharedId && ready.here.length + ready.chain.length > 0;
 
   useEffect(() => {
     let alive = true;
@@ -62,8 +74,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   }, [m.id, m.thumb, m.gym, m.ordinary]);
 
   /** The id of the row; an ordinary machine gets its row with the first change. */
-  const rowId = async (with_: { name?: string; exerciseIds?: string[] } = {}) =>
-    m.id ?? (await addGymMachine({ gymId: m.gym, name: with_.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(with_.exerciseIds && { exerciseIds: with_.exerciseIds }) })).id;
+  const rowId = async (with_: { name?: string; brand?: string; exerciseIds?: string[] } = {}) =>
+    m.id ?? (await addGymMachine({ gymId: m.gym, name: with_.name ?? m.name.slice(0, 40), ordinary: true, station: m.station, ...(with_.brand && { brand: with_.brand }), ...(with_.exerciseIds && { exerciseIds: with_.exerciseIds }) })).id;
   const run = async (change: () => Promise<unknown>) => {
     setBusy(true);
     setError(null);
@@ -75,7 +87,13 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
     }
     setBusy(false);
   };
-  const saveChange = (change: { name?: string; exerciseIds?: string[] }) =>
+  /** The name and the photo of a ready machine; the results and the exercises stay the user's. */
+  const pickReady = ({ id: sharedId, name: picked, brand: maker, thumb }: ReadyMachine) =>
+    run(async () => {
+      setName(picked);
+      await (m.id ? updateGymMachine(m.id, { name: picked, brand: maker, sharedId, thumb }) : addGymMachine({ gymId: m.gym, name: picked, ordinary: true, station: m.station, brand: maker, sharedId, thumb }));
+    });
+  const saveChange = (change: { name?: string; brand?: string; exerciseIds?: string[] }) =>
     run(() => (m.id ? updateGymMachine(m.id, change) : rowId(change)));
   const savePhoto = (file: File) =>
     run(async () => {
@@ -84,11 +102,10 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
       setPhoto(made.image);
     });
 
-  const marked = usesOf(m, rows, exercises);
   const shown = photo ?? m.thumb;
   const sub = { color: "var(--gg-text-sub)" };
   const back = () => (setStep("main"), setError(null));
-  const title = step === "name" ? "Nazwa maszyny" : step === "uses" ? "Do czego jej używasz?" : step === "delete" ? (m.ordinary ? "Usunąć nazwę i zdjęcie?" : "Usunąć maszynę?") : m.name;
+  const title = step === "ready" ? "Która to maszyna?" : step === "name" ? "Nazwa maszyny" : step === "uses" ? "Do czego jej używasz?" : step === "delete" ? (m.ordinary ? "Usunąć nazwę i zdjęcie?" : "Usunąć maszynę?") : m.name;
   const wanted = query.trim().toLowerCase();
 
   return (
@@ -96,10 +113,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
       <div className="flex flex-col gap-3" data-testid="machine-modal">
         {step === "main" && (
           <>
-            {shown ? (
+            {shown && (
               <img src={photoSrc(shown)} alt={`Zdjęcie: ${m.name}`} className="block w-full rounded-2xl object-cover" style={{ height: 210 }} />
-            ) : (
-              <p className="m-0 text-[14px]" style={sub}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Administrator może je dodać do wspólnej listy, więc zrób je bez ludzi w kadrze.</p>
             )}
             <input
               ref={input}
@@ -113,10 +128,21 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
                 if (file) void savePhoto(file);
               }}
             />
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button variant={m.named ? "secondary" : "primary"} fullWidth disabled={busy} onClick={() => setStep("name")}>{m.named ? "Zmień nazwę" : "Nazwij"}</Button>
-              <Button variant="secondary" fullWidth loading={busy} loadingText="Zapisuję" onClick={() => input.current?.click()}>{shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"}</Button>
-            </div>
+            <ActionList>
+              {canPick && <ActionRow label="Wybierz z gotowych" disabled={busy} testId="machine-ready" onClick={() => setStep("ready")} />}
+              <ActionRow label={m.named ? "Zmień nazwę" : "Nazwij"} disabled={busy} onClick={() => setStep("name")} />
+              <ActionRow label={busy ? "Zapisuję" : shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"} desc="Bez ludzi w kadrze. Administrator może je dodać do wspólnej listy." disabled={busy} onClick={() => input.current?.click()} />
+              <ActionRow
+                label="Zmień ćwiczenia"
+                value={String(marked.length)}
+                testId="machine-uses"
+                onClick={() => {
+                  setUses(marked);
+                  setQuery("");
+                  setStep("uses");
+                }}
+              />
+            </ActionList>
             {m.exercises.length > 0 && (
               <section>
                 <h3 className="m-0 mt-2 mb-1 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Ostatnie wyniki tutaj</h3>
@@ -130,25 +156,15 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
                 </ul>
               </section>
             )}
-            <Button
-              variant="secondary"
-              fullWidth
-              data-testid="machine-uses"
-              onClick={() => {
-                setUses(marked);
-                setQuery("");
-                setStep("uses");
-              }}
-            >
-              {`Zmień ćwiczenia (${marked.length})`}
-            </Button>
-            {m.id && <Button variant="ghost" fullWidth onClick={() => setStep("delete")}>{m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"}</Button>}
+            {m.id && <ActionList><ActionRow danger label={m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"} onClick={() => setStep("delete")} /></ActionList>}
           </>
         )}
+        {step === "ready" && <ReadyMachines {...ready} gymId={m.gym} disabled={busy} onPick={(r) => void pickReady(r)} />}
         {step === "name" && (
-          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void saveChange({ name }); }}>
+          <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); void saveChange({ name, ...(brand.trim() !== savedBrand && { brand: brandName(brand, ready.brands) }) }); }}>
             <MachineNameField autoFocus label="Jak ją nazywasz?" value={name} station={m.station} taken={rows.filter((r) => r.gymId === m.gym && r.id !== m.id).map((r) => r.name)} onChange={setName} testId="machine-name" />
-            <Button type="submit" loading={busy} disabled={!name.trim() || (m.named && name.trim() === m.name)}>Zapisz</Button>
+            {about && <BrandField gymId={m.gym} exercise={about} value={brand} onChange={setBrand} used={ready.brands} names={ready.names} disabled={busy} onPick={(r) => void pickReady(r)} />}
+            <Button type="submit" loading={busy} disabled={!name.trim() || (m.named && name.trim() === m.name && brand.trim() === savedBrand)}>Zapisz</Button>
           </form>
         )}
         {step === "uses" && (
@@ -189,7 +205,11 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             <p className="m-0 text-[14px]" style={sub}>{m.ordinary ? "Treningi i wyniki zostają." : "Treningi zostają. Wyniki z tej maszyny połączą się ze zwykłą na tej siłowni."}</p>
             <div className="grid grid-cols-2 gap-2.5">
               <Button variant="secondary" fullWidth disabled={busy} onClick={back}>Zostaw</Button>
-              <Button variant="danger" fullWidth loading={busy} onClick={() => void run(async () => (await deleteGymMachine(m.id!), onClose()))}>Usuń</Button>
+              <Button variant="danger" fullWidth loading={busy} onClick={() => void run(async () => {
+                await deleteGymMachine(m.id!);
+                if (m.ordinary) keepUnnamed(m.gym, m.station);
+                onClose();
+              })}>Usuń</Button>
             </div>
           </>
         )}

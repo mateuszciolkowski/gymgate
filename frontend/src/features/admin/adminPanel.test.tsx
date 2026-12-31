@@ -23,7 +23,7 @@ const ready = { ...plan, id: "r", name: "Góra dół", creatorUserId: null, audi
 
 const opened = vi.fn();
 const view = vi.hoisted(() => vi.fn());
-vi.mock("@/utils/gymPhoto", async (load) => ({ ...(await load<typeof import("@/utils/gymPhoto")>()), shrinkPhoto: vi.fn(async () => "/9j/abc") }));
+vi.mock("@/utils/gymPhoto", async (load) => ({ ...(await load<typeof import("@/utils/gymPhoto")>()), shrinkPhoto: vi.fn(async () => "/9j/abc"), photoWithThumb: vi.fn(async () => ({ image: "mine", thumb: "mini" })) }));
 vi.mock("@/utils/viewAs", () => ({ openView: view, DB_NAME: "x", viewedUserId: null }));
 const findAddress = vi.hoisted(() => vi.fn(async (_street: string, city: string) => (city === "Łódź" ? { latitude: 51.7, longitude: 19.4 } : { latitude: 54.35, longitude: 18.6 })));
 vi.mock("@/utils/findAddress", () => ({ findAddress }));
@@ -386,4 +386,36 @@ it("opens on the person whose view just ended", async () => {
   withBar("a");
   await screen.findByRole("heading", { name: "Anna Kowalska" });
   expect(screen.getByRole("button", { name: "Konto" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+it("shares a person's machine under a checked name, renames and removes it (ADR 167)", async () => {
+  const gym = { id: "g", name: "Siła", street: null, city: "Łódź" };
+  const offered = { id: "m", name: "moja brama", station: "cable", thumb: "small", gym, itemCount: 4 };
+  const shared = { id: "s", name: "Hack niebieski", station: "ex:h", thumb: null, brand: null, gym, users: 5 };
+  const usual = api.getMockImplementation()!;
+  api.mockImplementation(async (url: string, ...rest: unknown[]) => {
+    if (url.endsWith("/admin/machines")) return { shared: [shared], offered: [offered] };
+    if (url.endsWith("/photo")) return { image: "big" };
+    return url.includes("machines/") ? shared : (usual as (...a: unknown[]) => unknown)(url, ...rest);
+  });
+  render(<Tools />);
+  fireEvent.click(screen.getByRole("button", { name: "Siłownie" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Maszyny" }));
+  await screen.findByTestId("admin-check-m");
+  expect(screen.getByText(/Sprawdź, czy na zdjęciu nie ma ludzi/)).toBeTruthy();
+  type("Nazwa", " Brama przy oknie ");
+  type(/Marka/, "techno");
+  fireEvent.click(screen.getByRole("button", { name: "Technogym" }));
+  fireEvent.change(screen.getByLabelText("Plik ze zdjęciem"), { target: { files: [new File(["x"], "a.jpg")] } });
+  await waitFor(() => expect(screen.getByAltText("Zdjęcie: moja brama").getAttribute("src")).toContain("mine"));
+  fireEvent.click(screen.getByRole("button", { name: "Dodaj dla wszystkich" }));
+  await waitFor(() => expect(sent()).toEqual([["POST", "/machines/m/share", { name: "Brama przy oknie", brand: "Technogym" }], ["PUT", "/shared-machines/s/photo", { image: "mine", thumb: "mini" }]]));
+
+  type("Maszyna lub siłownia", "hack łódź");
+  await waitFor(() => expect(screen.queryByTestId("admin-check-m")).toBeNull());
+  expect(screen.getByTestId("admin-machine-s").textContent).toContain("5 osób");
+  fireEvent.click(screen.getByTestId("admin-machine-s"));
+  fireEvent.click(screen.getByRole("button", { name: "Usuń ze wspólnej listy" }));
+  fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
+  await waitFor(() => expect(sent().at(-1)).toEqual(["DELETE", "/shared-machines/s", undefined]));
 });

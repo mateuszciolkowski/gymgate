@@ -244,6 +244,7 @@ const ACTIONS: Record<string, string> = {
   EXERCISE_PHOTO: "Zdjęcie ćwiczenia",
   EXERCISE_SHARED: "Ćwiczenie zmienione na globalne",
   EXERCISE_MERGED: "Scalone ćwiczenia",
+  MACHINE_SHARED: "Maszyna na wspólnej liście",
 };
 
 /** What admins did in the panel (ADR 107). */
@@ -263,7 +264,7 @@ function AdminLog() {
       {entries.map((e, i) => (
         <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
           <span className="block text-[14px] font-bold" style={text}>{e.subjectName ?? "Usunięte konto"}</span>
-          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{(e.planName ?? e.exerciseName) && `: ${e.planName ?? e.exerciseName}`}</span>
+          <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{(e.planName ?? e.exerciseName ?? e.machineName) && `: ${e.planName ?? e.exerciseName ?? e.machineName}`}</span>
           <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
         </li>
       ))}

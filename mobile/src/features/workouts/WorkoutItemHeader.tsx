@@ -8,7 +8,7 @@ import type { WeightUnit } from "@/domain/weightUnit";
 import { workoutLine } from "@/domain/workoutLine";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, Modal, useOpenAfterClose } from "@/ui";
+import { ActionList, ActionRow, Icon, Modal, useOpenAfterClose } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
 import { MachineThumb } from "@/features/machines/MachineThumb";
 import { GymPhoto } from "./GymPhoto";
@@ -31,6 +31,7 @@ export function WorkoutItemHeader({
   skips = false,
   onOpenHistory,
   machineChip,
+  machineAsk,
   onOpenMachine,
   machineLabel,
   hasNote = false,
@@ -61,6 +62,8 @@ export function WorkoutItemHeader({
   onOpenHistory?: () => void;
   /** "Brama szeroka · Dom", with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
   machineChip?: { text: string; thumb: string | null } | null;
+  /** "Która to maszyna?": a quiet button in the place of the machine, which can be left alone (ADR 169). */
+  machineAsk?: { text: string; thumbs: string[]; onOpen: () => void } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
   /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
@@ -106,30 +109,27 @@ export function WorkoutItemHeader({
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
-  const rareActions = (
-    <>
-      {ownPhoto ? (
-        <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
-          Moje zdjęcie
-        </Button>
+  const infoLines = info?.last || info?.record ? (
+    <View testID={`item-info-${number}`}>
+      {info.last ? (
+        <Text style={[styles.infoLine, { color: c.textMuted }]}>
+          Ostatnio: <Text style={[styles.infoValue, { color: c.textSub }]}>{info.last}</Text>
+        </Text>
       ) : null}
-      {onToggleTimed ? (
-        <Button fullWidth size="lg" variant="secondary" testID={`item-measure-${number}`} onPress={run(onToggleTimed)}>
-          {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
-        </Button>
+      {info.record ? (
+        <Text style={[styles.infoLine, { color: c.textMuted }]}>
+          Rekord: <Text style={[styles.infoValue, { color: c.a2 }]}>{info.record}</Text>
+        </Text>
       ) : null}
-      {canEdit && onLinkSuperset ? (
-        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)}>
-          ⇄ Połącz w superserię
-        </Button>
-      ) : null}
-      {canEdit && onUnlink ? (
-        <Button fullWidth size="lg" variant="secondary" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)}>
-          Rozłącz superserię
-        </Button>
-      ) : null}
-    </>
-  );
+    </View>
+  ) : null;
+  // An array, not a fragment: the list puts a line between its direct children.
+  const rareActions = [
+    ownPhoto ? <ActionRow key="photo" label="Moje zdjęcie" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))} /> : null,
+    onToggleTimed ? <ActionRow key="measure" label={timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"} testID={`item-measure-${number}`} onPress={run(onToggleTimed)} /> : null,
+    canEdit && onLinkSuperset ? <ActionRow key="link" label="Połącz w superserię" testID={`item-superset-link-${number}`} onPress={() => openAfterClose(onLinkSuperset)} /> : null,
+    canEdit && onUnlink ? <ActionRow key="unlink" label="Rozłącz superserię" testID={`item-superset-unlink-${number}`} onPress={run(onUnlink)} /> : null,
+  ];
   return (
     <>
       <View>
@@ -202,6 +202,12 @@ export function WorkoutItemHeader({
           </Text>
         </View>
       ) : null}
+      {isExpanded && machineAsk ? (
+        <Pressable accessibilityRole="button" testID={`item-machine-ask-${number}`} hitSlop={8} onPress={machineAsk.onOpen} style={[styles.machineChip, styles.machineAsk, { borderColor: c.borderMed }]}>
+          {machineAsk.thumbs.map((thumb, i) => <MachineThumb key={i} thumb={thumb} size={28} />)}
+          <Text style={[styles.machineChipText, { color: c.textSub }]}>{machineAsk.text}</Text>
+        </Pressable>
+      ) : null}
       {isExpanded && item.previousNote ? (
         <View
           style={[styles.carry, { backgroundColor: c.surface2, borderColor: c.border }]}
@@ -222,78 +228,23 @@ export function WorkoutItemHeader({
         onBack={rareOpen ? () => setRareOpen(false) : undefined}
       >
         <View style={styles.actions}>
-          {rareOpen ? rareActions : (
-          <>
-          {info?.last || info?.record ? (
-            <View testID={`item-info-${number}`} style={styles.info}>
-              {info.last ? (
-                <Text style={[styles.infoLine, { color: c.textMuted }]}>
-                  Ostatnio: <Text style={[styles.infoValue, { color: c.textSub }]}>{info.last}</Text>
-                </Text>
+          {rareOpen ? <ActionList>{rareActions}</ActionList> : (
+            <>
+              {onOpenHistory ? null : infoLines}
+              <ActionList>
+                {onOpenHistory ? <ActionRow label="Zobacz historię" desc={infoLines} testID={`item-history-${number}`} onPress={() => openAfterClose(onOpenHistory)} /> : null}
+                {onOpenMachine ? <ActionRow label="Wybierz maszynę" value={machineLabel} testID={`item-machine-${number}`} onPress={() => openAfterClose(onOpenMachine)} /> : null}
+                {canEdit && onEditNote ? <ActionRow label={hasNote ? "Edytuj notatkę" : "Dodaj notatkę"} testID={`item-note-${number}`} onPress={run(onEditNote)} /> : null}
+                {canSwap ? <ActionRow label="Zamień na alternatywę" testID={`item-swap-${number}`} onPress={() => openAfterClose(onOpenSwap)} /> : null}
+                {rareCount === 1 ? rareActions : null}
+                {rareCount > 1 ? <ActionRow label="Więcej" testID={`item-rare-${number}`} onPress={() => setRareOpen(true)} /> : null}
+              </ActionList>
+              {canEdit ? (
+                <ActionList>
+                  <ActionRow danger={!skips} label={skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"} testID={`item-delete-${number}`} onPress={run(onDelete)} />
+                </ActionList>
               ) : null}
-              {info.record ? (
-                <Text style={[styles.infoLine, { color: c.textMuted }]}>
-                  Rekord: <Text style={[styles.infoValue, { color: c.a2 }]}>{info.record}</Text>
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
-          {onOpenHistory ? (
-            <Button fullWidth size="lg" variant="secondary" testID={`item-history-${number}`} onPress={() => openAfterClose(onOpenHistory)}>
-              Zobacz historię
-            </Button>
-          ) : null}
-          {canEdit && onEditNote ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`item-note-${number}`}
-              onPress={run(onEditNote)}
-            >
-              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
-            </Button>
-          ) : null}
-          {onOpenMachine ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`item-machine-${number}`}
-              onPress={() => openAfterClose(onOpenMachine)}
-            >
-              {machineLabel ? `Wybierz maszynę\n${machineLabel}` : "Wybierz maszynę"}
-            </Button>
-          ) : null}
-          {rareCount === 1 ? rareActions : null}
-          {canSwap ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant="secondary"
-              testID={`item-swap-${number}`}
-              onPress={() => openAfterClose(onOpenSwap)}
-            >
-              Zamień na alternatywę
-            </Button>
-          ) : null}
-          {canEdit ? (
-            <Button
-              fullWidth
-              size="lg"
-              variant={skips ? "secondary" : "danger"}
-              testID={`item-delete-${number}`}
-              onPress={run(onDelete)}
-            >
-              {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
-            </Button>
-          ) : null}
-          {rareCount > 1 ? (
-            <Button fullWidth size="lg" variant="ghost" testID={`item-rare-${number}`} onPress={() => setRareOpen(true)}>
-              Więcej
-            </Button>
-          ) : null}
-          </>
+            </>
           )}
         </View>
       </Modal>
@@ -321,6 +272,7 @@ const styles = StyleSheet.create({
   nameOpen: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 23.5 },
   count: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
   machineChip: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", maxWidth: "90%", marginTop: -4, marginBottom: 12, marginHorizontal: PADDING, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
+  machineAsk: { borderStyle: "dashed", minHeight: 32 },
   machineChipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
   carry: {
     flexDirection: "row",

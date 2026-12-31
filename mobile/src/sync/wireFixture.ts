@@ -49,7 +49,7 @@ const alternatives = z.record(
 // workout.schema.ts itemMachineFields, gymMachine.schema.ts gymMachineFields (#304)
 const itemMachine = { gymMachineId: id.nullable().optional(), usualRatio: z.boolean().optional() };
 const machineName = z.string().trim().min(1).max(40);
-const machineUse = { station: z.string().trim().min(1).max(60).nullable().optional(), exerciseIds: z.array(id).max(100).optional() };
+const machineUse = { station: z.string().trim().min(1).max(60).nullable().optional(), exerciseIds: z.array(id).max(100).optional(), sharedId: id.optional(), brand: z.string().trim().max(40).nullable().optional() };
 
 // item.schema.ts supersetGroup (#341)
 const supersetGroup = z.string().min(1).max(64);

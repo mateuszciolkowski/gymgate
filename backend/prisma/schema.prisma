@@ -280,6 +280,7 @@ model Gym {
   workouts     Workout[]
   defaultUsers User[]    @relation("DefaultGym")
   machines     GymMachine[]
+  sharedMachines SharedMachine[]
   gymPhotos ExerciseGymPhoto[]
 
   @@index([creatorUserId])
@@ -300,17 +301,46 @@ model GymMachine {
   exerciseIds String[] @default([])
   /// Small JPEG in base64 for lists, synced; the full photo is in `gym_machine_photos`.
   thumb     String?
+  /// Who made it, when the user knows (ADR 169).
+  brand     String?
+  /// The ready machine it was picked from, or was made into (ADR 167).
+  sharedId  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   gym   Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  shared SharedMachine?  @relation(fields: [sharedId], references: [id], onDelete: SetNull)
   items WorkoutItem[]
   photo GymMachinePhoto?
 
   @@index([userId])
   @@index([gymId])
+  @@index([sharedId])
   @@map("gym_machines")
+}
+
+/// A machine an admin made available to everybody (ADR 167): a copy without its author. Online only: no sync trigger.
+model SharedMachine {
+  id          String   @id @default(uuid())
+  gymId       String
+  name        String
+  /// Who made it ("Technogym"), to tell the same machine at other gyms.
+  brand       String?
+  station     String?
+  /// Shared exercises only; empty = those of the station.
+  exerciseIds String[] @default([])
+  thumb       String?
+  /// JPEG, base64; never selected for lists.
+  image       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  gym      Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  machines GymMachine[]
+
+  @@index([gymId])
+  @@map("shared_machines")
 }
 
 /// The user's own photo of a machine (ADR 165). Online only: no sync trigger; `gym_machines.thumb` is synced.

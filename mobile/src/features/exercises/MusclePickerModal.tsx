@@ -5,14 +5,14 @@ import { fonts, useTheme } from "@/theme";
 import { Button, FilterChip, Modal } from "@/ui";
 import { HIT_SLOP_Y } from "@/ui/touch";
 
-/** Filter button text: nothing, one whole body part, or a muscle count (#304). */
-export function muscleFilterLabel(picked: readonly string[]): string {
-  if (picked.length === 0) return "Partia";
-  const part = BODY_PARTS.find((p) => {
-    const muscles = musclesOfPart(p.value);
-    return muscles.length === picked.length && muscles.every((m) => picked.includes(m));
+/** Set muscle filters, one per body part: "Klatka", "Barki: Przód barków", "Barki · 2" (ADR 170). */
+export function partFilters(picked: readonly string[]): { part: string; label: string }[] {
+  return BODY_PARTS.flatMap(({ value, label }) => {
+    const all = musclesOfPart(value);
+    const own = all.filter((m) => picked.includes(m));
+    if (own.length === 0) return [];
+    return [{ part: value, label: own.length === all.length ? label : own.length === 1 ? `${label}: ${muscleLabel(own[0]!)}` : `${label} · ${own.length}` }];
   });
-  return part ? `Partia: ${part.label}` : `Mięśnie: ${picked.length}`;
 }
 
 /** A body part tap: all of its (offered) muscles off when all are picked, else all on; result in MUSCLES order. */

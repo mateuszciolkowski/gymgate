@@ -166,8 +166,36 @@ components:
         station: { type: string, maxLength: 60, nullable: true, description: "Equipment as the clients count it" }
         exerciseIds: { type: array, items: { type: string, format: uuid }, description: "Exercises picked by the user; empty = every one of the station" }
         thumb: { type: string, maxLength: 24000, nullable: true, description: "Small photo, JPEG in base64" }
+        brand: { type: string, maxLength: 40, nullable: true, description: "Who made it (ADR 169)" }
+        sharedId: { type: string, format: uuid, nullable: true, description: "The ready machine it was picked from or made into (ADR 167)" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
+
+    ReadyMachine:
+      type: object
+      description: A machine at a gym everybody can pick (ADR 167), without its author.
+      properties:
+        id: { type: string, format: uuid }
+        gymId: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
+        brand: { type: string, maxLength: 40, nullable: true, description: "Who made it (ADR 168)" }
+        station: { type: string, maxLength: 60, nullable: true }
+        exerciseIds: { type: array, items: { type: string, format: uuid } }
+        thumb: { type: string, nullable: true, description: "Small photo, JPEG in base64" }
+        users: { type: integer, description: "How many people have it" }
+
+    AdminMachine:
+      type: object
+      description: A machine in the admin panel (ADR 167); `users` on a ready one, `itemCount` on a person's.
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, maxLength: 40 }
+        brand: { type: string, maxLength: 40, nullable: true, description: "Who made it (ADR 168)" }
+        station: { type: string, maxLength: 60, nullable: true }
+        thumb: { type: string, nullable: true }
+        gym: { type: object, properties: { id: { type: string, format: uuid }, name: { type: string }, street: { type: string, nullable: true }, city: { type: string, nullable: true } } }
+        users: { type: integer }
+        itemCount: { type: integer }
 
     GymPhoto:
       type: object
@@ -1089,6 +1117,8 @@ paths:
                 station: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Sprzęt liczony przez klienta (ADR 165)" }
                 exerciseIds: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: "Ćwiczenia wybrane przez użytkownika; puste = wszystkie na tym sprzęcie" }
                 ordinary: { type: boolean, description: "Wiersz tylko nazywa maszynę pozycji bez gymMachineId; nie da się tego zmienić później" }
+                brand: { type: string, maxLength: 40, nullable: true, description: "Producent (ADR 169); pusty czyści" }
+                sharedId: { type: string, format: uuid, description: "Wybrana gotowa maszyna (ADR 167); daje swoje zdjęcie, usunięta jest pomijana" }
       responses:
         "201":
           description: Dodana maszyna
@@ -1100,6 +1130,26 @@ paths:
                   success: { type: boolean }
                   data: { $ref: "#/components/schemas/GymMachine" }
         "403": { description: Id należy do innego użytkownika }
+        "404": { description: Nie znaleziono siłowni }
+
+  /api/gym-machines/shared:
+    get:
+      tags: [Gym machines]
+      summary: Gotowe maszyny do wybrania na siłowni i w jej sieci (ADR 167)
+      parameters:
+        - { in: query, name: gymId, required: true, schema: { type: string, format: uuid } }
+        - { in: query, name: brand, schema: { type: string, minLength: 1, maxLength: 40 }, description: "Zamiast tego maszyny tego producenta z każdej publicznej siłowni, najwyżej 20 (ADR 169)" }
+        - { in: query, name: station, schema: { type: string, minLength: 1, maxLength: 60 }, description: "Tylko razem z brand: ten sprzęt" }
+      responses:
+        "200":
+          description: Najwyżej 100, najpierw te, które ma najwięcej osób
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: array, items: { $ref: "#/components/schemas/ReadyMachine" } }
         "404": { description: Nie znaleziono siłowni }
 
   /api/gym-machines/{id}:
@@ -1121,6 +1171,8 @@ paths:
                 name: { type: string, minLength: 1, maxLength: 40 }
                 station: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Sprzęt liczony przez klienta (ADR 165)" }
                 exerciseIds: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: "Ćwiczenia wybrane przez użytkownika; puste = wszystkie na tym sprzęcie" }
+                brand: { type: string, maxLength: 40, nullable: true, description: "Producent (ADR 169); pusty czyści" }
+                sharedId: { type: string, format: uuid, description: "Wybrana gotowa maszyna (ADR 167); daje swoje zdjęcie, usunięta jest pomijana" }
       responses:
         "200":
           description: Zaktualizowana maszyna
@@ -2831,6 +2883,117 @@ paths:
                   data: { $ref: "#/components/schemas/AdminExercise" }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono ćwiczenia" }
+
+  /api/admin/machines:
+    get:
+      tags: [Admin]
+      summary: Maszyny gotowe i maszyny osób do sprawdzenia (ADR 167)
+      responses:
+        "200":
+          description: Bez informacji, czyje są
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { type: object, properties: { shared: { type: array, items: { $ref: "#/components/schemas/AdminMachine" } }, offered: { type: array, items: { $ref: "#/components/schemas/AdminMachine" } } } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+
+  /api/admin/machines/{id}/photo:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Admin]
+      summary: Zdjęcie maszyny osoby na wspólnej siłowni
+      responses:
+        "200":
+          description: Zdjęcie
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { type: object, properties: { image: { type: string, nullable: true } } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
+
+  /api/admin/shared-machines/{id}/photo:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Admin]
+      summary: Zdjęcie gotowej maszyny
+      responses:
+        "200":
+          description: Zdjęcie
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { type: object, properties: { image: { type: string, nullable: true } } } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
+    put:
+      tags: [Admin]
+      summary: Zdjęcie gotowej maszyny od administratora; dostaje je też każdy, kto ją ma i nie ma własnego (ADR 168)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [image, thumb], properties: { image: { type: string, description: "JPEG w base64" }, thumb: { type: string, maxLength: 24000 } } }
+      responses:
+        "200":
+          description: Gotowa maszyna
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { $ref: "#/components/schemas/AdminMachine" } } }
+        "400": { description: "To nie jest zdjęcie JPEG albo jest za duże" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
+
+  /api/admin/machines/{id}/share:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    post:
+      tags: [Admin]
+      summary: Zrób z maszyny osoby gotową maszynę dla wszystkich (kopia bez autora)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 }, brand: { type: string, maxLength: 40, nullable: true, description: "Marka; pusta czyści, niewysłana zostaje" } } }
+      responses:
+        "200":
+          description: Gotowa maszyna
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { $ref: "#/components/schemas/AdminMachine" } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
+        "409": { description: "Już udostępniona, tylko do prywatnego ćwiczenia albo nie wiadomo do czego" }
+
+  /api/admin/shared-machines/{id}:
+    parameters:
+      - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
+    patch:
+      tags: [Admin]
+      summary: Zmień nazwę gotowej maszyny
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [name], properties: { name: { type: string, minLength: 1, maxLength: 40 }, brand: { type: string, maxLength: 40, nullable: true, description: "Marka; pusta czyści, niewysłana zostaje" } } }
+      responses:
+        "200":
+          description: Gotowa maszyna
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { $ref: "#/components/schemas/AdminMachine" } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
+    delete:
+      tags: [Admin]
+      summary: Usuń gotową maszynę i jej zdjęcie; maszyny osób zostają
+      responses:
+        "200":
+          description: Usunięto
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { nullable: true } } }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie znaleziono maszyny" }
 
   /api/admin/activity:
     get:

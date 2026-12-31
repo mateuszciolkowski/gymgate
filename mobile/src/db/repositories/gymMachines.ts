@@ -23,25 +23,26 @@ function machineName(raw: string): string {
   return name;
 }
 
-export function createMachine(ctx: Ctx, input: { gymId: string; name: string; ordinary?: boolean; station?: string | null; exerciseIds?: string[] }): GymMachineRow {
+export function createMachine(ctx: Ctx, input: { gymId: string; name: string; ordinary?: boolean; station?: string | null; exerciseIds?: string[]; brand?: string | null; sharedId?: string; thumb?: string | null }): GymMachineRow {
   const name = machineName(input.name);
-  const { gymId, name: _, ...use } = input;
+  // The photo of a ready machine is only for this device: the server copies its own.
+  const { gymId, name: _, thumb = null, ...use } = input;
   return act(ctx, (tx, at) => {
-    const row: GymMachineRow = { id: ctx.newId(), gymId, name, ordinary: false, station: null, exerciseIds: [], ...use, thumb: null, createdAt: at, updatedAt: at };
+    const row: GymMachineRow = { id: ctx.newId(), gymId, name, ordinary: false, station: null, exerciseIds: [], brand: null, sharedId: null, ...use, thumb, createdAt: at, updatedAt: at };
     tx.insert(gymMachines).values(row).run();
     emit(ctx, tx, at, "gymMachine.create", "gymMachine", row.id, { id: row.id, gymId: row.gymId, name, ...use });
     return row;
   });
 }
 
-/** A new name, or other exercises it is used for. */
-export function updateMachine(ctx: Ctx, id: string, change: { name?: string; exerciseIds?: string[] }): void {
+/** A new name, other exercises it is used for, or a ready machine picked for it (`thumb`: its photo, only for this device). */
+export function updateMachine(ctx: Ctx, id: string, change: { name?: string; exerciseIds?: string[]; brand?: string | null; sharedId?: string; thumb?: string | null }): void {
   act(ctx, (tx, at) => {
     const row = tx.select().from(gymMachines).where(eq(gymMachines.id, id)).get();
     if (!row) throw new NotFoundLocalError("Nie znaleziono maszyny");
     // The name goes with every change: the operation requires it.
-    const data = { name: machineName(change.name ?? row.name), ...(change.exerciseIds && { exerciseIds: change.exerciseIds }) };
-    tx.update(gymMachines).set({ ...data, updatedAt: at }).where(eq(gymMachines.id, id)).run();
+    const data = { name: machineName(change.name ?? row.name), ...(change.exerciseIds && { exerciseIds: change.exerciseIds }), ...(change.brand !== undefined && { brand: change.brand || null }), ...(change.sharedId && { sharedId: change.sharedId }) };
+    tx.update(gymMachines).set({ ...data, thumb: (row.sharedId ? (change.thumb ?? row.thumb) : (row.thumb ?? change.thumb)) ?? null, updatedAt: at }).where(eq(gymMachines.id, id)).run();
     emit(ctx, tx, at, "gymMachine.update", "gymMachine", id, { id, ...data });
   });
 }

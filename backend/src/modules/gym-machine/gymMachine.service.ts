@@ -2,7 +2,7 @@ import { BadRequestError, ForbiddenError, NotFoundError } from "../../common/err
 import { findVisibleGym } from "../gym/gym.service.js";
 import type { WriteStamp } from "../workout/workout.repository.js";
 import * as repo from "./gymMachine.repository.js";
-import type { CreateGymMachineDto, SaveMachinePhotoDto, UpdateGymMachineDto } from "./gymMachine.schema.js";
+import type { CreateGymMachineDto, SaveMachinePhotoDto, SharedMachinesQuery, UpdateGymMachineDto } from "./gymMachine.schema.js";
 
 const NOT_FOUND = "Nie znaleziono maszyny";
 
@@ -12,6 +12,28 @@ export const listMachines = (userId: string, withOrdinary = false) => repo.findB
 /** Keeps one account from filling the database. */
 export const MAX_PHOTOS = 200;
 
+/** Most ready machines in one answer; those used by most people come first. */
+const MAX_SHARED = 100;
+const MAX_BRAND = 20;
+
+/** Ready machines for a gym (ADR 167), its own and those of gyms with a similar name; with a `brand` those of that maker anywhere (ADR 169). */
+export const listShared = async ({ gymId, brand, station }: SharedMachinesQuery, userId: string) => {
+  const gym = await findVisibleGym(gymId, userId);
+  if (!gym) throw new NotFoundError("Nie znaleziono siłowni");
+  const answer = (rows: Awaited<ReturnType<typeof repo.findShared>>) => rows.map(({ _count, ...m }) => ({ ...m, users: _count.machines }));
+  // Escaped for the same reason as below.
+  if (brand) return answer(await repo.findByBrand(brand.replace(/[\\%_]/g, "\\$&"), station, MAX_BRAND));
+  // "Just GYM, Piotrkowska 157A" -> "Just". Escaped: Prisma leaves % and _ as wildcards.
+  const first = (/[\p{L}\d]{3,}/u.exec(gym.name)?.[0] ?? gym.name).replace(/[\\%_]/g, "\\$&");
+  return answer(await repo.findShared(gymId, first, MAX_SHARED));
+};
+
+/** The picked ready machine and its small photo, which never replaces the user's own. */
+const sharedOf = async (sharedId: string | undefined, ownPhoto: boolean) => {
+  const shared = sharedId && (await repo.findSharedThumb(sharedId));
+  return shared ? { sharedId: shared.id, ...(!ownPhoto && { thumb: shared.thumb }) } : {};
+};
+
 /** The machine when it is the user's; another user's is reported as missing. */
 const getOwn = async (id: string, userId: string) => {
   const machine = await repo.findById(id);
@@ -19,8 +41,9 @@ const getOwn = async (id: string, userId: string) => {
   return machine;
 };
 
-const useOf = (data: Pick<UpdateGymMachineDto, "station" | "exerciseIds">) => ({
+const useOf = (data: Pick<UpdateGymMachineDto, "station" | "exerciseIds" | "brand">) => ({
   ...(data.station !== undefined && { station: data.station }),
+  ...(data.brand !== undefined && { brand: data.brand }),
   ...(data.exerciseIds !== undefined && { exerciseIds: [...new Set(data.exerciseIds)] }),
 });
 
@@ -40,13 +63,14 @@ export const createMachine = async (data: CreateGymMachineDto, userId: string, s
     name: data.name,
     ...(data.ordinary && { ordinary: true }),
     ...useOf(data),
+    ...(await sharedOf(data.sharedId, false)),
     ...stamp,
   });
 };
 
 export const updateMachine = async (id: string, data: UpdateGymMachineDto, userId: string, stamp?: Pick<WriteStamp, "updatedAt">) => {
   await getOwn(id, userId);
-  return repo.update(id, { ...(data.name !== undefined && { name: data.name }), ...useOf(data), ...stamp });
+  return repo.update(id, { ...(data.name !== undefined && { name: data.name }), ...useOf(data), ...(data.sharedId && (await sharedOf(data.sharedId, !!(await repo.findPhoto(id))))), ...stamp });
 };
 
 export const deleteMachine = async (id: string, userId: string) => {
@@ -54,10 +78,11 @@ export const deleteMachine = async (id: string, userId: string) => {
   await repo.remove(id);
 };
 
-/** The photo of an own machine, null without one. */
+/** The photo of an own machine, else of the ready one it was picked from; null without one. */
 export const getPhoto = async (id: string, userId: string) => {
-  await getOwn(id, userId);
-  return repo.findPhoto(id);
+  const { sharedId } = await getOwn(id, userId);
+  const photo = (await repo.findPhoto(id)) ?? (sharedId ? await repo.findSharedPhoto(sharedId) : null);
+  return photo?.image ? photo : null;
 };
 
 export const savePhoto = async (id: string, data: SaveMachinePhotoDto, userId: string) => {

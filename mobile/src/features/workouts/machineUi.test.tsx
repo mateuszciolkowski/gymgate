@@ -1,7 +1,7 @@
-import { act, fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setItemMachine, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, deleteMachine, setItemMachine, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
@@ -13,12 +13,15 @@ import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast, type Toast } from "@/ui/toast";
 import { exerciseMachines, machineContext, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
 import { machineKeyOf } from "./machineContext";
+import { DefaultMachine } from "@/features/machines/DefaultMachine";
+import { choiceName } from "@/domain/machineSetups";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
 let mockWorld: { db: Db; ctx: Ctx };
-const mockSession = { session: { api: { get: async () => ({ data: null }) } } };
+let mockReady: { id: string; gymId: string; name: string; brand?: string; station: string; exerciseIds: string[]; thumb: null }[] | null = null;
+const mockSession = { session: { api: { get: async (url: string) => ({ data: url.includes("gym-photos") ? null : mockReady }) } } };
 jest.mock("@/providers", () => ({
   useAction: () => (fn: (ctx: Ctx) => unknown) => fn(mockWorld.ctx),
   useDb: () => ({ db: mockWorld.db }),
@@ -178,15 +181,15 @@ describe("machine UI in the workout (#304)", () => {
     await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ showChip: false }) })} />);
     expect(screen.queryByTestId("item-machine-chip-1")).toBeNull();
     await fireEvent.press(screen.getByTestId("item-more-1"));
-    expect(screen.getByTestId("item-machine-1")).toHaveTextContent("Wybierz maszynę Brama · Dom");
+    expect(screen.getByTestId("item-machine-1")).toHaveTextContent("Wybierz maszynęBrama");
   });
 
   it("the standard machine has no chip (#332); a named one shows a label that is no button", async () => {
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ machine: baseView() })} />);
     expect(screen.queryByTestId("item-machine-chip-1")).toBeNull();
     await unmount();
-    await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) })} />);
-    expect(screen.getByTestId("item-machine-chip-1")).toHaveTextContent("Brama szeroka · Dom");
+    await renderThemed(<WorkoutItemCard {...card({ machine: baseView({ setup: "m:gate", label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) })} />);
+    expect(screen.getByTestId("item-machine-chip-1")).toHaveTextContent("Brama szeroka");
   });
 
   it("the first logged set of a first session on a new machine is the 'Punkt wyjścia' (#332)", async () => {
@@ -214,11 +217,104 @@ describe("machine UI in the workout (#304)", () => {
 
     await fireEvent.press(screen.getByTestId("machine-add"));
     await fireEvent.changeText(screen.getByTestId("machine-name"), "Atlas");
-    await fireEvent.press(screen.getByTestId("machine-old-name-Nowsza"));
     await fireEvent.press(screen.getByTestId("machine-add-save"));
-    expect(listMachines(db).map((x) => [x.name, x.ordinary, x.station])).toEqual(expect.arrayContaining([["Atlas", false, "cable"], ["Nowsza", true, "cable"]]));
+    expect(listMachines(db).map((x) => [x.name, x.ordinary, x.station])).toEqual(expect.arrayContaining([["Atlas", false, "cable"]]));
     expect(requireItem(db, item.id).gymMachineId).not.toBe(m.id);
     expect(requireItem(db, item.id).gymMachineId).not.toBeNull();
+  }, 15000);
+
+  it("the list names a machine without the gym of the workout, one of another branch with it", () => {
+    const list = [["Brama", "Dom, Zielona 1"], ["Brama szeroka", "Dom, Zielona 1"], ["Brama", "Dom, Inna 2"]].map(([m, g]) => ({ key: "g:a" as const, gymMachineId: null, label: `${m} · ${g}`, name: null, rowId: null, thumb: null }));
+    expect(list.map((ch) => choiceName(list, ch))).toEqual(["Brama", "Brama szeroka", "Brama · Dom, Inna 2"]);
+  });
+
+  it("a brand names the new machine, or finds it at another gym (ADR 169)", async () => {
+    const { ctx, db } = mockWorld;
+    seedExercise(db, "00000000-0000-4000-8000-0000000000e1", "Wyciąg");
+    const gym = createGym(ctx, { name: "Dom" });
+    const item = addItem(ctx, createWorkout(ctx, { gymId: gym.id }).id, "00000000-0000-4000-8000-0000000000e1");
+    const view = baseView({ gymId: gym.id, choices: [] });
+    await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={PULLS} itemId={item.id} view={view} />);
+    await fireEvent.press(screen.getByTestId("machine-add"));
+    await fireEvent(screen.getByTestId("machine-brand"), "focus");
+    await fireEvent.press(screen.getByTestId("machine-brand-Technogym"));
+    expect(screen.getByTestId("machine-name").props.value).toBe("Brama Technogym");
+    await fireEvent.press(screen.getByTestId("machine-add-save"));
+    expect(listMachines(db)).toMatchObject([{ name: "Brama Technogym", brand: "Technogym" }]);
+    mockReady = [{ id: "00000000-0000-4000-8000-0000000000b1", gymId: "far", name: "Brama podwójna", brand: "Matrix", station: "cable", exerciseIds: [], thumb: null }];
+    await fireEvent.press(screen.getByTestId("machine-add"));
+    await fireEvent(screen.getByTestId("machine-brand"), "focus");
+    await fireEvent.press(screen.getByTestId("machine-brand-Matrix"));
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000b1"));
+    expect(listMachines(db).find((m) => m.brand === "Matrix")).toMatchObject({ gymId: gym.id, name: "Brama podwójna", sharedId: "00000000-0000-4000-8000-0000000000b1" });
+    mockReady = null;
+  }, 15000);
+
+  it("several ready machines and own results: a line that can be ignored (ADR 169)", async () => {
+    const { ctx, db } = mockWorld;
+    const e1 = "00000000-0000-4000-8000-0000000000e1";
+    seedExercise(db, e1, "Wyciąg");
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, e1)).run();
+    const gym = createGym(ctx, { name: "Dom" });
+    const old = createWorkout(ctx, { gymId: gym.id });
+    addSet(ctx, addItem(ctx, old.id, e1).id, { weight: 40, repetitions: 10 });
+    completeWorkout(ctx, old.id, 100);
+    mockReady = ["c1", "c2"].map((n) => ({ id: `00000000-0000-4000-8000-0000000000${n}`, gymId: gym.id, name: n, station: "cable", exerciseIds: [], thumb: null }));
+    const unsure = jest.fn();
+    await renderThemed(<DefaultMachine gymId={gym.id} exercise={{ id: e1, name: "Wyciąg", equipment: "CABLE" }} onUnsure={unsure} />);
+    await waitFor(() => expect(unsure).toHaveBeenLastCalledWith(expect.arrayContaining([expect.objectContaining({ name: "c1" }), expect.objectContaining({ name: "c2" })])));
+    expect(listMachines(db)).toEqual([]);
+    mockReady = null;
+  }, 15000);
+
+  it("a ready machine: names the ordinary one by itself or by a tap, and is one more machine next to one with results (ADR 167, 168)", async () => {
+    const { db, ctx } = mockWorld;
+    const e1 = "00000000-0000-4000-8000-0000000000e1";
+    seedExercise(db, e1, "Wyciąg");
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, e1)).run();
+    const gym = createGym(ctx, { name: "Dom" });
+    mockReady = [{ id: "00000000-0000-4000-8000-0000000000a1", gymId: gym.id, name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: null }];
+    const exercise = { id: e1, name: "Wyciąg", equipment: "CABLE" };
+    const view = baseView({ gymId: gym.id, choices: [{ key: `g:${gym.id}`, gymMachineId: null, label: "Brama · Dom", name: null, rowId: null, thumb: null }] });
+    const first = createWorkout(ctx, { gymId: gym.id });
+    const item = addItem(ctx, first.id, e1);
+    const { unmount } = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={item.id} view={view} />);
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a1"));
+    expect(listMachines(db)).toMatchObject([{ name: "Brama przy oknie", ordinary: true }]);
+    expect(requireItem(db, item.id).gymMachineId).toBeNull();
+    await unmount();
+
+    // Another one takes the place of the one nobody trained on.
+    const [named] = listMachines(db);
+    mockReady = [{ ...mockReady![0]!, id: "00000000-0000-4000-8000-0000000000a2", name: "Brama podwójna" }];
+    const now = baseView({ gymId: gym.id, choices: [{ key: `g:${gym.id}`, gymMachineId: null, label: "Brama przy oknie · Dom", name: "Brama przy oknie", rowId: named!.id, thumb: null }] });
+    const second = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={item.id} view={now} />);
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a2"));
+    expect(listMachines(db)).toMatchObject([{ id: named!.id, name: "Brama podwójna" }]);
+    await second.unmount();
+
+    addSet(ctx, item.id, { weight: 40, repetitions: 10 });
+    completeWorkout(ctx, first.id, 100);
+    mockReady = [{ ...mockReady[0]!, id: "00000000-0000-4000-8000-0000000000a3", name: "Nowa brama" }];
+    const next = addItem(ctx, createWorkout(ctx, { gymId: gym.id }).id, e1);
+    const third = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={next.id} view={now} />);
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a3"));
+    const added = listMachines(db).find((m) => m.name === "Nowa brama");
+    expect(added).toMatchObject({ ordinary: false });
+    expect(requireItem(db, next.id).gymMachineId).toBe(added!.id);
+    await third.unmount();
+
+    // By itself: only while the user has no machine here.
+    const unsure = jest.fn();
+    const auto = await renderThemed(<DefaultMachine gymId={gym.id} exercise={exercise} onUnsure={unsure} />);
+    await act(async () => {});
+    expect(listMachines(db)).toHaveLength(2);
+    await auto.unmount();
+    const other = createGym(ctx, { name: "Praca" });
+    mockReady = [{ ...mockReady[0]!, gymId: other.id }];
+    await renderThemed(<DefaultMachine gymId={other.id} exercise={exercise} onUnsure={unsure} />);
+    await waitFor(() => expect(listMachines(db).find((m) => m.gymId === other.id)).toMatchObject({ name: "Nowa brama", ordinary: true }));
+    mockReady = null;
   }, 15000);
 
   it("asks in plain words whether the weights are the same, and says what the answer does (#386, ADR 165)", async () => {
@@ -343,7 +439,11 @@ describe("machine UI in the workout (#304)", () => {
     stop();
   });
 
-  it("a far heavier saved set asks 'To inna maszyna?' once per item", async () => {
+  // 2.2 times more than last time: probably pounds.
+  const POUNDS = "Funty czy inna maszyna?";
+  const JUMPED = "Inny ciężar niż ostatnio. Inna maszyna?";
+
+  it("a far heavier saved set puts one quiet line on the card, never a window (ADR 169)", async () => {
     const p = card({ machine: baseView({ lastBest: 50 }) });
     // Saved sets arrive as new props, as after a database write.
     function Harness() {
@@ -358,12 +458,14 @@ describe("machine UI in the workout (#304)", () => {
     await renderThemed(<Harness />);
     expect(screen.queryByText("To inna maszyna?")).toBeNull();
     await fireEvent.press(screen.getByTestId("save-set"));
+    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    await fireEvent.press(screen.getByText(POUNDS));
     expect(screen.getByText("To inna maszyna?")).toBeOnTheScreen();
     expect(screen.getByText("Ciężar mocno inny niż ostatnio")).toBeOnTheScreen();
     await fireEvent.press(screen.getByText("Nie, ta sama"));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(POUNDS)).toBeNull();
     await fireEvent.press(screen.getByTestId("save-set"));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(POUNDS)).toBeNull();
   });
 
   /** Shows the item with each list of sets in turn; "next-sets" moves on, as database writes would. */
@@ -386,16 +488,16 @@ describe("machine UI in the workout (#304)", () => {
     await renderSteps(50, [heavy, [heavy[0]!], heavy]);
     await fireEvent.press(screen.getByTestId("next-sets"));
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(JUMPED)).toBeNull();
   });
 
   it("far lighter asks only after the second light set", async () => {
     const light = set(30);
     await renderSteps(100, [[], [light], [light, { ...light, id: "s2" }]]);
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(JUMPED)).toBeNull();
     await fireEvent.press(screen.getByTestId("next-sets"));
-    expect(screen.getByText("To inna maszyna?")).toBeOnTheScreen();
+    expect(screen.getByText(JUMPED)).toBeOnTheScreen();
   });
 
   const allMachineStats = { lastWeight: "80", lastReps: 8, maxWeight: "90", maxWeightReps: 5 } as never;

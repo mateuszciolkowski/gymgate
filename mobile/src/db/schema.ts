@@ -183,6 +183,10 @@ export const gymMachines = sqliteTable("gym_machines", {
   exerciseIds: text("exercise_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
   /** Small photo for lists, JPEG in base64; the full one is read on demand. */
   thumb: text("thumb"),
+  /** Who made it (ADR 169). */
+  brand: text("brand"),
+  /** The ready machine it was picked from (ADR 167). */
+  sharedId: text("shared_id"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

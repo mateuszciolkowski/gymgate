@@ -15,5 +15,6 @@ export function useSetItemMachine(itemId: string) {
 export function machineChip(view: ItemMachineView | undefined): { text: string; thumb: string | null } | null {
   const choice = view?.choices.find((c) => c.key === view.setup);
   if (!view || !(view.gymMachineId ? view.showChip : choice?.rowId)) return null;
-  return { text: view.label, thumb: choice?.thumb ?? null };
+  // Without the gym: the workout is there.
+  return { text: choice?.name ?? view.label, thumb: choice?.thumb ?? null };
 }

@@ -1,7 +1,7 @@
 import { workSets } from "@/utils/timedSets";
 import { useState } from "react";
 import type { WorkoutItem } from "@/types";
-import { Button, Modal } from "@/components/ui";
+import { ActionList, ActionRow, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { GymPhoto } from "@/features/exercises/components/GymPhoto";
 import { MachineThumb } from "@/features/machines/MachineThumb";
@@ -32,6 +32,8 @@ interface WorkoutItemHeaderProps {
   onOpenHistory?: () => void;
   /** "Brama szeroka · Dom" under the name (#304), with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
   machineChip?: { text: string; thumb: string | null } | null;
+  /** "Która to maszyna?": a quiet button in the place of the machine, which can be left alone (ADR 169). */
+  machineAsk?: { text: string; thumbs: string[]; onOpen: () => void } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
   /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
@@ -82,6 +84,7 @@ export function WorkoutItemHeader({
   skips = false,
   onOpenHistory,
   machineChip,
+  machineAsk,
   onOpenMachine,
   machineLabel,
   hasNote = false,
@@ -106,28 +109,18 @@ export function WorkoutItemHeader({
     setActionsOpen(false);
     action();
   };
+  const infoLines = (info?.last || info?.record) && (
+    <span data-testid={`workout-item-info-${item.id}`} className="block text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
+      {info.last && <span className="block">Ostatnio: <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>{info.last}</strong></span>}
+      {info.record && <span className="block">Rekord: <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>{info.record}</strong></span>}
+    </span>
+  );
   const rareActions = (
     <>
-      {ownPhoto && (
-        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))}>
-          Moje zdjęcie
-        </Button>
-      )}
-      {onToggleTimed && (
-        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)}>
-          {timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"}
-        </Button>
-      )}
-      {canEdit && onOpenSuperset && (
-        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)}>
-          ⇄ Połącz w superserię
-        </Button>
-      )}
-      {canEdit && onUnlinkSuperset && (
-        <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)}>
-          Rozłącz superserię
-        </Button>
-      )}
+      {ownPhoto && <ActionRow label="Moje zdjęcie" testId={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))} />}
+      {onToggleTimed && <ActionRow label={timed ? "Zapisuj powtórzenia, nie czas" : "Zapisuj czas, nie powtórzenia"} testId={`workout-item-measure-${item.id}`} onClick={runAction(onToggleTimed)} />}
+      {canEdit && onOpenSuperset && <ActionRow label="Połącz w superserię" testId={`workout-item-superset-link-${item.id}`} onClick={runAction(onOpenSuperset)} />}
+      {canEdit && onUnlinkSuperset && <ActionRow label="Rozłącz superserię" testId={`workout-item-superset-unlink-${item.id}`} onClick={runAction(onUnlinkSuperset)} />}
     </>
   );
   return (
@@ -207,6 +200,22 @@ export function WorkoutItemHeader({
           </span>
         )}
 
+        {isExpanded && machineAsk && (
+          <button
+            type="button"
+            data-testid={`workout-item-machine-ask-${item.id}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              machineAsk.onOpen();
+            }}
+            className="hit-44 mt-2 flex items-center gap-2 max-w-full text-left text-label font-semibold px-2 py-1 rounded-lg bg-transparent cursor-pointer"
+            style={{ border: "1px dashed var(--gg-border-med)", color: "var(--gg-text-sub)" }}
+          >
+            {machineAsk.thumbs.map((thumb, i) => <MachineThumb key={i} thumb={thumb} size={28} />)}
+            <span>{machineAsk.text}</span>
+          </button>
+        )}
+
         {/* Carry-over note directly in header */}
         {isExpanded && noteToDisplay && (
           <div
@@ -222,50 +231,24 @@ export function WorkoutItemHeader({
 
       {/* Outside the header: keys and clicks in the sheet must not toggle the card. */}
       <Modal isOpen={actionsOpen} onClose={() => setActionsOpen(false)} title={item.exercise.name} maxWidth="sm" onBack={rareOpen ? () => setRareOpen(false) : undefined}>
-        <div className="flex flex-col gap-2.5">
-          {rareOpen ? rareActions : (
-          <>
-          {(info?.last || info?.record) && (
-            <div data-testid={`workout-item-info-${item.id}`} className="px-1 text-label num-tabular" style={{ color: "var(--gg-text-muted)" }}>
-              {info.last && <div>Ostatnio: <strong className="font-semibold" style={{ color: "var(--gg-text-sub)" }}>{info.last}</strong></div>}
-              {info.record && <div>Rekord: <strong className="font-semibold" style={{ color: "var(--gg-a2)" }}>{info.record}</strong></div>}
-            </div>
-          )}
-          {onOpenHistory && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-history-${item.id}`} onClick={runAction(onOpenHistory)}>
-              Zobacz historię
-            </Button>
-          )}
-          {canEdit && onEditNote && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)}>
-              {hasNote ? "Edytuj notatkę" : "Dodaj notatkę"}
-            </Button>
-          )}
-          {onOpenMachine && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-machine-${item.id}`} onClick={runAction(onOpenMachine)}>
-              <span className="flex flex-col items-center leading-tight">
-                <span>Wybierz maszynę</span>
-                {machineLabel && <span className="text-[12px] font-medium opacity-70">{machineLabel}</span>}
-              </span>
-            </Button>
-          )}
-          {rareCount === 1 && rareActions}
-          {canSwap && (
-            <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)}>
-              Zamień na alternatywę
-            </Button>
-          )}
-          {canEdit && (
-            <Button variant={skips ? "secondary" : "danger"} size="lg" fullWidth data-testid={`workout-item-delete-${item.id}`} onClick={runAction(onDelete)}>
-              {skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"}
-            </Button>
-          )}
-          {rareCount > 1 && (
-            <Button variant="ghost" size="lg" fullWidth data-testid={`workout-item-rare-${item.id}`} onClick={() => setRareOpen(true)}>
-              Więcej
-            </Button>
-          )}
-          </>
+        <div className="flex flex-col gap-3">
+          {rareOpen ? <ActionList>{rareActions}</ActionList> : (
+            <>
+              {!onOpenHistory && infoLines}
+              <ActionList>
+                {onOpenHistory && <ActionRow label="Zobacz historię" desc={infoLines} testId={`workout-item-history-${item.id}`} onClick={runAction(onOpenHistory)} />}
+                {onOpenMachine && <ActionRow label="Wybierz maszynę" value={machineLabel} testId={`workout-item-machine-${item.id}`} onClick={runAction(onOpenMachine)} />}
+                {canEdit && onEditNote && <ActionRow label={hasNote ? "Edytuj notatkę" : "Dodaj notatkę"} testId={`workout-item-note-${item.id}`} onClick={runAction(onEditNote)} />}
+                {canSwap && <ActionRow label="Zamień na alternatywę" testId={`workout-item-swap-${item.id}`} onClick={runAction(onOpenSwap)} />}
+                {rareCount === 1 && rareActions}
+                {rareCount > 1 && <ActionRow label="Więcej" testId={`workout-item-rare-${item.id}`} onClick={() => setRareOpen(true)} />}
+              </ActionList>
+              {canEdit && (
+                <ActionList>
+                  <ActionRow danger={!skips} label={skips ? "Pomiń ćwiczenie" : "Usuń ćwiczenie"} testId={`workout-item-delete-${item.id}`} onClick={runAction(onDelete)} />
+                </ActionList>
+              )}
+            </>
           )}
         </div>
       </Modal>

@@ -132,7 +132,7 @@ is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
 create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules;
 `gymMachine.create|update|delete` work on the user's own machines only (another user's machine is
-`not_found`, #304). `item.add` and `item.update` may carry `gymMachineId` and `usualRatio`: another
+`not_found`, #304). The first two may carry `brand` (ADR 169) and `sharedId`, a ready machine that gives its photo; one that is gone is ignored (ADR 167). `item.add` and `item.update` may carry `gymMachineId` and `usualRatio`: another
 user's or a missing machine is stored as no machine, the item is still saved, and `item.update`
 changes only the fields it carries. And
 `profile.setDefaultGym` sets the default gym (the last write wins) and `profile.setWeeklyGoals`
@@ -345,7 +345,7 @@ Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starsz
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
 pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń;
 `gymMachine.create|update|delete` działają tylko na własnych maszynach użytkownika (cudza maszyna to
-`not_found`, #304). `item.add` i `item.update` mogą nieść `gymMachineId` i `usualRatio`: cudza albo
+`not_found`, #304). Dwie pierwsze mogą nieść `brand` (ADR 169) i `sharedId`, gotową maszynę, która daje swoje zdjęcie; usunięta jest pomijana (ADR 167). `item.add` i `item.update` mogą nieść `gymMachineId` i `usualRatio`: cudza albo
 nieistniejąca maszyna zapisuje się jako brak maszyny, pozycja i tak się zapisuje, a `item.update`
 zmienia tylko pola, które niesie. A
 `profile.setDefaultGym` ustawia siłownię domyślną (wygrywa ostatni zapis), a `profile.setWeeklyGoals`

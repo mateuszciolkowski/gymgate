@@ -130,6 +130,7 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
     return (
       <button
         type="button"
+        aria-label={`${next ? "Następne" : "Poprzednie"}: ${tab.names.join(" i ")}${tab.part === 1 ? ", zrobione" : ""}`}
         onClick={() => onSelect(tab.target)}
         className={`gg-exercise-step${next ? " gg-exercise-step-next col-start-2" : ""}`}
         data-ready={(next && tabs[at]!.part === 1 && tab.part < 1) || undefined}
@@ -140,14 +141,11 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: WorkoutExerciseTabsP
           </svg>
         </ThemedIcon>
         <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-          <span className={`flex items-center gap-1.5 text-[12px] ${next ? "justify-end" : ""}`} style={{ color: "var(--gg-text-muted)" }}>
-            {next ? "Następne" : "Poprzednie"}
-            {tab.part === 1 && doneIcon}
-          </span>
           {tab.names.map((name, i) => (
-            <span key={i} className="text-[14px] leading-tight font-bold line-clamp-2">{name}</span>
+            <span key={i} className="text-[14px] leading-tight font-bold truncate">{name}</span>
           ))}
         </span>
+        {tab.part === 1 && doneIcon}
       </button>
     );
   };

@@ -46,12 +46,11 @@ exercises, which only their author sees.
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
    (up to 8) on top, then the rest with the most often done first (#505). They search by name, by another name of the exercise ("rdl", "ohp", English and former names; `exerciseAliases.ts`, #497), muscle or body part and filter by
-   muscles: the "Partia" filter shows the body parts as chips; a tap on a part opens its detailed
-   muscles (one part at a time) with "Wszystkie mięśnie: <part>" picking the whole part, and a part with
-   one muscle toggles it directly (ADR 029, ADR 034); search and
+   muscles: one button beside the search opens all filters and shows how many are set; in its window a tap on
+   a body part or on the drawing of the body picks it, and "Dokładne mięśnie" narrows any picked part (ADR 170); search and
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part with the most often done first, then A-Z (fixture `shared/parity/exerciseSearch.json`); the
-   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" chip shows only the exercises the user has done, last done first.
+   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" filter shows only the exercises the user has done, last done first.
    The catalogue shows one line per exercise (ADR 078): the photo, the name, the main body parts and the equipment, and on the right the last result with the record ("to Twój rekord" when they are the same; fixture `shared/parity/exerciseResult.json`). The picker's cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
@@ -73,7 +72,7 @@ exercises, which only their author sees.
    2+ gyms, a narrow gym dropdown (#304, ADR 040; compact since #381, styled as the tab strip since #400) sits in the
    row of the section tabs: a gym narrows the tiles, the chart and
    the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
-   gym); "Wszystkie" keeps everything, converted as above. "Moje maszyny" at the bottom of the Statystyki screen lists every machine by gym or by exercise (ADR 165). A quiet row "Ciężary na siłowniach" at the bottom of the
+   gym); "Wszystkie" keeps everything, converted as above. "Moje maszyny" at the bottom of the Statystyki screen lists every machine by gym or by exercise (ADR 165). A machine without a photo can take the name and photo of a ready one an admin shared (`GET /api/gym-machines/shared`, ADR 167); its brand is optional and finds the same maker's machines at other gyms (ADR 169). A quiet row "Ciężary na siłowniach" at the bottom of the
    Statystyki screen (#335; moved there from the catalogue in #401) opens a screen where the user picks a gym and sees the exercises done there, each with its last
    and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
@@ -241,11 +240,10 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
    ostatnio używane (do 8), potem reszta od najczęściej robionych (#505). Szuka po nazwie, po innej nazwie ćwiczenia („rdl”, „ohp”, nazwy angielskie i dawne; `exerciseAliases.ts`, #497), mięśniu albo partii i filtruje po
-   mięśniach: filtr „Partia” pokazuje partie jako chipy; dotknięcie partii otwiera jej szczegółowe
-   mięśnie (jedna partia naraz), „Wszystkie mięśnie: <partia>” zaznacza całą partię, a partia z jednym
-   mięśniem przełącza go od razu (ADR 029, ADR 034); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
+   mięśniach: jeden przycisk obok wyszukiwarki otwiera wszystkie filtry i pokazuje, ile ich jest ustawionych; w oknie
+   dotknięcie partii albo rysunku ciała ją wybiera, a „Dokładne mięśnie” zawężają dowolną z wybranych (ADR 170); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, w każdej części od najczęściej robionych, potem od A do Z (fixture `shared/parity/exerciseSearch.json`);
-   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Chip „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
+   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Filtr „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
    Katalog pokazuje jeden wiersz na ćwiczenie (ADR 078): zdjęcie, nazwę, główne partie i sprzęt, a po prawej ostatni wynik z rekordem („to Twój rekord”, gdy to ta sama wartość; fixture `shared/parity/exerciseResult.json`). Karty przy wyborze ćwiczenia pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): górną kartę
@@ -269,7 +267,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Cichy wiersz „Ciężary na siłowniach” na dole ekranu
    Statystyki (#335; przeniesiony tam z katalogu w #401) otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
    ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline. „Moje maszyny” na dole
-   Statystyk pokazują wszystkie maszyny według siłowni albo ćwiczenia (ADR 165).
+   Statystyk pokazują wszystkie maszyny według siłowni albo ćwiczenia (ADR 165). Maszyna bez zdjęcia może wziąć nazwę i
+   zdjęcie gotowej, udostępnionej przez administratora (`GET /api/gym-machines/shared`, ADR 167); marka jest nieobowiązkowa i znajduje maszyny tego producenta na innych siłowniach (ADR 169).
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
    bez dziennika pokazuje „brak” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).

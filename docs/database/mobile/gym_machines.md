@@ -11,6 +11,8 @@ Purpose: One row is one machine the user named inside a gym (for example "Brama 
 - `station` — the equipment it stands for (`stationOf` in `domain/myMachines.ts`); NULL on older rows.
 - `exercise_ids` — JSON array of the exercises the user picked for it; empty means every exercise of the `station`.
 - `thumb` — small photo for the lists, JPEG in base64; the full one is read online.
+- `brand` — who made it, at most 40 characters (ADR 169); NULL when nobody wrote it.
+- `shared_id` — the ready machine it was picked from (ADR 167); NULL otherwise.
 - `created_at` — when the row was created.
 - `updated_at` — when the row was last changed.
 
@@ -37,6 +39,8 @@ Cel: Jeden wiersz to jedna maszyna nazwana przez użytkownika w siłowni (na prz
 - `station` — sprzęt, który opisuje (`stationOf` w `domain/myMachines.ts`); NULL w starszych wierszach.
 - `exercise_ids` — tablica JSON ćwiczeń wybranych do niej przez użytkownika; pusta oznacza każde ćwiczenie ze `station`.
 - `thumb` — małe zdjęcie do list, JPEG w base64; pełne jest czytane online.
+- `brand` — producent, najwyżej 40 znaków (ADR 169); NULL, gdy nikt go nie wpisał.
+- `shared_id` — gotowa maszyna, z której ją wybrano (ADR 167); w pozostałych wierszach NULL.
 - `created_at` — kiedy wiersz powstał.
 - `updated_at` — kiedy wiersz został ostatnio zmieniony.
 

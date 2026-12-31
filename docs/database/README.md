@@ -17,6 +17,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`gyms`](gyms.md) | gyms a workout can be linked to |
 | [`gym_machines`](gym_machines.md) | a user's own machines in a gym |
 | [`gym_machine_photos`](gym_machine_photos.md) | a user's own photo of a machine |
+| [`shared_machines`](shared_machines.md) | ready machines everybody can pick at a gym |
 | [`exercise_gym_photos`](exercise_gym_photos.md) | a user's own photo of an exercise's machine in a gym |
 | [`workout_plans`](workout_plans.md) | workout plans |
 | [`workout_plan_versions`](workout_plan_versions.md) | one row per plan version (ADR 046) |
@@ -70,6 +71,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`gyms`](gyms.md) | siłownie, z którymi można powiązać trening |
 | [`gym_machines`](gym_machines.md) | własne maszyny użytkownika na siłowni |
 | [`gym_machine_photos`](gym_machine_photos.md) | własne zdjęcie maszyny użytkownika |
+| [`shared_machines`](shared_machines.md) | gotowe maszyny, które każdy może wybrać na siłowni |
 | [`exercise_gym_photos`](exercise_gym_photos.md) | własne zdjęcie maszyny do ćwiczenia na siłowni |
 | [`workout_plans`](workout_plans.md) | plany treningowe |
 | [`workout_plan_versions`](workout_plan_versions.md) | po jednym wierszu na wersję planu (ADR 046) |

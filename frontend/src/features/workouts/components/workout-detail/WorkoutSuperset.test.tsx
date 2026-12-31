@@ -78,20 +78,20 @@ describe("workout superset frame, markers and menu (#341)", () => {
     expect(screen.getByTestId("workout-item-superset-i4").textContent).toBe("B2");
   });
 
-  it("offers '⇄ Połącz w superserię' only outside a pair, and 'Rozłącz superserię' only inside one", () => {
+  it("offers 'Połącz w superserię' only outside a pair, and 'Rozłącz superserię' only inside one", () => {
     const onOpenSuperset = vi.fn();
     const onUnlinkSuperset = vi.fn();
     const items = [mk("i1", 1), mk("i2", 2, "g1"), mk("i3", 3, "g1")];
     renderList(items, { onOpenSuperset, onUnlinkSuperset, expandedItemId: "i1" });
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
     expect(screen.queryByText("Rozłącz superserię")).toBeNull();
-    fireEvent.click(screen.getByText("⇄ Połącz w superserię"));
+    fireEvent.click(screen.getByText("Połącz w superserię"));
     expect(onOpenSuperset).toHaveBeenCalledExactlyOnceWith("i1");
 
     cleanup();
     renderList(items, { onOpenSuperset, onUnlinkSuperset, expandedItemId: "i3" });
     fireEvent.click(screen.getByTestId("workout-item-more-i3"));
-    expect(screen.queryByText("⇄ Połącz w superserię")).toBeNull();
+    expect(screen.queryByText("Połącz w superserię")).toBeNull();
     fireEvent.click(screen.getByText("Rozłącz superserię"));
     expect(onUnlinkSuperset).toHaveBeenCalledExactlyOnceWith("i3");
   });

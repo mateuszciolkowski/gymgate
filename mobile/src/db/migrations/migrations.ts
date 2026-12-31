@@ -236,5 +236,19 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798707380408,
     "hash": "0024_my_machines"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `gym_machines` ADD `shared_id` text;"
+    ],
+    "folderMillis": 1798715446431,
+    "hash": "0025_shared_machines"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `gym_machines` ADD `brand` text;"
+    ],
+    "folderMillis": 1798725054633,
+    "hash": "0026_machine_brand"
   }
 ];

@@ -4,15 +4,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ExerciseStats, Workout, WorkoutItem } from "@/types/workout";
 import { exerciseMachines, machineContext, type ItemMachineView } from "@/utils/machineSetups";
+import { DefaultMachine } from "@/features/machines/DefaultMachine";
+import { choiceName } from "@/utils/machineSetups";
 import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 const setItemMachine = vi.fn(() => Promise.resolve());
-vi.mock("@/contexts/data", () => ({ useData: () => ({ setItemMachine, workouts: [], exercises: [] }) }));
+const world = vi.hoisted(() => ({ workouts: [] as unknown[], ready: [] as unknown[], rows: [] as unknown[] }));
+const nameByReady = vi.fn(async (): Promise<unknown[]> => []);
+const keepUnnamed = vi.fn();
+const loadBrandMachines = vi.fn(async (): Promise<unknown[]> => []);
+const updateGymMachine = vi.fn(async () => {});
+vi.mock("@/contexts/data", () => ({ useData: () => ({ setItemMachine, workouts: world.workouts, exercises: [{ id: "e1", name: "Wyciąg", equipment: "CABLE" }] }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/utils/gyms", () => ({ useGyms: () => [] }));
 const addGymMachine = vi.fn(async (input: { gymId: string; name: string; ordinary?: boolean; station?: string | null }) => ({ id: "new", ...input }));
-vi.mock("@/utils/gymMachines", () => ({ addGymMachine: (input: { gymId: string; name: string }) => addGymMachine(input), useGymMachines: () => [] }));
+vi.mock("@/utils/gymMachines", () => ({ addGymMachine: (input: { gymId: string; name: string }) => addGymMachine(input), useGymMachines: () => world.rows, updateGymMachine: (...a: unknown[]) => updateGymMachine(...(a as [])), nameByReady: (...a: unknown[]) => nameByReady(...(a as [])), loadReadyMachines: async () => world.ready, keepUnnamed: (...a: unknown[]) => keepUnnamed(...(a as [])), loadBrandMachines: (...a: unknown[]) => loadBrandMachines(...(a as [])) }));
 
 const NOW = "2026-03-01T10:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(NOW) - n * 86_400_000).toISOString();
@@ -181,7 +188,7 @@ describe("machine UI in the workout (#304)", () => {
     render(card({ machine: baseView({ showChip: false }) }));
     expect(screen.queryByTestId("workout-item-machine-chip-i1")).toBeNull();
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
-    expect(screen.getByText("Brama · Dom")).toBeTruthy();
+    expect(screen.getByText("Brama")).toBeTruthy();
     fireEvent.click(screen.getByText("Wybierz maszynę"));
     expect(screen.getByText("Na której maszynie?")).toBeTruthy();
   });
@@ -190,9 +197,9 @@ describe("machine UI in the workout (#304)", () => {
     const { unmount } = render(card({ machine: baseView() }));
     expect(screen.queryByTestId("workout-item-machine-chip-i1")).toBeNull();
     unmount();
-    render(card({ machine: baseView({ label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) }));
+    render(card({ machine: baseView({ setup: "m:gate", label: "Brama szeroka · Dom", gymMachineId: "gate", usualRatio: true }) }));
     const chip = screen.getByTestId("workout-item-machine-chip-i1");
-    expect(chip.textContent).toBe("Brama szeroka · Dom");
+    expect(chip.textContent).toBe("Brama szeroka");
     fireEvent.click(chip);
     expect(screen.queryByText("Na której maszynie?")).toBeNull();
   });
@@ -242,13 +249,96 @@ describe("machine UI in the workout (#304)", () => {
     render(<MachineSheet isOpen onClose={onClose} itemId="i1" exercise={{ id: "e1", name: "Face pulls", equipment: "CABLE" }} view={baseView()} />);
     fireEvent.click(screen.getByTestId("machine-add"));
     fireEvent.change(screen.getByTestId("machine-name"), { target: { value: "Brama wąska" } });
-    fireEvent.change(screen.getByTestId("machine-old-name"), { target: { value: "Stara" } });
     fireEvent.click(screen.getByTestId("machine-add-save"));
     await waitFor(() => expect(setItemMachine).toHaveBeenCalledWith("i1", { gymMachineId: "new", usualRatio: false }));
-    expect(addGymMachine.mock.calls).toEqual([
-      [{ gymId: "home", name: "Brama wąska", station: "cable" }],
-      [{ gymId: "home", name: "Stara", ordinary: true, station: "cable" }],
-    ]);
+    expect(addGymMachine.mock.calls).toEqual([[{ gymId: "home", name: "Brama wąska", station: "cable" }]]);
+  });
+
+  it("the list names a machine without the gym of the workout, one of another branch with it", () => {
+    const list = [["Brama", "Dom, Zielona 1"], ["Brama szeroka", "Dom, Zielona 1"], ["Brama", "Dom, Inna 2"]].map(([m, g]) => ({ key: "g:a" as const, gymMachineId: null, label: `${m} · ${g}`, name: null, rowId: null, thumb: null }));
+    expect(list.map((ch) => choiceName(list, ch))).toEqual(["Brama", "Brama szeroka", "Brama · Dom, Inna 2"]);
+  });
+
+  it("a brand names the new machine, or finds it at another gym (ADR 169)", async () => {
+    const sheet = () => render(<MachineSheet isOpen onClose={noop} itemId="i1" exercise={{ id: "e1", name: "Face pulls", equipment: "CABLE" }} view={baseView({ gymId: "home" })} />);
+    const { unmount } = sheet();
+    fireEvent.click(screen.getByTestId("machine-add"));
+    // A step of its own: the list is gone, the name is there, no brands until the field is touched.
+    expect(screen.getByText("Nowa maszyna")).toBeTruthy();
+    expect(screen.queryByTestId("machine-choice-m:gate")).toBeNull();
+    expect((screen.getByTestId("machine-name") as HTMLInputElement).value).toBe("Brama 2");
+    expect(screen.queryByRole("button", { name: "Technogym" })).toBeNull();
+    fireEvent.focus(screen.getByTestId("machine-brand"));
+    fireEvent.change(screen.getByTestId("machine-brand"), { target: { value: "techno" } });
+    fireEvent.click(screen.getByRole("button", { name: "Technogym" }));
+    expect((screen.getByTestId("machine-name") as HTMLInputElement).value).toBe("Brama Technogym");
+    fireEvent.click(screen.getByTestId("machine-add-save"));
+    await waitFor(() => expect(addGymMachine).toHaveBeenLastCalledWith({ gymId: "home", name: "Brama Technogym", station: "cable", brand: "Technogym" }));
+    unmount();
+
+    loadBrandMachines.mockResolvedValue([{ id: "far", gymId: "far", name: "Brama podwójna", brand: "Technogym", station: "cable", exerciseIds: [], thumb: "small" }]);
+    sheet();
+    fireEvent.click(screen.getByTestId("machine-add"));
+    fireEvent.focus(screen.getByTestId("machine-brand"));
+    fireEvent.click(screen.getByRole("button", { name: "Technogym" }));
+    fireEvent.click(await screen.findByTestId("ready-far"));
+    expect(loadBrandMachines).toHaveBeenLastCalledWith("home", "Technogym", "cable");
+    await waitFor(() => expect(addGymMachine).toHaveBeenLastCalledWith({ gymId: "home", name: "Brama podwójna", exerciseIds: [], brand: "Technogym", sharedId: "far", thumb: "small", station: "cable" }));
+    loadBrandMachines.mockResolvedValue([]);
+  });
+
+  describe("ready machines (ADR 167)", () => {
+    const EXERCISE = { id: "e1", name: "Wyciąg", equipment: "CABLE" };
+    const view = () => baseView({ gymId: "home", choices: [{ key: "g:home", gymMachineId: null, label: "Brama · Dom", name: null, rowId: null, thumb: null }] });
+    const open = () => render(<MachineSheet isOpen onClose={vi.fn()} exercise={EXERCISE} itemId="i1" view={view()} />);
+    const picked = { gymId: "home", name: "Brama przy oknie", station: "cable", exerciseIds: [], sharedId: "r1", thumb: "small" };
+    beforeEach(() => {
+      world.ready = [{ id: "r1", gymId: "home", name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: "small" }];
+    });
+    afterEach(() => {
+      world.ready = [];
+      world.rows = [];
+      world.workouts = [];
+    });
+
+    it("nothing extra without them", async () => {
+      world.ready = [];
+      open();
+      await act(async () => {});
+      expect(screen.queryByText("Gotowe na tej siłowni")).toBeNull();
+      expect(screen.getByTestId("machine-add")).toBeTruthy();
+    });
+
+    it("the first one picked at a new gym names the ordinary machine", async () => {
+      open();
+      fireEvent.click(await screen.findByTestId("ready-r1"));
+      await waitFor(() => expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: null, usualRatio: false }));
+      expect(addGymMachine).toHaveBeenLastCalledWith({ ...picked, ordinary: true });
+    });
+
+    it("another ready one takes the place of a ready one without results, and is one more machine next to one with them (ADR 168)", async () => {
+      world.rows = [{ id: "m1", gymId: "home", name: "Brama podwójna", ordinary: true, station: "cable", exerciseIds: [], sharedId: "r9", thumb: null }];
+      const named = baseView({ gymId: "home", choices: [{ key: "g:home", gymMachineId: null, label: "Brama podwójna · Dom", name: "Brama podwójna", rowId: "m1", thumb: null }] });
+      const { unmount } = render(<MachineSheet isOpen onClose={vi.fn()} exercise={EXERCISE} itemId="i1" view={named} />);
+      fireEvent.click(await screen.findByTestId("ready-r1"));
+      await waitFor(() => expect(updateGymMachine).toHaveBeenLastCalledWith("m1", { name: "Brama przy oknie", exerciseIds: [], sharedId: "r1", thumb: "small" }));
+      expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: null, usualRatio: false });
+      unmount();
+      world.workouts = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+      render(<MachineSheet isOpen onClose={vi.fn()} exercise={EXERCISE} itemId="i1" view={named} />);
+      fireEvent.click(await screen.findByTestId("ready-r1"));
+      await waitFor(() => expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: "new", usualRatio: false }));
+      expect(addGymMachine).toHaveBeenLastCalledWith(picked);
+    });
+
+    it("an exercise on a machine without a name takes a ready one by itself (ADR 168)", async () => {
+      const { unmount } = render(<DefaultMachine gymId="home" exercise={EXERCISE} onUnsure={noop} />);
+      expect(nameByReady).toHaveBeenLastCalledWith("home", EXERCISE, false);
+      unmount();
+      world.workouts = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+      render(<DefaultMachine gymId="home" exercise={EXERCISE} onUnsure={noop} />);
+      expect(nameByReady).toHaveBeenLastCalledWith("home", EXERCISE, true);
+    });
   });
 
   it("asks in plain words whether the weights are the same, and says what the answer does (#386, ADR 165)", () => {
@@ -373,16 +463,36 @@ describe("machine UI in the workout (#304)", () => {
     expect(screen.getByTestId("workout-item-info-i1").textContent).toBe("Rekord: 90 kg × 5");
   });
 
-  it("asks 'To inna maszyna?' once per item after a far heavier set", () => {
+  // 2.2 times more than last time: probably pounds.
+  const POUNDS = "Funty czy inna maszyna?";
+  const JUMPED = "Inny ciężar niż ostatnio. Inna maszyna?";
+  const MAYBE = ["r1", "r2"].map((id) => ({ id, gymId: "home", name: id, station: "cable", exerciseIds: [], thumb: "small" }));
+
+  it("several ready machines and own results: a line that can be ignored, gone after the first set (ADR 169)", async () => {
+    nameByReady.mockResolvedValue(MAYBE);
+    const machine = baseView({ gymId: "home", choices: [{ key: "g:home", gymMachineId: null, label: "Ta sama co zwykle", name: null, rowId: null, thumb: null }] });
+    const { rerender } = render(card({ machine }));
+    fireEvent.click(await screen.findByText("Która to maszyna?"));
+    expect(screen.getByText("Na której maszynie?")).toBeTruthy();
+    expect(keepUnnamed).not.toHaveBeenCalled();
+    act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(40, 10)] }) })));
+    expect(screen.queryByText("Która to maszyna?")).toBeNull();
+    expect(keepUnnamed).toHaveBeenCalledWith("home", "cable");
+    nameByReady.mockResolvedValue([]);
+  });
+
+  it("a far heavier set puts one quiet line on the card, never a window (ADR 169)", () => {
     const machine = baseView({ lastBest: 50 });
     const { rerender } = render(card({ machine }));
     expect(screen.queryByText("To inna maszyna?")).toBeNull();
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(80, 10)] }) })));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    fireEvent.click(screen.getByText(POUNDS));
     expect(screen.getByText("To inna maszyna?")).toBeTruthy();
     fireEvent.click(screen.getByTestId("jump-same"));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(POUNDS)).toBeNull();
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(80, 10), set(85, 10, 2)] }) })));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(POUNDS)).toBeNull();
   });
 
   it("undoing a set delete brings the set back without asking", () => {
@@ -391,15 +501,15 @@ describe("machine UI in the workout (#304)", () => {
     const { rerender } = render(card({ machine, item: heavy }));
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(40, 10)] }) })));
     act(() => rerender(card({ machine, item: heavy })));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(JUMPED)).toBeNull();
   });
 
   it("far lighter asks only after the second light set", () => {
     const machine = baseView({ lastBest: 100 });
     const { rerender } = render(card({ machine }));
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10)] }) })));
-    expect(screen.queryByText("To inna maszyna?")).toBeNull();
+    expect(screen.queryByText(JUMPED)).toBeNull();
     act(() => rerender(card({ machine, item: cableItem("i1", { sets: [set(30, 10), set(30, 10, 2)] }) })));
-    expect(screen.getByText("To inna maszyna?")).toBeTruthy();
+    expect(screen.getByText(JUMPED)).toBeTruthy();
   });
 });

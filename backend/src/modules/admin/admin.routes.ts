@@ -6,6 +6,8 @@ import { authRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as service from "./admin.service.js";
 import * as exercises from "./adminExercise.service.js";
+import * as machines from "./adminMachine.service.js";
+import { machineNameSchema, machinePhotoSchema, machineSchema } from "./adminMachine.schema.js";
 import { mergeExercises } from "./exerciseMerge.service.js";
 import { exerciseSchema, exerciseUpdateSchema, mergeSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
 import { accountSchema, activePlanSchema, activitySchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema, type ActivityQuery } from "./admin.schema.js";
@@ -47,6 +49,13 @@ router.post("/exercises/:id/share", validate(exerciseSchema), handle((req) => ex
 router.post("/exercises/:id/merge", validate(mergeSchema), handle((req) => mergeExercises(req.userId!, req.params.id as string, req.body.intoId)));
 router.put("/exercises/:id/photos/:stage", validate(photoSchema), handle((req) => exercises.savePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage, req.body.image)));
 router.delete("/exercises/:id/photos/:stage", validate(photoKeySchema), handle((req) => exercises.deletePhoto(req.userId!, req.params.id as string, req.params.stage as PhotoStage)));
+router.get("/machines", handle(() => machines.listMachines()));
+router.get("/machines/:id/photo", validate(machineSchema), handle((req) => machines.machinePhoto(req.params.id as string)));
+router.post("/machines/:id/share", validate(machineNameSchema), handle((req) => machines.shareMachine(req.userId!, req.params.id as string, req.body)));
+router.get("/shared-machines/:id/photo", validate(machineSchema), handle((req) => machines.sharedPhoto(req.params.id as string)));
+router.put("/shared-machines/:id/photo", validate(machinePhotoSchema), handle((req) => machines.saveSharedPhoto(req.params.id as string, req.body)));
+router.patch("/shared-machines/:id", validate(machineNameSchema), handle((req) => machines.updateShared(req.params.id as string, req.body)));
+router.delete("/shared-machines/:id", validate(machineSchema), handle((req) => machines.removeShared(req.params.id as string)));
 router.get("/activity", validate(activitySchema), handle((req) => service.listActivity(req.query as ActivityQuery)));
 router.get("/log", handle(() => service.listLog()));
 
