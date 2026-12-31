@@ -577,5 +577,6 @@
 {"brand": "Just GYM", "place": "Praga-Północ", "street": "Józefa Sierakowskiego 4", "city": "Warszawa", "latitude": 52.2492695, "longitude": 21.0333137, "url": "https://justgym.pl/silownie/warszawa/praga-polnoc"},
 {"brand": "Just GYM", "place": null, "street": "Poli Gojawiczyńskiej 26", "city": "Łódź", "latitude": 51.7315472, "longitude": 19.5054048, "url": "https://justgym.pl/silownie/lodz/gojawiczynskiej"},
 {"brand": "Zdrofit", "place": "Stegny", "street": "Mangalia 4", "city": "Warszawa", "latitude": 52.1871292, "longitude": 21.0467178, "url": "https://zdrofit.pl/kluby-fitness/warszawa-stegny-stara-mangalia/"},
-{"brand": "FitFabric", "place": "Pro Zatoka Sportu", "street": "Aleje Politechniki 10", "city": "Łódź", "latitude": 51.7462766, "longitude": 19.4516095, "url": "https://fitfabric.pl/kluby-fitness/lodz-zatoka-sportu/"}
+{"brand": "FitFabric", "place": "Pro Zatoka Sportu", "street": "Aleje Politechniki 10", "city": "Łódź", "latitude": 51.7462766, "longitude": 19.4516095, "url": "https://fitfabric.pl/kluby-fitness/lodz-zatoka-sportu/"},
+{"brand": "FitFabric", "place": "Kilińskiego", "street": "Kilińskiego 122/128", "city": "Łódź", "latitude": 51.7613575, "longitude": 19.469806, "url": "https://fitfabric.pl/kluby-fitness/lodz-kilinskiego/"}
 ]
