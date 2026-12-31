@@ -49,6 +49,7 @@ const alternatives = z.record(
 // workout.schema.ts itemMachineFields, gymMachine.schema.ts gymMachineFields (#304)
 const itemMachine = { gymMachineId: id.nullable().optional(), usualRatio: z.boolean().optional() };
 const machineName = z.string().trim().min(1).max(40);
+const machineUse = { station: z.string().trim().min(1).max(60).nullable().optional(), exerciseIds: z.array(id).max(100).optional() };
 
 // item.schema.ts supersetGroup (#341)
 const supersetGroup = z.string().min(1).max(64);
@@ -165,8 +166,8 @@ export const operationSchema = z.discriminatedUnion("type", [
     city: z.string().trim().max(100).nullish(),
     isGlobal: z.boolean().optional(),
   }),
-  op("gymMachine.create", { id, gymId: id, name: machineName }),
-  op("gymMachine.update", { id, name: machineName }),
+  op("gymMachine.create", { id, gymId: id, name: machineName, ...machineUse, ordinary: z.boolean().optional() }),
+  op("gymMachine.update", { id, name: machineName, ...machineUse }),
   op("gymMachine.delete", { id }),
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),
   op("profile.setActivePlan", { id, planKey: z.string().min(1).max(64).nullable() }),

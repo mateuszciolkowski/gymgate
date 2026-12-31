@@ -32,6 +32,7 @@ import { loadWeightStep } from "@/utils/progressionStore";
 import { shownTimes, timedStats, timeText } from "@/utils/timedSets";
 import { formatRest } from "@/utils/restTimer";
 import { MachinesTab } from "./MachinesTab";
+import { useMyMachines } from "@/features/machines/useMyMachines";
 import { SessionHistoryCard } from "./SessionHistoryCard";
 import { GymDropdown } from "./GymDropdown";
 import { ExerciseGymResults } from "./ExerciseGymResults";
@@ -47,7 +48,7 @@ const METRICS: Array<{ key: StrengthMetric; button: string; label: string }> = [
 ];
 
 const TABS = ["Osiągnięcia", "Trend", "Historia", "Wersje"] as const;
-/** Only for a machine-type exercise done on 2+ machines (#304). */
+/** Only for a machine-type exercise with a machine at some gym (ADR 165). */
 const MACHINES_TAB = "Maszyny";
 
 /**
@@ -189,6 +190,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
       exerciseMachines({
         exerciseId,
         equipmentOf: (id) => equipmentById.get(id),
+        name: exercises.find((e) => e.id === exerciseId)?.name,
         workouts: list,
         machines: gymMachines,
         gymNames,
@@ -197,7 +199,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         now: new Date().toISOString(),
         unit,
       }),
-    [exerciseId, equipmentById, gymMachines, gymNames, defaultGymId, unit],
+    [exerciseId, exercises, equipmentById, gymMachines, gymNames, defaultGymId, unit],
   );
 
   // Gym filter (#304): "Wszystkie" (null) or one gym; chart, records and history then use only the sessions there.
@@ -214,7 +216,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
   // The "Maszyny" tab compares every machine, so it reads all sessions; the gym filter narrows the rest (#304).
   const machinesAll = useMemo(() => machinesOf(workouts), [machinesOf, workouts]);
   const machines = useMemo(() => (gym === null ? machinesAll : machinesOf(scoped)), [gym, machinesAll, machinesOf, scoped]);
-  const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
+  const { machines: allMine } = useMyMachines();
+  const mine = useMemo(() => allMine.filter((m) => m.exercises.some((e) => e.id === exerciseId)), [allMine, exerciseId]);
+  const tabs = mine.length > 0 ? [...TABS, MACHINES_TAB] : TABS;
   // Last 8 sessions from the workouts kept on the device (works offline; sessionSeries is oldest first).
   const sessions = useMemo(() => sessionSeries(scoped, exerciseId, "weight"), [scoped, exerciseId]);
   // Measured in time (ADR 128): the longest time in place of weight and 1RM. The repetitions stay until the first timed set.
@@ -388,9 +392,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         />
       )}
 
-      {/* Sections: tabs (with the gym filter in the same row, #381) and pages swiped sideways (CSS scroll-snap) */}
-      <div className="sticky top-0 z-10 flex items-center gap-2 mb-3" style={{ background: "var(--gg-bg)" }} data-testid="exercise-tabs-row">
-        <div role="tablist" aria-label="Sekcje" className="gg-tabs flex flex-1 min-w-0">
+      {/* Sections: tabs (with the gym filter in the same row, #381, or under five of them) and pages swiped sideways (CSS scroll-snap) */}
+      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-2 mb-3" style={{ background: "var(--gg-bg)" }} data-testid="exercise-tabs-row">
+        <div role="tablist" aria-label="Sekcje" className={`gg-tabs flex min-w-0 ${tabs.length > TABS.length ? "basis-full" : "flex-1"}`}>
           {tabs.map((t, i) => (
             <button
               key={t}
@@ -404,7 +408,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             </button>
           ))}
         </div>
-        {exerciseGymKeys.length > 1 && <GymDropdown gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} />}
+        {exerciseGymKeys.length > 1 && <GymDropdown gyms={exerciseGymKeys} names={gymNames} selected={gym} onSelect={setPickedGym} wide={tabs.length > TABS.length} />}
       </div>
       <div
         ref={pagesRef}
@@ -533,7 +537,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
               />
               {trend.unknown.length > 0 && (
                 <p data-testid="trend-unknown" className="m-0 mt-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-                  Puste kropki: {trend.unknown.length} {plural(trend.unknown.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).
+                  Puste kropki: {trend.unknown.length} {plural(trend.unknown.length, "trening", "treningi", "treningów")} na maszynie, której ciężarów nie umiemy jeszcze porównać z resztą (zobacz Maszyny).
                 </p>
               )}
               {trend.skipped > 0 && (
@@ -557,9 +561,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
             <p className="text-[13px] text-center py-6" style={{ color: "var(--gg-text-muted)" }}>Brak innych wersji i alternatyw.</p>
           )}
         </section>
-        {machinesAll && (
+        {mine.length > 0 && (
           <section ref={(el) => { sectionRefs.current[4] = el; }} aria-label="Maszyny" className="min-w-full" style={{ scrollSnapAlign: "start" }}>
-            <MachinesTab machines={machinesAll} />
+            <MachinesTab exerciseId={exerciseId} machines={mine} compared={machinesAll} gymNames={gymNames} />
           </section>
         )}
       </div>

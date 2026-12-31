@@ -16,6 +16,7 @@ export function WorkoutOverview({
   items,
   planBanner,
   onOpenNotes,
+  onOpenDetails,
 }: {
   workout: Workout;
   /** Records set in this workout, once it is finished (#501). */
@@ -25,12 +26,14 @@ export function WorkoutOverview({
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
   planBanner: ReactNode;
   onOpenNotes: () => void;
+  /** Opens the details (name, gym, date, duration) of a finished workout. */
+  onOpenDetails: () => void;
 }) {
   const c = useTheme().theme.colors;
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} />
+        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={items} gender={loadBodyGender()} />
       </>

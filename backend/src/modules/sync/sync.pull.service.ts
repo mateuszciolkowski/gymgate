@@ -91,7 +91,7 @@ const missing = (entity: Entity, wanted: string[], found: Set<string>) =>
 
 // ---- snapshot (no cursor) ----------------------------------------------------------------
 
-const snapshot = async (userId: string, token: string | undefined, now: Date): Promise<PullResponse> => {
+const snapshot = async (userId: string, token: string | undefined, now: Date, withOrdinary: boolean): Promise<PullResponse> => {
   let cursor: string;
   let after: string | null = null;
   if (token) {
@@ -111,7 +111,7 @@ const snapshot = async (userId: string, token: string | undefined, now: Date): P
       repo.findFavoritePlanIds(userId),
       repo.findPendingNotes(userId),
       findGyms(userId),
-      repo.findGymMachines(userId),
+      repo.findGymMachines(userId, withOrdinary),
       repo.findProfile(userId),
     ]);
     upserts.exercises = exercises;
@@ -144,7 +144,7 @@ const snapshot = async (userId: string, token: string | undefined, now: Date): P
 
 // ---- incremental (with cursor) -----------------------------------------------------------
 
-const incremental = async (userId: string, cursor: string, now: Date): Promise<PullResponse> => {
+const incremental = async (userId: string, cursor: string, now: Date, withOrdinary: boolean): Promise<PullResponse> => {
   const from = decodeCursor(cursor);
   const base = { serverTime: now.toISOString(), deletes: [], upserts: emptyUpserts() };
 
@@ -220,7 +220,7 @@ const incremental = async (userId: string, cursor: string, now: Date): Promise<P
   }
   const mIds = idsOf("gymMachine");
   if (mIds.length) {
-    const rows = await repo.findGymMachines(userId, mIds);
+    const rows = await repo.findGymMachines(userId, withOrdinary, mIds);
     upserts.gymMachines = rows;
     deletes.push(...missing("gymMachine", mIds, ids(rows)));
   }
@@ -231,8 +231,9 @@ const incremental = async (userId: string, cursor: string, now: Date): Promise<P
 
 export const pull = (userId: string, query: PullQuery): Promise<PullResponse> => {
   const now = new Date();
-  if (query.cursor) return incremental(userId, query.cursor, now);
-  return snapshot(userId, query.snapshotToken, now);
+  const withOrdinary = query.ordinaryMachines === "1";
+  if (query.cursor) return incremental(userId, query.cursor, now, withOrdinary);
+  return snapshot(userId, query.snapshotToken, now, withOrdinary);
 };
 
 /** Retention job: journal and processed operations older than 90 days. */

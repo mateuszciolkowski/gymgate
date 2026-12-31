@@ -3,7 +3,7 @@ import { Equipment, MuscleGroup } from "@prisma/client";
 import { bodyWeight, exerciseTimed, hintSettings, weeklyGoals } from "../auth/auth.schema.js";
 import { gymFields, gymPatchFields } from "../gym/gym.schema.js";
 import { alternativesSchema, planAudienceSchema, planDayFields, supersetGroupsSchema } from "../plan/plan.schema.js";
-import { gymMachineFields } from "../gym-machine/gymMachine.schema.js";
+import { gymMachineFields, gymMachineOrdinary, gymMachineUse } from "../gym-machine/gymMachine.schema.js";
 import { itemMachineFields, REPS_OR_TIME, repsOrTime, repsInReserve, setDuration } from "../workout/workout.schema.js";
 
 /** Max operations per push request (PLAN 5.3). */
@@ -37,6 +37,8 @@ export const pullSchema = z.object({
     .object({
       cursor: z.string().min(1).max(100).optional(),
       snapshotToken: z.string().min(1).max(500).optional(),
+      /** "1": also the named ordinary machines (ADR 165); a build that does not ask does not know them. */
+      ordinaryMachines: z.literal("1").optional(),
     })
     .refine((q) => !(q.cursor && q.snapshotToken), "Podaj cursor albo snapshotToken, nie oba"),
 });
@@ -169,8 +171,8 @@ export const operationSchema = z.discriminatedUnion("type", [
   op("gym.create", { id, ...gymFields, isGlobal: z.boolean().optional() }),
   op("gym.update", { id, ...gymPatchFields }),
   op("gym.delete", { id }),
-  op("gymMachine.create", { id, gymId: id, ...gymMachineFields }),
-  op("gymMachine.update", { id, ...gymMachineFields }),
+  op("gymMachine.create", { id, gymId: id, ...gymMachineFields, ...gymMachineUse, ...gymMachineOrdinary }),
+  op("gymMachine.update", { id, ...gymMachineFields, ...gymMachineUse }),
   op("gymMachine.delete", { id }),
   // `id` = the account itself, so a rejection can return the current profile.
   op("profile.setDefaultGym", { id, gymId: id.nullable() }),

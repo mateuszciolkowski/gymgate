@@ -85,6 +85,7 @@ export function useExerciseHistory(exerciseId: string, pickedGym: string | null 
           exerciseMachines({
             exerciseId,
             equipmentOf: (id) => equipment.get(id),
+            name: exercise?.name,
             workouts: list,
             machines: gymMachineList,
             gymNames,

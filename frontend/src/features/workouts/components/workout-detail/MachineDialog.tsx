@@ -1,92 +1,39 @@
-import { Button, Modal } from "@/components/ui";
-import type { MachineDecision } from "@/utils/readySet";
+import { Button } from "@/components/ui";
+import type { ItemMachine } from "@/contexts/data/useWorkoutExerciseActions";
+import type { ChainMachine } from "@/utils/machineSetups";
+import { weightText, type WeightUnit } from "@/utils/weightUnit";
 import { useSetItemMachine } from "./machineContext";
-import type { ChainMachine, ItemMachineView } from "@/utils/machineSetups";
-import { settableWeight, weightText, type WeightUnit } from "@/utils/weightUnit";
-import { loadWeightStep } from "@/utils/progressionStore";
 
-/** One full-width button with a small second line, like the machine entry of the "⋯" menu. */
-function Choice({ label, sub, primary = false, testId, onClick }: { label: string; sub?: string; primary?: boolean; testId: string; onClick: () => void }) {
-  return (
-    <Button variant={primary ? "primary" : "secondary"} size="lg" fullWidth data-testid={testId} onClick={onClick}>
-      <span className="flex flex-col items-center leading-tight">
-        <span>{label}</span>
-        {sub && <span className="text-[12px] font-medium opacity-70">{sub}</span>}
-      </span>
-    </Button>
-  );
-}
-
-/**
- * "Inna maszyna niż ostatnio" (#333): asked once per item, right after an exercise with a weight hint was added.
- * Replaces the inline hint box (#304); closing the dialog counts as "Wpiszę inny ciężar".
- */
-export function MachineDialog({
-  itemId,
-  view,
-  isOpen,
-  onDecide,
-  unit,
-}: {
-  itemId: string;
-  view: ItemMachineView & { hint: NonNullable<ItemMachineView["hint"]> };
-  isOpen: boolean;
-  onDecide: (decision: Exclude<MachineDecision, "pending">) => void;
-  /** How this machine is measured (ADR 085); the last weight from the other machine stays in kg. */
-  unit: WeightUnit;
-}) {
+/** One question about the machine inside the exercise card, answered once per item. */
+function Question({ itemId, testId, title, text, no, same, even = false, onDecide }: { itemId: string; testId: string; title: string; text?: string; no: string; same: ItemMachine; /** Neither answer stands out. */ even?: boolean; onDecide: (decision: "usual" | "self") => void }) {
   const setMachine = useSetItemMachine(itemId);
-  const { hint, referenceWeight, referenceLabel, canUsual } = view;
-  const here = (kg: number) => weightText(settableWeight(String(kg), unit, loadWeightStep()), unit);
-  const known = referenceWeight !== null && referenceLabel !== "";
-  const text = known
-    ? `Ostatnio: ${referenceLabel}, ${weightText(referenceWeight, "kg")}. Ta maszyna może mieć inne przełożenie.`
-    : "Ta maszyna może mieć inne przełożenie niż zwykle.";
-  const convert =
-    hint.kind === "sure"
-      ? { label: `Przelicz: ok. ${here(hint.weight)}`, sub: known ? `tyle co ${weightText(referenceWeight, "kg")} (${referenceLabel})` : undefined }
-      : hint.kind === "rough"
-        ? { label: `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`, sub: undefined }
-        : null;
-  const usual = () => {
-    setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });
-    onDecide("usual");
-  };
   return (
-    <Modal isOpen={isOpen} onClose={() => onDecide("self")} title="Inna maszyna niż ostatnio" maxWidth="sm">
-      <p className="m-0 mb-3 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{text}</p>
-      <div className="flex flex-col gap-2.5">
-        {convert && <Choice primary label={convert.label} sub={convert.sub} testId={`workout-item-machine-convert-${itemId}`} onClick={() => onDecide("convert")} />}
-        {canUsual && (
-          <Choice
-            primary={!convert}
-            label="Przełożenie jak zwykle"
-            sub={known ? `zostaw ${here(referenceWeight)}` : undefined}
-            testId={`workout-item-machine-usual-${itemId}`}
-            onClick={usual}
-          />
-        )}
-        <Choice label="Wpiszę inny ciężar" testId={`workout-item-machine-self-${itemId}`} onClick={() => onDecide("self")} />
-      </div>
-    </Modal>
-  );
-}
-
-/** "Ta sama maszyna?" in place of the set buttons, the first time at another branch of a chain (ADR 155). */
-export function ChainQuestion({ itemId, chain, onDecide }: { itemId: string; chain: ChainMachine; onDecide: (decision: "usual" | "self") => void }) {
-  const setMachine = useSetItemMachine(itemId);
-  const same = () => {
-    setMachine(chain.same);
-    onDecide("usual");
-  };
-  return (
-    <div data-testid={`workout-item-chain-${itemId}`} className="mt-3 rounded-xl p-4" style={{ background: "var(--gg-surface2)" }}>
-      <h4 className="m-0 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Ta sama maszyna?</h4>
-      <p className="m-0 mt-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{chain.from}: ostatnio {weightText(chain.weight, "kg")}</p>
+    <div role="group" aria-label={title} data-testid={testId} className={`mt-3 rounded-xl p-4 ${even ? "mb-3.5" : ""}`} style={{ background: "var(--gg-surface2)" }}>
+      <h4 className="m-0 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>{title}</h4>
+      {text && <p className="m-0 mt-1 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{text}</p>}
       <div className="mt-3 grid grid-cols-2 gap-2.5">
-        <Button size="lg" onClick={same}>Tak</Button>
-        <Button size="lg" variant="secondary" onClick={() => onDecide("self")}>Nie, inna</Button>
+        <Button
+          size="lg"
+          variant={even ? "secondary" : "primary"}
+          onClick={() => {
+            setMachine(same);
+            onDecide("usual");
+          }}
+        >
+          Tak
+        </Button>
+        <Button size="lg" variant="secondary" onClick={() => onDecide("self")}>{no}</Button>
       </div>
     </div>
   );
+}
+
+/** "Ta sama maszyna?" in place of the set buttons, the first time at another branch of a chain (ADR 155). `unit`: how the machine there is measured. */
+export function ChainQuestion({ itemId, chain, unit, onDecide }: { itemId: string; chain: ChainMachine; unit: WeightUnit; onDecide: (decision: "usual" | "self") => void }) {
+  return <Question itemId={itemId} testId={`workout-item-chain-${itemId}`} title="Ta sama maszyna?" text={`${chain.from}: ostatnio ${weightText(chain.weight, unit)}`} no="Nie, inna" same={chain.same} onDecide={onDecide} />;
+}
+
+/** Asked after the first sets on a new machine, when they were close to the usual ones (ADR 166); the next set does not wait for it. */
+export function SameQuestion({ itemId, place, gymMachineId, onDecide }: { itemId: string; place: string; gymMachineId: string | null; onDecide: (decision: "usual" | "self") => void }) {
+  return <Question itemId={itemId} testId={`workout-item-same-${itemId}`} title={`Jest tu tak samo ciężko jak ${place}?`} no="Nie" even same={{ gymMachineId, usualRatio: true }} onDecide={onDecide} />;
 }

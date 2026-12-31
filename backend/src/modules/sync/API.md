@@ -73,6 +73,6 @@ Row shapes (all dates ISO strings, `weight` a decimal string):
 | pendingNote | exerciseId (the id of the note), note, updatedAt |
 | profile | id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises (`{ [exerciseId]: boolean }` or null, ADR 128), hintSettings (ADR 149), activePlanKey (never the password) |
 | gym | id, name, street, city, latitude, longitude, website, creatorUserId, createdAt, updatedAt |
-| gymMachine | id, gymId, name, createdAt, updatedAt |
+| gymMachine | id, gymId, name, ordinary, station, exerciseIds, thumb, createdAt, updatedAt; rows with `ordinary` only with `?ordinaryMachines=1` (ADR 165) |
 
 `deletes[].entity` is one of workout, workoutItem, workoutSet, exercise, plan, pendingNote, gym, gymMachine (id = exercise id for pendingNote).

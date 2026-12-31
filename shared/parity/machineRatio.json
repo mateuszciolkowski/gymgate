@@ -1639,6 +1639,109 @@
           }
         }
       }
+    },
+    {
+      "name": "'the same' keeps meaning the usual machine of that day when another one becomes the favourite (ADR 166)",
+      "now": "2026-04-30T12:00:00.000Z",
+      "sessions": [
+        {
+          "workoutId": "d1",
+          "date": "2026-03-02T12:00:00.000Z",
+          "setup": "g:dom",
+          "usualRatio": false,
+          "value": 50
+        },
+        {
+          "workoutId": "d2",
+          "date": "2026-03-09T12:00:00.000Z",
+          "setup": "g:dom",
+          "usualRatio": false,
+          "value": 50
+        },
+        {
+          "workoutId": "d3",
+          "date": "2026-03-16T12:00:00.000Z",
+          "setup": "g:dom",
+          "usualRatio": false,
+          "value": 50
+        },
+        {
+          "workoutId": "n1",
+          "date": "2026-03-20T12:00:00.000Z",
+          "setup": "g:nowa",
+          "usualRatio": true,
+          "value": 50
+        },
+        {
+          "workoutId": "n2",
+          "date": "2026-04-10T12:00:00.000Z",
+          "setup": "g:nowa",
+          "usualRatio": true,
+          "value": 50
+        },
+        {
+          "workoutId": "z1",
+          "date": "2026-04-14T12:00:00.000Z",
+          "setup": "g:zeta",
+          "usualRatio": false,
+          "value": 80
+        },
+        {
+          "workoutId": "z2",
+          "date": "2026-04-16T12:00:00.000Z",
+          "setup": "g:zeta",
+          "usualRatio": false,
+          "value": 80
+        },
+        {
+          "workoutId": "z3",
+          "date": "2026-04-18T12:00:00.000Z",
+          "setup": "g:zeta",
+          "usualRatio": false,
+          "value": 80
+        },
+        {
+          "workoutId": "z4",
+          "date": "2026-04-20T12:00:00.000Z",
+          "setup": "g:zeta",
+          "usualRatio": false,
+          "value": 80
+        },
+        {
+          "workoutId": "z5",
+          "date": "2026-04-22T12:00:00.000Z",
+          "setup": "g:zeta",
+          "usualRatio": false,
+          "value": 80
+        }
+      ],
+      "expected": {
+        "reference": "g:zeta",
+        "same": {
+          "g:nowa": "g:dom"
+        },
+        "setups": {
+          "g:dom": {
+            "factor": 1.6,
+            "margin": 0.12,
+            "samples": 1,
+            "sessions": 5,
+            "status": "rough"
+          },
+          "g:nowa": {
+            "factor": 1.6,
+            "samples": 0,
+            "sessions": 2,
+            "status": "usual"
+          },
+          "g:zeta": {
+            "factor": 1,
+            "samples": 0,
+            "sessions": 5,
+            "status": "reference"
+          }
+        }
+      }
     }
   ],
   "priors": {
@@ -1739,11 +1842,11 @@
             "sessions": 3
           },
           "m:A": {
-            "factor": 1.8,
+            "factor": 2,
             "status": "rough",
             "samples": 0,
             "sessions": 1,
-            "margin": 0.1481
+            "margin": 0.16
           },
           "m:B": {
             "factor": 1.5,
@@ -1793,11 +1896,10 @@
             "sessions": 2
           },
           "m:B": {
-            "factor": 1.5,
-            "status": "rough",
+            "factor": null,
+            "status": "unknown",
             "samples": 0,
-            "sessions": 2,
-            "margin": 0.16
+            "sessions": 2
           }
         }
       },
@@ -2064,13 +2166,6 @@
     },
     "sessions": [
       {
-        "workoutId": "w1",
-        "date": "2026-05-01T12:00:00.000Z",
-        "setup": "m:wide",
-        "usualRatio": false,
-        "value": 28
-      },
-      {
         "workoutId": "r1",
         "date": "2026-06-01T12:00:00.000Z",
         "setup": "g:home",
@@ -2092,25 +2187,57 @@
         }
       },
       {
-        "name": "own session exactly 28 days ago -> null",
+        "name": "own sessions, however old -> null (ADR 166)",
         "current": "m:wide",
         "usualRatio": false,
         "referenceWeight": 40,
         "step": 2.5,
-        "now": "2026-05-29T12:00:00.000Z",
-        "expected": null
+        "now": "2026-12-30T12:00:00.000Z",
+        "expected": null,
+        "sessions": [
+          {
+            "workoutId": "w1",
+            "date": "2026-05-01T12:00:00.000Z",
+            "setup": "m:wide",
+            "usualRatio": false,
+            "value": 28
+          },
+          {
+            "workoutId": "r1",
+            "date": "2026-06-01T12:00:00.000Z",
+            "setup": "g:home",
+            "usualRatio": false,
+            "value": 50
+          }
+        ]
       },
       {
-        "name": "own session 29 days ago -> hint",
+        "name": "an own session only later than now does not count",
         "current": "m:wide",
         "usualRatio": false,
         "referenceWeight": 40,
         "step": 2.5,
-        "now": "2026-05-30T12:00:00.000Z",
+        "now": "2026-04-30T12:00:00.000Z",
         "expected": {
           "kind": "sure",
           "weight": 20
-        }
+        },
+        "sessions": [
+          {
+            "workoutId": "w1",
+            "date": "2026-05-01T12:00:00.000Z",
+            "setup": "m:wide",
+            "usualRatio": false,
+            "value": 28
+          },
+          {
+            "workoutId": "r1",
+            "date": "2026-06-01T12:00:00.000Z",
+            "setup": "g:home",
+            "usualRatio": false,
+            "value": 50
+          }
+        ]
       },
       {
         "name": "fine step",
@@ -2755,5 +2882,124 @@
         "expected": null
       }
     ]
+  },
+  "stationPriors": {
+    "_doc": "ADR 166: the ordinary machine of a gym is one machine for exercises on the same shared equipment, and only for them.",
+    "stations": {
+      "push": "cable",
+      "curl": "cable",
+      "row": "row"
+    },
+    "input": {
+      "push": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          },
+          "g:new": {
+            "factor": 2,
+            "status": "sure",
+            "samples": 3,
+            "sessions": 3
+          }
+        }
+      },
+      "curl": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          }
+        }
+      },
+      "row": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          }
+        }
+      },
+      "press": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          }
+        }
+      }
+    },
+    "expected": {
+      "push": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          },
+          "g:new": {
+            "factor": 2,
+            "status": "sure",
+            "samples": 3,
+            "sessions": 3
+          }
+        }
+      },
+      "curl": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          },
+          "g:new": {
+            "factor": 2,
+            "status": "rough",
+            "samples": 0,
+            "sessions": 0,
+            "margin": 0.16
+          }
+        }
+      },
+      "row": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          }
+        }
+      },
+      "press": {
+        "reference": "g:home",
+        "setups": {
+          "g:home": {
+            "factor": 1,
+            "status": "reference",
+            "samples": 0,
+            "sessions": 3
+          }
+        }
+      }
+    }
   }
 }

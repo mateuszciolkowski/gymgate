@@ -176,6 +176,13 @@ export const gymMachines = sqliteTable("gym_machines", {
   id: text("id").primaryKey(),
   gymId: text("gym_id").notNull(),
   name: text("name").notNull(),
+  /** The machine of the items without `gymMachineId`: the row only gives it a name and a photo (ADR 165). */
+  ordinary: integer("ordinary", { mode: "boolean" }).notNull().default(false),
+  /** `stationOf` and the exercises the user picked (domain/myMachines.ts). */
+  station: text("station"),
+  exerciseIds: text("exercise_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** Small photo for lists, JPEG in base64; the full one is read on demand. */
+  thumb: text("thumb"),
   createdAt: text("created_at").notNull(),
   updatedAt: text("updated_at").notNull(),
 });

@@ -209,7 +209,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
   it("today's day of the plan has the one big button above the rest, the other days wait behind a tile; a day starts its workout (ADR 076, 152)", async () => {
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś.*Ręce.*Split · 1 ćwiczenie · ok\. 5 min.*Rozpocznij trening$/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dzisiejszy trening.*Ręce.*Split · 1 ćwiczenie · ok\. 5 min.*Rozpocznij trening$/);
     expect(screen.getByTestId("quick-plan-d3")).toHaveTextContent("Rozpocznij trening");
     expect(screen.queryByTestId("other-days")).toBeNull();
     expect(screen.getByTestId("tile-days")).toHaveTextContent(/Inny dzień planu.*2 do wyboru/);
@@ -266,14 +266,14 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
     mockData.workouts = [...before, { ...doneOn("abs", "2026-12-20T08:00:00.000Z") }];
     await renderThemed(<HomeScreen />);
     expect(screen.queryByTestId("done-today")).toBeNull();
-    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dziś/);
+    expect(screen.getByTestId("today-plan")).toHaveTextContent(/^Dzisiejszy trening/);
   });
 
   it("after a finished workout today, also one without a plan, nothing is offered: only what comes next (#526, ADR 098)", async () => {
     mockData.workouts = [...mockData.workouts, { ...doneOn("x", "2026-12-20T08:00:00.000Z"), workoutPlanId: null }];
     setActivePlan(mockWorld.ctx, "split");
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("done-today")).toHaveTextContent(/^Dziś.*Trening zrobiony.*Następnym razem: Ręce$/);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/^Dzisiejszy trening.*Zrobiony.*Następnym razem: Ręce$/);
     expect(screen.queryByTestId("home-active-plan")).toBeNull();
     expect(screen.queryByText("Rozpocznij trening")).toBeNull();
   });
@@ -281,7 +281,7 @@ describe("HomeScreen: the active plan (ADR 067)", () => {
   it("after a finished workout today without an active plan the quick start waits too (#526)", async () => {
     mockData.workouts = [doneOn("fav", "2026-12-20T08:00:00.000Z")];
     await renderThemed(<HomeScreen />);
-    expect(screen.getByTestId("done-today")).toHaveTextContent(/Trening zrobiony$/);
+    expect(screen.getByTestId("done-today")).toHaveTextContent(/Zrobiony$/);
     expect(screen.queryByTestId("quick-start")).toBeNull();
   });
 

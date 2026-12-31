@@ -68,7 +68,7 @@ describe("touch targets (#168)", () => {
     expect(srcOf("/components/ui/IconButton.tsx")).toContain("hit-44");
     // The top bar's icon buttons are IconButtons (hit-44 inside, checked above), no raw <button> left (#174).
     const topBar = srcOf("/workout-detail/WorkoutTopBar.tsx");
-    expect(topBar.match(/<IconButton\b/g)?.length).toBe(4);
+    expect(topBar.match(/<IconButton\b/g)?.length).toBe(3);
     expect(topBar).not.toMatch(/<button\b/);
     for (const f of ["WorkoutItemHeader.tsx"]) {
       const src = srcOf(`/workout-detail/${f}`);

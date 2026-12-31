@@ -69,7 +69,7 @@ const itemSelect = {
   gymMachineId: true, usualRatio: true, supersetGroup: true, createdAt: true, updatedAt: true,
 } as const;
 
-const gymMachineSelect = { id: true, gymId: true, name: true, createdAt: true, updatedAt: true } as const;
+const gymMachineSelect = { id: true, gymId: true, name: true, ordinary: true, station: true, exerciseIds: true, thumb: true, createdAt: true, updatedAt: true } as const;
 
 const setSelect = {
   id: true, itemId: true, setNumber: true, weight: true, repetitions: true, durationSeconds: true, warmUp: true, repsInReserve: true, createdAt: true, updatedAt: true,
@@ -135,9 +135,9 @@ export const findPendingNotes = (userId: string, exerciseIds?: string[]) =>
   });
 
 /** Own machines only: a machine is private to its user (#304). */
-export const findGymMachines = (userId: string, ids?: string[]) =>
+export const findGymMachines = (userId: string, withOrdinary: boolean, ids?: string[]) =>
   db().gymMachine.findMany({
-    where: { userId, ...(ids ? { id: { in: ids } } : {}) },
+    where: { userId, ...(!withOrdinary && { ordinary: false }), ...(ids ? { id: { in: ids } } : {}) },
     select: gymMachineSelect,
     orderBy: { id: "asc" },
   });

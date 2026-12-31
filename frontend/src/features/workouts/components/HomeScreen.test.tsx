@@ -278,7 +278,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = "g";
     const p = renderHome();
     const section = within(screen.getByTestId("active-plan"));
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 1\sćwiczenie/);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy treningNogiSplit · 1\sćwiczenie/);
     expect(section.getAllByRole("button").map((b) => b.textContent?.split("1 ")[0])).toEqual(["Rozpocznij trening"]);
     expect(screen.getByTestId("active-plan").compareDocumentPosition(screen.getByTestId("start-tiles"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByTestId("quick-start")).toBeNull();
@@ -321,7 +321,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     data.workouts = [{ ...done("abs", now) }, ...before];
     renderHome();
     expect(screen.queryByTestId("done-today")).toBeNull();
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dziś/);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy trening/);
     cleanup();
     data.workouts = [{ ...done("a", now), id: "draft", status: "DRAFT" }, ...before];
     renderHome();
@@ -340,13 +340,13 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     data.workouts = [{ ...done("x", now), workoutPlanId: null }, ...data.workouts];
     auth.activePlanKey = "g";
     renderHome();
-    expect(screen.getByTestId("done-today").textContent).toBe("DziśTrening zrobionyNastępnym razem: Nogi");
+    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobionyNastępnym razem: Nogi");
     expect(screen.queryByTestId("active-plan")).toBeNull();
     expect(screen.queryByText("Rozpocznij trening")).toBeNull();
     cleanup();
     auth.activePlanKey = null;
     renderHome();
-    expect(screen.getByTestId("done-today").textContent).toBe("DziśTrening zrobiony");
+    expect(screen.getByTestId("done-today").textContent).toBe("Dzisiejszy treningZrobiony");
     expect(screen.queryByTestId("quick-start")).toBeNull();
     cleanup();
     data.workouts = [{ ...done("a", now), id: "draft", status: "DRAFT" }, ...data.workouts];
@@ -359,7 +359,7 @@ describe("HomeScreen: active plan (ADR 067)", () => {
     auth.activePlanKey = "g";
     data.plans = [withSquat(day("a", "Nogi", 0))];
     renderHome();
-    expect(screen.getByTestId("today-plan").textContent).toMatch(/^DziśNogiSplit · 2\sćwiczenia · ok\.\s10\smin/);
+    expect(screen.getByTestId("today-plan").textContent).toMatch(/^Dzisiejszy treningNogiSplit · 2\sćwiczenia · ok\.\s10\smin/);
     cleanup();
     data.plans = [day("a", "Nogi", 0, { items: [] })];
     renderHome();

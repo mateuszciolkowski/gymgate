@@ -9,6 +9,8 @@ interface SetChoiceRowProps {
   limit: number;
   /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
+  /** "Zacznij od" on a machine new to the user (ADR 166). */
+  lastLabel?: string;
   /** The line under the heading and the second button (ADR 101). */
   tip: ProgressTip;
   onPick: (values: ReadyValues) => void;
@@ -38,7 +40,7 @@ function Values({ weight, reps, unit }: ReadyValues & { unit: WeightUnit }) {
 }
 
 /** The choice before a new set (ADR 101): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
-export function SetChoiceRow({ setNumber, limit, last, tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
+export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
   const { line, second } = tip;
   const option = (testId: string, label: string, more: string | null, values: ReadyValues) => (
     <button
@@ -76,7 +78,7 @@ export function SetChoiceRow({ setNumber, limit, last, tip, onPick, onOwn, unit 
       <div data-testid="set-choices" data-tour="set" className="flex flex-col gap-2 mt-2.5">
         {known && (
           <div className="flex gap-2">
-            {last && option("set-choice-last", "Powtórz", null, last)}
+            {last && option("set-choice-last", lastLabel, null, last)}
             {second && option("set-choice-suggested", second.label, second.more, second.values)}
           </div>
         )}

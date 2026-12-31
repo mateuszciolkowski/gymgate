@@ -1,74 +1,52 @@
+import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { workoutsWord } from "@/domain/formatters";
+import { gymLabel, gymSetText } from "@/domain/gymResults";
 import type { RatioStatus } from "@/domain/machineRatio";
 import type { exerciseMachines } from "@/domain/machineSetups";
-import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { machineByKey, type MyMachine } from "@/domain/myMachines";
 import { weightText } from "@/domain/weightUnit";
+import { MachineModal } from "@/features/machines/MachineModal";
+import { MachineRow } from "@/features/machines/MachineRow";
+import { useStatsUnit } from "@/features/settings/weightUnitStore";
+import { pwaBarlow, useTheme } from "@/theme";
 
-const BADGE: Record<RatioStatus, string> = {
-  reference: "Twoja zwykła",
-  sure: "Przełożenie znane",
-  rough: "Przełożenie wstępne",
-  unknown: "Przełożenie jeszcze nieznane",
-  usual: "Jak zwykle",
+type Compared = NonNullable<ReturnType<typeof exerciseMachines>>;
+
+const STATUS: Record<RatioStatus, string> = {
+  reference: "Tu ćwiczysz najczęściej",
+  sure: "",
+  rough: "Porównanie na razie przybliżone",
+  unknown: "Za mało treningów, żeby porównać ciężary",
+  usual: "Wyniki liczone razem z najczęstszą",
 };
 
-/** Exercise tab "Maszyny" (#304): one card per machine the exercise was done on (PWA MachinesTab). */
-export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typeof exerciseMachines>> }) {
+/** Exercise tab "Maszyny" (#304, ADR 165): the machines of the exercise by gym, with photos and what a weight means on each (PWA MachinesTab). */
+export function MachinesTab({ exerciseId, machines, compared, gymNames }: { exerciseId: string; machines: MyMachine[]; compared: Compared | null; gymNames: Record<string, string> }) {
   const unit = useStatsUnit();
   const { theme, display } = useTheme();
-  const c = theme.colors;
-  const ref = machines.referenceLabel;
+  const [open, setOpen] = useState<string | null>(null);
+  const gyms = useMemo(() => [...new Set(machines.map((m) => m.gym))], [machines]);
   return (
     <View style={styles.list}>
-      {machines.cards.map((m) => (
-        <View key={m.key} testID={`machine-card-${m.key}`} style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}>
-          <Text style={[styles.title, display(700, true), { color: c.text }]}>{m.label}</Text>
-          <Text
-            testID={`machine-badge-${m.key}`}
-            style={[styles.badge, m.status === "reference" ? { color: c.onAccent, backgroundColor: c.a1, borderColor: c.a1 } : { color: c.textSub, borderColor: c.border }]}
-          >
-            {BADGE[m.status]}
-          </Text>
-          {m.status !== "reference" && m.status !== "usual" && m.factor !== null ? (
-            <Text style={[styles.line, { color: c.text }, tabularNums]}>
-              ≈ {m.factor.toFixed(1).replace(".", ",")}× względem {ref}{m.margin !== null && `, ±${Math.ceil(m.margin * 100)}%`}
-            </Text>
-          ) : null}
-          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Treningi: {m.sessions}</Text>
-          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Ostatnio: {m.last}</Text>
-          <Text style={[styles.line, { color: c.textSub }, tabularNums]}>Najlepszy szacowany 1RM: {weightText(m.best, unit)}</Text>
-          {m.equivalence ? (
-            <Text style={[styles.line, styles.strong, { color: c.a2 }, tabularNums]}>
-              {weightText(m.equivalence.reference, unit)} na {ref} ≈ {weightText(m.equivalence.here, unit)} tutaj
-            </Text>
-          ) : null}
+      {gyms.map((gym) => (
+        <View key={gym} testID={`exercise-machines-${gym}`}>
+          <Text accessibilityRole="header" style={[styles.heading, display(700, true), { color: theme.colors.text }]}>{gymLabel(gym, gymNames)}</Text>
+          {machines.filter((m) => m.gym === gym).map((m, i) => {
+            const last = m.exercises.find((e) => e.id === exerciseId)?.last;
+            const card = compared?.cards.find((x) => x.key === (m.ordinary ? `g:${m.gym}` : m.key));
+            const note = card && (card.equivalence ? `${weightText(card.equivalence.reference, unit)} ${compared!.referencePlace} to tutaj ok. ${weightText(card.equivalence.here, unit)}` : STATUS[card.status]);
+            const line = [last ? `Ostatnio ${gymSetText(last, unit)}` : "Jeszcze bez wyniku", card && `${card.sessions} ${workoutsWord(card.sessions)}`].filter(Boolean).join(" · ");
+            return <MachineRow key={m.key} first={i === 0} machine={m} line={line} note={note || undefined} onPress={() => setOpen(m.key)} />;
+          })}
         </View>
       ))}
-      <Text style={[styles.footer, { color: c.textMuted }]}>
-        Przełożenie liczymy z Twoich treningów. ± to możliwy błąd, maleje z kolejnymi treningami.
-      </Text>
+      <MachineModal machine={machineByKey(machines, open)} onClose={() => setOpen(null)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 10, marginBottom: 24 },
-  card: { padding: 14, gap: 4 },
-  title: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 22 },
-  badge: {
-    alignSelf: "flex-start",
-    borderWidth: 1,
-    borderRadius: 999,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 1,
-    fontFamily: fonts.dmSans[700],
-    fontSize: 12,
-    lineHeight: 16,
-    marginBottom: 2,
-  },
-  line: { fontFamily: fonts.dmSans[500], fontSize: 13, lineHeight: 19 },
-  strong: { fontFamily: fonts.dmSans[700] },
-  footer: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, textAlign: "center", paddingHorizontal: 8 },
+  list: { marginBottom: 24 },
+  heading: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 23, marginTop: 16, marginBottom: 4 },
 });

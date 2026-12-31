@@ -28,21 +28,49 @@ export function useGymPhotoApi(exerciseId: string, gymId: string) {
   }, [api, exerciseId, gymId]);
 }
 
-/** Asks for a photo and returns it as a small JPEG in base64; null when the user backed out. Saving it again also drops its place and time. */
-export async function pickPhoto(from: "camera" | "library"): Promise<string | null> {
+/** Side of the square picture in lists; it is synced, so it stays small (ADR 165). */
+const THUMB_SIDE = 160;
+const MAX_THUMB_CHARS = 24_000;
+
+/** Asks for a photo; null when the user backed out. */
+async function pickAsset(from: "camera" | "library"): Promise<ImagePicker.ImagePickerAsset | null> {
   if (from === "camera" && !(await ImagePicker.requestCameraPermissionsAsync()).granted)
     throw new Error("GymGate nie ma dostępu do aparatu. Włączysz go w ustawieniach telefonu.");
   const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"] };
   const result = await (from === "camera" ? ImagePicker.launchCameraAsync(options) : ImagePicker.launchImageLibraryAsync(options));
-  const asset = result.canceled ? undefined : result.assets[0];
-  if (!asset) return null;
+  return result.canceled ? null : (result.assets[0] ?? null);
+}
 
-  const context = ImageManipulator.manipulate(asset.uri);
-  if (Math.max(asset.width, asset.height) > MAX_SIDE) context.resize(asset.width >= asset.height ? { width: MAX_SIDE } : { height: MAX_SIDE });
+/** Saves it again as a JPEG in base64 that fits `maxChars`, which also drops its place and time. */
+async function jpegOf(context: ReturnType<typeof ImageManipulator.manipulate>, maxChars: number): Promise<string> {
   const picture = await context.renderAsync();
   for (const compress of QUALITIES) {
     const { base64 } = await picture.saveAsync({ base64: true, compress, format: SaveFormat.JPEG });
-    if (base64 && base64.length <= MAX_CHARS) return base64;
+    if (base64 && base64.length <= maxChars) return base64;
   }
   throw new Error("Nie udało się odczytać tego zdjęcia. Wybierz inne.");
+}
+
+function smaller({ uri, width, height }: ImagePicker.ImagePickerAsset) {
+  const context = ImageManipulator.manipulate(uri);
+  if (Math.max(width, height) > MAX_SIDE) context.resize(width >= height ? { width: MAX_SIDE } : { height: MAX_SIDE });
+  return context;
+}
+
+/** The chosen photo as a small JPEG in base64; null when the user backed out. */
+export async function pickPhoto(from: "camera" | "library"): Promise<string | null> {
+  const asset = await pickAsset(from);
+  return asset && jpegOf(smaller(asset), MAX_CHARS);
+}
+
+/** The same with its middle as a tiny square for the lists (PWA `photoWithThumb`). */
+export async function pickPhotoWithThumb(from: "camera" | "library"): Promise<{ image: string; thumb: string } | null> {
+  const asset = await pickAsset(from);
+  if (!asset) return null;
+  const { uri, width, height } = asset;
+  const side = Math.min(width, height);
+  const middle = ImageManipulator.manipulate(uri)
+    .crop({ originX: Math.floor((width - side) / 2), originY: Math.floor((height - side) / 2), width: side, height: side })
+    .resize({ width: THUMB_SIDE });
+  return { image: await jpegOf(smaller(asset), MAX_CHARS), thumb: await jpegOf(middle, MAX_THUMB_CHARS) };
 }

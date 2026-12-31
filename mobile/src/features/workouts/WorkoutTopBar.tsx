@@ -9,8 +9,6 @@ interface Props {
   workoutDate: string;
   editMode: boolean;
   onBack: () => void;
-  /** Opens the details (name, gym, date, duration) modal. */
-  onOpenDetails: () => void;
   /** Toggles the exercise/set edit mode. */
   onToggleEditMode: () => void;
   onDelete: () => void;
@@ -22,7 +20,6 @@ export function WorkoutTopBar({
   workoutDate,
   editMode,
   onBack,
-  onOpenDetails,
   onToggleEditMode,
   onDelete,
 }: Props) {
@@ -52,9 +49,6 @@ export function WorkoutTopBar({
         </View>
       </View>
       <View style={styles.topRight}>
-        <IconButton label="Edytuj szczegóły treningu" testID="workout-details" onPress={onOpenDetails}>
-          <Icon name="calendar" size={15} color={c.textSub} />
-        </IconButton>
         <IconButton
           label={editMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia"}
           testID="workout-edit"

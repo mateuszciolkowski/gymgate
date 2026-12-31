@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, OfflineError } from "./account";
-import { addGymMachine, deleteGymMachine, machineGymMap, refreshGymMachines, renameGymMachine } from "./gymMachines";
+import { addGymMachine, deleteGymMachine, machineGymMap, refreshGymMachines, updateGymMachine } from "./gymMachines";
 import { localStore } from "./localStore";
 import { syncManager } from "./syncManager";
 
@@ -32,7 +32,7 @@ describe("gym machines (#304)", () => {
 
   it("refuses an empty or too long name, and keeps nothing when the server refuses", async () => {
     await expect(addGymMachine({ gymId: "g1", name: "  " })).rejects.toThrow("Nazwa jest wymagana");
-    await expect(renameGymMachine("m1", "x".repeat(41))).rejects.toThrow("40");
+    await expect(updateGymMachine("m1", { name: "x".repeat(41) })).rejects.toThrow("40");
     request.mockRejectedValue(new Error("Nie znaleziono siłowni"));
     await expect(addGymMachine({ gymId: "g1", name: "X" })).rejects.toThrow("Nie znaleziono siłowni");
     expect(localStore.put).not.toHaveBeenCalled();
@@ -42,7 +42,7 @@ describe("gym machines (#304)", () => {
   it("renames offline: local row changed, PATCH queued", async () => {
     vi.spyOn(localStore, "get").mockResolvedValue(machine("m1", "Stara"));
     request.mockRejectedValue(new OfflineError());
-    await renameGymMachine("m1", "Nowa");
+    await updateGymMachine("m1", { name: "Nowa" });
     expect(localStore.put).toHaveBeenCalledWith("gymMachines", expect.objectContaining({ id: "m1", name: "Nowa" }));
     expect(syncManager.queueOperation).toHaveBeenCalledWith(
       expect.objectContaining({ entity: "gymMachine", method: "PATCH", endpoint: "/api/gym-machines/m1", data: { name: "Nowa" } }),
@@ -104,7 +104,7 @@ describe("gym machines (#304)", () => {
     ]);
     const sync = vi.spyOn(syncManager, "syncNow").mockResolvedValue(undefined as never);
     request.mockResolvedValue(undefined as never);
-    await renameGymMachine("m-new", "Nowa");
+    await updateGymMachine("m-new", { name: "Nowa" });
     expect(sync.mock.invocationCallOrder[0]).toBeLessThan(request.mock.invocationCallOrder[0]);
   });
 

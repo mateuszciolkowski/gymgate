@@ -1,52 +1,52 @@
+import { useMemo, useState } from "react";
+import { MachineModal } from "@/features/machines/MachineModal";
+import { MachineRow } from "@/features/machines/MachineRow";
+import { gymLabel, gymSetText } from "@/utils/gymResults";
 import type { RatioStatus } from "@/utils/machineRatio";
 import type { exerciseMachines } from "@/utils/machineSetups";
+import { machineByKey, type MyMachine } from "@/utils/myMachines";
+import { workoutsWord } from "@/utils/plural";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { weightText } from "@/utils/weightUnit";
 
-const BADGE: Record<RatioStatus, string> = {
-  reference: "Twoja zwykła",
-  sure: "Przełożenie znane",
-  rough: "Przełożenie wstępne",
-  unknown: "Przełożenie jeszcze nieznane",
-  usual: "Jak zwykle",
+type Compared = NonNullable<ReturnType<typeof exerciseMachines>>;
+
+const STATUS: Record<RatioStatus, string> = {
+  reference: "Tu ćwiczysz najczęściej",
+  sure: "",
+  rough: "Porównanie na razie przybliżone",
+  unknown: "Za mało treningów, żeby porównać ciężary",
+  usual: "Wyniki liczone razem z najczęstszą",
 };
 
-/** Exercise tab "Maszyny" (#304): one card per machine the exercise was done on (app MachinesTab). */
-export function MachinesTab({ machines }: { machines: NonNullable<ReturnType<typeof exerciseMachines>> }) {
+/** Exercise tab "Maszyny" (#304, ADR 165): the machines of the exercise by gym, with photos and what a weight means on each (app MachinesTab). */
+export function MachinesTab({ exerciseId, machines, compared, gymNames }: { exerciseId: string; machines: MyMachine[]; compared: Compared | null; gymNames: Record<string, string> }) {
   const unit = useStatsUnit();
-  const ref = machines.referenceLabel;
+  const [open, setOpen] = useState<string | null>(null);
+  const gyms = useMemo(() => [...new Set(machines.map((m) => m.gym))], [machines]);
+  const cardOf = (m: MyMachine) => compared?.cards.find((c) => c.key === (m.ordinary ? `g:${m.gym}` : m.key));
   return (
-    <div className="flex flex-col gap-2.5 mb-6">
-      {machines.cards.map((m) => (
-        <div key={m.key} data-testid={`machine-card-${m.key}`} className="gg-card gg-look-card p-3.5 flex flex-col gap-1 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>
-          <h3 className="m-0 font-barlow font-bold text-[17px] leading-tight" style={{ color: "var(--gg-text)" }}>{m.label}</h3>
-          <span
-            data-testid={`machine-badge-${m.key}`}
-            className="gg-chip self-start rounded-full border px-2 text-[12px] font-bold leading-4"
-            style={
-              m.status === "reference"
-                ? { color: "var(--gg-on-accent)", background: "var(--gg-a1)", borderColor: "var(--gg-a1)" }
-                : { color: "var(--gg-text-sub)", borderColor: "var(--gg-border)" }
-            }
-          >
-            {BADGE[m.status]}
-          </span>
-          {m.status !== "reference" && m.status !== "usual" && m.factor !== null && (
-            <p className="m-0" style={{ color: "var(--gg-text)" }}>≈ {m.factor.toFixed(1).replace(".", ",")}× względem {ref}{m.margin !== null && `, ±${Math.ceil(m.margin * 100)}%`}</p>
-          )}
-          <p className="m-0">Treningi: {m.sessions}</p>
-          <p className="m-0">Ostatnio: {m.last}</p>
-          <p className="m-0">Najlepszy szacowany 1RM: {weightText(m.best, unit)}</p>
-          {m.equivalence && (
-            <p className="m-0 font-bold" style={{ color: "var(--gg-a2)" }}>
-              {weightText(m.equivalence.reference, unit)} na {ref} ≈ {weightText(m.equivalence.here, unit)} tutaj
-            </p>
-          )}
-        </div>
+    <div className="mb-6">
+      {gyms.map((gym) => (
+        <section key={gym} data-testid={`exercise-machines-${gym}`}>
+          <h3 className="font-barlow font-bold text-[18px] leading-tight m-0 mt-4 mb-1" style={{ color: "var(--gg-text)" }}>{gymLabel(gym, gymNames)}</h3>
+          <ul className="m-0 p-0 list-none">
+            {machines.filter((m) => m.gym === gym).map((m) => {
+              const last = m.exercises.find((e) => e.id === exerciseId)?.last;
+              const card = cardOf(m);
+              const note = card && (card.equivalence ? `${weightText(card.equivalence.reference, unit)} ${compared!.referencePlace} to tutaj ok. ${weightText(card.equivalence.here, unit)}` : STATUS[card.status]);
+              return (
+                <MachineRow key={m.key} machine={m} onClick={() => setOpen(m.key)}>
+                  {last ? `Ostatnio ${gymSetText(last, unit)}` : "Jeszcze bez wyniku"}
+                  {card && ` · ${card.sessions} ${workoutsWord(card.sessions)}`}
+                  {note && <span className="block" data-testid={`machine-note-${m.key}`}>{note}</span>}
+                </MachineRow>
+              );
+            })}
+          </ul>
+        </section>
       ))}
-      <p className="m-0 px-2 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-        Przełożenie liczymy z Twoich treningów. ± to możliwy błąd, maleje z kolejnymi treningami.
-      </p>
+      <MachineModal machine={machineByKey(machines, open)} onClose={() => setOpen(null)} />
     </div>
   );
 }

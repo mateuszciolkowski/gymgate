@@ -499,7 +499,7 @@
       }
     },
     {
-      "name": "machine convert, sure hint: converted weight, last reps",
+      "name": "new machine, sure hint: converted weight, last reps",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -512,7 +512,6 @@
         "lastSession": null,
         "progression": null,
         "machine": {
-          "decision": "convert",
           "weight": 30,
           "reps": 10
         }
@@ -530,7 +529,7 @@
       }
     },
     {
-      "name": "machine convert, rough hint: min, reps from the stats",
+      "name": "new machine, rough hint: min, reps from the stats",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -540,7 +539,6 @@
         "lastSession": null,
         "progression": null,
         "machine": {
-          "decision": "convert",
           "weight": 25,
           "reps": 8
         }
@@ -558,7 +556,7 @@
       }
     },
     {
-      "name": "machine convert, second set: last logged set",
+      "name": "new machine, second set: last logged set",
       "input": {
         "sets": [
           {
@@ -577,7 +575,6 @@
         "lastSession": null,
         "progression": null,
         "machine": {
-          "decision": "convert",
           "weight": 30,
           "reps": 10
         }
@@ -595,7 +592,7 @@
       }
     },
     {
-      "name": "machine self, first set: no choices, empty weight with last reps",
+      "name": "new machine, weight not known, first set: no choices, empty weight with last reps",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -608,8 +605,7 @@
         "lastSession": null,
         "progression": null,
         "machine": {
-          "decision": "self",
-          "weight": 30,
+          "weight": null,
           "reps": 10
         }
       },
@@ -623,7 +619,7 @@
       }
     },
     {
-      "name": "machine self, second set: the normal choices",
+      "name": "new machine, weight not known, second set: the normal choices",
       "input": {
         "sets": [
           {
@@ -639,8 +635,7 @@
         "lastSession": null,
         "progression": null,
         "machine": {
-          "decision": "self",
-          "weight": 30,
+          "weight": null,
           "reps": 10
         }
       },
@@ -657,35 +652,7 @@
       }
     },
     {
-      "name": "machine pending, first set: no choices",
-      "input": {
-        "sets": [],
-        "nextSetNumber": 1,
-        "previousSet": null,
-        "stats": {
-          "lastWeight": "50",
-          "lastReps": 10
-        },
-        "advice": null,
-        "lastSession": null,
-        "progression": null,
-        "machine": {
-          "decision": "pending",
-          "weight": 30,
-          "reps": 10
-        }
-      },
-      "editor": {
-        "weight": "",
-        "reps": "10"
-      },
-      "choices": {
-        "last": null,
-        "suggested": null
-      }
-    },
-    {
-      "name": "machine usual: the normal chain",
+      "name": "the same as the usual machine: the normal chain",
       "input": {
         "sets": [],
         "nextSetNumber": 1,
@@ -697,11 +664,7 @@
         "advice": null,
         "lastSession": null,
         "progression": null,
-        "machine": {
-          "decision": "usual",
-          "weight": null,
-          "reps": null
-        }
+        "machine": null
       },
       "editor": {
         "weight": "40",

@@ -839,7 +839,7 @@ describe("DataContext.addExerciseToWorkout", () => {
       const u = String(url);
       const method = (opts as RequestInit | undefined)?.method ?? "GET";
       if (method === "POST" && u.endsWith("/api/workouts/w1/exercises")) return Promise.resolve(makeRes(201, { data: { id: "item-real", sets: [] } }));
-      if (u.endsWith("/api/gym-machines")) return Promise.resolve(makeRes(200, { success: true, data: machineCalls++ ? [{ id: "m1", gymId: "g1", name: "Brama szeroka" }] : [] }));
+      if (u.endsWith("/api/gym-machines?ordinary=1")) return Promise.resolve(makeRes(200, { success: true, data: machineCalls++ ? [{ id: "m1", gymId: "g1", name: "Brama szeroka" }] : [] }));
       if (u.endsWith("/api/workouts/active")) return Promise.resolve(makeRes(200, { data: { activeWorkoutId: "w1" } }));
       if (u.endsWith("/api/workouts/w1")) return Promise.resolve(makeRes(200, { data: current }));
       if (u.endsWith("/api/workouts")) return Promise.resolve(makeRes(200, { data: [last, current] }));

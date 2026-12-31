@@ -17,7 +17,10 @@ const handle =
     }
   };
 
-export const getAll = handle(200, (req) => service.listMachines(req.userId!));
+export const getAll = handle(200, (req) => service.listMachines(req.userId!, req.query.ordinary === "1"));
 export const create = handle(201, (req) => service.createMachine(req.body, req.userId!));
 export const update = handle(200, (req) => service.updateMachine(idOf(req), req.body, req.userId!));
 export const remove = handle(204, (req) => service.deleteMachine(idOf(req), req.userId!));
+export const getPhoto = handle(200, (req) => service.getPhoto(idOf(req), req.userId!));
+export const savePhoto = handle(200, (req) => service.savePhoto(idOf(req), req.body, req.userId!));
+export const removePhoto = handle(200, (req) => service.deletePhoto(idOf(req), req.userId!));

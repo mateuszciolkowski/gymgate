@@ -28,6 +28,7 @@ import { ExercisePhotoButton } from "@/features/workouts/ExercisePhotoButton";
 import { useAction, useDb } from "@/providers";
 import { ExerciseGymResults } from "./ExerciseGymResults";
 import { GymDropdown, GymDropdownList } from "./GymDropdown";
+import { useMyMachines } from "@/features/machines/useMyMachines";
 import { MachinesTab } from "./MachinesTab";
 import { useExerciseHistory } from "./queries";
 import { SessionHistoryCard } from "./SessionHistoryCard";
@@ -55,7 +56,7 @@ const TABS = [
   { key: "history", label: "Historia" },
   { key: "versions", label: "Wersje" },
 ] as const;
-/** Only for a machine-type exercise done on 2+ machines (#304). */
+/** Only for a machine-type exercise with a machine at some gym (ADR 165). */
 const MACHINES_TAB = { key: "machines", label: "Maszyny" } as const;
 
 const pct = (v: number | null) => (v === null ? "brak" : `${v > 0 ? "+" : ""}${formatNumber(v)}%`);
@@ -105,7 +106,9 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   const { stat, times, exercise, habit, name, isAdmin, rows, sessionGyms, series, trend, unknown, skipped, machinesAll, gym, gymKeys, gymNames, machineNames, gymResults, e1rm, bodyweight } =
     useExerciseHistory(exerciseId, pickedGym, unit);
   // The "Maszyny" tab compares every machine whatever the gym filter says.
-  const tabs = machinesAll ? [...TABS, MACHINES_TAB] : TABS;
+  const mine = useMyMachines();
+  const machines = useMemo(() => mine?.machines.filter((m) => m.exercises.some((e) => e.id === exerciseId)) ?? [], [mine, exerciseId]);
+  const tabs = machines.length > 0 ? [...TABS, MACHINES_TAB] : TABS;
   const { userId } = useDb();
   const act = useAction();
   const canEdit = !!exercise && (isAdmin || exercise.creatorUserId === userId);
@@ -295,7 +298,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           />
           {unknown.weight.length > 0 ? (
             <Text testID="trend-unknown" style={[styles.note, { color: c.textMuted }]}>
-              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).
+              Puste kropki: {unknown.weight.length} {plural(unknown.weight.length, "trening", "treningi", "treningów")} na maszynie, której ciężarów nie umiemy jeszcze porównać z resztą (zobacz Maszyny).
             </Text>
           ) : null}
           {skipped > 0 ? (
@@ -314,7 +317,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
       noHistory()
     ),
     <ExerciseVersions key="versions" exercise={exercise} />,
-    ...(machinesAll ? [<MachinesTab key="machines" machines={machinesAll} />] : []),
+    ...(machines.length > 0 ? [<MachinesTab key="machines" exerciseId={exerciseId} machines={machines} compared={machinesAll} gymNames={gymNames} />] : []),
   ];
 
   return (
@@ -464,13 +467,15 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ) : null}
 
-        <View style={styles.tabsRow}>
+        {/* Five tabs need the whole width: the gym filter goes under them. */}
+        <View style={[styles.tabsRow, tabs.length > TABS.length && styles.tabsColumn]}>
         <View
           accessibilityRole="tablist"
           testID={`exercise-tabs-${theme.tabs}`}
           style={[
             styles.sort,
             styles.tabs,
+            tabs.length > TABS.length && styles.tabsWide,
             theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
           ]}
         >
@@ -499,7 +504,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             );
           })}
         </View>
-          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} /> : null}
+          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} wide={tabs.length > TABS.length} /> : null}
         </View>
         {gymKeys.length > 1 && gymOpen ? (
           <GymDropdownList
@@ -590,6 +595,8 @@ const styles = StyleSheet.create({
   },
   tabs: { flex: 1, minWidth: 0 },
   // stretch: the gym filter takes the tab strip's height (#400)
+  tabsColumn: { flexDirection: "column", alignItems: "flex-end" },
+  tabsWide: { flexGrow: 0, flexShrink: 0, flexBasis: "auto", alignSelf: "stretch" },
   tabsRow: { flexDirection: "row", alignItems: "stretch", gap: 8, marginBottom: 16 },
   tabsBoxed: { padding: 0, gap: 6 },
   tabsUnderline: { padding: 0, borderRadius: 0 },

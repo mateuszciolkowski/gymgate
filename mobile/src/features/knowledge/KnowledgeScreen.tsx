@@ -4,6 +4,7 @@ import { ARTICLE_GROUPS, ARTICLES, articleReadKey, readMinutes } from "@/domain/
 import { loadDeviceFlag } from "@/features/settings/progressionStore";
 import { cardShape, fonts, pwaBarlow, useTheme } from "@/theme";
 import { ScreenContainer, ScreenHeader } from "@/ui";
+import { ArticlePicture } from "./ArticlePicture";
 
 /** "Wiedza o treningu" (#579, ADR 112): every article, with the read ones marked. Same as the PWA's KnowledgeScreen. */
 export function KnowledgeScreen() {
@@ -29,11 +30,14 @@ export function KnowledgeScreen() {
                 onPress={() => router.push({ pathname: "/article", params: { id: a.id } })}
                 style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.border }]}
               >
+                <ArticlePicture article={a} />
+                <View style={styles.main}>
                 <Text style={[styles.title, display(700, true), { color: c.text }]}>{a.title}</Text>
                 <Text style={[styles.lead, { color: c.textSub }]}>{a.lead}</Text>
                 <Text style={[styles.meta, { color: c.textMuted }]}>
                   {readMinutes(a)} min{loadDeviceFlag(articleReadKey(a.id)) ? " · przeczytany" : ""}
                 </Text>
+                </View>
               </Pressable>
             ))}
           </View>
@@ -48,7 +52,8 @@ const styles = StyleSheet.create({
   group: { marginBottom: 24 },
   heading: { fontFamily: pwaBarlow[700], fontSize: 18, lineHeight: 23, marginBottom: 10 },
   list: { gap: 10 },
-  card: { padding: 16, gap: 4 },
+  card: { padding: 16, flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  main: { flex: 1, minWidth: 0, gap: 4 },
   title: { fontFamily: pwaBarlow[700], fontSize: 16, lineHeight: 21 },
   lead: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 20 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

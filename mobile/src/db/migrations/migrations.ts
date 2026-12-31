@@ -225,5 +225,16 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798639047392,
     "hash": "0023_gym_website"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `gym_machines` ADD `ordinary` integer DEFAULT false NOT NULL;",
+      "ALTER TABLE `gym_machines` ADD `station` text;",
+      "ALTER TABLE `gym_machines` ADD `exercise_ids` text DEFAULT '[]' NOT NULL;",
+      "ALTER TABLE `gym_machines` ADD `thumb` text;",
+      "-- The server sends the named ordinary machines only to builds that know them (ADR 165): without a cursor the next sync takes a full snapshot with all of them.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798707380408,
+    "hash": "0024_my_machines"
   }
 ];

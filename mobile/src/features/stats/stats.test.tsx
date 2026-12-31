@@ -589,24 +589,24 @@ describe("StatsExerciseScreen machines (#304)", () => {
     return { ...w, gym };
   }
 
-  it("one machine: no 'Maszyny' tab and the Trend as before", async () => {
+  it("one machine: it is in the 'Maszyny' tab without a comparison, and the Trend as before", async () => {
     const { ctx, gym } = cableWorld();
     onMachine(ctx, "2026-03-01", gym.id, null, 40);
     onMachine(ctx, "2026-03-08", gym.id, null, 42.5);
     await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
     expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
-    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
+    expect(screen.getByTestId(`machine-o:${gym.id}|cable`)).toHaveTextContent("BramaOstatnio 42,5 kg × 10Nazwij i dodaj zdjęcie");
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
   });
 
-  it("every session 'same as usual': no 'Maszyny' tab and no crash", async () => {
+  it("every session 'same as usual': both machines listed and no crash", async () => {
     const { ctx, gym } = cableWorld();
     const gate = createMachine(ctx, { gymId: gym.id, name: "Brama szeroka" });
     onMachine(ctx, "2026-03-01", gym.id, null, 40, true);
     onMachine(ctx, "2026-03-08", gym.id, gate.id, 40, true);
     await renderThemed(<StatsExerciseScreen exerciseId={CABLE} />);
     expect(screen.getByTestId("exercise-tab-versions")).toBeOnTheScreen();
-    expect(screen.queryByTestId("exercise-tab-machines")).toBeNull();
+    expect(screen.getByTestId("exercise-tab-machines")).toBeOnTheScreen();
   });
 
   it("cards per machine with their status, and the Trend converted to the usual machine", async () => {
@@ -622,27 +622,15 @@ describe("StatsExerciseScreen machines (#304)", () => {
 
     const page = within(screen.getByTestId("exercise-page-machines"));
     expect(screen.getByTestId("exercise-tab-machines")).toHaveTextContent("Maszyny");
-    const cards = page.getAllByTestId(/^machine-card-/).map((c) => c.props.testID);
-    expect(cards).toEqual([`machine-card-g:${gym.id}`, `machine-card-m:${gate.id}`, `machine-card-m:${narrow.id}`]);
-    expect(page.getByTestId(`machine-badge-g:${gym.id}`)).toHaveTextContent("Twoja zwykła");
-    expect(page.getByTestId(`machine-badge-m:${gate.id}`)).toHaveTextContent("Przełożenie znane");
-    expect(page.getByTestId(`machine-badge-m:${narrow.id}`)).toHaveTextContent("Przełożenie jeszcze nieznane");
-    const gateCard = within(page.getByTestId(`machine-card-m:${gate.id}`));
-    expect(gateCard.getByText("Brama szeroka · Dom")).toBeOnTheScreen();
-    expect(gateCard.getByText("≈ 2,0× względem Standardowa · Dom, ±6%")).toBeOnTheScreen();
-    expect(gateCard.getByText("Treningi: 3")).toBeOnTheScreen();
-    expect(gateCard.getByText("Ostatnio: 15 kg × 10")).toBeOnTheScreen();
-    expect(gateCard.getByText("Najlepszy szacowany 1RM: 20 kg")).toBeOnTheScreen();
-    expect(gateCard.getByText("30 kg na Standardowa · Dom ≈ 15 kg tutaj")).toBeOnTheScreen();
-    expect(within(page.getByTestId(`machine-card-m:${narrow.id}`)).queryByText(/tutaj/)).toBeNull();
-    expect(within(page.getByTestId(`machine-card-g:${gym.id}`)).queryByText(/względem/)).toBeNull();
-    expect(page.getByText(/Przełożenie liczymy z Twoich treningów/)).toBeOnTheScreen();
+    expect(page.getByTestId(`machine-m:${gate.id}`)).toHaveTextContent("Brama szerokaOstatnio 15 kg × 10 · 3 treningi30 kg na „Brama · Dom” to tutaj ok. 15 kg");
+    expect(page.getByTestId(`machine-o:${gym.id}|cable`)).toHaveTextContent("BramaOstatnio 30 kg × 10 · 4 treningiTu ćwiczysz najczęściejNazwij i dodaj zdjęcie");
+    expect(page.getByTestId(`machine-m:${narrow.id}`)).toHaveTextContent("Brama wąskaOstatnio 30 kg × 10 · 1 treningZa mało treningów, żeby porównać ciężary");
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest")).toHaveTextContent("30 kg");
     expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
     expect(screen.getByTestId("trend-unknown")).toHaveTextContent(
-      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).",
+      "Puste kropki: 1 trening na maszynie, której ciężarów nie umiemy jeszcze porównać z resztą (zobacz Maszyny).",
     );
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
     // Scrubbing onto it (the oldest point, at the left edge) names the machine.

@@ -128,7 +128,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const others = active && before && recommendedId ? otherDays(active, workouts) : [];
   const reading = !draft && timeToRead(main, active ? active.days.filter((d) => !d.dayOptional).length : null);
   const tiles = [
-    lastDone && <StartTile key="done" testId="tile-done" icon="dumbbell" label="Dziś" text="Zobacz trening" onClick={() => onSelectWorkout(lastDone.id)} />,
+    lastDone && <StartTile key="done" testId="tile-done" icon="dumbbell" label="Dzisiejszy trening" text="Zobacz, jak poszło" onClick={() => onSelectWorkout(lastDone.id)} />,
     others.length > 0 && <StartTile key="days" testId="tile-days" icon="dumbbell" label="Inny dzień planu" text={others.length === 1 ? dayTitle(others[0]!) : `${others.length} do wyboru`} onClick={() => setShowing("days")} />,
     before && hints.length > 0 && <StartTile key="hints" testId="tile-hints" icon="trendUp" label="Podpowiedź" text={hints[0]!.title} onClick={() => setShowing("hints")} />,
     !draft && hasFact && <LiftedFact key="fact" workouts={workouts} unit={statsUnit} />,
@@ -160,9 +160,9 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
         </section>
       ) : doneToday ? (
         <section className="gg-card gg-look-card p-4 mb-6" data-testid="done-today">
-          <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>Dziś</div>
+          <div className="text-label font-bold" style={{ color: "var(--gg-text-sub)" }}>Dzisiejszy trening</div>
           <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0" style={{ color: "var(--gg-text)" }}>
-            Trening zrobiony
+            Zrobiony
           </h2>
           {active && nextPlan && (
             <p className="text-[13px] m-0 mt-1" style={{ color: "var(--gg-text-muted)" }}>

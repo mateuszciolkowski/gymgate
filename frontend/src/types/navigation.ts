@@ -14,6 +14,7 @@ export type Screen =
   | "training-settings"
   | "body-weight"
   | "gym-weights"
+  | "my-machines"
   | "knowledge"
   | "article";
 

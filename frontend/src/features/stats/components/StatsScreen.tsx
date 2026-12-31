@@ -16,6 +16,7 @@ interface StatsScreenProps {
   onOpenExerciseDetails: (exerciseId: string) => void;
   /** Opens "Ciężary na siłowniach" (#335): a quiet row under the list since #401. */
   onOpenGymWeights?: () => void;
+  onOpenMyMachines?: () => void;
   /** Opens the new-workout window, or the workout in progress. */
   onNewWorkout: () => void;
 }
@@ -45,6 +46,7 @@ const loadText = (weight: string, reps: number, unit: WeightUnit) => (Number(wei
 export const StatsScreen = memo(function StatsScreen({
   onOpenExerciseDetails,
   onOpenGymWeights,
+  onOpenMyMachines,
   onNewWorkout,
 }: StatsScreenProps) {
   const { exercises, stats, overview, workouts } = useStatsData();
@@ -106,21 +108,27 @@ export const StatsScreen = memo(function StatsScreen({
     },
   ];
 
-  const gymRow = onOpenGymWeights && (
-        <button
-          type="button"
-          data-testid="open-gym-weights"
-          data-tour="weights"
-          onClick={onOpenGymWeights}
-          className="hit-44 mt-6 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
-        >
-          <span className="min-w-0">
-            <span className="block text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>Ciężary na siłowniach</span>
-            <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>Ostatnie ciężary na każdej siłowni i maszynie</span>
-          </span>
-          <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
-        </button>
-      );
+  const link = (testId: string, title: string, text: string, onClick: () => void, tour?: string) => (
+    <button
+      type="button"
+      data-testid={testId}
+      data-tour={tour}
+      onClick={onClick}
+      className="hit-44 w-full flex items-center justify-between gap-3 px-1 py-2 text-left cursor-pointer bg-transparent border-0"
+    >
+      <span className="min-w-0">
+        <span className="block text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>{title}</span>
+        <span className="block text-[12px]" style={{ color: "var(--gg-text-muted)" }}>{text}</span>
+      </span>
+      <span aria-hidden="true" style={{ color: "var(--gg-text-muted)" }}>›</span>
+    </button>
+  );
+  const gymRow = (onOpenGymWeights || onOpenMyMachines) && (
+    <div className="mt-6 flex flex-col gap-2">
+      {onOpenMyMachines && link("open-my-machines", "Moje maszyny", "Nazwy, zdjęcia i wyniki na każdej maszynie", onOpenMyMachines)}
+      {onOpenGymWeights && link("open-gym-weights", "Ciężary na siłowniach", "Ostatnie ciężary na każdej siłowni i maszynie", onOpenGymWeights, "weights")}
+    </div>
+  );
   // Before the first finished workout there is nothing to count (ADR 141).
   const empty = stats.length === 0 && !workouts.some((w) => w.status === "COMPLETED");
 
