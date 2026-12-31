@@ -1010,5 +1010,25 @@
         "calf"
       ]
     }
-  ]
+  ],
+  "ready": {
+    "gymNames": {"a": "Just GYM, Piotrkowska 1", "b": "Just GYM, Rzgowska 2", "c": "Just GYM, Zgierska 3", "z": "Zdrofit"},
+    "list": [
+      {"id": "r1", "gymId": "a", "name": "Brama wąska", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "r2", "gymId": "a", "name": "Hack niebieski", "station": "ex:hack", "exerciseIds": [], "thumb": null},
+      {"id": "r3", "gymId": "b", "name": "Brama wąska", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "r4", "gymId": "b", "name": "Brama podwójna", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "r5", "gymId": "c", "name": "Brama podwójna", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "r6", "gymId": "z", "name": "Brama z Zdrofitu", "station": "cable", "exerciseIds": [], "thumb": null},
+      {"id": "r7", "gymId": "a", "name": "Do face pulls", "station": null, "exerciseIds": ["face"], "thumb": null}
+    ],
+    "cases": [
+      {"name": "a cable exercise: here first, the same name in the chain once, no other chain", "gymId": "a", "exercises": ["side"], "machines": [], "here": ["r1"], "chain": ["r4"]},
+      {"name": "picked exercises count too", "gymId": "a", "exercises": ["face"], "machines": [], "here": ["r1", "r7"], "chain": ["r4"]},
+      {"name": "a machine of one exercise", "gymId": "a", "exercises": ["hack"], "machines": [], "here": ["r2"], "chain": []},
+      {"name": "already picked, or the user has one of that name", "gymId": "a", "exercises": ["side"], "machines": [{"id": "m1", "gymId": "a", "name": "Moja", "sharedId": "r1"}, {"id": "m2", "gymId": "a", "name": "brama PODWÓJNA "}], "here": [], "chain": ["r3"]},
+      {"name": "the user's machine at another gym hides nothing", "gymId": "b", "exercises": ["side"], "machines": [{"id": "m1", "gymId": "a", "name": "Brama wąska", "sharedId": "r3"}], "here": ["r3", "r4"], "chain": []},
+      {"name": "free weights have no machine", "gymId": "a", "exercises": ["squat"], "machines": [], "here": [], "chain": []}
+    ]
+  }
 }

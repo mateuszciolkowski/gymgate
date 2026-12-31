@@ -23,8 +23,13 @@ Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every en
 | `POST /exercises/:id/merge` | `{ intoId }`: workouts, statistics, notes, photos and plans of `:id` move to `intoId` and `:id` is deleted; answers the exercise that stays. 400: the same exercise, or `intoId` is a private exercise of another person. Entry `EXERCISE_MERGED` with both names |
 | `PUT /exercises/:id/photos/:stage` | `{ image }`, JPEG in base64, at most 500 000 characters; `stage` is `START`, `MIDDLE` or `END`. Replaces the photo of that stage under a new address |
 | `DELETE /exercises/:id/photos/:stage` | Removes the photo of that stage |
+| `GET /machines` | `{ shared, offered }` (ADR 167): ready machines `[{ id, name, station, thumb, gym, users }]` and people's machines at shared gyms that are not ready ones yet `[{ id, name, station, thumb, createdAt, gym, itemCount }]`, at most 200, without telling whose they are |
+| `GET /machines/:id/photo`, `GET /shared-machines/:id/photo` | `{ image }`, `null` without a photo |
+| `POST /machines/:id/share` | `{ name }`; makes a copy everybody can pick and answers it. 409: shared already, only for a private exercise, or it does not say what it is for. Entry `MACHINE_SHARED` |
+| `PATCH /shared-machines/:id` | `{ name }`; people who have it keep the name they have |
+| `DELETE /shared-machines/:id` | Takes it off the list and its photo away from those who picked it; their machines stay |
 | `GET /activity?q=&kind=&client=&from=&to=&after=` | `{ entries: [{ id, action, client, details, at, userId, userName }], next }`: what people do in both clients (ADR 140), the newest first, 200 a page; `next` goes back as `after`, `null` = no older ones. `q` finds the person as in `GET /users`, `kind` is `visit`, `workout`, `plan`, `exercise`, `gym`, `account` or `other`, `client` is `PWA` or `APP`, `from` and `to` are ISO times. Kept for 90 days |
-| `GET /log` | `{ entries: [{ id, action, planName, exerciseName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
+| `GET /log` | `{ entries: [{ id, action, planName, exerciseName, machineName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
 
 Each change leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
 

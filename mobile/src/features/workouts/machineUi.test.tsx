@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react-native";
 import { useState } from "react";
 import { Text } from "react-native";
-import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setItemMachine, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
+import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, deleteMachine, setItemMachine, getActiveWorkout, getStatsMap, listMachines, updateMachine, requireItem, setDefaultGym } from "@/db/repositories";
 import { exercises } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { buildGuide, readPrevious } from "@/features/liveActivity/useLiveActivity";
@@ -18,7 +18,8 @@ import { WorkoutItemCard } from "./WorkoutItemCard";
 
 jest.mock("react-native-gesture-handler", () => ({ GestureDetector: ({ children }: { children: unknown }) => children, usePanGesture: () => ({}) }));
 let mockWorld: { db: Db; ctx: Ctx };
-const mockSession = { session: { api: { get: async () => ({ data: null }) } } };
+let mockReady: unknown[] | null = null;
+const mockSession = { session: { api: { get: async () => ({ data: mockReady }) } } };
 jest.mock("@/providers", () => ({
   useAction: () => (fn: (ctx: Ctx) => unknown) => fn(mockWorld.ctx),
   useDb: () => ({ db: mockWorld.db }),
@@ -219,6 +220,37 @@ describe("machine UI in the workout (#304)", () => {
     expect(listMachines(db).map((x) => [x.name, x.ordinary, x.station])).toEqual(expect.arrayContaining([["Atlas", false, "cable"], ["Nowsza", true, "cable"]]));
     expect(requireItem(db, item.id).gymMachineId).not.toBe(m.id);
     expect(requireItem(db, item.id).gymMachineId).not.toBeNull();
+  }, 15000);
+
+  it("a ready machine: names the ordinary one at a new gym, asks when there are results here already (ADR 167)", async () => {
+    const { db, ctx } = mockWorld;
+    const e1 = "00000000-0000-4000-8000-0000000000e1";
+    seedExercise(db, e1, "Wyciąg");
+    db.update(exercises).set({ equipment: "CABLE" }).where(eq(exercises.id, e1)).run();
+    const gym = createGym(ctx, { name: "Dom" });
+    mockReady = [{ id: "00000000-0000-4000-8000-0000000000a1", gymId: gym.id, name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: null }];
+    const exercise = { id: e1, name: "Wyciąg", equipment: "CABLE" };
+    const view = baseView({ gymId: gym.id, choices: [{ key: `g:${gym.id}`, gymMachineId: null, label: "Brama · Dom", name: null, rowId: null, thumb: null }] });
+    const first = createWorkout(ctx, { gymId: gym.id });
+    const item = addItem(ctx, first.id, e1);
+    const { unmount } = await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={item.id} view={view} />);
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a1"));
+    expect(listMachines(db)).toMatchObject([{ name: "Brama przy oknie", ordinary: true }]);
+    expect(requireItem(db, item.id).gymMachineId).toBeNull();
+    await unmount();
+
+    deleteMachine(ctx, listMachines(db)[0]!.id);
+    addSet(ctx, item.id, { weight: 40, repetitions: 10 });
+    completeWorkout(ctx, first.id, 100);
+    const next = addItem(ctx, createWorkout(ctx, { gymId: gym.id }).id, e1);
+    await renderThemed(<MachineSheet isOpen onClose={jest.fn()} exercise={exercise} itemId={next.id} view={view} />);
+    await fireEvent.press(await screen.findByTestId("ready-00000000-0000-4000-8000-0000000000a1"));
+    expect(screen.getByTestId("ready-same")).toHaveTextContent("Czy to na „Brama przy oknie” ćwiczysz tu do tej pory?");
+    await fireEvent.press(screen.getByTestId("ready-same-no"));
+    const [added] = listMachines(db);
+    expect(added).toMatchObject({ ordinary: false });
+    expect(requireItem(db, next.id).gymMachineId).toBe(added!.id);
+    mockReady = null;
   }, 15000);
 
   it("asks in plain words whether the weights are the same, and says what the answer does (#386, ADR 165)", async () => {

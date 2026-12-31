@@ -6,7 +6,7 @@ import * as api from "@/utils/gymMachines";
 import { photoWithThumb } from "@/utils/gymPhoto";
 import { MyMachinesScreen } from "./MyMachinesScreen";
 
-const world = vi.hoisted(() => ({ rows: [] as unknown[], workouts: [] as unknown[] }));
+const world = vi.hoisted(() => ({ rows: [] as unknown[], workouts: [] as unknown[], ready: [] as unknown[] }));
 const exercises = [
   { id: "face", name: "Face pulls", equipment: "CABLE" },
   { id: "cross", name: "Krzyżowanie linek wyciągu", equipment: "CABLE" },
@@ -21,6 +21,7 @@ vi.mock("@/utils/gymMachines", () => ({
   addGymMachine: vi.fn(async () => ({ id: "new" })),
   updateGymMachine: vi.fn(async () => {}),
   deleteGymMachine: vi.fn(async () => {}),
+  loadReadyMachines: async () => world.ready,
   loadMachinePhoto: vi.fn(async () => null),
   saveMachinePhoto: vi.fn(async () => {}),
 }));
@@ -101,5 +102,21 @@ describe("Moje maszyny (ADR 165)", () => {
     expect(screen.getByText("Treningi i wyniki zostają.")).toBeTruthy();
     fireEvent.click(screen.getByText("Usuń"));
     await waitFor(() => expect(api.deleteGymMachine).toHaveBeenCalledWith("n"));
+  });
+
+  it("a machine without a photo can take the name and photo of a ready one; one with a photo is not asked (ADR 167)", async () => {
+    world.ready = [{ id: "r1", gymId: "home", name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: "small" }];
+    const { unmount } = render(<MyMachinesScreen onBack={() => {}} />);
+    fireEvent.click(screen.getByTestId("machine-o:home|cable"));
+    fireEvent.click(await screen.findByTestId("machine-ready"));
+    fireEvent.click(screen.getByTestId("ready-r1"));
+    await waitFor(() => expect(api.addGymMachine).toHaveBeenCalledWith({ gymId: "home", name: "Brama przy oknie", ordinary: true, station: "cable", sharedId: "r1", thumb: "small" }));
+    unmount();
+    world.rows = [row({ thumb: "own" })];
+    render(<MyMachinesScreen onBack={() => {}} />);
+    fireEvent.click(screen.getByTestId("machine-m:n"));
+    await waitFor(() => expect(api.loadMachinePhoto).toHaveBeenCalled());
+    expect(screen.queryByTestId("machine-ready")).toBeNull();
+    world.ready = [];
   });
 });

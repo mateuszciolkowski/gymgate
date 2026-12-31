@@ -387,3 +387,31 @@ it("opens on the person whose view just ended", async () => {
   await screen.findByRole("heading", { name: "Anna Kowalska" });
   expect(screen.getByRole("button", { name: "Konto" }).getAttribute("aria-pressed")).toBe("true");
 });
+
+it("shares a person's machine under a checked name, renames and removes it (ADR 167)", async () => {
+  const gym = { id: "g", name: "Siła", street: null, city: "Łódź" };
+  const offered = { id: "m", name: "moja brama", station: "cable", thumb: "small", gym, itemCount: 4 };
+  const shared = { id: "s", name: "Hack niebieski", station: "ex:h", thumb: null, gym, users: 5 };
+  const usual = api.getMockImplementation()!;
+  api.mockImplementation(async (url: string, ...rest: unknown[]) => {
+    if (url.endsWith("/admin/machines")) return { shared: [shared], offered: [offered] };
+    if (url.endsWith("/photo")) return { image: "big" };
+    return url.includes("machines/") ? shared : (usual as (...a: unknown[]) => unknown)(url, ...rest);
+  });
+  render(<Tools />);
+  fireEvent.click(screen.getByRole("button", { name: "Siłownie" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Maszyny" }));
+  fireEvent.click(await screen.findByTestId("admin-machine-m"));
+  expect(screen.getByText(/Sprawdź, czy na zdjęciu nie ma ludzi/)).toBeTruthy();
+  type("Nazwa na wspólnej liście", " Brama przy oknie ");
+  fireEvent.click(screen.getByRole("button", { name: "Dodaj do wspólnej listy" }));
+  await waitFor(() => expect(sent()).toEqual([["POST", "/machines/m/share", { name: "Brama przy oknie" }]]));
+
+  type("Maszyna lub siłownia", "hack łódź");
+  await waitFor(() => expect(screen.queryByTestId("admin-machine-m")).toBeNull());
+  expect(screen.getByTestId("admin-machine-s").textContent).toContain("5 osób");
+  fireEvent.click(screen.getByTestId("admin-machine-s"));
+  fireEvent.click(screen.getByRole("button", { name: "Usuń ze wspólnej listy" }));
+  fireEvent.click(screen.getByRole("button", { name: "Usuń" }));
+  await waitFor(() => expect(sent().at(-1)).toEqual(["DELETE", "/shared-machines/s", undefined]));
+});

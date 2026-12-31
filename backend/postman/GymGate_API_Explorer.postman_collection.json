@@ -531,6 +531,35 @@
           }
         },
         {
+          "name": "GET /gym-machines/shared",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/shared?gymId={{gymId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "shared"
+              ],
+              "query": [
+                {
+                  "key": "gymId",
+                  "value": "{{gymId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "POST /gym-machines",
           "request": {
             "method": "POST",
@@ -1626,6 +1655,62 @@
     {
       "name": "Admin",
       "item": [
+        {
+          "name": "GET /api/admin/machines",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/machines",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "machines"
+              ]
+            }
+          }
+        },
+        {
+          "name": "POST /api/admin/machines/{{gymMachineId}}/share",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Brama przy oknie\"}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/machines/{{gymMachineId}}/share",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "machines",
+                "{{gymMachineId}}",
+                "share"
+              ]
+            }
+          }
+        },
         {
           "name": "GET /api/admin/users",
           "request": {

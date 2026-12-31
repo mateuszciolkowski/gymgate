@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { createMachine, deleteMachine, setMachineThumb, updateMachine } from "@/db/repositories";
 import { exercisesWord } from "@/domain/formatters";
 import { gymLabel, gymSetText } from "@/domain/gymResults";
-import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type StationExercise } from "@/domain/myMachines";
+import { exercisesToPick, machineOfChoice, usesOf, usesToSave, type MyMachine, type ReadyMachine, type StationExercise } from "@/domain/myMachines";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
 import { messageOf, photoSrc, pickPhotoWithThumb } from "@/features/workouts/gymPhotoApi";
 import { useAction, useDb, useSession, useSync } from "@/providers";
@@ -12,11 +12,12 @@ import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, SearchField } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { MachineNameField } from "./MachineNameField";
+import { ReadyMachines, useReadyMachines } from "./ReadyMachines";
 import { useMyMachines } from "./useMyMachines";
 
 /** How many exercises of an ordinary machine are asked for an older photo (ADR 105). */
 const OLD_PHOTOS = 3;
-const TITLES = { name: "Nazwa maszyny", uses: "Do czego jej używasz?", photo: "Zdjęcie maszyny" };
+const TITLES = { ready: "Która to maszyna?", name: "Nazwa maszyny", uses: "Do czego jej używasz?", photo: "Zdjęcie maszyny" };
 
 /** One machine (ADR 165): photo, name, what is done on it, and everything that can be changed (PWA MachineModal). */
 export function MachineModal({ machine, onClose }: { machine: MyMachine | null; onClose: () => void }) {
@@ -38,7 +39,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
   const act = useAction();
   const unit = useStatsUnit();
   const c = useTheme().theme.colors;
-  const [step, setStep] = useState<"main" | "name" | "uses" | "photo" | "delete">("main");
+  const [step, setStep] = useState<"main" | "ready" | "name" | "uses" | "photo" | "delete">("main");
   const [name, setName] = useState(m.named ? m.name : "");
   const [uses, setUses] = useState<string[]>([]);
   const [query, setQuery] = useState("");
@@ -68,6 +69,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, m.id, m.thumb, m.gym, m.ordinary]);
 
+  const marked = mine ? usesOf(m, mine.rows, mine.exercises) : [];
+  const ready = useReadyMachines(m.gym, (mine?.exercises ?? []).filter((e) => marked.includes(e.id)), m.id);
   if (!mine) return null;
   const { rows, exercises, gymNames } = mine;
 
@@ -89,6 +92,15 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
     }
     setBusy(false);
   };
+  /** The name and the photo of a ready machine; the results and the exercises stay the user's. */
+  const pickReady = ({ id: sharedId, name: picked, thumb }: ReadyMachine) =>
+    run(() => {
+      setName(picked);
+      act((ctx) => {
+        if (m.id) updateMachine(ctx, m.id, { name: picked, sharedId, thumb });
+        else createMachine(ctx, { gymId: m.gym, name: picked, ordinary: true, station: m.station, sharedId, thumb });
+      });
+    });
   const savePhoto = (from: "camera" | "library") =>
     run(async () => {
       const made = await pickPhotoWithThumb(from);
@@ -101,7 +113,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
       setPhoto(made.image);
     });
 
-  const marked = usesOf(m, rows, exercises);
+  // One with a photo is already told apart; a picked one is not asked about again.
+  const canPick = !photo && !m.thumb && !rows.find((r) => r.id === m.id)?.sharedId && ready.here.length + ready.chain.length > 0;
   const shown = photo ?? m.thumb;
   const text = [styles.text, { color: c.textSub }];
   const title = step === "main" ? m.name : step === "delete" ? (m.ordinary ? "Usunąć nazwę i zdjęcie?" : "Usunąć maszynę?") : TITLES[step];
@@ -125,8 +138,9 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             ) : (
               <Text style={text}>Zdjęcie ułatwi Ci znaleźć tę maszynę. Administrator może je dodać do wspólnej listy, więc zrób je bez ludzi w kadrze.</Text>
             )}
+            {canPick ? <Button fullWidth disabled={busy} testID="machine-ready" onPress={() => setStep("ready")}>Wybierz z gotowych</Button> : null}
             <View style={styles.pair}>
-              <Button style={styles.half} variant={m.named ? "secondary" : "primary"} disabled={busy} testID="machine-rename" onPress={() => setStep("name")}>
+              <Button style={styles.half} variant={m.named || canPick ? "secondary" : "primary"} disabled={busy} testID="machine-rename" onPress={() => setStep("name")}>
                 {m.named ? "Zmień nazwę" : "Nazwij"}
               </Button>
               <Button style={styles.half} variant="secondary" testID="machine-photo" onPress={() => setStep("photo")}>
@@ -163,6 +177,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
             ) : null}
           </>
         ) : null}
+        {step === "ready" ? <ReadyMachines {...ready} disabled={busy} onPick={(r) => void pickReady(r)} /> : null}
         {step === "photo" ? (
           <>
             <Button fullWidth loading={busy} testID="machine-photo-camera" onPress={() => void savePhoto("camera")}>Zrób zdjęcie</Button>

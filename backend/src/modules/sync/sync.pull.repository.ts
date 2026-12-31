@@ -69,7 +69,7 @@ const itemSelect = {
   gymMachineId: true, usualRatio: true, supersetGroup: true, createdAt: true, updatedAt: true,
 } as const;
 
-const gymMachineSelect = { id: true, gymId: true, name: true, ordinary: true, station: true, exerciseIds: true, thumb: true, createdAt: true, updatedAt: true } as const;
+const gymMachineSelect = { id: true, gymId: true, name: true, ordinary: true, station: true, exerciseIds: true, thumb: true, sharedId: true, createdAt: true, updatedAt: true } as const;
 
 const setSelect = {
   id: true, itemId: true, setNumber: true, weight: true, repetitions: true, durationSeconds: true, warmUp: true, repsInReserve: true, createdAt: true, updatedAt: true,

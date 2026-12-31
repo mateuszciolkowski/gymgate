@@ -2,7 +2,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react-
 import { eq } from "drizzle-orm";
 import * as ImagePicker from "expo-image-picker";
 import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, listMachines, requireItem } from "@/db/repositories";
-import { exercises } from "@/db/schema";
+import { exercises, outbox } from "@/db/schema";
 import { seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { renderThemed } from "@/ui/testUtils";
@@ -141,5 +141,18 @@ describe("Moje maszyny (ADR 165)", () => {
     await act(async () => {});
     expect(listMachines(mockWorld.db)).toEqual([]);
     expect(requireItem(mockWorld.db, item.id).gymMachineId).toBeNull();
+  });
+
+  it("a machine without a photo can take the name and photo of a ready one (ADR 167)", async () => {
+    train();
+    mockApi.get.mockImplementation(async (url: string) =>
+      url.startsWith("/api/gym-machines/shared") ? { data: [{ id: "00000000-0000-4000-8000-0000000000a1", gymId, name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: "/9j/small" }] } : { data: null },
+    );
+    await renderThemed(<MyMachinesScreen />);
+    await fireEvent.press(screen.getByTestId(`machine-o:${gymId}|cable`));
+    await fireEvent.press(await screen.findByTestId("machine-ready"));
+    await fireEvent.press(screen.getByTestId("ready-00000000-0000-4000-8000-0000000000a1"));
+    expect(listMachines(mockWorld.db)).toMatchObject([{ gymId, name: "Brama przy oknie", ordinary: true, station: "cable", sharedId: "00000000-0000-4000-8000-0000000000a1", thumb: "/9j/small" }]);
+    expect(mockWorld.db.select().from(outbox).all().map((o) => o.payload).at(-1)).not.toHaveProperty("thumb");
   });
 });

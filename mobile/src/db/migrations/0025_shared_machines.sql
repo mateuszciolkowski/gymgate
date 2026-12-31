@@ -1,0 +1,1 @@
+ALTER TABLE `gym_machines` ADD `shared_id` text;

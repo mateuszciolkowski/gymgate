@@ -32,6 +32,8 @@ export interface AdminLogEntry {
   planName: string | null;
   /** null = the entry is not about an exercise. */
   exerciseName?: string | null;
+  /** null = the entry is not about a machine. */
+  machineName?: string | null;
   createdAt: string;
   /** null = the account is gone. */
   adminName: string | null;
@@ -69,6 +71,18 @@ export interface AdminExercise extends Exercise {
   planCount?: number;
 }
 
+interface MachineBase {
+  id: string;
+  name: string;
+  station: string | null;
+  thumb: string | null;
+  gym: { id: string; name: string; street: string | null; city: string | null };
+}
+/** On the list for everybody (ADR 167); `users`: how many people have it. */
+export type SharedMachine = MachineBase & { users: number };
+/** Added by somebody, not shared yet; without telling whose it is. */
+export type OfferedMachine = MachineBase & { itemCount: number };
+
 const URL = `${API_BASE}/api/admin`;
 
 /** Every visit leaves an entry in the log. */
@@ -100,6 +114,11 @@ export const adminApi = {
   mergeExercise: (id: string, intoId: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/merge`, "POST", { intoId }),
   savePhoto: (id: string, stage: PhotoStage, image: string) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "PUT", { image }),
   deletePhoto: (id: string, stage: PhotoStage) => apiRequest<AdminExercise>(`${URL}/exercises/${id}/photos/${stage}`, "DELETE"),
+  machines: () => apiRequest<{ shared: SharedMachine[]; offered: OfferedMachine[] }>(`${URL}/machines`, "GET"),
+  machinePhoto: async (id: string, shared: boolean) => (await apiRequest<{ image: string | null }>(`${URL}/${shared ? "shared-machines" : "machines"}/${id}/photo`, "GET")).image,
+  shareMachine: (id: string, name: string) => apiRequest<SharedMachine>(`${URL}/machines/${id}/share`, "POST", { name }),
+  renameMachine: (id: string, name: string) => apiRequest<SharedMachine>(`${URL}/shared-machines/${id}`, "PATCH", { name }),
+  removeMachine: (id: string) => apiRequest(`${URL}/shared-machines/${id}`, "DELETE"),
   activity: (filter: ActivityFilter) => apiRequest<{ entries: Activity[]; next: string | null }>(`${URL}/activity?${new URLSearchParams({ ...filter })}`, "GET"),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,
 };

@@ -3,6 +3,7 @@
  * user's machines per gym with a name, a photo and the last results. Same module in both clients.
  */
 import { isMachineExercise } from "./machineRatio";
+import { sameChain } from "./gymSearch";
 import type { GymSetResult, GymSetupResult } from "./gymResults";
 
 export interface MachineRow {
@@ -16,6 +17,17 @@ export interface MachineRow {
   /** Picked by the user; empty = every exercise of the station. */
   exerciseIds?: readonly string[];
   thumb?: string | null;
+  /** The ready machine it was picked from (ADR 167). */
+  sharedId?: string | null;
+}
+/** A machine an admin made available to everybody (ADR 167). */
+export interface ReadyMachine {
+  id: string;
+  gymId: string;
+  name: string;
+  station: string | null;
+  exerciseIds: string[];
+  thumb: string | null;
 }
 export interface StationExercise {
   id: string;
@@ -186,4 +198,26 @@ export function exercisesToPick<E extends StationExercise>(m: Pick<MyMachine, "e
   const own = new Set(m.exercises.map((e) => e.id));
   const rank = (e: E) => (own.has(e.id) ? 0 : isShared(m.station) && stationOf(e) === m.station ? 1 : 2);
   return exercises.filter((e) => own.has(e.id) || isMachineExercise(e.equipment)).sort((x, y) => rank(x) - rank(y) || (x.name ?? "").localeCompare(y.name ?? "", "pl"));
+}
+
+/**
+ * The ready machines to propose for these exercises at a gym: those standing there, and those of other branches of the
+ * chain, which only may be here too. Without the ones the user already has.
+ */
+export function readyMachines(
+  ready: readonly ReadyMachine[],
+  a: { gymId: string; exercises: readonly StationExercise[]; machines: readonly MachineRow[]; gymNames: Record<string, string | undefined> },
+): { here: ReadyMachine[]; chain: ReadyMachine[] } {
+  const mine = a.machines.filter((m) => m.gymId === a.gymId);
+  const nameKey = (name: string) => name.trim().toLowerCase();
+  const taken = new Set(mine.map((m) => nameKey(m.name)));
+  const free = ready.filter((r) => !mine.some((m) => m.sharedId === r.id) && !taken.has(nameKey(r.name)) && a.exercises.some((e) => machineFits(r, e)));
+  const here = free.filter((r) => r.gymId === a.gymId);
+  const shown = new Set(here.map((r) => nameKey(r.name)));
+  const chain = free.filter((r) => {
+    if (r.gymId === a.gymId || shown.has(nameKey(r.name)) || !sameChain(a.gymNames[a.gymId], a.gymNames[r.gymId])) return false;
+    shown.add(nameKey(r.name)); // the same machine in many branches is proposed once
+    return true;
+  });
+  return { here, chain };
 }

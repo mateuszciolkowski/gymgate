@@ -8,11 +8,12 @@ import { MachineSheet } from "./MachineSheet";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 
 const setItemMachine = vi.fn(() => Promise.resolve());
-vi.mock("@/contexts/data", () => ({ useData: () => ({ setItemMachine, workouts: [], exercises: [] }) }));
+const world = vi.hoisted(() => ({ workouts: [] as unknown[], ready: [] as unknown[] }));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ setItemMachine, workouts: world.workouts, exercises: [{ id: "e1", name: "Wyciąg", equipment: "CABLE" }] }) }));
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: null }) }));
 vi.mock("@/utils/gyms", () => ({ useGyms: () => [] }));
 const addGymMachine = vi.fn(async (input: { gymId: string; name: string; ordinary?: boolean; station?: string | null }) => ({ id: "new", ...input }));
-vi.mock("@/utils/gymMachines", () => ({ addGymMachine: (input: { gymId: string; name: string }) => addGymMachine(input), useGymMachines: () => [] }));
+vi.mock("@/utils/gymMachines", () => ({ addGymMachine: (input: { gymId: string; name: string }) => addGymMachine(input), useGymMachines: () => [], loadReadyMachines: async () => world.ready }));
 
 const NOW = "2026-03-01T10:00:00.000Z";
 const day = (n: number) => new Date(Date.parse(NOW) - n * 86_400_000).toISOString();
@@ -249,6 +250,45 @@ describe("machine UI in the workout (#304)", () => {
       [{ gymId: "home", name: "Brama wąska", station: "cable" }],
       [{ gymId: "home", name: "Stara", ordinary: true, station: "cable" }],
     ]);
+  });
+
+  describe("ready machines (ADR 167)", () => {
+    const EXERCISE = { id: "e1", name: "Wyciąg", equipment: "CABLE" };
+    const view = () => baseView({ gymId: "home", choices: [{ key: "g:home", gymMachineId: null, label: "Brama · Dom", name: null, rowId: null, thumb: null }] });
+    const open = () => render(<MachineSheet isOpen onClose={vi.fn()} exercise={EXERCISE} itemId="i1" view={view()} />);
+    const picked = { gymId: "home", name: "Brama przy oknie", station: "cable", exerciseIds: [], sharedId: "r1", thumb: "small" };
+    beforeEach(() => {
+      world.ready = [{ id: "r1", gymId: "home", name: "Brama przy oknie", station: "cable", exerciseIds: [], thumb: "small" }];
+    });
+    afterEach(() => {
+      world.ready = [];
+      world.workouts = [];
+    });
+
+    it("nothing extra without them", async () => {
+      world.ready = [];
+      open();
+      await act(async () => {});
+      expect(screen.queryByText("Gotowe na tej siłowni")).toBeNull();
+      expect(screen.getByTestId("machine-add")).toBeTruthy();
+    });
+
+    it("the first one picked at a new gym names the ordinary machine", async () => {
+      open();
+      fireEvent.click(await screen.findByTestId("ready-r1"));
+      await waitFor(() => expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: null, usualRatio: false }));
+      expect(addGymMachine).toHaveBeenLastCalledWith({ ...picked, ordinary: true });
+    });
+
+    it("with results here the user says whether they come from it", async () => {
+      world.workouts = [workout("a", day(7), cableItem("a", { sets: [set(40)] }))];
+      open();
+      fireEvent.click(await screen.findByTestId("ready-r1"));
+      expect(screen.getByText("Czy to na „Brama przy oknie” ćwiczysz tu do tej pory?")).toBeTruthy();
+      fireEvent.click(screen.getByTestId("ready-same-no"));
+      await waitFor(() => expect(setItemMachine).toHaveBeenLastCalledWith("i1", { gymMachineId: "new", usualRatio: false }));
+      expect(addGymMachine).toHaveBeenLastCalledWith(picked);
+    });
   });
 
   it("asks in plain words whether the weights are the same, and says what the answer does (#386, ADR 165)", () => {

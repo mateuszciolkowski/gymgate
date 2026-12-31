@@ -4,8 +4,10 @@ import { EditIcon } from "@/components/icons";
 import { ChoiceModal } from "@/features/machines/MachineModal";
 import { MachineNameField } from "@/features/machines/MachineNameField";
 import { MachineThumb } from "@/features/machines/MachineThumb";
+import { ReadyMachines, useReadyMachines } from "@/features/machines/ReadyMachines";
+import { useMyMachines } from "@/features/machines/useMyMachines";
 import { addGymMachine } from "@/utils/gymMachines";
-import { isShared, stationOf, type StationExercise } from "@/utils/myMachines";
+import { isShared, machineOfChoice, stationOf, type ReadyMachine, type StationExercise } from "@/utils/myMachines";
 import { useSetItemMachine, WRITE_FAILED } from "./machineContext";
 import { sameWeightQuestion, setupUnitKey, type ItemMachineView, type MachineChoice } from "@/utils/machineSetups";
 import { useWeightUnit } from "@/utils/weightUnitStore";
@@ -77,6 +79,50 @@ export function AddMachine({ view, exercise, testIdPrefix, onAdded }: { view: Pi
   );
 }
 
+/**
+ * Ready machines of the gym (ADR 167). The first one picked names the ordinary machine, so a gym with one machine keeps
+ * one; when there are results here already, the user says whether they come from it. `onPicked`: the machine of the item.
+ */
+export function ReadyChoices({ gymId, view, exercise, onPicked }: { gymId: string; view: Pick<ItemMachineView, "choices">; exercise: StationExercise; onPicked: (gymMachineId: string | null) => void }) {
+  const ready = useReadyMachines(gymId, [exercise]);
+  const { machines } = useMyMachines();
+  const [asked, setAsked] = useState<ReadyMachine | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const unnamed = view.choices.find((c) => c.gymMachineId === null && !c.rowId);
+  const take = async (r: ReadyMachine, ordinary: boolean) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const added = await addGymMachine({ gymId, name: r.name, station: r.station ?? stationOf(exercise), exerciseIds: r.exerciseIds, sharedId: r.id, thumb: r.thumb, ...(ordinary && { ordinary }) });
+      onPicked(ordinary ? null : added.id);
+    } catch (e) {
+      setError(errorText(e));
+      setBusy(false);
+    }
+  };
+  const pick = (r: ReadyMachine) => {
+    if (unnamed && machineOfChoice(machines, unnamed, gymId, exercise).exercises.some((e) => e.last)) setAsked(r);
+    else void take(r, !!unnamed);
+  };
+  return (
+    <>
+      {asked ? (
+        <div role="group" aria-labelledby="ready-same" className="mt-2 pt-4 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--gg-border)" }}>
+          <p id="ready-same" className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>{`Czy to na „${asked.name}” ćwiczysz tu do tej pory?`}</p>
+          <div className="grid grid-cols-2 gap-2.5">
+            <Button variant="secondary" fullWidth disabled={busy} data-testid="ready-same-yes" onClick={() => void take(asked, true)}>Tak</Button>
+            <Button variant="secondary" fullWidth disabled={busy} data-testid="ready-same-no" onClick={() => void take(asked, false)}>Nie, to inna</Button>
+          </div>
+        </div>
+      ) : (
+        <ReadyMachines {...ready} disabled={busy} onPick={pick} />
+      )}
+      {error && <p role="alert" className="m-0 text-[13px]" style={{ color: "var(--gg-error)" }}>{error}</p>}
+    </>
+  );
+}
+
 /** "Na której maszynie?" (#304, ADR 165): the machines of this exercise at the gym with photos; the pencil opens one to name it, add a photo or delete it. */
 export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise }) {
   const thereUnit = useWeightUnit(setupUnitKey(exercise.id, view.reference));
@@ -123,6 +169,17 @@ export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOp
               {view.usualRatio ? "Wyniki z obu maszyn pokazujemy razem." : "Wyniki z tej maszyny pokazujemy osobno."}
             </p>
           </div>
+        )}
+        {view.gymId && (
+          <ReadyChoices
+            gymId={view.gymId}
+            view={view}
+            exercise={exercise}
+            onPicked={(gymMachineId) => {
+              setMachine({ gymMachineId, usualRatio: false });
+              onClose();
+            }}
+          />
         )}
         <AddMachine
           view={view}

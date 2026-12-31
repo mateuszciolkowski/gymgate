@@ -73,7 +73,7 @@ exercises, which only their author sees.
    2+ gyms, a narrow gym dropdown (#304, ADR 040; compact since #381, styled as the tab strip since #400) sits in the
    row of the section tabs: a gym narrows the tiles, the chart and
    the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
-   gym); "Wszystkie" keeps everything, converted as above. "Moje maszyny" at the bottom of the Statystyki screen lists every machine by gym or by exercise (ADR 165). A quiet row "Ciężary na siłowniach" at the bottom of the
+   gym); "Wszystkie" keeps everything, converted as above. "Moje maszyny" at the bottom of the Statystyki screen lists every machine by gym or by exercise (ADR 165). A machine without a photo can take the name and photo of a ready one an admin shared (`GET /api/gym-machines/shared`, ADR 167). A quiet row "Ciężary na siłowniach" at the bottom of the
    Statystyki screen (#335; moved there from the catalogue in #401) opens a screen where the user picks a gym and sees the exercises done there, each with its last
    and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
@@ -269,7 +269,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Cichy wiersz „Ciężary na siłowniach” na dole ekranu
    Statystyki (#335; przeniesiony tam z katalogu w #401) otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
    ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline. „Moje maszyny” na dole
-   Statystyk pokazują wszystkie maszyny według siłowni albo ćwiczenia (ADR 165).
+   Statystyk pokazują wszystkie maszyny według siłowni albo ćwiczenia (ADR 165). Maszyna bez zdjęcia może wziąć nazwę i
+   zdjęcie gotowej, udostępnionej przez administratora (`GET /api/gym-machines/shared`, ADR 167).
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
    bez dziennika pokazuje „brak” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).
