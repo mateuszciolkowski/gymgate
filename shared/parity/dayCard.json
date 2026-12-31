@@ -1,0 +1,1922 @@
+{
+ "_doc": "The card of the day on Start (ADR 172). workouts: [id, date, [[exercise, kg, reps]] with three such sets each, status, gym]; the plan is bench then squat unless given; weight step 2.5 kg, home gym g1, suggestions off unless `suggestions`. A progress line in `expected` is [exercise, first kg, last kg]. week: the tile of the week. path: the line in a box of 100 x 50 with a 5 pad. month: first and last kg of the last month, null when it says nothing new.",
+ "cases": [
+  {
+   "name": "a workout in progress: no card",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "d",
+     "2026-12-18T10:00:00.000Z",
+     [],
+     "DRAFT",
+     null
+    ]
+   ],
+   "expected": []
+  },
+  {
+   "name": "before three workouts: how many are done",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "first",
+     "done": 2
+    }
+   ]
+  },
+  {
+   "name": "before three workouts and no plan: nothing next to the survey",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "plan": [],
+   "expected": []
+  },
+  {
+   "name": "a record today, with the weight before it",
+   "now": "2026-12-18T10:00:00.000Z",
+   "doneToday": true,
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "t",
+     "2026-12-18T10:00:00.000Z",
+     [
+      [
+       "bench",
+       80,
+       6
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "record",
+     "exerciseId": "bench",
+     "label": "Nowy rekord",
+     "value": "80 kg × 6",
+     "note": "Wyciskanie leżąc, poprzednio 77,5 kg"
+    },
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    }
+   ]
+  },
+  {
+   "name": "two records today",
+   "now": "2026-12-18T10:00:00.000Z",
+   "doneToday": true,
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "t",
+     "2026-12-18T10:00:00.000Z",
+     [
+      [
+       "bench",
+       80,
+       6
+      ],
+      [
+       "squat",
+       95,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "record",
+     "exerciseId": "bench",
+     "label": "2 nowe rekordy",
+     "value": "80 kg × 6",
+     "note": "Wyciskanie leżąc, poprzednio 77,5 kg"
+    },
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    }
+   ]
+  },
+  {
+   "name": "back after ten days: the weight before the break",
+   "now": "2026-12-25T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "break",
+     "exerciseId": "bench",
+     "label": "Wyciskanie leżąc",
+     "value": "77,5 kg",
+     "note": "Tyle było przed przerwą. Zacznij spokojnie."
+    },
+    {
+     "kind": "stat",
+     "label": "W grudniu",
+     "value": "3 treningi",
+     "note": "To więcej niż w listopadzie, wtedy było 1"
+    }
+   ]
+  },
+  {
+   "name": "back after a month with suggestions on: start lighter",
+   "now": "2027-01-17T12:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "suggestions": true,
+   "expected": [
+    {
+     "kind": "break",
+     "exerciseId": "bench",
+     "label": "Na początek lżej",
+     "value": "67,5 kg",
+     "note": "Wyciskanie leżąc, przed przerwą 77,5 kg"
+    },
+    {
+     "kind": "stat",
+     "label": "Od początku",
+     "value": "5 treningów",
+     "note": "Do 10 brakuje 5"
+    }
+   ]
+  },
+  {
+   "name": "a drop goes before the other cards",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "x1",
+     "2026-12-16T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "x2",
+     "2026-12-17T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "dip",
+     "exerciseId": "bench",
+     "title": "Ostatnio słabiej: Wyciskanie leżąc",
+     "detail": "Dwa ostatnie treningi lżej: 70 kg, wcześniej 77,5 kg. Tak bywa, wracaj do 77,5 kg spokojnie, po trochu."
+    },
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    }
+   ]
+  },
+  {
+   "name": "the day of the fun fact",
+   "now": "2026-12-17T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "fact",
+     "fact": {
+      "kg": 15030,
+      "thing": "bus",
+      "period": "Ostatnie 3 miesiące",
+      "text": "Udało się podnieść więcej, niż waży autobus"
+     }
+    },
+    {
+     "kind": "stat",
+     "label": "Od początku",
+     "value": "5 treningów",
+     "note": "Do 10 brakuje 5"
+    }
+   ]
+  },
+  {
+   "name": "other days take turns: one",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "progress",
+     "lines": [
+      [
+       "bench",
+       60,
+       77.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "other days take turns: two",
+   "now": "2026-12-19T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "near",
+     "exerciseId": "bench",
+     "label": "Wyciskanie leżąc",
+     "value": "2,5 kg do 80 kg",
+     "note": "Ostatnio 77,5 kg"
+    },
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    }
+   ]
+  },
+  {
+   "name": "other days take turns: three",
+   "now": "2026-12-20T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "stat",
+     "label": "W grudniu",
+     "value": "3 treningi",
+     "note": "To więcej niż w listopadzie, wtedy było 1"
+    },
+    {
+     "kind": "fact",
+     "fact": {
+      "kg": 9330,
+      "thing": "elephant",
+      "period": "Ostatnie 30 dni",
+      "text": "To więcej, niż waży słoń"
+     }
+    }
+   ]
+  },
+  {
+   "name": "other days take turns: four",
+   "now": "2026-12-22T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "stat",
+     "label": "Od początku",
+     "value": "5 treningów",
+     "note": "Do 10 brakuje 5"
+    },
+    {
+     "kind": "near",
+     "exerciseId": "bench",
+     "label": "Wyciskanie leżąc",
+     "value": "2,5 kg do 80 kg",
+     "note": "Ostatnio 77,5 kg"
+    }
+   ]
+  },
+  {
+   "name": "other days take turns: five",
+   "now": "2026-12-23T10:00:00.000Z",
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "progress",
+     "lines": [
+      [
+       "bench",
+       60,
+       77.5
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nothing grows: still a card",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "f0",
+     "2026-11-24T10:00:00.000Z",
+     [
+      [
+       "bench",
+       61,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "f1",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       61,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "f2",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       61,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "f3",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       61,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "4 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    },
+    {
+     "kind": "stat",
+     "label": "W grudniu",
+     "value": "3 treningi",
+     "note": "To więcej niż w listopadzie, wtedy było 1"
+    }
+   ]
+  },
+  {
+   "name": "after today's workout without a record nothing is proposed",
+   "now": "2026-12-18T10:00:00.000Z",
+   "doneToday": true,
+   "workouts": [
+    [
+     "a0",
+     "2026-10-06T10:00:00.000Z",
+     [
+      [
+       "bench",
+       60,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a1",
+     "2026-11-03T10:00:00.000Z",
+     [
+      [
+       "bench",
+       65,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a2",
+     "2026-12-01T10:00:00.000Z",
+     [
+      [
+       "bench",
+       70,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a3",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "bench",
+       72.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "a4",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ],
+      [
+       "squat",
+       90,
+       5
+      ]
+     ],
+     "COMPLETED",
+     null
+    ],
+    [
+     "t",
+     "2026-12-18T10:00:00.000Z",
+     [
+      [
+       "bench",
+       77.5,
+       8
+      ]
+     ],
+     "COMPLETED",
+     null
+    ]
+   ],
+   "expected": [
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    },
+    {
+     "kind": "stat",
+     "label": "W grudniu",
+     "value": "4 treningi",
+     "note": "To więcej niż w listopadzie, wtedy było 1"
+    }
+   ]
+  },
+  {
+   "name": "a heavier machine in another gym is no progress",
+   "now": "2026-12-18T10:00:00.000Z",
+   "workouts": [
+    [
+     "m0",
+     "2026-12-03T10:00:00.000Z",
+     [
+      [
+       "press",
+       100,
+       8
+      ]
+     ],
+     "COMPLETED",
+     "g1"
+    ],
+    [
+     "m1",
+     "2026-12-08T10:00:00.000Z",
+     [
+      [
+       "press",
+       100,
+       8
+      ]
+     ],
+     "COMPLETED",
+     "g1"
+    ],
+    [
+     "m2",
+     "2026-12-12T10:00:00.000Z",
+     [
+      [
+       "press",
+       100,
+       8
+      ]
+     ],
+     "COMPLETED",
+     "g1"
+    ],
+    [
+     "m3",
+     "2026-12-15T10:00:00.000Z",
+     [
+      [
+       "press",
+       140,
+       8
+      ]
+     ],
+     "COMPLETED",
+     "g2"
+    ]
+   ],
+   "plan": [
+    "press"
+   ],
+   "expected": [
+    {
+     "kind": "stat",
+     "label": "Regularnie",
+     "value": "3 tygodnie z rzędu",
+     "note": "Co tydzień co najmniej jeden trening"
+    },
+    {
+     "kind": "fact",
+     "fact": {
+      "kg": 10560,
+      "thing": "elephant",
+      "period": "Ostatnie 30 dni",
+      "text": "To więcej, niż waży słoń"
+     }
+    }
+   ]
+  }
+ ],
+ "week": [
+  {
+   "name": "against the plan's days",
+   "now": "2026-12-17T10:00:00.000Z",
+   "workouts": [
+    "2026-12-15T10:00:00.000Z",
+    "2026-12-16T10:00:00.000Z"
+   ],
+   "goals": null,
+   "planDays": 3,
+   "expected": {
+    "done": 2,
+    "goal": 3,
+    "text": "2 z 3 treningów"
+   }
+  },
+  {
+   "name": "the user's own goal wins",
+   "now": "2026-12-17T10:00:00.000Z",
+   "workouts": [
+    "2026-12-15T10:00:00.000Z"
+   ],
+   "goals": [
+    {
+     "week": 0,
+     "goal": 4
+    }
+   ],
+   "planDays": 3,
+   "expected": {
+    "done": 1,
+    "goal": 4,
+    "text": "1 z 4 treningów"
+   }
+  },
+  {
+   "name": "more than the goal",
+   "now": "2026-12-17T10:00:00.000Z",
+   "workouts": [
+    "2026-12-14T10:00:00.000Z",
+    "2026-12-15T10:00:00.000Z",
+    "2026-12-16T10:00:00.000Z"
+   ],
+   "goals": null,
+   "planDays": 2,
+   "expected": {
+    "done": 3,
+    "goal": 2,
+    "text": "3 treningi"
+   }
+  },
+  {
+   "name": "no plan and no goal",
+   "now": "2026-12-17T10:00:00.000Z",
+   "workouts": [],
+   "goals": null,
+   "planDays": 0,
+   "expected": {
+    "done": 0,
+    "goal": 1,
+    "text": "0 z 1 treningu"
+   }
+  }
+ ],
+ "path": {
+  "kg": [
+   60,
+   60,
+   80
+  ],
+  "expected": {
+   "path": "M5 45L50 45L95 5",
+   "end": {
+    "x": 95,
+    "y": 5
+   }
+  }
+ },
+ "month": [
+  {
+   "name": "grew in the last month too",
+   "now": "2026-12-17T10:00:00.000Z",
+   "points": [
+    [
+     "2026-10-06T10:00:00.000Z",
+     60
+    ],
+    [
+     "2026-12-01T10:00:00.000Z",
+     70
+    ],
+    [
+     "2026-12-15T10:00:00.000Z",
+     75
+    ]
+   ],
+   "expected": [
+    70,
+    75
+   ]
+  },
+  {
+   "name": "the whole line is a month long",
+   "now": "2026-12-17T10:00:00.000Z",
+   "points": [
+    [
+     "2026-12-01T10:00:00.000Z",
+     70
+    ],
+    [
+     "2026-12-08T10:00:00.000Z",
+     72.5
+    ],
+    [
+     "2026-12-15T10:00:00.000Z",
+     75
+    ]
+   ],
+   "expected": null
+  },
+  {
+   "name": "no gain in the last month",
+   "now": "2026-12-17T10:00:00.000Z",
+   "points": [
+    [
+     "2026-10-06T10:00:00.000Z",
+     60
+    ],
+    [
+     "2026-12-01T10:00:00.000Z",
+     75
+    ],
+    [
+     "2026-12-15T10:00:00.000Z",
+     75
+    ]
+   ],
+   "expected": null
+  }
+ ],
+ "everyCard": {
+  "days": [
+   "2026-11-18T10:00:00.000Z",
+   "2026-11-25T10:00:00.000Z",
+   "2026-12-02T10:00:00.000Z",
+   "2026-12-09T10:00:00.000Z",
+   "2026-12-16T10:00:00.000Z"
+  ],
+  "shownOn": [
+   "2026-12-16T12:00:00.000Z",
+   "2026-12-17T12:00:00.000Z",
+   "2026-12-18T12:00:00.000Z",
+   "2026-12-19T12:00:00.000Z",
+   "2026-12-20T12:00:00.000Z",
+   "2026-12-21T12:00:00.000Z",
+   "2026-12-22T12:00:00.000Z",
+   "2026-12-23T12:00:00.000Z",
+   "2026-12-24T12:00:00.000Z",
+   "2026-12-25T12:00:00.000Z"
+  ],
+  "expected": [
+   "Od początku",
+   "Regularnie",
+   "W grudniu",
+   "bench",
+   "fact",
+   "squat"
+  ]
+ }
+}

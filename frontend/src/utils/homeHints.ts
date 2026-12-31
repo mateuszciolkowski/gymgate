@@ -1,22 +1,20 @@
 /**
- * Start screen (#404, ADR 056): the plans to start with one tap and up to two hints from the user's own data.
- * No new training rules: the target hint is the progression assistant's advice (ADR 020) and the progress hint reads
- * the exercise stats' trend (exerciseInsights). The app has the same module in `mobile/src/domain/homeHints.ts`;
+ * Start screen (#404, ADR 056): the plans to start with one tap, the advice for today's plan and the note on a drop.
+ * No new training rules: the advice is the progression assistant's (ADR 020). The card of the day is in `dayCard`. The app has the same module in `mobile/src/domain/homeHints.ts`;
  * both are checked by `shared/parity/homeHints.json`.
  */
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./plural";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ProgressionSettings } from "./progression";
 import { homeGymId, isMachineExercise } from "./machineRatio";
-import { exerciseInsights, sessionSeries } from "./strengthMetrics";
+import { sessionSeries } from "./strengthMetrics";
 import { isTimedSet, repSets } from "./timedSets";
 import { adviceStep, settableWeight, unitKey, weightText, type WeightUnit } from "./weightUnit";
 import { startPlans } from "./workoutDates";
 
 export const QUICK_START_MAX = 3;
-/** The progress hint speaks about the last two weeks only, and only with enough sessions to show a trend. */
-const PROGRESS_RECENT_DAYS = 14;
-const PROGRESS_MIN_SESSIONS = 3;
+/** The note on a drop speaks about the last two weeks only. */
+const DIP_RECENT_DAYS = 14;
 
 interface PlanLike {
   id: string;
@@ -44,13 +42,12 @@ export function quickStartPlans<P extends PlanLike>(
 }
 
 export interface HomeHint {
-  kind: "target" | "progress";
   exerciseId: string;
   title: string;
   detail: string;
 }
 
-interface HintWorkout {
+export interface HintWorkout {
   id: string;
   status: string;
   workoutDate: string;
@@ -64,16 +61,16 @@ interface HintWorkout {
   }>;
 }
 
-interface HintPlan {
+export interface HintPlan {
   items: Array<{ exerciseId: string; orderInPlan: number; exercise: { name: string } }>;
 }
 
 /** Finished workouts without their timed (ADR 128) and warm-up sets (ADR 154): hints and drops are about weight and repetitions. */
-const countedOnly = (workouts: HintWorkout[]): HintWorkout[] =>
+export const countedOnly = (workouts: HintWorkout[]): HintWorkout[] =>
   workouts.filter((w) => w.status === "COMPLETED").map((w) => (w.items.some((i) => i.sets.some((s) => s.warmUp || isTimedSet(s))) ? { ...w, items: w.items.map((i) => ({ ...i, sets: repSets(i.sets) })) } : w));
 
 /** The unit remembered for a machine (`unitKey`, ADR 085). */
-type UnitOf = (key: string) => WeightUnit;
+export type UnitOf = (key: string) => WeightUnit;
 
 /** Where an item was done: its named machine, else the workout's gym (no gym = the home one). */
 const placeOf = (w: HintWorkout, i: { gymMachineId?: string | null }, home: string | null) => (i.gymMachineId ? `m:${i.gymMachineId}` : `g:${w.gymId ?? home ?? "none"}`);
@@ -82,7 +79,7 @@ const placeOf = (w: HintWorkout, i: { gymMachineId?: string | null }, home: stri
  * The workouts with the exercise only where its newest session was (ADR 102): the same machine in another gym weighs differently,
  * so a visit there is neither a drop nor a record.
  */
-function atLastPlace(done: HintWorkout[], exerciseId: string, home: string | null, everyExercise: boolean): HintWorkout[] {
+export function atLastPlace(done: HintWorkout[], exerciseId: string, home: string | null, everyExercise: boolean): HintWorkout[] {
   let last: { at: number; place: string; equipment?: string | null } | null = null;
   for (const w of done)
     for (const i of w.items)
@@ -92,16 +89,21 @@ function atLastPlace(done: HintWorkout[], exerciseId: string, home: string | nul
   return done.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId !== exerciseId || placeOf(w, i, home) === place) }));
 }
 
-/** The assistant's advice for the first exercise of `plan` that has one (a weight step preferred); null with suggestions off. */
-function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf, home: string | null): HomeHint | null {
-  if (!plan || !settings.enabled) return null;
+/**
+ * The assistant's advice for the exercises of `plan` in its order (ADR 020), none with suggestions off. `bodyKg`: today's body weight when
+ * weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
+ */
+export function planAdvices(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg", defaultGymId: string | null = null) {
+  if (!plan || !settings.enabled) return [];
+  const done = countedOnly(workouts);
+  const home = homeGymId(defaultGymId, done);
   // A machine's sessions in another gym do not count (ADR 102), as on the workout screen.
   const history = exerciseHistory(
     done.map((w) => ({ ...w, items: w.items.filter((i) => !isMachineExercise(i.exercise.equipment) || (w.gymId ?? home) === home) })),
     { id: "", workoutDate: now.toISOString() },
   );
   const newestFirst = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate));
-  const advices = [...plan.items]
+  return [...plan.items]
     .sort((a, b) => a.orderInPlan - b.orderInPlan)
     .flatMap((item) => {
       const last = newestFirst.flatMap((w) => w.items.map((i) => ({ ...i, gymId: w.gymId }))).find((i) => i.exerciseId === item.exerciseId && i.sets.length > 0);
@@ -112,54 +114,21 @@ function targetHint(done: HintWorkout[], now: Date, plan: HintPlan | null, setti
       const progression = { ...settings, ...exerciseRepRange(last.exercise, settings, history.get(item.exerciseId)?.usualReps), targetSets: exerciseTargetSets(item.exerciseId, settings).sets };
       const unit = unitOf(unitKey(item.exerciseId, null, last.gymId ?? home));
       const advice = progressionAdvice(history.get(item.exerciseId), progression, adviceStep(step, unit), last.exercise.equipment === "BODYWEIGHT" ? bodyKg : null);
-      // A weaker session has its own note (`dipNote`); a lighter start is said on the exercise card (ADR 114).
-      return advice && advice.kind !== "back" && advice.kind !== "less" ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
+      return advice ? [{ name: item.exercise.name, exerciseId: item.exerciseId, advice, unit }] : [];
     });
+}
+
+/** What to try today: the first advice for more, a weight step preferred; null when there is none. */
+export function todayTarget(all: ReturnType<typeof planAdvices>, step: number): HomeHint | null {
+  // A weaker session has its own note (`dipNote`); a lighter start is said on the exercise card (ADR 114).
+  const advices = all.flatMap(({ advice, ...a }) => (advice.kind !== "back" && advice.kind !== "less" ? [{ ...a, advice }] : []));
   const pick = advices.find((a) => a.advice.kind === "weight") ?? advices[0];
   if (!pick) return null;
   const { advice, name, exerciseId, unit } = pick;
   const weight = weightText(settableWeight(advice.weight, unit, step), unit);
-  if (advice.kind === "weight") return { kind: "target", exerciseId, title: `Dziś spróbuj ${weight}`, detail: `${name} · ${advice.sets} × ${advice.reps} powt.` };
-  if (advice.kind === "set") return { kind: "target", exerciseId, title: "Dziś 1 seria więcej", detail: `${name} · ${advice.sets} ${setsWord(advice.sets)}` };
-  return { kind: "target", exerciseId, title: "Dziś 1 powtórzenie więcej", detail: Number(advice.weight) > 0 ? `${name} · ${weight}` : name };
-}
-
-/**
- * The exercise whose last session (recent, with a trend behind it) set an e1RM record, the biggest 4-week gain first.
- * With a next plan only its exercises count (ADR 071).
- */
-function progressHint(done: HintWorkout[], now: Date, plan: HintPlan | null, home: string | null): HomeHint | null {
-  const names = new Map<string, string>();
-  const inPlan = plan && new Set(plan.items.map((i) => i.exerciseId));
-  for (const w of done) for (const i of w.items) if (!inPlan || inPlan.has(i.exerciseId)) names.set(i.exerciseId, i.exercise.name);
-  let best: { exerciseId: string; name: string; change: number } | null = null;
-  for (const [exerciseId, name] of names) {
-    const series = sessionSeries(atLastPlace(done, exerciseId, home, false), exerciseId, "e1rm");
-    if (series.length < PROGRESS_MIN_SESSIONS) continue;
-    const t = exerciseInsights(series, now);
-    if (t.sessionsSinceRecord !== 0 || t.daysSinceLast === null || t.daysSinceLast > PROGRESS_RECENT_DAYS) continue;
-    if (t.e1rmChange4w === null || t.e1rmChange4w <= 0 || (best && t.e1rmChange4w <= best.change)) continue;
-    best = { exerciseId, name, change: t.e1rmChange4w };
-  }
-  return best && {
-    kind: "progress",
-    exerciseId: best.exerciseId,
-    title: `Ostatnio dobrze Ci idzie: ${best.name}`,
-    detail: `Rekord w ostatnim treningu, +${formatNumber(best.change, 1)}% siły w 4 tygodnie`,
-  };
-}
-
-/**
- * Up to two hints for the start screen: the target for the next plan (only with suggestions on), then the recent
- * progress on another exercise of that plan (of any exercise when there is no next plan). Only completed workouts count; nothing is said when the data is thin.
- * `bodyKg`: today's body weight when weight tracking and "Sugestie korzystają z wagi" are both on (ADR 039, 053).
- */
-export function homeHints(workouts: HintWorkout[], now: Date, plan: HintPlan | null, settings: ProgressionSettings, step: number, bodyKg: number | null, unitOf: UnitOf = () => "kg", defaultGymId: string | null = null): HomeHint[] {
-  const done = countedOnly(workouts);
-  const home = homeGymId(defaultGymId, done);
-  const target = targetHint(done, now, plan, settings, step, bodyKg, unitOf, home);
-  const progress = progressHint(done, now, plan, home);
-  return [target, progress?.exerciseId === target?.exerciseId ? null : progress].filter((h): h is HomeHint => h !== null);
+  if (advice.kind === "weight") return { exerciseId, title: `Dziś spróbuj ${weight}`, detail: `${name} · ${advice.sets} × ${advice.reps} powt.` };
+  if (advice.kind === "set") return { exerciseId, title: "Dziś 1 seria więcej", detail: `${name} · ${advice.sets} ${setsWord(advice.sets)}` };
+  return { exerciseId, title: "Dziś 1 powtórzenie więcej", detail: Number(advice.weight) > 0 ? `${name} · ${weight}` : name };
 }
 
 export interface DipNote {
@@ -181,7 +150,7 @@ export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string
   const done = countedOnly(workouts);
   const home = homeGymId(defaultGymId, done);
   const last = [...done].sort((a, b) => Date.parse(b.workoutDate) - Date.parse(a.workoutDate))[0];
-  if (!last || now.getTime() - Date.parse(last.workoutDate) > PROGRESS_RECENT_DAYS * 86_400_000) return null;
+  if (!last || now.getTime() - Date.parse(last.workoutDate) > DIP_RECENT_DAYS * 86_400_000) return null;
   let dip: (DipNote & { drop: number }) | null = null;
   for (const item of last.items) {
     const series = sessionSeries(atLastPlace(done, item.exerciseId, home, true), item.exerciseId, "weight");

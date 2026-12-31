@@ -5,12 +5,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getProfile } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { weightOn } from "@/domain/bodyWeight";
-import { exercisesWord } from "@/domain/formatters";
+import { dayCards, weekTile } from "@/domain/dayCard";
+import { exercisesWord, fmtDuration, setsWord } from "@/domain/formatters";
 import { formatNumber } from "@/domain/numberFormat";
-import { timeToRead } from "@/domain/articles";
-import { liftedFact } from "@/domain/liftedKg";
-import { activeGroup, dayTitle, otherDays, recommendedDayId } from "@/domain/planDays";
-import { dipNote, homeHints, quickStartPlans } from "@/domain/homeHints";
+import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
+import { quickStartPlans } from "@/domain/homeHints";
 import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, mainWorkouts, planLabel, trainedToday } from "@/domain/workoutDates";
@@ -18,17 +17,18 @@ import { PlanChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
 import { setupDue, setupStorageKey } from "@/domain/firstSetup";
-import { loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/features/settings/progressionStore";
+import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, loadWeightTracking, saveDeviceFlag } from "@/features/settings/progressionStore";
 import { loadWeightUnit, useStatsUnit } from "@/features/settings/weightUnitStore";
 import { useAction, useDb, useDbQuery } from "@/providers";
 import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, Modal, PulseDot, showToast, useBarClearance, useOpenAfterClose } from "@/ui";
+import { Button, Modal, PulseDot, showToast, useBarClearance, useOpenAfterClose } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 import { StartTile } from "@/ui/StartTile";
 import { Stagger } from "@/ui/motion";
 import { useLastTab } from "@/ui/navigation/NavContext";
 import { usePlansForNewWorkout, useTrainings } from "./queries";
 import { FirstSetupCard } from "./FirstSetupCard";
-import { LiftedFact } from "./LiftedFact";
+import { DayCard } from "./DayCard";
 import { planMatchSkipKey } from "@/domain/planMatch";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { copyBuiltInPlan, openOrStartFromPlan } from "./startFromPlan";
@@ -38,10 +38,9 @@ import { ActiveCard } from "./TrainingsScreen";
 
 /**
  * Start tab (#404, ADR 056), the first screen after opening the app. First what to do now (ADR 076): the workout in
- * progress, "Trening zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the
- * plan survey (ADR 100) or the favourite plans; then "Luźny trening" (ADR 130), a note on a drop, and tiles (ADR 152): the plan's
- * other days, the hints from the user's own data, a fun fact (ADR 120), today's weight when missing, the articles. One article
- * (ADR 112) only when nobody is about to train. Same as the PWA's HomeScreen.
+ * progress, "Zrobiony" after a workout today (ADR 098), today's day of the active plan with one button, or without one the plan
+ * survey (ADR 100) or the favourite plans. Under it the cards of the day (ADR 172), two tiles (the week and one article), today's
+ * weight when missing, and "Luźny trening" (ADR 130). Same as the PWA's HomeScreen.
  */
 export function HomeScreen() {
   const { theme, display } = useTheme();
@@ -52,7 +51,7 @@ export function HomeScreen() {
   const router = useRouter();
   const act = useAction();
   const { userId } = useDb();
-  const { workouts, builtinPlans } = useTrainings(useIsFocused());
+  const { workouts, builtinPlans, place } = useTrainings(useIsFocused());
   const plans = usePlansForNewWorkout(userId);
   const weights = useBodyWeights();
   const [weighing, setWeighing] = useState(false);
@@ -72,12 +71,14 @@ export function HomeScreen() {
   const recommended = useMemo(() => (active ? recommendedDayId(active.days, workouts) : null), [active, workouts]);
   const nextPlan = active ? (active.days.find((d) => d.id === recommended) ?? null) : (quick[0] ?? null);
   const homeGym = useDbQuery(useCallback((db: Db) => getProfile(db)?.defaultGymId ?? null, []));
-  const hints = useMemo(() => {
+  const accountGoals = useDbQuery(useCallback((db: Db) => getProfile(db)?.weeklyGoals ?? null, []));
+  const goals = useMemo(() => accountGoals ?? deviceGoals(), [accountGoals]);
+  const doneToday = !draft && trainedToday(mainWorkouts(workouts, active?.days ?? []));
+  const cards = useMemo(() => {
     const settings = loadProgressionSettings();
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
-    return homeHints(workouts, new Date(), nextPlan, settings, loadWeightStep(), bodyKg, loadWeightUnit, homeGym);
-  }, [workouts, nextPlan, tracking, weights, today, homeGym]);
-  const dip = useMemo(() => dipNote(workouts, new Date(), homeGym), [workouts, homeGym]);
+    return dayCards({ workouts, now: new Date(), plan: nextPlan, doneToday, settings, step: loadWeightStep(), bodyKg, unitOf: loadWeightUnit, defaultGymId: homeGym, place, goals });
+  }, [workouts, nextPlan, doneToday, tracking, weights, today, homeGym, place, goals]);
   const lastKg = weightOn(weights, today)?.kg ?? null;
 
   const open = (id: string) => router.navigate({ pathname: "/workout/[id]", params: { id } });
@@ -122,25 +123,16 @@ export function HomeScreen() {
     </Pressable>
   );
 
-  const [showing, setShowing] = useState<"days" | "hints" | null>(null);
-  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setShowing(null));
-  const hasFact = useMemo(() => liftedFact(workouts, new Date()) !== null, [workouts]);
+  const [showingDays, setShowingDays] = useState(false);
+  const { openAfterClose, onDismiss } = useOpenAfterClose(() => setShowingDays(false));
   const main = mainWorkouts(workouts, active?.days ?? []);
-  const doneToday = !draft && trainedToday(main);
   const lastDone = doneToday ? main.filter((w) => w.status === "COMPLETED").reduce((a, b) => (b.workoutDate > a.workoutDate ? b : a)) : null;
-  // Before today's workout (ADR 152): the other days and the hints wait behind their tiles.
-  const before = !draft && !doneToday;
-  const others = active && before && recommended ? otherDays(active, workouts) : [];
-  const reading = !draft && timeToRead(main, active ? active.days.filter((d) => !d.dayOptional).length : null);
-  const tiles = [
-    lastDone ? <StartTile key="done" testID="tile-done" icon="dumbbell" label="Dzisiejszy trening" text="Zobacz, jak poszło" onPress={() => open(lastDone.id)} /> : null,
-    others.length > 0 ? <StartTile key="days" testID="tile-days" icon="dumbbell" label="Inny dzień planu" text={others.length === 1 ? dayTitle(others[0]!) : `${others.length} do wyboru`} onPress={() => setShowing("days")} /> : null,
-    before && hints.length > 0 ? <StartTile key="hints" testID="tile-hints" icon="trendUp" label="Podpowiedź" text={hints[0]!.title} onPress={() => setShowing("hints")} /> : null,
-    !draft && hasFact ? <LiftedFact key="fact" workouts={workouts} unit={statsUnit} /> : null,
-    tracking && !weights.some((e) => e.date === today) ? <StartTile key="weight" testID="weight-due" icon="scale" label={lastKg ? `Ostatnio ${formatNumber(lastKg)} kg` : "Waga"} text="Dodaj dzisiejszą wagę" onPress={() => setWeighing(true)} /> : null,
-    workouts.length === 0 ? <StartTile key="exercises" testID="tile-exercises" icon="dumbbell" label="Ćwiczenia" text="Zobacz, jak je robić" onPress={() => router.navigate("/exercises")} /> : null,
-    <StartTile key="knowledge" testID="tile-knowledge" icon="book" label="Wiedza" text="Wszystkie artykuły" onPress={() => router.push("/knowledge")} />,
-  ].filter((tile) => tile !== null);
+  const doneSets = lastDone?.items.reduce((n, i) => n + i.sets.length, 0) ?? 0;
+  const planDays = active?.days.filter((d) => !d.dayOptional).length ?? 0;
+  const week = weekTile(workouts, new Date(), goals, planDays);
+  // An extra workout fills the week's tile, but the plan's own day still waits (ADR 130).
+  const planWeek = weekTile(main, new Date(), goals, planDays);
+  const openStats = () => router.navigate("/stats");
 
   return (
     <ScrollView
@@ -166,7 +158,17 @@ export function HomeScreen() {
         <View testID="done-today" style={[styles.section, styles.done, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[styles.label, { color: c.textSub }]}>Dzisiejszy trening</Text>
           <Text style={[styles.doneTitle, display(800, true), { color: c.text }]}>Zrobiony</Text>
+          {lastDone ? (
+            <Text style={[styles.doneNext, tabularNums, { color: c.textMuted }]}>
+              {[lastDone.workoutName, lastDone.durationSeconds && fmtDuration(lastDone.durationSeconds), `${doneSets} ${setsWord(doneSets)}`].filter(Boolean).join(" · ")}
+            </Text>
+          ) : null}
           {active && nextPlan ? <Text style={[styles.doneNext, { color: c.textMuted }]}>Następnym razem: {dayTitle(nextPlan)}</Text> : null}
+          {lastDone ? (
+            <Pressable accessibilityRole="button" testID="open-done" hitSlop={HIT_SLOP_Y} style={styles.look} onPress={() => open(lastDone.id)}>
+              <Text style={[styles.lookText, { color: c.a2 }]}>Zobacz, jak poszło</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : setupDue({ hasPlan: !!active, workouts: workouts.length, answered: loadDeviceFlag(setupKey) }) ? (
         <View style={styles.section}>
@@ -179,7 +181,7 @@ export function HomeScreen() {
         </View>
       ) : active ? (
         <View style={styles.section} testID="home-active-plan">
-          <TodayPlan group={active} workouts={workouts} todayOnly testIDPrefix="quick-plan" onStart={startPlan} />
+          <TodayPlan group={active} workouts={workouts} label={cards[0]?.kind === "break" ? "Dobrze, że jesteś" : planWeek.done >= planWeek.goal ? "Następny trening" : undefined} onOthers={() => setShowingDays(true)} testIDPrefix="quick-plan" onStart={startPlan} />
         </View>
       ) : ownPlans.length === 0 ? (
         loadDeviceFlag(skipKey) ? null : <View style={styles.section}>
@@ -206,29 +208,22 @@ export function HomeScreen() {
         </View>
       )}
 
-      {draft ? null : <ExtraWorkouts rows={extraRows} testIDPrefix="quick-plan" onStart={startPlan} />}
-
-      {dip ? (
-        <View testID="dip-note" style={[styles.hint, styles.dip, { backgroundColor: c.surface2, borderColor: c.borderStrong }]}>
-          <View style={styles.dipIcon}>
-            <Icon name="trendDown" color={c.text} />
-          </View>
-          <View style={styles.flex}>
-            <Text style={[styles.hintTitle, styles.dipTitle, { color: c.text }]}>{dip.title}</Text>
-            <Text style={[styles.hintDetail, styles.dipDetail, { color: c.text }]}>{dip.detail}</Text>
-          </View>
-        </View>
-      ) : null}
+      {cards.map((card, i) => <DayCard key={i} card={card} now={new Date()} unit={statsUnit} onOpenExercise={(id) => router.push({ pathname: "/stats-exercise", params: { id } })} onOpenStats={openStats} />)}
       {weighing ? <BodyWeightDialog date={today} initialKg={weightOn(weights, today)?.kg ?? null} onClose={() => setWeighing(false)} /> : null}
 
       <View testID="start-tiles" style={styles.tiles}>
-        {tiles.slice(0, 2)}
-        {reading ? <ArticleCard /> : null}
-        {tiles.slice(2)}
+        <StartTile testID="tile-week" label="Ten tydzień" text={week.text} onPress={openStats}>
+          <View style={styles.bars}>
+            {Array.from({ length: week.goal }, (_, i) => <View key={i} style={[styles.bar, { backgroundColor: i < week.done ? c.a1 : c.surface3 }]} />)}
+          </View>
+        </StartTile>
+        <ArticleCard listOnly={!!draft} />
+        {tracking && !weights.some((e) => e.date === today) ? <StartTile testID="weight-due" icon="scale" label={lastKg ? `Ostatnio ${formatNumber(lastKg)} kg` : "Waga"} text="Dodaj dzisiejszą wagę" onPress={() => setWeighing(true)} /> : null}
       </View>
+      {draft ? null : <ExtraWorkouts rows={extraRows} testIDPrefix="quick-plan" onStart={startPlan} />}
       </Stagger>
       {active ? (
-        <Modal isOpen={showing === "days"} onClose={() => setShowing(null)} title="Inny dzień planu" subtitle="Stuknięcie zaczyna trening" maxWidth="sm" scroll onDismiss={onDismiss}>
+        <Modal isOpen={showingDays} onClose={() => setShowingDays(false)} title="Inny dzień planu" subtitle="Stuknięcie zaczyna trening" maxWidth="sm" scroll onDismiss={onDismiss}>
           <OtherDays
             group={active}
             workouts={workouts}
@@ -237,16 +232,6 @@ export function HomeScreen() {
           />
         </Modal>
       ) : null}
-      <Modal isOpen={showing === "hints"} onClose={() => setShowing(null)} title="Podpowiedzi" subtitle={active && nextPlan ? dayTitle(nextPlan) : undefined} maxWidth="sm">
-        <View testID="home-hints" style={styles.hints}>
-          {hints.map((h) => (
-            <View key={h.kind}>
-              <Text style={[styles.hintTitle, { color: c.text }]}>{h.title}</Text>
-              <Text style={[styles.hintDetail, { color: c.textSub }]}>{h.detail}</Text>
-            </View>
-          ))}
-        </View>
-      </Modal>
     </ScrollView>
   );
 }
@@ -269,7 +254,6 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   tiles: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 20 },
-  hints: { gap: 16 },
   activeHint: { marginBottom: 24 },
   done: { borderRadius: 16, borderWidth: 1, padding: 16 },
   doneTitle: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },
@@ -286,11 +270,8 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     overflow: "hidden",
   },
-  hint: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 16, paddingVertical: 12 },
-  dip: { flexDirection: "row", gap: 12, marginBottom: 20 },
-  dipIcon: { paddingTop: 2 },
-  dipTitle: { fontFamily: fonts.dmSans[700] },
-  dipDetail: { fontSize: 13, lineHeight: 20 },
-  hintTitle: { fontFamily: fonts.dmSans[600], fontSize: 14, lineHeight: 20 },
-  hintDetail: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18, marginTop: 2 },
+  look: { minHeight: 36, justifyContent: "center", alignSelf: "flex-start", marginTop: 4 },
+  lookText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 18 },
+  bars: { flexDirection: "row", gap: 6, alignSelf: "stretch" },
+  bar: { flex: 1, height: 8, borderRadius: 4 },
 });

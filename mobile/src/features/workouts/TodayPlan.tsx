@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { exercisesWord, fmtDuration } from "@/domain/formatters";
 import { dayTitle, lastDoneDate, otherDays, recommendedDayId, type PlanGroup } from "@/domain/planDays";
 import { daySeconds, userPace } from "@/domain/planTime";
@@ -8,6 +8,7 @@ import { mainWorkouts, trainedToday } from "@/domain/workoutDates";
 import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { cardShape, fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, tourTarget } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { StartRow } from "./OtherWorkouts";
 import { PhotoStrip } from "./PhotoStrip";
@@ -18,8 +19,10 @@ interface Props {
   group: PlanGroup<WorkoutPlan>;
   workouts: Workout[];
   disabled?: boolean;
-  /** Start shows only today's day and keeps the others behind a tile (ADR 152). */
-  todayOnly?: boolean;
+  /** Above the day's name instead of "Dzisiejszy trening". */
+  label?: string;
+  /** Start shows only today's day; the others open from a line under the button (ADR 172). */
+  onOthers?: () => void;
   /** Start buttons get `<prefix>-<plan id>`. */
   testIDPrefix: string;
   onStart: (plan: WorkoutPlan) => void;
@@ -42,7 +45,7 @@ const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
  * The active plan as a start (ADR 076, PWA TodayPlan), the same on Start and in "Nowy trening": the day whose turn it is
  * with one big button and its exercises in pictures (ADR 141), the plan's other days as quiet rows under it (extra days last, ADR 070).
  */
-export function TodayPlan({ group, workouts, disabled = false, todayOnly, testIDPrefix, onStart }: Props) {
+export function TodayPlan({ group, workouts, disabled = false, label, onOthers, testIDPrefix, onStart }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const todayId = useMemo(() => recommendedDayId(group.days, workouts), [group, workouts]);
@@ -56,7 +59,7 @@ export function TodayPlan({ group, workouts, disabled = false, todayOnly, testID
       {today ? (
         <View testID="today-plan" style={[styles.card, cardShape(theme), { backgroundColor: c.surface, borderColor: c.a1 }]}>
           <View>
-            <Text style={[styles.label, { color: c.a1 }]}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening"}</Text>
+            <Text style={[styles.label, { color: c.a1 }]}>{label ?? (trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening")}</Text>
             <Text numberOfLines={2} style={[styles.title, display(800, true), { color: c.text }]}>
               {dayTitle(today)}
             </Text>
@@ -75,15 +78,20 @@ export function TodayPlan({ group, workouts, disabled = false, todayOnly, testID
               Rozpocznij trening
             </Button>
           </View>
+          {onOthers && otherDays(group, workouts).length > 0 ? (
+            <Pressable accessibilityRole="button" testID="open-days" hitSlop={HIT_SLOP_Y} onPress={onOthers} style={styles.open}>
+              <Text style={[styles.openText, { color: c.textSub }]}>Inny dzień planu</Text>
+            </Pressable>
+          ) : null}
         </View>
       ) : null}
-      {todayOnly && today ? null : <OtherDays group={group} workouts={workouts} title={today ? "Inny dzień planu" : group.name} disabled={disabled} testIDPrefix={testIDPrefix} onStart={onStart} />}
+      {onOthers && today ? null : <OtherDays group={group} workouts={workouts} title={today ? "Inny dzień planu" : group.name} disabled={disabled} testIDPrefix={testIDPrefix} onStart={onStart} />}
     </View>
   );
 }
 
 /** The plan's days whose turn it is not (extra days last, ADR 070): each starts with one tap. */
-export function OtherDays({ group, workouts, title, disabled = false, testIDPrefix, onStart }: Omit<Props, "todayOnly"> & { title?: string }) {
+export function OtherDays({ group, workouts, title, disabled = false, testIDPrefix, onStart }: Omit<Props, "label" | "onOthers"> & { title?: string }) {
   const c = useTheme().theme.colors;
   const others = otherDays(group, workouts);
   if (others.length === 0) return null;
@@ -103,5 +111,7 @@ const styles = StyleSheet.create({
   label: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   title: { fontFamily: pwaBarlow[800], fontSize: 22, lineHeight: 28 },
   meta: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 19.5, marginTop: 4 },
+  open: { minHeight: 32, alignSelf: "center", paddingHorizontal: 12, justifyContent: "center" },
+  openText: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
   others: { gap: 8, marginTop: 4 },
 });

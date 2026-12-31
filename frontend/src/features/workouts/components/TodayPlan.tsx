@@ -16,8 +16,10 @@ interface TodayPlanProps {
   workouts: Workout[];
   exercises: Exercise[];
   disabled?: boolean;
-  /** Start shows only today's day and keeps the others behind a tile (ADR 152). */
-  todayOnly?: boolean;
+  /** Above the day's name instead of "Dzisiejszy trening". */
+  label?: string;
+  /** Start shows only today's day; the others open from a line under the button (ADR 172). */
+  onOthers?: () => void;
   onStart: (plan: WorkoutPlan) => void;
 }
 
@@ -38,7 +40,7 @@ const unbroken = (text: string) => text.replace(/ /g, "\u00a0");
  * The active plan as a start (ADR 076), the same on Start and in "Nowy trening": the day whose turn it is with one big
  * button and its exercises in pictures (ADR 141), the plan's other days as quiet rows under it (extra days last, ADR 070).
  */
-export function TodayPlan({ group, workouts, exercises, disabled, todayOnly, onStart }: TodayPlanProps) {
+export function TodayPlan({ group, workouts, exercises, disabled, label, onOthers, onStart }: TodayPlanProps) {
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const todayId = useMemo(() => recommendedDayId(group.days, workouts), [group, workouts]);
   const today = group.days.find((d) => d.id === todayId);
@@ -53,7 +55,7 @@ export function TodayPlan({ group, workouts, exercises, disabled, todayOnly, onS
       {today && (
         <div className="gg-card gg-look-card p-4 flex flex-col gap-3" data-testid="today-plan" style={{ borderColor: "var(--gg-a1)" }}>
           <div className="min-w-0">
-            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening"}</div>
+            <div className="text-label font-bold" style={{ color: "var(--gg-a1)" }}>{label ?? (trainedToday(mainWorkouts(workouts, group.days)) ? "Następny trening" : "Dzisiejszy trening")}</div>
             <h2 className="font-barlow font-extrabold text-[22px] leading-tight m-0 line-clamp-2" style={{ color: "var(--gg-text)" }}>
               {dayTitle(today)}
             </h2>
@@ -70,9 +72,14 @@ export function TodayPlan({ group, workouts, exercises, disabled, todayOnly, onS
           <Button size="lg" fullWidth data-tour="start" disabled={disabled} onClick={() => onStart(today)}>
             Rozpocznij trening
           </Button>
+          {onOthers && otherDays(group, workouts).length > 0 && (
+            <button type="button" data-testid="open-days" onClick={onOthers} className="hit-44 self-center min-h-8 px-3 border-0 bg-transparent cursor-pointer text-[13px] font-semibold" style={{ color: "var(--gg-text-sub)" }}>
+              Inny dzień planu
+            </button>
+          )}
         </div>
       )}
-      {!(todayOnly && today) && <OtherDays group={group} workouts={workouts} title={today ? "Inny dzień planu" : group.name} disabled={disabled} onStart={onStart} />}
+      {!(onOthers && today) && <OtherDays group={group} workouts={workouts} title={today ? "Inny dzień planu" : group.name} disabled={disabled} onStart={onStart} />}
     </div>
   );
 }

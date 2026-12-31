@@ -6,7 +6,7 @@ import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
 import { barOf, isBarbell, drawnPlates, platesLabel } from "./plates";
-import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
+import { ARTICLES, nextArticle, parseShownArticle, startArticle } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
 import { planCompletion } from "./completionPlan";
@@ -70,7 +70,8 @@ import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymR
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { asksSame, exerciseMachines, machineContext, newMachineLine, setupPlace, statsForDefaults } from "./machineSetups";
 import { brandedName, brandIdeas, brandMatches, brandName, defaultReady, exercisesToPick, machineOfWorkout, myMachines, readyMachines, stationOf } from "./myMachines";
-import { dipNote, homeHints, quickStartPlans } from "./homeHints";
+import { dayCards, lastMonth, linePath, weekTile, type ProgressLine } from "./dayCard";
+import { dipNote, planAdvices, quickStartPlans, todayTarget } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
 import { exerciseResult } from "./exerciseResult";
@@ -360,7 +361,6 @@ describe("shared parity fixtures", () => {
     const f = fixture("articles");
     expect(ARTICLES).toEqual(f.articles);
     for (const c of f.next) expect([c.name, nextArticle((id) => c.read.includes(id))?.id ?? null]).toEqual([c.name, c.expected]);
-    for (const c of f.timeToRead) expect([c.name, timeToRead(c.workouts, c.weekDays, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
     for (const c of f.start) expect([c.name, startArticle((id) => c.read.includes(id), parseShownArticle(c.shown), c.today)?.id ?? null]).toEqual([c.name, c.expected]);
   });
   it("warm-up sets do not count (ADR 154)", () => {
@@ -870,27 +870,67 @@ describe("shared parity fixtures", () => {
     expect(values("step")).toEqual([...WEIGHT_STEPS]);
   });
 
+  it("dayCards (ADR 172)", () => {
+    const f = fixture("dayCard");
+    const names: Record<string, string> = { bench: "Wyciskanie leżąc", squat: "Przysiad", press: "Wypychanie nóg" };
+    const line = (l: ProgressLine) => [l.exerciseId, l.points[0]!.kg, l.points.at(-1)!.kg];
+    for (const c of f.cases) {
+      const workouts = c.workouts.map(([id, workoutDate, items, status, gymId]: [string, string, [string, number, number][], string, string | null]) => ({
+        id, status, workoutDate, createdAt: workoutDate, gymId,
+        items: items.map(([exerciseId, kg, repetitions]) => ({
+          exerciseId,
+          exercise: { id: exerciseId, name: names[exerciseId]!, muscleGroups: [], equipment: exerciseId === "press" ? "MACHINE" : "FREE_WEIGHT" },
+          sets: [1, 2, 3].map((setNumber) => ({ setNumber, weight: String(kg), repetitions })),
+        })),
+      }));
+      const planned: string[] = c.plan ?? ["bench", "squat"];
+      const plan = planned.length ? { items: planned.map((exerciseId, orderInPlan) => ({ exerciseId, orderInPlan, exercise: { name: names[exerciseId]! } })) } : null;
+      const cards = dayCards({
+        workouts, now: new Date(c.now), plan, doneToday: c.doneToday ?? false, settings: { ...DEFAULT_PROGRESSION, enabled: c.suggestions ?? false },
+        step: 2.5, bodyKg: null, unitOf: () => "kg", defaultGymId: "g1", place: { home: "g1", machineGym: {} }, goals: null,
+      });
+      expect([c.name, cards.map((card) => (card.kind === "progress" ? { kind: card.kind, lines: card.lines.map(line) } : card))]).toEqual([c.name, c.expected]);
+    }
+    // Every card gets its turn within a few weeks, also next to the fun fact.
+    const all = f.everyCard;
+    const workouts = all.days.map((workoutDate: string, i: number) => ({
+      id: `w${i}`, status: "COMPLETED", workoutDate, createdAt: workoutDate,
+      items: [["bench", 60 + 2.5 * i], ["squat", 80 + 2.5 * i]].map(([exerciseId, kg]) => ({ exerciseId: String(exerciseId), exercise: { id: String(exerciseId), name: names[exerciseId!]!, muscleGroups: [], equipment: "FREE_WEIGHT" }, sets: [{ setNumber: 1, weight: String(kg), repetitions: 5 }] })),
+    }));
+    const shown = new Set<string>();
+    for (const day of all.shownOn) {
+      const cards = dayCards({ workouts, now: new Date(day), plan: null, doneToday: false, settings: DEFAULT_PROGRESSION, step: 2.5, bodyKg: null, unitOf: () => "kg", defaultGymId: null, place: { home: null, machineGym: {} }, goals: null });
+      for (const card of cards) shown.add(card.kind === "progress" ? card.lines[0]!.exerciseId : card.kind === "stat" ? card.label : card.kind);
+    }
+    expect([...shown].sort()).toEqual(all.expected);
+    for (const c of f.week) expect([c.name, weekTile(c.workouts.map((workoutDate: string) => ({ status: "COMPLETED", workoutDate })), new Date(c.now), c.goals, c.planDays)]).toEqual([c.name, c.expected]);
+    expect(linePath({ exerciseId: "x", name: "", points: f.path.kg.map((kg: number) => ({ date: "", kg })) }, 100, 50, 5)).toEqual(f.path.expected);
+    for (const c of f.month) {
+      const month = lastMonth({ exerciseId: "x", name: "", points: c.points.map(([date, kg]: [string, number]) => ({ date, kg })) }, new Date(c.now));
+      expect([c.name, month && line(month).slice(1)]).toEqual([c.name, c.expected]);
+    }
+  });
+
   it("homeHints", () => {
     const f = fixture("homeHints");
     for (const c of f.quickStart) expect([c.name, quickStartPlans(c.plans, c.workouts, c.userId).map((p: { id: string }) => p.id)]).toEqual([c.name, c.expected]);
     for (const c of f.dip) expect([c.name, dipNote(c.workouts, new Date(c.now), c.defaultGymId ?? null)]).toEqual([c.name, c.expected]);
     for (const c of f.gyms) {
       const plan = { items: [{ exerciseId: "press", orderInPlan: 0, exercise: { name: "Wypychanie nóg" } }] };
-      const run = (workouts: Parameters<typeof homeHints>[0]) => homeHints(workouts, new Date(c.now), c.noPlan ? null : plan, { ...DEFAULT_PROGRESSION, enabled: true }, 2.5, null);
-      const hints = run(c.workouts);
-      if (c.expected) expect([c.name, hints]).toEqual([c.name, c.expected]);
-      if (c.expectedKinds) expect([c.name, hints.map((h) => h.kind)]).toEqual([c.name, c.expectedKinds]);
+      const run = (workouts: Parameters<typeof planAdvices>[0]) => todayTarget(planAdvices(workouts, new Date(c.now), plan, { ...DEFAULT_PROGRESSION, enabled: true }, 2.5, null), 2.5);
+      const hint = run(c.workouts);
+      if (c.expected !== undefined) expect([c.name, hint]).toEqual([c.name, c.expected]);
       if (c.sameAsWithout) {
-        expect(hints).not.toEqual([]);
-        expect([c.name, hints]).toEqual([c.name, run(c.workouts.filter((w: { id: string }) => w.id !== c.sameAsWithout))]);
+        expect(hint).not.toBeNull();
+        expect([c.name, hint]).toEqual([c.name, run(c.workouts.filter((w: { id: string }) => w.id !== c.sameAsWithout))]);
       }
     }
     for (const c of f.hints.cases) {
       const workouts = c.workoutIds ? f.hints.workouts.filter((w: { id: string }) => c.workoutIds.includes(w.id)) : f.hints.workouts;
       const items = f.hints.plan.items.filter((i: { exerciseId: string }) => !c.planItems || c.planItems.includes(i.exerciseId));
       const plan = c.withPlan ? { items } : null;
-      const hints = homeHints(workouts, new Date(c.now), plan, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null);
-      expect([c.name, hints]).toEqual([c.name, c.expected]);
+      const hint = todayTarget(planAdvices(workouts, new Date(c.now), plan, { ...DEFAULT_PROGRESSION, enabled: c.progression }, f.hints.step, null), f.hints.step);
+      expect([c.name, hint]).toEqual([c.name, c.expected]);
     }
   });
 
