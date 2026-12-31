@@ -158,7 +158,7 @@ Query: nothing (snapshot, page 1), `snapshotToken` (next snapshot page) or `curs
 (incremental). Every response has `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes`
 and `serverTime`; snapshot pages also have `snapshotToken`.
 
-- **Snapshot**: page 1 carries the visible exercises, gyms, the user's own gym machines, plans, pending notes, the `profile` and the
+- **Snapshot**: page 1 carries the visible exercises, gyms, the user's own gym machines (the named ordinary ones only with `ordinaryMachines=1`, ADR 165), plans, pending notes, the `profile` and the
   first 200 workouts with their items and sets; while more workouts remain, `hasMore` is true and
   `snapshotToken` asks for the next page, which carries only workouts, items and sets. The
   `cursor` is taken before anything is read and is the same on every page; changes made while
@@ -371,7 +371,7 @@ Zapytanie: nic (pełna kopia, strona 1), `snapshotToken` (następna strona kopii
 (przyrostowo). Każda odpowiedź ma `cursor`, `hasMore`, `resyncRequired`, `upserts`, `deletes` i
 `serverTime`; strony pełnej kopii mają też `snapshotToken`.
 
-- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, własne maszyny użytkownika, plany, notatki oczekujące, `profile` i
+- **Pełna kopia**: strona 1 niesie widoczne ćwiczenia, siłownie, własne maszyny użytkownika (nazwane zwykłe tylko z `ordinaryMachines=1`, ADR 165), plany, notatki oczekujące, `profile` i
   pierwsze 200 treningów z pozycjami i seriami; dopóki zostały treningi, `hasMore` jest true, a
   `snapshotToken` prosi o następną stronę, która niesie tylko treningi, pozycje i serie. `cursor`
   jest brany, zanim cokolwiek zostanie przeczytane, i jest taki sam na każdej stronie; zmiany

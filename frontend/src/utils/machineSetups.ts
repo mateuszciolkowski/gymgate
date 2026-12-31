@@ -1,6 +1,7 @@
 // Pure machine logic of the workout and the "Maszyny" tab (#304). Identical in the app (mobile/src/domain/machineSetups.ts); fixture
 // shared/parity/machineSetups.json.
 import { sameChain } from "./gymSearch";
+import { machineFits, ordinaryRow, stationName, stationOf, type MachineRow, type StationExercise } from "./myMachines";
 import { workSets } from "./timedSets";
 import {
   effectiveSetup,
@@ -25,10 +26,13 @@ import type { Workout } from "@/types";
 export interface MachineChoice {
   key: SetupKey;
   gymMachineId: string | null;
-  /** "Standardowa · Dom", "Brama szeroka · Dom". */
+  /** "Zwykła maszyna · Dom", "Brama szeroka · Dom". */
   label: string;
-  /** The machine's own name (rename); null for the standard one. */
+  /** The user's name for it; null for an ordinary one without a name. */
   name: string | null;
+  /** Its row, also for a named ordinary one; null when it has none yet. */
+  rowId: string | null;
+  thumb: string | null;
 }
 
 /** The machine of another branch the exercise was last done on. */
@@ -74,11 +78,19 @@ export interface ItemMachineView {
   ratios: RatioResult;
 }
 
-/** "<machine> · <gym>" of a setup: "Brama szeroka · Dom", "Standardowa · Dom"; without a gym name only the machine. */
-export function setupLabel(key: SetupKey, machines: ReadonlyArray<{ id: string; gymId: string; name: string }>, gymNames: Record<string, string>): string {
+/** One question for `usualRatio` in plain words (ADR 165); "Tak" counts the results of both machines together. `weight`: the last one on the reference, with its unit. */
+export const sameWeightQuestion = (referenceLabel: string, weight: string | null): string => {
+  const machine = referenceLabel ? `na maszynie „${referenceLabel}”` : "na maszynie, na której ćwiczysz najczęściej";
+  return weight ? `Czy ${weight} jest tu tak samo ciężkie jak ${machine}?` : `Czy ciężary są tu takie same jak ${machine}?`;
+};
+
+/** "<machine> · <gym>" of a setup: "Brama szeroka · Dom", and "Zwykła maszyna · Dom" until the ordinary one has a name (ADR 165); without a gym name only the machine. */
+export function setupLabel(key: SetupKey, machines: ReadonlyArray<MachineRow>, gymNames: Record<string, string>, exercise: StationExercise): string {
   const withGym = (name: string, id: string | null) => (id && gymNames[id] ? `${name} · ${gymNames[id]}` : name);
   const machine = key.startsWith("m:") ? machines.find((m) => `m:${m.id}` === key) : undefined;
-  return machine ? withGym(machine.name, machine.gymId) : withGym("Standardowa", key.slice(2) === "none" ? null : key.slice(2));
+  if (machine) return withGym(machine.name, machine.gymId);
+  const gym = key.slice(2) === "none" ? null : key.slice(2);
+  return withGym(ordinaryRow(machines, gym, exercise)?.name ?? stationName(stationOf(exercise)), gym);
 }
 
 type ItemLike = { exerciseId: string; gymMachineId?: string | null; usualRatio?: boolean };
@@ -93,7 +105,7 @@ const DAY = 86_400_000;
 export function machineContext(a: {
   workout: Workout;
   workouts: Workout[];
-  machines: ReadonlyArray<{ id: string; gymId: string; name: string }>;
+  machines: ReadonlyArray<MachineRow>;
   gymNames: Record<string, string>;
   defaultGymId: string | null;
   step: number;
@@ -122,19 +134,28 @@ export function machineContext(a: {
     return r ? strengthElsewhere(sessions[exerciseId]!.filter((s) => s.workoutId !== a.workout.id), r, currentSetupOf(exerciseId), a.now) : null;
   };
 
-  const label = (key: SetupKey) => setupLabel(key, a.machines, a.gymNames);
   const isBranch = (other: string | null | undefined) => !!other && !!gymId && other !== gymId && sameChain(a.gymNames[other], a.gymNames[gymId]);
-  const choices: MachineChoice[] = [
-    { key: `g:${gymId ?? "none"}`, gymMachineId: null, label: label(`g:${gymId ?? "none"}`), name: null },
-    ...a.machines.filter((m) => m.gymId === gymId).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: label(`m:${m.id}`), name: m.name })),
-  ];
-  // Machines named at the other branches of the chain stand here too: it may be the same one (ADR 163).
-  const branchChoices: MachineChoice[] = a.machines.filter((m) => isBranch(m.gymId)).map((m) => ({ key: `m:${m.id}`, gymMachineId: m.id, label: label(`m:${m.id}`), name: m.name }));
+  /** The ordinary machine, then the named ones this exercise is done on here (ADR 165), then those of the other branches: it may be the same one (ADR 163). */
+  const choicesOf = (exercise: StationExercise): MachineChoice[] => {
+    const usedHere = new Set(a.workouts.concat(a.workout).flatMap((w) => w.items).filter((i) => i.exerciseId === exercise.id).map((i) => i.gymMachineId));
+    const ordinary = ordinaryRow(a.machines, gymId, exercise);
+    const named = a.machines.filter((m) => !m.ordinary && (usedHere.has(m.id) || machineFits(m, exercise)));
+    const key = `g:${gymId ?? "none"}`;
+    return [
+      { key, gymMachineId: null, label: setupLabel(key, a.machines, a.gymNames, exercise), name: ordinary?.name ?? null, rowId: ordinary?.id ?? null, thumb: ordinary?.thumb ?? null },
+      ...[...named.filter((m) => m.gymId === gymId), ...named.filter((m) => isBranch(m.gymId))].map((m) => ({
+        key: `m:${m.id}`, gymMachineId: m.id, label: setupLabel(`m:${m.id}`, a.machines, a.gymNames, exercise), name: m.name, rowId: m.id, thumb: m.thumb ?? null,
+      })),
+    ];
+  };
 
   const nowMs = new Date(a.now).getTime();
   const items = new Map<string, ItemMachineView>();
   for (const item of machineItems) {
     const r = ratios[item.exerciseId]!;
+    const exercise = { id: item.exerciseId, name: item.exercise.name, equipment: item.exercise.equipment };
+    const label = (key: SetupKey) => setupLabel(key, a.machines, a.gymNames, exercise);
+    const choices = choicesOf(exercise);
     const own = sessions[item.exerciseId]!.filter((s) => s.workoutId !== a.workout.id);
     const setup = setupKey(item, a.workout.gymId, home, machineGym);
     const usualRatio = item.usualRatio === true;
@@ -162,8 +183,8 @@ export function machineContext(a: {
       gymMachineId: setup.startsWith("m:") ? setup.slice(2) : null,
       usualRatio,
       label: label(setup),
-      showChip: choices.length > 1 || Object.values(r.setups).filter((s) => s.sessions > 0).length >= 2 || (r.reference !== null && setup !== r.reference),
-      choices: [...choices, ...branchChoices],
+      showChip: choices.some((c) => c.gymMachineId && machineGym[c.gymMachineId] === gymId) || Object.values(r.setups).filter((s) => s.sessions > 0).length >= 2 || (r.reference !== null && setup !== r.reference),
+      choices,
       gymId,
       canUsual: usualRatio || (r.reference !== null && setup !== r.reference),
       hint: machineHint({ current: setup, usualRatio, sessions: sessions[item.exerciseId]!, ratios: r, referenceWeight, step: a.step, now: a.now }),
@@ -218,8 +239,10 @@ type StatsWorkout = Parameters<typeof ratioSessions>[0][number];
 export function exerciseMachines(a: {
   exerciseId: string;
   equipmentOf: (exerciseId: string) => string | null | undefined;
+  /** Its name tells which equipment it is done on (`stationOf`). */
+  name?: string;
   workouts: StatsWorkout[];
-  machines: ReadonlyArray<{ id: string; gymId: string; name: string }>;
+  machines: ReadonlyArray<MachineRow>;
   gymNames: Record<string, string>;
   defaultGymId: string | null;
   step: number;
@@ -231,6 +254,7 @@ export function exerciseMachines(a: {
   const step = adviceStep(a.step, unit);
   if (!isMachineExercise(a.equipmentOf(a.exerciseId))) return null;
   const machineGym = Object.fromEntries(a.machines.map((m) => [m.id, m.gymId]));
+  const exercise = { id: a.exerciseId, name: a.name, equipment: a.equipmentOf(a.exerciseId) };
   const home = homeGymId(a.defaultGymId, a.workouts);
   const sessions = ratioSessions(a.workouts, a.exerciseId, home, machineGym);
   const own = machineRatios(sessions, a.now);
@@ -270,7 +294,7 @@ export function exerciseMachines(a: {
     const convertible = key !== reference && ratio?.status !== "usual" && factor !== null && topWeight !== null;
     return {
       key,
-      label: setupLabel(key, a.machines, a.gymNames),
+      label: setupLabel(key, a.machines, a.gymNames, exercise),
       status: key === reference ? "reference" : (ratio?.status ?? "unknown"),
       factor,
       margin: key === reference ? null : (ratio?.margin ?? null),
@@ -283,5 +307,5 @@ export function exerciseMachines(a: {
     };
   });
   cards.sort((x, y) => Number(y.key === reference) - Number(x.key === reference) || y.sessions - x.sessions);
-  return { sessions, ratios, cards, referenceLabel: setupLabel(reference, a.machines, a.gymNames) };
+  return { sessions, ratios, cards, referenceLabel: setupLabel(reference, a.machines, a.gymNames, exercise) };
 }

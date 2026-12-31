@@ -386,17 +386,18 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     machineWorld.machines = [];
   });
 
-  it("one machine: no 'Maszyny' tab and the Trend as before", () => {
+  it("one machine: it is in the 'Maszyny' tab without a comparison, and the Trend as before", () => {
     use([onMachine("a", "2026-03-01", null, 40), onMachine("b", "2026-03-08", null, 42.5)]);
     render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje", "Maszyny"]);
+    expect(screen.getByTestId("machine-o:home|cable").textContent).toBe("BramaOstatnio 42,5 kg × 10Nazwij i dodaj zdjęcie");
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
   });
 
-  it("every session 'same as usual': no 'Maszyny' tab and no crash", () => {
+  it("every session 'same as usual': both machines listed and no crash", () => {
     use([onMachine("a", "2026-03-01", null, 40, true), onMachine("b", "2026-03-08", "gate", 40, true)]);
     render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
-    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje"]);
+    expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje", "Maszyny"]);
   });
 
   it("cards per machine with their status, and the Trend converted to the usual machine", () => {
@@ -410,26 +411,17 @@ describe("StatsExerciseDetailScreen machines (#304)", () => {
     render(<StatsExerciseDetailScreen exerciseId="cable" onBack={() => {}} />);
     expect(screen.getAllByRole("tab").map((t) => t.textContent)).toEqual(["Osiągnięcia", "Trend", "Historia", "Wersje", "Maszyny"]);
     const page = screen.getByRole("region", { name: "Maszyny" });
-    expect(Array.from(page.querySelectorAll("[data-testid^='machine-card-']")).map((c) => c.getAttribute("data-testid"))).toEqual([
-      "machine-card-g:home",
-      "machine-card-m:gate",
-      "machine-card-m:narrow",
+    expect(Array.from(page.querySelectorAll("li button")).map((c) => c.textContent)).toEqual([
+      "Brama szerokaOstatnio 15 kg × 10 · 3 treningi30 kg na Brama · Dom to tutaj ok. 15 kg",
+      "BramaOstatnio 30 kg × 10 · 4 treningiTu ćwiczysz najczęściejNazwij i dodaj zdjęcie",
+      "Brama wąskaOstatnio 30 kg × 10 · 1 treningPrzelicznik poznamy po kilku treningach",
     ]);
-    expect(screen.getByTestId("machine-badge-g:home").textContent).toBe("Twoja zwykła");
-    expect(screen.getByTestId("machine-badge-m:gate").textContent).toBe("Przełożenie znane");
-    expect(screen.getByTestId("machine-badge-m:narrow").textContent).toBe("Przełożenie jeszcze nieznane");
-    expect(screen.getByTestId("machine-card-m:gate").textContent).toBe(
-      "Brama szeroka · DomPrzełożenie znane≈ 2,0× względem Standardowa · Dom, ±6%Treningi: 3Ostatnio: 15 kg × 10Najlepszy szacowany 1RM: 20 kg30 kg na Standardowa · Dom ≈ 15 kg tutaj",
-    );
-    expect(screen.getByTestId("machine-card-m:narrow").textContent).not.toContain("tutaj");
-    expect(screen.getByTestId("machine-card-g:home").textContent).not.toContain("względem");
-    expect(page.textContent).toContain("Przełożenie liczymy z Twoich treningów");
 
     // The newest session (gate, 15 kg) counts as 30 kg; the unknown machine is shown unconverted as a hollow dot (ADR 037).
     expect(screen.getByTestId("chart-latest").textContent).toContain("30 kg");
     expect(screen.getAllByTestId("chart-unknown-point")).toHaveLength(1);
     expect(screen.getByTestId("trend-unknown").textContent).toBe(
-      "Puste kropki: 1 trening na maszynach bez znanego przełożenia, bez przeliczenia (patrz Maszyny).",
+      "Puste kropki: 1 trening na maszynie, której ciężarów nie umiemy jeszcze porównać z resztą (zobacz Maszyny).",
     );
     expect(screen.queryByTestId("trend-skipped")).toBeNull();
     // Hovering it (the oldest point, at the left edge) names the machine.

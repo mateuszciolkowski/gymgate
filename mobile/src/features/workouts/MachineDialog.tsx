@@ -4,7 +4,7 @@ import type { MachineDecision } from "@/domain/readySet";
 import { useAction } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, guardWrite, Modal } from "@/ui";
-import type { ChainMachine, ItemMachineView } from "@/domain/machineSetups";
+import { sameWeightQuestion, type ChainMachine, type ItemMachineView } from "@/domain/machineSetups";
 import { settableWeight, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { loadWeightStep } from "@/features/settings/progressionStore";
 
@@ -33,15 +33,13 @@ export function MachineDialog({
   const { hint, referenceWeight, referenceLabel, canUsual } = view;
   const here = (kg: number) => weightText(settableWeight(String(kg), unit, loadWeightStep()), unit);
   const known = referenceWeight !== null && referenceLabel !== "";
-  const text = known
-    ? `Ostatnio: ${referenceLabel}, ${weightText(referenceWeight, "kg")}. Ta maszyna może mieć inne przełożenie.`
-    : "Ta maszyna może mieć inne przełożenie niż zwykle.";
-  const two = (label: string, sub?: string) => (sub ? `${label}\n${sub}` : label);
+  const text = canUsual ? sameWeightQuestion(referenceLabel, known ? weightText(referenceWeight, "kg") : null) : "Na tej maszynie ten sam ciężar może być lżejszy albo cięższy.";
+  const no = canUsual ? "Nie, przelicz na" : "Przelicz na";
   const convert =
     hint.kind === "sure"
-      ? two(`Przelicz: ok. ${here(hint.weight)}`, known ? `tyle co ${weightText(referenceWeight, "kg")} (${referenceLabel})` : undefined)
+      ? `${no} ok. ${here(hint.weight)}`
       : hint.kind === "rough"
-        ? `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`
+        ? `${no} ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`
         : null;
   const usual = () => {
     guardWrite(() => act((ctx) => setItemMachine(ctx, itemId, { gymMachineId: view.gymMachineId, usualRatio: true })));
@@ -58,11 +56,11 @@ export function MachineDialog({
         ) : null}
         {canUsual ? (
           <Button fullWidth size="lg" variant={convert ? "secondary" : "primary"} testID={`item-machine-usual-${number}`} onPress={usual}>
-            {two("Przełożenie jak zwykle", known ? `zostaw ${here(referenceWeight)}` : undefined)}
+            Tak, tak samo
           </Button>
         ) : null}
         <Button fullWidth size="lg" variant="secondary" testID={`item-machine-self-${number}`} onPress={() => onDecide("self")}>
-          Wpiszę inny ciężar
+          {canUsual ? "Nie, wpiszę inny ciężar" : "Wpiszę inny ciężar"}
         </Button>
       </View>
     </Modal>

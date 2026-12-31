@@ -10,6 +10,7 @@ import { loadProgressionSettings } from "@/features/settings/progressionStore";
 import { fonts, typeScale, pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { Button, Icon, Modal, useOpenAfterClose } from "@/ui";
 import { ExercisePhotoButton } from "./ExercisePhotoButton";
+import { MachineThumb } from "@/features/machines/MachineThumb";
 import { GymPhoto } from "./GymPhoto";
 
 /**
@@ -58,11 +59,11 @@ export function WorkoutItemHeader({
   skips?: boolean;
   /** "Zobacz historię" (#657); undefined hides the entry. */
   onOpenHistory?: () => void;
-  /** "Brama szeroka · Dom", only for a non-standard machine; plain text, the action is in the menu (#332). */
-  machineChip?: string | null;
+  /** "Brama szeroka · Dom", with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
+  machineChip?: { text: string; thumb: string | null } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
-  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
   machineLabel?: string;
   /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
   hasNote?: boolean;
@@ -91,7 +92,9 @@ export function WorkoutItemHeader({
   const [photoOpen, setPhotoOpen] = useState(false);
   // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
   const [rareOpen, setRareOpen] = useState(false);
-  const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onLinkSuperset, canEdit && onUnlink].filter(Boolean).length;
+  // A machine has its own photo in its window (ADR 165).
+  const ownPhoto = canEdit && !!gymId && !onOpenMachine;
+  const rareCount = [ownPhoto, onToggleTimed, canEdit && onLinkSuperset, canEdit && onUnlink].filter(Boolean).length;
   // Progress towards the planned working sets (#304).
   const target = exerciseTargetSets(item.exercise.id, loadProgressionSettings()).sets;
   const done = workSets(item.sets).length >= target;
@@ -105,7 +108,7 @@ export function WorkoutItemHeader({
   const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
   const rareActions = (
     <>
-      {canEdit && gymId ? (
+      {ownPhoto ? (
         <Button fullWidth size="lg" variant="secondary" testID={`item-machine-photo-${number}`} onPress={() => openAfterClose(() => setPhotoOpen(true))}>
           Moje zdjęcie
         </Button>
@@ -193,8 +196,9 @@ export function WorkoutItemHeader({
       </View>
       {isExpanded && machineChip ? (
         <View testID={`item-machine-chip-${number}`} style={[styles.machineChip, { backgroundColor: c.surface2, borderColor: c.border }]}>
+          {machineChip.thumb ? <MachineThumb thumb={machineChip.thumb} size={28} /> : null}
           <Text numberOfLines={1} style={[styles.machineChipText, { color: c.textSub }]}>
-            {machineChip}
+            {machineChip.text}
           </Text>
         </View>
       ) : null}
@@ -316,8 +320,8 @@ const styles = StyleSheet.create({
   name: { fontFamily: pwaBarlow[600], fontSize: 15, lineHeight: 20.5 },
   nameOpen: { fontFamily: pwaBarlow[700], fontSize: 17, lineHeight: 23.5 },
   count: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18 },
-  machineChip: { alignSelf: "flex-start", maxWidth: "90%", marginTop: -4, marginBottom: 12, marginHorizontal: PADDING, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
-  machineChipText: { fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
+  machineChip: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", maxWidth: "90%", marginTop: -4, marginBottom: 12, marginHorizontal: PADDING, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8, borderWidth: 1 },
+  machineChipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: typeScale.label, lineHeight: 16.5 },
   carry: {
     flexDirection: "row",
     alignItems: "flex-start",

@@ -1,17 +1,20 @@
 import { useState, type ReactNode } from "react";
-import { isFormDirty } from "@/utils/formDirty";
-import { Button, IconButton, Modal, TextField } from "@/components/ui";
-import { EditIcon, TrashIcon } from "@/components/icons";
-import { addGymMachine, deleteGymMachine, renameGymMachine } from "@/utils/gymMachines";
-import { showToast } from "@/utils/toast";
+import { Button, IconButton, Modal } from "@/components/ui";
+import { EditIcon } from "@/components/icons";
+import { ChoiceModal } from "@/features/machines/MachineModal";
+import { MachineNameField } from "@/features/machines/MachineNameField";
+import { MachineThumb } from "@/features/machines/MachineThumb";
+import { addGymMachine } from "@/utils/gymMachines";
+import { isShared, stationOf, type StationExercise } from "@/utils/myMachines";
 import { useSetItemMachine, WRITE_FAILED } from "./machineContext";
-import type { ItemMachineView, MachineChoice } from "@/utils/machineSetups";
+import { sameWeightQuestion, type ItemMachineView, type MachineChoice } from "@/utils/machineSetups";
+import { weightText } from "@/utils/weightUnit";
 
 // Validation and server refusals carry a Polish message; anything else gets the generic one.
 const errorText = (e: unknown) => (e instanceof Error && e.message && !(e instanceof TypeError) ? e.message : WRITE_FAILED);
 
-/** One clickable row of a machine list: label, tick for the current one, an optional badge ("pasuje") and extras. */
-export function MachineRow({ label, selected = false, badge, testId, onClick, children }: { label: string; selected?: boolean; badge?: string; testId?: string; onClick: () => void; children?: ReactNode }) {
+/** One clickable row of a machine list: photo (null = none yet), label, tick for the current one, an optional badge ("pasuje") and extras. */
+export function MachineRow({ label, thumb, selected = false, badge, testId, onClick, children }: { label: string; thumb?: string | null; selected?: boolean; badge?: string; testId?: string; onClick: () => void; children?: ReactNode }) {
   return (
     <div className="flex items-center rounded-xl pr-1" style={{ background: "var(--gg-surface2)", border: `1px solid ${selected ? "var(--gg-a1)" : "var(--gg-border)"}` }}>
       <button
@@ -19,9 +22,10 @@ export function MachineRow({ label, selected = false, badge, testId, onClick, ch
         aria-pressed={selected}
         data-testid={testId}
         onClick={onClick}
-        className="flex-1 min-w-0 flex items-center gap-2 min-h-12 px-3.5 py-2.5 text-left text-[14px] font-semibold bg-transparent border-none cursor-pointer"
+        className="flex-1 min-w-0 flex items-center gap-2.5 min-h-12 px-3 py-2 text-left text-[14px] font-semibold bg-transparent border-none cursor-pointer"
         style={{ color: "var(--gg-text)" }}
       >
+        {thumb !== undefined && <MachineThumb thumb={thumb} size={48} />}
         <span className="flex-1 min-w-0 break-words">{label}</span>
         {badge && (
           <span className="text-[12px] font-bold rounded-lg px-1.5 py-px" style={{ color: "var(--gg-a2)", border: "1px solid var(--gg-a1)" }}>
@@ -35,115 +39,96 @@ export function MachineRow({ label, selected = false, badge, testId, onClick, ch
   );
 }
 
-/** "+ Dodaj maszynę": a name field saved as a machine of `gymId`; `onAdded` gets the new machine's id. */
-export function AddMachine({ gymId, testIdPrefix, onAdded }: { gymId: string | null; testIdPrefix: string; onAdded: (id: string) => void }) {
+/** "+ Dodaj inną maszynę": its name, and a name for the one used so far when it has none, so the two can be told apart. */
+export function AddMachine({ view, exercise, testIdPrefix, onAdded }: { view: Pick<ItemMachineView, "gymId" | "choices">; exercise: StationExercise; testIdPrefix: string; onAdded: (id: string) => void }) {
   const [name, setName] = useState<string | null>(null);
+  const [old, setOld] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { gymId } = view;
   if (!gymId) return <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Wybierz siłownię treningu, żeby dodać maszynę.</p>;
   if (name === null) {
     return (
       <Button variant="ghost" fullWidth data-testid={`${testIdPrefix}-add`} onClick={() => setName("")}>
-        + Dodaj maszynę
+        + Dodaj inną maszynę
       </Button>
     );
   }
+  const station = stationOf(exercise);
+  const names = view.choices.map((c) => c.name);
+  const oldUnnamed = view.choices.some((c) => c.gymMachineId === null && !c.rowId);
   const add = async () => {
     try {
-      const machine = await addGymMachine({ gymId, name });
-      setName(null);
+      const machine = await addGymMachine({ gymId, name, station });
+      if (oldUnnamed && old.trim()) await addGymMachine({ gymId, name: old, ordinary: true, station });
       onAdded(machine.id);
     } catch (e) {
       setError(errorText(e));
     }
   };
   return (
-    <form className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
-      <TextField autoFocus value={name} onChange={(e) => setName(e.target.value)} placeholder="np. Brama szeroka" maxLength={40} invalid={!!error} data-testid={`${testIdPrefix}-name`} />
-      <Button type="submit" disabled={!isFormDirty("", name)} data-testid={`${testIdPrefix}-add-save`}>Dodaj</Button>
-      {error && <p className="m-0 text-[12px]" style={{ color: "var(--gg-error)" }}>{error}</p>}
+    <form className="flex flex-col gap-4 pt-2" onSubmit={(e) => { e.preventDefault(); void add(); }}>
+      <MachineNameField autoFocus label="Nowa maszyna" value={name} station={station} taken={[...names, old]} onChange={setName} testId={`${testIdPrefix}-name`} />
+      {oldUnnamed && <MachineNameField label="Ta, której używasz do tej pory (możesz pominąć)" value={old} station={station} taken={[...names, name]} onChange={setOld} testId={`${testIdPrefix}-old-name`} />}
+      {isShared(station) && <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>Nazwa będzie też przy innych ćwiczeniach na tym sprzęcie.</p>}
+      <Button type="submit" disabled={!name.trim()} data-testid={`${testIdPrefix}-add-save`}>Dodaj</Button>
+      {error && <p role="alert" className="m-0 text-[13px]" style={{ color: "var(--gg-error)" }}>{error}</p>}
     </form>
   );
 }
 
-/** "Zmień maszynę" (#304): standard machine and the user's machines of the gym, "same ratio as usual", add, rename, delete. */
-export function MachineSheet({ isOpen, onClose, itemId, view }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView }) {
+/** "Na której maszynie?" (#304, ADR 165): the machines of this exercise at the gym with photos; the pencil opens one to name it, add a photo or delete it. */
+export function MachineSheet({ isOpen, onClose, itemId, view, exercise }: { isOpen: boolean; onClose: () => void; itemId: string; view: ItemMachineView; exercise: StationExercise }) {
   const setMachine = useSetItemMachine(itemId);
-  const [renaming, setRenaming] = useState<{ id: string; name: string; error?: string } | null>(null);
-  const [deleting, setDeleting] = useState<MachineChoice | null>(null);
-  const close = () => {
-    setRenaming(null);
-    setDeleting(null);
-    onClose();
-  };
+  const [editing, setEditing] = useState<MachineChoice | null>(null);
   const pick = (choice: MachineChoice) => {
     if (choice.key !== view.setup) setMachine({ gymMachineId: choice.gymMachineId, usualRatio: false });
-    close();
+    onClose();
   };
-  const rename = async () => {
-    if (!renaming) return;
-    try {
-      await renameGymMachine(renaming.id, renaming.name);
-      setRenaming(null);
-    } catch (e) {
-      setRenaming({ ...renaming, error: errorText(e) });
-    }
-  };
-  const remove = (id: string) => {
-    setDeleting(null);
-    void deleteGymMachine(id).catch(() => showToast(WRITE_FAILED));
-  };
+  if (isOpen && editing && view.gymId) return <ChoiceModal choice={editing} gymId={view.gymId} exercise={exercise} onClose={() => setEditing(null)} />;
   return (
-    <Modal isOpen={isOpen} onClose={close} title="Na której maszynie?" maxWidth="sm">
+    <Modal isOpen={isOpen} onClose={onClose} title="Na której maszynie?" maxWidth="sm">
       <div className="flex flex-col gap-2">
-        {view.choices.map((choice) =>
-          renaming?.id === choice.gymMachineId ? (
-            <form key={choice.key} className="flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void rename(); }}>
-              <TextField autoFocus value={renaming.name} onChange={(e) => setRenaming({ id: renaming.id, name: e.target.value })} maxLength={40} invalid={!!renaming.error} data-testid="machine-rename-name" />
-              <Button type="submit" disabled={!isFormDirty(choice.name ?? "", renaming.name)} data-testid="machine-rename-save">Zapisz</Button>
-              {renaming.error && <p className="m-0 text-[12px]" style={{ color: "var(--gg-error)" }}>{renaming.error}</p>}
-            </form>
-          ) : deleting?.key === choice.key ? (
-            <div key={choice.key} className="flex flex-col gap-2.5 rounded-xl p-3" style={{ border: "1px solid var(--gg-border)" }}>
-              <p className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>{`Usunąć maszynę „${choice.name}”? Treningi na niej przejdą na zwykłą.`}</p>
-              <div className="flex gap-2">
-                <Button variant="danger" data-testid="machine-delete-yes" onClick={() => remove(choice.gymMachineId!)}>Usuń</Button>
-                <Button variant="secondary" onClick={() => setDeleting(null)}>Anuluj</Button>
-              </div>
-            </div>
-          ) : (
-            <MachineRow key={choice.key} label={choice.label} selected={choice.key === view.setup} testId={`machine-choice-${choice.key}`} onClick={() => pick(choice)}>
-              {choice.gymMachineId && (
-                <div className="flex gap-0.5">
-                  <IconButton label="Zmień nazwę" variant="ghost" size={32} data-testid={`machine-rename-${choice.gymMachineId}`} onClick={() => setRenaming({ id: choice.gymMachineId!, name: choice.name ?? "" })}>
-                    <EditIcon className="w-4 h-4" />
-                  </IconButton>
-                  <IconButton label="Usuń maszynę" variant="ghost" size={32} data-testid={`machine-delete-${choice.gymMachineId}`} onClick={() => setDeleting(choice)}>
-                    <TrashIcon className="w-4 h-4" />
-                  </IconButton>
-                </div>
-              )}
-            </MachineRow>
-          ),
-        )}
+        {view.choices.map((choice) => (
+          <MachineRow key={choice.key} label={choice.label} thumb={choice.thumb} selected={choice.key === view.setup} testId={`machine-choice-${choice.key}`} onClick={() => pick(choice)}>
+            {view.gymId && (
+              <IconButton label={`Nazwa i zdjęcie: ${choice.label}`} variant="ghost" size={44} data-testid={`machine-edit-${choice.key}`} onClick={() => setEditing(choice)}>
+                <EditIcon className="w-4 h-4" />
+              </IconButton>
+            )}
+          </MachineRow>
+        ))}
         {view.canUsual && (
-          <>
-            <MachineRow
-              label="Te same ciężary co na zwykłej maszynie"
-              selected={view.usualRatio}
-              testId="machine-usual"
-              onClick={() => setMachine({ gymMachineId: view.gymMachineId, usualRatio: !view.usualRatio })}
-            />
-            <p data-testid="machine-usual-hint" className="m-0 -mt-1 px-1 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-              {view.usualRatio ? "Wyniki z obu maszyn liczymy razem." : "Ta maszyna ma osobną historię. Przełożenie policzymy sami."}
+          <div role="group" aria-labelledby="machine-same" className="mt-2 pt-4 border-t flex flex-col gap-2.5" style={{ borderColor: "var(--gg-border)" }}>
+            <p id="machine-same" className="m-0 text-[14px] font-semibold" style={{ color: "var(--gg-text)" }}>
+              {sameWeightQuestion(view.referenceLabel, view.referenceWeight === null ? null : weightText(view.referenceWeight, "kg"))}
             </p>
-          </>
+            <div className="grid grid-cols-2 gap-2.5">
+              {[true, false].map((same) => (
+                <Button
+                  key={String(same)}
+                  variant="secondary"
+                  fullWidth
+                  aria-pressed={view.usualRatio === same}
+                  data-testid={same ? "machine-same-yes" : "machine-same-no"}
+                  style={view.usualRatio === same ? { borderColor: "var(--gg-a1)", color: "var(--gg-a2)" } : undefined}
+                  onClick={() => view.usualRatio !== same && setMachine({ gymMachineId: view.gymMachineId, usualRatio: same })}
+                >
+                  {same ? "Tak" : "Nie"}
+                </Button>
+              ))}
+            </div>
+            <p data-testid="machine-same-hint" className="m-0 text-[13px]" style={{ color: "var(--gg-text-sub)" }}>
+              {view.usualRatio ? "Wyniki z obu maszyn pokazujemy razem." : "Wyniki z tej maszyny pokazujemy osobno."}
+            </p>
+          </div>
         )}
         <AddMachine
-          gymId={view.gymId}
+          view={view}
+          exercise={exercise}
           testIdPrefix="machine"
           onAdded={(id) => {
             setMachine({ gymMachineId: id, usualRatio: false });
-            close();
+            onClose();
           }}
         />
       </div>

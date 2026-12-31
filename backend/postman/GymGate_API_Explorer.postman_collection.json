@@ -592,6 +592,89 @@
           }
         },
         {
+          "name": "PUT /gym-machines/{{gymMachineId}}/photo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}",
+                "photo"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"image\": \"/9j/4AAQSkZJRg==\",\n  \"thumb\": \"/9j/4AAQSkZJRg==\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET /gym-machines/{{gymMachineId}}/photo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}",
+                "photo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /gym-machines/{{gymMachineId}}/photo",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/gym-machines/{{gymMachineId}}/photo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "gym-machines",
+                "{{gymMachineId}}",
+                "photo"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "DELETE /gym-machines/{{gymMachineId}}",
           "request": {
             "method": "DELETE",

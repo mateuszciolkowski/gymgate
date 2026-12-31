@@ -23,6 +23,7 @@ import { useSetMotion } from "./useSetMotion";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "@/utils/machineSetups";
+import { machineChip } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -305,8 +306,7 @@ export const WorkoutItemCard = memo(
           onDelete={() => onDeleteExercise(item.id)}
           skips={skips}
           onOpenHistory={canEdit && (allStats || bestTime) ? () => setIsHistoryOpen(true) : undefined}
-          // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
-          machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+          machineChip={machineChip(machine)}
           onOpenMachine={machine && canEdit ? () => setIsMachineOpen(true) : undefined}
           machineLabel={machine?.label}
           hasNote={!!displayedNotes}
@@ -453,12 +453,13 @@ export const WorkoutItemCard = memo(
             {machine.hint && canEdit && (
               <MachineDialog itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine && !askChain} onDecide={decide} unit={unit} />
             )}
-            <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} />
+            <MachineSheet isOpen={isMachineOpen} onClose={() => setIsMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
             <WeightJumpSheet
               isOpen={isJumpOpen}
               onClose={() => setIsJumpOpen(false)}
               itemId={item.id}
               view={machine}
+              exercise={item.exercise}
               currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
               onPounds={poundSet ? () => {
                 changeUnit("lb");

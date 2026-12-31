@@ -171,6 +171,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 162 | [A Record on a Machine Is Judged Per Machine and Through a Settled Ratio](162-record-per-machine-through-settled-ratio.md) |
 | 163 | [Chains Have One Spelling, and a Machine of One Branch Is Offered at the Others](163-chains-one-spelling-and-shared-machines.md) |
 | 164 | [An Admin Puts a Gym on the Map With a Pin and a Link](164-gym-on-the-map-with-pin-and-link.md) |
+| 165 | ["Moje maszyny": Each Machine Has a Name, a Photo and Its Exercises](165-my-machines.md) (partly supersedes 105, 146) |
 
 Next free number: 133
 
@@ -352,5 +353,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 162 | [Rekord na maszynie liczy się osobno dla maszyny i przez ustalony przelicznik](162-record-per-machine-through-settled-ratio.md) |
 | 163 | [Sieci mają jedną pisownię, a maszyna z jednego oddziału jest proponowana w innych](163-chains-one-spelling-and-shared-machines.md) |
 | 164 | [Administrator stawia siłownię na mapie pinezką i dodaje link](164-gym-on-the-map-with-pin-and-link.md) |
+| 165 | [„Moje maszyny”: każda maszyna ma nazwę, zdjęcie i swoje ćwiczenia](165-my-machines.md) (częściowo zastępuje 105, 146) |
 
 Następny wolny numer: 133

@@ -214,8 +214,9 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   leaves them as they are. Deleting the machine leaves the item without a machine.
 - A new item of a machine-type exercise (MACHINE, PLATE_LOADED, CABLE) starts on the machine,
   and with the `usualRatio`, of the newest item of that exercise at the workout's gym (a workout
-  without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". In
-  the workout the user changes it with the chip or "⋯" → "Zmień maszynę"; after a set far off the
+  without a gym counts as the default gym), on every create path: adding, the plan, "Zamień". Never
+  done at this gym, it starts on the shared machine (a cable station) another exercise of the workout is on (ADR 165). In
+  the workout the user changes it with "⋯" → "Wybierz maszynę"; after a set far off the
   last session on that machine the client asks once per item "To inna maszyna?".
 - The exercise card in a running workout shows the choice before the next set (ADR 101):
   "Powtórz" (the previous set, before the first one the last workout) and "Spróbuj" with how much
@@ -225,7 +226,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   `progressTip.json`). One plain line under "Seria 2 z 3" gives the last session before the first
   set and how many more after a set done as suggested. For a machine item with a weight hint the
   client asks once per item, right after the exercise is added, "Inna maszyna niż ostatnio"
-  (convert / "jak zwykle" / choose myself); the answer stays on the device and no server field
+  ("Czy 25 kg jest tu tak samo ciężkie jak na maszynie …?": yes / no, convert / no, own weight); the answer stays on the device and no server field
   changes.
 - An exercise measured in time (ADR 128) has "Licz czas" and the quiet "Wpisz czas" there instead. "Licz czas" opens
   the target: the time of the same set of the last workout, 0:30 the first time, changed by 5 seconds or typed (0:05 to
@@ -487,8 +488,9 @@ brakujący 404.
   zostawia je bez zmian. Usunięcie maszyny zostawia pozycję bez maszyny.
 - Nowa pozycja ćwiczenia maszynowego (MACHINE, PLATE_LOADED, CABLE) zaczyna na maszynie, razem
   z `usualRatio`, najnowszej pozycji tego ćwiczenia na siłowni treningu (trening bez siłowni
-  liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Na
-  treningu użytkownik zmienia ją chipem albo „⋯” → „Zmień maszynę”; po serii mocno innej niż
+  liczy się jako domyślna siłownia), na każdej ścieżce tworzenia: dodanie, plan, „Zamień”. Nierobione
+  na tej siłowni zaczyna na wspólnej maszynie (bramie), na której jest inne ćwiczenie treningu (ADR 165). Na
+  treningu użytkownik zmienia ją przez „⋯” → „Wybierz maszynę”; po serii mocno innej niż
   ostatnia sesja na tej maszynie klient pyta raz na pozycję „To inna maszyna?”.
 - Karta ćwiczenia w trwającym treningu pokazuje wybór przed następną serią (ADR 101):
   „Powtórz” (poprzednia seria, a przed pierwszą ostatni trening) i „Spróbuj” z dopiskiem, o ile
@@ -498,7 +500,7 @@ brakujący 404.
   i `progressTip.json`). Jedna zwykła linijka pod „Seria 2 z 3” podaje ostatni trening przed pierwszą
   serią, a po serii zrobionej jak w propozycji, ile jeszcze razy. Przy pozycji maszynowej z
   podpowiedzią ciężaru klient pyta raz na pozycję, zaraz po dodaniu ćwiczenia, „Inna maszyna niż
-  ostatnio” (przelicz / „jak zwykle” / dobiorę sam); odpowiedź zostaje na urządzeniu, żadne pole
+  ostatnio” („Czy 25 kg jest tu tak samo ciężkie jak na maszynie …?”: tak / nie, przelicz / nie, własny ciężar); odpowiedź zostaje na urządzeniu, żadne pole
   na serwerze się nie zmienia.
 - Ćwiczenie mierzone czasem (ADR 128) ma w tym miejscu „Licz czas” i spokojniejsze „Wpisz czas”. „Licz czas”
   otwiera cel: czas tej samej serii z ostatniego treningu, a za pierwszym razem 0:30, zmieniany o 5 sekund albo wpisany

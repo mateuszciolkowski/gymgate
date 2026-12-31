@@ -1,18 +1,15 @@
 import { Button, Modal } from "@/components/ui";
 import type { MachineDecision } from "@/utils/readySet";
 import { useSetItemMachine } from "./machineContext";
-import type { ChainMachine, ItemMachineView } from "@/utils/machineSetups";
+import { sameWeightQuestion, type ChainMachine, type ItemMachineView } from "@/utils/machineSetups";
 import { settableWeight, weightText, type WeightUnit } from "@/utils/weightUnit";
 import { loadWeightStep } from "@/utils/progressionStore";
 
-/** One full-width button with a small second line, like the machine entry of the "⋯" menu. */
-function Choice({ label, sub, primary = false, testId, onClick }: { label: string; sub?: string; primary?: boolean; testId: string; onClick: () => void }) {
+/** One full-width answer. */
+function Choice({ label, primary = false, testId, onClick }: { label: string; primary?: boolean; testId: string; onClick: () => void }) {
   return (
     <Button variant={primary ? "primary" : "secondary"} size="lg" fullWidth data-testid={testId} onClick={onClick}>
-      <span className="flex flex-col items-center leading-tight">
-        <span>{label}</span>
-        {sub && <span className="text-[12px] font-medium opacity-70">{sub}</span>}
-      </span>
+      {label}
     </Button>
   );
 }
@@ -39,14 +36,13 @@ export function MachineDialog({
   const { hint, referenceWeight, referenceLabel, canUsual } = view;
   const here = (kg: number) => weightText(settableWeight(String(kg), unit, loadWeightStep()), unit);
   const known = referenceWeight !== null && referenceLabel !== "";
-  const text = known
-    ? `Ostatnio: ${referenceLabel}, ${weightText(referenceWeight, "kg")}. Ta maszyna może mieć inne przełożenie.`
-    : "Ta maszyna może mieć inne przełożenie niż zwykle.";
+  const text = canUsual ? sameWeightQuestion(referenceLabel, known ? weightText(referenceWeight, "kg") : null) : "Na tej maszynie ten sam ciężar może być lżejszy albo cięższy.";
+  const no = canUsual ? "Nie, przelicz na" : "Przelicz na";
   const convert =
     hint.kind === "sure"
-      ? { label: `Przelicz: ok. ${here(hint.weight)}`, sub: known ? `tyle co ${weightText(referenceWeight, "kg")} (${referenceLabel})` : undefined }
+      ? `${no} ok. ${here(hint.weight)}`
       : hint.kind === "rough"
-        ? { label: `Przelicz: ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`, sub: undefined }
+        ? `${no} ok. ${here(hint.min).replace(` ${unit}`, "")}-${here(hint.max)}`
         : null;
   const usual = () => {
     setMachine({ gymMachineId: view.gymMachineId, usualRatio: true });
@@ -56,17 +52,16 @@ export function MachineDialog({
     <Modal isOpen={isOpen} onClose={() => onDecide("self")} title="Inna maszyna niż ostatnio" maxWidth="sm">
       <p className="m-0 mb-3 text-[14px]" style={{ color: "var(--gg-text-sub)" }}>{text}</p>
       <div className="flex flex-col gap-2.5">
-        {convert && <Choice primary label={convert.label} sub={convert.sub} testId={`workout-item-machine-convert-${itemId}`} onClick={() => onDecide("convert")} />}
+        {convert && <Choice primary label={convert} testId={`workout-item-machine-convert-${itemId}`} onClick={() => onDecide("convert")} />}
         {canUsual && (
           <Choice
             primary={!convert}
-            label="Przełożenie jak zwykle"
-            sub={known ? `zostaw ${here(referenceWeight)}` : undefined}
+            label="Tak, tak samo"
             testId={`workout-item-machine-usual-${itemId}`}
             onClick={usual}
           />
         )}
-        <Choice label="Wpiszę inny ciężar" testId={`workout-item-machine-self-${itemId}`} onClick={() => onDecide("self")} />
+        <Choice label={canUsual ? "Nie, wpiszę inny ciężar" : "Wpiszę inny ciężar"} testId={`workout-item-machine-self-${itemId}`} onClick={() => onDecide("self")} />
       </div>
     </Modal>
   );

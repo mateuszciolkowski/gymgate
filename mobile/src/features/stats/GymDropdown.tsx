@@ -24,6 +24,7 @@ export function GymDropdown({
   open,
   onToggle,
   testID = "gym-filter",
+  wide = false,
 }: {
   gyms: string[];
   names: Record<string, string>;
@@ -31,6 +32,8 @@ export function GymDropdown({
   open: boolean;
   onToggle: () => void;
   testID?: string;
+  /** In a row of its own: room for the whole name. */
+  wide?: boolean;
 }) {
   const { theme } = useTheme();
   const c = theme.colors;
@@ -49,7 +52,7 @@ export function GymDropdown({
       accessibilityLabel={`Siłownia: ${current.label}`}
       accessibilityState={{ expanded: open }}
       onPress={onToggle}
-      style={[styles.trigger, look]}
+      style={[styles.trigger, look, wide && styles.wide]}
     >
       <Text numberOfLines={1} style={[styles.triggerText, { color }]}>
         {current.key === null ? "Wszystkie" : current.label}
@@ -99,6 +102,7 @@ export function GymDropdownList({
 
 const styles = StyleSheet.create({
   trigger: { flexShrink: 0, maxWidth: 96, flexDirection: "row", alignItems: "center", gap: 4, paddingLeft: 8, paddingRight: 6 },
+  wide: { maxWidth: "100%", minHeight: 32, paddingHorizontal: 12 },
   triggerText: { flexShrink: 1, fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18 },
   list: { alignSelf: "flex-end", marginBottom: 12, marginTop: -8, borderWidth: 1, borderRadius: 10, padding: 4, minWidth: 200 },
   option: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: 8 },

@@ -1,0 +1,1014 @@
+{
+  "_doc": [
+    "\"Moje maszyny\" (ADR 165): frontend/src/utils/myMachines.ts, mobile/src/domain/myMachines.ts.",
+    "stations: the equipment of every built-in machine exercise; \"ex\" = a machine of its own (\"ex:<id>\")."
+  ],
+  "stations": [
+    {
+      "name": "Bayesian curl",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Dipy na maszynie",
+      "equipment": "MACHINE",
+      "station": "assisted"
+    },
+    {
+      "name": "Face pulls",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Hack przysiad",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Kickback na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Krzyżowanie linek wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Odwodzenie linki wyciągu jednorącz na tył barku",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Odwodzenie nogi na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Pallof press na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Peck deck (motylek)",
+      "equipment": "MACHINE",
+      "station": "butterfly"
+    },
+    {
+      "name": "Podciąganie na maszynie",
+      "equipment": "MACHINE",
+      "station": "assisted"
+    },
+    {
+      "name": "Prostowanie nóg na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Prostowanie ramienia na wyciągu jednorącz",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Prostowanie ramion na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Prostowanie ramion na wyciągu chwytem odwrotnym",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Prostowanie ramion na wyciągu z liną",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Przysiad bułgarski na maszynie Smitha",
+      "equipment": "PLATE_LOADED",
+      "station": "smith"
+    },
+    {
+      "name": "Przywodzenie nóg na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Rozpiętki na maszynie",
+      "equipment": "MACHINE",
+      "station": "butterfly"
+    },
+    {
+      "name": "Rozpiętki odwrotne na maszynie",
+      "equipment": "MACHINE",
+      "station": "butterfly"
+    },
+    {
+      "name": "Skręty tułowia na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Spięcia brzucha na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Spięcia brzucha na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Ściąganie drążka wyciągu górnego",
+      "equipment": "CABLE",
+      "station": "pulldown"
+    },
+    {
+      "name": "Ściąganie drążka wyciągu wąskim chwytem",
+      "equipment": "CABLE",
+      "station": "pulldown"
+    },
+    {
+      "name": "Ściąganie na maszynie (lat pulldown)",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Uginanie na wyciągu dolnym",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Uginanie nóg leżąc",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Uginanie nóg siedząc",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Unoszenie bokiem na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Unoszenie bokiem na wyciągu",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Wiosłowanie na maszynie",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Wiosłowanie na wyciągu dolnym",
+      "equipment": "CABLE",
+      "station": "row"
+    },
+    {
+      "name": "Wiosłowanie T-bar z podparciem klatki",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Wspięcia na palce siedząc",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Wspięcia na palce stojąc",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Wyciskanie na maszynie skos w dół",
+      "equipment": "PLATE_LOADED",
+      "station": "ex"
+    },
+    {
+      "name": "Wyciskanie nad głowę na maszynie",
+      "equipment": "MACHINE",
+      "station": "ex"
+    },
+    {
+      "name": "Wyprosty ramion z linkami wyciągu dolnego nad głową",
+      "equipment": "CABLE",
+      "station": "cable"
+    },
+    {
+      "name": "Wypychanie łydek na suwnicy",
+      "equipment": "PLATE_LOADED",
+      "station": "legPress"
+    },
+    {
+      "name": "Wypychanie nóg na suwnicy",
+      "equipment": "PLATE_LOADED",
+      "station": "legPress"
+    },
+    {
+      "name": "Przysiad na maszynie Smitha",
+      "equipment": "PLATE_LOADED",
+      "station": "smith"
+    },
+    {
+      "name": "Przysiad ze sztangą",
+      "equipment": "FREE_WEIGHT",
+      "station": null
+    }
+  ],
+  "exercises": [
+    {
+      "id": "cross",
+      "name": "Krzyżowanie linek wyciągu",
+      "equipment": "CABLE"
+    },
+    {
+      "id": "face",
+      "name": "Face pulls",
+      "equipment": "CABLE"
+    },
+    {
+      "id": "side",
+      "name": "Unoszenie bokiem na wyciągu",
+      "equipment": "CABLE"
+    },
+    {
+      "id": "peck",
+      "name": "Peck deck (motylek)",
+      "equipment": "MACHINE"
+    },
+    {
+      "id": "curl",
+      "name": "Uginanie nóg siedząc",
+      "equipment": "MACHINE"
+    },
+    {
+      "id": "hack",
+      "name": "Hack przysiad",
+      "equipment": "PLATE_LOADED"
+    },
+    {
+      "id": "calf",
+      "name": "Wspięcia na palce siedząc",
+      "equipment": "PLATE_LOADED"
+    },
+    {
+      "id": "squat",
+      "name": "Przysiad ze sztangą",
+      "equipment": "FREE_WEIGHT"
+    }
+  ],
+  "cases": [
+    {
+      "name": "without names: cable exercises share one station, a machine is called like its exercise, free weights are left out",
+      "results": [
+        {
+          "exerciseId": "squat",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 100,
+            "reps": 10,
+            "date": "2026-12-20T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 100,
+            "reps": 10,
+            "date": "2026-12-20T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "cross",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "curl",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 45,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 45,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "face",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [],
+      "expected": [
+        {
+          "key": "o:a|cable",
+          "id": null,
+          "gym": "a",
+          "name": "Brama",
+          "named": false,
+          "ordinary": true,
+          "station": "cable",
+          "many": true,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "cross",
+              "name": "Krzyżowanie linek wyciągu",
+              "last": {
+                "weight": 25,
+                "reps": 10,
+                "date": "2026-12-19T10:00:00.000Z"
+              }
+            },
+            {
+              "id": "face",
+              "name": "Face pulls",
+              "last": {
+                "weight": 20,
+                "reps": 10,
+                "date": "2026-12-17T10:00:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "key": "o:a|ex:curl",
+          "id": null,
+          "gym": "a",
+          "name": "Uginanie nóg siedząc",
+          "named": true,
+          "ordinary": true,
+          "station": "ex:curl",
+          "many": false,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "curl",
+              "name": "Uginanie nóg siedząc",
+              "last": {
+                "weight": 45,
+                "reps": 10,
+                "date": "2026-12-18T10:00:00.000Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "a named ordinary station holds every exercise of the station, a second one only its own",
+      "results": [
+        {
+          "exerciseId": "cross",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "face",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "cross",
+          "gym": "a",
+          "setup": "m:wide",
+          "machineId": "wide",
+          "sessions": 1,
+          "last": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-16T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-16T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [
+        {
+          "id": "narrow",
+          "gymId": "a",
+          "name": "Brama wąska",
+          "ordinary": true,
+          "station": "cable",
+          "exerciseIds": [],
+          "thumb": "/9j/AA=="
+        },
+        {
+          "id": "wide",
+          "gymId": "a",
+          "name": "Brama szeroka",
+          "ordinary": false,
+          "station": "cable",
+          "exerciseIds": [],
+          "thumb": null
+        }
+      ],
+      "expected": [
+        {
+          "key": "m:narrow",
+          "id": "narrow",
+          "gym": "a",
+          "name": "Brama wąska",
+          "named": true,
+          "ordinary": true,
+          "station": "cable",
+          "many": true,
+          "thumb": "/9j/AA==",
+          "exercises": [
+            {
+              "id": "cross",
+              "name": "Krzyżowanie linek wyciągu",
+              "last": {
+                "weight": 25,
+                "reps": 10,
+                "date": "2026-12-19T10:00:00.000Z"
+              }
+            },
+            {
+              "id": "face",
+              "name": "Face pulls",
+              "last": {
+                "weight": 20,
+                "reps": 10,
+                "date": "2026-12-17T10:00:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "key": "m:wide",
+          "id": "wide",
+          "gym": "a",
+          "name": "Brama szeroka",
+          "named": true,
+          "ordinary": false,
+          "station": "cable",
+          "many": true,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "cross",
+              "name": "Krzyżowanie linek wyciągu",
+              "last": {
+                "weight": 20,
+                "reps": 10,
+                "date": "2026-12-16T10:00:00.000Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the user says a machine is for two exercises",
+      "results": [
+        {
+          "exerciseId": "hack",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 80,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 80,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "calf",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 40,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 40,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [
+        {
+          "id": "h",
+          "gymId": "a",
+          "name": "Hack",
+          "ordinary": true,
+          "station": "ex:hack",
+          "exerciseIds": [
+            "hack",
+            "calf"
+          ],
+          "thumb": null
+        }
+      ],
+      "expected": [
+        {
+          "key": "m:h",
+          "id": "h",
+          "gym": "a",
+          "name": "Hack",
+          "named": true,
+          "ordinary": true,
+          "station": "ex:hack",
+          "many": true,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "hack",
+              "name": "Hack przysiad",
+              "last": {
+                "weight": 80,
+                "reps": 10,
+                "date": "2026-12-19T10:00:00.000Z"
+              }
+            },
+            {
+              "id": "calf",
+              "name": "Wspięcia na palce siedząc",
+              "last": {
+                "weight": 40,
+                "reps": 10,
+                "date": "2026-12-18T10:00:00.000Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the user takes an exercise off the station: it is a machine without a name again",
+      "results": [
+        {
+          "exerciseId": "cross",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-19T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "face",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [
+        {
+          "id": "narrow",
+          "gymId": "a",
+          "name": "Brama wąska",
+          "ordinary": true,
+          "station": "cable",
+          "exerciseIds": [
+            "cross"
+          ],
+          "thumb": null
+        }
+      ],
+      "expected": [
+        {
+          "key": "o:a|cable",
+          "id": null,
+          "gym": "a",
+          "name": "Brama",
+          "named": false,
+          "ordinary": true,
+          "station": "cable",
+          "many": true,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "face",
+              "name": "Face pulls",
+              "last": {
+                "weight": 20,
+                "reps": 10,
+                "date": "2026-12-17T10:00:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "key": "m:narrow",
+          "id": "narrow",
+          "gym": "a",
+          "name": "Brama wąska",
+          "named": true,
+          "ordinary": true,
+          "station": "cable",
+          "many": false,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "cross",
+              "name": "Krzyżowanie linek wyciągu",
+              "last": {
+                "weight": 25,
+                "reps": 10,
+                "date": "2026-12-19T10:00:00.000Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "the gym of the newest result comes first; without a gym there is nothing to name",
+      "results": [
+        {
+          "exerciseId": "curl",
+          "gym": "b",
+          "setup": "g:b",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 40,
+            "reps": 10,
+            "date": "2026-12-21T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 40,
+            "reps": 10,
+            "date": "2026-12-21T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "curl",
+          "gym": "a",
+          "setup": "g:a",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 45,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 45,
+            "reps": 10,
+            "date": "2026-12-18T10:00:00.000Z"
+          }
+        },
+        {
+          "exerciseId": "face",
+          "gym": "none",
+          "setup": "g:none",
+          "machineId": null,
+          "sessions": 1,
+          "last": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 20,
+            "reps": 10,
+            "date": "2026-12-17T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [],
+      "expected": [
+        {
+          "key": "o:b|ex:curl",
+          "id": null,
+          "gym": "b",
+          "name": "Uginanie nóg siedząc",
+          "named": true,
+          "ordinary": true,
+          "station": "ex:curl",
+          "many": false,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "curl",
+              "name": "Uginanie nóg siedząc",
+              "last": {
+                "weight": 40,
+                "reps": 10,
+                "date": "2026-12-21T10:00:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "key": "o:a|ex:curl",
+          "id": null,
+          "gym": "a",
+          "name": "Uginanie nóg siedząc",
+          "named": true,
+          "ordinary": true,
+          "station": "ex:curl",
+          "many": false,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "curl",
+              "name": "Uginanie nóg siedząc",
+              "last": {
+                "weight": 45,
+                "reps": 10,
+                "date": "2026-12-18T10:00:00.000Z"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "an older named machine and one never used",
+      "results": [
+        {
+          "exerciseId": "cross",
+          "gym": "a",
+          "setup": "m:old",
+          "machineId": "old",
+          "sessions": 1,
+          "last": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-10T10:00:00.000Z"
+          },
+          "best": {
+            "weight": 25,
+            "reps": 10,
+            "date": "2026-12-10T10:00:00.000Z"
+          }
+        }
+      ],
+      "machines": [
+        {
+          "id": "old",
+          "gymId": "a",
+          "name": "Przy oknie",
+          "ordinary": false,
+          "station": null,
+          "exerciseIds": [],
+          "thumb": null
+        },
+        {
+          "id": "new",
+          "gymId": "a",
+          "name": "Nowa",
+          "ordinary": false,
+          "station": "ex:curl",
+          "exerciseIds": [
+            "curl"
+          ],
+          "thumb": null
+        }
+      ],
+      "expected": [
+        {
+          "key": "m:old",
+          "id": "old",
+          "gym": "a",
+          "name": "Przy oknie",
+          "named": true,
+          "ordinary": false,
+          "station": "cable",
+          "many": true,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "cross",
+              "name": "Krzyżowanie linek wyciągu",
+              "last": {
+                "weight": 25,
+                "reps": 10,
+                "date": "2026-12-10T10:00:00.000Z"
+              }
+            }
+          ]
+        },
+        {
+          "key": "m:new",
+          "id": "new",
+          "gym": "a",
+          "name": "Nowa",
+          "named": true,
+          "ordinary": false,
+          "station": "ex:curl",
+          "many": false,
+          "thumb": null,
+          "exercises": [
+            {
+              "id": "curl",
+              "name": "Uginanie nóg siedząc",
+              "last": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "machines": [
+    {
+      "id": "wide",
+      "gymId": "a",
+      "name": "Brama szeroka",
+      "ordinary": false,
+      "station": "cable",
+      "exerciseIds": [],
+      "thumb": null
+    },
+    {
+      "id": "leg",
+      "gymId": "a",
+      "name": "Do nóg",
+      "ordinary": false,
+      "station": "ex:curl",
+      "exerciseIds": [],
+      "thumb": null
+    },
+    {
+      "id": "old",
+      "gymId": "a",
+      "name": "Stara",
+      "ordinary": false,
+      "station": null,
+      "exerciseIds": [],
+      "thumb": null
+    }
+  ],
+  "ofWorkout": [
+    {
+      "name": "the next cable exercise starts on the same station",
+      "items": [
+        {
+          "gymMachineId": "leg",
+          "orderInWorkout": 2
+        },
+        {
+          "gymMachineId": "wide",
+          "orderInWorkout": 1
+        }
+      ],
+      "exercise": "face",
+      "expected": "wide"
+    },
+    {
+      "name": "a machine exercise does not",
+      "items": [
+        {
+          "gymMachineId": "wide",
+          "orderInWorkout": 1
+        }
+      ],
+      "exercise": "peck",
+      "expected": null
+    },
+    {
+      "name": "a row that does not say what it is for is not guessed",
+      "items": [
+        {
+          "gymMachineId": "old",
+          "orderInWorkout": 1
+        }
+      ],
+      "exercise": "face",
+      "expected": null
+    }
+  ],
+  "pick": [
+    {
+      "name": "a cable station",
+      "machine": {
+        "station": "cable",
+        "exercises": [
+          {
+            "id": "side",
+            "name": "",
+            "last": null
+          }
+        ]
+      },
+      "expected": [
+        "side",
+        "face",
+        "cross",
+        "hack",
+        "peck",
+        "curl",
+        "calf"
+      ]
+    },
+    {
+      "name": "a machine of one exercise",
+      "machine": {
+        "station": "ex:hack",
+        "exercises": [
+          {
+            "id": "hack",
+            "name": "",
+            "last": null
+          }
+        ]
+      },
+      "expected": [
+        "hack",
+        "face",
+        "cross",
+        "peck",
+        "curl",
+        "side",
+        "calf"
+      ]
+    }
+  ]
+}

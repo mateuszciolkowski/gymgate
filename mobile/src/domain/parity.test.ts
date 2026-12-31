@@ -69,6 +69,7 @@ import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengt
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
 import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
+import { exercisesToPick, machineOfWorkout, myMachines, stationOf } from "./myMachines";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
@@ -1052,5 +1053,19 @@ describe("machineSetups (#304)", () => {
     for (const c of f.statsForDefaults) {
       expect([c.name, statsForDefaults(c.stats, c.previousSets, c.view ? ({ hint: c.view } as never) : undefined) ?? null]).toEqual([c.name, c.expected]);
     }
+  });
+});
+
+describe("myMachines (ADR 165)", () => {
+  const f = fixture("myMachines");
+  it("the equipment of every built-in machine exercise", () => {
+    for (const s of f.stations) expect([s.name, stationOf({ id: "x", ...s })?.replace(/^ex:.*/, "ex") ?? null]).toEqual([s.name, s.station]);
+  });
+  it("machines per gym, for many exercises or for one", () => {
+    for (const c of f.cases) expect([c.name, myMachines({ ...c, exercises: f.exercises })]).toEqual([c.name, c.expected]);
+  });
+  it("the machine a first item starts on, and what a machine can be used for", () => {
+    for (const c of f.ofWorkout) expect([c.name, machineOfWorkout(c.items, f.machines, f.exercises.find((e: { id: string }) => e.id === c.exercise))]).toEqual([c.name, c.expected]);
+    for (const c of f.pick) expect([c.name, exercisesToPick(c.machine, f.exercises).map((e) => (e as { id: string }).id)]).toEqual([c.name, c.expected]);
   });
 });

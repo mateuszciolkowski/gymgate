@@ -320,6 +320,8 @@ export function lastSetupFor(
   machineGym: Record<string, string>,
   home: string | null,
   isBranch: (gymId: string) => boolean = () => false,
+  /** The machine when the exercise was never done here (`machineOfWorkout`). */
+  first: string | null = null,
 ): { gymMachineId: string | null; usualRatio: boolean } {
   const newestFirst = workouts.filter((w) => w.id !== excludeWorkoutId).sort((a, b) => time(b.workoutDate) - time(a.workoutDate));
   for (const w of newestFirst) {
@@ -331,5 +333,5 @@ export function lastSetupFor(
       if (gym === gymKey || (at === gymKey && machine && isBranch(gym!))) return { gymMachineId: machine, usualRatio: i.usualRatio === true };
     }
   }
-  return { gymMachineId: null, usualRatio: false };
+  return { gymMachineId: first, usualRatio: false };
 }

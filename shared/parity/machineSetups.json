@@ -366,20 +366,26 @@
           {
             "key": "g:gHome",
             "gymMachineId": null,
-            "label": "Standardowa · Dom",
-            "name": null
+            "label": "Brama · Dom",
+            "name": null,
+            "rowId": null,
+            "thumb": null
           },
           {
             "key": "m:mA",
             "gymMachineId": "mA",
             "label": "Brama wąska · Dom",
-            "name": "Brama wąska"
+            "name": "Brama wąska",
+            "rowId": "mA",
+            "thumb": null
           },
           {
             "key": "m:mB",
             "gymMachineId": "mB",
             "label": "Brama szeroka · Dom",
-            "name": "Brama szeroka"
+            "name": "Brama szeroka",
+            "rowId": "mB",
+            "thumb": null
           }
         ],
         "gymId": "gHome",
@@ -396,26 +402,32 @@
         "setup": "g:gHome",
         "gymMachineId": null,
         "usualRatio": false,
-        "label": "Standardowa · Dom",
+        "label": "Brama · Dom",
         "showChip": true,
         "choices": [
           {
             "key": "g:gHome",
             "gymMachineId": null,
-            "label": "Standardowa · Dom",
-            "name": null
+            "label": "Brama · Dom",
+            "name": null,
+            "rowId": null,
+            "thumb": null
           },
           {
             "key": "m:mA",
             "gymMachineId": "mA",
             "label": "Brama wąska · Dom",
-            "name": "Brama wąska"
+            "name": "Brama wąska",
+            "rowId": "mA",
+            "thumb": null
           },
           {
             "key": "m:mB",
             "gymMachineId": "mB",
             "label": "Brama szeroka · Dom",
-            "name": "Brama szeroka"
+            "name": "Brama szeroka",
+            "rowId": "mB",
+            "thumb": null
           }
         ],
         "gymId": "gHome",
@@ -440,20 +452,26 @@
           {
             "key": "g:gHome",
             "gymMachineId": null,
-            "label": "Standardowa · Dom",
-            "name": null
+            "label": "Brama · Dom",
+            "name": null,
+            "rowId": null,
+            "thumb": null
           },
           {
             "key": "m:mA",
             "gymMachineId": "mA",
             "label": "Brama wąska · Dom",
-            "name": "Brama wąska"
+            "name": "Brama wąska",
+            "rowId": "mA",
+            "thumb": null
           },
           {
             "key": "m:mB",
             "gymMachineId": "mB",
             "label": "Brama szeroka · Dom",
-            "name": "Brama szeroka"
+            "name": "Brama szeroka",
+            "rowId": "mB",
+            "thumb": null
           }
         ],
         "gymId": "gHome",

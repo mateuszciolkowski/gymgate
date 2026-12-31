@@ -31,7 +31,7 @@ describe("sync engine", () => {
     const states: string[] = [];
     engine.subscribe(() => states.push(engine.getState().status));
     await engine.syncNow();
-    expect(api.calls.map((c) => c.method + " " + c.path)).toEqual(["post /api/sync/push", "get /api/sync/pull"]);
+    expect(api.calls.map((c) => c.method + " " + c.path)).toEqual(["post /api/sync/push", "get /api/sync/pull?ordinaryMachines=1"]);
     expect(engine.getState()).toMatchObject({ status: "idle", pending: 0, lastSuccessAt: now(), lastError: null });
     expect(states[0]).toBe("syncing");
   });
@@ -235,6 +235,6 @@ describe("sync engine", () => {
     api.calls.length = 0;
     createWorkout(ctx);
     await engine.resync();
-    expect(api.calls.map((c) => c.path)).toEqual(["/api/sync/push", "/api/sync/pull"]);
+    expect(api.calls.map((c) => c.path)).toEqual(["/api/sync/push", "/api/sync/pull?ordinaryMachines=1"]);
   });
 });

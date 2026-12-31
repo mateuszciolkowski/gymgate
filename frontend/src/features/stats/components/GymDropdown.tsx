@@ -13,12 +13,15 @@ export function GymDropdown({
   selected,
   onSelect,
   testId = "gym-filter",
+  wide = false,
 }: {
   gyms: string[];
   names: Record<string, string>;
   selected: string | null;
   onSelect: (gym: string | null) => void;
   testId?: string;
+  /** In a row of its own: room for the whole name. */
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
@@ -42,7 +45,7 @@ export function GymDropdown({
   return (
     <div
       ref={root}
-      className="gg-tabs relative shrink-0 max-w-[96px]"
+      className={`gg-tabs relative shrink-0 ${wide ? "max-w-full" : "max-w-[96px]"}`}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           e.stopPropagation();

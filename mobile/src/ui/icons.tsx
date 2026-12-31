@@ -266,6 +266,8 @@ const defs = {
     round: true,
     nodes: [rect(3, 4, 18, 18, 2), line(16, 2, 16, 6), line(8, 2, 8, 6), line(3, 10, 21, 10)],
   },
+  /** A machine without a photo yet (ADR 165, PWA MachineThumb). */
+  camera: { size: 22, stroke: 1.8, round: true, nodes: [["path", { d: "M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z" }]] },
   /** Pencil-on-square of the workout screens (the `edit` glyph above is the heroicons one of the exercise list). */
   pencil: {
     size: 15,

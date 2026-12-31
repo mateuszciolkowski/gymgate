@@ -466,7 +466,7 @@ describe("GET /api/sync/pull", () => {
 
       const first = (await pullPage(user)) as Page & { upserts: { gymMachines: Row[] } };
       expect(first.upserts.gymMachines).toEqual([
-        { id: mine.body.data.id, gymId, name: "Brama wąska", createdAt: expect.any(String), updatedAt: expect.any(String) },
+        { id: mine.body.data.id, gymId, name: "Brama wąska", ordinary: false, station: null, exerciseIds: [], thumb: null, createdAt: expect.any(String), updatedAt: expect.any(String) },
       ]);
       expect(first.upserts.workoutItems).toEqual([expect.objectContaining({ id: item.body.data.id, gymMachineId: mine.body.data.id, usualRatio: true })]);
 

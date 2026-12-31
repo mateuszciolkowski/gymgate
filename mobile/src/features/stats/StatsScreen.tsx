@@ -190,14 +190,21 @@ export function StatsScreen() {
         </View>
       </>}
 
-      {/* "Ciężary na siłowniach" (#335): a quiet row under the list since #401 (PWA StatsScreen). */}
+      {/* "Moje maszyny" (ADR 165) and "Ciężary na siłowniach" (#335): quiet rows under the list since #401 (PWA StatsScreen). */}
+      <Pressable accessibilityRole="button" testID="open-my-machines" hitSlop={HIT_SLOP_Y} onPress={() => router.push("/my-machines")} style={styles.gymWeights}>
+        <View style={styles.gymWeightsText}>
+          <Text style={[styles.gymWeightsTitle, { color: c.textSub }]}>Moje maszyny</Text>
+          <Text style={[styles.gymWeightsHint, { color: c.textMuted }]}>Nazwy, zdjęcia i wyniki na każdej maszynie</Text>
+        </View>
+        <Icon name="chevronRight" size={14} strokeWidth={2} color={c.textMuted} />
+      </Pressable>
       <Pressable
         accessibilityRole="button"
         {...tourTarget("weights")}
         testID="open-gym-weights"
         hitSlop={HIT_SLOP_Y}
         onPress={() => router.push("/gym-weights")}
-        style={styles.gymWeights}
+        style={[styles.gymWeights, styles.nextRow]}
       >
         <View style={styles.gymWeightsText}>
           <Text style={[styles.gymWeightsTitle, { color: c.textSub }]}>Ciężary na siłowniach</Text>
@@ -284,6 +291,7 @@ title: { fontFamily: pwaBarlow[800], fontSize: 30, lineHeight: 34, letterSpacing
     justifyContent: "center",
   },
   gymWeights: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 24, paddingHorizontal: 4, paddingVertical: 8, minHeight: 44 },
+  nextRow: { marginTop: 8 },
   gymWeightsText: { flex: 1, minWidth: 0 },
   gymWeightsTitle: { fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 19 },
   gymWeightsHint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },

@@ -30,6 +30,7 @@ import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
+import { machineChip } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -347,8 +348,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onDelete={() => onDeleteItem(item.id)}
         skips={skips}
         onOpenHistory={canEdit && (stats || bestTime) ? () => setHistoryOpen(true) : undefined}
-        // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
-        machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+        machineChip={machineChip(machine)}
         onOpenMachine={machine && canEdit ? () => setMachineOpen(true) : undefined}
         machineLabel={machine?.label}
         hasNote={!!item.notes}
@@ -496,12 +496,13 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       {machine ? (
         <>
           {machine.hint && canEdit ? <MachineDialog number={number} itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine && !askChain} onDecide={decide} unit={unit} /> : null}
-          <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} />
+          <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
           <WeightJumpSheet
             isOpen={jumpOpen}
             onClose={() => setJumpOpen(false)}
             itemId={item.id}
             view={machine}
+            exercise={item.exercise}
             currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
             onPounds={
               poundSet

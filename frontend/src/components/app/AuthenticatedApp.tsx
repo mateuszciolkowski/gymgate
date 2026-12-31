@@ -32,6 +32,7 @@ import {
 } from "@/features/exercises";
 import { visibleTo } from "@/features/exercises/musclePick";
 import { ArticleScreen, KnowledgeScreen } from "@/features/knowledge";
+import { MyMachinesScreen } from "@/features/machines";
 import { StatsScreen, StatsExerciseDetailScreen, GymWeightsScreen } from "@/features/stats";
 import { PlansScreen, PlanEditScreen, PlanFormScreen, PlanWorkspace, appendExercise, copyBuiltInPlan, startWorkoutFromPlan, type PlanDraft } from "@/features/plans";
 import { AdminPanel } from "@/features/admin";
@@ -246,6 +247,7 @@ export function AuthenticatedApp({
         setSelectedStatsExerciseId(null);
         return setScreen(exerciseDetailOrigin);
       case "gym-weights":
+      case "my-machines":
         return setScreen("stats");
       case "knowledge":
         return setScreen(activeTab);
@@ -274,6 +276,7 @@ export function AuthenticatedApp({
       case "workout-detail":
       case "stats-exercise-detail":
       case "gym-weights":
+      case "my-machines":
       case "knowledge":
       case "account":
       case "training-settings":
@@ -619,6 +622,10 @@ export function AuthenticatedApp({
       );
     }
 
+    if (screen === "my-machines") {
+      return <MyMachinesScreen onBack={goBack} />;
+    }
+
     if (screen === "gym-weights") {
       return <GymWeightsScreen onBack={goBack} onOpenExercise={(id) => openExercise(id, "stats")} />;
     }
@@ -783,6 +790,7 @@ export function AuthenticatedApp({
               onNewWorkout={handleAddWorkoutClick}
               onOpenExerciseDetails={(exerciseId) => openExercise(exerciseId, "stats")}
               onOpenGymWeights={() => setScreen("gym-weights")}
+              onOpenMyMachines={() => setScreen("my-machines")}
             />
           </>
         );
