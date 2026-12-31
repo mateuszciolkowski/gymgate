@@ -1,20 +1,23 @@
 import { useIsFocused } from "expo-router";
 import { FlashList } from "@shopify/flash-list";
 import { useCallback, useMemo, useState, type ReactNode } from "react";
-import { Keyboard, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { listWorkouts, loadCompletedForStats, type ExerciseRow } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { doneExercises, filterExercises, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/domain/exerciseFilter";
+import { exercisesWord } from "@/domain/formatters";
 import { allExerciseStats, type ExerciseStatsResult } from "@/domain/stats";
 import { shownTimes, timedStats } from "@/domain/timedSets";
-import { similarExercises } from "@/domain/muscles";
+import { musclesOfPart, similarExercises } from "@/domain/muscles";
 import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, SearchField, tourTarget, useBarClearance } from "@/ui";
-import { Card, ExerciseLine, Pill } from "./ExerciseCard";
-import { MusclePickerModal, muscleFilterLabel } from "./MusclePickerModal";
+import { Button, Icon, SearchField, tourTarget, useBarClearance } from "@/ui";
+import { HIT_SLOP_Y } from "@/ui/touch";
+import { Card, ExerciseLine } from "./ExerciseCard";
+import { ExerciseFilterModal } from "./ExerciseFilterModal";
+import { partFilters } from "./MusclePickerModal";
 
 interface Props {
   mode: "select" | "manage";
@@ -112,41 +115,76 @@ export function ExerciseList({
     [onSelect],
   );
 
+  const chips = [
+    ...partFilters(picked).map(({ part, label }) => ({ key: part, label, clear: () => setPicked(picked.filter((m) => !musclesOfPart(part).includes(m))) })),
+    ...(onlyDone ? [{ key: "done", label: "Wykonywane", clear: () => setOnlyDone(false) }] : []),
+    ...(onlyMine ? [{ key: "mine", label: "Moje własne", clear: () => setOnlyMine(false) }] : []),
+  ];
+  const clearFilters = () => {
+    setOnlyDone(false);
+    setOnlyMine(false);
+    setPicked([]);
+  };
+
   const top = (
     <View>
       {header}
       <View style={[styles.section, { borderBottomColor: c.border }]}>
-        <View {...(mode === "manage" && tourTarget("search"))}>
-          <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia…" />
+        <View style={styles.searchRow}>
+          <View style={styles.search} {...(mode === "manage" && tourTarget("search"))}>
+            <SearchField testID={mode === "select" ? "picker-search" : "exercise-search"} value={query} onChange={setQuery} placeholder="Szukaj ćwiczenia…" />
+          </View>
+          <View {...(mode === "manage" && tourTarget("parts"))}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={chips.length > 0 ? `Filtruj, ustawione: ${chips.length}` : "Filtruj"}
+              testID="exercise-filters"
+              onPress={() => {
+                Keyboard.dismiss();
+                setMusclesOpen(true);
+              }}
+              style={[styles.toggle, { backgroundColor: c.surface2, borderColor: chips.length > 0 ? c.a1 : c.borderMed }]}
+            >
+              <Icon name="sortLines" size={21} strokeWidth={2.2} color={chips.length > 0 ? c.a2 : c.textSub} />
+              {chips.length > 0 ? (
+                <View style={[styles.badge, { backgroundColor: c.a1 }]}>
+                  <Text allowFontScaling={false} style={[styles.badgeText, { color: c.onAccent }]}>{chips.length}</Text>
+                </View>
+              ) : null}
+            </Pressable>
+          </View>
         </View>
-      </View>
-      <View
-        style={[styles.section, styles.pills, { borderBottomColor: c.border, paddingVertical: 10 }]}
-      >
-        <View {...(mode === "manage" && tourTarget("parts"))}>
-          <Pill
-            testID="exercise-group"
-            label={muscleFilterLabel(picked)}
-            active={picked.length > 0}
-            icon
-            onPress={() => {
-              Keyboard.dismiss();
-              setMusclesOpen(true);
-            }}
-          />
-        </View>
-        {mode === "manage" ? (
-          <Pill testID="exercise-filter-mine" label="Moje własne" active={onlyMine} onPress={() => setOnlyMine((v) => !v)} />
+        {chips.length > 0 ? (
+          <View style={styles.chips}>
+            {chips.map((chip) => (
+              <Pressable
+                key={chip.key}
+                hitSlop={HIT_SLOP_Y}
+                accessibilityRole="button"
+                accessibilityLabel={`Usuń filtr: ${chip.label}`}
+                testID={`exercise-chip-${chip.key}`}
+                onPress={chip.clear}
+                style={[styles.chip, { backgroundColor: c.surface, borderColor: c.a1 }]}
+              >
+                <Text numberOfLines={1} style={[styles.chipText, { color: c.a2 }]}>{chip.label}</Text>
+                <Icon name="close" size={13} strokeWidth={2.5} color={c.a2} />
+              </Pressable>
+            ))}
+          </View>
         ) : null}
-        {foreign ? null : <Pill testID="exercise-filter-done" label="Wykonywane" active={onlyDone} onPress={() => setOnlyDone((v) => !v)} />}
       </View>
-      <MusclePickerModal
+      <ExerciseFilterModal
         isOpen={musclesOpen}
-        title="Partia"
-        picked={picked}
-        testID="exercise-group"
-        onChange={setPicked}
         onClose={() => setMusclesOpen(false)}
+        picked={picked}
+        onChange={setPicked}
+        toggles={foreign ? [] : [
+          { label: "Wykonywane", testID: "exercise-filter-done", on: onlyDone, onToggle: () => setOnlyDone((v) => !v) },
+          ...(mode === "manage" ? [{ label: "Moje własne", testID: "exercise-filter-mine", on: onlyMine, onToggle: () => setOnlyMine((v) => !v) }] : []),
+        ]}
+        canClear={chips.length > 0}
+        onClear={clearFilters}
+        doneLabel={`Pokaż ${list.length} ${exercisesWord(list.length)}`}
       />
       <View style={{ height: 16 }} />
     </View>
@@ -179,9 +217,7 @@ export function ExerciseList({
               testID="exercises-show-all"
               style={styles.showAll}
               onPress={() => {
-                setOnlyDone(false);
-                setOnlyMine(false);
-                setPicked([]);
+                clearFilters();
                 setQuery("");
               }}
             >
@@ -210,7 +246,14 @@ export function ExerciseList({
 
 const styles = StyleSheet.create({
   section: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 12, borderBottomWidth: 1 },
-  pills: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  search: { flex: 1, minWidth: 0 },
+  toggle: { width: 48, height: 48, borderRadius: 12, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  badge: { position: "absolute", top: -6, right: -6, minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
+  badgeText: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 15 },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
+  chip: { minHeight: 36, maxWidth: "100%", paddingLeft: 12, paddingRight: 10, borderRadius: 8, borderWidth: 1, flexDirection: "row", alignItems: "center", gap: 6 },
+  chipText: { flexShrink: 1, fontFamily: fonts.dmSans[600], fontSize: 13, lineHeight: 18 },
   sectionLabel: { fontFamily: fonts.dmSans[700], fontSize: 12, lineHeight: 18, marginTop: 4, marginBottom: 10 },
   nextSection: { marginTop: 20 },
   showAll: { alignSelf: "center" },

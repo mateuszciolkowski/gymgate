@@ -83,62 +83,120 @@
     {
       "weight": 227.5,
       "bar": 20,
-      "expected": "Na stronę: 5 × 20 + 2,5 + 1,25 kg"
+      "expected": {
+        "title": "5 × 20 + 2,5 + 1,25",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 100,
       "bar": 20,
-      "expected": "Na stronę: 20 + 20 kg"
+      "expected": {
+        "title": "20 + 20",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 85,
       "bar": 20,
-      "expected": "Na stronę: 20 + 10 + 2,5 kg"
+      "expected": {
+        "title": "20 + 10 + 2,5",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 140,
       "bar": 20,
-      "expected": "Na stronę: 3 × 20 kg"
+      "expected": {
+        "title": "3 × 20",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 62.5,
       "bar": 20,
-      "expected": "Na stronę: 20 + 1,25 kg"
+      "expected": {
+        "title": "20 + 1,25",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 65,
       "bar": 20,
-      "expected": "Na stronę: 20 + 2,5 kg"
+      "expected": {
+        "title": "20 + 2,5",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 90,
       "bar": 20,
-      "expected": "Na stronę: 20 + 15 kg"
+      "expected": {
+        "title": "20 + 15",
+        "note": "kg na stronę"
+      }
     },
     {
       "weight": 20,
       "bar": 20,
-      "expected": "Sam gryf, bez talerzy"
+      "expected": {
+        "title": "Sam gryf",
+        "note": null
+      }
     },
     {
       "weight": 17.5,
       "bar": 20,
-      "expected": "Sam gryf waży więcej"
+      "expected": {
+        "title": "Sam gryf waży więcej",
+        "note": null
+      }
     },
     {
       "weight": 61,
       "bar": 20,
-      "expected": "Na stronę: 20 kg, brakuje 1 kg"
+      "expected": {
+        "title": "20",
+        "note": "kg na stronę, brakuje 1 kg"
+      }
     },
     {
       "weight": 21,
       "bar": 20,
-      "expected": "Sam gryf, brakuje 1 kg"
+      "expected": {
+        "title": "Sam gryf",
+        "note": "brakuje 1 kg"
+      }
     },
     {
       "weight": 30,
       "bar": 10,
-      "expected": "Na stronę: 10 kg"
+      "expected": {
+        "title": "10",
+        "note": "kg na stronę"
+      }
+    }
+  ],
+  "drawn": [
+    {
+      "plates": [
+        20,
+        15
+      ],
+      "right": 104
+    },
+    {
+      "plates": [
+        20,
+        20,
+        20,
+        20,
+        20,
+        20,
+        2.5,
+        1.25
+      ],
+      "right": 146
     }
   ]
 }

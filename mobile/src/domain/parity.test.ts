@@ -5,7 +5,7 @@
 import { readFileSync } from "fs";
 import { resolveTheme } from "@/theme/ThemeProvider";
 import { join } from "path";
-import { barOf, isBarbell, platesText } from "./plates";
+import { barOf, isBarbell, drawnPlates, platesLabel } from "./plates";
 import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { filterExercises, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseFilter";
@@ -387,7 +387,8 @@ describe("shared parity fixtures", () => {
     const f = fixture("plates");
     for (const c of f.barbell) expect([c.name, isBarbell(c)]).toEqual([c.name, c.expected]);
     for (const c of f.bar) expect([c.name, barOf(c.name, c.stored)]).toEqual([c.name, c.expected]);
-    for (const c of f.text) expect([c.weight, platesText(c.weight, c.bar)]).toEqual([c.weight, c.expected]);
+    for (const c of f.text) expect([c.weight, platesLabel(c.weight, c.bar)]).toEqual([c.weight, c.expected]);
+    for (const c of f.drawn) expect(Math.round(drawnPlates(c.plates).reduce((_, p) => p.x + p.w, 0))).toBeLessThanOrEqual(c.right);
   });
   it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");

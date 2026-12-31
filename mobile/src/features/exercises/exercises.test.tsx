@@ -12,7 +12,8 @@ import { ExercisePickerSheet } from "./ExercisePickerSheet";
 import { clearDraft, setDraft } from "@/features/plans/draftStore";
 import { EMPTY_PLAN_DRAFT } from "@/domain/planDraft";
 import { bodyPartOf } from "@/domain/muscles";
-import { muscleFilterLabel, togglePart } from "./MusclePickerModal";
+import { ExerciseFilterModal } from "./ExerciseFilterModal";
+import { partFilters, togglePart } from "./MusclePickerModal";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 // FlashList is ESM-only and needs a native layout pass; a FlatList renders the same items.
@@ -282,10 +283,14 @@ describe("ExerciseList", () => {
     expect(screen.queryByText("Ze zdjęciem")).toBeNull(); // removed in #122
     await fireEvent.press(screen.getByTestId("exercise-m"));
     expect(onSelect).toHaveBeenCalledWith("m");
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-filter-mine"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(screen.queryByTestId("exercise-g")).toBeNull();
     expect(screen.getByTestId("exercise-m")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-filter-mine"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
     await fireEvent.changeText(screen.getByTestId("exercise-search"), "globaln");
     expect(screen.queryByTestId("exercise-m")).toBeNull();
     await fireEvent.changeText(screen.getByTestId("exercise-search"), "zzzzzz");
@@ -339,14 +344,13 @@ describe("ExerciseList", () => {
     expect(screen.queryByTestId("exercise-sort")).toBeNull();
     expect(screen.queryByTestId("exercise-filter-mine")).toBeNull();
     expect(screen.queryByTestId("exercise-group-part-ABS")).toBeNull();
-    await fireEvent.press(screen.getByTestId("exercise-group"));
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-group-part-ABS"));
-    await fireEvent.press(screen.getByTestId("exercise-group-all-ABS"));
     await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(order()).toEqual(["exercise-c"]);
     // While a filter or a search is active only the ranked results show (#304).
     expect(screen.queryByText("Ostatnio używane")).toBeNull();
-    expect(screen.getByTestId("exercise-group")).toHaveTextContent("Partia: Brzuch");
+    expect(screen.getByTestId("exercise-chip-ABS")).toHaveTextContent("Brzuch");
     expect(screen.queryByTestId("exercise-group-part-ABS")).toBeNull();
   });
   it("'Wykonywane': only done exercises, last done first, one flat list; combines with a part filter (#304)", async () => {
@@ -362,13 +366,14 @@ describe("ExerciseList", () => {
     }
     await renderThemed(<ExerciseList mode="manage" onSelect={jest.fn()} />);
     const order = () => screen.getAllByTestId(/^exercise-[abc]$/).map((n) => n.props.testID);
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-filter-done"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(order()).toEqual(["exercise-c", "exercise-b"]);
     expect(screen.queryByText("Ostatnio używane")).toBeNull();
     expect(screen.queryByText("Pozostałe")).toBeNull();
-    await fireEvent.press(screen.getByTestId("exercise-group"));
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-group-part-ABS"));
-    await fireEvent.press(screen.getByTestId("exercise-group-all-ABS"));
     await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(order()).toEqual(["exercise-b"]);
   });
@@ -376,7 +381,9 @@ describe("ExerciseList", () => {
     const { db } = world();
     seedExercise(db, "a", "Arnoldki", null);
     await renderThemed(<ExerciseList mode="select" excludeIds={new Set()} onSelect={jest.fn()} />);
+    await fireEvent.press(screen.getByTestId("exercise-filters"));
     await fireEvent.press(screen.getByTestId("exercise-filter-done"));
+    await fireEvent.press(screen.getByTestId("exercise-group-done"));
     expect(screen.getByText("Tu pojawią się ćwiczenia z Twoich treningów.")).toBeOnTheScreen();
   });
   it("Ćwiczenia: one line with the part, the equipment, the last result and the record (ADR 078)", async () => {
@@ -455,13 +462,21 @@ describe("ExerciseList", () => {
 });
 
 describe("muscle filter", () => {
-  it("labels: nothing, one whole body part, else a muscle count", () => {
-    expect(muscleFilterLabel([])).toBe("Partia");
-    expect(muscleFilterLabel(["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"])).toBe("Partia: Barki");
-    expect(muscleFilterLabel(["GASTROCNEMIUS", "SOLEUS", "TIBIALIS"])).toBe("Partia: Łydki");
-    expect(muscleFilterLabel(["NECK"])).toBe("Partia: Kark");
-    expect(muscleFilterLabel(["FRONT_DELTS"])).toBe("Mięśnie: 1");
-    expect(muscleFilterLabel(["SOLEUS", "NECK"])).toBe("Mięśnie: 2");
+  it("narrows one of several picked parts in the second step (ADR 170)", async () => {
+    let picked = ["UPPER_CHEST", "CHEST", "LOWER_CHEST", "FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"];
+    const modal = () => <ExerciseFilterModal isOpen onClose={jest.fn()} picked={picked} onChange={(next) => void (picked = next)} toggles={[]} canClear onClear={jest.fn()} doneLabel="Pokaż" />;
+    await renderThemed(modal());
+    await fireEvent.press(screen.getByTestId("exercise-group-detail"));
+    expect(screen.getByTestId("exercise-group-all-CHEST")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("exercise-group-muscle-FRONT_DELTS"));
+    expect(picked).toEqual(["UPPER_CHEST", "CHEST", "LOWER_CHEST", "FRONT_DELTS"]);
+  });
+
+  it("one filter per body part: whole, one muscle or a count (ADR 170)", () => {
+    const labels = (picked: string[]) => partFilters(picked).map((f) => f.label);
+    expect(labels([])).toEqual([]);
+    expect(labels(["REAR_DELTS", "FRONT_DELTS", "SIDE_DELTS", "NECK"])).toEqual(["Barki", "Kark"]);
+    expect(labels(["FRONT_DELTS", "SOLEUS", "TIBIALIS"])).toEqual(["Barki: Przód barków", "Łydki · 2"]);
   });
   it("a body part toggles all its muscles", () => {
     expect(togglePart(["SOLEUS"], "CHEST")).toEqual(["UPPER_CHEST", "CHEST", "LOWER_CHEST", "SOLEUS"]);

@@ -144,16 +144,13 @@ export function WorkoutExerciseSteps({ onSelect, ...rest }: Props) {
       >
         <Icon name={next ? "chevronRight" : "chevronLeft"} size={18} strokeWidth={2.5} color={color} />
         <View style={styles.stepTexts}>
-          <View style={[styles.top, next && styles.end]}>
-            <Text style={[styles.stepLabel, { color: c.textMuted }]}>{label}</Text>
-            {tab.part === 1 ? <Icon name="check" size={13} strokeWidth={3} color={c.a2} /> : null}
-          </View>
           {tab.names.map((name, i) => (
-            <Text key={i} numberOfLines={2} style={[styles.stepName, { color, textAlign }]}>
+            <Text key={i} numberOfLines={1} style={[styles.stepName, { color, textAlign }]}>
               {name}
             </Text>
           ))}
         </View>
+        {tab.part === 1 ? <Icon name="check" size={13} strokeWidth={3} color={c.a2} /> : null}
       </Pressable>
       </Enter>
     );
@@ -186,9 +183,7 @@ const styles = StyleSheet.create({
   dashDone: { flex: 1, borderRadius: 2 },
   steps: { flexDirection: "row", gap: 8, marginTop: 12 },
   half: { flex: 1, minWidth: 0 },
-  step: { minHeight: 64, alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  step: { minHeight: 48, alignItems: "center", gap: 8, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
   stepTexts: { flex: 1, minWidth: 0, gap: 2 },
-  end: { justifyContent: "flex-end" },
-  stepLabel: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 16 },
   stepName: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 18 },
 });

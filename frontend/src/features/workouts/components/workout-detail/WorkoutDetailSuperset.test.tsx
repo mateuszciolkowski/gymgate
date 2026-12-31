@@ -142,11 +142,11 @@ describe("adding a paired plan exercise (#341)", () => {
   });
 });
 
-describe("'⇄ Połącz w superserię' dialog (#341)", () => {
+describe("'Połącz w superserię' dialog (#341)", () => {
   const openDialog = (exerciseId: string) => {
     fireEvent.click(screen.getByTestId(`workout-item-more-${itemOf(exerciseId).id}`));
     fireEvent.click(screen.getByText("Więcej"));
-    fireEvent.click(screen.getByText("⇄ Połącz w superserię"));
+    fireEvent.click(screen.getByText("Połącz w superserię"));
     return screen.getByRole("dialog", { name: "Superseria" });
   };
 

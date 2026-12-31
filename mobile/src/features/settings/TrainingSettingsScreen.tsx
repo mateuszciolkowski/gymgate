@@ -94,7 +94,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   setWarmUp(on);
                 }}
                 label="Serie rozgrzewkowe"
-                description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
+                description="Nie liczą się do rekordów"
                 icon={<Icon name="statFlame" size={18} color={warmUp ? c.a1 : c.textMuted} />}
               />
               <Switch
@@ -105,7 +105,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
-                description="Każda seria dostaje zapas 2 powtórzeń. Zmień go, gdy było inaczej, a podpowiedzi ciężaru będą trafniejsze."
+                description="Ile jeszcze dasz radę zrobić"
                 icon={<Icon name="stats" size={18} color={reserve ? c.a1 : c.textMuted} />}
               />
               <Switch
@@ -116,7 +116,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                   setPlates(on);
                 }}
                 label="Talerze na sztangę"
-                description="Pokazuje, co założyć na każdą stronę"
+                description="Co założyć na każdą stronę"
                 icon={<Icon name="dumbbell" size={18} color={plates ? c.a1 : c.textMuted} />}
               />
             </SettingsSection>

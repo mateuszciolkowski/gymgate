@@ -107,7 +107,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   setWarmUp(on);
                 }}
                 label="Serie rozgrzewkowe"
-                description="Oznaczasz je przy wpisywaniu wyniku. Nie liczą się do rekordów ani kilogramów."
+                description="Nie liczą się do rekordów"
                 icon={icon(<path d="M12 2s-5 6-5 11a5 5 0 0010 0C17 8 12 2 12 2z"/>, warmUp ? "var(--gg-a1)" : "var(--gg-text-muted)")}
               />
               <Switch
@@ -117,7 +117,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
-                description="Każda seria dostaje zapas 2 powtórzeń. Zmień go, gdy było inaczej, a podpowiedzi ciężaru będą trafniejsze."
+                description="Ile jeszcze dasz radę zrobić"
                 icon={icon(<><path d="M4 18a8 8 0 1116 0"/><path d="M12 18l4-5"/></>, reserve ? "var(--gg-a1)" : "var(--gg-text-muted)")}
               />
               <Switch
@@ -127,7 +127,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
                   setPlates(on);
                 }}
                 label="Talerze na sztangę"
-                description="Pokazuje, co założyć na każdą stronę"
+                description="Co założyć na każdą stronę"
                 icon={icon(<><path d="M2 12h20"/><rect x="5" y="6" width="3" height="12" rx="1"/><rect x="16" y="6" width="3" height="12" rx="1"/></>, plates ? "var(--gg-a1)" : "var(--gg-text-muted)")}
               />
             </SettingsSection>

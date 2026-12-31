@@ -1,5 +1,5 @@
 import type { Exercise, WorkoutPlan } from "@/types";
-import { BODY_PARTS, bodyParts, exercisePrimaryMuscles, musclesOfPart, toLegacy } from "@/utils/muscles";
+import { BODY_PARTS, bodyParts, exercisePrimaryMuscles, muscleLabel, musclesOfPart, toLegacy } from "@/utils/muscles";
 import { resolvePrimary } from "@/utils/primaryMuscles";
 
 /** A body part in the muscle picker: all of its muscles picked, some or none (ADR 029). */
@@ -19,13 +19,14 @@ export function togglePart(picked: readonly string[], part: string): string[] {
 export const toggleMuscle = (picked: readonly string[], m: string): string[] =>
   picked.includes(m) ? picked.filter((x) => x !== m) : [...picked, m];
 
-/** Filter button: "Partia", "Partia: <part>" when exactly one part's muscles are picked, else "Mięśnie: <count>". */
-export function muscleFilterLabel(picked: readonly string[]): string {
-  if (picked.length === 0) return "Partia";
-  const part = BODY_PARTS.find(
-    (p) => musclesOfPart(p.value).length === picked.length && partState(picked, p.value) === "all",
-  );
-  return part ? `Partia: ${part.label}` : `Mięśnie: ${picked.length}`;
+/** Set muscle filters, one per body part: "Klatka", "Barki: Przód barków", "Barki · 2" (ADR 170). */
+export function partFilters(picked: readonly string[]): { part: string; label: string }[] {
+  return BODY_PARTS.flatMap(({ value, label }) => {
+    const all = musclesOfPart(value);
+    const own = all.filter((m) => picked.includes(m));
+    if (own.length === 0) return [];
+    return [{ part: value, label: own.length === all.length ? label : own.length === 1 ? `${label}: ${muscleLabel(own[0]!)}` : `${label} · ${own.length}` }];
+  });
 }
 
 /** Main body parts of a plan's exercises (the full exercise when known, else the plan row's own groups), at most `max`. */

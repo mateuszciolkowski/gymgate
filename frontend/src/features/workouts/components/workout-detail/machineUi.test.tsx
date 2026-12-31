@@ -188,7 +188,7 @@ describe("machine UI in the workout (#304)", () => {
     render(card({ machine: baseView({ showChip: false }) }));
     expect(screen.queryByTestId("workout-item-machine-chip-i1")).toBeNull();
     fireEvent.click(screen.getByTestId("workout-item-more-i1"));
-    expect(screen.getByText("Brama · Dom")).toBeTruthy();
+    expect(screen.getByText("Brama")).toBeTruthy();
     fireEvent.click(screen.getByText("Wybierz maszynę"));
     expect(screen.getByText("Na której maszynie?")).toBeTruthy();
   });

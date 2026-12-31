@@ -9,10 +9,12 @@ export interface SettingsRowProps {
   onClick: () => void;
   /** Marks the row for the guide. */
   tour?: TourStepId;
+  /** Something that cannot be undone, in red. */
+  danger?: boolean;
 }
 
 /** One tappable row of the settings lists: icon, label, one-line description, chevron. */
-export function SettingsRow({ icon, label, desc, onClick, tour }: SettingsRowProps) {
+export function SettingsRow({ icon, label, desc, onClick, tour, danger }: SettingsRowProps) {
   return (
     <button
       onClick={onClick}
@@ -22,12 +24,12 @@ export function SettingsRow({ icon, label, desc, onClick, tour }: SettingsRowPro
     >
       <div
         className="gg-row-marker gg-look-fill flex items-center justify-center flex-shrink-0 rounded-xl"
-        style={{ width: 38, height: 38, color: "var(--gg-text-sub)" }}
+        style={{ width: 38, height: 38, color: danger ? "var(--gg-error)" : "var(--gg-text-sub)" }}
       >
         {icon}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[14px] font-bold leading-snug" style={{ color: "var(--gg-text)" }}>
+        <div className="text-[14px] font-bold leading-snug" style={{ color: danger ? "var(--gg-error)" : "var(--gg-text)" }}>
           {label}
         </div>
         <div className="text-label mt-0.5" style={{ color: "var(--gg-text-muted)" }}>
