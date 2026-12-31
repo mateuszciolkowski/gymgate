@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { KeptStateContext } from "@/hooks/useKeptState";
 import { ExerciseList } from "./ExerciseList";
 
@@ -102,13 +102,23 @@ describe("ExerciseList filters", () => {
     // While filtering only the ranked results show, without "Ostatnio używane" (#304).
     expect(headings()).toEqual(["Rozpiętki", "Wyciskanie"]);
     expect(screen.getByRole("button", { name: "Usuń filtr: Klatka" })).toBeTruthy();
-    // The first muscle leaves only itself, the next one is added.
+    // Every picked part is in the second step; the first muscle leaves only itself, the next one is added.
     fireEvent.click(screen.getByRole("button", { name: "Filtruj, ustawione: 1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
     fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
-    fireEvent.click(screen.getByRole("button", { name: "Dwugłowy, głowa krótka" }));
-    expect(screen.getByRole("button", { name: "Biceps · 1" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Ramienny" }));
+    fireEvent.click(screen.getByTestId("filter-muscles"));
+    const part = (name: string) => within(screen.getByRole("group", { name }));
+    const on = (b: HTMLElement) => b.getAttribute("aria-pressed");
+    expect(on(part("Klatka").getByRole("button", { name: "Wszystkie" }))).toBe("true");
+    fireEvent.click(part("Biceps").getByRole("button", { name: "Ramienny" }));
+    expect(on(part("Biceps").getByRole("button", { name: "Wszystkie" }))).toBe("false");
+    // Taking the last one away brings the whole part back.
+    fireEvent.click(part("Biceps").getByRole("button", { name: "Ramienny" }));
+    expect(on(part("Biceps").getByRole("button", { name: "Wszystkie" }))).toBe("true");
+    fireEvent.click(part("Biceps").getByRole("button", { name: "Dwugłowy, głowa krótka" }));
+    fireEvent.click(part("Biceps").getByRole("button", { name: "Ramienny" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
+    expect(screen.getByTestId("filter-muscles").textContent).toBe("Dokładne mięśnieBiceps · 2");
+    fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
     closeFilters();
     // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
     expect(headings()).toEqual(["Uginanie"]);
@@ -121,7 +131,7 @@ describe("ExerciseList filters", () => {
     filters();
     const quads = () => screen.getByTestId("filter-body").querySelector('[data-part="quadriceps"]')!;
     fireEvent.click(quads());
-    expect(screen.getByRole("button", { name: "Nogi · 1" })).toBeTruthy();
+    expect(screen.getByTestId("filter-muscles").textContent).toContain("Nogi: Czworogłowy uda (przód uda)");
     expect(quads().getAttribute("fill")).toBe("var(--gg-a1)");
     fireEvent.click(quads());
     expect(screen.getByRole("button", { name: "Nogi" }).getAttribute("aria-pressed")).toBe("false");

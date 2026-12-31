@@ -17,7 +17,7 @@ The exercise list had a row of filter buttons under the search, and picking a wh
 
 1. **One button beside the search** opens all filters and shows how many are set, as on Historia (ADR 078). Set filters are chips under the search, one per body part; a tap removes one.
 2. **In the window** the body drawing and equal tiles show and change the same choice. A tap on a tile picks the whole part, a tap on the body the muscles of that place.
-3. **Single muscles** appear only under a picked part. The first tap leaves only that muscle, the next ones add and take away.
+3. **"Dokładne mięśnie"** is a second step with every picked part at once: "Wszystkie" or single muscles. The first muscle leaves only itself, the next ones add; without any the whole part is back. The row to it is always there, so the tiles do not move.
 4. The main button says how many exercises are left.
 
 ## Alternatives considered
@@ -44,7 +44,7 @@ Lista ćwiczeń miała pod wyszukiwarką rząd przycisków filtrów, a wybór ca
 
 1. **Jeden przycisk obok wyszukiwarki** otwiera wszystkie filtry i pokazuje, ile ich jest ustawionych, jak w Historii (ADR 078). Ustawione filtry są znacznikami pod wyszukiwarką, po jednym na partię; dotknięcie zdejmuje filtr.
 2. **W oknie** rysunek ciała i równe kafelki pokazują i zmieniają ten sam wybór. Dotknięcie kafelka wybiera całą partię, a dotknięcie ciała mięśnie z tego miejsca.
-3. **Pojedyncze mięśnie** pojawiają się dopiero pod wybraną partią. Pierwsze dotknięcie zostawia tylko ten mięsień, następne dodają i odejmują.
+3. **„Dokładne mięśnie”** to drugi krok ze wszystkimi wybranymi partiami naraz: „Wszystkie” albo pojedyncze mięśnie. Pierwszy mięsień zostawia tylko siebie, następne się dodają, a bez żadnego wraca cała partia. Wiersz do tego kroku jest zawsze, więc kafelki się nie przesuwają.
 4. Główny przycisk mówi, ile ćwiczeń zostało.
 
 ## Rozważone alternatywy

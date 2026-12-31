@@ -47,7 +47,7 @@ exercises, which only their author sees.
    the last used ones
    (up to 8) on top, then the rest with the most often done first (#505). They search by name, by another name of the exercise ("rdl", "ohp", English and former names; `exerciseAliases.ts`, #497), muscle or body part and filter by
    muscles: one button beside the search opens all filters and shows how many are set; in its window a tap on
-   a body part or on the drawing of the body picks it, and single muscles below only narrow it (ADR 170); search and
+   a body part or on the drawing of the body picks it, and "Dokładne mięśnie" narrows any picked part (ADR 170); search and
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part with the most often done first, then A-Z (fixture `shared/parity/exerciseSearch.json`); the
    catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" filter shows only the exercises the user has done, last done first.
@@ -241,7 +241,7 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
    ostatnio używane (do 8), potem reszta od najczęściej robionych (#505). Szuka po nazwie, po innej nazwie ćwiczenia („rdl”, „ohp”, nazwy angielskie i dawne; `exerciseAliases.ts`, #497), mięśniu albo partii i filtruje po
    mięśniach: jeden przycisk obok wyszukiwarki otwiera wszystkie filtry i pokazuje, ile ich jest ustawionych; w oknie
-   dotknięcie partii albo rysunku ciała ją wybiera, a pojedyncze mięśnie poniżej tylko ją zawężają (ADR 170); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
+   dotknięcie partii albo rysunku ciała ją wybiera, a „Dokładne mięśnie” zawężają dowolną z wybranych (ADR 170); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, w każdej części od najczęściej robionych, potem od A do Z (fixture `shared/parity/exerciseSearch.json`);
    ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Filtr „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
    Katalog pokazuje jeden wiersz na ćwiczenie (ADR 078): zdjęcie, nazwę, główne partie i sprzęt, a po prawej ostatni wynik z rekordem („to Twój rekord”, gdy to ta sama wartość; fixture `shared/parity/exerciseResult.json`). Karty przy wyborze ćwiczenia pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog

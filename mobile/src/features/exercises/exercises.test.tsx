@@ -12,6 +12,7 @@ import { ExercisePickerSheet } from "./ExercisePickerSheet";
 import { clearDraft, setDraft } from "@/features/plans/draftStore";
 import { EMPTY_PLAN_DRAFT } from "@/domain/planDraft";
 import { bodyPartOf } from "@/domain/muscles";
+import { ExerciseFilterModal } from "./ExerciseFilterModal";
 import { partFilters, togglePart } from "./MusclePickerModal";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
@@ -461,6 +462,16 @@ describe("ExerciseList", () => {
 });
 
 describe("muscle filter", () => {
+  it("narrows one of several picked parts in the second step (ADR 170)", async () => {
+    let picked = ["UPPER_CHEST", "CHEST", "LOWER_CHEST", "FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"];
+    const modal = () => <ExerciseFilterModal isOpen onClose={jest.fn()} picked={picked} onChange={(next) => void (picked = next)} toggles={[]} canClear onClear={jest.fn()} doneLabel="Pokaż" />;
+    await renderThemed(modal());
+    await fireEvent.press(screen.getByTestId("exercise-group-detail"));
+    expect(screen.getByTestId("exercise-group-all-CHEST")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("exercise-group-muscle-FRONT_DELTS"));
+    expect(picked).toEqual(["UPPER_CHEST", "CHEST", "LOWER_CHEST", "FRONT_DELTS"]);
+  });
+
   it("one filter per body part: whole, one muscle or a count (ADR 170)", () => {
     const labels = (picked: string[]) => partFilters(picked).map((f) => f.label);
     expect(labels([])).toEqual([]);

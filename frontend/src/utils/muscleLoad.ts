@@ -61,10 +61,13 @@ export function toggleDrawn(picked: readonly string[], slug: string): string[] {
 export const isDrawnPicked = (picked: readonly string[], slug: string): boolean =>
   picked.includes("FULL_BODY") || !!DRAWN_MUSCLES[slug]?.some((m) => picked.includes(m));
 
-/** A muscle under a picked part: the first tap leaves only it, the next ones add and take away (ADR 170). */
+/** A muscle of a picked part: the first tap leaves only it, the next ones add and take away; without any the whole part is back (ADR 170). */
 export function narrowMuscle(picked: readonly string[], partMuscles: readonly string[], muscle: string): string[] {
-  if (partMuscles.every((m) => picked.includes(m))) return [...picked.filter((m) => !partMuscles.includes(m)), muscle];
-  return picked.includes(muscle) ? picked.filter((m) => m !== muscle) : [...picked, muscle];
+  const rest = picked.filter((m) => !partMuscles.includes(m));
+  const own = partMuscles.filter((m) => picked.includes(m));
+  if (own.length === partMuscles.length) return [...rest, muscle];
+  const next = partMuscles.filter((m) => (m === muscle ? !own.includes(m) : own.includes(m)));
+  return [...rest, ...(next.length ? next : partMuscles)];
 }
 
 interface LoadItem {
