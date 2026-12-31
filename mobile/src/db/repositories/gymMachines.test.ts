@@ -5,7 +5,7 @@ import { operationSchema } from "../../sync/wireFixture";
 import { applyPull, currentToPull, deleteLocal } from "../../sync/apply";
 import { describeIssue, groupIssues } from "../../sync/issues";
 import { emptyPull } from "../../sync/testApi";
-import { addItem, createGym, createMachine, createWorkout, deleteMachine, listMachines, machineGymMap, renameMachine, requireItem, setItemMachine } from ".";
+import { addItem, createGym, createMachine, createWorkout, deleteMachine, listMachines, machineGymMap, updateMachine, requireItem, setItemMachine } from ".";
 import { deleteGymRows } from "./gyms";
 
 const stamp = "2026-01-01T09:00:00.000Z";
@@ -21,7 +21,7 @@ describe("gym machines (#304)", () => {
     const gym = createGym(ctx, { name: "Dom" });
     const m = createMachine(ctx, { gymId: gym.id, name: " Brama wąska " });
     expect(m).toMatchObject({ gymId: gym.id, name: "Brama wąska" });
-    renameMachine(ctx, m.id, "Brama szeroka");
+    updateMachine(ctx, m.id, { name: "Brama szeroka" });
     expect(listMachines(db)).toEqual([expect.objectContaining({ id: m.id, name: "Brama szeroka" })]);
     expect(machineGymMap(db)).toEqual({ [m.id]: gym.id });
     deleteMachine(ctx, m.id);
@@ -35,7 +35,7 @@ describe("gym machines (#304)", () => {
     valid(ops);
     expect(() => createMachine(ctx, { gymId: gym.id, name: "  " })).toThrow("Nazwa jest wymagana");
     expect(() => createMachine(ctx, { gymId: gym.id, name: "x".repeat(41) })).toThrow("40");
-    expect(() => renameMachine(ctx, m.id, "x")).toThrow("Nie znaleziono maszyny");
+    expect(() => updateMachine(ctx, m.id, { name: "x" })).toThrow("Nie znaleziono maszyny");
   });
 
   it("an item carries its machine and 'same as usual' in item.add and item.update; deleting the machine unlinks it", () => {

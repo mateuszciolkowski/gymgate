@@ -21,8 +21,9 @@ export function initialPullDone(db: Db): boolean {
   return db.select().from(syncState).where(eq(syncState.id, 1)).get()?.initialPullAt != null;
 }
 
+/** `ordinaryMachines`: this build knows the named ordinary machines (ADR 165). */
 const get = async (api: Transport, query: string): Promise<PullData> =>
-  (await api.get<{ data: PullData }>(`/api/sync/pull${query}`)).data;
+  (await api.get<{ data: PullData }>(`/api/sync/pull${query}${query ? "&" : "?"}ordinaryMachines=1`)).data;
 
 /** Paged snapshot: every page is one transaction; the cursor is stored only with the last page (PLAN 5.4). */
 export async function pullSnapshot({ db, api }: PullDeps): Promise<PullOutcome> {

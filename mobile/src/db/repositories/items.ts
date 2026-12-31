@@ -5,7 +5,8 @@ import { exercisesToAdd, supersetCandidates, supersetRole } from "../../domain/s
 import { sameChain } from "../../domain/gymSearch";
 import { homeGymId, isMachineExercise, lastSetupFor } from "../../domain/machineRatio";
 import { emit, NotFoundLocalError } from "./common";
-import { machineGymMap } from "./gymMachines";
+import { machineOfWorkout } from "../../domain/myMachines";
+import { listMachines, machineGymMap } from "./gymMachines";
 import { getProfile } from "./profile";
 import { restorePendingNote, syncPendingNote, takePendingNote } from "./notes";
 import { planOfWorkout, requireWorkout } from "./workouts";
@@ -24,8 +25,8 @@ export interface ItemMachine {
  * the workout's gym (lastSetupFor). Undefined for the standard machine, so the item.add op keeps its old shape.
  */
 function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMachine | undefined {
-  const exercise = tx.select({ equipment: exercises.equipment }).from(exercises).where(eq(exercises.id, exerciseId)).get();
-  if (!isMachineExercise(exercise?.equipment)) return undefined;
+  const exercise = tx.select({ id: exercises.id, name: exercises.name, equipment: exercises.equipment }).from(exercises).where(eq(exercises.id, exerciseId)).get();
+  if (!exercise || !isMachineExercise(exercise.equipment)) return undefined;
   const all = tx.select({ id: workouts.id, status: workouts.status, gymId: workouts.gymId, workoutDate: workouts.workoutDate }).from(workouts).all();
   const items = tx
     .select({ workoutId: workoutItems.workoutId, gymMachineId: workoutItems.gymMachineId, usualRatio: workoutItems.usualRatio })
@@ -37,7 +38,8 @@ function lastMachineFor(tx: Db, workoutId: string, exerciseId: string): ItemMach
   const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
   const nameOf = (id: string) => tx.select({ name: gyms.name }).from(gyms).where(eq(gyms.id, id)).get()?.name;
   const isBranch = (id: string) => gymKey !== null && id !== gymKey && sameChain(nameOf(id), nameOf(gymKey));
-  const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home, isBranch);
+  const here = tx.select({ gymMachineId: workoutItems.gymMachineId, orderInWorkout: workoutItems.orderInWorkout }).from(workoutItems).where(eq(workoutItems.workoutId, workoutId)).all();
+  const last = lastSetupFor(history, exerciseId, gymKey, workoutId, machineGymMap(tx), home, isBranch, machineOfWorkout(here, listMachines(tx), exercise));
   return last.gymMachineId !== null || last.usualRatio ? last : undefined;
 }
 

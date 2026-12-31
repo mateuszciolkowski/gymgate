@@ -25,7 +25,7 @@ describe("pullAll snapshot", () => {
     let n = 0;
     const api = fakeApi((c) => {
       if (n === 1) expect(cursorOf(db)).toBeNull(); // not stored after page 1
-      if (n === 1) expect(c.path).toBe("/api/sync/pull?snapshotToken=t1");
+      if (n === 1) expect(c.path).toBe("/api/sync/pull?snapshotToken=t1&ordinaryMachines=1");
       return pages[n++];
     });
     const out = await pullAll({ db, api });
@@ -93,7 +93,7 @@ describe("pullAll incremental", () => {
         : emptyPull({ cursor: "c2", upserts: { ...emptyPull().upserts, workouts: [wRow("b")] } });
     });
     await pullAll({ db, api });
-    expect(seen).toEqual(["/api/sync/pull?cursor=c0", "/api/sync/pull?cursor=c1"]);
+    expect(seen).toEqual(["/api/sync/pull?cursor=c0&ordinaryMachines=1", "/api/sync/pull?cursor=c1&ordinaryMachines=1"]);
     expect(cursorOf(db)).toBe("c2");
     expect(db.select().from(workouts).all()).toHaveLength(2);
   });
@@ -163,7 +163,7 @@ describe("pullAll incremental", () => {
     });
     const out = await pullAll({ db, api });
     expect(out.snapshot).toBe(true);
-    expect(paths).toEqual(["/api/sync/pull?cursor=c0", "/api/sync/pull"]);
+    expect(paths).toEqual(["/api/sync/pull?cursor=c0&ordinaryMachines=1", "/api/sync/pull?ordinaryMachines=1"]);
     expect(cursorOf(db)).toBe("fresh");
     expect(db.select().from(workouts).where(eq(workouts.id, w.id)).get()).toBeDefined(); // pending create survived the prune
   });

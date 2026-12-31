@@ -62,18 +62,18 @@ exercises, which only their author sees.
    counted from the workouts on the device, so they show offline too (never done shows
    "Brak treningów z tym ćwiczeniem."), and "Wersje": "Inne wersje" (the same movement on other
    equipment, ADR 029) and "Alternatywy" (other exercises for the same main muscles, ADR 030).
-   A machine-type exercise (machine, plate-loaded, cable) done on 2+ machines (#304) also gets
-   "Maszyny": one card per machine ("<machine> · <gym>") with how sure its ratio is, the ratio to the
-   usual machine, sessions, last sets, best estimated 1RM and "40 kg na <usual> ≈ <x> kg tutaj"; its
-   "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio yet
-   are shown unconverted as hollow dots off the line, with a note (ADR 037). "kg | lb" beside the chart
+   A machine-type exercise (machine, plate-loaded, cable) with a session at a gym also gets "Maszyny" (ADR 165): its
+   machines by gym, each with the photo, the name, the last result, the number of sessions and, on 2+ machines, what a
+   weight means there ("40 kg na <usual> to tutaj ok. <x> kg"); a tap opens the machine to name it, add a photo or say what
+   else is done on it. The "Trend" chart is then converted to the usual machine, and sessions on a machine without a ratio
+   yet are shown unconverted as hollow dots off the line, with a note (ADR 037). "kg | lb" beside the chart
    shows every weight on the screen in that unit (ADR 086).
    Under the tiles, "Na siłowniach" (#351) lists each gym where the exercise was done (and each named machine, e.g.
    "Wyciąg 1", for a machine-type exercise) with the last set and the best set, also with a single gym. With sessions at
    2+ gyms, a narrow gym dropdown (#304, ADR 040; compact since #381, styled as the tab strip since #400) sits in the
    row of the section tabs: a gym narrows the tiles, the chart and
    the history to the sessions there (the gym of a session is its machine's gym, else the workout's, else the default
-   gym); "Wszystkie" keeps everything, converted as above. A quiet row "Ciężary na siłowniach" at the bottom of the
+   gym); "Wszystkie" keeps everything, converted as above. "Moje maszyny" at the bottom of the Statystyki screen lists every machine by gym or by exercise (ADR 165). A quiet row "Ciężary na siłowniach" at the bottom of the
    Statystyki screen (#335; moved there from the catalogue in #401) opens a screen where the user picks a gym and sees the exercises done there, each with its last
    and best set (one row per machine for machine-type exercises); it reads the workouts on the device, so it works offline.
    A bodyweight exercise counts its 1RM from the logged body weight of each workout's date plus the added
@@ -255,11 +255,11 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    „Trend” (trend i wykres), „Historia” (ostatnie sesje), liczone z treningów na urządzeniu, więc działają
    też bez sieci (nierobione pokazuje „Brak treningów z tym ćwiczeniem.”), oraz „Wersje”: „Inne wersje”
    (ten sam ruch na innym sprzęcie, ADR 029) i „Alternatywy” (inne ćwiczenia na te same mięśnie główne, ADR 030).
-   Ćwiczenie maszynowe (maszyna, maszyna na talerze, wyciąg) robione na 2+ maszynach (#304) ma też
-   „Maszyny”: kartę na maszynę („<maszyna> · <siłownia>”) z pewnością przełożenia, przełożeniem do
-   zwykłej maszyny, liczbą treningów, ostatnimi seriami, najlepszym szacowanym 1RM i „40 kg na <zwykła> ≈ <x> kg tutaj”;
-   wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie bez znanego jeszcze
-   przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037). „kg | lb” obok wykresu
+   Ćwiczenie maszynowe (maszyna, maszyna na talerze, wyciąg) z treningiem na siłowni ma też „Maszyny” (ADR 165): swoje
+   maszyny według siłowni, każda ze zdjęciem, nazwą, ostatnim wynikiem, liczbą treningów i, przy 2+ maszynach, z tym, ile
+   znaczy tam ciężar („40 kg na <zwykła> to tutaj ok. <x> kg”); dotknięcie otwiera maszynę, żeby ją nazwać, dodać zdjęcie
+   albo wskazać, co jeszcze się na niej robi. Wykres „Trend” jest wtedy przeliczony na zwykłą maszynę, a treningi na maszynie
+   bez znanego jeszcze przełożenia są pokazane bez przeliczenia jako puste kropki poza linią, z notką (ADR 037). „kg | lb” obok wykresu
    pokazuje wszystkie ciężary na ekranie w tej jednostce (ADR 086).
    Pod kafelkami „Na siłowniach” (#351) wylicza każdą siłownię, na której robiono ćwiczenie (i każdą nazwaną maszynę,
    np. „Wyciąg 1”, przy ćwiczeniu maszynowym), z ostatnią i najlepszą serią, także przy jednej siłowni. Przy treningach
@@ -268,7 +268,8 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
    wykres i historię do treningów tam (siłownia treningu to siłownia maszyny, inaczej siłownia treningu, inaczej
    domyślna); „Wszystkie” zostawia wszystko, przeliczone jak wyżej. Cichy wiersz „Ciężary na siłowniach” na dole ekranu
    Statystyki (#335; przeniesiony tam z katalogu w #401) otwiera ekran, na którym wybiera się siłownię i widzi ćwiczenia tam robione, każde z ostatnią i najlepszą serią (przy
-   ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline.
+   ćwiczeniach maszynowych wiersz na maszynę); czyta treningi z urządzenia, więc działa offline. „Moje maszyny” na dole
+   Statystyk pokazują wszystkie maszyny według siłowni albo ćwiczenia (ADR 165).
    Ćwiczenie z masą ciała liczy 1RM z wpisanej wagi ciała z dnia każdego treningu plus obciążenia;
    bez dziennika pokazuje „brak” i „Dodaj wagę ciała, żeby liczyć 1RM”, przy starym wpisie „1RM liczone
    z wagi sprzed N dni”; jego „Rekord” to największe obciążenie, przy remisie więcej powtórzeń („+10 kg × 8”, „12 powt.”) (ADR 039).

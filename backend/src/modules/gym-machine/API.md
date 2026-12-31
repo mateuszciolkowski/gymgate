@@ -2,11 +2,21 @@
 
 All need a Bearer token. A machine is a named variant of equipment at one gym (e.g. "Brama wąska") and belongs to one user (#304).
 
-GymMachine: `{ id, userId, gymId, name, createdAt, updatedAt }`.
+GymMachine: `{ id, userId, gymId, name, ordinary, station, exerciseIds, thumb, createdAt, updatedAt }`.
 
-- `GET /api/gym-machines` -> the user's own machines.
-- `POST /api/gym-machines` `{ id?, gymId, name }` -> `201`. `name` is 1-40 characters. `id` is an optional client UUID: a repeated create returns the same machine; an id owned by someone else answers `403`. A gym the user cannot see answers `404`.
-- `PATCH /api/gym-machines/:id` `{ name? }` -> the updated machine.
-- `DELETE /api/gym-machines/:id` -> `204`. Workout items that used it keep existing and lose `gymMachineId`.
+- `ordinary`: the row names the machine of the workout items without `gymMachineId` (ADR 165). An item that asks for such a row is stored without a machine.
+- `station`: the equipment, as the clients count it (`myMachines.ts`), up to 60 characters or null.
+- `exerciseIds`: up to 100 exercises the user picked; empty = every exercise of the station.
+- `thumb`: small photo, JPEG in base64, or null.
+
+Endpoints:
+
+- `GET /api/gym-machines` -> the user's own machines without the ordinary ones, which older clients would show as a second machine. `?ordinary=1` -> all of them.
+- `POST /api/gym-machines` `{ id?, gymId, name, ordinary?, station?, exerciseIds? }` -> `201`. `name` is 1-40 characters. `id` is an optional client UUID: a repeated create returns the same machine; an id owned by someone else answers `403`. A gym the user cannot see answers `404`.
+- `PATCH /api/gym-machines/:id` `{ name?, station?, exerciseIds? }` -> the updated machine.
+- `DELETE /api/gym-machines/:id` -> `204`. Workout items that used it keep existing and lose `gymMachineId`; the photo is deleted.
+- `GET /api/gym-machines/:id/photo` -> `{ image, updatedAt }` or `null`.
+- `PUT /api/gym-machines/:id/photo` `{ image, thumb }` -> the machine with the new `thumb`. Both are JPEG in base64: at most 500 000 and 24 000 characters; at most 200 photos per user.
+- `DELETE /api/gym-machines/:id/photo` -> the machine without `thumb`.
 
 Another user's machine answers `404`. Deleting the gym deletes its machines.

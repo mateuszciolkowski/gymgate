@@ -7,7 +7,7 @@ import { createMachine, ownMachineId } from "./gymMachine.service.js";
 vi.mock("./gymMachine.repository.js");
 vi.mock("../gym/gym.service.js");
 
-const machine = (userId: string) => ({ id: "m1", userId, gymId: "g1", name: "Brama", createdAt: new Date(), updatedAt: new Date() });
+const machine = (userId: string) => ({ id: "m1", userId, gymId: "g1", name: "Brama", ordinary: false, station: null, exerciseIds: [], thumb: null, createdAt: new Date(), updatedAt: new Date() });
 const dto = { id: "m1", gymId: "g1", name: "Brama" };
 
 describe("gym machine service", () => {

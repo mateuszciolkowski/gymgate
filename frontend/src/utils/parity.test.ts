@@ -67,7 +67,8 @@ import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTime
 import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengthElsewhere, bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
 import { exerciseGyms, gymSetupResults, resultGyms, workoutsAtGym } from "./gymResults";
 import { applyBodyWeight, MAX_KG, MIN_KG, parseBodyWeightInput, parseBodyWeights, parseWeightTracking, STALE_DAYS, weightOn } from "./bodyWeight";
-import { exerciseMachines, machineContext, statsForDefaults } from "./machineSetups";
+import { asksSame, exerciseMachines, machineContext, newMachineLine, setupPlace, statsForDefaults } from "./machineSetups";
+import { exercisesToPick, machineOfWorkout, myMachines, stationOf } from "./myMachines";
 import { dipNote, homeHints, quickStartPlans } from "./homeHints";
 import { SETUP_QUESTIONS, setupDue } from "./firstSetup";
 import { shareCard, shareFileName } from "./shareCard";
@@ -914,6 +915,7 @@ describe("machineRatio (#304)", () => {
   const round4 = (x: number | null) => (x === null ? null : Math.round(x * 1e4) / 1e4);
   const rounded = (r: RatioResult) => ({
     reference: r.reference,
+    ...(r.same && { same: r.same }),
     setups: Object.fromEntries(Object.entries(r.setups).map(([k, s]) => [k, { ...s, factor: round4(s.factor), ...(s.margin !== undefined && { margin: round4(s.margin) }) }])),
   });
   it("exports the constants", () => {
@@ -932,6 +934,10 @@ describe("machineRatio (#304)", () => {
   it("fills machine priors from other exercises", () => {
     const out = withMachinePriors(f.priors.input);
     expect(Object.fromEntries(Object.entries(out).map(([k, r]) => [k, rounded(r)]))).toEqual(f.priors.expected);
+  });
+  it("one cable station helps every exercise on it (ADR 166)", () => {
+    const { input, stations, expected } = f.stationPriors;
+    expect(Object.fromEntries(Object.entries(withMachinePriors(input, stations)).map(([k, r]) => [k, rounded(r)]))).toEqual(expected);
   });
   it("converts a series to the reference", () => {
     const c = f.convert;
@@ -1037,9 +1043,28 @@ describe("machineSetups (#304)", () => {
       expect([c.exerciseId, c.step, got]).toEqual([c.exerciseId, c.step, c.expected]);
     }
   });
+  it("a new machine: the line, the question after the first set and where the usual machine is (ADR 166)", () => {
+    for (const c of f.newMachineLine) expect([c.name, newMachineLine(c.view, c.units, 2.5)]).toEqual([c.name, c.expected]);
+    for (const c of f.asksSame) expect([c.name, asksSame(c.view, c.value)]).toEqual([c.name, c.expected]);
+    for (const c of f.setupPlace) expect(setupPlace(c.key, c.machines, c.gymNames, c.exercise)).toBe(c.expected);
+  });
   it("statsForDefaults", () => {
     for (const c of f.statsForDefaults) {
       expect([c.name, statsForDefaults(c.stats, c.previousSets, c.view ? ({ hint: c.view } as never) : undefined) ?? null]).toEqual([c.name, c.expected]);
     }
+  });
+});
+
+describe("myMachines (ADR 165)", () => {
+  const f = fixture("myMachines");
+  it("the equipment of every built-in machine exercise", () => {
+    for (const s of f.stations) expect([s.name, stationOf({ id: "x", ...s })?.replace(/^ex:.*/, "ex") ?? null]).toEqual([s.name, s.station]);
+  });
+  it("machines per gym, for many exercises or for one", () => {
+    for (const c of f.cases) expect([c.name, myMachines({ ...c, exercises: f.exercises })]).toEqual([c.name, c.expected]);
+  });
+  it("the machine a first item starts on, and what a machine can be used for", () => {
+    for (const c of f.ofWorkout) expect([c.name, machineOfWorkout(c.items, f.machines, f.exercises.find((e: { id: string }) => e.id === c.exercise))]).toEqual([c.name, c.expected]);
+    for (const c of f.pick) expect([c.name, exercisesToPick(c.machine, f.exercises).map((e) => (e as { id: string }).id)]).toEqual([c.name, c.expected]);
   });
 });

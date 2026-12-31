@@ -292,16 +292,37 @@ model GymMachine {
   userId    String
   gymId     String
   name      String
+  /// The machine workout items without `gymMachineId` were done on (ADR 165): the row only gives it a name and a photo.
+  ordinary  Boolean  @default(false)
+  /// Which equipment it is ("cable", "butterfly", "ex:<exercise id>"); null for rows older than ADR 165.
+  station   String?
+  /// The exercises the user picked for it; empty = those of the station.
+  exerciseIds String[] @default([])
+  /// Small JPEG in base64 for lists, synced; the full photo is in `gym_machine_photos`.
+  thumb     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gym   Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  gym   Gym              @relation(fields: [gymId], references: [id], onDelete: Cascade)
   items WorkoutItem[]
+  photo GymMachinePhoto?
 
   @@index([userId])
   @@index([gymId])
   @@map("gym_machines")
+}
+
+/// The user's own photo of a machine (ADR 165). Online only: no sync trigger; `gym_machines.thumb` is synced.
+model GymMachinePhoto {
+  machineId String   @id
+  /// JPEG, base64, made small on the device.
+  image     String
+  updatedAt DateTime @updatedAt
+
+  machine GymMachine @relation(fields: [machineId], references: [id], onDelete: Cascade)
+
+  @@map("gym_machine_photos")
 }
 
 /// The user's own photo of an exercise's machine in one gym (#502, ADR 105). Online only: no sync trigger.

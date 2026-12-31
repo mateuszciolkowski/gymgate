@@ -91,6 +91,8 @@ const ROUTES: Route[] = [
   ["POST", /^gym-machines$/, (_, body) => [{ action: "gymMachine.create", ...named(body.name) }]],
   ["PATCH", /^gym-machines\/([^/]+)$/, one("gymMachine.update", "gymMachine")],
   ["DELETE", /^gym-machines\/([^/]+)$/, one("gymMachine.delete", "gymMachine")],
+  ["PUT", /^gym-machines\/([^/]+)\/photo$/, one("gymPhoto.save", "gymMachine")],
+  ["DELETE", /^gym-machines\/([^/]+)\/photo$/, one("gymPhoto.delete", "gymMachine")],
   ["PUT", /^gym-photos\/([^/]+)\/[^/]+$/, one("gymPhoto.save", "exercise")],
   ["DELETE", /^gym-photos\/([^/]+)\/[^/]+$/, one("gymPhoto.delete", "exercise")],
   ["POST", /^coach\/invites$/, one("coach.invite")],

@@ -11,6 +11,13 @@ export interface GymMachine {
   userId?: string;
   gymId: string;
   name: string;
+  /** The machine of the items without `gymMachineId`: the row only gives it a name and a photo (ADR 165). */
+  ordinary?: boolean;
+  /** `stationOf` and the exercises the user picked (`myMachines.ts`). */
+  station?: string | null;
+  exerciseIds?: string[];
+  /** Small photo for lists, JPEG in base64; the full one is read on demand (`machinePhoto.ts`). */
+  thumb?: string | null;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -51,13 +58,13 @@ export function machineGymMap(machines: ReadonlyArray<GymMachine>): Record<strin
 export async function refreshGymMachines(): Promise<boolean> {
   if (!navigator.onLine) return false;
   try {
-    const rows = new Map((await apiRequest<GymMachine[]>(URL, "GET")).map((m) => [m.id, m]));
+    const rows = new Map((await apiRequest<GymMachine[]>(`${URL}?ordinary=1`, "GET")).map((m) => [m.id, m]));
     for (const op of await localStore.getPendingSyncOperations()) {
       if (op.entity !== "gymMachine") continue;
       const id = op.method === "POST" ? (op.data as GymMachine).id : op.endpoint.split("/").pop()!;
       const row = rows.get(id);
       if (op.method === "POST" && !row) rows.set(id, op.data as GymMachine);
-      if (op.method === "PATCH" && row) rows.set(id, { ...row, ...(op.data as { name: string }) });
+      if (op.method === "PATCH" && row) rows.set(id, { ...row, ...(op.data as Partial<GymMachine>) });
       if (op.method === "DELETE") rows.delete(id);
     }
     await localStore.replaceAll("gymMachines", [...rows.values()]);
@@ -70,8 +77,8 @@ export async function refreshGymMachines(): Promise<boolean> {
 }
 
 /** Adds a machine; the id is made here, so a retry never creates a second one and it can be used at once offline. */
-export async function addGymMachine(input: { gymId: string; name: string }): Promise<GymMachine> {
-  const data = { id: crypto.randomUUID(), gymId: input.gymId, name: machineName(input.name) };
+export async function addGymMachine(input: Pick<GymMachine, "gymId" | "name" | "ordinary" | "station" | "exerciseIds">): Promise<GymMachine> {
+  const data = { ...input, id: crypto.randomUUID(), name: machineName(input.name) };
   // The gym may itself still wait in the queue; the server would refuse the machine without it.
   await sendQueuedGym(data.gymId).catch(() => {});
   const machine = (await sendOrQueue<GymMachine>("create", "POST", ENDPOINT, data)) ?? data;
@@ -80,13 +87,26 @@ export async function addGymMachine(input: { gymId: string; name: string }): Pro
   return machine;
 }
 
-export async function renameGymMachine(id: string, rawName: string): Promise<void> {
-  const name = machineName(rawName);
+/** A new name, or other exercises it is used for. */
+export async function updateGymMachine(id: string, change: Partial<Pick<GymMachine, "name" | "exerciseIds">>): Promise<void> {
+  const data = { ...change, ...(change.name !== undefined && { name: machineName(change.name) }) };
   // A machine added offline may still wait in the queue; the server would answer 404 without it.
   await sendQueuedGymMachine(id).catch(() => {});
   const current = await localStore.get<GymMachine>("gymMachines", id);
-  await sendOrQueue("update", "PATCH", `${ENDPOINT}/${id}`, { name });
-  if (current) await localStore.put("gymMachines", { ...current, name });
+  await sendOrQueue("update", "PATCH", `${ENDPOINT}/${id}`, data);
+  if (current) await localStore.put("gymMachines", { ...current, ...data });
+  notify();
+}
+
+/** The user's own full photo of a machine; online only (ADR 105, 165). */
+export const loadMachinePhoto = async (id: string) => (await apiRequest<{ image: string } | null>(`${URL}/${id}/photo`, "GET"))?.image ?? null;
+
+/** Saves the photo with its small copy, or removes both with null; needs the network. */
+export async function saveMachinePhoto(id: string, photo: { image: string; thumb: string } | null): Promise<void> {
+  await sendQueuedGymMachine(id).catch(() => {});
+  const { thumb } = await apiRequest<GymMachine>(`${URL}/${id}/photo`, photo ? "PUT" : "DELETE", photo ?? undefined);
+  const current = await localStore.get<GymMachine>("gymMachines", id);
+  if (current) await localStore.put("gymMachines", { ...current, thumb: thumb ?? null });
   notify();
 }
 

@@ -5,6 +5,7 @@ import { machineGymMap, refreshGymMachines, type GymMachine } from "@/utils/gymM
 import type { Gym } from "@/utils/gyms";
 import { gymNamesById, sameChain } from "@/utils/gymSearch";
 import { homeGymId, isMachineExercise, lastSetupFor } from "@/utils/machineRatio";
+import { machineOfWorkout } from "@/utils/myMachines";
 import { newTempId } from "@/utils/tempId";
 import type { DataStore } from "./useDataStore";
 
@@ -72,8 +73,9 @@ export function useWorkoutExerciseActions(store: DataStore) {
    * its old shape.
    */
   const lastMachineFor = useCallback(
-    async (workoutId: string, exerciseId: string, equipment: string | null | undefined): Promise<ItemMachine | undefined> => {
-      if (!isMachineExercise(equipment)) return undefined;
+    async (workoutId: string, exercise: Pick<Exercise, "id" | "name" | "equipment">): Promise<ItemMachine | undefined> => {
+      const exerciseId = exercise.id;
+      if (!isMachineExercise(exercise.equipment)) return undefined;
       const all = workoutsRef.current;
       let machines = await localStore.getAll<GymMachine>("gymMachines").catch(() => []);
       // A fresh device has no machines until the first refresh lands: wait for it (bounded) when this exercise used one.
@@ -85,7 +87,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       const gymKey = all.find((w) => w.id === workoutId)?.gymId ?? home;
       const names = gymNamesById(await localStore.getAll<Gym>("gyms").catch(() => []));
       const isBranch = (id: string) => gymKey !== null && id !== gymKey && sameChain(names[id], names[gymKey]);
-      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home, isBranch);
+      const last = lastSetupFor(all, exerciseId, gymKey, workoutId, machineGymMap(machines), home, isBranch, machineOfWorkout(all.find((w) => w.id === workoutId)?.items ?? [], machines, exercise));
       return last.gymMachineId !== null || last.usualRatio ? last : undefined;
     },
     [user?.defaultGymId, workoutsRef],
@@ -103,7 +105,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
       const exercise = exercisesRef.current.find((e) => e.id === exerciseId);
       if (!exercise) throw new Error("Nie znaleziono ćwiczenia");
       // Without a given machine every create path (add, plan, swap) starts on the one last used here (#304).
-      const machine = given ?? (await lastMachineFor(workoutId, exerciseId, exercise.equipment));
+      const machine = given ?? (await lastMachineFor(workoutId, exercise));
 
       // Optimistic update - add to the UI immediately, with no sets (the first set is a draftSet in the UI)
       const newItem = optimisticItem(workoutId, tempItemId, exercise, machine, supersetGroup);
@@ -191,7 +193,7 @@ export function useWorkoutExerciseActions(store: DataStore) {
         return exercise ? [{ exercise, supersetGroup: entry.supersetGroup, tempItemId: newTempId("item") }] : [];
       });
       if (known.length === 0) return;
-      const added = await Promise.all(known.map(async (k) => ({ ...k, machine: await lastMachineFor(workoutId, k.exercise.id, k.exercise.equipment) })));
+      const added = await Promise.all(known.map(async (k) => ({ ...k, machine: await lastMachineFor(workoutId, k.exercise) })));
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({
         ...w,
         items: [

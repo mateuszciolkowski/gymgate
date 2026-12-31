@@ -1,6 +1,6 @@
 import { Fragment, memo, useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
-import { editorValues, lastValues as lastKnownValues, setChoices, type MachineDecision, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
+import { editorValues, lastValues as lastKnownValues, setChoices, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/domain/progression";
 import { isBarbell, PLATES_STORAGE_KEY } from "@/domain/plates";
 import { weightJump } from "@/domain/machineRatio";
@@ -13,7 +13,7 @@ import { SetChoiceRow } from "./SetChoiceRow";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
 import { newMachineTip, progressTip } from "@/domain/progressTip";
-import { ChainQuestion, MachineDialog } from "./MachineDialog";
+import { ChainQuestion, SameQuestion } from "./MachineDialog";
 import type { PreviousSetData } from "@/domain/previousSets";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import type { WorkoutItem, WorkoutSet } from "@/domain/types";
@@ -29,7 +29,8 @@ import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
-import { statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
+import { asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
+import { machineChip } from "./machineContext";
 import { MachineSheet } from "./MachineSheet";
 import { WeightJumpSheet } from "./WeightJumpSheet";
 
@@ -154,6 +155,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // A finished workout is history: in kg, until it is edited.
   const unit = canEdit ? savedUnit : "kg";
   const changeUnit = (next: WeightUnit) => saveWeightUnit(poundKey, next);
+  /** The unit of the machine this one is compared with. */
+  const thereUnit = useWeightUnit(machine ? setupUnitKey(item.exerciseId, machine.chain?.same.gymMachineId ? `m:${machine.chain.same.gymMachineId}` : machine.reference) : poundKey);
   const [draft, setDraft] = useState<ReadyValues | null>(null);
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
@@ -164,14 +167,11 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const [jumpOpen, setJumpOpen] = useState(false);
   // The set that opened the question, when its number looks like pounds typed as kg (ADR 085).
   const [poundSet, setPoundSet] = useState<string | null>(null);
-  // The one-time machine dialog (#333): the answer is kept per item on this device. The old "hint off" flag counts as "Wpiszę inny ciężar".
-  const [decision, setDecision] = useState<Exclude<MachineDecision, "pending"> | null>(() => {
-    const stored = loadDeviceValue(`machineDecision:${item.id}`);
-    if (stored === "convert" || stored === "self" || stored === "usual") return stored;
-    return loadDeviceFlag(`machineHintOff:${item.id}`) ? "self" : null;
-  });
+  // One question about a new machine per item (ADR 155, 166): the answer is kept on this device.
+  const [answered, setAnswered] = useState(() => !!loadDeviceValue(`machineDecision:${item.id}`) || loadDeviceFlag(`machineHintOff:${item.id}`));
   const counted = repSets(item.sets);
   const loggedSets = counted.map((s) => ({ weight: Number(s.weight), reps: s.repetitions }));
+  const bestSoFar = Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)));
   // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
   // A set counts as new only by an id never seen here: an undone delete brings back a known set.
   const setIds = item.sets.map((s) => s.id);
@@ -191,7 +191,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     const set = item.sets.find((s) => s.id === newId);
     if (set && !set.warmUp && !isTimedSet(set) && weightJump(loggedSets, machine.lastBest)) {
       saveDeviceFlag(`machineAsked:${item.id}`);
-      setPoundSet(unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest) ? newId : null);
+      const pounds = unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest);
+      setPoundSet(pounds ? newId : null);
       setJumpOpen(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -249,7 +250,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     advice,
     lastSession: history?.sessions[0] ?? null,
     progression,
-    machine: hint ? { decision: decision ?? "pending", weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
+    machine: hint ? { weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
   };
   const choices = choicesInUnit(setChoices(readyInput), unit, loadWeightStep());
   // The extra set the assistant asks for (ADR 020) is one above the planned sets.
@@ -258,12 +259,14 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const showChoices = canEdit && !timed && done.length < readyLimit;
   // On a machine new to the user the first sets say how heavy it is (#659).
   const correction = hint && progression && suggestsFor(item.exercise.id, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
-  const tip = correction ?? progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() });
-  const askMachine = !!machine && !!hint && isExpanded && !timed && done.length === 0 && !decision;
-  const askChain = askMachine && !!machine?.chain;
-  const decide = (d: Exclude<MachineDecision, "pending">) => {
+  const tip = correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+  const askChain = !!machine?.chain && !!hint && isExpanded && !timed && done.length === 0 && !answered;
+  // Before the first set nobody knows how heavy a new machine is; after it the result says whether to ask at all (ADR 166).
+  const askSame = !!machine && !!hint && !timed && done.length > 0 && !answered && asksSame(machine, bestSoFar);
+  const newMachine = !!hint && done.length === 0;
+  const decide = (d: "usual" | "self") => {
     saveDeviceValue(`machineDecision:${item.id}`, d);
-    setDecision(d);
+    setAnswered(true);
   };
   const inPounds = unit === "lb" && previousSets?.length ? previousSets.map((s) => `${weightText(s.weight, unit)} × ${s.repetitions}`).join(", ") : undefined;
   const lastText = inPounds ?? lastSetsSummary ?? (stats && defaultStats === stats ? `${weightText(stats.lastWeight, unit)} × ${stats.lastReps}` : undefined);
@@ -347,8 +350,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
         onDelete={() => onDeleteItem(item.id)}
         skips={skips}
         onOpenHistory={canEdit && (stats || bestTime) ? () => setHistoryOpen(true) : undefined}
-        // The standard machine is not worth a chip on every card (#332); the menu names the current machine.
-        machineChip={machine?.showChip && (machine.gymMachineId || machine.usualRatio) ? `${machine.label}${machine.usualRatio ? " · jak zwykle" : ""}` : null}
+        machineChip={machineChip(machine)}
         onOpenMachine={machine && canEdit ? () => setMachineOpen(true) : undefined}
         machineLabel={machine?.label}
         hasNote={!!item.notes}
@@ -415,12 +417,14 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   onAdd={(weight, durationSeconds) => save({ weight, repetitions: 0, durationSeconds }, targetSets)}
                 />
               ) : null}
-              {askChain ? <ChainQuestion number={number} itemId={item.id} chain={machine!.chain!} onDecide={decide} /> : null}
+              {askChain ? <ChainQuestion number={number} itemId={item.id} chain={machine!.chain!} unit={thereUnit} onDecide={decide} /> : null}
+              {askSame && !draft ? <SameQuestion number={number} itemId={item.id} place={machine!.referencePlace} gymMachineId={machine!.gymMachineId} onDecide={decide} /> : null}
               {showChoices && !draft && !askChain ? (
                 <SetChoiceRow
                   setNumber={nextSetNumber}
                   limit={readyLimit}
                   last={choices.last}
+                  lastLabel={newMachine ? "Zacznij od" : undefined}
                   tip={tip}
                   onPick={addSetNow}
                   onOwn={() => setDraft(choices.last ?? editorValues(readyInput))}
@@ -495,14 +499,14 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
       ) : null}
       {machine ? (
         <>
-          {machine.hint && canEdit ? <MachineDialog number={number} itemId={item.id} view={{ ...machine, hint: machine.hint }} isOpen={askMachine && !askChain} onDecide={decide} unit={unit} /> : null}
-          <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} />
+          <MachineSheet isOpen={machineOpen} onClose={() => setMachineOpen(false)} itemId={item.id} view={machine} exercise={item.exercise} />
           <WeightJumpSheet
             isOpen={jumpOpen}
             onClose={() => setJumpOpen(false)}
             itemId={item.id}
             view={machine}
-            currentValue={Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)))}
+            exercise={item.exercise}
+            currentValue={bestSoFar}
             onPounds={
               poundSet
                 ? () => {

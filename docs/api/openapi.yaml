@@ -162,6 +162,10 @@ components:
         userId: { type: string, format: uuid }
         gymId: { type: string, format: uuid }
         name: { type: string, maxLength: 40 }
+        ordinary: { type: boolean, description: "Names the machine of the items without gymMachineId (ADR 165)" }
+        station: { type: string, maxLength: 60, nullable: true, description: "Equipment as the clients count it" }
+        exerciseIds: { type: array, items: { type: string, format: uuid }, description: "Exercises picked by the user; empty = every one of the station" }
+        thumb: { type: string, maxLength: 24000, nullable: true, description: "Small photo, JPEG in base64" }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
 
@@ -414,7 +418,7 @@ components:
         plans: { type: array, items: { type: object }, description: "Z pozycjami `items: [{ id, exerciseId, orderInPlan, alternativeExerciseIds, supersetGroup }]`, `isFavorite`, `audience` (ADR 058) i pola dni `programId`, `programName`, `dayName`, `dayOrder` (ADR 065), `dayOptional` (ADR 070), `outsideGoal` (ADR 125)" }
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
-        gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, createdAt, updatedAt (#304)" }
+        gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, ordinary, station, exerciseIds, thumb, createdAt, updatedAt (#304, ADR 165)" }
         profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, activePlanKey" }
 
     SyncPullResponse:
@@ -1053,6 +1057,11 @@ paths:
     get:
       tags: [Gym machines]
       summary: Maszyny użytkownika
+      parameters:
+        - in: query
+          name: ordinary
+          description: "`1`: także wiersze nazywające zwykłą maszynę (ADR 165); bez niego są pomijane, bo starsi klienci ich nie znają"
+          schema: { type: string, enum: ["1"] }
       responses:
         "200":
           description: Lista maszyn
@@ -1077,6 +1086,9 @@ paths:
                 id: { type: string, format: uuid, description: "Id nadane przez klienta; powtórka zwraca tę samą maszynę" }
                 gymId: { type: string, format: uuid }
                 name: { type: string, minLength: 1, maxLength: 40 }
+                station: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Sprzęt liczony przez klienta (ADR 165)" }
+                exerciseIds: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: "Ćwiczenia wybrane przez użytkownika; puste = wszystkie na tym sprzęcie" }
+                ordinary: { type: boolean, description: "Wiersz tylko nazywa maszynę pozycji bez gymMachineId; nie da się tego zmienić później" }
       responses:
         "201":
           description: Dodana maszyna
@@ -1098,7 +1110,7 @@ paths:
         schema: { type: string, format: uuid }
     patch:
       tags: [Gym machines]
-      summary: Zmień nazwę maszyny
+      summary: Zmień nazwę maszyny albo jej ćwiczenia
       requestBody:
         required: true
         content:
@@ -1107,6 +1119,8 @@ paths:
               type: object
               properties:
                 name: { type: string, minLength: 1, maxLength: 40 }
+                station: { type: string, minLength: 1, maxLength: 60, nullable: true, description: "Sprzęt liczony przez klienta (ADR 165)" }
+                exerciseIds: { type: array, maxItems: 100, items: { type: string, format: uuid }, description: "Ćwiczenia wybrane przez użytkownika; puste = wszystkie na tym sprzęcie" }
       responses:
         "200":
           description: Zaktualizowana maszyna
@@ -1123,6 +1137,66 @@ paths:
       summary: Usuń maszynę
       responses:
         "204": { description: Usunięto }
+        "404": { description: Nie znaleziono maszyny }
+
+  /api/gym-machines/{id}/photo:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Gym machines]
+      summary: Własne zdjęcie maszyny (ADR 165)
+      responses:
+        "200":
+          description: Zdjęcie albo `null`
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, nullable: true, properties: { image: { type: string }, updatedAt: { type: string, format: date-time } } }
+        "404": { description: Nie znaleziono maszyny }
+    put:
+      tags: [Gym machines]
+      summary: Zapisz zdjęcie maszyny
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [image, thumb]
+              properties:
+                image: { type: string, maxLength: 500000, description: "JPEG w base64, bez przedrostka data:" }
+                thumb: { type: string, maxLength: 24000, description: "Mała kopia do list" }
+      responses:
+        "200":
+          description: Maszyna z nową miniaturą
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
+        "404": { description: Nie znaleziono maszyny }
+        "400": { description: Zły plik albo limit 200 zdjęć }
+    delete:
+      tags: [Gym machines]
+      summary: Usuń zdjęcie maszyny
+      responses:
+        "200":
+          description: Maszyna bez miniatury
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/GymMachine" }
         "404": { description: Nie znaleziono maszyny }
 
   # ── GYM PHOTOS ────────────────────────────────────────────────────────────
@@ -2196,6 +2270,10 @@ paths:
         - in: query
           name: snapshotToken
           schema: { type: string }
+        - in: query
+          name: ordinaryMachines
+          description: "`1`: wysyłaj też maszyny z `ordinary` (ADR 165)"
+          schema: { type: string, enum: ["1"] }
       responses:
         "200":
           description: Strona danych

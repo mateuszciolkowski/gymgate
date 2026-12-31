@@ -4,6 +4,7 @@ import type { WorkoutItem } from "@/types";
 import { Button, Modal } from "@/components/ui";
 import { ExercisePhotoButton } from "@/features/exercises/components/ExercisePhotoButton";
 import { GymPhoto } from "@/features/exercises/components/GymPhoto";
+import { MachineThumb } from "@/features/machines/MachineThumb";
 import { mainParts } from "@/features/exercises/musclePick";
 import { bodyPartLabel } from "@/utils/muscles";
 import type { WeightUnit } from "@/utils/weightUnit";
@@ -11,7 +12,7 @@ import { workoutLine } from "@/utils/workoutLine";
 
 interface WorkoutItemHeaderProps {
   item: WorkoutItem;
-  /** Gym of the workout: the menu then has "Moje zdjęcie", the user's own photo (#502, #656). */
+  /** Gym of the workout: the menu then has "Moje zdjęcie" (#502, #656), except on a machine, which has its own photo (ADR 165). */
   gymId?: string | null;
   exerciseNumber: number;
   /** Planned working sets (#304): "1 z 3 serii" under the name. */
@@ -29,11 +30,11 @@ interface WorkoutItemHeaderProps {
   skips?: boolean;
   /** "Zobacz historię" (#657); undefined hides the entry. */
   onOpenHistory?: () => void;
-  /** "Brama szeroka · Dom" under the name (#304), only for a non-standard machine; plain text, the action is in the menu (#332). */
-  machineChip?: string | null;
+  /** "Brama szeroka · Dom" under the name (#304), with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
+  machineChip?: { text: string; thumb: string | null } | null;
   /** Machine-type exercise that can be edited: "Wybierz maszynę" in the menu opens the machine sheet. */
   onOpenMachine?: () => void;
-  /** Current machine shown under "Wybierz maszynę", e.g. "Standardowa · FitFabric". */
+  /** Current machine shown under "Wybierz maszynę", e.g. "Zwykła maszyna · FitFabric". */
   machineLabel?: string;
   /** The exercise already has a note: the menu says "Edytuj notatkę", else "Dodaj notatkę" (#334). */
   hasNote?: boolean;
@@ -98,7 +99,8 @@ export function WorkoutItemHeader({
   const [photoOpen, setPhotoOpen] = useState(false);
   // The rare actions wait behind "Więcej" (ADR 151); a single one needs no second step.
   const [rareOpen, setRareOpen] = useState(false);
-  const rareCount = [canEdit && gymId, onToggleTimed, canEdit && onOpenSuperset, canEdit && onUnlinkSuperset].filter(Boolean).length;
+  const ownPhoto = canEdit && !!gymId && !onOpenMachine;
+  const rareCount = [ownPhoto, onToggleTimed, canEdit && onOpenSuperset, canEdit && onUnlinkSuperset].filter(Boolean).length;
   const done = workSets(item.sets).length >= targetSets;
   const runAction = (action: () => void) => () => {
     setActionsOpen(false);
@@ -106,7 +108,7 @@ export function WorkoutItemHeader({
   };
   const rareActions = (
     <>
-      {canEdit && gymId && (
+      {ownPhoto && (
         <Button variant="secondary" size="lg" fullWidth data-testid={`workout-item-photo-${item.id}`} onClick={runAction(() => setPhotoOpen(true))}>
           Moje zdjęcie
         </Button>
@@ -197,10 +199,11 @@ export function WorkoutItemHeader({
         {isExpanded && machineChip && (
           <span
             data-testid={`workout-item-machine-chip-${item.id}`}
-            className="gg-look-row mt-2 inline-block max-w-full truncate align-top text-label font-semibold px-2 py-0.5 rounded-lg"
+            className="gg-look-row mt-2 inline-flex items-center gap-2 max-w-full align-top text-label font-semibold px-2 py-0.5 rounded-lg"
             style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-border)", color: "var(--gg-text-sub)" }}
           >
-            {machineChip}
+            {machineChip.thumb && <MachineThumb thumb={machineChip.thumb} size={28} />}
+            <span className="truncate">{machineChip.text}</span>
           </span>
         )}
 
