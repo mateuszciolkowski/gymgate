@@ -42,16 +42,19 @@ export function platesPerSide(weight: number, bar: number): PlateLoad | null {
   return { plates, left: Math.max(0, Math.round(left * 1000) / 1000) };
 }
 
+/** Plates of one side as they are drawn, heaviest first; three or more of one plate are one with a count. */
+export function plateStack(plates: readonly number[]): string[] {
+  return [...new Set(plates)].flatMap((p) => {
+    const count = plates.filter((x) => x === p).length;
+    return count > 2 ? [`${count} × ${formatNumber(p)}`] : Array<string>(count).fill(formatNumber(p));
+  });
+}
+
 /** "Na stronę: 20 + 10 + 2,5 kg". */
 export function platesText(weight: number, bar: number): string {
   const load = platesPerSide(weight, bar);
   if (!load) return "Sam gryf waży więcej";
   if (!load.plates.length) return load.left ? `Sam gryf, brakuje ${formatNumber(load.left * 2)} kg` : "Sam gryf, bez talerzy";
-  // Three or more of one plate are counted, so the line stays short: "5 × 20 + 2,5".
-  const parts = [...new Set(load.plates)].flatMap((p) => {
-    const count = load.plates.filter((x) => x === p).length;
-    return count > 2 ? [`${count} × ${formatNumber(p)}`] : Array<string>(count).fill(formatNumber(p));
-  });
-  const side = `Na stronę: ${parts.join(" + ")} kg`;
+  const side = `Na stronę: ${plateStack(load.plates).join(" + ")} kg`;
   return load.left ? `${side}, brakuje ${formatNumber(load.left * 2)} kg` : side;
 }

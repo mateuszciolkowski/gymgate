@@ -3,7 +3,7 @@
  * `mobile/src/domain/parity.test.ts`, so both clients must keep identical behaviour.
  */
 import { describe, expect, it } from "vitest";
-import { barOf, isBarbell, platesText } from "./plates";
+import { barOf, isBarbell, platesText, plateStack } from "./plates";
 import { ARTICLES, nextArticle, parseShownArticle, startArticle, timeToRead } from "./articles";
 import { CHART_RANGES, dateLabelFormat, filterByRange, formatScrubDate, nearestPointIndex, niceTicks, timeTicks, toViewX } from "./chartScale";
 import { byUse, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, doneExercises, lastWorkoutLabel, lastWorkoutPicks, RECENT_LIMIT, splitRecent } from "./exerciseSearch";
@@ -377,6 +377,7 @@ describe("shared parity fixtures", () => {
     for (const c of f.barbell) expect([c.name, isBarbell(c)]).toEqual([c.name, c.expected]);
     for (const c of f.bar) expect([c.name, barOf(c.name, c.stored)]).toEqual([c.name, c.expected]);
     for (const c of f.text) expect([c.weight, platesText(c.weight, c.bar)]).toEqual([c.weight, c.expected]);
+    for (const c of f.stack) expect(plateStack(c.plates)).toEqual(c.expected);
   });
   it("planFamilies (ADR 113, 117)", () => {
     const f = fixture("planFamilies");

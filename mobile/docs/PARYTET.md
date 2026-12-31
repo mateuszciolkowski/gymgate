@@ -1121,3 +1121,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC1 Wybór gotowej maszyny na treningu i w oknie maszyny: `myMachines.json` (`ready`), `machineUi.test.tsx` (oba), `MyMachinesScreen.test.tsx`, `machines.test.tsx`; apka na urządzeniu niesprawdzona
 - [~] FC2 Maszyna bez nazwy sama bierze gotową (D-219): `myMachines.json` (`defaultReady`), `nameByReady.test.ts`, `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC3 Marka maszyny, podpowiedzi po marce i linijka na karcie zamiast okna (D-220): `myMachines.json` (`brand`), `machineUi.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] FC4 Filtr ćwiczeń z ciałem, talerze w przyciskach, listy w menu ćwiczenia i oknie maszyny (D-221): `plates.json` (`stack`), `ExerciseList.test.tsx`, `exercises.test.tsx`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona

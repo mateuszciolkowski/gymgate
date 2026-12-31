@@ -11,7 +11,7 @@ import { ChainQuestion, SameQuestion } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/utils/progression";
-import { isBarbell, PLATES_STORAGE_KEY } from "@/utils/plates";
+import { barKey, barOf, isBarbell, PLATES_STORAGE_KEY } from "@/utils/plates";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
 import { estimate1RM } from "@/utils/strengthMetrics";
@@ -256,11 +256,11 @@ export const WorkoutItemCard = memo(
     // On a machine new to the user the first sets say how heavy it is (#659).
     const correction = hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
     const tip = correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+    const [bar, setBar] = useState(() => barOf(item.exercise.name, loadDeviceValue(barKey(item.exerciseId))));
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
-    // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
-    const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
-      ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
-      : [];
+    // Only on the buttons, and only in kilograms: plates in pounds are a different set.
+    const showPlates = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
+      && [choices.last, tip.second?.values].some((v) => Number(v?.weight) > 0);
     const askChain = !!machine?.chain && !!hint && isExpanded && !timed && done.length === 0 && !answered;
     // Before the first set nobody knows how heavy a new machine is; after it the result says whether to ask at all (ADR 166).
     const askSame = !!machine && !!hint && !timed && done.length > 0 && !answered && asksSame(machine, bestSoFar);
@@ -404,10 +404,11 @@ export const WorkoutItemCard = memo(
                     tip={tip}
                     onPick={addSetNow}
                     onOwn={() => setDraftSet(choices.last ?? editorValues(readyInput))}
+                    bar={showPlates ? bar : undefined}
                     unit={unit}
                   />
                 )}
-                {showChoices && !draftSet && !askChain && plateWeights.length > 0 && <PlatesLine exercise={item.exercise} weights={plateWeights} />}
+                {showChoices && !draftSet && !askChain && showPlates && <PlatesLine exerciseName={item.exercise.name} bar={bar} onBar={(next) => { saveDeviceValue(barKey(item.exerciseId), String(next)); setBar(next); }} />}
                 {draftSet && canEdit && !timed && (
                   <SetEditor
                     key={`${draftSet.weight}|${draftSet.reps}`}

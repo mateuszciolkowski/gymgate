@@ -97,7 +97,7 @@ describe("Moje maszyny (ADR 165)", () => {
     await renderThemed(<MyMachinesScreen />);
     const id = listMachines(mockWorld.db)[0]!.id;
     await fireEvent.press(screen.getByTestId(`machine-m:${id}`));
-    expect(screen.getByTestId("machine-uses")).toHaveTextContent("Zmień ćwiczenia (2)");
+    expect(screen.getByTestId("machine-uses")).toHaveTextContent("Zmień ćwiczenia2");
     await fireEvent.press(screen.getByTestId("machine-uses"));
     expect(screen.queryByTestId("machine-use-squat")).toBeNull();
     await fireEvent.press(screen.getByTestId("machine-use-curl"));

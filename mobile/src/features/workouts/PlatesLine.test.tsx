@@ -1,29 +1,44 @@
 import { fireEvent, screen } from "@testing-library/react-native";
-import { setProgressionStore } from "@/features/settings/progressionStore";
 import { renderThemed } from "@/ui/testUtils";
-import { PlatesLine } from "./PlatesLine";
+import { Plates, PlatesLine } from "./PlatesLine";
+import { SetChoiceRow } from "./SetChoiceRow";
 
-const squat = { id: "e1", name: "Przysiady ze sztangą" };
+const row = (bar?: number) => (
+  <SetChoiceRow
+    setNumber={1}
+    limit={3}
+    last={{ weight: "60", reps: "8" }}
+    tip={{ line: null, second: { label: "Spróbuj", more: "+2,5 kg", values: { weight: "62.5", reps: "6" } } }}
+    onPick={jest.fn()}
+    onOwn={jest.fn()}
+    bar={bar}
+  />
+);
 
-describe("plates for a barbell (#588, ADR 153)", () => {
-  const device = new Map<string, string>();
-  beforeEach(() => {
-    device.clear();
-    setProgressionStore({ getItemSync: (k) => device.get(k) ?? null, setItemSync: (k, v) => void device.set(k, v) });
+describe("plates for a barbell (ADR 153, 171)", () => {
+  it("each button draws the plates of its own weight and says them", async () => {
+    await renderThemed(row(20));
+    expect(screen.getAllByTestId("plates-drawing").map((d) => d.props.testID)).toHaveLength(2);
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/201,25$/);
+    expect(screen.getByLabelText(/Spróbuj.*Na stronę: 20 \+ 1,25 kg/)).toBeTruthy();
   });
-  afterEach(() => setProgressionStore(null));
 
-  it("names the plates of one side; the bar is changed once and remembered", async () => {
-    await renderThemed(<PlatesLine exercise={squat} weights={[85]} />);
-    expect(screen.getByTestId("plates")).toHaveTextContent(/Na stronę: 20 \+ 10 \+ 2,5 kg/);
+  it("nothing without a barbell or with the option off", async () => {
+    await renderThemed(row());
+    expect(screen.queryByTestId("plates-drawing")).toBeNull();
+  });
+
+  it("says what the plates cannot make", async () => {
+    await renderThemed(<Plates weight={61} bar={20} />);
+    expect(screen.getByTestId("plates-drawing")).toHaveTextContent("20brakuje 1 kg");
+  });
+
+  it("the bar is changed from the line", async () => {
+    const onBar = jest.fn();
+    await renderThemed(<PlatesLine exerciseName="Przysiady ze sztangą" bar={20} onBar={onBar} />);
+    expect(screen.getByTestId("plates")).toHaveTextContent("Talerze na jedną stronę. Gryf 20 kg, zmień");
     await fireEvent.press(screen.getByTestId("plates"));
     await fireEvent.press(screen.getByTestId("bar-15"));
-    expect(screen.getByTestId("plates")).toHaveTextContent(/Na stronę: 20 \+ 15 kgGryf 15 kg/);
-    expect(device.get("barWeight:e1")).toBe("15");
-  });
-
-  it("two offered weights get a line each", async () => {
-    await renderThemed(<PlatesLine exercise={squat} weights={[60, 62.5]} />);
-    expect(screen.getByTestId("plates")).toHaveTextContent(/60 kg · Na stronę: 20 kg62,5 kg · Na stronę: 20 \+ 1,25 kg/);
+    expect(onBar).toHaveBeenCalledWith(15);
   });
 });

@@ -9,7 +9,7 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 import { messageOf, photoSrc, pickPhotoWithThumb } from "@/features/workouts/gymPhotoApi";
 import { useAction, useDb, useSession, useSync } from "@/providers";
 import { fonts, tabularNums, useTheme } from "@/theme";
-import { Button, Icon, Modal, SearchField } from "@/ui";
+import { ActionList, ActionRow, Button, Icon, Modal, SearchField } from "@/ui";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { BrandField } from "./BrandField";
 import { keepUnnamed } from "./DefaultMachine";
@@ -142,18 +142,22 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
           <>
             {shown ? (
               <Image source={{ uri: photoSrc(shown) }} accessibilityLabel={`Zdjęcie: ${m.name}`} contentFit="cover" style={styles.photo} />
-            ) : (
-              <Text style={text}>Zrób zdjęcie bez ludzi w kadrze. Administrator może je dodać do wspólnej listy.</Text>
-            )}
-            {canPick ? <Button fullWidth disabled={busy} testID="machine-ready" onPress={() => setStep("ready")}>Wybierz z gotowych</Button> : null}
-            <View style={styles.pair}>
-              <Button style={styles.half} variant={m.named || canPick ? "secondary" : "primary"} disabled={busy} testID="machine-rename" onPress={() => setStep("name")}>
-                {m.named ? "Zmień nazwę" : "Nazwij"}
-              </Button>
-              <Button style={styles.half} variant="secondary" testID="machine-photo" onPress={() => setStep("photo")}>
-                {shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"}
-              </Button>
-            </View>
+            ) : null}
+            <ActionList>
+              {canPick ? <ActionRow label="Wybierz z gotowych" disabled={busy} testID="machine-ready" onPress={() => setStep("ready")} /> : null}
+              <ActionRow label={m.named ? "Zmień nazwę" : "Nazwij"} disabled={busy} testID="machine-rename" onPress={() => setStep("name")} />
+              <ActionRow label={shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"} desc="Bez ludzi w kadrze. Administrator może je dodać do wspólnej listy." testID="machine-photo" onPress={() => setStep("photo")} />
+              <ActionRow
+                label="Zmień ćwiczenia"
+                value={String(marked.length)}
+                testID="machine-uses"
+                onPress={() => {
+                  setUses(marked);
+                  setQuery("");
+                  setStep("uses");
+                }}
+              />
+            </ActionList>
             {m.exercises.length > 0 ? (
               <View testID="machine-results">
                 <Text accessibilityRole="header" style={[styles.heading, { color: c.text }]}>Ostatnie wyniki tutaj</Text>
@@ -165,22 +169,10 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
                 ))}
               </View>
             ) : null}
-            <Button
-              fullWidth
-              variant="secondary"
-              testID="machine-uses"
-              onPress={() => {
-                setUses(marked);
-                setQuery("");
-                setStep("uses");
-              }}
-            >
-              {`Zmień ćwiczenia (${marked.length})`}
-            </Button>
             {m.id ? (
-              <Button fullWidth variant="ghost" testID="machine-delete" onPress={() => setStep("delete")}>
-                {m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"}
-              </Button>
+              <ActionList>
+                <ActionRow danger label={m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"} testID="machine-delete" onPress={() => setStep("delete")} />
+              </ActionList>
             ) : null}
           </>
         ) : null}

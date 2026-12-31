@@ -2,7 +2,7 @@ import { Fragment, memo, useEffect, useMemo, useRef, useState, type ComponentRef
 import { Keyboard, Pressable, StyleSheet, Text, View } from "react-native";
 import { editorValues, lastValues as lastKnownValues, setChoices, type ReadySetInput, type ReadyValues } from "@/domain/readySet";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/domain/progression";
-import { isBarbell, PLATES_STORAGE_KEY } from "@/domain/plates";
+import { barKey, barOf, isBarbell, PLATES_STORAGE_KEY } from "@/domain/plates";
 import { weightJump } from "@/domain/machineRatio";
 import { estimate1RM } from "@/domain/strengthMetrics";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/features/settings/progressionStore";
@@ -159,6 +159,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const changeUnit = (next: WeightUnit) => saveWeightUnit(poundKey, next);
   /** The unit of the machine this one is compared with. */
   const thereUnit = useWeightUnit(machine ? setupUnitKey(item.exerciseId, machine.chain?.same.gymMachineId ? `m:${machine.chain.same.gymMachineId}` : machine.reference) : poundKey);
+  const [bar, setBar] = useState(() => barOf(item.exercise.name, loadDeviceValue(barKey(item.exerciseId))));
   const [draft, setDraft] = useState<ReadyValues | null>(null);
   const [wasExpanded, setWasExpanded] = useState(false);
   const [editingNotes, setEditingNotes] = useState(false);
@@ -301,10 +302,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     onAddSet(item.id, { ...set, ...(canRate && !timed && !set.warmUp && { repsInReserve: USUAL_RESERVE }) });
     if (!set.warmUp && done.length + 1 === limit) onPlannedSetsDone?.(item.id);
   };
-  // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
-  const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
-    ? [...new Set([choices.last, tip.second?.values].flatMap((v) => (v && Number(v.weight) > 0 ? [Number(v.weight)] : [])))]
-    : [];
+  // Only on the buttons, and only in kilograms: plates in pounds are a different set.
+  const showPlates = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
+    && [choices.last, tip.second?.values].some((v) => Number(v?.weight) > 0);
   const addSetNow = (v: ReadyValues) => save({ weight: Number(v.weight), repetitions: Number(v.reps) }, readyLimit);
 
   // Collapsing discards an open editor.
@@ -450,11 +450,12 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
                   tip={tip}
                   onPick={addSetNow}
                   onOwn={() => setDraft(choices.last ?? editorValues(readyInput))}
+                  bar={showPlates ? bar : undefined}
                   unit={unit}
                   ownTestID={`add-set-${number}`}
                 />
               ) : null}
-              {showChoices && !draft && !askChain && plateWeights.length > 0 ? <PlatesLine exercise={item.exercise} weights={plateWeights} /> : null}
+              {showChoices && !draft && !askChain && showPlates ? <PlatesLine exerciseName={item.exercise.name} bar={bar} onBar={(next) => { saveDeviceValue(barKey(item.exerciseId), String(next)); setBar(next); }} /> : null}
               {draft && canEdit && !timed ? (
                 <SetEditor
                   key={`${draft.weight}|${draft.reps}`}

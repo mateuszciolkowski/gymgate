@@ -46,12 +46,11 @@ exercises, which only their author sees.
 1. **Browsing.** The user opens the catalogue and sees the global exercises and their own,
    the last used ones
    (up to 8) on top, then the rest with the most often done first (#505). They search by name, by another name of the exercise ("rdl", "ohp", English and former names; `exerciseAliases.ts`, #497), muscle or body part and filter by
-   muscles: the "Partia" filter shows the body parts as chips; a tap on a part opens its detailed
-   muscles (one part at a time) with "Wszystkie mięśnie: <part>" picking the whole part, and a part with
-   one muscle toggles it directly (ADR 029, ADR 034); search and
+   muscles: one button beside the search opens all filters and shows how many are set; in its window a tap on
+   a body part or on the drawing of the body picks it, and single muscles below only narrow it (ADR 170); search and
    filter list the exercises with a picked muscle as a main one first, then those where it is
    secondary, each part with the most often done first, then A-Z (fixture `shared/parity/exerciseSearch.json`); the
-   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" chip shows only the exercises the user has done, last done first.
+   catalogue screen can also show only their own. While a search or a filter is on, "Ostatnio używane" is hidden. The "Wykonywane" filter shows only the exercises the user has done, last done first.
    The catalogue shows one line per exercise (ADR 078): the photo, the name, the main body parts and the equipment, and on the right the last result with the record ("to Twój rekord" when they are the same; fixture `shared/parity/exerciseResult.json`). The picker's cards show the equipment badge under the name and the main body parts only. In the PWA the list comes from the server; the app keeps the
    catalogue on the phone (downloaded with the sync) and browses it without a network.
    A tap on an exercise in the catalogue opens the exercise screen (the same one as from
@@ -241,11 +240,10 @@ rodzaje: ćwiczenia **globalne**, które przychodzą z GymGate i widzi je każdy
 
 1. **Przeglądanie.** Użytkownik otwiera katalog i widzi ćwiczenia globalne i swoje, na górze
    ostatnio używane (do 8), potem reszta od najczęściej robionych (#505). Szuka po nazwie, po innej nazwie ćwiczenia („rdl”, „ohp”, nazwy angielskie i dawne; `exerciseAliases.ts`, #497), mięśniu albo partii i filtruje po
-   mięśniach: filtr „Partia” pokazuje partie jako chipy; dotknięcie partii otwiera jej szczegółowe
-   mięśnie (jedna partia naraz), „Wszystkie mięśnie: <partia>” zaznacza całą partię, a partia z jednym
-   mięśniem przełącza go od razu (ADR 029, ADR 034); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
+   mięśniach: jeden przycisk obok wyszukiwarki otwiera wszystkie filtry i pokazuje, ile ich jest ustawionych; w oknie
+   dotknięcie partii albo rysunku ciała ją wybiera, a pojedyncze mięśnie poniżej tylko ją zawężają (ADR 170); wyszukiwanie i filtr pokazują najpierw ćwiczenia,
    w których wybrany mięsień jest główny, potem te, w których jest dodatkowy, w każdej części od najczęściej robionych, potem od A do Z (fixture `shared/parity/exerciseSearch.json`);
-   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Chip „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
+   ekran katalogu może też pokazać tylko jego własne. Przy wyszukiwaniu albo filtrze „Ostatnio używane” są ukryte. Filtr „Wykonywane” pokazuje tylko ćwiczenia, które użytkownik wykonał, od ostatnio wykonanego.
    Katalog pokazuje jeden wiersz na ćwiczenie (ADR 078): zdjęcie, nazwę, główne partie i sprzęt, a po prawej ostatni wynik z rekordem („to Twój rekord”, gdy to ta sama wartość; fixture `shared/parity/exerciseResult.json`). Karty przy wyborze ćwiczenia pokazują plakietkę sprzętu pod nazwą i tylko główne partie. W PWA lista przychodzi z serwera; aplikacja trzyma katalog
    na telefonie (pobrany synchronizacją) i przegląda go bez sieci.
    Dotknięcie ćwiczenia w katalogu otwiera ekran ćwiczenia (ten sam co ze Statystyk): górną kartę

@@ -32,6 +32,10 @@ const lastWorkout = (items: Array<[string, Array<[string, number]>]>) =>
   });
 const headings = () => screen.getAllByRole("heading").map((h) => h.textContent);
 
+/** Opens the window with all filters. */
+const filters = () => fireEvent.click(screen.getByRole("button", { name: /^Filtruj/ }));
+const closeFilters = () => fireEvent.click(screen.getByRole("button", { name: /^Pokaż \d/ }));
+
 describe("ExerciseList filters", () => {
   it("last used on top, the rest A-Z; no sorting (#170)", () => {
     render(<ExerciseList mode="select" />);
@@ -42,14 +46,15 @@ describe("ExerciseList filters", () => {
   it("'Wykonywane' shows only done exercises, last done first, combined with a part (#304)", () => {
     extra.push(ex("row", "Wiosłowanie", ["BACK"]));
     render(<ExerciseList mode="select" />);
+    filters();
     const chip = screen.getByRole("button", { name: "Wykonywane" });
     fireEvent.click(chip);
     expect(chip.getAttribute("aria-pressed")).toBe("true");
+    closeFilters();
     expect(headings()).toEqual(["Wyciskanie", "Uginanie"]);
-    fireEvent.click(screen.getByRole("button", { name: "Partia" }));
+    filters();
     fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Biceps" }));
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    closeFilters();
     expect(headings()).toEqual(["Uginanie"]);
   });
 
@@ -58,13 +63,15 @@ describe("ExerciseList filters", () => {
     const open = (mode: "manage" | "select") =>
       render(<KeptStateContext.Provider value={store}><ExerciseList mode={mode} /></KeptStateContext.Provider>);
     const first = open("manage");
+    filters();
     fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
     fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
+    closeFilters();
     fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "ugin" } });
     first.unmount();
     const again = open("manage");
     expect(headings()).toEqual(["Uginanie"]);
-    expect(screen.getByRole("button", { name: "Moje własne" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Filtruj, ustawione: 2" })).toBeTruthy();
     expect((screen.getByPlaceholderText("Szukaj ćwiczenia…") as HTMLInputElement).value).toBe("ugin");
     again.unmount();
     open("select");
@@ -73,51 +80,51 @@ describe("ExerciseList filters", () => {
 
   it("'Wykonywane' with 'Moje własne'; empty state when nothing done (#304)", () => {
     render(<ExerciseList mode="manage" />);
+    filters();
     fireEvent.click(screen.getByRole("button", { name: "Moje własne" }));
     fireEvent.click(screen.getByRole("button", { name: "Wykonywane" }));
+    closeFilters();
     expect(headings()).toEqual(["Uginanie"]);
     fireEvent.change(screen.getByPlaceholderText("Szukaj ćwiczenia…"), { target: { value: "zzz" } });
     expect(screen.getByText("Nie znaleziono ćwiczeń")).toBeTruthy();
   });
 
-  it("muscles are behind one button; parts are chips, one part opens its muscles, 'Wszystkie mięśnie' picks the part (ADR 034)", () => {
+  it("one tap picks a part, its muscles only narrow it, and the button counts the filters (ADR 170)", () => {
     render(<ExerciseList mode="select" />);
     expect(screen.queryByRole("button", { name: "Klatka" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Partia" }));
-    // Compact: only the parts show until one is tapped.
+    filters();
     expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
-    const chest = screen.getByRole("button", { name: "Klatka" });
-    fireEvent.click(chest);
-    expect(chest.getAttribute("aria-expanded")).toBe("true");
-    fireEvent.click(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }));
-    for (const m of ["Górna klatka", "Klatka (środek)", "Dolna klatka"]) {
-      expect(screen.getByRole("button", { name: m }).getAttribute("aria-pressed")).toBe("true");
-    }
-    // One part open at a time.
-    fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
-    expect(screen.queryByRole("button", { name: "Górna klatka" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Ramienny" })).toBeTruthy();
-    expect(chest.getAttribute("aria-expanded")).toBe("false");
-    // A part with one muscle toggles it directly.
-    expect(screen.getByRole("button", { name: "Kark" }).getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
+    expect(screen.getByRole("button", { name: "Klatka" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Pokaż 2 ćwiczenia" })).toBeTruthy();
+    closeFilters();
     expect(screen.queryByRole("dialog")).toBeNull();
     // While filtering only the ranked results show, without "Ostatnio używane" (#304).
     expect(headings()).toEqual(["Rozpiętki", "Wyciskanie"]);
-    fireEvent.click(screen.getByRole("button", { name: "Partia: Klatka" }));
+    expect(screen.getByRole("button", { name: "Usuń filtr: Klatka" })).toBeTruthy();
+    // The first muscle leaves only itself, the next one is added.
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj, ustawione: 1" }));
     fireEvent.click(screen.getByRole("button", { name: "Klatka" }));
-    fireEvent.click(screen.getByRole("button", { name: "Górna klatka" }));
-    expect(screen.getByRole("checkbox", { name: "Wszystkie mięśnie: Klatka" }).getAttribute("aria-checked")).toBe("mixed");
-    // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
     fireEvent.click(screen.getByRole("button", { name: "Biceps" }));
     fireEvent.click(screen.getByRole("button", { name: "Dwugłowy, głowa krótka" }));
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
-    expect(screen.getByRole("button", { name: "Mięśnie: 3" })).toBeTruthy();
-    expect(screen.getByText("Uginanie")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Mięśnie: 3" }));
-    fireEvent.click(screen.getByRole("button", { name: "Wyczyść" }));
-    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
-    expect(screen.getByRole("button", { name: "Partia" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Biceps · 1" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Ramienny" }));
+    closeFilters();
+    // A fine muscle finds an exercise saved with the generic part (legacy expansion, ADR 034).
+    expect(headings()).toEqual(["Uginanie"]);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń filtr: Biceps · 2" }));
+    expect(screen.getByRole("button", { name: "Filtruj" })).toBeTruthy();
+  });
+
+  it("a tap on the body picks the muscles of that place, a second one drops them (ADR 170)", () => {
+    render(<ExerciseList mode="select" />);
+    filters();
+    const quads = () => screen.getByTestId("filter-body").querySelector('[data-part="quadriceps"]')!;
+    fireEvent.click(quads());
+    expect(screen.getByRole("button", { name: "Nogi · 1" })).toBeTruthy();
+    expect(quads().getAttribute("fill")).toBe("var(--gg-a1)");
+    fireEvent.click(quads());
+    expect(screen.getByRole("button", { name: "Nogi" }).getAttribute("aria-pressed")).toBe("false");
   });
 
   it("Ćwiczenia: one line with the part, the equipment, the last result and the record (ADR 078)", () => {
@@ -182,7 +189,9 @@ describe("ExerciseList filters", () => {
 
   it("manage mode keeps 'Moje własne'", () => {
     render(<ExerciseList mode="manage" />);
+    filters();
     fireEvent.click(screen.getByText("Moje własne"));
+    closeFilters();
     expect(headings()).toEqual(["Ostatnio używane", "Uginanie"]);
   });
 

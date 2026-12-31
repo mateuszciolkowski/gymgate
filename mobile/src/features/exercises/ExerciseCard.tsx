@@ -20,13 +20,10 @@ type Stats = ReturnType<typeof getAllStats>[number];
 export function Pill({
   label,
   active,
-  icon,
   onPress,
   testID,
 }: {
   label: string;
-  /** Shows that it opens a list. */
-  icon?: boolean;
   active: boolean;
   onPress: () => void;
   testID: string;
@@ -45,7 +42,6 @@ export function Pill({
       ]}
     >
       <Text style={[styles.pillText, { color: active ? c.a2 : c.textSub }]}>{label}</Text>
-      {icon ? <Icon name="chevronDown" size={12} strokeWidth={2.5} color={active ? c.a2 : c.textSub} /> : null}
     </Pressable>
   );
 }

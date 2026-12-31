@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { familyVersions, muscleFilterLabel, musclePayload, togglePart } from "./musclePick";
+import { familyVersions, partFilters, musclePayload, togglePart } from "./musclePick";
 
 describe("musclePick (ADR 029)", () => {
   it("a body part toggles all of its muscles, keeping the order of picking", () => {
@@ -8,13 +8,11 @@ describe("musclePick (ADR 029)", () => {
     expect(togglePart(["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS", "BICEPS"], "SHOULDERS")).toEqual(["BICEPS"]);
   });
 
-  it("filter label: none, exactly one part, else a count", () => {
-    expect(muscleFilterLabel([])).toBe("Partia");
-    expect(muscleFilterLabel(["REAR_DELTS", "FRONT_DELTS", "SIDE_DELTS"])).toBe("Partia: Barki");
-    expect(muscleFilterLabel(["BICEPS_LONG", "BICEPS_SHORT", "BRACHIALIS"])).toBe("Partia: Biceps");
-    expect(muscleFilterLabel(["NECK"])).toBe("Partia: Kark");
-    expect(muscleFilterLabel(["FRONT_DELTS"])).toBe("Mięśnie: 1");
-    expect(muscleFilterLabel(["SOLEUS", "NECK"])).toBe("Mięśnie: 2");
+  it("one filter per body part: whole, one muscle or a count (ADR 170)", () => {
+    const labels = (picked: string[]) => partFilters(picked).map((f) => f.label);
+    expect(labels([])).toEqual([]);
+    expect(labels(["REAR_DELTS", "FRONT_DELTS", "SIDE_DELTS", "NECK"])).toEqual(["Barki", "Kark"]);
+    expect(labels(["FRONT_DELTS", "SOLEUS", "TIBIALIS"])).toEqual(["Barki: Przód barków", "Łydki · 2"]);
   });
 
   it("family versions: same non-null family, visible, not itself", () => {

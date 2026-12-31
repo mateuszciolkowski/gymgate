@@ -29,10 +29,10 @@ describe("plates for a barbell (#588, ADR 153)", () => {
   it("names the plates of one side; the bar is changed once and remembered", () => {
     localStorage.setItem(PLATES_STORAGE_KEY, "1");
     render(card());
-    expect(screen.getByTestId("plates").textContent).toContain("Na stronę: 20 + 10 + 2,5 kg");
+    expect(screen.getByTestId("set-choice-last").textContent).toContain("Na stronę: 20 + 10 + 2,5 kg20102,5");
     fireEvent.click(screen.getByTestId("plates"));
     fireEvent.click(screen.getByRole("button", { name: "15" }));
-    expect(screen.getByTestId("plates").textContent).toContain("Na stronę: 20 + 15 kg");
+    expect(screen.getByTestId("set-choice-last").textContent).toContain("Na stronę: 20 + 15 kg");
     cleanup();
     render(card());
     expect(screen.getByTestId("plates").textContent).toContain("Gryf 15 kg");

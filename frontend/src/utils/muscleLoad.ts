@@ -30,6 +30,43 @@ const PARTS: Record<string, readonly string[]> = {
 };
 const ALL_PARTS = [...new Set(Object.values(PARTS).flat())];
 
+/** The muscles each part of the drawing stands for when it is tapped (ADR 170). */
+export const DRAWN_MUSCLES: Record<string, readonly string[]> = {
+  chest: ["UPPER_CHEST", "CHEST", "LOWER_CHEST"],
+  deltoids: ["FRONT_DELTS", "SIDE_DELTS", "REAR_DELTS"],
+  "upper-back": ["LATS", "MIDDLE_BACK"],
+  trapezius: ["TRAPS"],
+  "lower-back": ["LOWER_BACK"],
+  biceps: ["BICEPS_LONG", "BICEPS_SHORT", "BRACHIALIS"],
+  triceps: ["TRICEPS_LONG", "TRICEPS_LATERAL", "TRICEPS_MEDIAL"],
+  forearm: ["BRACHIORADIALIS", "WRIST_FLEXORS", "WRIST_EXTENSORS"],
+  abs: ["ABS", "HIP_FLEXORS"],
+  obliques: ["OBLIQUES"],
+  gluteal: ["GLUTES", "GLUTE_MEDIUS"],
+  quadriceps: ["QUADS"],
+  hamstring: ["HAMSTRINGS"],
+  adductors: ["ADDUCTORS"],
+  calves: ["GASTROCNEMIUS", "SOLEUS"],
+  tibialis: ["TIBIALIS"],
+  neck: ["NECK"],
+};
+
+/** A tap on the drawing: all muscles of that place on, or off when all are on. */
+export function toggleDrawn(picked: readonly string[], slug: string): string[] {
+  const muscles = DRAWN_MUSCLES[slug] ?? [];
+  const rest = picked.filter((m) => !muscles.includes(m));
+  return muscles.every((m) => picked.includes(m)) ? rest : [...rest, ...muscles];
+}
+
+export const isDrawnPicked = (picked: readonly string[], slug: string): boolean =>
+  picked.includes("FULL_BODY") || !!DRAWN_MUSCLES[slug]?.some((m) => picked.includes(m));
+
+/** A muscle under a picked part: the first tap leaves only it, the next ones add and take away (ADR 170). */
+export function narrowMuscle(picked: readonly string[], partMuscles: readonly string[], muscle: string): string[] {
+  if (partMuscles.every((m) => picked.includes(m))) return [...picked.filter((m) => !partMuscles.includes(m)), muscle];
+  return picked.includes(muscle) ? picked.filter((m) => m !== muscle) : [...picked, muscle];
+}
+
 interface LoadItem {
   exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
   sets: readonly { warmUp?: boolean | null }[];

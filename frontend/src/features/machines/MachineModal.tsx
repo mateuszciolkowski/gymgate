@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button, Modal, SearchField } from "@/components/ui";
+import { ActionList, ActionRow, Button, Modal, SearchField } from "@/components/ui";
 import { exercisesWord } from "@/utils/plural";
 import { addGymMachine, deleteGymMachine, keepUnnamed, loadMachinePhoto, saveMachinePhoto, updateGymMachine } from "@/utils/gymMachines";
 import { loadGymPhoto, photoSrc, photoWithThumb } from "@/utils/gymPhoto";
@@ -113,10 +113,8 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
       <div className="flex flex-col gap-3" data-testid="machine-modal">
         {step === "main" && (
           <>
-            {shown ? (
+            {shown && (
               <img src={photoSrc(shown)} alt={`Zdjęcie: ${m.name}`} className="block w-full rounded-2xl object-cover" style={{ height: 210 }} />
-            ) : (
-              <p className="m-0 text-[14px]" style={sub}>Zrób zdjęcie bez ludzi w kadrze. Administrator może je dodać do wspólnej listy.</p>
             )}
             <input
               ref={input}
@@ -130,11 +128,21 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
                 if (file) void savePhoto(file);
               }}
             />
-            {canPick && <Button fullWidth disabled={busy} data-testid="machine-ready" onClick={() => setStep("ready")}>Wybierz z gotowych</Button>}
-            <div className="grid grid-cols-2 gap-2.5">
-              <Button variant={m.named || canPick ? "secondary" : "primary"} fullWidth disabled={busy} onClick={() => setStep("name")}>{m.named ? "Zmień nazwę" : "Nazwij"}</Button>
-              <Button variant="secondary" fullWidth loading={busy} loadingText="Zapisuję" onClick={() => input.current?.click()}>{shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"}</Button>
-            </div>
+            <ActionList>
+              {canPick && <ActionRow label="Wybierz z gotowych" disabled={busy} testId="machine-ready" onClick={() => setStep("ready")} />}
+              <ActionRow label={m.named ? "Zmień nazwę" : "Nazwij"} disabled={busy} onClick={() => setStep("name")} />
+              <ActionRow label={busy ? "Zapisuję" : shown ? "Zmień zdjęcie" : "Dodaj zdjęcie"} desc="Bez ludzi w kadrze. Administrator może je dodać do wspólnej listy." disabled={busy} onClick={() => input.current?.click()} />
+              <ActionRow
+                label="Zmień ćwiczenia"
+                value={String(marked.length)}
+                testId="machine-uses"
+                onClick={() => {
+                  setUses(marked);
+                  setQuery("");
+                  setStep("uses");
+                }}
+              />
+            </ActionList>
             {m.exercises.length > 0 && (
               <section>
                 <h3 className="m-0 mt-2 mb-1 text-[15px] font-bold" style={{ color: "var(--gg-text)" }}>Ostatnie wyniki tutaj</h3>
@@ -148,19 +156,7 @@ function Machine({ machine: m, onClose }: { machine: MyMachine; onClose: () => v
                 </ul>
               </section>
             )}
-            <Button
-              variant="secondary"
-              fullWidth
-              data-testid="machine-uses"
-              onClick={() => {
-                setUses(marked);
-                setQuery("");
-                setStep("uses");
-              }}
-            >
-              {`Zmień ćwiczenia (${marked.length})`}
-            </Button>
-            {m.id && <Button variant="ghost" fullWidth onClick={() => setStep("delete")}>{m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"}</Button>}
+            {m.id && <ActionList><ActionRow danger label={m.ordinary ? "Usuń nazwę i zdjęcie" : "Usuń maszynę"} onClick={() => setStep("delete")} /></ActionList>}
           </>
         )}
         {step === "ready" && <ReadyMachines {...ready} gymId={m.gym} disabled={busy} onPick={(r) => void pickReady(r)} />}

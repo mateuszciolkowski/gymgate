@@ -590,3 +590,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-219 (2026-12-31) Maszyna ustawia się sama (ADR 168).** Ćwiczenie zaczyna na ostatniej maszynie z tej siłowni, a maszyna bez nazwy sama bierze najczęściej wybieraną gotową. Karta pokazuje nazwę i zdjęcie, o nic nie pyta; zmiana jest w „⋯”. Marka i zdjęcie od administratora są w panelu, tylko w PWA (D-156); apka pokazuje markę na liście gotowych.
 
 **D-220 (2026-12-31) Marka maszyny i nic nie wyskakuje samo (ADR 169).** Przy dodawaniu maszyny i w jej oknie można podać markę: nadaje nazwę i pokazuje maszyny tej marki z innych siłowni. Gdy nie wiadomo, która to maszyna, albo ciężar jest mocno inny, karta pokazuje jedną linijkę, którą można pominąć. Dotyczy tylko maszyn i wyciągów, nie wolnych ciężarów.
+
+**D-221 (2026-12-31) Filtry ćwiczeń pod jedną ikonką i talerze w przyciskach (ADR 170, 171).** Ikonka obok wyszukiwarki pokazuje liczbę filtrów, a okno ma ciało do dotykania i kafelki partii. Talerze są narysowane w przyciskach „Powtórz” i „Spróbuj”. Menu ćwiczenia i okno maszyny to spokojna lista zamiast dużych przycisków. Konto w PWA ma wiersze i okna jak apka.

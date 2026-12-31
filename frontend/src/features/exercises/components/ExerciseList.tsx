@@ -4,14 +4,14 @@ import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
 import { byUse, doneExercises, exerciseHasMuscle, exerciseMatchesQuery, exerciseRank, lastWorkoutLabel, lastWorkoutPicks, splitRecent } from "@/utils/exerciseSearch";
 import { shownTimes, timedStats } from "@/utils/timedSets";
-import { similarExercises } from "@/utils/muscles";
-import { familyVersions, muscleFilterLabel, visibleTo } from "../musclePick";
+import { exercisesWord } from "@/utils/plural";
+import { musclesOfPart, similarExercises } from "@/utils/muscles";
+import { familyVersions, partFilters, visibleTo } from "../musclePick";
 import { Button, SearchField } from "@/components/ui";
 import { useKeptState } from "@/hooks/useKeptState";
 import { ExerciseItem } from "./ExerciseItem";
 import { ExerciseRow } from "./ExerciseRow";
-import { MusclePickerModal } from "./MusclePickerModal";
-import { FilterPill } from "./FilterPill";
+import { ExerciseFilterModal } from "./ExerciseFilterModal";
 
 const NO_STATS: ExerciseStats[] = [];
 const NO_WORKOUTS: Workout[] = [];
@@ -115,6 +115,17 @@ export function ExerciseList({
     return plain ? splitRecent(others, lastUsed) : { recent: [], rest: others };
   }, [filtered, versions, similar, lastUsed, plain, lastWorkout]);
 
+  const chips = [
+    ...partFilters(picked).map(({ part, label }) => ({ label, clear: () => setPicked(picked.filter((m) => !musclesOfPart(part).includes(m))) })),
+    ...(onlyDone ? [{ label: "Wykonywane", clear: () => setOnlyDone(false) }] : []),
+    ...(showOnlyMyExercises ? [{ label: "Moje własne", clear: () => setShowOnlyMyExercises(false) }] : []),
+  ];
+  const clearFilters = () => {
+    setOnlyDone(false);
+    setShowOnlyMyExercises(false);
+    setPicked([]);
+  };
+
   const none: { exercise: Exercise; summary?: string }[] = [];
   const plainItems = (list: Exercise[]) => list.map((exercise) => ({ exercise, summary: undefined }));
   const grouped = lastWorkout.length + versions.length + similar.length + recent.length > 0;
@@ -128,33 +139,64 @@ export function ExerciseList({
 
   return (
     <div className="flex flex-col">
-      {/* Search */}
-      <div className="px-5 pt-4 pb-3" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <div data-tour={mode === "manage" ? "search" : undefined}>
-          <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia…" />
+      {/* Search and filters: one button opens them all, the set ones show under the search (as in Historia). */}
+      <div className="px-5 pt-4 pb-3 flex flex-col gap-2.5" style={{ borderBottom: "1px solid var(--gg-border)" }}>
+        <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0" data-tour={mode === "manage" ? "search" : undefined}>
+            <SearchField value={searchQuery} onChange={setSearchQuery} placeholder="Szukaj ćwiczenia…" />
+          </div>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={chips.length > 0 ? `Filtruj, ustawione: ${chips.length}` : "Filtruj"}
+            data-tour={mode === "manage" ? "parts" : undefined}
+            onClick={() => setGroupsOpen(true)}
+            className="gg-chip relative shrink-0 w-12 h-12 p-0 flex items-center justify-center rounded-xl cursor-pointer"
+            style={{ background: "var(--gg-surface2)", border: `1px solid ${chips.length > 0 ? "var(--gg-a1)" : "var(--gg-border-med)"}`, color: chips.length > 0 ? "var(--gg-a2)" : "var(--gg-text-sub)" }}
+          >
+            <svg className="gg-icon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            {chips.length > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full text-[12px] leading-5 font-bold text-center num-tabular" style={{ background: "var(--gg-a1)", color: "var(--gg-on-accent)" }}>
+                {chips.length}
+              </span>
+            )}
+          </button>
         </div>
-      </div>
-
-      {/* Filters */}
-      <div className="px-5 py-2.5 flex gap-2 flex-wrap" style={{ borderBottom: "1px solid var(--gg-border)" }}>
-        <FilterPill active={picked.length > 0} onClick={() => setGroupsOpen(true)} hasPopup tour={mode === "manage" ? "parts" : undefined}>
-          {muscleFilterLabel(picked)}
-          <svg className="gg-icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <polyline points="6 9 12 15 18 9"/>
-          </svg>
-        </FilterPill>
-        {mode === "manage" && (
-          <FilterPill active={showOnlyMyExercises} pressed={showOnlyMyExercises} onClick={() => setShowOnlyMyExercises((v) => !v)}>
-            Moje własne
-          </FilterPill>
+        {chips.length > 0 && (
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Ustawione filtry">
+            {chips.map((c) => (
+              <button
+                key={c.label}
+                type="button"
+                aria-label={`Usuń filtr: ${c.label}`}
+                onClick={c.clear}
+                className="gg-chip hit-44 max-w-full pl-3 pr-2.5 rounded-lg text-[13px] font-semibold cursor-pointer flex items-center gap-1.5"
+                style={{ minHeight: 36, background: "var(--gg-surface)", color: "var(--gg-a2)", border: "1px solid var(--gg-a1)" }}
+              >
+                <span className="truncate">{c.label}</span>
+                <svg className="gg-icon shrink-0" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+                  <path d="M18 6L6 18M6 6l12 12" />
+                </svg>
+              </button>
+            ))}
+          </div>
         )}
-        {!given && (
-          <FilterPill active={onlyDone} pressed={onlyDone} onClick={() => setOnlyDone((v) => !v)}>
-            Wykonywane
-          </FilterPill>
-        )}
       </div>
-      <MusclePickerModal isOpen={groupsOpen} onClose={() => setGroupsOpen(false)} picked={picked} onChange={setPicked} />
+      <ExerciseFilterModal
+        isOpen={groupsOpen}
+        onClose={() => setGroupsOpen(false)}
+        picked={picked}
+        onChange={setPicked}
+        toggles={given ? [] : [
+          { label: "Wykonywane", on: onlyDone, onToggle: () => setOnlyDone((v) => !v) },
+          ...(mode === "manage" ? [{ label: "Moje własne", on: showOnlyMyExercises, onToggle: () => setShowOnlyMyExercises((v) => !v) }] : []),
+        ]}
+        canClear={chips.length > 0}
+        onClear={clearFilters}
+        doneLabel={`Pokaż ${filtered.length} ${exercisesWord(filtered.length)}`}
+      />
 
       {/* List */}
       <div className={`px-5 py-4 flex flex-col gap-2.5 mx-auto w-full ${library ? "pb-4" : mode === "manage" ? "pb-28 max-w-2xl wide:max-w-3xl" : "pb-28 max-w-2xl"}`}>
@@ -178,9 +220,7 @@ export function ExerciseList({
                 <Button
                   variant="secondary"
                   onClick={() => {
-                    setOnlyDone(false);
-                    setShowOnlyMyExercises(false);
-                    setPicked([]);
+                    clearFilters();
                     setSearchQuery("");
                   }}
                 >

@@ -69,7 +69,7 @@ describe("Moje maszyny (ADR 165)", () => {
     world.rows = [row({})];
     render(<MyMachinesScreen onBack={() => {}} />);
     fireEvent.click(screen.getByTestId("machine-m:n"));
-    expect(screen.getByTestId("machine-uses").textContent).toContain("Zmień ćwiczenia (2)");
+    expect(screen.getByTestId("machine-uses").textContent).toContain("Zmień ćwiczenia2");
     fireEvent.click(screen.getByTestId("machine-uses"));
     const modal = within(screen.getByTestId("machine-modal"));
     expect(modal.queryByLabelText("Przysiad")).toBeNull();
