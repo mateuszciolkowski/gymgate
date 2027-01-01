@@ -29,7 +29,7 @@ interface Props {
 export function GymPicker({ value, onPick, ownGyms }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const { known, profile, recent: recentIds } = useDbQuery(useCallback((db: Db) => ({ known: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
+  const { gyms: known, profile, recent: recentIds } = useDbQuery(useCallback((db: Db) => ({ gyms: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
   const gyms = useMemo<GymLike[]>(() => (ownGyms ? [...known.filter((g) => !g.creatorUserId), ...ownGyms] : known), [known, ownGyms]);
   const recent = useMemo(() => (ownGyms ? ownGyms.map((g) => g.id) : recentIds), [ownGyms, recentIds]);
   const [query, setQuery] = useState("");
