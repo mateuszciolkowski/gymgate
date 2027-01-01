@@ -134,6 +134,8 @@ components:
         trainingSettings: { allOf: [{ $ref: "#/components/schemas/TrainingSettings" }], nullable: true }
         weeklyGoals: { allOf: [{ $ref: "#/components/schemas/WeeklyGoals" }], nullable: true }
         timedExercises: { type: object, nullable: true, additionalProperties: { type: boolean } }
+        gym: { type: object, description: "Trener: tylko za zgodą podopiecznego (ADR 175)", properties: { defaultGym: { type: object, nullable: true, properties: { id: { type: string }, name: { type: string } } }, own: { type: array, description: "Siłownie, które widzi tylko ta osoba", items: { type: object, properties: { id: { type: string }, name: { type: string }, street: { type: string, nullable: true }, city: { type: string, nullable: true }, latitude: { type: number, nullable: true }, longitude: { type: number, nullable: true }, website: { type: string, nullable: true } } } } } }
+        bodyWeights: { type: array, description: "Tylko trener i tylko za zgodą podopiecznego (ADR 175)", items: { $ref: "#/components/schemas/BodyWeightEntry" } }
 
     PersonSettingsChange:
       type: object
@@ -144,14 +146,17 @@ components:
         trainingSettings: { $ref: "#/components/schemas/TrainingSettings" }
         weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
         exerciseTimed: { type: object, required: [exerciseId, timed], properties: { exerciseId: { type: string, format: uuid }, timed: { type: boolean } } }
+        defaultGymId: { type: string, format: uuid, nullable: true }
+        bodyWeight: { type: object, required: [date, kg], properties: { date: { type: string, format: date }, kg: { type: number, nullable: true, description: "null usuwa wpis z tego dnia" } } }
 
     SettingChange:
       type: object
       required: [key, before, after]
       properties:
-        key: { type: string, description: "Nazwa ustawienia, weeklyGoal albo dla jednego ćwiczenia ranges, sets, muted, timed" }
+        key: { type: string, description: "Nazwa ustawienia, weeklyGoal, defaultGym, bodyWeight albo dla jednego ćwiczenia ranges, sets, muted, timed" }
         exerciseId: { type: string }
         exerciseName: { type: string }
+        date: { type: string, format: date, description: "Dzień wpisu wagi" }
         before: { description: "null = nigdy nie ustawiono" }
         after: {}
 
@@ -2396,7 +2401,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { coach: { type: [object, "null"], properties: { linkId: { type: string }, name: { type: string } } }, isCoach: { type: boolean }, notices: { type: array, items: { $ref: "#/components/schemas/CoachPlanNotice" } }, settingsNotices: { type: array, description: "Ustawienia zmienione przez trenera (ADR 174)", items: { type: object, properties: { id: { type: string }, coachName: { type: string }, changes: { type: array, items: { $ref: "#/components/schemas/SettingChange" } }, createdAt: { type: string, format: date-time } } } } } }
+                  data: { type: object, properties: { coach: { type: [object, "null"], properties: { linkId: { type: string }, name: { type: string }, weightAndGym: { type: boolean, description: "Zgoda na wagę i siłownię (ADR 175)" } } }, isCoach: { type: boolean }, notices: { type: array, items: { $ref: "#/components/schemas/CoachPlanNotice" } }, settingsNotices: { type: array, description: "Ustawienia zmienione przez trenera (ADR 174)", items: { type: object, properties: { id: { type: string }, coachName: { type: string }, changes: { type: array, items: { $ref: "#/components/schemas/SettingChange" } }, createdAt: { type: string, format: date-time } } } } } }
 
   /api/coach/invites:
     post:
@@ -2445,7 +2450,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [code], properties: { code: { type: string } } }
+            schema: { type: object, required: [code], properties: { code: { type: string }, weightAndGym: { type: boolean, default: false, description: "Tylko gdy pytanie o zgodę wymieniło wagę i siłownię" } } }
       responses:
         "200":
           description: OK
@@ -2470,6 +2475,17 @@ paths:
       responses:
         "204": { description: "Zakończona" }
         "404": { description: "Nie znaleziono" }
+    patch:
+      tags: [Coach]
+      summary: Podopieczny włącza albo cofa zgodę na wagę i siłownię (ADR 175)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [weightAndGym], properties: { weightAndGym: { type: boolean } } }
+      responses:
+        "204": { description: "Zapisane" }
+        "404": { description: "To nie jest Twoja trwająca współpraca" }
 
   /api/coach/notices/seen:
     post:

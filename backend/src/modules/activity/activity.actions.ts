@@ -98,6 +98,7 @@ const ROUTES: Route[] = [
   ["DELETE", /^gym-photos\/([^/]+)\/[^/]+$/, one("gymPhoto.delete", "exercise")],
   ["POST", /^coach\/invites$/, one("coach.invite")],
   ["POST", /^coach\/invites\/accept$/, one("coach.accept")],
+  ["PATCH", /^coach\/links\/([^/]+)$/, (_, body) => [{ action: body.weightAndGym === true ? "coach.share" : "coach.unshare" }]],
   ["DELETE", /^coach\/links\/([^/]+)$/, one("coach.end")],
   ["POST", /^coach\/clients\/([^/]+)\/plans\/publish$/, one("coach.publish", "user")],
   ["DELETE", /^coach\/clients\/([^/]+)\/plans\/[^/]+$/, one("coach.removePlan", "user")],

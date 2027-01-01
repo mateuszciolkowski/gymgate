@@ -8,7 +8,7 @@ Purpose: One row is one message to a trainee about training settings their coach
 - `clientUserId` — the trainee who reads it (`users.id`).
 - `coachUserId` — the coach who changed them; NULL after that account is deleted.
 - `coachName` — the coach's name at that time.
-- `changes` — a list of `{ key, exerciseId?, exerciseName?, before, after }` (`SettingChange` in `clientSettings.service.ts`); the last two only for a setting of one exercise, and `before` is null when it was never set.
+- `changes` — a list of `{ key, exerciseId?, exerciseName?, date?, before, after }` (`SettingChange` in `clientSettings.service.ts`); the exercise only for a setting of one exercise, `date` only for `bodyWeight`; `defaultGym` has `{ id, name }` or null; `before` is null when it was never set.
 - `createdAt` — when the last of them was made.
 - `seenAt` — when the trainee accepted it; NULL = unread.
 
@@ -34,7 +34,7 @@ Cel: Jeden wiersz to jedna wiadomość dla podopiecznego o ustawieniach treningu
 - `clientUserId` — podopieczny, który ją czyta (`users.id`).
 - `coachUserId` — trener, który je zmienił; NULL po usunięciu tego konta.
 - `coachName` — imię i nazwisko trenera z tamtej chwili.
-- `changes` — lista `{ key, exerciseId?, exerciseName?, before, after }` (`SettingChange` w `clientSettings.service.ts`); dane ćwiczenia tylko przy ustawieniu jednego ćwiczenia, a `before` to null, gdy nigdy go nie ustawiono.
+- `changes` — lista `{ key, exerciseId?, exerciseName?, date?, before, after }` (`SettingChange` w `clientSettings.service.ts`); dane ćwiczenia tylko przy ustawieniu jednego ćwiczenia, `date` tylko przy `bodyWeight`; `defaultGym` ma `{ id, name }` albo null; `before` to null, gdy nigdy go nie ustawiono.
 - `createdAt` — kiedy zrobiono ostatnią z nich.
 - `seenAt` — kiedy podopieczny ją zaakceptował; NULL = nieprzeczytana.
 

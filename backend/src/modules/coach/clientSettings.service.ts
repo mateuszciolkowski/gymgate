@@ -1,6 +1,8 @@
-import { BadRequestError } from "../../common/errors.js";
+import { BadRequestError, ForbiddenError } from "../../common/errors.js";
 import { isGlobalCreatorId } from "../../config/constants.js";
 import { runInUserTx } from "../../config/txContext.js";
+import { defaultGymRelation } from "../gym/gym.service.js";
+import { saveBodyWeight, type BodyWeight } from "../user/bodyWeights.js";
 import { saveHintSettings } from "../user/hintSettings.js";
 import { saveTimedExercise } from "../user/timedExercises.js";
 import { saveTrainingSettings } from "../user/trainingSettings.js";
@@ -11,19 +13,25 @@ import { requireClient, nameOf } from "./coach.service.js";
 
 /** Training settings of another person, changed by their coach or an admin (ADR 174). One code, two kinds of trace. */
 
-/** One setting: `exerciseName` only for a setting of one exercise. */
+/** One setting: `exerciseName` only for a setting of one exercise, `date` only for a weight entry. */
 // A type alias, not an interface: Prisma's JSON input accepts it.
-export type SettingChange = { key: string; exerciseId?: string; exerciseName?: string; before: unknown; after: unknown };
+export type SettingChange = { key: string; exerciseId?: string; exerciseName?: string; date?: string; before: unknown; after: unknown };
+
+/** What they may see and change besides the settings (ADR 175). */
+export interface Access {
+  gym: boolean;
+  weight: boolean;
+}
 
 export interface SettingsEditor<Who> {
   /** Throws when they may not. */
-  authorize: () => Promise<Who>;
+  authorize: () => Promise<{ who: Who; access: Access }>;
   /** Leaves the trace, in the same transaction. */
   record: (who: Who, changes: SettingChange[]) => Promise<unknown>;
 }
 
 const PER_EXERCISE = ["ranges", "sets", "muted"] as const;
-const idOf = (c: SettingChange) => `${c.key}:${c.exerciseId ?? ""}`;
+const idOf = (c: SettingChange) => `${c.key}:${c.exerciseId ?? c.date ?? ""}`;
 const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 const goalOf = (goals: unknown) => (goals as WeeklyGoal[] | null)?.at(-1)?.goal ?? null;
 
@@ -71,26 +79,59 @@ const namesOf = async (dto: SettingsDto, clientId: string) => {
   return new Map(usable.map((e) => [e.id, e.name]));
 };
 
+/** The settings, with the gym and the weight log only for somebody who may see them. */
+export const settingsFor = async (clientId: string, access: Access) => {
+  const settings = await repo.findSettings(clientId);
+  if (!access.gym && !access.weight) return settings;
+  const { defaultGym, bodyWeights } = await repo.findPrivate(clientId);
+  return {
+    ...settings,
+    ...(access.gym && { gym: { defaultGym, own: await repo.ownGyms(clientId) } }),
+    ...(access.weight && { bodyWeights: (bodyWeights ?? []) as BodyWeight[] }),
+  };
+};
+
+/** Saves the gym and one weight entry; says what really changed. */
+const savePrivate = async (clientId: string, { defaultGymId, bodyWeight }: SettingsDto): Promise<SettingChange[]> => {
+  if (defaultGymId === undefined && !bodyWeight) return [];
+  const before = await repo.findPrivate(clientId);
+  const found: SettingChange[] = [];
+  if (defaultGymId !== undefined) {
+    await repo.setDefaultGym(clientId, await defaultGymRelation(clientId, defaultGymId));
+    found.push({ key: "defaultGym", before: before.defaultGym, after: (await repo.findPrivate(clientId)).defaultGym });
+  }
+  if (bodyWeight) {
+    const { date, kg } = bodyWeight;
+    await saveBodyWeight(clientId, bodyWeight);
+    found.push({ key: "bodyWeight", date, before: ((before.bodyWeights ?? []) as BodyWeight[]).find((e) => e.date === date)?.kg ?? null, after: kg });
+  }
+  return realChanges(found);
+};
+
 /** Only what was sent is changed; the last change to arrive wins, as between two devices of one person. */
 export const saveSettingsAs = <Who>(editor: SettingsEditor<Who>, clientId: string, dto: SettingsDto) =>
   runInUserTx(clientId, async () => {
-    const who = await editor.authorize();
-    const changes = changesOf(await repo.findSettings(clientId), dto, await namesOf(dto, clientId));
-    if (changes.length > 0) {
+    const { who, access } = await editor.authorize();
+    if ((dto.defaultGymId !== undefined && !access.gym) || (dto.bodyWeight && !access.weight)) throw new ForbiddenError("Ta osoba nie udostępnia wagi i siłowni");
+    const settings = changesOf(await repo.findSettings(clientId), dto, await namesOf(dto, clientId));
+    if (settings.length > 0) {
       if (dto.hintSettings) await saveHintSettings(clientId, dto.hintSettings);
       if (dto.trainingSettings) await saveTrainingSettings(clientId, dto.trainingSettings);
       if (dto.weeklyGoals) await saveWeeklyGoals(clientId, dto.weeklyGoals);
       if (dto.exerciseTimed) await saveTimedExercise(clientId, dto.exerciseTimed);
-      await editor.record(who, changes);
     }
-    return repo.findSettings(clientId);
+    const changes = [...settings, ...(await savePrivate(clientId, dto))];
+    if (changes.length > 0) await editor.record(who, changes);
+    return settingsFor(clientId, access);
   });
 
 // ---- the coach ----------------------------------------------------------------------
 
+/** Both or none: one consent (ADR 175). */
+const accessOf = ({ sharesWeightAndGym }: { sharesWeightAndGym: boolean }): Access => ({ gym: sharesWeightAndGym, weight: sharesWeightAndGym });
+
 export const getSettings = async (coachId: string, clientId: string) => {
-  await requireClient(coachId, clientId);
-  return repo.findSettings(clientId);
+  return settingsFor(clientId, accessOf(await requireClient(coachId, clientId)));
 };
 
 /**
@@ -104,4 +145,4 @@ const noticeOf = async (clientId: string, coach: { id: string; firstName: string
 };
 
 export const saveSettings = (coachId: string, clientId: string, dto: SettingsDto) =>
-  saveSettingsAs({ authorize: async () => (await requireClient(coachId, clientId)).coach, record: (coach, changes) => noticeOf(clientId, coach, changes) }, clientId, dto);
+  saveSettingsAs({ authorize: async () => requireClient(coachId, clientId).then((link) => ({ who: link.coach, access: accessOf(link) })), record: (coach, changes) => noticeOf(clientId, coach, changes) }, clientId, dto);

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { ConfirmModal } from "@/components/ui";
+import { ConfirmModal, Switch } from "@/components/ui";
 import { SettingsRow } from "@/features/menu/components/SettingsRow";
 import { showToast } from "@/utils/toast";
 import { CoachInviteDialog } from "./CoachInviteDialog";
@@ -34,6 +34,18 @@ export function CoachRow({ isOnline }: { isOnline: boolean }) {
     }
   };
 
+  const share = async (weightAndGym: boolean) => {
+    if (!coach) return;
+    if (!isOnline) return showToast(OFFLINE);
+    setCoach({ ...coach, weightAndGym });
+    try {
+      await coachApi.share(coach.linkId, weightAndGym);
+    } catch (e) {
+      setCoach(coach);
+      showToast(e instanceof Error ? e.message : "Nie udało się zapisać.");
+    }
+  };
+
   return (
     <>
       <SettingsRow
@@ -52,6 +64,9 @@ export function CoachRow({ isOnline }: { isOnline: boolean }) {
           }
         }}
       />
+      {coach?.weightAndGym !== undefined && (
+        <Switch checked={coach.weightAndGym} onChange={(on) => void share(on)} label="Trener widzi wagę i siłownię" description="Może je też zmieniać" />
+      )}
       {open && coach === null && <CoachInviteDialog onClose={() => setOpen(false)} onAccepted={load} />}
       <ConfirmModal
         title={coach?.name ?? ""}

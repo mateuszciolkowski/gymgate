@@ -80,12 +80,93 @@ describe("a coach", () => {
       expect((await read(u, byCoach)).status).toBe(403);
       expect((await change(u, byCoach, { trainingSettings: { reserve: true } })).status).toBe(403);
     }
-    for (const body of [{}, { bodyWeight: { date: "2026-12-01", kg: 80 } }, { trainingSettings: { restSeconds: 75 } }]) {
+    for (const body of [{}, { bodyWeight: { date: "2026-12-01", kg: 800 } }, { trainingSettings: { restSeconds: 75 } }]) {
       expect((await change(coach, byCoach, body)).status).toBe(400);
     }
     await prisma.coachLink.updateMany({ data: { status: "ENDED" } });
     expect((await change(coach, byCoach, { trainingSettings: { reserve: true } })).status).toBe(403);
     expect((await prisma.user.findUniqueOrThrow({ where: { id: client.id } })).trainingSettings).toBeNull();
+  });
+});
+
+describe("weight and gym (ADR 175)", () => {
+  const share = () => prisma.coachLink.updateMany({ data: { sharesWeightAndGym: true } });
+  const weigh = (kg: number | null, date = "2026-12-01") => ({ bodyWeight: { date, kg } });
+  const gyms = async () => ({
+    shared: await prisma.gym.create({ data: { name: "Siła" } }),
+    own: await prisma.gym.create({ data: { name: "Piwnica Oli", creatorUserId: client.id } }),
+    coachs: await prisma.gym.create({ data: { name: "Garaż trenera", creatorUserId: coach.id } }),
+  });
+
+  it("without the consent the coach gets neither and changes neither, also together with an allowed setting", async () => {
+    const { shared } = await gyms();
+    await change(client, "/auth/me", weigh(81.5));
+    const { data } = (await read(coach, byCoach)).body;
+    expect(data).not.toHaveProperty("gym");
+    expect(data).not.toHaveProperty("bodyWeights");
+    for (const body of [weigh(70), { defaultGymId: shared.id }, { defaultGymId: null }, { trainingSettings: { reserve: true }, ...weigh(70) }]) {
+      const refused = await change(coach, byCoach, body);
+      expect([refused.status, refused.body.error]).toEqual([403, "Ta osoba nie udostępnia wagi i siłowni"]);
+    }
+    const stored = await prisma.user.findUniqueOrThrow({ where: { id: client.id } });
+    expect([stored.bodyWeights, stored.trainingSettings, stored.defaultGymId]).toEqual([[{ date: "2026-12-01", kg: 81.5 }], null, null]);
+    expect(await unread()).toEqual([]);
+  });
+
+  it("with it the coach reads and changes both; the other days stay, and the message says what changed", async () => {
+    const { shared, own, coachs } = await gyms();
+    await share();
+    await change(client, "/auth/me", weigh(81.5));
+    const { data } = (await read(coach, byCoach)).body;
+    expect(data.bodyWeights).toEqual([{ date: "2026-12-01", kg: 81.5 }]);
+    expect(data.gym).toMatchObject({ defaultGym: null, own: [{ id: own.id, name: "Piwnica Oli" }] });
+
+    await change(coach, byCoach, weigh(80, "2026-12-08"));
+    const answer = await change(coach, byCoach, { defaultGymId: shared.id });
+    expect(answer.body.data.gym.defaultGym).toEqual({ id: shared.id, name: "Siła" });
+    expect((await read(client, "/auth/me")).body.data).toMatchObject({ defaultGymId: shared.id, bodyWeights: [{ date: "2026-12-01", kg: 81.5 }, { date: "2026-12-08", kg: 80 }] });
+    expect((await unread())[0]!.changes).toEqual([
+      { key: "bodyWeight", date: "2026-12-08", before: null, after: 80 },
+      { key: "defaultGym", before: null, after: { id: shared.id, name: "Siła" } },
+    ]);
+
+    expect((await change(coach, byCoach, { defaultGymId: coachs.id })).status).toBe(404); // the trainee cannot see it
+    await change(coach, byCoach, weigh(null, "2026-12-08"));
+    await change(coach, byCoach, { defaultGymId: null });
+    expect(await unread()).toEqual([]); // both taken back
+  });
+
+  it("only an accept that names them shares them; the trainee switches it, nobody else", async () => {
+    const invite = async () => (await request(app).post("/api/coach/invites").set(as(coach))).body.data.code as string;
+    const accept = async (body: object) => request(app).post("/api/coach/invites/accept").set(as(client)).send({ code: await invite(), ...body });
+    const mine = async () => (await read(client, "/coach/me")).body.data.coach as { linkId: string; weightAndGym: boolean };
+    for (const [body, shared] of [[{}, false], [{ weightAndGym: true }, true]] as const) {
+      await prisma.coachLink.deleteMany();
+      expect((await accept(body)).status).toBe(200);
+      expect((await mine()).weightAndGym).toBe(shared);
+    }
+    const link = `/coach/links/${(await mine()).linkId}`;
+    expect((await change(coach, link, { weightAndGym: true })).status).toBe(404);
+    expect((await change(client, link, {})).status).toBe(400);
+    expect((await change(client, link, { weightAndGym: false })).status).toBe(204);
+    expect((await read(coach, byCoach)).body.data).not.toHaveProperty("bodyWeights");
+    expect((await change(client, link, { weightAndGym: true })).status).toBe(204);
+    expect((await read(coach, byCoach)).body.data).toHaveProperty("bodyWeights");
+  });
+
+  it("an admin has the gym, never the weight, and the log has only the gym", async () => {
+    const { shared } = await gyms();
+    await share();
+    await change(client, "/auth/me", weigh(81.5));
+    const { data } = (await read(admin, byAdmin)).body;
+    expect(data.gym.defaultGym).toBeNull();
+    expect(data).not.toHaveProperty("bodyWeights");
+    expect((await change(admin, byAdmin, weigh(70))).status).toBe(403);
+    expect((await change(admin, byAdmin, { defaultGymId: shared.id })).status).toBe(200);
+    await change(coach, byCoach, weigh(79));
+    const { entries } = (await read(admin, "/admin/log")).body.data;
+    expect(entries[0].settings).toEqual([{ key: "defaultGym", before: null, after: { id: shared.id, name: "Siła" } }]);
+    expect(JSON.stringify(entries)).not.toContain("bodyWeight");
   });
 });
 

@@ -652,6 +652,8 @@ model CoachLink {
   createdAt    DateTime  @default(now())
   acceptedAt   DateTime?
   endedAt      DateTime?
+  /// The trainee lets this coach see and change the body weight and the default gym (ADR 175).
+  sharesWeightAndGym Boolean @default(false)
 
   coach  User  @relation("CoachLinkCoach", fields: [coachUserId], references: [id], onDelete: Cascade)
   client User? @relation("CoachLinkClient", fields: [clientUserId], references: [id], onDelete: Cascade)

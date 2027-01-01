@@ -49,12 +49,18 @@ const inviteOf = async (code: string, userId: string) => {
 
 export const previewInvite = async (code: string, userId: string) => ({ coachName: nameOf((await inviteOf(code, userId)).coach) });
 
-export const acceptInvite = (code: string, userId: string) =>
+export const acceptInvite = (code: string, userId: string, weightAndGym = false) =>
   runInUserTx(userId, async () => {
     const invite = await inviteOf(code, userId);
     if (await repo.findCoachOf(userId)) throw new ConflictError("Masz już trenera. Najpierw zakończ współpracę");
-    if (!(await repo.acceptInvite(invite.id, userId, new Date()))) throw new NotFoundError("Kod jest nieprawidłowy lub wygasł");
+    if (!(await repo.acceptInvite(invite.id, userId, weightAndGym, new Date()))) throw new NotFoundError("Kod jest nieprawidłowy lub wygasł");
     return { coachName: nameOf(invite.coach) };
+  });
+
+/** The trainee gives or takes back the consent to weight and gym (ADR 175). In the locked transaction: a change of the coach waits or comes first. */
+export const setSharing = (id: string, userId: string, weightAndGym: boolean) =>
+  runInUserTx(userId, async () => {
+    if (!(await repo.setSharing(id, userId, weightAndGym))) throw new NotFoundError("Nie znaleziono współpracy");
   });
 
 /** Either side ends an active link; the coach also cancels an invitation. */
@@ -83,7 +89,7 @@ export const getMe = async (userId: string) => {
     repo.findUnseenNotices(userId),
     repo.findUnseenSettingsNotices(userId),
   ]);
-  return { coach: link && { linkId: link.id, name: nameOf(link.coach) }, isCoach, notices, settingsNotices };
+  return { coach: link && { linkId: link.id, name: nameOf(link.coach), weightAndGym: link.sharesWeightAndGym }, isCoach, notices, settingsNotices };
 };
 
 export const markSeen = async (userId: string, ids: string[]) => {

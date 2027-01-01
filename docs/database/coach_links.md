@@ -13,6 +13,7 @@ Purpose: One row is a coach and a trainee, or a coach's invitation nobody accept
 - `createdAt` — when the invitation was made.
 - `acceptedAt` — when the trainee agreed.
 - `endedAt` — when either side ended the link.
+- `sharesWeightAndGym` — the trainee lets this coach see and change the body weight and the default gym (ADR 175). False by default: for every link made before it and for an accept from an older app.
 
 ## Invariants
 
@@ -40,6 +41,7 @@ Cel: Jeden wiersz to trener i podopieczny albo zaproszenie trenera, którego nik
 - `expiresAt` — koniec ważności zaproszenia (7 dni); po przyjęciu bez znaczenia.
 - `createdAt` — kiedy powstało zaproszenie.
 - `acceptedAt` — kiedy podopieczny się zgodził.
+- `sharesWeightAndGym` — podopieczny pozwala temu trenerowi widzieć i zmieniać wagę ciała i domyślną siłownię (ADR 175). Domyślnie false: przy każdej wcześniejszej współpracy i przyjęciu ze starszej aplikacji.
 - `endedAt` — kiedy któraś ze stron zakończyła współpracę.
 
 ## Niezmienniki

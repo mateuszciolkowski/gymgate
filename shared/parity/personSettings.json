@@ -50,6 +50,16 @@
       ],
       "expected": ["Przysiad: 6-8 powtórzeń", "Martwy ciąg: domyślny zakres powtórzeń", "Przysiad: 5 serii", "Martwy ciąg: domyślna liczba serii", "Przysiad: podpowiedzi wyłączone", "Deska: zapis w czasie"]
     },
+    {
+      "name": "gym and weight (ADR 175)",
+      "changes": [
+        { "key": "defaultGym", "before": null, "after": { "id": "g", "name": "Siła" } },
+        { "key": "defaultGym", "before": { "id": "g", "name": "Siła" }, "after": null },
+        { "key": "bodyWeight", "date": "2026-12-08", "before": null, "after": 80.5 },
+        { "key": "bodyWeight", "date": "2026-12-01", "before": 81, "after": null }
+      ],
+      "expected": ["Domyślna siłownia: Siła", "Domyślna siłownia: brak", "Waga 08.12.2026: 80,5 kg", "Waga 01.12.2026: wpis usunięty"]
+    },
     { "name": "a setting from a newer server is left out", "changes": [{ "key": "moonPhase", "before": null, "after": 1 }, { "key": "commonRange", "before": { "repMin": 8, "repMax": 12 }, "after": null }], "expected": ["Zakres powtórzeń: auto"] }
   ],
   "goal": [

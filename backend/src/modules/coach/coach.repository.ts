@@ -1,7 +1,8 @@
 import type { Prisma } from "@prisma/client";
 import { db } from "../../config/txContext.js";
 
-/** Prisma queries of the coach module (ADR 074). A coach's view never selects e-mail, phone, weight, gyms or notes. */
+/** Prisma queries of the coach module (ADR 074). A coach's view never selects e-mail, phone or notes;
+ * body weight and gyms only for `findPrivate`, with the trainee's consent (ADR 175). */
 
 const personSelect = { id: true, firstName: true, lastName: true } as const;
 const pending = (now: Date) => ({ status: "PENDING", expiresAt: { gt: now } });
@@ -27,10 +28,10 @@ export const findInviteByHash = (codeHash: string, now: Date) =>
   });
 
 /** False when another request took the invitation first. */
-export const acceptInvite = async (id: string, clientUserId: string, now: Date): Promise<boolean> => {
+export const acceptInvite = async (id: string, clientUserId: string, sharesWeightAndGym: boolean, now: Date): Promise<boolean> => {
   const { count } = await db().coachLink.updateMany({
     where: { id, ...pending(now) },
-    data: { status: "ACTIVE", clientUserId, acceptedAt: now, codeHash: null },
+    data: { status: "ACTIVE", clientUserId, sharesWeightAndGym, acceptedAt: now, codeHash: null },
   });
   return count === 1;
 };
@@ -43,12 +44,16 @@ export const endLink = (id: string, now: Date) =>
 export const deleteInvite = (id: string) => db().coachLink.deleteMany({ where: { id, status: "PENDING" } });
 
 export const findCoachOf = (clientUserId: string) =>
-  db().coachLink.findFirst({ where: { clientUserId, status: "ACTIVE" }, select: { id: true, coach: { select: personSelect } } });
+  db().coachLink.findFirst({ where: { clientUserId, status: "ACTIVE" }, select: { id: true, sharesWeightAndGym: true, coach: { select: personSelect } } });
+
+/** False when it is not an active link of this trainee. */
+export const setSharing = async (id: string, clientUserId: string, sharesWeightAndGym: boolean): Promise<boolean> =>
+  (await db().coachLink.updateMany({ where: { id, clientUserId, status: "ACTIVE" }, data: { sharesWeightAndGym } })).count === 1;
 
 export const findActiveLink = (coachUserId: string, clientUserId: string) =>
   db().coachLink.findFirst({
     where: { coachUserId, clientUserId, status: "ACTIVE" },
-    select: { id: true, coach: { select: personSelect } },
+    select: { id: true, sharesWeightAndGym: true, coach: { select: personSelect } },
   });
 
 export const isCoach = async (userId: string, now: Date): Promise<boolean> =>
@@ -150,9 +155,19 @@ export const markSeen = async (clientUserId: string, ids: string[], now: Date) =
   await db().coachSettingsNotice.updateMany(unread);
 };
 
-/** Settings another person may change (ADR 174); never the weight log or the gym. */
+/** Settings another person may change (ADR 174). The weight log and the gym are in `findPrivate`. */
 export const findSettings = (id: string) =>
   db().user.findUniqueOrThrow({ where: { id }, select: { hintSettings: true, trainingSettings: true, weeklyGoals: true, timedExercises: true } });
+
+/** The person's gym and weight log, for somebody who may see them (ADR 175). */
+export const findPrivate = (id: string) =>
+  db().user.findUniqueOrThrow({ where: { id }, select: { bodyWeights: true, defaultGym: { select: { id: true, name: true } } } });
+
+/** Gyms only this person sees; the shared ones are on every device. */
+export const ownGyms = (creatorUserId: string) =>
+  db().gym.findMany({ where: { creatorUserId }, select: { id: true, name: true, street: true, city: true, latitude: true, longitude: true, website: true }, orderBy: { name: "asc" } });
+
+export const setDefaultGym = (id: string, relation: Prisma.UserUpdateInput) => db().user.update({ where: { id }, data: relation, select: { id: true } });
 
 export const findUnseenSettingsNotices = (clientUserId: string) =>
   db().coachSettingsNotice.findMany({
