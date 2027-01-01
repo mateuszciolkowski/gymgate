@@ -10,7 +10,7 @@ import * as machines from "./adminMachine.service.js";
 import { machineNameSchema, machinePhotoSchema, machineSchema } from "./adminMachine.schema.js";
 import { mergeExercises } from "./exerciseMerge.service.js";
 import { exerciseSchema, exerciseUpdateSchema, mergeSchema, photoKeySchema, photoSchema } from "./adminExercise.schema.js";
-import { accountSchema, activePlanSchema, activitySchema, deletionSchema, emailSchema, publishSchema, userPlanSchema, userSchema, usersSchema, type ActivityQuery } from "./admin.schema.js";
+import { accountSchema, activePlanSchema, activitySchema, deletionSchema, emailSchema, publishSchema, settingsSchema, userPlanSchema, userSchema, usersSchema, type ActivityQuery } from "./admin.schema.js";
 
 const router = Router();
 
@@ -35,6 +35,8 @@ router.post("/users/:userId/plans/publish", validate(publishSchema), handle((req
 router.post("/users/:userId/active-plan", validate(activePlanSchema), handle((req) => service.setActivePlan(req.userId!, req.params.userId as string, req.body.planKey)));
 router.delete("/users/:userId/plans/:planKey", validate(userPlanSchema), handle((req) => service.deletePlan(req.userId!, req.params.userId as string, req.params.planKey as string)));
 const subject = (req: AuthRequest) => [req.userId!, req.params.userId as string] as const;
+router.get("/users/:userId/settings", validate(userSchema), handle((req) => service.getSettings(...subject(req))));
+router.patch("/users/:userId/settings", validate(settingsSchema), handle((req) => service.saveSettings(...subject(req), req.body)));
 router.post("/users/:userId/view", validate(userSchema), handle((req) => service.startView(...subject(req))));
 router.patch("/users/:userId/account", authRateLimiter, validate(accountSchema), handle((req) => service.renameUser(...subject(req), req.body)));
 router.post("/users/:userId/email", authRateLimiter, validate(emailSchema), handle((req) => service.sendEmailChange(...subject(req), req.body)));

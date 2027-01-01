@@ -38,6 +38,14 @@ export const workoutTotals = (userIds: string[]) =>
 export const addLog = (adminUserId: string, subjectUserId: string, action: string, details?: Prisma.InputJsonValue) =>
   db().adminLog.create({ data: { adminUserId, subjectUserId, action, ...(details !== undefined && { details }) }, select: { id: true } });
 
+/** This admin's entries of one kind about a person since `date`, the oldest first, removed: one new entry takes their place. */
+export const takeLogSince = async (adminUserId: string, subjectUserId: string, action: string, date: Date) => {
+  const where = { adminUserId, subjectUserId, action, createdAt: { gt: date } };
+  const found = await db().adminLog.findMany({ where, select: { details: true }, orderBy: { createdAt: "asc" } });
+  await db().adminLog.deleteMany({ where });
+  return found;
+};
+
 export const loggedSince = async (adminUserId: string, subjectUserId: string, date: Date, action?: string): Promise<boolean> =>
   (await db().adminLog.findFirst({ where: { adminUserId, subjectUserId, createdAt: { gt: date }, ...(action && { action }) }, select: { id: true } })) !== null;
 

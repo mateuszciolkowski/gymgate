@@ -102,6 +102,7 @@ const ROUTES: Route[] = [
   ["POST", /^coach\/clients\/([^/]+)\/plans\/publish$/, one("coach.publish", "user")],
   ["DELETE", /^coach\/clients\/([^/]+)\/plans\/[^/]+$/, one("coach.removePlan", "user")],
   ["POST", /^coach\/clients\/([^/]+)\/active-plan$/, one("coach.activePlan", "user")],
+  ["PATCH", /^coach\/clients\/([^/]+)\/settings$/, one("coach.settings", "user")],
   ["POST", /^feedback$/, one("feedback.send")],
 ];
 

@@ -9,6 +9,8 @@ Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every en
 | `POST /users/:userId/plans/publish` | Body and answer as in the coach's publish (`coach/API.md`): the whole plan at once, `base` guards against changes made meanwhile (409). 400: nothing changed, name taken, an exercise this person does not have. 404: no such plan or account |
 | `POST /users/:userId/active-plan` | `{ planKey }` in and out. 404: not a plan of this person |
 | `DELETE /users/:userId/plans/:planKey` | `null`. 409: the active plan. Workouts stay |
+| `GET /users/:userId/settings` | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises }`. Writes `OPENED` like `GET /users/:userId`. 404: no such account |
+| `PATCH /users/:userId/settings` | Body and answer as in the coach's settings (`coach/API.md`). The person gets no message (ADR 174); entry `SETTINGS_CHANGED`, one for changes within 10 minutes |
 | `POST /users/:userId/view` | `null`. Allows `X-View-As: <userId>` for an hour and writes `VIEWED` |
 | `PATCH /users/:userId/account` | `{ firstName, lastName, password }`; `password` is the admin's own, wrong: 403 |
 | `POST /users/:userId/email` | `{ newEmail, password }`; mails the confirmation link to the new address. 400: the current address. 409: taken |
@@ -30,9 +32,9 @@ Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every en
 | `PATCH /shared-machines/:id` | `{ name, brand? }`, an empty `brand` clears it, one not sent stays; people who have it keep the name they have |
 | `DELETE /shared-machines/:id` | Takes it off the list and its photo away from those who picked it; their machines stay |
 | `GET /activity?q=&kind=&client=&from=&to=&after=` | `{ entries: [{ id, action, client, details, at, userId, userName }], next }`: what people do in both clients (ADR 140), the newest first, 200 a page; `next` goes back as `after`, `null` = no older ones. `q` finds the person as in `GET /users`, `kind` is `visit`, `workout`, `plan`, `exercise`, `gym`, `account` or `other`, `client` is `PWA` or `APP`, `from` and `to` are ISO times. Kept for 90 days |
-| `GET /log` | `{ entries: [{ id, action, planName, exerciseName, machineName, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
+| `GET /log` | `{ entries: [{ id, action, planName, exerciseName, machineName, settings, createdAt, adminName, subjectName }] }`, the newest 200; a name is `null` after the account is deleted. Entries older than a year are dropped |
 
-Each change leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
+Each change of a plan leaves the person a notice signed "Administrator GymGate" (`GET /api/coach/me`) and an entry `PLAN_CREATED`, `PLAN_UPDATED`, `PLAN_ACTIVATED` or `PLAN_DELETED` with the plan before and after, in the same transaction.
 
 Account changes answer `null` and write `ACCOUNT_RENAMED`, `ACCOUNT_EMAIL_LINK`, `ACCOUNT_PASSWORD_LINK`, `ACCOUNT_LOGGED_OUT`, `ACCOUNT_DELETION_REQUESTED`, `ACCOUNT_DELETION_CANCELLED` or `ACCOUNT_DELETED`. The account of an admin or of the built-in catalogue's owner: 403.
 

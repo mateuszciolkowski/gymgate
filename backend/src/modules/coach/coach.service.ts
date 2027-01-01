@@ -25,7 +25,7 @@ const planService = new PlanService();
 const exerciseService = new ExerciseService();
 
 const hashOf = (code: string) => createHash("sha256").update(code).digest("hex");
-const nameOf = (person: { firstName: string; lastName: string }) => `${person.firstName} ${person.lastName}`;
+export const nameOf = (person: { firstName: string; lastName: string }) => `${person.firstName} ${person.lastName}`;
 
 // ---- link ---------------------------------------------------------------------------
 
@@ -70,19 +70,20 @@ export const removeLink = async (id: string, userId: string) => {
   await runInUserTx(link.clientUserId, () => repo.endLink(id, new Date()));
 };
 
-const requireClient = async (coachId: string, clientId: string) => {
+export const requireClient = async (coachId: string, clientId: string) => {
   const link = await repo.findActiveLink(coachId, clientId);
   if (!link) throw new ForbiddenError("Ta osoba nie jest Twoim podopiecznym");
   return link;
 };
 
 export const getMe = async (userId: string) => {
-  const [link, isCoach, notices] = await Promise.all([
+  const [link, isCoach, notices, settingsNotices] = await Promise.all([
     repo.findCoachOf(userId),
     repo.isCoach(userId, new Date()),
     repo.findUnseenNotices(userId),
+    repo.findUnseenSettingsNotices(userId),
   ]);
-  return { coach: link && { linkId: link.id, name: nameOf(link.coach) }, isCoach, notices };
+  return { coach: link && { linkId: link.id, name: nameOf(link.coach) }, isCoach, notices, settingsNotices };
 };
 
 export const markSeen = async (userId: string, ids: string[]) => {

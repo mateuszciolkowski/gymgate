@@ -57,6 +57,7 @@ const LABELS: Record<string, string> = {
   "coach.publish": "Plan wysłany podopiecznemu",
   "coach.removePlan": "Usunięty plan podopiecznego",
   "coach.activePlan": "Aktywny plan podopiecznego",
+  "coach.settings": "Zmienione ustawienia podopiecznego",
   "feedback.send": "Wysłana uwaga",
 };
 

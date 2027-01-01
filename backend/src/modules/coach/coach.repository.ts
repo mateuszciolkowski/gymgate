@@ -143,8 +143,34 @@ export const findUnseenNotices = (clientUserId: string) =>
     orderBy: { createdAt: "desc" },
   });
 
-export const markSeen = (clientUserId: string, ids: string[], now: Date) =>
-  db().coachPlanNotice.updateMany({ where: { clientUserId, id: { in: ids }, seenAt: null }, data: { seenAt: now } });
+/** Messages of both kinds: their ids never meet. */
+export const markSeen = async (clientUserId: string, ids: string[], now: Date) => {
+  const unread = { where: { clientUserId, id: { in: ids }, seenAt: null }, data: { seenAt: now } };
+  await db().coachPlanNotice.updateMany(unread);
+  await db().coachSettingsNotice.updateMany(unread);
+};
+
+/** Settings another person may change (ADR 174); never the weight log or the gym. */
+export const findSettings = (id: string) =>
+  db().user.findUniqueOrThrow({ where: { id }, select: { hintSettings: true, trainingSettings: true, weeklyGoals: true, timedExercises: true } });
+
+export const findUnseenSettingsNotices = (clientUserId: string) =>
+  db().coachSettingsNotice.findMany({
+    where: { clientUserId, seenAt: null },
+    select: { id: true, coachName: true, changes: true, createdAt: true },
+    orderBy: { createdAt: "desc" },
+  });
+
+/** This coach's unread messages, the oldest first, removed: one new message takes their place. */
+export const takeUnseenSettingsNotices = async (clientUserId: string, coachUserId: string) => {
+  const where = { clientUserId, coachUserId, seenAt: null };
+  const found = await db().coachSettingsNotice.findMany({ where, select: { changes: true }, orderBy: { createdAt: "asc" } });
+  await db().coachSettingsNotice.deleteMany({ where });
+  return found;
+};
+
+export const createSettingsNotice = (data: Prisma.CoachSettingsNoticeUncheckedCreateInput) =>
+  db().coachSettingsNotice.create({ data, select: { id: true } });
 
 /** When a coach last sent this plan's content, per plan key. */
 export const lastSends = (clientUserId: string) =>
