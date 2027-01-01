@@ -104,8 +104,9 @@ it("describes a report better in its card, and takes it back", async () => {
   expect(card(1).queryByRole("button", { name: "Zrobione" })).toBeNull();
   fireEvent.change(field, { target: { value: "Dwa ciemne motywy\nzielony i niebieski " } });
   fireEvent.click(save());
-  await waitFor(() => expect(card(1).getByText(/Dwa ciemne motywy/)).toBeTruthy());
-  expect(card(1).queryByLabelText("Opis")).toBeNull();
+  // The text stands in the field too, so the field has to go first.
+  await waitFor(() => expect(card(1).queryByLabelText("Opis")).toBeNull());
+  expect(card(1).getByText(/Dwa ciemne motywy/)).toBeTruthy();
   await act(async () => vi.mocked(showToast).mock.calls[0]![1]!.onPress());
   expect(sent()).toEqual([["/feedback/1", { message: "Dwa ciemne motywy\nzielony i niebieski" }], ["/feedback/1", { message: "Więcej motywów" }]]);
 });
