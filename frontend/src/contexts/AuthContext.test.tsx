@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { loadProgressionSettings, saveProgressionSettings, waitingHints } from "@/utils/progressionStore";
+import { loadProgressionSettings, saveProgressionSettings, saveTraining, waitingHints, waitingTraining } from "@/utils/progressionStore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "fake-indexeddb/auto";
 import React from "react";
@@ -466,6 +466,55 @@ describe("AuthContext body weight (ADR 038)", () => {
       await renderAuth();
       await waitFor(() => expect(loadProgressionSettings().enabled).toBe(false));
       expect(waitingHints()).toBeNull();
+    });
+  });
+
+  describe("training settings of the account (ADR 173)", () => {
+    const account = (data: object) => response(200, JSON.stringify({ success: true, data: { ...withLog, hintSettings: {}, ...data } }));
+
+    it("the account wins for its keys, this browser adds the missing ones", async () => {
+      seedLog();
+      localStorage.setItem("gymgate-reserve", "1");
+      localStorage.setItem("gymgate-plates", "1");
+      const patches: unknown[] = [];
+      let stored: object = { reserve: false };
+      stubFetch(async (_url, init) => {
+        if (init?.method === "PATCH") {
+          const body = JSON.parse(String(init.body));
+          patches.push(body);
+          stored = { ...stored, ...body.trainingSettings };
+        }
+        return account({ trainingSettings: stored });
+      });
+      await renderAuth();
+      await waitFor(() => expect(patches).toEqual([{ trainingSettings: { plates: true } }]));
+      expect(localStorage.getItem("gymgate-reserve")).toBe("0");
+      await waitFor(() => expect(waitingTraining()).toBeNull());
+    });
+
+    it("a server that does not know them gets nothing and the change keeps waiting", async () => {
+      seedLog();
+      const patches: unknown[] = [];
+      stubFetch(async (_url, init) => {
+        if (init?.method === "PATCH") patches.push(JSON.parse(String(init.body)));
+        return account({});
+      });
+      await renderAuth();
+      await waitFor(() => expect(localStorage.getItem("progression:owner")).not.toBeNull());
+      await act(async () => saveTraining("reserve", true));
+      expect(patches).toEqual([]);
+      expect(waitingTraining()).toEqual({ reserve: true });
+      expect(localStorage.getItem("gymgate-reserve")).toBe("1");
+    });
+
+    it("another account in this browser does not get them", async () => {
+      seedLog();
+      localStorage.setItem("gymgate-reserve", "1");
+      localStorage.setItem("progression:owner", "someone-else");
+      stubFetch(async () => account({ trainingSettings: null }));
+      await renderAuth();
+      await waitFor(() => expect(localStorage.getItem("gymgate-reserve")).toBeNull());
+      expect(waitingTraining()).toBeNull();
     });
   });
 });

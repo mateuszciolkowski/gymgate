@@ -10,7 +10,7 @@ export type WeightUnit = "kg" | "lb";
 /** Device-level key, like the weight step. */
 export const WEIGHT_UNITS_STORAGE_KEY = "gymgate-weight-units";
 
-/** The one unit of statistics and charts (ADR 086), on the device. */
+/** The one unit of statistics and charts (ADR 086). */
 export const STATS_UNIT_STORAGE_KEY = "gymgate-stats-unit";
 export const parseStatsUnit = (raw: string | null): WeightUnit => (raw === "lb" ? "lb" : "kg");
 

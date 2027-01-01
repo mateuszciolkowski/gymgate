@@ -5,7 +5,7 @@ import { GymPicker } from "@/features/gyms/GymPicker";
 import { accountRequest, isRetryable } from "@/utils/account";
 import { sendQueuedGym, useGyms } from "@/utils/gyms";
 import { showRetryToast, showToast } from "@/utils/toast";
-import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveTraining, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestSound, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestSound, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "@/utils/progressionStore";
 import { progressionSettingDescription } from "@/utils/progression";
 import { workoutsWord } from "@/utils/plural";
 import { changeGoal, MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
@@ -103,7 +103,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
               <Switch
                 checked={warmUp}
                 onChange={(on) => {
-                  saveDeviceValue(WARM_UP_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("warmUp", on);
                   setWarmUp(on);
                 }}
                 label="Serie rozgrzewkowe"
@@ -113,7 +113,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
               <Switch
                 checked={reserve}
                 onChange={(on) => {
-                  saveDeviceValue(RESERVE_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("reserve", on);
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
@@ -123,7 +123,7 @@ export function TrainingSettingsScreen({ part, onBack, onOpenBodyWeight }: { par
               <Switch
                 checked={plates}
                 onChange={(on) => {
-                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("plates", on);
                   setPlates(on);
                 }}
                 label="Talerze na sztangę"

@@ -80,6 +80,7 @@ import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel
 import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
 import { hintChange, hintSettingsOf } from "./hintSettings";
+import { adoptTraining } from "./trainingSettings";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
 const fixtures = import.meta.glob("../../../shared/parity/*.json", { eager: true, import: "default" });
@@ -468,6 +469,10 @@ describe("shared parity fixtures", () => {
   it("progressTip", () => {
     for (const c of fixture("progressTip").cases) expect([c.name, progressTip(c.input)]).toEqual([c.name, c.expected]);
     for (const c of fixture("progressTip").newMachine) expect([c.name, newMachineTip(c.input)]).toEqual([c.name, c.expected]);
+  });
+
+  it("trainingSettings", () => {
+    for (const c of fixture("trainingSettings").adopt) expect([c.name, adoptTraining(c.account, c.waiting, c.stored)]).toEqual([c.name, { use: c.use, waiting: c.send }]);
   });
 
   it("hintSettings", () => {

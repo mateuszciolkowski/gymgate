@@ -17,6 +17,7 @@ Purpose: One row: the signed-in user; the local copy of the server table `users`
 - `active_plan_key` — the active plan (ADR 067): a plan with days' `program_id`, or a one-day plan's id; the Start screen shows its days. Set locally and sent as `profile.setActivePlan`; NULL when none.
 - `timed_exercises` — the person's own choice per exercise as JSON (ADR 128): exercise id to true (time) or false (repetitions); an exercise without a key keeps `exercises.timed`. Set locally and sent as `profile.setExerciseTimed`; NULL when none.
 - `hint_settings` — JSON: the account's settings of the weight hints, only what the person changed (ADR 149); the screens read the device copy in the key-value store. Set locally and sent as `profile.setHintSettings`; NULL when never changed.
+- `training_settings` — JSON: the account's training settings, only what was set (ADR 173); the screens read the device copy in the key-value store. Set locally and sent as `profile.setTrainingSettings`; NULL when never set.
 
 ## Invariants
 
@@ -46,6 +47,7 @@ Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `user
 - `active_plan_key` — aktywny plan (ADR 067): `program_id` planu z dniami albo id planu jednodniowego; ekran Start pokazuje jego dni. Ustawiany lokalnie i wysyłany jako `profile.setActivePlan`; NULL, gdy brak.
 - `timed_exercises` — własny wybór osoby dla ćwiczeń jako JSON (ADR 128): id ćwiczenia i true (czas) albo false (powtórzenia); ćwiczenie bez klucza zostaje przy `exercises.timed`. Ustawiany lokalnie i wysyłany jako `profile.setExerciseTimed`; NULL, gdy brak.
 - `hint_settings` — JSON: ustawienia podpowiedzi ciężaru z konta, tylko to, co osoba zmieniła (ADR 149); ekrany czytają kopię z pamięci urządzenia. Ustawiane lokalnie i wysyłane jako `profile.setHintSettings`; NULL, gdy nigdy nie zmieniono.
+- `training_settings` — JSON: ustawienia treningu z konta, tylko to, co ustawiono (ADR 173); ekrany czytają kopię z pamięci urządzenia. Ustawiane lokalnie i wysyłane jako `profile.setTrainingSettings`; NULL, gdy nigdy nie ustawiono.
 
 ## Niezmienniki
 

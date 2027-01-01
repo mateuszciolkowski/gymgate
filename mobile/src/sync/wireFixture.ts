@@ -22,6 +22,12 @@ const repCount = z.number().int().min(1).max(50);
 const repRange = z.object({ repMin: repCount, repMax: repCount }).refine((r) => r.repMax >= r.repMin);
 const setCount = z.number().int().min(1).max(10);
 const perExercise = <T extends z.ZodTypeAny>(value: T) => z.record(z.string().min(1).max(64), value);
+const trainingSettings = z
+  .strictObject({
+    reserve: z.boolean(), warmUp: z.boolean(), plates: z.boolean(), restEnabled: z.boolean(), restSeconds: z.union([z.literal(60), z.literal(90), z.literal(120), z.literal(180)]),
+    weightTracking: z.boolean(), weightStep: z.union([z.literal(1), z.literal(2.5), z.literal(5)]), statsUnit: z.enum(["kg", "lb"]),
+  })
+  .partial();
 const hintSettings = z
   .strictObject({
     enabled: z.boolean(), repMin: repCount, repMax: repCount, extraSets: z.boolean(), addWeight: z.boolean(), addReps: z.boolean(), lighter: z.boolean(),
@@ -178,5 +184,6 @@ export const operationSchema = z.discriminatedUnion("type", [
   }),
   op("profile.setExerciseTimed", { id, exerciseId: id, timed: z.boolean() }),
   op("profile.setHintSettings", { id, hintSettings }),
+  op("profile.setTrainingSettings", { id, trainingSettings }),
   op("profile.setWeeklyGoals", { id, weeklyGoals: z.array(z.object({ week: z.number().int().min(0), goal: z.number().int().min(1).max(7) })).min(1).max(500) }),
 ]).refine((o) => (o.type !== "set.add" && o.type !== "set.update") || o.durationSeconds != null || o.repetitions === undefined || o.repetitions > 0, "Podaj powtórzenia albo czas");

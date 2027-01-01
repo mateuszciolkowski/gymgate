@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { parseStatsUnit, pickedUnit, STATS_UNIT_STORAGE_KEY, WEIGHT_UNITS_STORAGE_KEY, withPickedUnit, type WeightUnit } from "@/domain/weightUnit";
-import { loadDeviceValue, saveDeviceValue } from "./progressionStore";
+import { loadDeviceValue, saveDeviceValue, saveTraining } from "./progressionStore";
 
 /** The unit of each machine (ADR 085, 137): the choice made on this device, else what the history shows, else kg. */
 const listeners = new Set<() => void>();
@@ -32,8 +32,10 @@ export const useWeightUnits = (): string => useSyncExternalStore(subscribe, () =
 
 const loadStatsUnit = (): WeightUnit => parseStatsUnit(loadDeviceValue(STATS_UNIT_STORAGE_KEY));
 export function saveStatsUnit(unit: WeightUnit): void {
-  saveDeviceValue(STATS_UNIT_STORAGE_KEY, unit);
+  saveTraining("statsUnit", unit);
   listeners.forEach((l) => l());
 }
+/** After the account's settings were taken over (ADR 173). */
+export const refreshUnits = (): void => listeners.forEach((l) => l());
 /** The unit of statistics and charts (ADR 086). */
 export const useStatsUnit = (): WeightUnit => useSyncExternalStore(subscribe, loadStatsUnit);

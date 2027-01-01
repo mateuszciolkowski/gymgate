@@ -18,6 +18,7 @@ import { saveWeeklyGoals } from "../user/weeklyGoals.js";
 import { saveBodyWeight } from "../user/bodyWeights.js";
 import { saveTimedExercise } from "../user/timedExercises.js";
 import { saveHintSettings } from "../user/hintSettings.js";
+import { saveTrainingSettings } from "../user/trainingSettings.js";
 import { coachSentAfter } from "../coach/coach.service.js";
 import {
   operationSchema,
@@ -566,6 +567,12 @@ const profileHandlers = {
   "profile.setHintSettings": async (op: OpOf<"profile.setHintSettings">, c: Ctx): Promise<Outcome> => {
     if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
     await saveHintSettings(c.userId, op.hintSettings);
+    return "applied";
+  },
+  // Only what changed, merged into the settings (ADR 173).
+  "profile.setTrainingSettings": async (op: OpOf<"profile.setTrainingSettings">, c: Ctx): Promise<Outcome> => {
+    if (op.id !== c.userId) throw new ForbiddenError("Brak uprawnień");
+    await saveTrainingSettings(c.userId, op.trainingSettings);
     return "applied";
   },
 };

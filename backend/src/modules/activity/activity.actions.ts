@@ -45,6 +45,7 @@ const profile = (body: Body): Activity[] => {
   if ("bodyWeight" in body) found.push({ action: "profile.setBodyWeight" });
   if ("exerciseTimed" in body) found.push({ action: "profile.setExerciseTimed", ...about("exercise", (body.exerciseTimed as Body | null)?.exerciseId) });
   if ("hintSettings" in body) found.push({ action: "profile.setHintSettings" });
+  if ("trainingSettings" in body) found.push({ action: "profile.setTrainingSettings" });
   if ("activePlanKey" in body) found.push({ action: "profile.setActivePlan", ...about("plan", body.activePlanKey) });
   return found;
 };

@@ -140,6 +140,7 @@ the weekly goals, merged into the stored ones by week under the user-row lock (A
 `profile.setBodyWeight` sets or removes one day of the body weight log, merged the same way (ADR 038);
 `profile.setExerciseTimed` keeps whether the user measures one exercise in time or in repetitions, merged by exercise (ADR 128);
 `profile.setHintSettings` changes the settings of the weight hints: only the changed ones are sent, merged exercise by exercise (ADR 149);
+`profile.setTrainingSettings` does the same for the training settings (reserve, warm-up, plates, rest, weight step, unit), key by key (ADR 173);
 `profile.setActivePlan` sets or clears the active plan (the last write wins, ADR 067); a plan that no longer exists answers `superseded`.
 
 ### Change log (triggers)
@@ -353,6 +354,7 @@ cele tygodniowe, scalane z zapisanymi po tygodniach pod blokadą wiersza użytko
 `profile.setBodyWeight` ustawia albo usuwa jeden dzień dziennika wagi ciała, scalany tak samo (ADR 038);
 `profile.setExerciseTimed` zapisuje, czy użytkownik mierzy jedno ćwiczenie czasem, czy powtórzeniami, scalane po ćwiczeniu (ADR 128);
 `profile.setHintSettings` zmienia ustawienia podpowiedzi ciężaru: idą tylko zmienione, scalane ćwiczenie po ćwiczeniu (ADR 149);
+`profile.setTrainingSettings` robi to samo z ustawieniami treningu (zapas, rozgrzewka, talerze, przerwa, krok ciężaru, jednostka), klucz po kluczu (ADR 173);
 `profile.setActivePlan` ustawia albo czyści aktywny plan (wygrywa ostatni zapis, ADR 067); plan, którego już nie ma, daje `superseded`.
 
 ### Dziennik zmian (wyzwalacze)

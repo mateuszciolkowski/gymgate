@@ -97,6 +97,19 @@ export const hintSettings = z
     muted: perExercise(z.boolean()),
   })
   .partial();
+/** Training settings that were changed (ADR 173). */
+export const trainingSettings = z
+  .object({
+    reserve: z.boolean(),
+    warmUp: z.boolean(),
+    plates: z.boolean(),
+    restEnabled: z.boolean(),
+    restSeconds: z.union([z.literal(60), z.literal(90), z.literal(120), z.literal(180)]),
+    weightTracking: z.boolean(),
+    weightStep: z.union([z.literal(1), z.literal(2.5), z.literal(5)]),
+    statsUnit: z.enum(["kg", "lb"]),
+  })
+  .partial();
 export const updateProfileSchema = z.object({
   body: z.object({
     firstName: name("Imię").optional(),
@@ -107,6 +120,7 @@ export const updateProfileSchema = z.object({
     bodyWeight: bodyWeight.optional(),
     exerciseTimed: exerciseTimed.optional(),
     hintSettings: hintSettings.optional(),
+    trainingSettings: trainingSettings.optional(),
     // ADR 067: the active plan (programId of a plan with days, or a plan id); null clears it.
     activePlanKey: z.string().min(1).max(64).nullable().optional(),
   }),

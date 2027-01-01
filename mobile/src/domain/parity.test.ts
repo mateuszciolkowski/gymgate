@@ -82,6 +82,7 @@ import { noticeText } from "./coachNotice";
 import { planChanges } from "./planChanges";
 import { DEFAULT_PROGRESSION } from "./progression";
 import { hintChange, hintSettingsOf } from "./hintSettings";
+import { adoptTraining } from "./trainingSettings";
 
  
 const fixture = (name: string): any => JSON.parse(readFileSync(join(__dirname, "../../../shared/parity", `${name}.json`), "utf8"));
@@ -479,6 +480,10 @@ describe("shared parity fixtures", () => {
   it("progressTip", () => {
     for (const c of fixture("progressTip").cases) expect([c.name, progressTip(c.input)]).toEqual([c.name, c.expected]);
     for (const c of fixture("progressTip").newMachine) expect([c.name, newMachineTip(c.input)]).toEqual([c.name, c.expected]);
+  });
+
+  it("trainingSettings", () => {
+    for (const c of fixture("trainingSettings").adopt) expect([c.name, adoptTraining(c.account, c.waiting, c.stored)]).toEqual([c.name, { use: c.use, waiting: c.send }]);
   });
 
   it("hintSettings", () => {

@@ -97,6 +97,7 @@ export function applyPull(tx: Db, data: PullData, opts: ApplyOptions = {}): void
       activePlanKey: free("profile", u.profile.id) ? u.profile.activePlanKey : undefined,
       timedExercises: free("profile", u.profile.id) ? u.profile.timedExercises : undefined,
       hintSettings: free("profile", u.profile.id) ? u.profile.hintSettings : undefined,
+      trainingSettings: free("profile", u.profile.id) ? u.profile.trainingSettings : undefined,
     });
   }
 
