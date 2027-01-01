@@ -164,6 +164,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
           if (response.ok) {
             const result = await response.json();
+            if (viewedUserId) {
+              // The view starts with an empty storage (ADR 110): without this every setting of the person reads as off (#717).
+              adoptAccountTraining(result.data.id, result.data.trainingSettings ?? null);
+              refreshUnits();
+              adoptAccountHints(result.data.id, result.data.hintSettings ?? null);
+            }
             setToken(savedToken);
             setUser(result.data);
             localStorage.setItem(USER_KEY, JSON.stringify(result.data));
@@ -352,7 +358,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const accountHints = user?.hintSettings;
   const accountTraining = user?.trainingSettings;
   useEffect(() => {
-    // An admin looking at a person changes neither that person's settings nor their own.
+    // The view took them over when it loaded and never sends any.
     if (!userId || viewedUserId || accountHints === undefined) return;
     if (accountTraining !== undefined) {
       adoptAccountTraining(userId, accountTraining);
@@ -387,11 +393,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const retry = () => void send();
     setHintListener(retry);
     window.addEventListener("online", retry);
+    // An installed PWA is resumed for days without a restart.
+    document.addEventListener("visibilitychange", retry);
     retry();
     return () => {
       stopped = true;
       setHintListener(null);
       window.removeEventListener("online", retry);
+      document.removeEventListener("visibilitychange", retry);
     };
   }, [userId, accountHints, accountTraining]);
 
