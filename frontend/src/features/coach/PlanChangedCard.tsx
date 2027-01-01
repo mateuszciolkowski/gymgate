@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Button } from "@/components/ui";
 import { NoticeBody } from "./NoticeBody";
 import { noticeText } from "./noticeText";
-import type { useCoachNotices } from "./useCoachNotices";
+import type { CoachNotice } from "./coachApi";
 
 /** "Twój plan się zmienił" on Start: small, and what changed opens on demand. */
-export function PlanChangedCard({ notices, onAccept }: ReturnType<typeof useCoachNotices>) {
+export function PlanChangedCard({ notices, onAccept }: { notices: CoachNotice[]; onAccept: () => void }) {
   const [isOpen, setIsOpen] = useState(false);
   if (notices.length === 0) return null;
   return (

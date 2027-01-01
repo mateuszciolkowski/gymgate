@@ -5,5 +5,6 @@ export const CoachPanel = lazyScreen(() => import("./CoachPanel").then((m) => m.
 export { coachApi, useIsCoach } from "./coachApi";
 export { CoachRow } from "./CoachRow";
 export { CoachInviteLink } from "./CoachInviteDialog";
+export { SettingsChangedCard } from "./SettingsChangedCard";
 export { PlanChangedCard } from "./PlanChangedCard";
 export { useCoachNotices } from "./useCoachNotices";

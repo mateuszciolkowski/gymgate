@@ -9,6 +9,7 @@ import { renderThemed } from "@/ui/testUtils";
 import { subscribeToast } from "@/ui/toast";
 import { ClientScreen } from "./ClientScreen";
 import { ClientsScreen } from "./ClientsScreen";
+import { withChange, type PersonSettings, type SettingsChange } from "@/domain/personSettings";
 
 jest.mock("react-native-keyboard-controller", () => jest.requireActual("react-native-keyboard-controller/jest"));
 jest.mock("@shopify/flash-list", () => ({ FlashList: jest.requireActual("react-native").FlatList }));
@@ -49,7 +50,7 @@ jest.mock("expo-router", () => ({
     });
   },
 }));
-const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
+const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
 const mockSession = { session: { api: mockApi } };
 const mockSync = { offline: false, state: { lastSuccessAt: "t1" }, engine: null };
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -73,6 +74,7 @@ let calls: [string, string, unknown?][];
 let publish: () => Promise<unknown>;
 let plansAnswer: () => Promise<unknown>;
 let workouts: () => Promise<unknown>;
+let settings: PersonSettings;
 const CONFLICT = () => new HttpError(409, "Plan zmienił się w trakcie edycji", {});
 
 beforeEach(() => {
@@ -95,11 +97,18 @@ beforeEach(() => {
   publish = async () => ({ planKey: "fbw", version: 3, noticeId: "n" });
   plansAnswer = async () => structuredClone(server);
   workouts = async () => ({ workouts: [] });
+  settings = { hintSettings: null, trainingSettings: { plates: true }, weeklyGoals: null, timedExercises: null };
+  mockApi.patch.mockImplementation(async (url: string, body: SettingsChange) => {
+    calls.push(["PATCH", url, body]);
+    settings = withChange(settings, body);
+    return { data: structuredClone(settings) };
+  });
   const now = new Date().toISOString();
   mockApi.get.mockImplementation(async (url: string) => {
     calls.push(["GET", url]);
     if (url.endsWith("/clients"))
       return { data: { clients: [{ linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak", lastWorkoutAt: now, recentWorkouts: [now], activePlanName: "FBW" }], invites: [{ id: "i1", expiresAt: "2026-12-29T10:00:00.000Z" }] } };
+    if (url.endsWith("/settings")) return { data: structuredClone(settings) };
     return { data: url.endsWith("/workouts") ? await workouts() : await plansAnswer() };
   });
   mockApi.post.mockImplementation(async (url: string, body?: unknown) => {
@@ -533,6 +542,59 @@ describe("Postępy podopiecznego", () => {
     expect(await screen.findByText("Ta osoba nie ma jeszcze treningów")).toBeOnTheScreen();
     await press("client-view-plan");
     expect(await screen.findByTestId("client-plan-fbw")).toBeOnTheScreen();
+  });
+});
+
+describe("Ustawienia podopiecznego (ADR 174)", () => {
+  const isOn = (id: string) => screen.getByTestId(id).props.accessibilityState.checked as boolean;
+  const sent = () => calls.filter(([m]) => m === "PATCH").map(([, , body]) => body as SettingsChange);
+  const openSettings = async () => {
+    await openOla();
+    await press("client-view-settings");
+    await screen.findByTestId("client-reserve");
+  };
+
+  it("shows what the person has; every tap is saved at once and sends only itself", async () => {
+    await openSettings();
+    expect([isOn("client-plates"), isOn("client-reserve")]).toEqual([true, false]);
+    await press("client-hints");
+    await press("client-rules");
+    await press("client-common-range-6-8");
+    await press("client-rest");
+    await press("client-rest-seconds-120");
+    await press("client-goal-3");
+    await waitFor(() => expect(sent()).toHaveLength(5));
+    expect(sent().slice(0, 4)).toEqual([{ hintSettings: { enabled: true } }, { hintSettings: { commonRange: { repMin: 6, repMax: 8 } } }, { trainingSettings: { restEnabled: true } }, { trainingSettings: { restSeconds: 120 } }]);
+    expect(sent()[4]!.weeklyGoals).toMatchObject([{ week: 0, goal: 1 }, { goal: 3 }]);
+    expect(isOn("client-hints")).toBe(true);
+  });
+
+  it("a change that was not saved goes back to what the person has, and says so", async () => {
+    const toasts: string[] = [];
+    const stop = subscribeToast((t) => void (t && toasts.push(typeof t === "string" ? t : t.message)));
+    await openSettings();
+    mockApi.patch.mockRejectedValueOnce(new HttpError(403, "Ta osoba nie jest Twoim podopiecznym", {}));
+    await press("client-reserve");
+    await waitFor(() => expect(toasts).toContain("Nie zapisano. Ta osoba nie jest Twoim podopiecznym"));
+    await waitFor(() => expect(isOn("client-reserve")).toBe(false));
+    stop();
+  });
+
+  it("one exercise under „Postępy”: read when it opens, the default takes the own choice away", async () => {
+    settings.hintSettings = { enabled: true, sets: { s: 5 } };
+    workouts = async () => ({ workouts: [{ id: "w", status: "COMPLETED", workoutName: "A", workoutDate: new Date().toISOString(), createdAt: new Date().toISOString(), durationSeconds: 60, items: [{ id: "i", exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"], primaryMuscleGroups: [], muscles: [], primaryMuscles: [] }, sets: [{ id: "x", setNumber: 1, weight: "80", repetitions: 8 }] }] }] });
+    await openOla();
+    await press("client-view-progress");
+    await fireEvent.press(await screen.findByTestId("client-exercise-s"));
+    expect(calls.some(([, url]) => url.endsWith("/settings"))).toBe(false);
+    await press("client-exercise-settings");
+    await screen.findByTestId("client-exercise-sets");
+    await press("client-exercise-sets-3");
+    await press("client-exercise-range-8-12");
+    await press("client-exercise-hints");
+    await press("client-measure-time");
+    await waitFor(() => expect(sent()).toEqual([{ hintSettings: { sets: { s: null } } }, { hintSettings: { ranges: { s: { repMin: 8, repMax: 12 } } } }, { hintSettings: { muted: { s: true } } }, { exerciseTimed: { exerciseId: "s", timed: true } }]));
+    expect(screen.queryByTestId("client-exercise-range")).toBeNull();
   });
 });
 

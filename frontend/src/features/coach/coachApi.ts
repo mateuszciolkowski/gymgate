@@ -3,6 +3,7 @@ import { API_BASE } from "@/config/api";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
 import { IS_COACH_KEY } from "@/utils/auth";
+import type { PersonSettings, SettingsChange, SettingsNotice } from "@/utils/personSettings";
 
 /** Coach and trainee (ADR 074); contract: backend/src/modules/coach/API.md. Online only. */
 
@@ -35,6 +36,8 @@ export interface CoachMe {
   isCoach: boolean;
   /** Unread, newest first. */
   notices: CoachNotice[];
+  /** Changed settings (ADR 174); absent on an older server. */
+  settingsNotices?: SettingsNotice[];
 }
 
 export interface CoachClient {
@@ -113,7 +116,9 @@ export const coachApi = {
     apiRequest<{ planKey: string; version: number | null; noticeId: string }>(`${URL}/clients/${clientId}/plans/publish`, "POST", body),
   setActivePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/active-plan`, "POST", { planKey }),
   deletePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/plans/${planKey}`, "DELETE"),
+  settings: (clientId: string) => apiRequest<PersonSettings>(`${URL}/clients/${clientId}/settings`, "GET"),
+  saveSettings: (clientId: string, change: SettingsChange) => apiRequest<PersonSettings>(`${URL}/clients/${clientId}/settings`, "PATCH", change),
 };
 
-/** Where a person's plans and workouts come from and go to: a coach's addresses, or the admin's (ADR 108). */
-export type PersonApi = Pick<typeof coachApi, "clientPlans" | "clientWorkouts" | "publish" | "setActivePlan" | "deletePlan">;
+/** Where a person's plans, workouts and settings come from and go to: a coach's addresses, or the admin's (ADR 108). */
+export type PersonApi = Pick<typeof coachApi, "clientPlans" | "clientWorkouts" | "publish" | "setActivePlan" | "deletePlan" | "settings" | "saveSettings">;

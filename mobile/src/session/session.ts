@@ -160,10 +160,11 @@ export function createSession(opts: SessionOptions) {
     }
   }
 
-  const api: Transport & { put: <T>(path: string, body?: unknown) => Promise<T>; delete: (path: string) => Promise<unknown> } = {
+  const api: Transport & { put: <T>(path: string, body?: unknown) => Promise<T>; patch: <T>(path: string, body?: unknown) => Promise<T>; delete: (path: string) => Promise<unknown> } = {
     get: (path) => request(path),
     post: (path, body) => request(path, { method: "POST", body }),
     put: (path, body) => request(path, { method: "PUT", body }),
+    patch: (path, body) => request(path, { method: "PATCH", body }),
     delete: (path) => request(path, { method: "DELETE" }),
   };
 

@@ -13,6 +13,7 @@ import { plural } from "@/utils/plural";
 import { showToast } from "@/utils/toast";
 import { ClientPlanEditor } from "./ClientPlanEditor";
 import { ClientProgress } from "./ClientProgress";
+import { ClientSettings } from "./ClientSettings";
 import { copyAsDraft, discardDraft, draftFromGroup, emptyDraft, loadDrafts, withoutUnknownAlternatives, type ClientDraft } from "./clientPlanDraft";
 import { coachApi, type ClientPlans, type CoachClient, type PersonApi } from "./coachApi";
 import { message, shortDate, WORDS, type Role } from "./coachText";
@@ -43,7 +44,7 @@ interface Props {
   role?: Role;
   /** Under the name, above the tabs. */
   intro?: ReactNode;
-  /** The admin's third tab, "Konto" (ADR 110). */
+  /** The admin's last tab, "Konto" (ADR 110). */
   account?: ReactNode;
   /** The tab to open on. */
   initialView?: "account";
@@ -51,7 +52,7 @@ interface Props {
   onBack: () => void;
 }
 
-/** One person: "Plan" (the plans, the active one first) and "Postępy". A coach's trainee, or anyone in the admin panel (ADR 108). */
+/** One person: "Plan" (the plans, the active one first), "Postępy" and "Ustawienia" (ADR 174). A coach's trainee, or anyone in the admin panel (ADR 108). */
 export function ClientScreen({ client, api = coachApi, role = "coach", intro, account, initialView, requestLeave, onBack }: Props) {
   const words = WORDS[role];
   const { user } = useAuth();
@@ -60,7 +61,7 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, ac
   // Apart: "Podopieczni" drops a coach's drafts for people who are no longer trainees.
   const coachId = role === "admin" ? adminDrafts(userId) : userId;
   const clientId = client.userId;
-  const [view, setView] = useState<"plan" | "progress" | "account">(initialView ?? "plan");
+  const [view, setView] = useState<"plan" | "progress" | "settings" | "account">(initialView ?? "plan");
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
@@ -98,24 +99,24 @@ export function ClientScreen({ client, api = coachApi, role = "coach", intro, ac
     <>
     {intro}
     <div role="group" aria-label={words.view} className="gg-tabs flex mb-5">
-      {(["plan", "progress", "account"] as const).filter((v) => v !== "account" || account).map((v) => (
+      {(["plan", "progress", "settings", "account"] as const).filter((v) => v !== "account" || account).map((v) => (
         <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all">
-          {{ plan: "Plan", progress: "Postępy", account: "Konto" }[v]}
+          {{ plan: "Plan", progress: "Postępy", settings: "Ustawienia", account: "Konto" }[v]}
         </button>
       ))}
     </div>
     </>
   );
-  if (view === "account") {
+  if (view === "account" || view === "settings") {
     return (
       <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">
         <ScreenHeader title={`${client.firstName} ${client.lastName}`} onBack={onBack} />
         {tabs}
-        {account}
+        {view === "settings" ? <ClientSettings clientId={clientId} api={api} role={role} /> : account}
       </div>
     );
   }
-  if (view === "progress") return <ClientProgress client={client} load={api.clientWorkouts} tabs={tabs} onBack={onBack} />;
+  if (view === "progress") return <ClientProgress client={client} api={api} tabs={tabs} onBack={onBack} />;
   if (error && !data) {
     return (
       <div className="px-5 pt-6 pb-28 max-w-2xl mx-auto">

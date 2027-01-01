@@ -1,6 +1,6 @@
 import { parseTourSeen, tourStorageKey, type TourMark } from "./tour";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { hintChange, hintSettingsOf, joinHintChanges, type HintChange } from "./hintSettings";
+import { hintChange, hintSettingsOf, joinHintChanges, missingHints, type HintChange } from "./hintSettings";
 import { adoptTraining, TRAINING_KEYS, TRAINING_STORAGE_KEYS, trainingText, type TrainingChange, type TrainingKey, type TrainingSettings } from "./trainingSettings";
 import { DEFAULT_PROGRESSION, parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
@@ -50,13 +50,15 @@ export function hintsSent(sent: HintChange): void {
 /** Whether this device's settings already belong to the account. */
 export const ownsHints = (userId: string): boolean => localStorage.getItem(OWNER_KEY) === userId;
 
-/** Takes the account's settings over; an account without any gets this device's. */
+/** Takes the account's settings over. The first time, what only this device knows goes to the account. */
 export function adoptAccountHints(userId: string, account: HintChange | null): void {
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && owner !== userId) {
     keepWaiting(null);
     localStorage.setItem(PROGRESSION_STORAGE_KEY, "");
   }
+  const missing = account && !owner ? missingHints(account, loadProgressionSettings()) : null;
+  if (missing) keepWaiting(joinHintChanges(missing, waitingHints()));
   if (account) localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(hintSettingsOf(account, waitingHints())));
   else keepWaiting(hintChange(DEFAULT_PROGRESSION, loadProgressionSettings()));
   localStorage.setItem(OWNER_KEY, userId);

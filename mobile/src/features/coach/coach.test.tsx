@@ -8,6 +8,7 @@ import { HttpError } from "@/api/errors";
 import { BecomeCoachRow } from "./BecomeCoachRow";
 import { CoachRow } from "./CoachRow";
 import { PlanChangedCard, useCoachNews } from "./PlanChangedCard";
+import { SettingsChangedCard } from "./SettingsChangedCard";
 
 const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
 const mockSync = { engine: { requestSync: jest.fn() }, state: { status: "idle", lastSuccessAt: "t1" as string | null }, offline: false };
@@ -16,12 +17,12 @@ jest.mock("@/providers", () => ({ useSession: () => mockSessionValue, useSync: (
 const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.";
 const notice = (id: string, version = 3) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: [], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
 });
-let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[] };
+let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -151,6 +152,22 @@ describe("„Twój plan się zmienił” on Start (ADR 079)", () => {
     await fireEvent.press(screen.getByTestId("coach-accept-change"));
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["n2", "n1"] });
+  });
+
+  it("changed settings have their own card with the changes in words, and accepting one leaves the other (ADR 174)", async () => {
+    me.notices = [notice("n1")];
+    me.settingsNotices = [{ id: "s1", coachName: "Mateusz Kowal", createdAt: "", changes: ["reserve", "warmUp", "plates", "restEnabled", "weightTracking"].map((key) => ({ key, before: null, after: true })) }];
+    await renderThemed(<><Shell /><SettingsChangedCard /></>);
+    expect(await screen.findByText("Trener zmienił ustawienia")).toBeOnTheScreen();
+    expect(mockSync.engine.requestSync).toHaveBeenCalled(); // the settings come with the sync
+    expect(screen.getByText("Zapas powtórzeń: włączony")).toBeOnTheScreen();
+    expect(screen.queryByText("Zapisywanie wagi: włączone")).toBeNull();
+    await fireEvent.press(screen.getByTestId("coach-settings-all"));
+    expect(screen.getByText("Zapisywanie wagi: włączone")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("coach-accept-settings"));
+    expect(screen.queryByText("Trener zmienił ustawienia")).toBeNull();
+    expect(screen.getByText(TITLE)).toBeOnTheScreen();
+    expect(mockApi.post).toHaveBeenCalledWith("/api/coach/notices/seen", { ids: ["s1"] });
   });
 
   it("an accepted change stays away when saying so failed, and is said again after the next sync", async () => {

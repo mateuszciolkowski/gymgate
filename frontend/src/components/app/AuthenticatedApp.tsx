@@ -44,7 +44,7 @@ import { ViewBanner } from "./ViewBanner";
 import { MenuScreen, AccountScreen, TrainingSettingsScreen } from "@/features/menu";
 import { useFeedbackQueue } from "@/features/feedback";
 import { LoadingData } from "./LoadingData";
-import { CoachInviteLink, CoachPanel, PlanChangedCard, useCoachNotices } from "@/features/coach";
+import { CoachInviteLink, CoachPanel, PlanChangedCard, SettingsChangedCard, useCoachNotices } from "@/features/coach";
 import { BodyWeightScreen } from "@/features/bodyWeight";
 import { useBackLayer } from "@/hooks/useBackLayer";
 import { useLeaveGuard } from "@/hooks/useLeaveGuard";
@@ -761,7 +761,12 @@ export function AuthenticatedApp({
             onOpenKnowledge={() => setScreen("knowledge")}
             onOpenExercise={(id) => openExercise(id, "home")}
             onOpenStats={() => changeTab("stats")}
-            coachNews={<PlanChangedCard {...coachNews} />}
+            coachNews={
+              <>
+                <PlanChangedCard notices={coachNews.notices} onAccept={coachNews.onAccept} />
+                <SettingsChangedCard notices={coachNews.settingsNotices} onAccept={coachNews.onAcceptSettings} />
+              </>
+            }
           />
         );
       // Historia and Statystyki are two views of the Treningi tab (ADR 057).

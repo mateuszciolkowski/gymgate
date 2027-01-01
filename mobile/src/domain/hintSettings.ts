@@ -49,3 +49,19 @@ export function hintSettingsOf(account: HintChange | null, waiting: HintChange |
   const kept = (map: object | undefined) => Object.fromEntries(Object.entries(map ?? {}).filter(([, value]) => value !== null && value !== false));
   return parseProgressionSettings(JSON.stringify({ ...DEFAULT_PROGRESSION, ...plain, ranges: kept(ranges), sets: kept(sets), muted: Object.keys(kept(muted)) }));
 }
+
+/**
+ * What this device has set and the account does not know: sent once, before the account's settings are taken over, so a
+ * coach's first change (ADR 174) never hides what the person had set here. Key by key, as the training settings (ADR 173).
+ */
+export function missingHints(account: HintChange, device: ProgressionSettings): HintChange | null {
+  const { ranges, sets, muted, repMin, repMax, ...plain } = hintChange(DEFAULT_PROGRESSION, device) ?? {};
+  const unknown = <T>(map: Record<string, T> | undefined, known: object | undefined): Record<string, T> | undefined => {
+    const left = Object.entries(map ?? {}).filter(([id]) => !(id in (known ?? {})));
+    return left.length > 0 ? Object.fromEntries(left) : undefined;
+  };
+  const maps = { ranges: unknown(ranges, account.ranges), sets: unknown(sets, account.sets), muted: unknown(muted, account.muted) };
+  const ends = repMin !== undefined && repMax !== undefined && account.repMin === undefined && account.repMax === undefined ? { repMin, repMax } : {};
+  const missing = Object.fromEntries([...Object.entries({ ...plain, ...ends }).filter(([key]) => !(key in account)), ...Object.entries(maps).filter(([, map]) => map)]) as HintChange;
+  return Object.keys(missing).length > 0 ? missing : null;
+}

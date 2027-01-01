@@ -13,7 +13,7 @@ import { quickStartPlans } from "@/domain/homeHints";
 import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
 import { localDayString, mainWorkouts, planLabel, trainedToday } from "@/domain/workoutDates";
-import { PlanChangedCard } from "@/features/coach";
+import { PlanChangedCard, SettingsChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
 import { setupDue, setupStorageKey } from "@/domain/firstSetup";
@@ -145,6 +145,7 @@ export function HomeScreen() {
       </Text>
 
       {draft ? null : <PlanChangedCard />}
+      {draft ? null : <SettingsChangedCard />}
 
       {draft ? (
         <View style={styles.section}>

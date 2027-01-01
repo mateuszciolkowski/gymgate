@@ -1,3 +1,5 @@
+import type { SettingsNotice } from "./personSettings";
+
 export interface DayChange {
   name: string;
   kind: "added" | "removed" | "changed";
@@ -27,6 +29,8 @@ export interface CoachMe {
   isCoach: boolean;
   /** Unread, newest first. */
   notices: CoachNotice[];
+  /** Changed settings (ADR 174); absent on an older server. */
+  settingsNotices?: SettingsNotice[];
 }
 
 export interface NoticeText {
