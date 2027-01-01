@@ -1,0 +1,16 @@
+{
+  "adopt": [
+    { "name": "nothing anywhere", "account": null, "waiting": null, "stored": {}, "use": {}, "send": null },
+    {
+      "name": "an account without settings takes the device's, off included",
+      "account": null,
+      "waiting": null,
+      "stored": { "reserve": "1", "warmUp": "0", "restSeconds": "120", "weightStep": "2.5", "statsUnit": "lb" },
+      "use": {},
+      "send": { "reserve": true, "warmUp": false, "restSeconds": 120, "weightStep": 2.5, "statsUnit": "lb" }
+    },
+    { "name": "the account wins for its key, the device adds the missing one", "account": { "reserve": false }, "waiting": null, "stored": { "reserve": "1", "plates": "1" }, "use": { "reserve": false }, "send": { "plates": true } },
+    { "name": "a change waiting here wins over the account for its key only", "account": { "reserve": false, "restEnabled": true }, "waiting": { "reserve": true }, "stored": { "reserve": "1", "restEnabled": "0" }, "use": { "restEnabled": true }, "send": { "reserve": true } },
+    { "name": "a broken or cleared value is skipped, the rest goes", "account": {}, "waiting": null, "stored": { "restSeconds": "7", "weightStep": "abc", "statsUnit": "", "restEnabled": "", "weightTracking": "1" }, "use": {}, "send": { "weightTracking": true } }
+  ]
+}

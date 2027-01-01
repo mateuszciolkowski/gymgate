@@ -92,6 +92,20 @@ components:
           description: "Wybór użytkownika: id ćwiczenia -> true (czas) albo false (powtórzenia) (ADR 128); null = nigdy nie zmieniono"
           additionalProperties: { type: boolean }
         hintSettings: { allOf: [{ $ref: "#/components/schemas/HintSettings" }], nullable: true }
+        trainingSettings: { allOf: [{ $ref: "#/components/schemas/TrainingSettings" }], nullable: true }
+
+    TrainingSettings:
+      type: object
+      description: "Ustawienia treningu, tylko ustawione (ADR 173); serwer scala po kluczach, brak klucza to wartość domyślna"
+      properties:
+        reserve: { type: boolean }
+        warmUp: { type: boolean }
+        plates: { type: boolean }
+        restEnabled: { type: boolean }
+        restSeconds: { type: integer, enum: [60, 90, 120, 180] }
+        weightTracking: { type: boolean }
+        weightStep: { type: number, enum: [1, 2.5, 5] }
+        statsUnit: { type: string, enum: [kg, lb] }
 
     HintSettings:
       type: object
@@ -417,7 +431,7 @@ components:
         `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128, `warmUp`: rozgrzewka, ADR 154, i `repsInReserve`: zapas powtórzeń, ADR 157), `exercise.create|update|delete`,
         `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal`), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
-        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
+        `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setTrainingSettings` (`id`, `trainingSettings`, ADR 173), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
       additionalProperties: true
       properties:
@@ -447,7 +461,7 @@ components:
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, ordinary, station, exerciseIds, thumb, createdAt, updatedAt (#304, ADR 165)" }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, activePlanKey" }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, trainingSettings, activePlanKey" }
 
     SyncPullResponse:
       type: object
@@ -593,6 +607,7 @@ paths:
                 bodyWeight: { $ref: "#/components/schemas/BodyWeightChange" }
                 exerciseTimed: { type: object, required: [exerciseId, timed], description: "Pomiar jednego ćwiczenia: czas albo powtórzenia; serwer scala (ADR 128)", properties: { exerciseId: { type: string, format: uuid }, timed: { type: boolean } } }
                 hintSettings: { $ref: "#/components/schemas/HintSettings" }
+                trainingSettings: { $ref: "#/components/schemas/TrainingSettings" }
       responses:
         "200": { description: Zaktualizowany użytkownik }
         "404": { description: Nie znaleziono siłowni }

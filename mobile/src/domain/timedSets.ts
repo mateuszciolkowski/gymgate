@@ -16,10 +16,10 @@ interface AnySet extends Kind {
 export const isTimedSet = (set: Kind): boolean => set.durationSeconds != null;
 /** The sets that count: a warm-up (ADR 154) is left out of records, kilograms, set counts and hints. */
 export const workSets = <S extends { warmUp?: boolean | null }>(sets: readonly S[]): S[] => sets.filter((s) => !s.warmUp);
-/** The option in Ustawienia → "Podpowiedzi i przerwa", on the device, off until switched on. */
+/** The option in Ustawienia → "Podpowiedzi i przerwa", off until switched on. */
 export const WARM_UP_STORAGE_KEY = "gymgate-warm-up";
 
-/** "Zapas powtórzeń" (ADR 157), on the device, off until switched on. */
+/** "Zapas powtórzeń" (ADR 157), off until switched on. */
 export const RESERVE_STORAGE_KEY = "gymgate-reserve";
 /** What a new set is saved with when the option is on; the user changes only the exceptions (ADR 158). */
 export const USUAL_RESERVE = 2;

@@ -1,6 +1,7 @@
 import { parseTourSeen, tourStorageKey, type TourMark } from "@/domain/tour";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "@/domain/muscleLoad";
 import { hintChange, hintSettingsOf, joinHintChanges, type HintChange } from "@/domain/hintSettings";
+import { adoptTraining, TRAINING_KEYS, TRAINING_STORAGE_KEYS, trainingText, type TrainingChange, type TrainingKey, type TrainingSettings } from "@/domain/trainingSettings";
 import { DEFAULT_PROGRESSION, parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "@/domain/progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "@/domain/weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "@/domain/setStep";
@@ -73,6 +74,41 @@ export function adoptAccountHints(userId: string, account: HintChange | null): v
   store?.setItemSync(OWNER_KEY, userId);
 }
 
+/** Training settings (ADR 173): the same way as the hint settings, but each key on its own. */
+const TRAINING_WAITING_KEY = "training:waiting";
+
+export function waitingTraining(): TrainingChange | null {
+  const raw = store?.getItemSync(TRAINING_WAITING_KEY) ?? null;
+  return raw ? (JSON.parse(raw) as TrainingChange) : null;
+}
+
+const keepTrainingWaiting = (change: TrainingChange | null) => store?.setItemSync(TRAINING_WAITING_KEY, change ? JSON.stringify(change) : "");
+
+/** A setting changed here: used at once, and waits until the account has it. */
+export function saveTraining<K extends TrainingKey>(key: K, value: TrainingSettings[K]): void {
+  store?.setItemSync(TRAINING_STORAGE_KEYS[key], trainingText(value));
+  keepTrainingWaiting({ ...waitingTraining(), [key]: value });
+  onHintChange?.();
+}
+
+/** After `sent` reached the account; a change made meanwhile keeps waiting. */
+export function trainingSent(sent: TrainingChange): void {
+  if (JSON.stringify(waitingTraining()) === JSON.stringify(sent)) keepTrainingWaiting(null);
+}
+
+/** Call before `adoptAccountHints`, which marks the device as this account's: settings of another account are dropped, not sent. */
+export function adoptAccountTraining(userId: string, account: TrainingChange | null): void {
+  const owner = store?.getItemSync(OWNER_KEY) ?? null;
+  if (owner && owner !== userId) {
+    keepTrainingWaiting(null);
+    for (const key of TRAINING_KEYS) store?.setItemSync(TRAINING_STORAGE_KEYS[key], "");
+  }
+  const stored = Object.fromEntries(TRAINING_KEYS.map((key) => [key, store?.getItemSync(TRAINING_STORAGE_KEYS[key]) ?? null]));
+  const { use, waiting } = adoptTraining(account, waitingTraining(), stored);
+  for (const key of TRAINING_KEYS) if (use[key] !== undefined) store?.setItemSync(TRAINING_STORAGE_KEYS[key], trainingText(use[key]!));
+  keepTrainingWaiting(waiting);
+}
+
 /** Sets or clears (null) one exercise's own rep range (#137). */
 export function saveExerciseRange(exerciseId: string, range: RepRange | null): void {
   const settings = loadProgressionSettings();
@@ -123,12 +159,10 @@ export function saveTourSeen(userId: string, seen: readonly TourMark[]): void {
   store?.setItemSync(tourStorageKey(userId), JSON.stringify(seen));
 }
 
-/** Weight step of the −/+ buttons in the set editor (#207), on the device. */
+/** Weight step of the −/+ buttons in the set editor (#207). */
 export const loadWeightStep = (): number => parseWeightStep(store?.getItemSync(WEIGHT_STEP_STORAGE_KEY) ?? null);
 
-export function saveWeightStep(step: number): void {
-  store?.setItemSync(WEIGHT_STEP_STORAGE_KEY, String(step));
-}
+export const saveWeightStep = (step: number): void => saveTraining("weightStep", step);
 
 /** Body drawing of the muscle map (#147), on the device. */
 export const loadBodyGender = (): BodyGender => parseBodyGender(store?.getItemSync(BODY_GENDER_STORAGE_KEY) ?? null);
@@ -137,12 +171,10 @@ export function saveBodyGender(gender: BodyGender): void {
   store?.setItemSync(BODY_GENDER_STORAGE_KEY, gender);
 }
 
-/** "Zapisywanie wagi" (ADR 053), on the device: the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053): the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(store?.getItemSync(WEIGHT_TRACKING_STORAGE_KEY) ?? null, hasLog);
 
-export function saveWeightTracking(on: boolean): void {
-  store?.setItemSync(WEIGHT_TRACKING_STORAGE_KEY, on ? "1" : "0");
-}
+export const saveWeightTracking = (on: boolean): void => saveTraining("weightTracking", on);
 
 /** One-off answers kept on the device (#304), e.g. "machineAsked:<itemId>", "machineHintOff:<itemId>". */
 export const loadDeviceFlag = (key: string): boolean => store?.getItemSync(key) === "1";
@@ -158,12 +190,10 @@ export function saveDeviceValue(key: string, value: string): void {
   store?.setItemSync(key, value);
 }
 
-/** Rest timer between sets (#339), on the device: on/off and the default length. */
+/** Rest timer between sets (#339): on/off and the default length. */
 export const loadRestEnabled = (): boolean => parseRestEnabled(store?.getItemSync(REST_TIMER_STORAGE_KEY) ?? null);
 
-export function saveRestEnabled(on: boolean): void {
-  store?.setItemSync(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
-}
+export const saveRestEnabled = (on: boolean): void => saveTraining("restEnabled", on);
 
 /** Vibration at the end of a countdown (#639), on the device, off until switched on. */
 export const loadRestVibration = (): boolean => parseRestEnabled(store?.getItemSync(REST_VIBRATION_STORAGE_KEY) ?? null);
@@ -174,6 +204,4 @@ export function saveRestVibration(on: boolean): void {
 
 export const loadRestSeconds = (): number => parseRestSeconds(store?.getItemSync(REST_SECONDS_STORAGE_KEY) ?? null);
 
-export function saveRestSeconds(seconds: number): void {
-  store?.setItemSync(REST_SECONDS_STORAGE_KEY, String(seconds));
-}
+export const saveRestSeconds = (seconds: number): void => saveTraining("restSeconds", seconds);

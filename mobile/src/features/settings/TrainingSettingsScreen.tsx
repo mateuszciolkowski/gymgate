@@ -17,7 +17,7 @@ import { WEIGHT_STEPS } from "@/domain/setStep";
 import { BODY_GENDERS, bodyGenderLabel } from "@/domain/muscleLoad";
 import { formatNumber } from "@/domain/numberFormat";
 import { progressionSettingDescription } from "@/domain/progression";
-import { goalHistory, loadBodyGender, loadDeviceValue, saveDeviceValue, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
+import { goalHistory, loadBodyGender, loadDeviceValue, saveTraining, loadProgressionSettings, loadRestEnabled, loadRestSeconds, loadRestVibration, loadWeightStep, loadWeightTracking, saveBodyGender, saveRestEnabled, saveRestSeconds, saveRestVibration, saveWeightTracking, progressionSummary, saveProgressionSettings, saveWeightStep } from "./progressionStore";
 import { ProgressionSettingsModal } from "./ProgressionSettingsModal";
 import { ChoiceModal } from "./ChoiceModal";
 import { StatsUnitRow } from "./StatsUnitRow";
@@ -90,7 +90,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                 testID="settings-warm-up"
                 checked={warmUp}
                 onChange={(on) => {
-                  saveDeviceValue(WARM_UP_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("warmUp", on);
                   setWarmUp(on);
                 }}
                 label="Serie rozgrzewkowe"
@@ -101,7 +101,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                 testID="settings-reserve"
                 checked={reserve}
                 onChange={(on) => {
-                  saveDeviceValue(RESERVE_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("reserve", on);
                   setReserve(on);
                 }}
                 label="Zapas powtórzeń"
@@ -112,7 +112,7 @@ export function TrainingSettingsScreen({ part }: { part: SettingsPart }) {
                 testID="settings-plates"
                 checked={plates}
                 onChange={(on) => {
-                  saveDeviceValue(PLATES_STORAGE_KEY, on ? "1" : "0");
+                  saveTraining("plates", on);
                   setPlates(on);
                 }}
                 label="Talerze na sztangę"

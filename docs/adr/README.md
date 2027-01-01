@@ -179,6 +179,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 170 | [Exercise Filters Behind One Button, With the Body to Tap](170-exercise-filters-behind-one-button.md) (partly supersedes 034) |
 | 171 | [One Barbell Drawn Under the Choice](171-barbell-drawn-under-the-choice.md) (partly supersedes 153) |
 | 172 | [Cards of the Day on Start](172-cards-of-the-day-on-start.md) (partly supersedes 152, 071, 112, 120) |
+| 173 | [Training Settings Live on the Account, Key by Key](173-training-settings-on-the-account.md) (partly supersedes 149) |
 
 Next free number: 133
 
@@ -368,5 +369,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 170 | [Filtry ćwiczeń pod jednym przyciskiem, z ciałem do dotykania](170-exercise-filters-behind-one-button.md) (częściowo zastępuje 034) |
 | 171 | [Jedna sztanga narysowana pod wyborem](171-barbell-drawn-under-the-choice.md) (częściowo zastępuje 153) |
 | 172 | [Karty dnia na Starcie](172-cards-of-the-day-on-start.md) (częściowo zastępuje 152, 071, 112, 120) |
+| 173 | [Ustawienia treningu są na koncie, klucz po kluczu](173-training-settings-on-the-account.md) (częściowo zastępuje 149) |
 
 Następny wolny numer: 133
