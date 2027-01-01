@@ -718,7 +718,7 @@
       ]
     },
     {
-      "name": "back to the earlier goal in the same week: no change left",
+      "name": "back to the earlier goal in the same week: this week's entry stays, or the server keeps the changed one (ADR 026)",
       "timeZone": "Europe/Warsaw",
       "now": "2026-05-13T10:00:00Z",
       "goals": [
@@ -735,6 +735,10 @@
       "expected": [
         {
           "week": 0,
+          "goal": 3
+        },
+        {
+          "week": 2941,
           "goal": 3
         }
       ]
