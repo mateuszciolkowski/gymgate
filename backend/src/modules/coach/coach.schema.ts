@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { exerciseTimed, hintSettings, trainingSettings, weeklyGoals } from "../auth/auth.schema.js";
 import { alternativesIssue, alternativesSchema, supersetGroupsIssue, supersetGroupsSchema } from "../plan/plan.schema.js";
 
 const uuid = z.string().uuid();
@@ -67,3 +68,13 @@ export const publishBodySchema = z
 export const publishSchema = z.object({ params: z.object({ clientId: uuid }), body: publishBodySchema });
 
 export type PublishDto = z.infer<typeof publishBodySchema>;
+
+/** Settings of another person (ADR 174): only what was changed, as `PATCH /api/auth/me` takes them. */
+export const settingsBodySchema = z
+  .object({ hintSettings, trainingSettings, weeklyGoals, exerciseTimed })
+  .partial()
+  .refine((body) => Object.values(body).some((part) => part !== undefined), "Nic do zapisania");
+
+export const clientSettingsSchema = z.object({ params: z.object({ clientId: uuid }), body: settingsBodySchema });
+
+export type SettingsDto = z.infer<typeof settingsBodySchema>;

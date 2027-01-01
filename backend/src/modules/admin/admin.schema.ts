@@ -1,11 +1,12 @@
 import { z } from "zod";
 import { KINDS, type Kind } from "../activity/activity.actions.js";
-import { planKey, publishBodySchema } from "../coach/coach.schema.js";
+import { planKey, publishBodySchema, settingsBodySchema } from "../coach/coach.schema.js";
 
 export const usersSchema = z.object({ query: z.object({ q: z.string().trim().max(100).optional() }) });
 const params = z.object({ userId: z.string().uuid() });
 export const userSchema = z.object({ params });
 export const publishSchema = z.object({ params, body: publishBodySchema });
+export const settingsSchema = z.object({ params, body: settingsBodySchema });
 export const activePlanSchema = z.object({ params, body: z.object({ planKey }) });
 const password = z.string().min(1, "Podaj swoje hasło").max(200);
 export const accountSchema = z.object({

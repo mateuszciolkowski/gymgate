@@ -2,6 +2,7 @@ import { API_BASE } from "@/config/api";
 import type { Exercise, Workout } from "@/types";
 import type { ClientPlans, PersonApi } from "@/features/coach/coachApi";
 import { apiRequest } from "@/utils/account";
+import type { SettingChange } from "@/utils/personSettings";
 
 /** Admin panel (ADR 107, 108, 110); contract: backend/src/modules/admin/API.md. Online only. */
 
@@ -34,6 +35,8 @@ export interface AdminLogEntry {
   exerciseName?: string | null;
   /** null = the entry is not about a machine. */
   machineName?: string | null;
+  /** What was changed in a person's settings (ADR 174); null = the entry is not about them. */
+  settings?: SettingChange[] | null;
   createdAt: string;
   /** null = the account is gone. */
   adminName: string | null;
@@ -95,6 +98,8 @@ export const personApi: PersonApi = {
   publish: (userId, body) => apiRequest(`${URL}/users/${userId}/plans/publish`, "POST", body),
   setActivePlan: (userId, planKey) => apiRequest(`${URL}/users/${userId}/active-plan`, "POST", { planKey }),
   deletePlan: (userId, planKey) => apiRequest(`${URL}/users/${userId}/plans/${planKey}`, "DELETE"),
+  settings: (userId) => apiRequest(`${URL}/users/${userId}/settings`, "GET"),
+  saveSettings: (userId, change) => apiRequest(`${URL}/users/${userId}/settings`, "PATCH", change),
 };
 
 export const adminApi = {

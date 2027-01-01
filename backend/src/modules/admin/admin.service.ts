@@ -5,8 +5,9 @@ import { BUILT_IN_USER_ID } from "../../config/constants.js";
 import { runInUserTx } from "../../config/txContext.js";
 import { requestPasswordReset, requirePassword, sendEmailChange as mailEmailChange } from "../auth/auth.account.service.js";
 import { eraseAccount } from "../auth/auth.service.js";
-import { completedWorkouts, planNames } from "../coach/coach.repository.js";
-import type { PublishDto } from "../coach/coach.schema.js";
+import { joinChanges, saveSettingsAs, type SettingChange } from "../coach/clientSettings.service.js";
+import { completedWorkouts, findSettings, planNames } from "../coach/coach.repository.js";
+import type { PublishDto, SettingsDto } from "../coach/coach.schema.js";
 import { deletePlanAs, plansForEditor, publishPlanAs, setActivePlanAs, type PlanEditor } from "../coach/coach.service.js";
 import * as activity from "../activity/activity.service.js";
 import type { ActivityQuery } from "./admin.schema.js";
@@ -51,11 +52,16 @@ export const listUsers = async (q = "") => {
   return { users, more: people.length > MAX_USERS };
 };
 
-export const openUser = async (adminId: string, userId: string) => {
+const visit = async (adminId: string, userId: string) => {
   const person = await repo.findUser(userId);
   if (!person) throw new NotFoundError("Nie ma takiego konta");
   // Before the answer: nothing is shown without an entry.
   if (!(await repo.loggedSince(adminId, userId, new Date(Date.now() - VISIT_MS)))) await repo.addLog(adminId, userId, "OPENED");
+  return person;
+};
+
+export const openUser = async (adminId: string, userId: string) => {
+  const person = await visit(adminId, userId);
   await repo.dropLogBefore(new Date(Date.now() - LOG_MS));
   const [[user], plans, workouts] = await Promise.all([withActivity([person]), plansForEditor(userId), completedWorkouts(userId)]);
   return { user: user!, ...plans, workouts };
@@ -74,6 +80,34 @@ const asAdmin = (adminId: string, userId: string): PlanEditor => ({
 export const publishPlan = (adminId: string, userId: string, dto: PublishDto) => publishPlanAs(asAdmin(adminId, userId), userId, dto);
 export const setActivePlan = (adminId: string, userId: string, planKey: string) => setActivePlanAs(asAdmin(adminId, userId), userId, planKey);
 export const deletePlan = (adminId: string, userId: string, planKey: string) => deletePlanAs(asAdmin(adminId, userId), userId, planKey);
+
+// ---- training settings (ADR 174): no message to the person, only the log ------------
+
+const SETTINGS_CHANGED = "SETTINGS_CHANGED";
+
+export const getSettings = async (adminId: string, userId: string) => {
+  await visit(adminId, userId);
+  return findSettings(userId);
+};
+
+/** Changes of one visit are one entry. */
+const logSettings = async (adminId: string, userId: string, changes: SettingChange[]) => {
+  const earlier = await repo.takeLogSince(adminId, userId, SETTINGS_CHANGED, new Date(Date.now() - VISIT_MS));
+  const all = [...earlier.map((e) => (e.details as unknown as { changes: SettingChange[] }).changes), changes].reduce(joinChanges);
+  await repo.addLog(adminId, userId, SETTINGS_CHANGED, { changes: all } as unknown as Prisma.InputJsonValue);
+};
+
+export const saveSettings = (adminId: string, userId: string, dto: SettingsDto) =>
+  saveSettingsAs(
+    {
+      authorize: async () => {
+        if (!(await repo.findUser(userId))) throw new NotFoundError("Nie ma takiego konta");
+      },
+      record: (_, changes) => logSettings(adminId, userId, changes),
+    },
+    userId,
+    dto,
+  );
 
 // ---- the account (ADR 110) --------------------------------------------------------
 
@@ -174,7 +208,7 @@ export const listLog = async () => {
     const person = people.find((p) => p.id === id);
     return person ? `${person.firstName} ${person.lastName}`.trim() : null;
   };
-  return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, exerciseName: (e.details as { exerciseName?: string } | null)?.exerciseName ?? null, machineName: (e.details as { machineName?: string } | null)?.machineName ?? null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
+  return { entries: entries.map((e) => ({ id: e.id, action: e.action, planName: (e.details as { planName?: string } | null)?.planName ?? null, exerciseName: (e.details as { exerciseName?: string } | null)?.exerciseName ?? null, machineName: (e.details as { machineName?: string } | null)?.machineName ?? null, settings: e.action === SETTINGS_CHANGED ? ((e.details as { changes?: unknown } | null)?.changes ?? null) : null, createdAt: e.createdAt, adminName: nameOf(e.adminUserId), subjectName: nameOf(e.subjectUserId) })) };
 };
 
 /** What people do in both clients (ADR 140); `q` finds the person as in the list of people. */

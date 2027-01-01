@@ -5,6 +5,7 @@ export const message = (e: unknown) => (e instanceof Error ? e.message : "Coś p
 export const WORDS = {
   coach: {
     view: "Widok podopiecznego",
+    settings: "Zmiany zapisują się od razu. Ta osoba zobaczy na Starcie, co się zmieniło, i może to cofnąć.",
     changed: "Zmieniony przez podopiecznego",
     empty: "Ułóż nowy albo użyj swojego.",
     copy: "Podopieczny dostanie własną kopię",
@@ -14,6 +15,7 @@ export const WORDS = {
   },
   admin: {
     view: "Widok osoby",
+    settings: "Zmiany zapisują się od razu, bez wiadomości do tej osoby. Zostaje wpis w dzienniku.",
     changed: "Zmieniony przez tę osobę",
     empty: "Ułóż nowy albo użyj gotowego.",
     copy: "Ta osoba dostanie własną kopię",

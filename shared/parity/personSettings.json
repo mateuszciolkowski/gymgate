@@ -1,0 +1,67 @@
+{
+  "_doc": "ADR 174. lines: settingsLines(changes). goal: goalChange(goals, goal, now, timeZone). join: withChange(settings, change).",
+  "lines": [
+    {
+      "name": "every setting",
+      "changes": [
+        { "key": "enabled", "before": null, "after": true },
+        { "key": "pace", "before": null, "after": "often" },
+        { "key": "addWeight", "before": null, "after": false },
+        { "key": "commonRange", "before": null, "after": { "repMin": 8, "repMax": 12 } },
+        { "key": "defaultSets", "before": null, "after": 4 },
+        { "key": "useBodyWeight", "before": null, "after": false },
+        { "key": "reserve", "before": null, "after": true },
+        { "key": "warmUp", "before": null, "after": true },
+        { "key": "plates", "before": true, "after": false },
+        { "key": "restEnabled", "before": null, "after": true },
+        { "key": "restSeconds", "before": null, "after": 90 },
+        { "key": "weightTracking", "before": null, "after": true },
+        { "key": "weightStep", "before": null, "after": 2.5 },
+        { "key": "statsUnit", "before": null, "after": "lb" },
+        { "key": "weeklyGoal", "before": 1, "after": 3 }
+      ],
+      "expected": [
+        "Podpowiedzi ciężaru: włączone",
+        "Kiedy podpowiadać: częściej",
+        "Podpowiedź „Większy ciężar”: wyłączona",
+        "Zakres powtórzeń: 8-12",
+        "Liczba serii: 4",
+        "Doliczanie wagi ciała: wyłączone",
+        "Zapas powtórzeń: włączony",
+        "Serie rozgrzewkowe: włączone",
+        "Talerze na sztangę: wyłączone",
+        "Odliczanie przerwy: włączone",
+        "Czas przerwy: 90 s",
+        "Zapisywanie wagi: włączone",
+        "Przyciski − i +: co 2,5 kg",
+        "Jednostka w statystykach: lb",
+        "Cel tygodniowy: 3 treningi"
+      ]
+    },
+    {
+      "name": "one exercise, set and taken back",
+      "changes": [
+        { "key": "ranges", "exerciseId": "a", "exerciseName": "Przysiad", "before": null, "after": { "repMin": 6, "repMax": 8 } },
+        { "key": "ranges", "exerciseId": "b", "exerciseName": "Martwy ciąg", "before": { "repMin": 6, "repMax": 8 }, "after": null },
+        { "key": "sets", "exerciseId": "a", "exerciseName": "Przysiad", "before": null, "after": 5 },
+        { "key": "sets", "exerciseId": "b", "exerciseName": "Martwy ciąg", "before": 5, "after": null },
+        { "key": "muted", "exerciseId": "a", "exerciseName": "Przysiad", "before": false, "after": true },
+        { "key": "timed", "exerciseId": "p", "exerciseName": "Deska", "before": null, "after": true }
+      ],
+      "expected": ["Przysiad: 6-8 powtórzeń", "Martwy ciąg: domyślny zakres powtórzeń", "Przysiad: 5 serii", "Martwy ciąg: domyślna liczba serii", "Przysiad: podpowiedzi wyłączone", "Deska: zapis w czasie"]
+    },
+    { "name": "a setting from a newer server is left out", "changes": [{ "key": "moonPhase", "before": null, "after": 1 }, { "key": "commonRange", "before": { "repMin": 8, "repMax": 12 }, "after": null }], "expected": ["Zakres powtórzeń: auto"] }
+  ],
+  "goal": [
+    { "name": "never set: earlier weeks had one workout", "goals": null, "goal": 3, "now": "2026-05-13T10:00:00Z", "timeZone": "Europe/Warsaw", "expected": { "weeklyGoals": [{ "week": 0, "goal": 1 }, { "week": 2941, "goal": 3 }] } },
+    { "name": "back to the earlier goal in the same week", "goals": [{ "week": 0, "goal": 3 }, { "week": 2941, "goal": 4 }], "goal": 3, "now": "2026-05-13T10:00:00Z", "timeZone": "Europe/Warsaw", "expected": { "weeklyGoals": [{ "week": 2941, "goal": 3 }] } }
+  ],
+  "join": [
+    {
+      "name": "only what changed, exercise by exercise",
+      "settings": { "hintSettings": { "pace": "often", "sets": { "a": 4 } }, "trainingSettings": { "plates": true }, "weeklyGoals": [{ "week": 0, "goal": 1 }, { "week": 9, "goal": 2 }], "timedExercises": null },
+      "change": { "hintSettings": { "enabled": true, "sets": { "b": 2 } }, "trainingSettings": { "reserve": true }, "weeklyGoals": [{ "week": 9, "goal": 4 }], "exerciseTimed": { "exerciseId": "a", "timed": true } },
+      "expected": { "hintSettings": { "pace": "often", "enabled": true, "sets": { "a": 4, "b": 2 } }, "trainingSettings": { "plates": true, "reserve": true }, "weeklyGoals": [{ "week": 0, "goal": 1 }, { "week": 9, "goal": 4 }], "timedExercises": { "a": true } }
+    }
+  ]
+}

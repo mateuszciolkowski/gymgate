@@ -37,6 +37,7 @@ A schema change and its doc change land in the same commit. The doc guard asks f
 | [`activity_log`](activity_log.md) | what people do in both clients, for the admin's journal, kept for 90 days |
 | [`coach_links`](coach_links.md) | a coach and a trainee, or an open invitation |
 | [`coach_plan_notices`](coach_plan_notices.md) | messages to a person about a coach's or admin's change of their plan |
+| [`coach_settings_notices`](coach_settings_notices.md) | messages to a trainee about settings their coach changed |
 
 ## Enums
 
@@ -91,6 +92,7 @@ Zmiana schematu i zmiana dokumentacji trafiają do tego samego commita. Doc guar
 | [`activity_log`](activity_log.md) | co ludzie robią w obu klientach, dla dziennika admina, przez 90 dni |
 | [`coach_links`](coach_links.md) | trener i podopieczny albo otwarte zaproszenie |
 | [`coach_plan_notices`](coach_plan_notices.md) | wiadomości o zmianie planu przez trenera lub admina |
+| [`coach_settings_notices`](coach_settings_notices.md) | wiadomości o ustawieniach zmienionych przez trenera |
 
 ## Enumy
 

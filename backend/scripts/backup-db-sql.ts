@@ -55,6 +55,9 @@ async function createSqlBackup() {
   const [coach] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('coach_plan_notices') IS NOT NULL AS "exists"`);
   const coachLinks = coach?.exists ? await all("coach_links") : [];
   const coachPlanNotices = coach?.exists ? await all("coach_plan_notices") : [];
+  // Missing until the migration of ADR 174 runs.
+  const [settingsNotice] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('coach_settings_notices') IS NOT NULL AS "exists"`);
+  const coachSettingsNotices = settingsNotice?.exists ? await all("coach_settings_notices") : [];
 
   // Missing until the migration of ADR 105 runs.
   const [gymPhoto] = await prisma.$queryRawUnsafe<{ exists: boolean }[]>(`SELECT to_regclass('exercise_gym_photos') IS NOT NULL AS "exists"`);
@@ -109,6 +112,7 @@ async function createSqlBackup() {
     ),
     ...generateTableInserts("coach_links", coachLinks),
     ...generateTableInserts("coach_plan_notices", coachPlanNotices.map((n) => ({ ...n, changes: json(n.changes) }))),
+    ...generateTableInserts("coach_settings_notices", coachSettingsNotices.map((n) => ({ ...n, changes: json(n.changes) }))),
     ...users
       .filter((u) => u.activeWorkoutId)
       .map((u) => `UPDATE "users" SET "activeWorkoutId" = ${escapeSqlValue(u.activeWorkoutId)} WHERE "id" = ${escapeSqlValue(u.id)};`),
@@ -136,6 +140,7 @@ async function createSqlBackup() {
   console.log(`   - exercise_user_stats: ${exerciseUserStats.length}`);
   console.log(`   - coach_links: ${coachLinks.length}`);
   console.log(`   - coach_plan_notices: ${coachPlanNotices.length}`);
+  console.log(`   - coach_settings_notices: ${coachSettingsNotices.length}`);
 }
 
 createSqlBackup()

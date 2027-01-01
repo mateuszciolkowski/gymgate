@@ -21,5 +21,16 @@
       "expected": { "enabled": true, "pace": "sure", "sets": { "b": 2, "c": 5 }, "muted": ["b"] }
     },
     { "name": "a broken value falls back", "account": { "enabled": true, "defaultSets": 99 }, "waiting": null, "expected": { "enabled": true } }
+  ],
+  "missing": [
+    { "name": "nothing set here", "account": { "enabled": true }, "device": {}, "expected": null },
+    {
+      "name": "a coach switched hints on before this device sent its own",
+      "account": { "enabled": true, "sets": { "a": 5 } },
+      "device": { "pace": "often", "sets": { "a": 4, "b": 2 }, "muted": ["c"] },
+      "expected": { "pace": "often", "sets": { "b": 2 }, "muted": { "c": true } }
+    },
+    { "name": "the account knows it all", "account": { "enabled": false, "pace": "sure" }, "device": { "enabled": true, "pace": "often" }, "expected": null },
+    { "name": "both ends of the range go together", "account": { "repMin": 5, "repMax": 9 }, "device": { "repMin": 6 }, "expected": null }
   ]
 }

@@ -33,7 +33,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** One trainee's workouts, read only (ADR 074, PWA ClientProgress): weeks, muscles, exercises with records, history. */
+/** One trainee's workouts, read only, and the settings of an exercise (ADR 074, 174; PWA ClientProgress): weeks, muscles, exercises with records, history. */
 export function ClientProgress({ clientId, header }: { clientId: string; header: ReactNode }) {
   const c = useTheme().theme.colors;
   const card = useCard();
@@ -150,7 +150,7 @@ export function ClientProgress({ clientId, header }: { clientId: string; header:
       </View>
       {workouts && open ? (
         <View accessibilityViewIsModal style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }]}>
-          <ClientExercise exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />
+          <ClientExercise clientId={clientId} exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />
         </View>
       ) : null}
     </View>

@@ -81,7 +81,8 @@ import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { noticeText } from "./coachNotice";
 import { planChanges } from "./planChanges";
 import { DEFAULT_PROGRESSION } from "./progression";
-import { hintChange, hintSettingsOf } from "./hintSettings";
+import { hintChange, hintSettingsOf, missingHints } from "./hintSettings";
+import { goalChange, settingsLines, withChange } from "./personSettings";
 import { adoptTraining } from "./trainingSettings";
 
  
@@ -490,6 +491,14 @@ describe("shared parity fixtures", () => {
     const f = fixture("hintSettings");
     for (const c of f.changes) expect([c.name, hintChange({ ...DEFAULT_PROGRESSION, ...c.before }, { ...DEFAULT_PROGRESSION, ...c.after })]).toEqual([c.name, c.change]);
     for (const c of f.settings) expect([c.name, hintSettingsOf(c.account, c.waiting)]).toEqual([c.name, { ...DEFAULT_PROGRESSION, ...c.expected }]);
+    for (const c of f.missing) expect([c.name, missingHints(c.account, { ...DEFAULT_PROGRESSION, ...c.device })]).toEqual([c.name, c.expected]);
+  });
+
+  it("personSettings (ADR 174)", () => {
+    const f = fixture("personSettings");
+    for (const c of f.lines) expect([c.name, settingsLines(c.changes)]).toEqual([c.name, c.expected]);
+    for (const c of f.goal) expect([c.name, goalChange(c.goals, c.goal, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.join) expect([c.name, withChange(c.settings, c.change)]).toEqual([c.name, c.expected]);
   });
 
   it("progression", () => {

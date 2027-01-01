@@ -52,6 +52,7 @@ beforeEach(() => {
   api.mockImplementation(async (url: string) => {
     if (url.includes("/users?")) return people();
     if (url.endsWith("/users/a")) return { user: anna, plans: [plan, solo], activePlanKey: "p", exercises: [], changedByClient: {}, workouts: [workout] };
+    if (url.endsWith("/settings")) return { hintSettings: null, trainingSettings: { reserve: true }, weeklyGoals: null, timedExercises: null };
     if (url.endsWith("/publish")) return { planKey: "p", version: null, noticeId: "n" };
     if (url.includes("/users/a/")) return null;
     if (url.includes("/exercises")) return exercisesAnswer(url);
@@ -137,6 +138,24 @@ it("an error can be tried again", async () => {
   people = async () => ({ users: [anna], more: true });
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
   expect(await screen.findByText(/To nie wszyscy/)).toBeTruthy();
+});
+
+it("an admin changes a person's settings at once, and the log says what changed (ADR 174)", async () => {
+  await openAnna();
+  fireEvent.click(screen.getByRole("button", { name: "Ustawienia" }));
+  fireEvent.click(await screen.findByRole("switch", { name: "Talerze na sztangę" }));
+  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringMatching(/\/api\/admin\/users\/a\/settings$/), "PATCH", { trainingSettings: { plates: true } }));
+  expect(screen.getByText(/bez wiadomości do tej osoby/)).toBeTruthy();
+  cleanup();
+
+  const rest = api.getMockImplementation()!;
+  api.mockImplementation(async (url: string) =>
+    url.endsWith("/log") ? { entries: [{ id: "s", action: "SETTINGS_CHANGED", planName: null, settings: [{ key: "plates", before: null, after: true }], createdAt: "2026-12-20T10:00:00.000Z", adminName: "Mateusz C", subjectName: "Anna Kowalska" }] } : rest(url));
+  render(<Tools />);
+  fireEvent.click(screen.getByRole("button", { name: "Dziennik" }));
+  fireEvent.click(screen.getByRole("tab", { name: "Administratorzy" }));
+  expect(await screen.findByText("Zmienione ustawienia")).toBeTruthy();
+  expect(screen.getByText("Talerze na sztangę: włączone")).toBeTruthy();
 });
 
 it("the log names a deleted account", async () => {

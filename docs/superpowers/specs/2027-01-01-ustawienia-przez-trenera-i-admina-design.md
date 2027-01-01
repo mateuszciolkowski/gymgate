@@ -62,7 +62,7 @@ Właściciel zostawił wybór wykonawcy: ma być jak najlepiej, migracja jest w 
 ### Ekran
 
 - W ekranie osoby nowa zakładka „Ustawienia”, ta sama u trenera i admina.
-- Zmiany zbiera przycisk „Zapisz”: jeden zapis to jedna karta, nie karta za każdy przełącznik.
+- Każdy wybór zapisuje się od razu, na miejscu, bez przycisku „Zapisz” i bez okien (zmienione po prośbie właściciela z 1.01.2027). Nieprzeczytaną kartę tego trenera serwer łączy z nową, więc jest jedna karta, nie karta za każdy przełącznik.
 - Ustawienia jednego ćwiczenia są w „Postępy” → ćwiczenie.
 
 ### Zapis i wiadomość

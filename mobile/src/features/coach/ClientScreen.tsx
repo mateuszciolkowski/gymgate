@@ -12,6 +12,7 @@ import { fonts, useTheme } from "@/theme";
 import { Button, ConfirmModal, EmptyState, FormField, Modal, ScreenContainer, ScreenHeader, Segments, showToast, TextField } from "@/ui";
 import { ClientPlanEditor } from "./ClientPlanEditor";
 import { ClientProgress } from "./ClientProgress";
+import { ClientSettings } from "./ClientSettings";
 import { copyAsDraft, discardDraft, draftFromGroup, emptyDraft, loadDrafts, withoutUnknownAlternatives, type ClientDraft } from "./clientPlanDraft";
 import { useCoachApi, type ClientPlans } from "./coachApi";
 import { CardTitle, LoadState, message, Note, shortDate, useCard } from "./parts";
@@ -19,6 +20,7 @@ import { CardTitle, LoadState, message, Note, shortDate, useCard } from "./parts
 const VIEWS = [
   { id: "plan", label: "Plan" },
   { id: "progress", label: "Postępy" },
+  { id: "settings", label: "Ustawienia" },
 ] as const;
 
 export interface ClientParams {
@@ -30,7 +32,7 @@ export interface ClientParams {
 
 const namesOf = (exercises: readonly { id: string; name: string }[]) => new Map(exercises.map((e) => [e.id, e.name]));
 
-/** One trainee (ADR 074, PWA ClientScreen): "Plan" (the plans, the active one first) and "Postępy". */
+/** One trainee (ADR 074, PWA ClientScreen): "Plan" (the plans, the active one first), "Postępy" and "Ustawienia" (ADR 174). */
 export function ClientScreen({ linkId, userId: clientId, firstName, lastName }: ClientParams) {
   const c = useTheme().theme.colors;
   const card = useCard();
@@ -40,7 +42,7 @@ export function ClientScreen({ linkId, userId: clientId, firstName, lastName }: 
   const { userId: coachId } = useDb();
   const ownExercises = useExercises();
   const ownPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db).filter((p) => p.creatorUserId === coachId), [coachId]));
-  const [view, setView] = useState<"plan" | "progress">("plan");
+  const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("plan");
   const [data, setData] = useState<ClientPlans | null>(null);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ClientDraft | null>(null);
@@ -86,6 +88,14 @@ export function ClientScreen({ linkId, userId: clientId, firstName, lastName }: 
     </>
   );
   if (view === "progress") return <ClientProgress clientId={clientId} header={header} />;
+  if (view === "settings") {
+    return (
+      <ScreenContainer>
+        {header}
+        <ClientSettings clientId={clientId} />
+      </ScreenContainer>
+    );
+  }
   // Without the shared list every exercise would look like one the trainee does not have.
   if (!data || shared.length === 0) {
     return (

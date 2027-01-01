@@ -1124,3 +1124,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC4 Filtr ćwiczeń z ciałem, narysowana sztanga, listy w menu ćwiczenia i oknie maszyny (D-221): `plates.json` (`drawn`), `ExerciseList.test.tsx`, `exercises.test.tsx`, `PlatesLine.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC5 Karta dnia, tydzień i jeden artykuł na Starcie (D-222): `dayCard.json`, `HomeScreen.test.tsx`, `LiftedFact.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC6 Ustawienia treningu z konta, klucz po kluczu (D-223): `trainingSettings.json`, `AuthContext.test.tsx` (PWA), `syncHints.test.ts` (apka); apka na urządzeniu niesprawdzona
+- [~] FC7 Ustawienia podopiecznego i karta „Trener zmienił ustawienia” (D-224): `personSettings.json`, `hintSettings.json` (`missing`), `clientSettings.test.tsx` (PWA), `coachPanel.test.tsx` i `coach.test.tsx` (apka); panel admina tylko w PWA; apka na urządzeniu niesprawdzona

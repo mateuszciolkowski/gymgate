@@ -3,7 +3,7 @@ import { authMiddleware } from "../../common/middleware/auth.js";
 import { coachCodeRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as controller from "./coach.controller.js";
-import { activePlanSchema, clientPlanSchema, clientSchema, codeSchema, linkIdSchema, publishSchema, seenSchema } from "./coach.schema.js";
+import { activePlanSchema, clientPlanSchema, clientSchema, clientSettingsSchema, codeSchema, linkIdSchema, publishSchema, seenSchema } from "./coach.schema.js";
 
 const router = Router();
 router.use(authMiddleware);
@@ -25,5 +25,7 @@ router.get("/clients/:clientId/workouts", validate(clientSchema), controller.cli
 router.post("/clients/:clientId/plans/publish", validate(publishSchema), controller.publish);
 router.delete("/clients/:clientId/plans/:planKey", validate(clientPlanSchema), controller.removePlan);
 router.post("/clients/:clientId/active-plan", validate(activePlanSchema), controller.activePlan);
+router.get("/clients/:clientId/settings", validate(clientSchema), controller.clientSettings);
+router.patch("/clients/:clientId/settings", validate(clientSettingsSchema), controller.saveClientSettings);
 
 export { router as coachRouter };

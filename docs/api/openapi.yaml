@@ -126,6 +126,35 @@ components:
         sets: { type: object, additionalProperties: { type: integer, minimum: 1, maximum: 10, nullable: true } }
         muted: { type: object, additionalProperties: { type: boolean } }
 
+    PersonSettings:
+      type: object
+      description: "Ustawienia treningu innej osoby (ADR 174); null = nigdy nie ustawiono"
+      properties:
+        hintSettings: { allOf: [{ $ref: "#/components/schemas/HintSettings" }], nullable: true }
+        trainingSettings: { allOf: [{ $ref: "#/components/schemas/TrainingSettings" }], nullable: true }
+        weeklyGoals: { allOf: [{ $ref: "#/components/schemas/WeeklyGoals" }], nullable: true }
+        timedExercises: { type: object, nullable: true, additionalProperties: { type: boolean } }
+
+    PersonSettingsChange:
+      type: object
+      minProperties: 1
+      description: "Tylko to, co się zmienia; każde pole jak w PATCH /api/auth/me"
+      properties:
+        hintSettings: { $ref: "#/components/schemas/HintSettings" }
+        trainingSettings: { $ref: "#/components/schemas/TrainingSettings" }
+        weeklyGoals: { $ref: "#/components/schemas/WeeklyGoals" }
+        exerciseTimed: { type: object, required: [exerciseId, timed], properties: { exerciseId: { type: string, format: uuid }, timed: { type: boolean } } }
+
+    SettingChange:
+      type: object
+      required: [key, before, after]
+      properties:
+        key: { type: string, description: "Nazwa ustawienia, weeklyGoal albo dla jednego ćwiczenia ranges, sets, muted, timed" }
+        exerciseId: { type: string }
+        exerciseName: { type: string }
+        before: { description: "null = nigdy nie ustawiono" }
+        after: {}
+
     BodyWeightEntry:
       type: object
       required: [date, kg]
@@ -2367,7 +2396,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { coach: { type: [object, "null"], properties: { linkId: { type: string }, name: { type: string } } }, isCoach: { type: boolean }, notices: { type: array, items: { $ref: "#/components/schemas/CoachPlanNotice" } } } }
+                  data: { type: object, properties: { coach: { type: [object, "null"], properties: { linkId: { type: string }, name: { type: string } } }, isCoach: { type: boolean }, notices: { type: array, items: { $ref: "#/components/schemas/CoachPlanNotice" } }, settingsNotices: { type: array, description: "Ustawienia zmienione przez trenera (ADR 174)", items: { type: object, properties: { id: { type: string }, coachName: { type: string }, changes: { type: array, items: { $ref: "#/components/schemas/SettingChange" } }, createdAt: { type: string, format: date-time } } } } } }
 
   /api/coach/invites:
     post:
@@ -2568,6 +2597,44 @@ paths:
         "403": { description: "To nie jest Twój podopieczny" }
         "404": { description: "Nie znaleziono planu" }
 
+  /api/coach/clients/{clientId}/settings:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Coach]
+      summary: Ustawienia treningu podopiecznego
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/PersonSettings" }
+        "403": { description: "To nie jest Twój podopieczny" }
+    patch:
+      tags: [Coach]
+      summary: Zmień ustawienia treningu podopiecznego; zobaczy jedną wiadomość o zmianach
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PersonSettingsChange" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/PersonSettings" }
+        "400": { description: "Pusta albo błędna zmiana, albo ćwiczenie, którego ta osoba nie ma" }
+        "403": { description: "To nie jest Twój podopieczny" }
+
   /api/admin/users:
     get:
       tags: [Admin]
@@ -2680,6 +2747,46 @@ paths:
                   data: { type: object, properties: { planKey: { type: string } } }
         "403": { description: "Konto nie jest kontem administratora" }
         "404": { description: "Nie znaleziono planu" }
+
+  /api/admin/users/{userId}/settings:
+    parameters:
+      - { in: path, name: userId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Admin]
+      summary: Ustawienia treningu osoby
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/PersonSettings" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie ma takiego konta" }
+    patch:
+      tags: [Admin]
+      summary: Zmień ustawienia treningu osoby; bez wiadomości, z wpisem w dzienniku
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/PersonSettingsChange" }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/PersonSettings" }
+        "400": { description: "Pusta albo błędna zmiana, albo ćwiczenie, którego ta osoba nie ma" }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie ma takiego konta" }
 
   /api/admin/users/{userId}/view:
     parameters:
@@ -3047,7 +3154,7 @@ paths:
                 type: object
                 properties:
                   success: { type: boolean }
-                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED, EXERCISE_UPDATED, EXERCISE_PHOTO, EXERCISE_SHARED, EXERCISE_MERGED] }, exerciseName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy ćwiczenia" }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
+                  data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string, enum: [OPENED, PLAN_CREATED, PLAN_UPDATED, PLAN_ACTIVATED, PLAN_DELETED, VIEWED, ACCOUNT_RENAMED, ACCOUNT_EMAIL_LINK, ACCOUNT_PASSWORD_LINK, ACCOUNT_LOGGED_OUT, ACCOUNT_DELETION_REQUESTED, ACCOUNT_DELETION_CANCELLED, ACCOUNT_DELETED, EXERCISE_UPDATED, EXERCISE_PHOTO, EXERCISE_SHARED, EXERCISE_MERGED, MACHINE_SHARED, SETTINGS_CHANGED] }, settings: { type: [array, "null"], description: "Co zmieniono w ustawieniach (ADR 174); null, gdy wpis ich nie dotyczy", items: { $ref: "#/components/schemas/SettingChange" } }, exerciseName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy ćwiczenia" }, planName: { type: [string, "null"], description: "Null, gdy wpis nie dotyczy planu" }, createdAt: { type: string, format: date-time }, adminName: { type: [string, "null"] }, subjectName: { type: [string, "null"], description: "Null, gdy konto usunięto" } } } } } }
         "403": { description: "Konto nie jest kontem administratora" }
 
   /api/feedback:

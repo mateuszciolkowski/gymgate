@@ -10,6 +10,7 @@ import { SessionHistoryCard } from "@/features/stats/SessionHistoryCard";
 import { StatsProgressChart } from "@/features/stats/StatsProgressChart";
 import { pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { ScreenContainer, ScreenHeader, Segments } from "@/ui";
+import { ExerciseSettingsCard } from "./ClientSettings";
 import { Note, useCard } from "./parts";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
@@ -27,7 +28,7 @@ const RANGES = CHART_RANGES.map((r) => ({ id: r.key, label: r.label }));
 const noGym = () => null; // the coach never gets the gyms
 
 /** Records, chart and sessions of one exercise of a trainee; the same calculations as the user's own statistics (PWA ClientExercise). */
-export function ClientExercise({ exercise, workouts, onBack }: { exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
+export function ClientExercise({ clientId, exercise, workouts, onBack }: { clientId: string; exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const card = useCard();
@@ -71,6 +72,7 @@ export function ClientExercise({ exercise, workouts, onBack }: { exercise: Train
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}
         </Note>}
       </View>
+      <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
       <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
     </ScreenContainer>
   );
@@ -81,5 +83,5 @@ const styles = StyleSheet.create({
   tile: { flexGrow: 1, flexShrink: 1, paddingHorizontal: 12 },
   value: { fontFamily: pwaBarlow[800], fontSize: 16, lineHeight: 22 },
   choices: { gap: 8, marginBottom: 8 },
-  hint: { marginTop: 8, marginBottom: 20 },
+  hint: { marginTop: 8, marginBottom: 12 },
 });
