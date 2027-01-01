@@ -207,7 +207,9 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
   `profile.setExerciseTimed`) and `hintSettings` (the changed settings of the weight hints, merged into the stored ones,
   ADR 149; the app sends it as the sync op `profile.setHintSettings`) and `trainingSettings` (the same for the training
   settings, ADR 173, sync op `profile.setTrainingSettings`) returns the user without the password hash. The
-  app calls it online only and stores the answer in its local profile.
+  app calls it online only and stores the answer in its local profile. The PWA retries changed settings that did not get
+  through when the connection is back and when it is opened again. An admin's view of a person (ADR 110) takes the hint and
+  training settings over from `GET /api/auth/me` and sends none.
 - `GET /api/auth/export` returns one JSON document: `exportedAt`, the profile, own exercises,
   own gyms and machines, workouts with items and sets, own plans, favourites, stats and pending notes. No password
   hash. The PWA saves it as a file.
@@ -434,7 +436,9 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
   `profile.setExerciseTimed`) i `hintSettings` (zmienione ustawienia podpowiedzi ciężaru, scalane z zapisanymi,
   ADR 149; apka wysyła to jako operację sync `profile.setHintSettings`) i `trainingSettings` (tak samo ustawienia treningu,
   ADR 173, operacja sync `profile.setTrainingSettings`) zwraca użytkownika bez skrótu hasła.
-  Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu.
+  Aplikacja woła go tylko online i zapisuje odpowiedź w swoim lokalnym profilu. PWA ponawia wysyłkę zmienionych ustawień,
+  które nie doszły, gdy wróci połączenie i gdy znów się ją otworzy. Podgląd osoby przez admina (ADR 110) bierze ustawienia
+  podpowiedzi i treningu z `GET /api/auth/me` i żadnych nie wysyła.
 - `GET /api/auth/export` zwraca jeden dokument JSON: `exportedAt`, profil, własne ćwiczenia,
   własne siłownie i maszyny, treningi z pozycjami i seriami, własne plany, ulubione, statystyki i oczekujące notatki. Bez
   skrótu hasła. PWA zapisuje go jako plik.

@@ -458,6 +458,26 @@ describe("AuthContext body weight (ADR 038)", () => {
       await waitFor(() => expect(waitingHints()).toBeNull());
     });
 
+    it("a change that did not get through goes out when the app is opened again, without a restart (#717)", async () => {
+      seedLog();
+      let down = true;
+      const patches: unknown[] = [];
+      stubFetch(async (_url, init) => {
+        if (init?.method !== "PATCH") return account({});
+        if (down) throw new TypeError("Failed to fetch");
+        patches.push(JSON.parse(String(init.body)).hintSettings);
+        return account({ enabled: true });
+      });
+      await renderAuth();
+      await waitFor(() => expect(localStorage.getItem("progression:owner")).not.toBeNull());
+      await act(async () => change({ enabled: true }));
+      expect(waitingHints()).toEqual({ enabled: true });
+      down = false;
+      await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+      await waitFor(() => expect(patches).toEqual([{ enabled: true }]));
+      await waitFor(() => expect(waitingHints()).toBeNull());
+    });
+
     it("another account in this browser does not get them", async () => {
       seedLog();
       localStorage.setItem("progression", JSON.stringify({ enabled: true }));
