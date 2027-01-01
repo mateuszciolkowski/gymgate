@@ -1,6 +1,6 @@
 import { createHash } from "crypto";
 import { AppError, NotFoundError } from "../../common/errors.js";
-import type { CreateFeedbackInput, ReportStatus } from "./feedback.schema.js";
+import type { CreateFeedbackInput, ReportChange, ReportStatus } from "./feedback.schema.js";
 
 /**
  * In-app feedback becomes an issue in the project's GitHub repository.
@@ -21,6 +21,7 @@ const TYPE_LABELS: Record<CreateFeedbackInput["type"], { label: string; name: st
   OTHER: { label: "question", name: "Inne" },
 };
 const TITLE_SNIPPET = 60;
+const TITLE_START = "[Feedback] ";
 
 const FEEDBACK_LABEL = "feedback";
 /** Ends the message in an issue; the client's name follows. */
@@ -61,10 +62,13 @@ const neutralise = (text: string) => text.replace(/@/g, "@​").replace(/#(\d)/g
 /** Short, stable, non-reversible id: the owner can tell reports of one user apart without knowing who it is. */
 export const anonymousUserId = (userId: string) => createHash("sha256").update(userId).digest("hex").slice(0, 10);
 
-export const buildFeedbackIssue = (input: CreateFeedbackInput, userId: string): FeedbackIssue => {
-  const type = TYPE_LABELS[input.type];
-  const firstLine = input.message.split("\n")[0]!.trim();
+const titleOf = (type: CreateFeedbackInput["type"], message: string): string => {
+  const firstLine = message.split("\n")[0]!.trim();
   const snippet = firstLine.length > TITLE_SNIPPET ? `${firstLine.slice(0, TITLE_SNIPPET - 1)}…` : firstLine;
+  return `${TITLE_START}${TYPE_LABELS[type].name}: ${neutralise(snippet)}`;
+};
+
+export const buildFeedbackIssue = (input: CreateFeedbackInput, userId: string): FeedbackIssue => {
   const { client, appVersion, platform, screen } = input.context;
   const body = [
     neutralise(input.message),
@@ -77,7 +81,7 @@ export const buildFeedbackIssue = (input: CreateFeedbackInput, userId: string): 
     "",
     "_Zgłoszenie wysłane z aplikacji._",
   ].join("\n");
-  return { title: `[Feedback] ${type.name}: ${neutralise(snippet)}`, body, labels: [FEEDBACK_LABEL, type.label] };
+  return { title: titleOf(input.type, input.message), body, labels: [FEEDBACK_LABEL, TYPE_LABELS[input.type].label] };
 };
 
 export const createFeedback = async (input: CreateFeedbackInput, userId: string): Promise<void> => {
@@ -103,7 +107,7 @@ export interface FeedbackReport {
   number: number;
   type: CreateFeedbackInput["type"];
   message: string;
-  /** null = the issue was not written by a client, or was edited. */
+  /** null = the issue was not written by a client. */
   client: "pwa" | "app" | null;
   appVersion: string | null;
   status: ReportStatus;
@@ -133,18 +137,23 @@ const GITHUB_STATE: Record<ReportStatus, { state: string; state_reason: string }
 
 const isReport = (issue: GitHubIssue) => !issue.pull_request && issue.labels.some((l) => l.name === FEEDBACK_LABEL);
 
-/** Reads back an issue made by `buildFeedbackIssue`. */
-export const toReport = (issue: GitHubIssue): FeedbackReport => {
+/** An issue's body as the message and what the client added under it ("" when there is nothing). */
+const splitBody = (issue: GitHubIssue): { text: string; context: string } => {
   const body = (issue.body ?? "").replace(/\r\n/g, "\n");
   // The last one: a person may have typed the same line in the message.
   const end = body.lastIndexOf(CONTEXT_START);
-  const context = end < 0 ? "" : body.slice(end);
+  return end < 0 ? { text: body, context: "" } : { text: body.slice(0, end), context: body.slice(end) };
+};
+
+/** Reads back an issue made by `buildFeedbackIssue`. */
+export const toReport = (issue: GitHubIssue): FeedbackReport => {
+  const { text, context } = splitBody(issue);
   const type = (Object.keys(TYPE_LABELS) as Array<keyof typeof TYPE_LABELS>).find((t) => issue.labels.some((l) => l.name === TYPE_LABELS[t].label));
   const version = /^- Wersja: (.+)$/m.exec(context)?.[1];
   return {
     number: issue.number,
     type: type ?? "OTHER",
-    message: (end < 0 ? body : body.slice(0, end)).replace(/([@#])\u200b/g, "$1").trim() || issue.title,
+    message: text.replace(/([@#])\u200b/g, "$1").trim() || issue.title,
     client: !context ? null : context.startsWith(`${CONTEXT_START}aplikacja`) ? "app" : "pwa",
     appVersion: version && version !== "brak" ? version : null,
     status: issue.state === "open" ? "OPEN" : issue.state_reason === "not_planned" ? "REJECTED" : "DONE",
@@ -168,15 +177,25 @@ export const listReports = async (open: boolean, page: number): Promise<{ report
   return { reports: issues.filter(isReport).map(toReport), next: issues.length === PAGE ? page + 1 : null };
 };
 
+/** A better description: the context under the message stays, and the title follows unless somebody wrote their own on GitHub. */
+const withMessage = (issue: GitHubIssue, message: string) => {
+  const { context } = splitBody(issue);
+  return {
+    body: context ? `${neutralise(message)}\n\n${context}` : neutralise(message),
+    ...(issue.title.startsWith(TITLE_START) && { title: titleOf(toReport(issue).type, message) }),
+  };
+};
+
 /** The token may change every issue of the repository, so the label is checked first. */
-export const setReportStatus = async (number: number, status: ReportStatus): Promise<FeedbackReport> => {
+export const changeReport = async (number: number, { status, message }: ReportChange): Promise<FeedbackReport> => {
   const failed = "Nie udało się zapisać zmiany na GitHubie. Spróbuj ponownie.";
   const token = adminToken();
   const found = await github(token, `/${number}`);
   if (found.status === 404 || found.status === 410) throw new NotFoundError("Nie ma takiego zgłoszenia");
   if (!found.ok) await refused(found, failed);
-  if (!isReport((await found.json()) as GitHubIssue)) throw new NotFoundError("Nie ma takiego zgłoszenia");
-  const res = await github(token, `/${number}`, { method: "PATCH", body: JSON.stringify(GITHUB_STATE[status]) });
+  const issue = (await found.json()) as GitHubIssue;
+  if (!isReport(issue)) throw new NotFoundError("Nie ma takiego zgłoszenia");
+  const res = await github(token, `/${number}`, { method: "PATCH", body: JSON.stringify({ ...(status && GITHUB_STATE[status]), ...(message && withMessage(issue, message)) }) });
   if (!res.ok) await refused(res, failed);
   return toReport((await res.json()) as GitHubIssue);
 };

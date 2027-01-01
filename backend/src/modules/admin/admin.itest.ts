@@ -290,7 +290,7 @@ describe("reports (ADR 176)", () => {
     vi.stubGlobal("fetch", github);
     vi.stubEnv("GITHUB_FEEDBACK_TOKEN", "secret");
     expect((await patch(anna, "7", { status: "DONE" })).status).toBe(403);
-    for (const [number, body] of [["x", { status: "DONE" }], ["7", { status: "GONE" }]] as const) expect((await patch(admin, number, body)).status).toBe(400);
+    for (const [number, body] of [["x", { status: "DONE" }], ["7", { status: "GONE" }], ["7", {}], ["7", { message: " a " }], ["7", { message: "a".repeat(10_001) }]] as const) expect((await patch(admin, number, body)).status).toBe(400);
     expect((await get(admin, "/feedback?state=all")).status).toBe(400);
     expect(github).not.toHaveBeenCalled();
     expect((await get(admin, "/feedback")).body.data).toMatchObject({ reports: [{ number: 7, type: "IDEA", message: "Więcej motywów", status: "OPEN" }], next: null });

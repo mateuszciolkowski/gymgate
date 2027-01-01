@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { showToast } from "@/utils/toast";
 import type { FeedbackReport } from "./adminApi";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { Journal } from "./Journal";
 
 const api = vi.hoisted(() => vi.fn());
@@ -19,9 +20,9 @@ beforeEach(() => {
   api.mockReset();
   vi.mocked(showToast).mockReset();
   refuse = null;
-  api.mockImplementation(async (url: string, method: string, body?: { status: FeedbackReport["status"] }) => {
+  api.mockImplementation(async (url: string, method: string, body?: Partial<FeedbackReport>) => {
     if (refuse) throw new Error(refuse);
-    if (method === "PATCH") return { ...(url.endsWith("/1") ? idea : bug), status: body!.status };
+    if (method === "PATCH") return { ...(url.endsWith("/1") ? idea : bug), ...body };
     if (url.endsWith("state=open&page=1")) return { reports: [bug, idea], next: 2 };
     if (url.endsWith("state=open&page=2")) return { reports: [idea, report({ number: 3, message: "Starsze" })], next: null };
     if (url.endsWith("state=closed&page=1")) return { reports: [report({ number: 4, message: "Stare", status: "REJECTED" })], next: null };
@@ -30,8 +31,13 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+/** The journal with the question about unsaved text, as in the app. */
+function Panel() {
+  const { requestLeave, dialog } = useLeaveGuard();
+  return <><Journal requestLeave={requestLeave} />{dialog}</>;
+}
 const openReports = async () => {
-  render(<Journal />);
+  render(<Panel />);
   fireEvent.click(screen.getByRole("tab", { name: "Zgłoszenia" }));
   await waitFor(() => expect(screen.queryByText("Wczytywanie…")).toBeNull());
 };
@@ -86,4 +92,37 @@ it("keeps the report when GitHub refuses, and offers to try the list again", asy
   refuse = null;
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
   expect(await screen.findByTestId("report-4")).toBeTruthy();
+});
+
+it("describes a report better in its card, and takes it back", async () => {
+  await openReports();
+  fireEvent.click(card(1).getByRole("button", { name: "Edytuj" }));
+  const save = () => card(1).getByRole("button", { name: "Zapisz" }) as HTMLButtonElement;
+  const field = card(1).getByLabelText("Opis") as HTMLTextAreaElement;
+  expect(field.value).toBe("Więcej motywów");
+  expect(save().disabled).toBe(true);
+  expect(card(1).queryByRole("button", { name: "Zrobione" })).toBeNull();
+  fireEvent.change(field, { target: { value: "Dwa ciemne motywy\nzielony i niebieski " } });
+  fireEvent.click(save());
+  await waitFor(() => expect(card(1).getByText(/Dwa ciemne motywy/)).toBeTruthy());
+  expect(card(1).queryByLabelText("Opis")).toBeNull();
+  await act(async () => vi.mocked(showToast).mock.calls[0]![1]!.onPress());
+  expect(sent()).toEqual([["/feedback/1", { message: "Dwa ciemne motywy\nzielony i niebieski" }], ["/feedback/1", { message: "Więcej motywów" }]]);
+});
+
+it("keeps the typed text when saving fails, and asks before it is lost", async () => {
+  await openReports();
+  fireEvent.click(card(1).getByRole("button", { name: "Edytuj" }));
+  fireEvent.change(card(1).getByLabelText("Opis"), { target: { value: "Lepszy opis" } });
+  refuse = "Nie udało się zapisać zmiany na GitHubie. Spróbuj ponownie.";
+  fireEvent.click(card(1).getByRole("button", { name: "Zapisz" }));
+  await waitFor(() => expect(showToast).toHaveBeenCalledWith(refuse));
+  for (const way of [() => screen.getByRole("button", { name: "Zamknięte" }), () => screen.getByRole("tab", { name: "Użytkownicy" }), () => card(2).getByRole("button", { name: "Edytuj" }), () => card(1).getByRole("button", { name: "Anuluj" })]) {
+    await waitFor(() => expect((way() as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(way());
+    const dialog = await screen.findByRole("dialog");
+    expect((card(1).getByLabelText("Opis") as HTMLTextAreaElement).value).toBe("Lepszy opis");
+    fireEvent.keyDown(dialog, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  }
 });

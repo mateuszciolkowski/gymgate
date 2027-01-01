@@ -3193,14 +3193,14 @@ paths:
   /api/admin/feedback/{number}:
     patch:
       tags: [Admin]
-      summary: Zmiana stanu zgłoszenia, także na GitHubie (ADR 176)
+      summary: Zmiana stanu albo opisu zgłoszenia, także na GitHubie (ADR 176)
       parameters:
         - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 }, description: Numer issue }
       requestBody:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [status], properties: { status: { type: string, enum: [OPEN, DONE, REJECTED] } } }
+            schema: { type: object, minProperties: 1, properties: { status: { type: string, enum: [OPEN, DONE, REJECTED] }, message: { type: string, minLength: 3, maxLength: 10000, description: Nowy opis zamiast dotychczasowego } } }
       responses:
         "200":
           description: Zgłoszenie po zmianie

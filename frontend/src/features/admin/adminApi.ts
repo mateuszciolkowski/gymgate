@@ -142,6 +142,6 @@ export const adminApi = {
   removeMachine: (id: string) => apiRequest(`${URL}/shared-machines/${id}`, "DELETE"),
   activity: (filter: ActivityFilter) => apiRequest<{ entries: Activity[]; next: string | null }>(`${URL}/activity?${new URLSearchParams({ ...filter })}`, "GET"),
   reports: (state: "open" | "closed", page: number) => apiRequest<{ reports: FeedbackReport[]; next: number | null }>(`${URL}/feedback?state=${state}&page=${page}`, "GET"),
-  setReport: (number: number, status: ReportStatus) => apiRequest<FeedbackReport>(`${URL}/feedback/${number}`, "PATCH", { status }),
+  changeReport: (number: number, change: { status: ReportStatus } | { message: string }) => apiRequest<FeedbackReport>(`${URL}/feedback/${number}`, "PATCH", change),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,
 };

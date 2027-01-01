@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { anonymousUserId, buildFeedbackIssue, createdIssues, createFeedback, listReports, setReportStatus, toReport } from "./feedback.service.js";
+import { anonymousUserId, buildFeedbackIssue, createdIssues, createFeedback, listReports, changeReport, toReport } from "./feedback.service.js";
 import type { CreateFeedbackInput } from "./feedback.schema.js";
 
 const USER_ID = "3f1c2a9e-1111-4222-8333-944445555666";
@@ -131,15 +131,30 @@ describe("the admin's reports", () => {
     ["OPEN", { state: "open", state_reason: "reopened" }],
   ] as const)("saves %s as the state of the issue", async (status, state) => {
     const mock = answer([github()], [github(state)]);
-    expect((await setReportStatus(7, status)).status).toBe(status);
+    expect((await changeReport(7, { status })).status).toBe(status);
     const [url, init] = mock.mock.calls[1] as [string, RequestInit];
     expect([url, init.method, JSON.parse(init.body as string)]).toEqual(["https://api.github.com/repos/owner/repo/issues/7", "PATCH", state]);
+  });
+
+  it("saves a better description, keeps what the client added, and the title follows", async () => {
+    const issue = github();
+    const mock = answer([issue], [issue]);
+    await changeReport(7, { message: "Wykres znika bez zasięgu, zob. #12\nKroki: statystyki, tryb samolotowy" });
+    const sent = JSON.parse((mock.mock.calls[1] as [string, RequestInit])[1].body as string);
+    expect(sent).toEqual({ title: "[Feedback] Błąd: Wykres znika bez zasięgu, zob. #\u200b12", body: issue.body.replace(input().message, "Wykres znika bez zasięgu, zob. #\u200b12\nKroki: statystyki, tryb samolotowy") });
+    expect(toReport({ ...issue, ...sent })).toMatchObject({ message: "Wykres znika bez zasięgu, zob. #12\nKroki: statystyki, tryb samolotowy", client: "app", appVersion: "1.0.0" });
+  });
+
+  it("leaves a title somebody wrote on GitHub", async () => {
+    const mock = answer([github({ title: "Własny", body: "stare" })], [github()]);
+    await changeReport(7, { message: "nowe" });
+    expect(JSON.parse((mock.mock.calls[1] as [string, RequestInit])[1].body as string)).toEqual({ body: "nowe" });
   });
 
   it("changes nothing that is not feedback", async () => {
     for (const first of [[github({ labels: [{ name: "bug" }] })], [github({ pull_request: {} })], [{}, 404]] as Array<[unknown, number?]>) {
       const mock = answer(first);
-      await expect(setReportStatus(7, "DONE")).rejects.toMatchObject({ status: 404 });
+      await expect(changeReport(7, { status: "DONE" })).rejects.toMatchObject({ status: 404 });
       expect(mock).toHaveBeenCalledTimes(1);
     }
   });
@@ -149,7 +164,7 @@ describe("the admin's reports", () => {
     answer([{}, 403]);
     await expect(listReports(true, 1)).rejects.toMatchObject({ status: 502 });
     answer([github()], [{}, 500]);
-    await expect(setReportStatus(7, "DONE")).rejects.toMatchObject({ status: 502 });
+    await expect(changeReport(7, { status: "DONE" })).rejects.toMatchObject({ status: 502 });
     vi.stubGlobal("fetch", vi.fn(async () => Promise.reject(new Error("timeout"))));
     await expect(listReports(true, 1)).rejects.toMatchObject({ status: 502 });
     vi.stubEnv("GITHUB_FEEDBACK_TOKEN", "");

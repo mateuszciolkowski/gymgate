@@ -278,16 +278,16 @@ function AdminLog() {
 
 const VIEWS = [["people", "Użytkownicy"], ["admins", "Administratorzy"], ["reports", "Zgłoszenia"]] as const;
 
-export function Journal() {
+export function Journal({ requestLeave }: { requestLeave: (action: () => void) => void }) {
   const [view, setView] = useKeptState<(typeof VIEWS)[number][0]>("admin.journal", "people");
   return (
     <>
       <div role="tablist" aria-label="Co pokazać" className="gg-tabs gg-tabs-quiet flex mb-4">
         {VIEWS.map(([key, name]) => (
-          <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => setView(key)} className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all">{name}</button>
+          <button key={key} type="button" role="tab" aria-selected={view === key} onClick={() => requestLeave(() => setView(key))} className="gg-tab flex-1 min-h-9 px-2 text-[13px] font-bold cursor-pointer transition-all">{name}</button>
         ))}
       </div>
-      {view === "people" ? <People /> : view === "admins" ? <AdminLog /> : <Reports />}
+      {view === "people" ? <People /> : view === "admins" ? <AdminLog /> : <Reports requestLeave={requestLeave} />}
     </>
   );
 }
