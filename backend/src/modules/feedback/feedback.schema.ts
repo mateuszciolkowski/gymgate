@@ -21,3 +21,21 @@ export const createFeedbackSchema = z.object({
 });
 
 export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>["body"];
+
+/** What an admin decided about a report; GitHub keeps it as the issue's state (ADR 176). */
+export const REPORT_STATUSES = ["OPEN", "DONE", "REJECTED"] as const;
+/** An admin may describe a report at more length than its author. */
+const MAX_REPORT_LENGTH = 10_000;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export const reportsSchema = z.object({ query: z.object({ state: z.enum(["open", "closed"]).default("open"), page: z.coerce.number().int().min(1).max(1000).default(1) }) });
+export const reportChangeSchema = z.object({
+  params: z.object({ number: z.coerce.number().int().positive() }),
+  body: z
+    .object({
+      status: z.enum(REPORT_STATUSES),
+      message: z.string().trim().min(3, "Opisz uwagę (co najmniej 3 znaki)").max(MAX_REPORT_LENGTH, `Opis może mieć najwyżej ${MAX_REPORT_LENGTH} znaków`),
+    })
+    .partial()
+    .refine((b) => b.status !== undefined || b.message !== undefined, "Brak zmian"),
+});
+export type ReportChange = z.infer<typeof reportChangeSchema>["body"];

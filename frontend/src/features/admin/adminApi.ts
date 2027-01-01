@@ -87,6 +87,20 @@ export type SharedMachine = MachineBase & { users: number };
 /** Added by somebody, not shared yet; without telling whose it is. */
 export type OfferedMachine = MachineBase & { itemCount: number };
 
+export type ReportStatus = "OPEN" | "DONE" | "REJECTED";
+
+/** What a person wrote in "Zgłoś uwagę" (ADR 176), without telling who. */
+export interface FeedbackReport {
+  number: number;
+  type: "BUG" | "IDEA" | "OTHER";
+  message: string;
+  client: "pwa" | "app" | null;
+  appVersion: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  url: string;
+}
+
 const URL = `${API_BASE}/api/admin`;
 
 /** Every visit leaves an entry in the log. */
@@ -127,5 +141,7 @@ export const adminApi = {
   saveMachinePhoto: (id: string, photo: { image: string; thumb: string }) => apiRequest<SharedMachine>(`${URL}/shared-machines/${id}/photo`, "PUT", photo),
   removeMachine: (id: string) => apiRequest(`${URL}/shared-machines/${id}`, "DELETE"),
   activity: (filter: ActivityFilter) => apiRequest<{ entries: Activity[]; next: string | null }>(`${URL}/activity?${new URLSearchParams({ ...filter })}`, "GET"),
+  reports: (state: "open" | "closed", page: number) => apiRequest<{ reports: FeedbackReport[]; next: number | null }>(`${URL}/feedback?state=${state}&page=${page}`, "GET"),
+  changeReport: (number: number, change: { status: ReportStatus } | { message: string }) => apiRequest<FeedbackReport>(`${URL}/feedback/${number}`, "PATCH", change),
   log: async () => (await apiRequest<{ entries: AdminLogEntry[] }>(`${URL}/log`, "GET")).entries,
 };

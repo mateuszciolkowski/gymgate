@@ -155,5 +155,5 @@ export function AdminPanel({ tab, requestLeave, onEditPlan, onCreatePlan, onAddE
   }
   if (tab === "people") return frame(<People query={query} setQuery={setQuery} onOpen={setPerson} />);
   if (tab === "plans") return frame(<ReadyPlans onEditPlan={onEditPlan} onCreatePlan={onCreatePlan} />);
-  return frame(tab === "gyms" ? <Gyms /> : <Journal />);
+  return frame(tab === "gyms" ? <Gyms /> : <Journal requestLeave={requestLeave} />);
 }

@@ -182,6 +182,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 173 | [Training Settings Live on the Account, Key by Key](173-training-settings-on-the-account.md) (partly supersedes 149) |
 | 174 | [A coach and an admin change another person's training settings](174-coach-and-admin-change-settings.md) (partly supersedes 149) |
 | 175 | [A coach sees and changes weight and gym with the trainee's consent](175-consent-to-weight-and-gym.md) (partly supersedes 074) |
+| 176 | [The admin handles reports in the panel and GitHub keeps them](176-reports-in-the-admin-panel.md) |
 
 Next free number: 133
 
@@ -374,5 +375,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 173 | [Ustawienia treningu są na koncie, klucz po kluczu](173-training-settings-on-the-account.md) (częściowo zastępuje 149) |
 | 174 | [Trener i admin zmieniają ustawienia treningu innej osoby](174-coach-and-admin-change-settings.md) (częściowo zastępuje 149) |
 | 175 | [Trener widzi i zmienia wagę i siłownię za zgodą podopiecznego](175-consent-to-weight-and-gym.md) (częściowo zastępuje 074) |
+| 176 | [Admin obsługuje zgłoszenia w panelu, a trzyma je GitHub](176-reports-in-the-admin-panel.md) |
 
 Następny wolny numer: 133
