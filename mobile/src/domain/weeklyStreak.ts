@@ -60,11 +60,13 @@ export function goalOfWeek(goals: readonly GoalPeriod[], week: number): number {
   return (goals.filter((p) => p.week <= week).at(-1) ?? goals[0])?.goal ?? 1;
 }
 
-/** Sets the goal from the week of `now` on; earlier weeks keep theirs. */
+/**
+ * Sets the goal from the week of `now` on; earlier weeks keep theirs. This week's entry is there even when the goal is
+ * the same as last week's: the server keeps every week the request does not name (ADR 026).
+ */
 export function changeGoal(goals: readonly GoalPeriod[], goal: number, now: Date, timeZone?: string): GoalPeriod[] {
   const week = weekIndex(localDayNumber(now, timeZone));
-  const earlier = goals.filter((p) => p.week < week);
-  return earlier.at(-1)?.goal === goal ? earlier : [...earlier, { week, goal }];
+  return [...goals.filter((p) => p.week < week), { week, goal }];
 }
 
 /** Line under the streak. */

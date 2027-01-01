@@ -26,4 +26,11 @@ describe("mergeWeeklyGoals (ADR 026)", () => {
       { week: 11, goal: 4 },
     ]);
   });
+
+  it("going back to last week's goal needs this week's entry in the request", () => {
+    const stored = [{ week: 1, goal: 3 }, { week: 10, goal: 2 }];
+    expect(mergeWeeklyGoals(stored, [{ week: 1, goal: 3 }, { week: 10, goal: 3 }])).toEqual([{ week: 1, goal: 3 }, { week: 10, goal: 3 }]);
+    // A list without it says nothing about week 10: it looks like an older copy, so the stored goal stays.
+    expect(mergeWeeklyGoals(stored, [{ week: 1, goal: 3 }])).toEqual(stored);
+  });
 });
