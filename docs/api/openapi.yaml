@@ -149,6 +149,17 @@ components:
         defaultGymId: { type: string, format: uuid, nullable: true }
         bodyWeight: { type: object, required: [date, kg], properties: { date: { type: string, format: date }, kg: { type: number, nullable: true, description: "null usuwa wpis z tego dnia" } } }
 
+    FeedbackReport:
+      type: object
+      properties:
+        number: { type: integer, description: Numer issue }
+        type: { type: string, enum: [BUG, IDEA, OTHER] }
+        message: { type: string }
+        client: { type: [string, "null"], enum: [pwa, app, null] }
+        appVersion: { type: [string, "null"] }
+        status: { type: string, enum: [OPEN, DONE, REJECTED] }
+        createdAt: { type: string, format: date-time }
+        url: { type: string, description: Adres issue na GitHubie }
     SettingChange:
       type: object
       required: [key, before, after]
@@ -3156,6 +3167,51 @@ paths:
                   data: { type: object, properties: { entries: { type: array, items: { type: object, properties: { id: { type: string }, action: { type: string }, client: { type: string, enum: [PWA, APP] }, details: { type: [object, "null"] }, at: { type: string, format: date-time }, userId: { type: string }, userName: { type: string } } } }, next: { type: [string, "null"], description: "Null, gdy nie ma starszych wpisów" } } }
         "400": { description: Błąd walidacji }
         "403": { description: "Konto nie jest kontem administratora" }
+
+  /api/admin/feedback:
+    get:
+      tags: [Admin]
+      summary: Zgłoszenia użytkowników z GitHuba, od najnowszych, po 50 (ADR 176)
+      parameters:
+        - { name: state, in: query, schema: { type: string, enum: [open, closed], default: open } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { type: object, properties: { reports: { type: array, items: { $ref: "#/components/schemas/FeedbackReport" } }, next: { type: [integer, "null"], description: "Następna strona; null, gdy nie ma starszych" } } }
+        "400": { description: Błąd walidacji }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "502": { description: "GitHub odmówił albo nie odpowiada" }
+        "503": { description: "Serwer nie ma GITHUB_FEEDBACK_TOKEN" }
+
+  /api/admin/feedback/{number}:
+    patch:
+      tags: [Admin]
+      summary: Zmiana stanu zgłoszenia, także na GitHubie (ADR 176)
+      parameters:
+        - { name: number, in: path, required: true, schema: { type: integer, minimum: 1 }, description: Numer issue }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [status], properties: { status: { type: string, enum: [OPEN, DONE, REJECTED] } } }
+      responses:
+        "200":
+          description: Zgłoszenie po zmianie
+          content:
+            application/json:
+              schema: { type: object, properties: { success: { type: boolean }, data: { $ref: "#/components/schemas/FeedbackReport" } } }
+        "400": { description: Błąd walidacji }
+        "403": { description: "Konto nie jest kontem administratora" }
+        "404": { description: "Nie ma takiego issue albo nie ma etykiety feedback" }
+        "502": { description: "GitHub odmówił albo nie odpowiada" }
+        "503": { description: "Serwer nie ma GITHUB_FEEDBACK_TOKEN" }
 
   /api/admin/log:
     get:

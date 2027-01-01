@@ -4,6 +4,8 @@ import { ForbiddenError, sendError } from "../../common/errors.js";
 import { authMiddleware, type AuthRequest } from "../../common/middleware/auth.js";
 import { authRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
+import { reportsSchema, reportStatusSchema } from "../feedback/feedback.schema.js";
+import { listReports, setReportStatus } from "../feedback/feedback.service.js";
 import * as service from "./admin.service.js";
 import * as exercises from "./adminExercise.service.js";
 import * as machines from "./adminMachine.service.js";
@@ -59,6 +61,8 @@ router.put("/shared-machines/:id/photo", validate(machinePhotoSchema), handle((r
 router.patch("/shared-machines/:id", validate(machineNameSchema), handle((req) => machines.updateShared(req.params.id as string, req.body)));
 router.delete("/shared-machines/:id", validate(machineSchema), handle((req) => machines.removeShared(req.params.id as string)));
 router.get("/activity", validate(activitySchema), handle((req) => service.listActivity(req.query as ActivityQuery)));
+router.get("/feedback", validate(reportsSchema), handle((req) => listReports(req.query.state !== "closed", Number(req.query.page ?? 1))));
+router.patch("/feedback/:number", validate(reportStatusSchema), handle((req) => setReportStatus(Number(req.params.number), req.body.status)));
 router.get("/log", handle(() => service.listLog()));
 
 export { router as adminRouter };

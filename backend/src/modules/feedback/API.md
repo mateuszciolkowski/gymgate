@@ -31,3 +31,5 @@ The server creates an issue in the GitHub repository (`GITHUB_FEEDBACK_REPO`, de
 Offline (#144): both clients keep a report that could not reach the server (app: `feedback_queue` table, PWA: IndexedDB metadata `pendingFeedback`) and send the same body later, oldest first. A queued report the server answers with a 4xx other than 429 is dropped; 429 and 5xx keep it for the next try.
 
 Env: `GITHUB_FEEDBACK_TOKEN` (fine-grained token, this repository only, Issues: read and write), `GITHUB_FEEDBACK_REPO`. Without a token, development logs the issue instead of sending it, and tests collect it in `createdIssues`.
+
+An admin reads and closes the reports in the panel: `GET /api/admin/feedback` and `PATCH /api/admin/feedback/:number` (`admin/API.md`, ADR 176).

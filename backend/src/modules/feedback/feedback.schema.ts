@@ -21,3 +21,12 @@ export const createFeedbackSchema = z.object({
 });
 
 export type CreateFeedbackInput = z.infer<typeof createFeedbackSchema>["body"];
+
+/** What an admin decided about a report; GitHub keeps it as the issue's state (ADR 176). */
+export const REPORT_STATUSES = ["OPEN", "DONE", "REJECTED"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+export const reportsSchema = z.object({ query: z.object({ state: z.enum(["open", "closed"]).default("open"), page: z.coerce.number().int().min(1).max(1000).default(1) }) });
+export const reportStatusSchema = z.object({
+  params: z.object({ number: z.coerce.number().int().positive() }),
+  body: z.object({ status: z.enum(REPORT_STATUSES) }),
+});
