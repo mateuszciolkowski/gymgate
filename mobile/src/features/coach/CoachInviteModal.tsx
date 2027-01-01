@@ -32,7 +32,7 @@ export function CoachInviteModal({ onClose, onAccepted }: { onClose: () => void;
     });
   const accept = () =>
     run(async () => {
-      await api.post("/api/coach/invites/accept", { code: code.trim() });
+      await api.post("/api/coach/invites/accept", { code: code.trim(), weightAndGym: true });
       showToast(`Twój trener: ${coachName}`);
       onAccepted();
       onClose();
@@ -48,7 +48,7 @@ export function CoachInviteModal({ onClose, onAccepted }: { onClose: () => void;
     <Modal isOpen onClose={onClose} title="Trener" maxWidth="sm">
       {coachName ? (
         <View>
-          <Text style={[styles.text, { color: c.textSub }]}>{`${coachName} będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.`}</Text>
+          <Text style={[styles.text, { color: c.textSub }]}>{`${coachName} będzie Twoim trenerem. Zobaczy Twoje plany, treningi, ustawienia treningu, wagę i siłownie. Treningów nie może zmieniać, resztę tak. Dostęp do wagi i siłowni wyłączysz w Ustawieniach.`}</Text>
           {problem}
           <View style={styles.buttons}>
             <Button testID="coach-accept" loading={busy} onPress={() => void accept()}>

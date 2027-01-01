@@ -874,6 +874,184 @@
           }
         },
         {
+          "name": "Trener bez zgody nie zmieni wagi → 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bodyWeight\": {\n    \"date\": \"2026-12-08\",\n    \"kg\": 80\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Podopieczny udostępnia wagę i siłownię → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/links/{{link_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightAndGym\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Trener wpisuje wagę podopiecznego",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"wpis jest\", () => pm.expect(pm.response.json().data.bodyWeights).to.eql([{ date: \"2026-12-08\", kg: 80 }]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/settings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bodyWeight\": {\n    \"date\": \"2026-12-08\",\n    \"kg\": 80\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Podopieczny cofa zgodę → 204",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{client_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/links/{{link_id}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightAndGym\": false\n}"
+            }
+          }
+        },
+        {
+          "name": "Trener nie widzi już wagi ani siłowni",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"bez wagi i siłowni\", () => pm.expect(pm.response.json().data).to.not.have.any.keys(\"bodyWeights\", \"gym\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Forwarded-For",
+                "value": "{{client_ip}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{coach_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/coach/clients/{{client_id}}/settings"
+          }
+        },
+        {
           "name": "Plan jest własny i aktywny u podopiecznego",
           "event": [
             {

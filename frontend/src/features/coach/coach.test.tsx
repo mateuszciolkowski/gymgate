@@ -13,13 +13,13 @@ vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/ut
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "ola" } }) }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi, ustawienia treningu, wagę i siłownie. Treningów nie może zmieniać, resztę tak. Dostęp do wagi i siłowni wyłączysz w Ustawieniach.";
 const notice = (id: string, over = {}) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version: 3, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: ["Wyciskanie"], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
   ...over,
 });
-let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
+let me: { coach: { linkId: string; name: string; weightAndGym?: boolean } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
 let calls: string[];
 
 beforeEach(() => {
@@ -56,7 +56,7 @@ describe("CoachRow", () => {
     expect(calls.some((c) => c.includes("accept"))).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "Zgadzam się" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(calls).toContain('POST /invites/accept {"code":"abcd2345"}');
+    expect(calls).toContain('POST /invites/accept {"code":"abcd2345","weightAndGym":true}');
     expect(await screen.findByText("Mateusz Kowal")).toBeTruthy();
   });
 
@@ -147,6 +147,19 @@ describe("CoachInviteLink", () => {
     act(() => void window.dispatchEvent(new HashChangeEvent("hashchange")));
     await screen.findByText(CONSENT);
     expect(window.location.hash).toBe("");
+  });
+
+  it("the trainee switches the consent to weight and gym; a refused change goes back (ADR 175)", async () => {
+    me.coach = { linkId: "l1", name: "Mateusz Kowal", weightAndGym: true };
+    render(<CoachRow isOnline />);
+    const row = await screen.findByRole("switch", { name: "Trener widzi wagę i siłownię" });
+    fireEvent.click(row);
+    expect(row.getAttribute("aria-checked")).toBe("false");
+    await waitFor(() => expect(calls).toContain('PATCH /links/l1 {"weightAndGym":false}'));
+    api.mockRejectedValueOnce(new Error("500"));
+    fireEvent.click(row);
+    await waitFor(() => expect(showToast).toHaveBeenCalledWith("500"));
+    expect(row.getAttribute("aria-checked")).toBe("false");
   });
 
   it("the code cannot change while the coach is being looked up", async () => {

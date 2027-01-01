@@ -5,8 +5,8 @@ import { BUILT_IN_USER_ID } from "../../config/constants.js";
 import { runInUserTx } from "../../config/txContext.js";
 import { requestPasswordReset, requirePassword, sendEmailChange as mailEmailChange } from "../auth/auth.account.service.js";
 import { eraseAccount } from "../auth/auth.service.js";
-import { joinChanges, saveSettingsAs, type SettingChange } from "../coach/clientSettings.service.js";
-import { completedWorkouts, findSettings, planNames } from "../coach/coach.repository.js";
+import { joinChanges, saveSettingsAs, settingsFor, type SettingChange } from "../coach/clientSettings.service.js";
+import { completedWorkouts, planNames } from "../coach/coach.repository.js";
 import type { PublishDto, SettingsDto } from "../coach/coach.schema.js";
 import { deletePlanAs, plansForEditor, publishPlanAs, setActivePlanAs, type PlanEditor } from "../coach/coach.service.js";
 import * as activity from "../activity/activity.service.js";
@@ -84,10 +84,12 @@ export const deletePlan = (adminId: string, userId: string, planKey: string) => 
 // ---- training settings (ADR 174): no message to the person, only the log ------------
 
 const SETTINGS_CHANGED = "SETTINGS_CHANGED";
+/** An admin never sees anybody's body weight (ADR 175). */
+const ACCESS = { gym: true, weight: false };
 
 export const getSettings = async (adminId: string, userId: string) => {
   await visit(adminId, userId);
-  return findSettings(userId);
+  return settingsFor(userId, ACCESS);
 };
 
 /** Changes of one visit are one entry. */
@@ -102,6 +104,7 @@ export const saveSettings = (adminId: string, userId: string, dto: SettingsDto) 
     {
       authorize: async () => {
         if (!(await repo.findUser(userId))) throw new NotFoundError("Nie ma takiego konta");
+        return { who: null, access: ACCESS };
       },
       record: (_, changes) => logSettings(adminId, userId, changes),
     },

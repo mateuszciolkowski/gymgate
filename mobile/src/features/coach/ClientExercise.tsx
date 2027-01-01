@@ -69,7 +69,7 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
       <StatsProgressChart points={points} label={METRICS[metric].title} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       <View style={styles.hint}>
         {times ? null : <Note>
-          {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.`}
+          {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.`}
         </Note>}
       </View>
       <ExerciseSettingsCard clientId={clientId} exercise={exercise} />

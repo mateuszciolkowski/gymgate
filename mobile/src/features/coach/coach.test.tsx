@@ -10,19 +10,19 @@ import { CoachRow } from "./CoachRow";
 import { PlanChangedCard, useCoachNews } from "./PlanChangedCard";
 import { SettingsChangedCard } from "./SettingsChangedCard";
 
-const mockApi = { get: jest.fn(), post: jest.fn(), delete: jest.fn() };
+const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
 const mockSync = { engine: { requestSync: jest.fn() }, state: { status: "idle", lastSuccessAt: "t1" as string | null }, offline: false };
 const mockSessionValue = { session: { api: mockApi }, state: { status: "active" } };
 jest.mock("@/providers", () => ({ useSession: () => mockSessionValue, useSync: () => mockSync }));
 const mockRouter = { push: jest.fn(), dismissTo: jest.fn() };
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi, ustawienia treningu, wagę i siłownie. Treningów nie może zmieniać, resztę tak. Dostęp do wagi i siłowni wyłączysz w Ustawieniach.";
 const notice = (id: string, version = 3) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: [], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
 });
-let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
+let me: { coach: { linkId: string; name: string; weightAndGym?: boolean } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -52,7 +52,7 @@ describe("CoachRow", () => {
     await screen.findByText(CONSENT);
     expect(mockApi.post.mock.calls).toEqual([["/api/coach/invites/preview", { code: "abcd2345" }]]);
     await fireEvent.press(screen.getByTestId("coach-accept"));
-    await waitFor(() => expect(mockApi.post).toHaveBeenLastCalledWith("/api/coach/invites/accept", { code: "abcd2345" }));
+    await waitFor(() => expect(mockApi.post).toHaveBeenLastCalledWith("/api/coach/invites/accept", { code: "abcd2345", weightAndGym: true }));
     expect(await screen.findByText("Mateusz Kowal")).toBeOnTheScreen();
   });
 
@@ -113,6 +113,19 @@ describe("CoachRow", () => {
     await fireEvent.press(screen.getByTestId("confirm-yes"));
     await waitFor(() => expect(mockApi.delete).toHaveBeenCalledWith("/api/coach/links/l1"));
     expect(await screen.findByText("Mam kod od trenera")).toBeOnTheScreen();
+  });
+
+  it("the trainee switches the consent to weight and gym; a refused change goes back (ADR 175)", async () => {
+    me.coach = { linkId: "l1", name: "Mateusz Kowal", weightAndGym: false };
+    await renderThemed(<CoachRow />);
+    const isOn = () => screen.getByTestId("coach-weight-and-gym").props.accessibilityState.checked as boolean;
+    await screen.findByTestId("coach-weight-and-gym");
+    await fireEvent.press(screen.getByTestId("coach-weight-and-gym"));
+    expect(mockApi.patch).toHaveBeenCalledWith("/api/coach/links/l1", { weightAndGym: true });
+    expect(isOn()).toBe(true);
+    mockApi.patch.mockRejectedValueOnce(new Error("offline"));
+    await fireEvent.press(screen.getByTestId("coach-weight-and-gym"));
+    await waitFor(() => expect(isOn()).toBe(true));
   });
 
   it("offline asks nothing of the server and says why", async () => {

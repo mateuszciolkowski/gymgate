@@ -78,8 +78,8 @@ export const findUserExport = (id: string) => {
       activities: { select: { action: true, client: true, details: true, at: true }, orderBy: { at: 'asc' } },
       coachNotices: { select: { coachName: true, planName: true, kind: true, version: true, changes: true, activePlanName: true, createdAt: true, seenAt: true } },
       coachSettingsNotices: { select: { coachName: true, changes: true, createdAt: true, seenAt: true } },
-      coachLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
-      clientLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
+      coachLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true, sharesWeightAndGym: true } },
+      clientLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true, sharesWeightAndGym: true } },
     },
   })
 }

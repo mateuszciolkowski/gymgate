@@ -32,7 +32,8 @@ export interface CoachNotice {
 }
 
 export interface CoachMe {
-  coach: { linkId: string; name: string } | null;
+  /** `weightAndGym`: the consent to weight and gym (ADR 175); absent on an older server. */
+  coach: { linkId: string; name: string; weightAndGym?: boolean } | null;
   isCoach: boolean;
   /** Unread, newest first. */
   notices: CoachNotice[];
@@ -104,7 +105,8 @@ export const coachApi = {
     return me;
   },
   preview: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/preview`, "POST", { code }),
-  accept: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/accept`, "POST", { code }),
+  share: (linkId: string, weightAndGym: boolean) => apiRequest<unknown>(`${URL}/links/${linkId}`, "PATCH", { weightAndGym }),
+  accept: (code: string) => apiRequest<{ coachName: string }>(`${URL}/invites/accept`, "POST", { code, weightAndGym: true }),
   endLink: (linkId: string) => apiRequest(`${URL}/links/${linkId}`, "DELETE"),
   markSeen: (ids: string[]) => apiRequest(`${URL}/notices/seen`, "POST", { ids }),
   createInvite: () => apiRequest<{ id: string; code: string; expiresAt: string }>(`${URL}/invites`, "POST"),

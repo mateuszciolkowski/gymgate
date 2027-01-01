@@ -4,10 +4,11 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 
 | Endpoint | Who | Answer |
 |---|---|---|
-| `GET /me` | both | `{ coach: { linkId, name } \| null, isCoach, notices[], settingsNotices[] }`; both lists are the unread ones, newest first; `settingsNotices` = `{ id, coachName, changes[], createdAt }` (see Settings) |
+| `GET /me` | both | `{ coach: { linkId, name, weightAndGym } \| null, isCoach, notices[], settingsNotices[] }`; both lists are the unread ones, newest first; `settingsNotices` = `{ id, coachName, changes[], createdAt }` (see Settings) |
 | `POST /invites` | coach | 201 `{ id, code, expiresAt }`; the code is shown only here. 400 with 20 open invitations |
 | `POST /invites/preview` `{ code }` | trainee | `{ coachName }`, links nothing |
-| `POST /invites/accept` `{ code }` | trainee | `{ coachName }`. 409: has a coach already |
+| `POST /invites/accept` `{ code, weightAndGym? }` | trainee | `{ coachName }`. `weightAndGym: true` only when the consent question named them (ADR 175). 409: has a coach already |
+| `PATCH /links/:id` `{ weightAndGym }` | trainee | 204; gives or takes back the consent. 404: not their active link |
 | `DELETE /links/:id` | both | 204; ends the link or cancels an invitation |
 | `POST /notices/seen` `{ ids }` | trainee | 204; ids of both kinds |
 | `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days |
@@ -16,7 +17,7 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 | `POST /clients/:clientId/plans/publish` | coach | `{ planKey, version, noticeId }` |
 | `POST /clients/:clientId/active-plan` `{ planKey }` | coach | `{ planKey }`; no notice when it already is the active one |
 | `DELETE /clients/:clientId/plans/:planKey` | coach | 204. 409: the active plan |
-| `GET /clients/:clientId/settings` | coach | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises }`, each null when never set |
+| `GET /clients/:clientId/settings` | coach | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises, gym?, bodyWeights? }`; the first four null when never set, the last two only with the consent |
 | `PATCH /clients/:clientId/settings` | coach | the settings after the change, as in GET |
 
 An unknown, used and expired code all answer 404 `Kod jest nieprawidłowy lub wygasł`; the own code 400. Preview and accept
@@ -47,11 +48,14 @@ new day only.
 
 ## Settings
 
-The body of `PATCH` has at least one of `hintSettings`, `trainingSettings`, `weeklyGoals`, `exerciseTimed`, each as in
-`PATCH /api/auth/me`; only what was sent changes (ADR 174). 400: an empty body, a wrong value, or `Ta osoba nie ma takiego
+The body of `PATCH` has at least one of `hintSettings`, `trainingSettings`, `weeklyGoals`, `exerciseTimed`, `defaultGymId`, `bodyWeight`, each
+as in `PATCH /api/auth/me`; only what was sent changes (ADR 174). Without the consent `defaultGymId` and `bodyWeight` are 403
+`Ta osoba nie udostępnia wagi i siłowni` and nothing of the body is saved; a gym the trainee cannot see is 404. 400: an empty body, a wrong value, or `Ta osoba nie ma takiego
 ćwiczenia` (neither shared nor the trainee's own).
 
-`changes` = `[{ key, exerciseId?, exerciseName?, before, after }]`. `key` is the name of the setting, `weeklyGoal`, or for one
+`gym` = `{ defaultGym: { id, name } \| null, own[] }` (`own` = gyms only the trainee sees), `bodyWeights` = `[{ date, kg }]`, oldest first.
+
+`changes` = `[{ key, exerciseId?, exerciseName?, date?, before, after }]`. `key` is the name of the setting, `weeklyGoal`, `defaultGym`, `bodyWeight` with its `date`, or for one
 exercise `ranges`, `sets`, `muted`, `timed`. The trainee has at most one unread message per coach: a later change replaces it
 with a new one (a new id) that joins both, and a setting put back leaves it.
 

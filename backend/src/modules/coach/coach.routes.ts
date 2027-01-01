@@ -3,7 +3,7 @@ import { authMiddleware } from "../../common/middleware/auth.js";
 import { coachCodeRateLimiter } from "../../common/middleware/rateLimit.js";
 import { validate } from "../../common/middleware/validate.js";
 import * as controller from "./coach.controller.js";
-import { activePlanSchema, clientPlanSchema, clientSchema, clientSettingsSchema, codeSchema, linkIdSchema, publishSchema, seenSchema } from "./coach.schema.js";
+import { acceptSchema, activePlanSchema, clientPlanSchema, clientSchema, clientSettingsSchema, codeSchema, linkIdSchema, publishSchema, seenSchema, sharingSchema } from "./coach.schema.js";
 
 const router = Router();
 router.use(authMiddleware);
@@ -14,7 +14,8 @@ router.delete("/links/:id", validate(linkIdSchema), controller.removeLink);
 
 // The trainee
 router.post("/invites/preview", coachCodeRateLimiter, validate(codeSchema), controller.preview);
-router.post("/invites/accept", coachCodeRateLimiter, validate(codeSchema), controller.accept);
+router.post("/invites/accept", coachCodeRateLimiter, validate(acceptSchema), controller.accept);
+router.patch("/links/:id", validate(sharingSchema), controller.sharing);
 router.post("/notices/seen", validate(seenSchema), controller.seen);
 
 // The coach

@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { createGym, getProfile, listGyms, recentGymIds } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { nearestGyms, type Position } from "@/domain/gymNear";
-import { gymAddress, searchGyms } from "@/domain/gymSearch";
+import { gymAddress, searchGyms, type GymLike } from "@/domain/gymSearch";
 import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, openUrl, Switch, TextField } from "@/ui";
@@ -21,13 +21,17 @@ export interface GymChoice {
 interface Props {
   value: GymChoice;
   onPick: (choice: GymChoice) => void;
+  /** Another person's gym (ADR 175): the shared gyms and that person's own, without adding one. */
+  ownGyms?: GymLike[];
 }
 
 /** Search with suggestions, "Bez siłowni", "Dodaj siłownię" (#249), the map and "W pobliżu" (#250; PWA GymPicker). */
-export function GymPicker({ value, onPick }: Props) {
+export function GymPicker({ value, onPick, ownGyms }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const { gyms, profile, recent } = useDbQuery(useCallback((db: Db) => ({ gyms: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
+  const { known, profile, recent: recentIds } = useDbQuery(useCallback((db: Db) => ({ known: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
+  const gyms = useMemo<GymLike[]>(() => (ownGyms ? [...known.filter((g) => !g.creatorUserId), ...ownGyms] : known), [known, ownGyms]);
+  const recent = useMemo(() => (ownGyms ? ownGyms.map((g) => g.id) : recentIds), [ownGyms, recentIds]);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -37,7 +41,7 @@ export function GymPicker({ value, onPick }: Props) {
   // Shown inline: a toast would be hidden behind the window this picker sits in.
   const [notice, setNotice] = useState<string | null>(null);
   const isOffline = useSync().offline;
-  const defaultGymId = profile?.defaultGymId;
+  const defaultGymId = ownGyms ? value.gymId : profile?.defaultGymId;
   const results = useMemo<Array<{ gym: (typeof gyms)[number]; distance?: string }>>(
     () =>
       position && !query.trim()
@@ -128,9 +132,11 @@ export function GymPicker({ value, onPick }: Props) {
         {typed && results.length === 0 ? <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Nie ma takiej siłowni na liście.</Text> : null}
       </ScrollView>
       <View style={[styles.footer, { borderTopColor: c.border }]}>
-        <Pressable testID="gym-add" accessibilityRole="button" onPress={() => setAdding(true)} style={styles.link}>
-          <Text style={[styles.add, { color: c.a2 }]}>+ Dodaj siłownię</Text>
-        </Pressable>
+        {ownGyms ? null : (
+          <Pressable testID="gym-add" accessibilityRole="button" onPress={() => setAdding(true)} style={styles.link}>
+            <Text style={[styles.add, { color: c.a2 }]}>+ Dodaj siłownię</Text>
+          </Pressable>
+        )}
         <Pressable accessibilityRole="link" onPress={() => void openUrl("https://www.openstreetmap.org/copyright")} style={styles.link}>
           <Text style={[styles.source, { color: c.textMuted }]}>© OpenStreetMap</Text>
         </Pressable>

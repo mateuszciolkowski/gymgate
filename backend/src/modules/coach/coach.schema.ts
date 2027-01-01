@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { exerciseTimed, hintSettings, trainingSettings, weeklyGoals } from "../auth/auth.schema.js";
+import { bodyWeight, exerciseTimed, hintSettings, trainingSettings, weeklyGoals } from "../auth/auth.schema.js";
 import { alternativesIssue, alternativesSchema, supersetGroupsIssue, supersetGroupsSchema } from "../plan/plan.schema.js";
 
 const uuid = z.string().uuid();
@@ -14,7 +14,12 @@ export const codeSchema = z.object({
   body: z.object({ code: z.string().trim().toUpperCase().min(1).max(20) }),
 });
 
+/** `weightAndGym` comes only from a client whose consent question names them (ADR 175). */
+export const acceptSchema = z.object({ body: codeSchema.shape.body.extend({ weightAndGym: z.boolean().default(false) }) });
+
 export const linkIdSchema = z.object({ params: z.object({ id: uuid }) });
+
+export const sharingSchema = z.object({ params: z.object({ id: uuid }), body: z.object({ weightAndGym: z.boolean() }) });
 
 export const seenSchema = z.object({ body: z.object({ ids: z.array(uuid).min(1).max(200) }) });
 
@@ -71,7 +76,7 @@ export type PublishDto = z.infer<typeof publishBodySchema>;
 
 /** Settings of another person (ADR 174): only what was changed, as `PATCH /api/auth/me` takes them. */
 export const settingsBodySchema = z
-  .object({ hintSettings, trainingSettings, weeklyGoals, exerciseTimed })
+  .object({ hintSettings, trainingSettings, weeklyGoals, exerciseTimed, defaultGymId: uuid.nullable(), bodyWeight })
   .partial()
   .refine((body) => Object.values(body).some((part) => part !== undefined), "Nic do zapisania");
 
