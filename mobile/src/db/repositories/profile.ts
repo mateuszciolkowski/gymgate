@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { applyBodyWeight, parseBodyWeights } from "../../domain/bodyWeight";
 import { joinHintChanges, type HintChange } from "../../domain/hintSettings";
+import type { TrainingChange } from "../../domain/trainingSettings";
 import type { GoalPeriod } from "../../domain/weeklyStreak";
 import { profile } from "../schema";
 import { act, type Ctx, type Db } from "../types";
@@ -9,7 +10,7 @@ import { emit } from "./common";
 export type Profile = typeof profile.$inferSelect;
 
 /** Columns a login response does not decide. */
-type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises" | "hintSettings";
+type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises" | "hintSettings" | "trainingSettings";
 
 export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
@@ -17,13 +18,13 @@ export function getProfile(db: Db): Profile | null {
 
 /** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals, body weights, active plan, timed exercises and hint settings unless given. */
 export function saveProfile(db: Db, p: Omit<Profile, AccountSetting> & Partial<Pick<Profile, AccountSetting>>): void {
-  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, timedExercises, hintSettings, ...rest } = p;
+  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, timedExercises, hintSettings, trainingSettings, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null, timedExercises: timedExercises ?? null, hintSettings: hintSettings ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null, timedExercises: timedExercises ?? null, hintSettings: hintSettings ?? null, trainingSettings: trainingSettings ?? null })
     .onConflictDoUpdate({
       target: profile.id,
       set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }),
-        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }), ...(timedExercises !== undefined && { timedExercises }), ...(hintSettings !== undefined && { hintSettings }),
+        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }), ...(timedExercises !== undefined && { timedExercises }), ...(hintSettings !== undefined && { hintSettings }), ...(trainingSettings !== undefined && { trainingSettings }),
       },
     })
     .run();
@@ -71,5 +72,13 @@ export function setHintSettings(ctx: Ctx, change: HintChange): void {
   act(ctx, (tx, at) => {
     tx.update(profile).set({ hintSettings: joinHintChanges(getProfile(tx)?.hintSettings ?? null, change) }).where(eq(profile.id, ctx.userId)).run();
     emit(ctx, tx, at, "profile.setHintSettings", "profile", ctx.userId, { id: ctx.userId, hintSettings: change });
+  });
+}
+
+/** Changed training settings (ADR 173); the server merges them into the account's. */
+export function setTrainingSettings(ctx: Ctx, change: TrainingChange): void {
+  act(ctx, (tx, at) => {
+    tx.update(profile).set({ trainingSettings: { ...getProfile(tx)?.trainingSettings, ...change } }).where(eq(profile.id, ctx.userId)).run();
+    emit(ctx, tx, at, "profile.setTrainingSettings", "profile", ctx.userId, { id: ctx.userId, trainingSettings: change });
   });
 }

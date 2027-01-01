@@ -3,6 +3,7 @@ import { Button, EmptyState, IconButton, Modal, SearchField } from "@/components
 import { message } from "@/features/coach/coachText";
 import { FilterPill } from "@/features/exercises";
 import { useKeptState } from "@/hooks/useKeptState";
+import { settingsLines } from "@/utils/personSettings";
 import { sessionsOf, type Session } from "./activitySessions";
 import { CLIENT_NAMES } from "./activityText";
 import { adminApi, type Activity, type ActivityFilter, type AdminLogEntry } from "./adminApi";
@@ -245,6 +246,7 @@ const ACTIONS: Record<string, string> = {
   EXERCISE_SHARED: "Ćwiczenie zmienione na globalne",
   EXERCISE_MERGED: "Scalone ćwiczenia",
   MACHINE_SHARED: "Maszyna na wspólnej liście",
+  SETTINGS_CHANGED: "Zmienione ustawienia",
 };
 
 /** What admins did in the panel (ADR 107). */
@@ -265,6 +267,7 @@ function AdminLog() {
         <li key={e.id} className="py-3 text-[13px]" style={i ? { borderTop: "1px solid var(--gg-border)" } : undefined}>
           <span className="block text-[14px] font-bold" style={text}>{e.subjectName ?? "Usunięte konto"}</span>
           <span className="block mt-0.5 break-words" style={{ color: "var(--gg-text-sub)" }}>{ACTIONS[e.action] ?? e.action}{(e.planName ?? e.exerciseName ?? e.machineName) && `: ${e.planName ?? e.exerciseName ?? e.machineName}`}</span>
+          {settingsLines(e.settings ?? []).map((line) => <span key={line} className="block break-words" style={{ color: "var(--gg-text-sub)" }}>{line}</span>)}
           <span className="block mt-0.5" style={muted}>{time(e.createdAt)} · {e.adminName ?? "usunięte konto"}</span>
         </li>
       ))}

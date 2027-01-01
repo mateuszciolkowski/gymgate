@@ -27,7 +27,7 @@ const MIN_WORKOUTS = 2;
 const TABLES = [
   "users", "gyms", "gym_machines", "exercises", "exercise_photos", "workout_plans", "workout_plan_items", "workout_plan_versions",
   "workouts", "workout_items", "workout_sets", "exercise_user_stats", "exercise_pending_notes", "user_favorite_plans",
-  "coach_links", "coach_plan_notices",
+  "coach_links", "coach_plan_notices", "coach_settings_notices",
 ];
 
 export type Fingerprint = Map<string, string>;

@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { showToast } from "@/utils/toast";
 import { CoachRow } from "./CoachRow";
 import { CoachInviteLink } from "./CoachInviteDialog";
 import { PlanChangedCard } from "./PlanChangedCard";
+import { SettingsChangedCard } from "./SettingsChangedCard";
 import { useCoachNotices } from "./useCoachNotices";
 
 const api = vi.hoisted(() => vi.fn());
@@ -12,13 +13,13 @@ vi.mock("@/utils/account", async (load) => ({ ...(await load<typeof import("@/ut
 vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "ola" } }) }));
 vi.mock("@/utils/toast", () => ({ showToast: vi.fn(), showRetryToast: vi.fn() }));
 
-const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany i treningi i może zmieniać plany.";
+const CONSENT = "Mateusz Kowal będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.";
 const notice = (id: string, over = {}) => ({
   id, coachName: "Mateusz Kowal", planKey: "k", planName: "FBW", kind: "UPDATED", version: 3, activePlanName: null, createdAt: "2026-12-22T10:00:00.000Z",
   changes: { days: [{ name: "Trening A", kind: "changed", renamedFrom: null, added: ["Wiosłowanie"], removed: ["Wyciskanie"], reordered: false, alternativesChanged: false, supersetsChanged: false, optional: null }], daysReordered: false, startsVersion: true },
   ...over,
 });
-let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[] };
+let me: { coach: { linkId: string; name: string } | null; isCoach: boolean; notices: unknown[]; settingsNotices?: unknown[] };
 let calls: string[];
 
 beforeEach(() => {
@@ -188,6 +189,29 @@ describe("„Twój plan się zmienił” on Start (ADR 079)", () => {
     accept();
     expect(screen.queryByText(TITLE)).toBeNull();
     await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["n2","n1"]}'));
+  });
+
+  it("changed settings have their own card, and accepting one leaves the other (ADR 174)", async () => {
+    me.notices = [notice("n1")];
+    me.settingsNotices = [{ id: "s1", coachName: "Mateusz Kowal", changes: [{ key: "reserve", before: null, after: true }], createdAt: "" }];
+    const shared = props();
+    const Both = () => {
+      const news = useCoachNotices(shared);
+      return (
+        <>
+          <PlanChangedCard notices={news.notices} onAccept={news.onAccept} />
+          <SettingsChangedCard notices={news.settingsNotices} onAccept={news.onAcceptSettings} />
+        </>
+      );
+    };
+    render(<Both />);
+    const card = await screen.findByTestId("coach-settings-change");
+    expect(card.textContent).toContain("Zapas powtórzeń: włączony");
+    expect(calls).toContain("refresh"); // this device takes the settings over
+    fireEvent.click(within(card).getByRole("button", { name: "Akceptuj" }));
+    expect(screen.queryByTestId("coach-settings-change")).toBeNull();
+    expect(screen.getByText(TITLE)).toBeTruthy();
+    await waitFor(() => expect(calls).toContain('POST /notices/seen {"ids":["s1"]}'));
   });
 
   it("waits until the workout is over", async () => {

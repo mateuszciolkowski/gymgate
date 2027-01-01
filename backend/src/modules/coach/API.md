@@ -4,18 +4,20 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 
 | Endpoint | Who | Answer |
 |---|---|---|
-| `GET /me` | both | `{ coach: { linkId, name } \| null, isCoach, notices[] }`; notices are the unread ones, newest first |
+| `GET /me` | both | `{ coach: { linkId, name } \| null, isCoach, notices[], settingsNotices[] }`; both lists are the unread ones, newest first; `settingsNotices` = `{ id, coachName, changes[], createdAt }` (see Settings) |
 | `POST /invites` | coach | 201 `{ id, code, expiresAt }`; the code is shown only here. 400 with 20 open invitations |
 | `POST /invites/preview` `{ code }` | trainee | `{ coachName }`, links nothing |
 | `POST /invites/accept` `{ code }` | trainee | `{ coachName }`. 409: has a coach already |
 | `DELETE /links/:id` | both | 204; ends the link or cancels an invitation |
-| `POST /notices/seen` `{ ids }` | trainee | 204 |
+| `POST /notices/seen` `{ ids }` | trainee | 204; ids of both kinds |
 | `GET /clients` | coach | `{ clients: [{ linkId, userId, firstName, lastName, lastWorkoutAt, recentWorkouts[], activePlanName }], invites: [{ id, expiresAt }] }`, longest without a workout first; `recentWorkouts` = dates of the last 8 days |
 | `GET /clients/:clientId/plans` | coach | `{ plans[], activePlanKey, exercises[], changedByClient }`; `exercises` = that person's own ones, `changedByClient` = plan key to the time of a change made after the coach's last send |
 | `GET /clients/:clientId/workouts` | coach | `{ workouts[] }`: completed ones, newest first, with exercises and sets; never notes, gyms, machines, the place or a running workout |
 | `POST /clients/:clientId/plans/publish` | coach | `{ planKey, version, noticeId }` |
 | `POST /clients/:clientId/active-plan` `{ planKey }` | coach | `{ planKey }`; no notice when it already is the active one |
 | `DELETE /clients/:clientId/plans/:planKey` | coach | 204. 409: the active plan |
+| `GET /clients/:clientId/settings` | coach | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises }`, each null when never set |
+| `PATCH /clients/:clientId/settings` | coach | the settings after the change, as in GET |
 
 An unknown, used and expired code all answer 404 `Kod jest nieprawidłowy lub wygasł`; the own code 400. Preview and accept
 together: 20 tries per 15 minutes per user. Every `/clients/:clientId` endpoint answers 403 without an active link.
@@ -42,6 +44,16 @@ new day only.
 - 400: nothing changed, a name the trainee already uses, a repeated day name, an exercise that is neither shared nor the
   trainee's own.
 - One notice: `kind` `CREATED` or `UPDATED`, `changes` as in `planChanges.ts` (`planRenamedFrom` = the former name of a renamed plan with days), `activePlanName` when it became the active plan.
+
+## Settings
+
+The body of `PATCH` has at least one of `hintSettings`, `trainingSettings`, `weeklyGoals`, `exerciseTimed`, each as in
+`PATCH /api/auth/me`; only what was sent changes (ADR 174). 400: an empty body, a wrong value, or `Ta osoba nie ma takiego
+ćwiczenia` (neither shared nor the trainee's own).
+
+`changes` = `[{ key, exerciseId?, exerciseName?, before, after }]`. `key` is the name of the setting, `weeklyGoal`, or for one
+exercise `ranges`, `sets`, `muted`, `timed`. The trainee has at most one unread message per coach: a later change replaces it
+with a new one (a new id) that joins both, and a setting put back leaves it.
 
 ## Sync
 

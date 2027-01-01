@@ -22,6 +22,7 @@ Purpose: One row is one account. Created by registration in the `auth` module; c
 - `bodyWeights` — the body weight log, `[{ date, kg }]` ordered by date, one entry a calendar day (ADR 038); a client changes one day at a time and the server merges it; NULL when never logged.
 - `timedExercises` — how the user measures an exercise, `{ [exerciseId]: boolean }`, true = time, false = repetitions (ADR 128); a client changes one exercise at a time and the server merges it; an exercise not in it has its default (`exercises.timed`); NULL when never changed.
 - `hintSettings` — settings of the weight hints, only what the user changed (ADR 149): plain settings plus `ranges`, `sets` and `muted` by exercise id; a client sends a change and the server merges it; NULL when never changed.
+- `trainingSettings` — training settings that were set (ADR 173): `reserve`, `warmUp`, `plates`, `restEnabled`, `restSeconds`, `weightTracking`, `weightStep`, `statsUnit`; a missing key has its default; a client sends a change and the server merges it; NULL when never set.
 - `deletionRequestedAt` — since when the account is blocked and waits to be deleted from the admin panel (ADR 110); NULL = a normal account. A blocked person cannot sign in; restoring sets NULL. Nothing deletes the account by itself.
 
 ## Invariants
@@ -60,6 +61,7 @@ Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmienia
 - `bodyWeights` — dziennik wagi ciała, `[{ date, kg }]` uporządkowany według dat, jeden wpis na dzień kalendarzowy (ADR 038); klient zmienia jeden dzień naraz, a serwer go scala; NULL, gdy nigdy nie wpisano.
 - `timedExercises` — czym użytkownik mierzy ćwiczenie, `{ [exerciseId]: boolean }`, true = czas, false = powtórzenia (ADR 128); klient zmienia jedno ćwiczenie naraz, a serwer je scala; ćwiczenie spoza listy ma swój domyślny pomiar (`exercises.timed`); NULL, gdy nigdy nie zmieniono.
 - `hintSettings` — ustawienia podpowiedzi ciężaru, tylko to, co użytkownik zmienił (ADR 149): zwykłe ustawienia oraz `ranges`, `sets` i `muted` po id ćwiczenia; klient wysyła zmianę, a serwer ją scala; NULL, gdy nigdy nie zmieniono.
+- `trainingSettings` — ustawienia treningu, które ktoś ustawił (ADR 173): `reserve`, `warmUp`, `plates`, `restEnabled`, `restSeconds`, `weightTracking`, `weightStep`, `statsUnit`; brak klucza to wartość domyślna; klient wysyła zmianę, a serwer ją scala; NULL, gdy nigdy nie ustawiono.
 - `deletionRequestedAt` — od kiedy konto jest zablokowane i czeka na usunięcie z panelu admina (ADR 110); NULL = zwykłe konto. Zablokowana osoba się nie zaloguje; przywrócenie ustawia NULL. Nic nie usuwa konta samo.
 
 ## Niezmienniki

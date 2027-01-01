@@ -1659,6 +1659,66 @@
             },
             "description": "409 dla aktywnego planu."
           }
+        },
+        {
+          "name": "GET /api/coach/clients/{{clientId}}/settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/clients/{{clientId}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "clients",
+                "{{clientId}}",
+                "settings"
+              ]
+            },
+            "description": "Ustawienia treningu podopiecznego."
+          }
+        },
+        {
+          "name": "PATCH /api/coach/clients/{{clientId}}/settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/clients/{{clientId}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "clients",
+                "{{clientId}}",
+                "settings"
+              ]
+            },
+            "description": "Zmienia tylko to, co wysłano; podopieczny dostaje jedną wiadomość.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hintSettings\": {\n    \"enabled\": true\n  },\n  \"trainingSettings\": {\n    \"restEnabled\": true,\n    \"restSeconds\": 120\n  }\n}"
+            }
+          }
         }
       ]
     },
@@ -1876,6 +1936,66 @@
               ]
             },
             "description": "Usuwa plan osoby, nie aktywny."
+          }
+        },
+        {
+          "name": "GET /api/admin/users/{{userId}}/settings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "settings"
+              ]
+            },
+            "description": "Ustawienia treningu osoby."
+          }
+        },
+        {
+          "name": "PATCH /api/admin/users/{{userId}}/settings",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/users/{{userId}}/settings",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "users",
+                "{{userId}}",
+                "settings"
+              ]
+            },
+            "description": "Zmienia ustawienia osoby, bez wiadomości, z wpisem w dzienniku.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hintSettings\": {\n    \"enabled\": true\n  },\n  \"trainingSettings\": {\n    \"restEnabled\": true,\n    \"restSeconds\": 120\n  }\n}"
+            }
           }
         },
         {

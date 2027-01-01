@@ -12,7 +12,7 @@ import { foldSets, shownSet } from "@/utils/sessionTimeline";
 import { weeklyHistory } from "@/utils/weeklyStreak";
 import { ClientExercise } from "./ClientExercise";
 import { recordText, trainedExercises } from "./trainedExercises";
-import { coachApi, type CoachClient } from "./coachApi";
+import type { CoachClient, PersonApi } from "./coachApi";
 import { message } from "./coachText";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 
@@ -35,12 +35,11 @@ interface Props {
   client: Pick<CoachClient, "userId" | "firstName" | "lastName">;
   tabs: ReactNode;
   onBack: () => void;
-  /** Where the workouts come from; the admin panel has its own (ADR 107). */
-  load?: (userId: string) => Promise<Workout[]>;
+  api: PersonApi;
 }
 
-/** One trainee's workouts, read only: weeks, muscles, exercises with records, history (ADR 074, stage 2). */
-export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coachApi.clientWorkouts }: Props) {
+/** One person's workouts, read only, and the settings of an exercise (ADR 174): weeks, muscles, exercises with records, history (ADR 074, stage 2). */
+export function ClientProgress({ client, tabs, onBack, api }: Props) {
   const clientId = client.userId;
   const [workouts, setWorkouts] = useState<Workout[] | null>(null);
   const [error, setError] = useState("");
@@ -51,14 +50,14 @@ export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coa
 
   const load = useCallback(
     () =>
-      fetchWorkouts(clientId).then(
+      api.clientWorkouts(clientId).then(
         (fresh) => {
           setWorkouts(fresh);
           setError("");
         },
         (e) => setError(message(e)),
       ),
-    [clientId, fetchWorkouts],
+    [clientId, api],
   );
   useEffect(() => {
     void load();
@@ -75,7 +74,7 @@ export function ClientProgress({ client, tabs, onBack, load: fetchWorkouts = coa
 
   return (
     <>
-    {workouts && open && <ClientExercise exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />}
+    {workouts && open && <ClientExercise clientId={clientId} api={api} exercise={open} workouts={workouts} onBack={() => setExerciseId(null)} />}
     {/* Hidden, not removed: opened workouts and the body map stay as they were for the way back. */}
     <div hidden={!!open}>
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">

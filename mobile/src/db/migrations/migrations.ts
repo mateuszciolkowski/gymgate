@@ -250,5 +250,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798725054633,
     "hash": "0026_machine_brand"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `training_settings` text;",
+      "-- Builds before ADR 173 dropped the training settings of the pulled profile: without a cursor the next sync takes a full snapshot, so the account's settings are known before this device's are sent.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798803670042,
+    "hash": "0027_training_settings"
   }
 ];

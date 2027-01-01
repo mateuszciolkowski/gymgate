@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { WEB_URL } from "@/api/config";
+import type { PersonSettings, SettingsChange } from "@/domain/personSettings";
 import type { Exercise, Workout, WorkoutPlan } from "@/domain/types";
 import { useSession } from "@/providers";
 
@@ -68,6 +69,8 @@ export function useCoachApi() {
         data<{ planKey: string; version: number | null; noticeId: string }>(api.post(`${URL}/clients/${clientId}/plans/publish`, body)),
       setActivePlan: (clientId: string, planKey: string) => api.post(`${URL}/clients/${clientId}/active-plan`, { planKey }),
       deletePlan: (clientId: string, planKey: string) => api.delete(`${URL}/clients/${clientId}/plans/${planKey}`),
+      settings: (clientId: string) => data<PersonSettings>(api.get(`${URL}/clients/${clientId}/settings`)),
+      saveSettings: (clientId: string, change: SettingsChange) => data<PersonSettings>(api.patch(`${URL}/clients/${clientId}/settings`, change)),
     };
   }, [api]);
 }

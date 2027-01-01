@@ -2,6 +2,7 @@ import type { Response } from "express";
 import { sendError } from "../../common/errors.js";
 import type { AuthRequest } from "../../common/middleware/auth.js";
 import * as service from "./coach.service.js";
+import * as settings from "./clientSettings.service.js";
 
 type Params = { id: string; clientId: string; planKey: string };
 const paramsOf = (req: AuthRequest) => req.params as unknown as Params;
@@ -30,3 +31,5 @@ export const clientWorkouts = handle(200, (req) => service.getClientWorkouts(req
 export const publish = handle(200, (req) => service.publishPlan(req.userId!, paramsOf(req).clientId, req.body));
 export const activePlan = handle(200, (req) => service.setActivePlan(req.userId!, paramsOf(req).clientId, req.body.planKey));
 export const removePlan = handle(204, (req) => service.deletePlan(req.userId!, paramsOf(req).clientId, paramsOf(req).planKey));
+export const clientSettings = handle(200, (req) => settings.getSettings(req.userId!, paramsOf(req).clientId));
+export const saveClientSettings = handle(200, (req) => settings.saveSettings(req.userId!, paramsOf(req).clientId, req.body));

@@ -79,7 +79,9 @@ import { themeInMode } from "./themeMode";
 import { filterChips, filterHistory, historyMonths, historyOptions, resultsLabel, searchOptions } from "./historyFilter";
 import { foldSets, sessionTimeline } from "./sessionTimeline";
 import { DEFAULT_PROGRESSION } from "./progression";
-import { hintChange, hintSettingsOf } from "./hintSettings";
+import { hintChange, hintSettingsOf, missingHints } from "./hintSettings";
+import { goalChange, settingsLines, withChange } from "./personSettings";
+import { adoptTraining } from "./trainingSettings";
 
 // Vite bundles the JSON at test time (the app tsconfig has no Node types).
 const fixtures = import.meta.glob("../../../shared/parity/*.json", { eager: true, import: "default" });
@@ -470,10 +472,22 @@ describe("shared parity fixtures", () => {
     for (const c of fixture("progressTip").newMachine) expect([c.name, newMachineTip(c.input)]).toEqual([c.name, c.expected]);
   });
 
+  it("trainingSettings", () => {
+    for (const c of fixture("trainingSettings").adopt) expect([c.name, adoptTraining(c.account, c.waiting, c.stored)]).toEqual([c.name, { use: c.use, waiting: c.send }]);
+  });
+
   it("hintSettings", () => {
     const f = fixture("hintSettings");
     for (const c of f.changes) expect([c.name, hintChange({ ...DEFAULT_PROGRESSION, ...c.before }, { ...DEFAULT_PROGRESSION, ...c.after })]).toEqual([c.name, c.change]);
     for (const c of f.settings) expect([c.name, hintSettingsOf(c.account, c.waiting)]).toEqual([c.name, { ...DEFAULT_PROGRESSION, ...c.expected }]);
+    for (const c of f.missing) expect([c.name, missingHints(c.account, { ...DEFAULT_PROGRESSION, ...c.device })]).toEqual([c.name, c.expected]);
+  });
+
+  it("personSettings (ADR 174)", () => {
+    const f = fixture("personSettings");
+    for (const c of f.lines) expect([c.name, settingsLines(c.changes)]).toEqual([c.name, c.expected]);
+    for (const c of f.goal) expect([c.name, goalChange(c.goals, c.goal, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.join) expect([c.name, withChange(c.settings, c.change)]).toEqual([c.name, c.expected]);
   });
 
   it("progression", () => {

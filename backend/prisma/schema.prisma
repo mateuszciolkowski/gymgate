@@ -183,6 +183,8 @@ model User {
   timedExercises  Json?
   // Settings of the weight hints, only what the user changed (ADR 149). Null = never changed.
   hintSettings    Json?
+  // Training settings once kept on the device (reserve, rest, plates...), only what was set (ADR 173). Null = never set.
+  trainingSettings Json?
   // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
   activePlanKey   String?
   /// The admin marked the account for deletion (ADR 110): signing in is refused, the data stays until the final step. NULL = a normal account.
@@ -205,6 +207,8 @@ model User {
   clientLinks    CoachLink[]            @relation("CoachLinkClient")
   sentNotices    CoachPlanNotice[]      @relation("CoachNoticeCoach")
   coachNotices   CoachPlanNotice[]      @relation("CoachNoticeClient")
+  sentSettingsNotices  CoachSettingsNotice[] @relation("CoachSettingsNoticeCoach")
+  coachSettingsNotices CoachSettingsNotice[] @relation("CoachSettingsNoticeClient")
   gymPhotos ExerciseGymPhoto[]
   activities ActivityLog[]
 
@@ -680,14 +684,33 @@ model CoachPlanNotice {
   @@map("coach_plan_notices")
 }
 
+/// One message to a trainee about settings their coach changed (ADR 174). Apart from CoachPlanNotice: older app builds
+/// would show an unknown kind there as a change of a plan.
+model CoachSettingsNotice {
+  id           String    @id @default(uuid())
+  clientUserId String
+  coachUserId  String?
+  coachName    String
+  /// `[{ key, exerciseId?, exerciseName?, before, after }]` (`SettingChange` in clientSettings.service.ts).
+  changes      Json
+  createdAt    DateTime  @default(now())
+  seenAt       DateTime?
+
+  client User  @relation("CoachSettingsNoticeClient", fields: [clientUserId], references: [id], onDelete: Cascade)
+  coach  User? @relation("CoachSettingsNoticeCoach", fields: [coachUserId], references: [id], onDelete: SetNull)
+
+  @@index([clientUserId, createdAt])
+  @@map("coach_settings_notices")
+}
+
 /// What an admin opened or changed in the admin panel (#419, ADR 107). No relations: an entry outlives the account it is about.
 model AdminLog {
   id            String   @id @default(uuid())
   adminUserId   String
   subjectUserId String
-  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108); "VIEWED" and "ACCOUNT_…" (ADR 110); "EXERCISE_…" (ADR 122).
+  /// "OPENED" = looked at the person's plans and workouts; "PLAN_CREATED", "PLAN_UPDATED", "PLAN_ACTIVATED", "PLAN_DELETED" (ADR 108); "VIEWED" and "ACCOUNT_…" (ADR 110); "EXERCISE_…" (ADR 122); "SETTINGS_CHANGED" (ADR 174).
   action        String
-  /// `{ planName, before, after }` of a plan change, days with their exercises; NULL for "OPENED".
+  /// `{ planName, before, after }` of a plan change, days with their exercises; `{ changes }` of changed settings; NULL for "OPENED".
   details       Json?
   createdAt     DateTime @default(now())
 

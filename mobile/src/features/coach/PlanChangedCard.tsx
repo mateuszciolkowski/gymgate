@@ -4,11 +4,11 @@ import { noticeText, type CoachMe } from "@/domain/coachNotice";
 import { useSession, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button } from "@/ui";
-import { setCoachNews, setIsCoach, useCoachNotices } from "./coachStore";
+import { setCoachNews, setIsCoach, setSettingsNews, useCoachNotices } from "./coachStore";
 import { NoticeBody } from "./NoticeBody";
 
 /**
- * The coach's changes the trainee has not accepted yet (ADR 074, 079; PWA useCoachNotices). The plan is already changed;
+ * The coach's changes the trainee has not accepted yet (ADR 074, 079; PWA useCoachNotices). Plans and, apart, settings (ADR 174). They are already changed;
  * accepting means "seen". Runs in the app's shell, asks after a successful sync, and never brings a plan during a workout.
  */
 export function useCoachNews(isTraining: boolean): void {
@@ -28,18 +28,28 @@ export function useCoachNews(isTraining: boolean): void {
         if (!current) return;
         setIsCoach(me.isCoach);
         if (isTraining) return;
-        const missed = me.notices.filter((n) => accepted.current.has(n.id)).map((n) => n.id);
+        const settings = me.settingsNotices ?? [];
+        const missed = [...me.notices, ...settings].filter((n) => accepted.current.has(n.id)).map((n) => n.id);
         if (missed.length > 0) markSeen(missed);
-        const unread = me.notices.filter((n) => !accepted.current.has(n.id)); // none: accepted on another device
-        setCoachNews(unread, () => {
-          const ids = unread.map((n) => n.id);
+        const isUnread = (n: { id: string }) => !accepted.current.has(n.id); // none: accepted on another device
+        const accept = (ids: string[]) => {
           ids.forEach((id) => accepted.current.add(id));
-          setCoachNews([]);
           markSeen(ids);
+        };
+        const unread = me.notices.filter(isUnread);
+        setCoachNews(unread, () => {
+          setCoachNews([]);
+          accept(unread.map((n) => n.id));
         });
-        // A change sent after the last pull: bring its plan too. Only for new ones, or every sync would ask for the next.
-        const isNew = unread.some((n) => !seen.current.has(n.id));
-        unread.forEach((n) => seen.current.add(n.id));
+        const unreadSettings = settings.filter(isUnread);
+        setSettingsNews(unreadSettings, () => {
+          setSettingsNews([]);
+          accept(unreadSettings.map((n) => n.id));
+        });
+        // A change sent after the last pull: bring it too. Only for new ones, or every sync would ask for the next.
+        const shown = [...unread, ...unreadSettings];
+        const isNew = shown.some((n) => !seen.current.has(n.id));
+        shown.forEach((n) => seen.current.add(n.id));
         if (isNew) engine?.requestSync("manual");
       },
       () => undefined, // asked again after the next sync
@@ -54,6 +64,7 @@ export function useCoachNews(isTraining: boolean): void {
     () => () => {
       setIsCoach(false);
       setCoachNews([]);
+      setSettingsNews([]);
     },
     [],
   );

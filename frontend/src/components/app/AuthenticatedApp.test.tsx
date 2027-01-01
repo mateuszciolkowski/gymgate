@@ -101,7 +101,8 @@ vi.mock("@/features/feedback", () => ({ useFeedbackQueue: () => {} }));
 vi.mock("@/features/coach", () => ({
   CoachInviteLink: () => null,
   CoachPanel: () => null,
-  useCoachNotices: () => ({ notices: [], onAccept: () => {} }),
+  useCoachNotices: () => ({ notices: [], onAccept: () => {}, settingsNotices: [], onAcceptSettings: () => {} }),
+  SettingsChangedCard: () => null,
   PlanChangedCard: () => <p>coach card</p>,
 }));
 vi.mock("./ToastHost", () => ({ ToastHost: () => null }));

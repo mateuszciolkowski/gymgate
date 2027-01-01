@@ -1,6 +1,7 @@
 import { parseTourSeen, tourStorageKey, type TourMark } from "./tour";
 import { BODY_GENDER_STORAGE_KEY, parseBodyGender, type BodyGender } from "./muscleLoad";
-import { hintChange, hintSettingsOf, joinHintChanges, type HintChange } from "./hintSettings";
+import { hintChange, hintSettingsOf, joinHintChanges, missingHints, type HintChange } from "./hintSettings";
+import { adoptTraining, TRAINING_KEYS, TRAINING_STORAGE_KEYS, trainingText, type TrainingChange, type TrainingKey, type TrainingSettings } from "./trainingSettings";
 import { DEFAULT_PROGRESSION, parseProgressionSettings, PROGRESSION_STORAGE_KEY, rangeLabel, type ProgressionSettings, type RepRange } from "./progression";
 import { GOAL_HISTORY_STORAGE_KEY, parseGoalHistory, parseWeeklyGoal, WEEKLY_GOAL_STORAGE_KEY, type GoalPeriod } from "./weeklyStreak";
 import { parseWeightStep, WEIGHT_STEP_STORAGE_KEY } from "./setStep";
@@ -49,16 +50,53 @@ export function hintsSent(sent: HintChange): void {
 /** Whether this device's settings already belong to the account. */
 export const ownsHints = (userId: string): boolean => localStorage.getItem(OWNER_KEY) === userId;
 
-/** Takes the account's settings over; an account without any gets this device's. */
+/** Takes the account's settings over. The first time, what only this device knows goes to the account. */
 export function adoptAccountHints(userId: string, account: HintChange | null): void {
   const owner = localStorage.getItem(OWNER_KEY);
   if (owner && owner !== userId) {
     keepWaiting(null);
     localStorage.setItem(PROGRESSION_STORAGE_KEY, "");
   }
+  const missing = account && !owner ? missingHints(account, loadProgressionSettings()) : null;
+  if (missing) keepWaiting(joinHintChanges(missing, waitingHints()));
   if (account) localStorage.setItem(PROGRESSION_STORAGE_KEY, JSON.stringify(hintSettingsOf(account, waitingHints())));
   else keepWaiting(hintChange(DEFAULT_PROGRESSION, loadProgressionSettings()));
   localStorage.setItem(OWNER_KEY, userId);
+}
+
+/** Training settings (ADR 173): the same way as the hint settings, but each key on its own. */
+const TRAINING_WAITING_KEY = "training:waiting";
+
+export function waitingTraining(): TrainingChange | null {
+  const raw = localStorage.getItem(TRAINING_WAITING_KEY);
+  return raw ? (JSON.parse(raw) as TrainingChange) : null;
+}
+
+const keepTrainingWaiting = (change: TrainingChange | null) => localStorage.setItem(TRAINING_WAITING_KEY, change ? JSON.stringify(change) : "");
+
+/** A setting changed here: used at once, and waits until the account has it. */
+export function saveTraining<K extends TrainingKey>(key: K, value: TrainingSettings[K]): void {
+  localStorage.setItem(TRAINING_STORAGE_KEYS[key], trainingText(value));
+  keepTrainingWaiting({ ...waitingTraining(), [key]: value });
+  onHintChange?.();
+}
+
+/** After `sent` reached the account; a change made meanwhile keeps waiting. */
+export function trainingSent(sent: TrainingChange): void {
+  if (JSON.stringify(waitingTraining()) === JSON.stringify(sent)) keepTrainingWaiting(null);
+}
+
+/** Call before `adoptAccountHints`, which marks the device as this account's: settings of another account are dropped, not sent. */
+export function adoptAccountTraining(userId: string, account: TrainingChange | null): void {
+  const owner = localStorage.getItem(OWNER_KEY);
+  if (owner && owner !== userId) {
+    keepTrainingWaiting(null);
+    for (const key of TRAINING_KEYS) localStorage.removeItem(TRAINING_STORAGE_KEYS[key]);
+  }
+  const stored = Object.fromEntries(TRAINING_KEYS.map((key) => [key, localStorage.getItem(TRAINING_STORAGE_KEYS[key])]));
+  const { use, waiting } = adoptTraining(account, waitingTraining(), stored);
+  for (const key of TRAINING_KEYS) if (use[key] !== undefined) localStorage.setItem(TRAINING_STORAGE_KEYS[key], trainingText(use[key]!));
+  keepTrainingWaiting(waiting);
 }
 
 /** Sets or clears (null) one exercise's own rep range (#137). */
@@ -104,12 +142,10 @@ export function clearDeviceGoals(): void {
 /** Which goal applied from which week (ADR 021): the account's list, or this device's until the account has one. */
 export const goalHistory = (account: GoalPeriod[] | null | undefined): GoalPeriod[] => account ?? deviceGoals() ?? [{ week: 0, goal: 1 }];
 
-/** Weight step of the −/+ buttons in the set editor (#207), on the device. */
+/** Weight step of the −/+ buttons in the set editor (#207). */
 export const loadWeightStep = (): number => parseWeightStep(localStorage.getItem(WEIGHT_STEP_STORAGE_KEY));
 
-export function saveWeightStep(step: number): void {
-  localStorage.setItem(WEIGHT_STEP_STORAGE_KEY, String(step));
-}
+export const saveWeightStep = (step: number): void => saveTraining("weightStep", step);
 
 /** What the guide for a new user has shown (ADR 100), on the device, per account. */
 export const loadTourSeen = (userId: string): TourMark[] => parseTourSeen(localStorage.getItem(tourStorageKey(userId)));
@@ -139,25 +175,19 @@ export function saveDeviceValue(key: string, value: string): void {
   localStorage.setItem(key, value);
 }
 
-/** "Zapisywanie wagi" (ADR 053), on the device: the weight log and weight in suggestions. */
+/** "Zapisywanie wagi" (ADR 053): the weight log and weight in suggestions. */
 export const loadWeightTracking = (hasLog: boolean): boolean => parseWeightTracking(localStorage.getItem(WEIGHT_TRACKING_STORAGE_KEY), hasLog);
 
-export function saveWeightTracking(on: boolean): void {
-  localStorage.setItem(WEIGHT_TRACKING_STORAGE_KEY, on ? "1" : "0");
-}
+export const saveWeightTracking = (on: boolean): void => saveTraining("weightTracking", on);
 
-/** Rest timer between sets (#339), on the device: on/off and the default length. */
+/** Rest timer between sets (#339): on/off and the default length. */
 export const loadRestEnabled = (): boolean => parseRestEnabled(localStorage.getItem(REST_TIMER_STORAGE_KEY));
 
-export function saveRestEnabled(on: boolean): void {
-  localStorage.setItem(REST_TIMER_STORAGE_KEY, on ? "1" : "0");
-}
+export const saveRestEnabled = (on: boolean): void => saveTraining("restEnabled", on);
 
 export const loadRestSeconds = (): number => parseRestSeconds(localStorage.getItem(REST_SECONDS_STORAGE_KEY));
 
-export function saveRestSeconds(seconds: number): void {
-  localStorage.setItem(REST_SECONDS_STORAGE_KEY, String(seconds));
-}
+export const saveRestSeconds = (seconds: number): void => saveTraining("restSeconds", seconds);
 
 /** Vibration at the end of a countdown (#639), on the device, off until switched on. */
 export const loadRestVibration = (): boolean => parseRestEnabled(localStorage.getItem(REST_VIBRATION_STORAGE_KEY));

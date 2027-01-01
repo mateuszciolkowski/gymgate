@@ -65,6 +65,7 @@ export const findUserExport = (id: string) => {
       bodyWeights: true,
       timedExercises: true,
       hintSettings: true,
+      trainingSettings: true,
       gyms: true,
       gymMachines: { include: { photo: { select: { image: true, updatedAt: true } } } },
       gymPhotos: { select: { exerciseId: true, gymId: true, image: true, updatedAt: true } },
@@ -76,6 +77,7 @@ export const findUserExport = (id: string) => {
       pendingNotes: true,
       activities: { select: { action: true, client: true, details: true, at: true }, orderBy: { at: 'asc' } },
       coachNotices: { select: { coachName: true, planName: true, kind: true, version: true, changes: true, activePlanName: true, createdAt: true, seenAt: true } },
+      coachSettingsNotices: { select: { coachName: true, changes: true, createdAt: true, seenAt: true } },
       coachLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
       clientLinks: { select: { status: true, createdAt: true, acceptedAt: true, endedAt: true } },
     },
@@ -106,3 +108,9 @@ export const findHintSettings = async (id: string) =>
 
 export const updateHintSettings = (id: string, hintSettings: Prisma.InputJsonObject) =>
   db().user.update({ where: { id }, data: { hintSettings } });
+
+export const findTrainingSettings = async (id: string) =>
+  (await db().user.findUnique({ where: { id }, select: { trainingSettings: true } }))?.trainingSettings ?? null;
+
+export const updateTrainingSettings = (id: string, trainingSettings: Prisma.InputJsonObject) =>
+  db().user.update({ where: { id }, data: { trainingSettings } });
