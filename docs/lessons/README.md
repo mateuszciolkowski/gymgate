@@ -14,6 +14,7 @@ One file per mistake worth not repeating: `YYYY-MM-DD-kebab-title.md`, started f
 | 2026-12-24 | [A PWA window inside a screen was as tall as the screen's content, not the phone](2026-12-24-pwa-window-as-tall-as-the-screen-content.md) |
 | 2026-12-24 | [In the PWA a saved set vanished and came back](2026-12-24-pwa-refresh-erased-a-set-still-being-sent.md) |
 | 2026-12-24 | [A set just added disappears, and the workout buttons stay hidden](2026-12-24-refresh-hides-a-set-just-added.md) |
+| 2027-01-01 | [Going back to last week's goal in the same week did nothing](2027-01-01-weekly-goal-back-in-the-same-week.md) |
 
 ---
 
@@ -35,3 +36,4 @@ Jeden plik na błąd, którego nie warto powtarzać: `YYYY-MM-DD-kebab-title.md`
 | 2026-12-24 | [Okno PWA wewnątrz ekranu miało wysokość treści ekranu, a nie telefonu](2026-12-24-pwa-window-as-tall-as-the-screen-content.md) |
 | 2026-12-24 | [W PWA zapisana seria znikała i wracała](2026-12-24-pwa-refresh-erased-a-set-still-being-sent.md) |
 | 2026-12-24 | [Dodana seria znika, a przyciski treningu się nie pokazują](2026-12-24-refresh-hides-a-set-just-added.md) |
+| 2027-01-01 | [Powrót do celu z poprzedniego tygodnia w tym samym tygodniu nic nie dawał](2027-01-01-weekly-goal-back-in-the-same-week.md) |
