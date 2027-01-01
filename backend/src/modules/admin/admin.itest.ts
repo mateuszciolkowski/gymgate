@@ -1,5 +1,5 @@
 import request from "supertest";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../app.js";
 import { deleteUser } from "../user/user.repository.js";
 import { TEST_PASSWORD, createTestExercise, createTestUser, prisma, resetDb, tokenFor } from "../../test/db.js";
@@ -41,7 +41,7 @@ const addWorkout = async (user: User, status: "COMPLETED" | "DRAFT") => {
 
 describe("access", () => {
   it("refuses everyone who is not an admin, on every address, and logs nothing", async () => {
-    for (const path of ["/users", `/users/${other.id}`, "/log"]) {
+    for (const path of ["/users", `/users/${other.id}`, "/log", "/feedback"]) {
       expect((await get(anna, path)).status).toBe(403);
       expect((await request(app).get(`/api/admin${path}`)).status).toBe(401);
     }
@@ -274,5 +274,28 @@ describe("the account", () => {
       expect((await call("post", `${target.id}/logout`)).status).toBe(403);
     }
     expect((await call("post", `${anna.id}/logout`, {}, other)).status).toBe(403);
+  });
+});
+
+describe("reports (ADR 176)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+  const patch = (u: User, number: string, body: object) => request(app).patch(`/api/admin/feedback/${number}`).set({ Authorization: `Bearer ${tokenFor(u)}` }).send(body);
+
+  it("lists and changes them for an admin only, and checks what comes in", async () => {
+    const issue = { number: 7, title: "t", body: "Więcej motywów", state: "open", labels: [{ name: "feedback" }, { name: "enhancement" }], created_at: "2026-12-30T10:00:00Z", html_url: "https://github.com/o/r/issues/7" };
+    const github = vi.fn(async (url: string, init?: RequestInit) => Response.json(url.includes("?") ? [issue] : init?.method === "PATCH" ? { ...issue, state: "closed", state_reason: "completed" } : issue));
+    vi.stubGlobal("fetch", github);
+    vi.stubEnv("GITHUB_FEEDBACK_TOKEN", "secret");
+    expect((await patch(anna, "7", { status: "DONE" })).status).toBe(403);
+    for (const [number, body] of [["x", { status: "DONE" }], ["7", { status: "GONE" }], ["7", {}], ["7", { message: " a " }], ["7", { message: "a".repeat(10_001) }]] as const) expect((await patch(admin, number, body)).status).toBe(400);
+    expect((await get(admin, "/feedback?state=all")).status).toBe(400);
+    expect(github).not.toHaveBeenCalled();
+    expect((await get(admin, "/feedback")).body.data).toMatchObject({ reports: [{ number: 7, type: "IDEA", message: "Więcej motywów", status: "OPEN" }], next: null });
+    await get(admin, "/feedback?state=closed&page=2");
+    expect(github.mock.calls.at(-1)![0]).toContain("state=closed&per_page=50&page=2");
+    expect((await patch(admin, "7", { status: "DONE" })).body.data.status).toBe("DONE");
   });
 });
