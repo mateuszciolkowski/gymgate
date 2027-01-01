@@ -78,7 +78,7 @@ Właściciel zostawił wybór wykonawcy: ma być jak najlepiej, migracja jest w 
 
 - `coach_links.sharesWeightAndGym`, domyślnie `false`. `true` ustawia tylko przyjęcie zaproszenia z nową treścią. Starsza aplikacja pokazuje starą treść, więc zostawia `false`.
 - Nowa treść: „… będzie Twoim trenerem. Zobaczy Twoje plany, treningi, ustawienia, wagę i siłownię i może je zmieniać.” Treningów trener nadal nie zmienia, więc ostateczne zdanie ma to rozdzielić.
-- Obecni podopieczni: trener od razu zmienia ustawienia treningu, a wagi i siłowni nie widzi. Widzi podpowiedź, że potrzebne jest nowe zaproszenie. Serwer pilnuje tego sam, nie tylko ekran.
+- Obecni podopieczni: trener od razu zmienia ustawienia treningu, a wagi i siłowni nie widzi. Widzi podpowiedź, że podopieczny może je udostępnić przełącznikiem „Trener widzi wagę i siłownię” w swoich Ustawieniach (dodane przy budowie: nowe zaproszenie wymagałoby najpierw zakończenia współpracy; tym samym przełącznikiem zgodę się cofa). Serwer pilnuje tego sam, nie tylko ekran.
 - Trener wybiera siłownię z tych, które widzi podopieczny.
 
 ### Polityka prywatności

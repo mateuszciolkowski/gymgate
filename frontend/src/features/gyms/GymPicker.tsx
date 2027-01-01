@@ -24,6 +24,8 @@ let GymMap = loadGymMap();
 interface GymPickerProps {
   value: GymChoice;
   onPick: (choice: GymChoice) => void;
+  /** Another person's gym (ADR 175): the shared gyms and that person's own, without adding one. */
+  ownGyms?: Gym[];
 }
 
 const rowClass = "w-full px-3.5 py-2.5 min-h-11 text-left text-[13px] cursor-pointer border-none bg-transparent transition-colors hover:bg-[var(--gg-surface3)]";
@@ -33,10 +35,11 @@ const mapMessage = (text: string) => (
 );
 
 /** Search with suggestions, "Bez siłowni", "Dodaj siłownię" (#249), the map and "W pobliżu" (#250). Sits inside forms, so nothing here submits. */
-export function GymPicker({ value, onPick }: GymPickerProps) {
+export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
   const { user } = useAuth();
   const { workouts, isOnline } = useData();
-  const gyms = useGyms();
+  const known = useGyms();
+  const gyms = useMemo(() => (ownGyms ? [...known.filter((g) => !g.creatorUserId), ...ownGyms] : known), [known, ownGyms]);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
@@ -51,8 +54,8 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
   // Kept only while the picker is open; never stored or sent to our server.
   const [position, setPosition] = useState<Position | null>(null);
 
-  const defaultGymId = user?.defaultGymId;
-  const firstIds = useMemo(() => [...(defaultGymId ? [defaultGymId] : []), ...recentGymIds(workouts)], [defaultGymId, workouts]);
+  const defaultGymId = ownGyms ? value.gymId : user?.defaultGymId;
+  const firstIds = useMemo(() => [...(defaultGymId ? [defaultGymId] : []), ...(ownGyms ? ownGyms.map((g) => g.id) : recentGymIds(workouts))], [defaultGymId, workouts, ownGyms]);
   const results = useMemo<Array<{ gym: Gym; distance?: string }>>(
     () => (position && !query.trim() ? nearestGyms(gyms, position) : searchGyms(gyms, query, firstIds).map((gym) => ({ gym }))),
     [gyms, query, firstIds, position],
@@ -135,10 +138,12 @@ export function GymPicker({ value, onPick }: GymPickerProps) {
         )}
       </div>
       <div className="flex items-center justify-between gap-2 px-3.5 border-t" style={{ borderColor: "var(--gg-border)" }}>
-        <button type="button" className="min-h-11 text-[13px] font-bold cursor-pointer border-none bg-transparent p-0" style={{ color: "var(--gg-a2)" }} onClick={() => setAdding(true)}>
-          + Dodaj siłownię
-        </button>
-        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="flex items-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
+        {!ownGyms && (
+          <button type="button" className="min-h-11 text-[13px] font-bold cursor-pointer border-none bg-transparent p-0" style={{ color: "var(--gg-a2)" }} onClick={() => setAdding(true)}>
+            + Dodaj siłownię
+          </button>
+        )}
+        <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="flex min-h-11 items-center text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
           © OpenStreetMap
         </a>
       </div>

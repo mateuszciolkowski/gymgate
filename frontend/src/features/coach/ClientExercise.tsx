@@ -71,7 +71,7 @@ export function ClientExercise({ clientId, api, exercise, workouts, onBack }: { 
       <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
       <StatsProgressChart points={points} label={LABELS[metric].label} height={180} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       {!times && <p className="m-0 mt-2 mb-3 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
-        Liczby mogą być inne niż u tej osoby: {bodyweight ? "nie widzisz jej wagi ciała, więc nie ma szacowanego maksimum" : "nie widzisz siłowni, więc wyniki z różnych maszyn są razem"}.
+        Liczby mogą być inne niż u tej osoby: {bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.
       </p>}
       <ExerciseSettingsCard clientId={clientId} api={api} exercise={exercise} />
       <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} />

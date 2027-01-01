@@ -53,6 +53,8 @@ const LABELS: Record<string, string> = {
   "profile.setTrainingSettings": "Ustawienia treningu",
   "coach.invite": "Kod dla podopiecznego",
   "coach.accept": "Przyjęte zaproszenie trenera",
+  "coach.share": "Trener widzi wagę i siłownię",
+  "coach.unshare": "Trener nie widzi wagi i siłowni",
   "coach.end": "Koniec współpracy z trenerem",
   "coach.publish": "Plan wysłany podopiecznemu",
   "coach.removePlan": "Usunięty plan podopiecznego",

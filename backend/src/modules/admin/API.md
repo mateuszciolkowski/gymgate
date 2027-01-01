@@ -9,8 +9,8 @@ Admin panel (ADR 107, 108, 110, 122, 123, 140). Base path `/api/admin`, every en
 | `POST /users/:userId/plans/publish` | Body and answer as in the coach's publish (`coach/API.md`): the whole plan at once, `base` guards against changes made meanwhile (409). 400: nothing changed, name taken, an exercise this person does not have. 404: no such plan or account |
 | `POST /users/:userId/active-plan` | `{ planKey }` in and out. 404: not a plan of this person |
 | `DELETE /users/:userId/plans/:planKey` | `null`. 409: the active plan. Workouts stay |
-| `GET /users/:userId/settings` | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises }`. Writes `OPENED` like `GET /users/:userId`. 404: no such account |
-| `PATCH /users/:userId/settings` | Body and answer as in the coach's settings (`coach/API.md`). The person gets no message (ADR 174); entry `SETTINGS_CHANGED`, one for changes within 10 minutes |
+| `GET /users/:userId/settings` | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises, gym }`, never the body weight (ADR 175). Writes `OPENED` like `GET /users/:userId`. 404: no such account |
+| `PATCH /users/:userId/settings` | Body and answer as in the coach's settings (`coach/API.md`); `bodyWeight` is 403. The person gets no message (ADR 174); entry `SETTINGS_CHANGED`, one for changes within 10 minutes |
 | `POST /users/:userId/view` | `null`. Allows `X-View-As: <userId>` for an hour and writes `VIEWED` |
 | `PATCH /users/:userId/account` | `{ firstName, lastName, password }`; `password` is the admin's own, wrong: 403 |
 | `POST /users/:userId/email` | `{ newEmail, password }`; mails the confirmation link to the new address. 400: the current address. 409: taken |

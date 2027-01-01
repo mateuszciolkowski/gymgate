@@ -4,7 +4,7 @@ import { showToast } from "@/utils/toast";
 import { coachApi } from "./coachApi";
 
 const consentText = (coachName: string) =>
-  `${coachName} będzie Twoim trenerem. Zobaczy Twoje plany, treningi i ustawienia treningu. Plany i ustawienia może też zmieniać.`;
+  `${coachName} będzie Twoim trenerem. Zobaczy Twoje plany, treningi, ustawienia treningu, wagę i siłownie. Treningów nie może zmieniać, resztę tak. Dostęp do wagi i siłowni wyłączysz w Ustawieniach.`;
 
 /** A coach's code, then the consent question. Nothing is shared before "Zgadzam się" (ADR 074). */
 export function CoachInviteDialog({ code: given = "", onClose, onAccepted }: { code?: string; onClose: () => void; onAccepted?: () => void }) {

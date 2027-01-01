@@ -1440,6 +1440,39 @@
           }
         },
         {
+          "name": "PATCH /api/coach/links/{{linkId}}",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/links/{{linkId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "links",
+                "{{linkId}}"
+              ]
+            },
+            "description": "Podopieczny włącza albo cofa zgodę na wagę i siłownię.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weightAndGym\": true\n}"
+            }
+          }
+        },
+        {
           "name": "POST /api/coach/notices/seen",
           "request": {
             "method": "POST",

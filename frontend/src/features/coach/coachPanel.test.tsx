@@ -364,7 +364,7 @@ describe("Edycja planu podopiecznego", () => {
     fireEvent.click(screen.getByRole("button", { name: "Odrzuć zmiany" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Odrzuć zmiany" }));
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Edytuj" })).toHaveLength(2));
-    expect(Object.keys(localStorage)).toEqual([]);
+    await waitFor(() => expect(Object.keys(localStorage)).toEqual([])); // an effect drops it, just after the plan is drawn
   });
 
   it("a send refused while a day is open shows the reason", async () => {

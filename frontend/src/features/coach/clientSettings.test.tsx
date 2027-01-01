@@ -10,6 +10,10 @@ import { SettingsChangedCard } from "./SettingsChangedCard";
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/utils/toast", () => ({ showToast: toast }));
 
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "trener", defaultGymId: "coachs" } }) }));
+vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: [], isOnline: true }) }));
+vi.mock("@/utils/gyms", () => ({ addGym: vi.fn(), recentGymIds: () => [], useGyms: () => [{ id: "shared", name: "Siła", creatorUserId: null }, { id: "coachs", name: "Garaż trenera", creatorUserId: "trener" }] }));
+
 let server: PersonSettings;
 const sent: SettingsChange[] = [];
 const api = {
@@ -67,6 +71,52 @@ it("settings that cannot be read give the reason and another try", async () => {
   await screen.findByText("Ta osoba nie jest Twoim podopiecznym");
   fireEvent.click(screen.getByRole("button", { name: "Spróbuj ponownie" }));
   await screen.findByText("Zapas powtórzeń");
+});
+
+it("weight and gym: a note without the consent, both in place with it (ADR 175)", async () => {
+  const first = render(<ClientSettings clientId="ola" api={personApi} role="coach" />);
+  await screen.findByText(/Wagi i siłowni nie widzisz/);
+  first.unmount();
+
+  server.gym = { defaultGym: null, own: [{ id: "own", name: "Piwnica Oli" }] };
+  server.bodyWeights = [{ date: "2026-12-01", kg: 81.5 }, { date: "2026-12-08", kg: 80 }];
+  render(<ClientSettings clientId="ola" api={personApi} role="coach" />);
+  await screen.findByText("80 kg, 08.12.2026");
+  const field = () => screen.getByLabelText("Waga w kg") as HTMLInputElement;
+  fireEvent.click(screen.getByRole("button", { name: "Popraw wpis 01.12.2026", hidden: true }));
+  expect(field().value).toBe("81,5");
+  expect(document.activeElement).toBe(field()); // the field may be off the screen
+  fireEvent.change(field(), { target: { value: "8" } });
+  fireEvent.click(screen.getByText("Zapisz wagę"));
+  expect(screen.getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeTruthy();
+  fireEvent.change(field(), { target: { value: "82,3" } });
+  fireEvent.click(screen.getByText("Zapisz wagę"));
+  await waitFor(() => expect(sent).toEqual([{ bodyWeight: { date: "2026-12-01", kg: 82.3 } }]));
+  fireEvent.click(screen.getByLabelText("Usuń wpis 08.12.2026"));
+  expect(screen.queryByLabelText("Usuń wpis 08.12.2026")).toBeNull();
+  fireEvent.click(screen.getByText("Cofnij"));
+  expect(screen.getByLabelText("Usuń wpis 08.12.2026")).toBeTruthy();
+
+  const row = screen.getByText("Domyślna siłownia").closest("details")!;
+  row.open = true;
+  fireEvent(row, new Event("toggle"));
+  await screen.findByText("Piwnica Oli");
+  expect(screen.queryByText("Garaż trenera")).toBeNull(); // the coach's own gym
+  expect(screen.queryByText("+ Dodaj siłownię")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Szukaj siłowni"), { target: { value: "garaż" } });
+  expect(screen.queryByText("Garaż trenera")).toBeNull();
+  fireEvent.change(screen.getByLabelText("Szukaj siłowni"), { target: { value: "siła" } });
+  fireEvent.click(screen.getByText("Siła"));
+  await waitFor(() => expect(sent.at(-1)).toEqual({ defaultGymId: "shared" }));
+  expect(screen.getByText("Siła").closest("summary")).toBeTruthy(); // named in the closed row
+});
+
+it("an admin has the gym without a weight or a note about it", async () => {
+  server.gym = { defaultGym: { id: "shared", name: "Siła" }, own: [] };
+  render(<ClientSettings clientId="ola" api={personApi} role="admin" />);
+  expect(await screen.findByText("Siła")).toBeTruthy();
+  expect(screen.queryByText("Waga")).toBeNull();
+  expect(screen.queryByText(/nie widzisz/)).toBeNull();
 });
 
 it("one exercise: nothing is read before it opens, the default takes the own choice away", async () => {

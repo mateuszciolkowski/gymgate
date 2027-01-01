@@ -25,7 +25,8 @@ export interface CoachNotice {
 }
 
 export interface CoachMe {
-  coach: { linkId: string; name: string } | null;
+  /** `weightAndGym`: the consent to weight and gym (ADR 175); absent on an older server. */
+  coach: { linkId: string; name: string; weightAndGym?: boolean } | null;
   isCoach: boolean;
   /** Unread, newest first. */
   notices: CoachNotice[];

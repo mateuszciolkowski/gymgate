@@ -54,6 +54,7 @@ const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jes
 const mockSession = { session: { api: mockApi } };
 const mockSync = { offline: false, state: { lastSuccessAt: "t1" }, engine: null };
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
+jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
@@ -466,7 +467,7 @@ describe("Edycja planu podopiecznego", () => {
     await press("client-discard");
     await press("confirm-yes");
     expect(await screen.findByTestId("client-day-row-d1")).toBeOnTheScreen();
-    expect([...mockStore.keys()]).toEqual([]);
+    await waitFor(() => expect([...mockStore.keys()]).toEqual([])); // an effect drops it, just after the plan is drawn
   });
 
   it("after a send the old plan cannot be edited before the new one is read", async () => {
@@ -578,6 +579,36 @@ describe("Ustawienia podopiecznego (ADR 174)", () => {
     await waitFor(() => expect(toasts).toContain("Nie zapisano. Ta osoba nie jest Twoim podopiecznym"));
     await waitFor(() => expect(isOn("client-reserve")).toBe(false));
     stop();
+  });
+
+  it("weight and gym: without the consent a note, with it both are changed in place (ADR 175)", async () => {
+    await openSettings();
+    expect(screen.getByText(/Wagi i siłowni nie widzisz/)).toBeOnTheScreen();
+    expect(screen.queryByTestId("client-weight")).toBeNull();
+    await screen.unmount();
+
+    settings = { ...settings, gym: { defaultGym: null, own: [{ id: "own", name: "Piwnica Oli" }] }, bodyWeights: [{ date: "2026-12-01", kg: 81.5 }, { date: "2026-12-08", kg: 80 }] };
+    await openSettings();
+    expect(screen.getByText("80 kg, 08.12.2026")).toBeOnTheScreen();
+    await press("client-weight");
+    await press("client-weight-2026-12-01");
+    await fireEvent.changeText(screen.getByTestId("client-weight-input"), "8");
+    await press("client-weight-save");
+    expect(screen.getByText("Podaj wagę od 20 do 400 kg (co 0,1 kg)")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("client-weight-input"), "82,3");
+    await press("client-weight-save");
+    await waitFor(() => expect(sent()).toEqual([{ bodyWeight: { date: "2026-12-01", kg: 82.3 } }]));
+    await press("client-weight-delete-2026-12-08");
+    expect(screen.queryByTestId("client-weight-2026-12-08")).toBeNull();
+    await press("undo-toast-undo");
+    expect(screen.getByTestId("client-weight-2026-12-08")).toBeOnTheScreen();
+
+    await press("client-gym");
+    expect(screen.queryByTestId("gym-add")).toBeNull();
+    await press("gym-own");
+    await waitFor(() => expect(sent().at(-1)).toEqual({ defaultGymId: "own" }));
+    expect(screen.getByText("Piwnica Oli")).toBeOnTheScreen(); // named in the closed row
+    expect(screen.queryByTestId("gym-search")).toBeNull();
   });
 
   it("one exercise under „Postępy”: read when it opens, the default takes the own choice away", async () => {

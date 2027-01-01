@@ -1,14 +1,17 @@
 import { useState, type ReactNode } from "react";
 import { Button, EmptyState, Switch } from "@/components/ui";
+import { GymPicker } from "@/features/gyms/GymPicker";
 import { SettingsSection } from "@/features/menu/components/SettingsRow";
 import { hintSettingsOf } from "@/utils/hintSettings";
 import { formatNumber } from "@/utils/numberFormat";
-import { goalChange } from "@/utils/personSettings";
+import { dayLabel, goalChange, type PersonSettings } from "@/utils/personSettings";
 import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type Pace, type RepRange } from "@/utils/progression";
 import { REST_DURATIONS, parseRestSeconds } from "@/utils/restTimer";
 import { parseWeightStep, WEIGHT_STEPS } from "@/utils/setStep";
 import type { TrainingChange } from "@/utils/trainingSettings";
 import { MAX_WEEKLY_GOAL } from "@/utils/weeklyStreak";
+import { useGyms } from "@/utils/gyms";
+import { ClientWeight } from "./ClientWeight";
 import type { PersonApi } from "./coachApi";
 import { WORDS, type Role } from "./coachText";
 import type { TrainedExercise } from "./trainedExercises";
@@ -75,6 +78,22 @@ function RangeChoice({ desc, value, onChange }: { desc: string; value: RepRange 
   return <Choice label="Zakres powtórzeń" desc={desc} options={choices.map((r) => ({ value: rangeLabel(r), label: rangeLabel(r) }))} value={rangeLabel(value)} onChange={(label) => onChange(choices.find((r) => rangeLabel(r) === label) ?? null)} />;
 }
 
+/** The default gym; picking one closes the row, because `key` is the gym. */
+function GymRow({ gym: { defaultGym, own }, onPick }: { gym: NonNullable<PersonSettings["gym"]>; onPick: (gymId: string | null) => void }) {
+  const [opened, setOpened] = useState(false);
+  const shared = useGyms();
+  const name = defaultGym ? defaultGym.name || [...own, ...shared].find((g) => g.id === defaultGym.id)?.name || "" : "";
+  return (
+    <More label="Domyślna siłownia" desc={defaultGym ? name : "Nie wybrano"} onOpen={() => setOpened(true)}>
+      {opened && (
+        <div className="px-4 pt-2 pb-3.5">
+          <GymPicker value={{ gymId: defaultGym?.id ?? null, gymName: name }} ownGyms={own} onPick={(g) => onPick(g.gymId)} />
+        </div>
+      )}
+    </More>
+  );
+}
+
 function NotLoaded({ error, onRetry }: { error: string; onRetry: () => void }) {
   if (!error) return <p className="m-0 text-[14px]" style={muted}>Wczytywanie…</p>;
   return (
@@ -92,6 +111,8 @@ export function ClientSettings({ clientId, api, role }: { clientId: string; api:
   const hints = hintSettingsOf(settings.hintSettings, null);
   const own = settings.trainingSettings ?? {};
   const goal = settings.weeklyGoals?.at(-1)?.goal ?? 1;
+  const { gym, bodyWeights } = settings;
+  const lastWeight = bodyWeights?.at(-1);
   const setHints = (hintSettings: Partial<typeof hints>) => change({ hintSettings: hintSettings as NonNullable<Parameters<typeof change>[0]["hintSettings"]> });
   const set = (trainingSettings: TrainingChange) => change({ trainingSettings });
 
@@ -130,6 +151,19 @@ export function ClientSettings({ clientId, api, role }: { clientId: string; api:
         <Choice label="Przyciski − i +" desc="O ile zmieniają ciężar" options={numbers(WEIGHT_STEPS, (s) => `${formatNumber(s)} kg`)} value={own.weightStep ?? parseWeightStep(null)} onChange={(weightStep) => set({ weightStep })} />
         <Choice label="Jednostka w statystykach" options={[{ value: "kg", label: "kg" }, { value: "lb", label: "lb" }] as const} value={own.statsUnit ?? "kg"} onChange={(statsUnit) => set({ statsUnit })} />
       </SettingsSection>
+      {(gym || bodyWeights) && (
+        <SettingsSection title={bodyWeights ? "Waga i siłownia" : "Siłownia"}>
+          {bodyWeights && (
+            <More label="Waga" desc={lastWeight ? `${formatNumber(lastWeight.kg, 1)} kg, ${dayLabel(lastWeight.date)}` : "Brak wpisów"}>
+              <ClientWeight log={bodyWeights} onChange={(bodyWeight) => change({ bodyWeight })} />
+            </More>
+          )}
+          {gym && <GymRow key={gym.defaultGym?.id ?? "none"} gym={gym} onPick={(defaultGymId) => change({ defaultGymId })} />}
+        </SettingsSection>
+      )}
+      {role === "coach" && !bodyWeights && (
+        <p className="m-0 mt-1 text-[13px] leading-snug" style={muted}>Wagi i siłowni nie widzisz. Ta osoba może je udostępnić: Ustawienia, sekcja Trener.</p>
+      )}
     </div>
   );
 }

@@ -1,16 +1,21 @@
-import { useState, type ReactNode } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { getGym } from "@/db/repositories";
+import type { Db } from "@/db/types";
 import { hintSettingsOf, type HintChange } from "@/domain/hintSettings";
 import { formatNumber } from "@/domain/numberFormat";
-import { goalChange } from "@/domain/personSettings";
+import { dayLabel, goalChange, type PersonSettings } from "@/domain/personSettings";
 import { COMMON_RANGES, progressionSettingDescription, rangeLabel, type RepRange } from "@/domain/progression";
 import { parseRestSeconds, REST_DURATIONS } from "@/domain/restTimer";
 import { parseWeightStep, WEIGHT_STEPS } from "@/domain/setStep";
 import type { TrainingChange } from "@/domain/trainingSettings";
 import { MAX_WEEKLY_GOAL } from "@/domain/weeklyStreak";
+import { GymPicker } from "@/features/gyms/GymPicker";
 import { SettingsSection } from "@/features/settings/SettingsRow";
+import { useDbQuery } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Icon, Segments, Switch } from "@/ui";
+import { ClientWeight } from "./ClientWeight";
 import { LoadState, Note } from "./parts";
 import type { TrainedExercise } from "./trainedExercises";
 import { usePersonSettings } from "./usePersonSettings";
@@ -75,6 +80,20 @@ function RangeChoice({ testID, desc, value, onChange }: { testID: string; desc: 
   return <Choice testID={testID} label="Zakres powtórzeń" desc={desc} options={choices.map((r) => ({ id: rangeLabel(r), label: rangeLabel(r) }))} value={rangeLabel(value)} onChange={(id) => onChange(choices.find((r) => rangeLabel(r) === id) ?? null)} />;
 }
 
+/** The default gym; picking one closes the row, because `key` is the gym. */
+function GymRow({ gym: { defaultGym, own }, onPick }: { gym: NonNullable<PersonSettings["gym"]>; onPick: (gymId: string | null) => void }) {
+  const id = defaultGym?.id;
+  const shared = useDbQuery(useCallback((db: Db) => (id ? getGym(db, id) : null), [id]));
+  const name = defaultGym ? defaultGym.name || own.find((g) => g.id === id)?.name || shared?.name || "" : "";
+  return (
+    <More testID="client-gym" label="Domyślna siłownia" desc={defaultGym ? name : "Nie wybrano"}>
+      <View style={styles.picker}>
+        <GymPicker value={{ gymId: id ?? null, gymName: name }} ownGyms={own} onPick={(g) => onPick(g.gymId)} />
+      </View>
+    </More>
+  );
+}
+
 /** "Ustawienia" of a trainee (ADR 174, PWA ClientSettings): the same settings they have themselves, all in place, saved at once. */
 export function ClientSettings({ clientId }: { clientId: string }) {
   const { settings, error, change, retry } = usePersonSettings(clientId);
@@ -82,6 +101,8 @@ export function ClientSettings({ clientId }: { clientId: string }) {
   const hints = hintSettingsOf(settings.hintSettings, null);
   const own = settings.trainingSettings ?? {};
   const goal = settings.weeklyGoals?.at(-1)?.goal ?? 1;
+  const { gym, bodyWeights } = settings;
+  const lastWeight = bodyWeights?.at(-1);
   const setHints = (hintSettings: HintChange) => change({ hintSettings });
   const set = (trainingSettings: TrainingChange) => change({ trainingSettings });
 
@@ -118,6 +139,16 @@ export function ClientSettings({ clientId }: { clientId: string }) {
         <Choice testID="client-step" label="Przyciski − i +" desc="O ile zmieniają ciężar" options={numbers(WEIGHT_STEPS, (s) => `${formatNumber(s)} kg`)} value={String(own.weightStep ?? parseWeightStep(null))} onChange={(s) => set({ weightStep: Number(s) })} />
         <Choice testID="client-unit" label="Jednostka w statystykach" options={[{ id: "kg", label: "kg" }, { id: "lb", label: "lb" }]} value={own.statsUnit ?? "kg"} onChange={(id) => set({ statsUnit: id === "lb" ? "lb" : "kg" })} />
       </SettingsSection>
+      {gym && bodyWeights ? (
+        <SettingsSection title="Waga i siłownia">
+          <More testID="client-weight" label="Waga" desc={lastWeight ? `${formatNumber(lastWeight.kg, 1)} kg, ${dayLabel(lastWeight.date)}` : "Brak wpisów"}>
+            <ClientWeight log={bodyWeights} onChange={(bodyWeight) => change({ bodyWeight })} />
+          </More>
+          <GymRow key={gym.defaultGym?.id ?? "none"} gym={gym} onPick={(defaultGymId) => change({ defaultGymId })} />
+        </SettingsSection>
+      ) : (
+        <Note>Wagi i siłowni nie widzisz. Ta osoba może je udostępnić: Ustawienia, sekcja Trener.</Note>
+      )}
     </View>
   );
 }
@@ -161,6 +192,7 @@ const styles = StyleSheet.create({
   card: { marginBottom: 20 },
   choice: { paddingHorizontal: 16, paddingVertical: 14 },
   options: { marginTop: 10 },
+  picker: { paddingHorizontal: 16, paddingBottom: 14 },
   more: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 44, paddingHorizontal: 16, paddingVertical: 12 },
   up: { transform: [{ rotate: "180deg" }] },
   label: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },
