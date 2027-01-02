@@ -34,7 +34,7 @@ owner: "@mateuszciolkowski"
 Always into a new, empty database first, never over the live one:
 
 ```
-pg_restore --dbname="<address of the new database>" --clean --if-exists --no-owner --exit-on-error gymgate-<date>.dump
+pg_restore --dbname="NEW_DATABASE_URL" --clean --if-exists --no-owner --exit-on-error gymgate-DATE.dump
 ```
 
 Look at the numbers of users and workouts, then point the backend at the new database.
@@ -84,7 +84,7 @@ Look at the numbers of users and workouts, then point the backend at the new dat
 Zawsze najpierw do nowej, pustej bazy, nigdy na działającą:
 
 ```
-pg_restore --dbname="<adres nowej bazy>" --clean --if-exists --no-owner --exit-on-error gymgate-<data>.dump
+pg_restore --dbname="NEW_DATABASE_URL" --clean --if-exists --no-owner --exit-on-error gymgate-DATE.dump
 ```
 
 Sprawdź liczbę użytkowników i treningów, a potem wskaż backendowi nową bazę.
