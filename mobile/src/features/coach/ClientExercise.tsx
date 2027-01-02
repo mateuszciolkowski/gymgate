@@ -8,8 +8,8 @@ import { timedStats } from "@/domain/timedSets";
 import type { Workout } from "@/domain/types";
 import { SessionHistoryCard } from "@/features/stats/SessionHistoryCard";
 import { StatsProgressChart } from "@/features/stats/StatsProgressChart";
-import { pwaBarlow, tabularNums, useTheme } from "@/theme";
-import { ScreenContainer, ScreenHeader, Segments } from "@/ui";
+import { fonts, pwaBarlow, tabularNums, useTheme } from "@/theme";
+import { Button, FilterChip, Icon, Modal, ScreenContainer, ScreenHeader } from "@/ui";
 import { ExerciseSettingsCard } from "./ClientSettings";
 import { ClientTip } from "./ClientTip";
 import { Note, useCard } from "./parts";
@@ -25,8 +25,24 @@ const METRICS = {
   time: { id: "time", label: "Czas", title: "Najdłuższy czas na treningu" },
 } as const;
 type Metric = keyof typeof METRICS;
-const RANGES = CHART_RANGES.map((r) => ({ id: r.key, label: r.label }));
+/** In full words: in the window there is room, and the chosen one stands alone on the screen. */
+const RANGE_NAMES: Record<ChartRange, string> = { "1M": "Ostatni miesiąc", "3M": "3 miesiące", "6M": "6 miesięcy", "1Y": "Rok", ALL: "Cały okres" };
+const ORDERS = [{ id: "desc", label: "Najnowsze" }, { id: "asc", label: "Najstarsze" }] as const;
 const noGym = () => null; // the coach never gets the gyms
+
+function Choice<T extends string>({ testID, title, options, value, onChange }: { testID: string; title: string; options: readonly { id: T; label: string }[]; value: T; onChange: (id: T) => void }) {
+  const c = useTheme().theme.colors;
+  return (
+    <View>
+      <Text accessibilityRole="header" style={[styles.heading, { color: c.textSub }]}>{title}</Text>
+      <View style={styles.options}>
+        {options.map((o) => (
+          <View key={o.id} style={styles.half}><FilterChip quiet testID={`${testID}-${o.id}`} label={o.label} isActive={o.id === value} onPress={() => onChange(o.id)} /></View>
+        ))}
+      </View>
+    </View>
+  );
+}
 
 /** Records, chart and sessions of one exercise of a trainee; the same calculations as the user's own statistics (PWA ClientExercise). */
 export function ClientExercise({ clientId, exercise, workouts, onBack }: { clientId: string; exercise: TrainedExercise; workouts: Workout[]; onBack: () => void }) {
@@ -40,6 +56,8 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
   const loaded = Number(stats?.maxWeight ?? 0) > 0;
   const metrics: Metric[] = times ? ["time"] : !loaded ? ["reps"] : bodyweight ? ["reps", "added"] : ["weight", "e1rm"];
   const [metric, setMetric] = useState<Metric>(metrics[0]!);
+  const [order, setOrder] = useState<"desc" | "asc">("desc");
+  const [filtering, setFiltering] = useState(false);
   const [range, setRange] = useState<{ key: ChartRange; now: number }>(() => ({ key: "ALL", now: Date.now() }));
   const all = useMemo(() => (times ? times.points : metric === "reps" ? repsSeries(workouts, id) : sessionSeries(workouts, id, metric === "e1rm" ? "e1rm" : "weight")), [workouts, id, metric, times]);
   const points = useMemo(() => {
@@ -64,10 +82,18 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
         ))}
       </View>
       <ClientTip clientId={clientId} exercise={exercise} workouts={workouts} />
-      <View style={styles.choices}>
-        {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
-        <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
+      <View style={styles.filters}>
+        <Text style={[styles.range, { color: c.textSub }]}>{RANGE_NAMES[range.key]}</Text>
+        <Button testID="client-chart-filter" variant="secondary" size="sm" icon={<Icon name="sortLines" size={16} strokeWidth={2.2} color={c.text} />} onPress={() => setFiltering(true)}>Filtruj</Button>
       </View>
+      <Modal isOpen={filtering} onClose={() => setFiltering(false)} title="Filtruj" scroll>
+        <View style={styles.window}>
+          <Choice testID="client-range" title="Okres" options={CHART_RANGES.map(({ key }) => ({ id: key, label: RANGE_NAMES[key] }))} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
+          {metrics.length > 1 ? <Choice testID="client-metric" title="Co pokazać" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
+          <Choice testID="client-order" title="Kolejność treningów" options={ORDERS} value={order} onChange={setOrder} />
+          <Button testID="client-chart-done" onPress={() => setFiltering(false)}>Gotowe</Button>
+        </View>
+      </Modal>
       <StatsProgressChart points={points} label={METRICS[metric].title} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       <View style={styles.hint}>
         {times ? null : <Note>
@@ -75,7 +101,7 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
         </Note>}
       </View>
       <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
-      <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
+      <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} order={order} />
     </ScreenContainer>
   );
 }
@@ -84,6 +110,11 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: "row", gap: 10 },
   tile: { flexGrow: 1, flexShrink: 1, paddingHorizontal: 12 },
   value: { fontFamily: pwaBarlow[800], fontSize: 16, lineHeight: 22 },
-  choices: { gap: 8, marginBottom: 8 },
+  filters: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, marginBottom: 8 },
+  range: { fontFamily: fonts.dmSans[500], fontSize: 14, lineHeight: 21 },
+  window: { gap: 20 },
+  heading: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 20, marginBottom: 8 },
+  options: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  half: { flexGrow: 1, flexBasis: "45%" },
   hint: { marginTop: 8, marginBottom: 12 },
 });

@@ -459,6 +459,19 @@ describe("Postępy podopiecznego", () => {
     expect(screen.getByText("Szac. 1RM")).toBeTruthy();
     expect(screen.getAllByTestId("session-row")).toHaveLength(2);
     expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeTruthy();
+    // The choices of the chart wait behind one button.
+    expect(screen.queryByRole("button", { name: "1RM" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
+    fireEvent.click(screen.getByRole("button", { name: "1RM" }));
+    fireEvent.click(screen.getByRole("button", { name: "3 miesiące" }));
+    const first = () => screen.getAllByTestId("session-row")[0]!.textContent;
+    const newest = first();
+    fireEvent.click(screen.getByRole("button", { name: "Najstarsze" }));
+    expect(first()).not.toBe(newest);
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("Szac. 1RM w czasie")).toBeTruthy();
+    expect(screen.getByText("3 miesiące")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
     expect(await screen.findByTestId("client-weeks")).toBeTruthy();
   });
@@ -533,6 +546,7 @@ describe("Postępy podopiecznego", () => {
     expect(screen.queryByText(/1RM|wagi ciała/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
     fireEvent.click(screen.getByRole("button", { name: /Podciąganie/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
     fireEvent.click(await screen.findByRole("button", { name: "Dołożony ciężar" }));
     expect(screen.getByText("Dołożony ciężar w czasie")).toBeTruthy();
   });

@@ -521,6 +521,17 @@ describe("Postępy podopiecznego", () => {
     await press("client-workout-2");
     await press("client-exercise-s");
     expect(screen.getByText("Szac. 1RM")).toBeOnTheScreen();
+    // The choices of the chart wait behind one button.
+    expect(screen.queryByTestId("client-metric-e1rm")).toBeNull();
+    await press("client-chart-filter");
+    await press("client-metric-e1rm");
+    await press("client-range-3M");
+    expect(screen.queryByTestId("stats-order-asc")).toBeNull(); // the list has no switch of its own here
+    await press("client-order-asc");
+    expect(screen.getByTestId("client-order-asc")).toBeSelected();
+    await press("client-chart-done");
+    expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
+    expect(screen.getByText("3 miesiące")).toBeOnTheScreen();
     expect(screen.getAllByTestId("stats-session")).toHaveLength(2);
     expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeOnTheScreen();
     await navigate("GO_BACK");

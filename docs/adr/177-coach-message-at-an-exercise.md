@@ -18,9 +18,9 @@ The owner wants a coach to suggest a heavier weight or more repetitions for one 
 1. **One message per exercise**: a weight, a number of repetitions, own words (up to 500 characters), any of them. A new message takes the place of the last; the coach can take it back.
 2. **It is for the next workout with that exercise**, all its sets. The first finished workout, started after the message came, with a working set of the exercise uses it up. Words go away the same way as a suggestion.
 3. **Clients tell this from the workouts; nothing is written when it is used.** So it works offline, needs no sync operation, and a reopened or deleted workout brings the message back.
-4. **The coach comes before the assistant.** With a suggested weight or repetitions the button is the usual "Spróbuj +2,5 kg" (or "Lżej"), with "Ostatnio 60 kg × 8, 8, 8" above it before the first set, and the assistant says nothing of its own at this exercise, also on Start. It shows with hints off too. Only the words are signed: "Uwaga od trenera". Words alone leave the assistant as it is. What the coach left out comes from the last set.
+4. **The coach comes before the assistant.** With a suggested weight or repetitions the button is the usual "Spróbuj +2,5 kg", also for a lighter set, with "Ostatnio 60 kg × 8, 8, 8" above it before the first set, and the assistant says nothing of its own at this exercise, also on Start. It shows with hints off too. Only the words are signed: "Uwaga od trenera". Words alone leave the assistant as it is. What the coach left out comes from the last set.
 5. It is kept in `users.coachTips` and goes to both clients in the profile. The end of the cooperation removes it.
-6. The coach writes it on the exercise in "Postępy": the button "Dodaj sugestię" near the top opens a short window (weight, repetitions, an optional note), and once sent, what waits stands in place of the button. The admin does not have it.
+6. The coach writes it on the exercise in "Postępy": the button "Dodaj sugestię podopiecznemu" near the top opens a short window (weight, repetitions, an optional note), and once sent, what waits stands in place of the button. The choices of the chart and the order of the workouts are behind one button, "Filtruj", so the screen is not crowded. The admin does not have it.
 
 ## Alternatives considered
 
@@ -54,9 +54,9 @@ Właściciel chce, żeby trener mógł jednorazowo zasugerować większy cięża
 1. **Jedna wiadomość na ćwiczenie**: ciężar, liczba powtórzeń, własne słowa (do 500 znaków), dowolne z nich. Nowa zastępuje poprzednią; trener może ją cofnąć.
 2. **Jest na następny trening z tym ćwiczeniem**, na wszystkie jego serie. Wykorzystuje ją pierwszy zakończony trening, zaczęty po wysłaniu, z serią roboczą tego ćwiczenia. Słowa znikają tak samo jak sugestia.
 3. **Klienty poznają to po treningach; przy wykorzystaniu nic się nie zapisuje.** Dzięki temu działa offline, nie wymaga operacji synchronizacji, a trening otwarty ponownie albo usunięty przywraca wiadomość.
-4. **Trener jest przed asystentem.** Przy sugerowanym ciężarze albo powtórzeniach przycisk to zwykłe „Spróbuj +2,5 kg” (albo „Lżej”), przed pierwszą serią z linią „Ostatnio 60 kg × 8, 8, 8”, a asystent nie dodaje tu nic od siebie, także na Starcie. Widać to też przy wyłączonych podpowiedziach. Podpisane są tylko słowa: „Uwaga od trenera”. Same słowa nie zmieniają asystenta. Czego trener nie podał, jest z ostatniej serii.
+4. **Trener jest przed asystentem.** Przy sugerowanym ciężarze albo powtórzeniach przycisk to zwykłe „Spróbuj +2,5 kg”, także przy lżejszej serii, przed pierwszą serią z linią „Ostatnio 60 kg × 8, 8, 8”, a asystent nie dodaje tu nic od siebie, także na Starcie. Widać to też przy wyłączonych podpowiedziach. Podpisane są tylko słowa: „Uwaga od trenera”. Same słowa nie zmieniają asystenta. Czego trener nie podał, jest z ostatniej serii.
 5. Jest w `users.coachTips` i trafia do obu klientów w profilu. Koniec współpracy ją usuwa.
-6. Trener pisze ją na ekranie ćwiczenia w „Postępach”: przycisk „Dodaj sugestię” u góry otwiera krótkie okno (ciężar, powtórzenia, notatka, jeśli chce), a po wysłaniu w miejscu przycisku stoi to, co czeka. Admin tego nie ma.
+6. Trener pisze ją na ekranie ćwiczenia w „Postępach”: przycisk „Dodaj sugestię podopiecznemu” u góry otwiera krótkie okno (ciężar, powtórzenia, notatka, jeśli chce), a po wysłaniu w miejscu przycisku stoi to, co czeka. Wybory wykresu i kolejność treningów są za jednym przyciskiem „Filtruj”, żeby ekran nie był przeładowany. Admin tego nie ma.
 
 ## Rozważane alternatywy
 

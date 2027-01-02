@@ -27,8 +27,8 @@ afterEach(() => {
 });
 
 const openForm = async () => {
-  await waitFor(() => expect(button("Dodaj sugestię").disabled).toBe(false));
-  fireEvent.click(button("Dodaj sugestię"));
+  await waitFor(() => expect(button("Dodaj sugestię podopiecznemu").disabled).toBe(false));
+  fireEvent.click(button("Dodaj sugestię podopiecznemu"));
 };
 
 it("sends a weight alone, then a note with it, and takes it back", async () => {
@@ -48,7 +48,7 @@ it("sends a weight alone, then a note with it, and takes it back", async () => {
   expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: 62.5, reps: null, note: "Kolana na zewnątrz" });
   fireEvent.click(screen.getByTestId("client-tip-waiting"));
   fireEvent.click(button("Usuń sugestię"));
-  await screen.findByRole("button", { name: "Dodaj sugestię" });
+  await screen.findByRole("button", { name: "Dodaj sugestię podopiecznemu" });
   expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: null, reps: null, note: null });
 });
 
@@ -70,7 +70,7 @@ it("does not open over a message it could not load; the next try does", async ()
   api.tips.mockRejectedValueOnce(new Error("Brak połączenia"));
   show();
   await screen.findByText("Brak połączenia");
-  expect(screen.queryByRole("button", { name: "Dodaj sugestię" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Dodaj sugestię podopiecznemu" })).toBeNull();
   fireEvent.click(button("Spróbuj ponownie"));
   await openForm();
   expect(screen.getByRole("dialog")).toBeTruthy();

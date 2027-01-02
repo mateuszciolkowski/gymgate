@@ -96,7 +96,7 @@ export function ClientTip({ clientId, exercise, workouts }: { clientId: string; 
           <Text style={[styles.change, { color: c.a2 }]}>Zmień</Text>
         </Pressable>
       ) : (
-        <Button testID="client-tip-open" disabled={!tips} onPress={show} style={styles.place}>Dodaj sugestię</Button>
+        <Button testID="client-tip-open" disabled={!tips} onPress={show} style={styles.place}>Dodaj sugestię podopiecznemu</Button>
       )}
       <Modal isOpen={open} onClose={() => setOpen(false)} title="Sugestia" subtitle={name} dirty={dirty} scroll>
         <View style={styles.form}>

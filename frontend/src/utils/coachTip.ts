@@ -49,7 +49,7 @@ export function suggestionText({ weight, reps }: Pick<CoachTip, "weight" | "reps
 }
 
 /**
- * The coach's suggestion at the next set, in the words of the assistant's own (`progressTip`): "Spróbuj +2,5 kg" or "Lżej". What the coach left
+ * The coach's suggestion at the next set, in the words of the assistant's own (`progressTip`): "Spróbuj +2,5 kg", also when it is less than the last time. What the coach left
  * out comes from `last`. There is no button when that is not known, then the line says it, or when "Powtórz" already is the same.
  * `lastSession` only before the first set. Null without a suggested weight or repetitions.
  */
@@ -61,9 +61,8 @@ export function coachSetTip(tip: CoachTip | undefined, last: ReadyValues | null,
   if (weight === undefined || reps === undefined) return { line: `Spróbuj ${suggestionText({ weight: weight === undefined ? null : Number(weight), reps: tip.reps }, unit)}`, second: null };
   const values = { weight, reps };
   if (!last) return { line, second: { label: "Spróbuj", more: null, values } };
-  const more = moreText(values, last, unit);
   const same = Math.abs(Number(weight) - Number(last.weight)) < 0.01 && Number(reps) === Number(last.reps);
-  return { line, second: same ? null : { label: more ? "Spróbuj" : "Lżej", more, values } };
+  return { line, second: same ? null : { label: "Spróbuj", more: moreText(values, last, unit), values } };
 }
 
 const MAX_KG = 9999.99;

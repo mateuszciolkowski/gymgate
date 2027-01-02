@@ -333,7 +333,7 @@
       "expected": {
         "line": null,
         "second": {
-          "label": "Lżej",
+          "label": "Spróbuj",
           "more": null,
           "values": {
             "weight": "50",
@@ -359,7 +359,7 @@
       "expected": {
         "line": null,
         "second": {
-          "label": "Lżej",
+          "label": "Spróbuj",
           "more": null,
           "values": {
             "weight": "60",

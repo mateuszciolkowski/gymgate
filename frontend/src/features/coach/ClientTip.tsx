@@ -96,7 +96,7 @@ export function ClientTip({ clientId, api, exercise, workouts }: Props) {
           <span className="shrink-0 text-[14px] font-bold" style={{ color: "var(--gg-a2)" }}>Zmień</span>
         </button>
       ) : (
-        <Button type="button" fullWidth className="mb-4" disabled={!tips} onClick={show}>Dodaj sugestię</Button>
+        <Button type="button" fullWidth className="mb-4" disabled={!tips} onClick={show}>Dodaj sugestię podopiecznemu</Button>
       )}
       <Modal isOpen={open} onClose={() => setOpen(false)} title="Sugestia" subtitle={name} dirty={dirty}>
         <form
