@@ -31,6 +31,7 @@ export function ClientWeight({ log: stored, onChange }: { log: BodyWeight[]; onC
   const save = () => {
     const kg = parseBodyWeightInput(text);
     if (kg === null) return setError("Podaj wagę od 20 do 400 kg (co 0,1 kg)");
+    if (pending?.id === date) undo(); // or the late delete would take the new weight
     onChange({ date, kg });
     pick(today, "");
   };

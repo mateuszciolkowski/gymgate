@@ -27,6 +27,10 @@ export function WeightScreen() {
   const [editing, setEditing] = useState<{ date: string; kg: number | null } | null>(null);
   // The entry disappears at once and is deleted when "Cofnij" goes away, like a plan (ADR 023).
   const { pending, request, undo } = useUndoableSetDelete((p) => act((ctx) => setBodyWeight(ctx, p.id, null)));
+  /** A weight typed for the day whose delete still waits replaces it: the late delete would take the new one. */
+  const keepDay = (date: string) => {
+    if (pending?.id === date) undo();
+  };
   const log = pending ? all.filter((e) => e.date !== pending.id) : all;
   const today = localDayString(new Date());
   const latest = weightOn(log, today);
@@ -41,7 +45,14 @@ export function WeightScreen() {
     <View style={styles.flex}>
       <ScreenContainer>
         <ScreenHeader title="Waga" onBack={() => router.back()} />
-        {log.length === 0 ? <FirstWeight onSave={(kg) => act((ctx) => setBodyWeight(ctx, today, kg))} /> : null}
+        {log.length === 0 ? (
+          <FirstWeight
+            onSave={(kg) => {
+              keepDay(today);
+              act((ctx) => setBodyWeight(ctx, today, kg));
+            }}
+          />
+        ) : null}
         {latest && latest.gapDays > STALE_DAYS ? (
           <View testID="weight-note" style={[styles.note, { backgroundColor: c.surface, borderColor: c.borderMed }]}>
             <Text style={[styles.noteText, { color: c.textSub }]}>
@@ -70,7 +81,7 @@ export function WeightScreen() {
         ) : null}
       </ScreenContainer>
       {pending ? <UndoToast message="Usunięto wpis wagi" onUndo={undo} bottom={clearance + 8} /> : null}
-      {editing ? <BodyWeightDialog date={editing.date} initialKg={editing.kg} onClose={() => setEditing(null)} /> : null}
+      {editing ? <BodyWeightDialog date={editing.date} initialKg={editing.kg} onSaving={() => keepDay(editing.date)} onClose={() => setEditing(null)} /> : null}
     </View>
   );
 }

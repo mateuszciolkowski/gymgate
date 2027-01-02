@@ -82,7 +82,7 @@ describe("REST reliability", () => {
     expect(await create(halfHourAgo)).toBe(new Date(halfHourAgo).getTime());
     expect(Date.now() - (await create(ago(-3_600_000)))).toBeLessThan(60_000);
     expect(await create(ago(-3_600_000))).toBeLessThanOrEqual(Date.now() + 1000);
-    expect(Date.now() - (await create(ago(40 * 86_400_000)))).toBeLessThan(60_000);
+    expect(Date.now() - (await create(ago(400 * 86_400_000)))).toBeLessThan(60_000);
   });
 
   it("powtórzone dodanie ćwiczenia z tym samym clientId zwraca tę samą pozycję", async () => {

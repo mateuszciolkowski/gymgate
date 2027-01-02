@@ -22,8 +22,12 @@ export interface ActivityProps {
   logged: string | null;
   /** Label of the "add the proposed set" button, e.g. "62.5 kg × 8"; null hides it. */
   proposal: string | null;
+  /** What a tap on that button means: the exercise, the set it shows and the number of sets it was offered after. */
+  proposalTarget: string | null;
   /** Label of the "next plan exercise" button (exercise name, shortened); null hides it. */
   next: string | null;
+  /** The exercise that button adds. */
+  nextTarget: string | null;
   accent: string;
   /** Already abandoned when sent (app relaunched after 2 h): the system shows no activity that is stale at start, so the layout is told explicitly. */
   abandoned: boolean;
@@ -49,6 +53,19 @@ export interface SetProposal {
   itemId: string;
   weight: string;
   repetitions: number;
+  /** Sets of the exercise when it was offered: a second tap on the same button, or one on an old card, adds nothing. */
+  after: number;
+}
+
+export const setTarget = (p: SetProposal) => ["add-set", p.itemId, p.weight, p.repetitions, p.after].join("|");
+export const nextTarget = (exerciseId: string) => `next-exercise|${exerciseId}`;
+
+/** What the tapped button said, whatever the app has worked out since. */
+export function readTarget(target: string): { set: SetProposal } | { nextExerciseId: string } | null {
+  const [kind, id, weight, repetitions, after] = target.split("|");
+  if (kind === "next-exercise" && id) return { nextExerciseId: id };
+  if (kind === "add-set" && id && weight && Number(repetitions) >= 1) return { set: { itemId: id, weight, repetitions: Number(repetitions), after: Number(after) } };
+  return null;
 }
 
 /** The set the app would pre-fill for the current exercise ("+ Dodaj serię" defaults, `draftDefaults`). */
@@ -62,15 +79,19 @@ export function proposedSet(
   // A timed set (#591) is counted in the app: one tap here would save repetitions that never happened.
   if (!item || item.exercise.timed) return null;
   const sets = repSets(item.sets).sort((a, b) => a.setNumber - b.setNumber);
-  const d = draftDefaults({ sets, previousSets: previousSets(item.exerciseId), stats: stats(item.exerciseId) });
+  const known = { sets, previousSets: previousSets(item.exerciseId), stats: stats(item.exerciseId) };
+  // The first time ever there is nothing to repeat: "0 kg × 1" would save a set that never happened.
+  if (!sets.length && !known.previousSets?.some((p) => p.setNumber === 1) && !known.stats) return null;
+  const d = draftDefaults(known);
   const repetitions = Number.parseInt(d.reps, 10);
-  return repetitions >= 1 ? { itemId: item.id, weight: d.weight, repetitions } : null;
+  return repetitions >= 1 ? { itemId: item.id, weight: d.weight, repetitions, after: item.sets.length } : null;
 }
 
 export interface Guide {
   proposal?: SetProposal | null;
   /** Name of the next plan exercise. */
   nextName?: string | null;
+  nextExerciseId?: string | null;
   plan?: { done: number; total: number } | null;
   /** kg or lb on the machine of the current exercise (ADR 085). */
   unit?: WeightUnit;
@@ -98,6 +119,8 @@ export function workoutToActivity(
     exercise: item?.exercise.name ?? null,
     logged: last ? `${last.warmUp ? "Rozgrzewka" : `Seria ${workSets(item!.sets).length}`}: ${isTimedSet(last) ? timeText(timeResult(last), guide.unit) : `${weightText(last.weight, guide.unit ?? "kg")} × ${last.repetitions}`}` : null,
     proposal: guide.proposal ? `${weightText(guide.proposal.weight, guide.unit ?? "kg")} × ${guide.proposal.repetitions}` : null,
+    proposalTarget: guide.proposal ? setTarget(guide.proposal) : null,
+    nextTarget: guide.nextExerciseId ? nextTarget(guide.nextExerciseId) : null,
     next: guide.nextName ? short(guide.nextName, 14) : null,
     accent,
   };

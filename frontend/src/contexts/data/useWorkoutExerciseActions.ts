@@ -283,6 +283,8 @@ export function useWorkoutExerciseActions(store: DataStore) {
     async (workoutId: string, itemId: string, data: { notes?: string | null } | ItemMachine | { supersetGroup: string | null }) => {
       const realWorkoutId = getRealId(workoutId);
       const originalWorkout = workoutsRef.current.find((w) => w.id === workoutId);
+      // A note saved while its card goes away with a deleted workout has nowhere to go.
+      if (!originalWorkout && !workoutsRef.current.some((w) => w.id === realWorkoutId)) return;
       const originalItem = originalWorkout?.items.find((i) => i.id === itemId);
 
       const updatedWorkout = applyWorkoutUpdate(workoutId, (w) => ({

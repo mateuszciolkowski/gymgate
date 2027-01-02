@@ -131,6 +131,24 @@ describe("account flows", () => {
       expect(sentMails.some((m) => m.to === user.email)).toBe(true);
     });
 
+    it("nowe hasło (reset i zmiana) anuluje czekającą zmianę adresu; stary adres dowiaduje się o prośbie od razu", async () => {
+      const ask = (t: string, password: string) => post("/api/auth/change-email", { password, newEmail: "obcy@test.local" }, t);
+      expect((await ask(token, TEST_PASSWORD)).status).toBe(200);
+      const first = await mailedToken("obcy@test.local");
+      expect(sentMails.filter((m) => m.to === user.email).map((m) => m.subject)).toEqual(["GymGate: prośba o zmianę adresu e-mail"]);
+
+      await post("/api/auth/forgot-password", { email: user.email });
+      expect((await post("/api/auth/reset-password", { token: await mailedToken(user.email), password: NEW_PASSWORD })).status).toBe(200);
+      expect((await post("/api/auth/confirm-email", { token: first })).status).toBe(400);
+
+      const fresh = (await login(user.email, NEW_PASSWORD)).body.data.token;
+      expect((await ask(fresh, NEW_PASSWORD)).status).toBe(200);
+      const second = await mailedToken("obcy@test.local");
+      expect((await post("/api/auth/change-password", { currentPassword: NEW_PASSWORD, newPassword: TEST_PASSWORD }, fresh)).status).toBe(200);
+      expect((await post("/api/auth/confirm-email", { token: second })).status).toBe(400);
+      expect((await prisma.user.findUniqueOrThrow({ where: { id: user.id } })).email).toBe(user.email);
+    });
+
     it("złe hasło 403, zajęty adres 409, własny adres 400", async () => {
       const other = await createTestUser();
       const call = (body: object) => post("/api/auth/change-email", body, token);

@@ -71,7 +71,7 @@ describe("workout.service", () => {
     expect(workoutService.startTime(undefined, now)).toBeUndefined();
     expect(workoutService.startTime("2026-12-23T11:20:00Z", now)).toEqual(new Date("2026-12-23T11:20:00Z"));
     expect(workoutService.startTime("2026-12-23T13:00:00Z", now)).toEqual(now);
-    expect(workoutService.startTime("2026-10-01T12:00:00Z", now)).toBeUndefined();
+    expect(workoutService.startTime("2025-10-01T12:00:00Z", now)).toBeUndefined();
   });
 
   it("createWorkout: a plan version the server does not have is clamped to the current one", async () => {

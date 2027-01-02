@@ -29,6 +29,7 @@ import { Enter } from "@/ui/motion";
 import { useStill } from "@/ui/still";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
+import { useOpenNote } from "./openNotes";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
 import { choiceName, asksSame, newMachineLine, setupUnitKey, statsForDefaults, type ItemMachineView } from "@/domain/machineSetups";
@@ -321,7 +322,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
     setDraft(null);
   }
 
+  const noteClosed = useOpenNote(editingNotes, notesValue, item.notes ?? "", (notes) => onUpdateNotes(item.id, notes));
   const saveNotes = () => {
+    noteClosed();
     const notes = notesValue.trim();
     setNotesValue(notes);
     setEditingNotes(false);
@@ -519,6 +522,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
             onChangeValue={setNotesValue}
             onToggle={toggleNotes}
             onCancel={() => {
+              noteClosed();
               Keyboard.dismiss();
               setNotesValue(item.notes ?? "");
               setEditingNotes(false);

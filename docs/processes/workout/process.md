@@ -168,7 +168,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   (201, the request body is ignored, a `workoutPlanId` too). Only then it creates a new
   `DRAFT` and makes it the one in progress.
 - `startedAt` (optional) of `POST /api/workouts` is the real start of a workout begun offline and is stored as `createdAt`,
-  so the timer keeps counting after the sync; a future time becomes now, one older than 30 days is ignored.
+  so the timer keeps counting after the sync; a future time becomes now, one older than a year is ignored.
 - `workoutPlanId` must name a plan the user can see: own, built-in or public; else
   `404 Nie znaleziono planu`.
   The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
@@ -444,7 +444,7 @@ brakujący 404.
   (201, treść żądania jest pomijana, także `workoutPlanId`). Dopiero wtedy tworzy nowy `DRAFT`
   i czyni go trwającym.
 - `startedAt` (opcjonalne) w `POST /api/workouts` to prawdziwy start treningu zaczętego offline i zapisuje się jako
-  `createdAt`, więc licznik po synchronizacji liczy dalej; przyszły czas staje się bieżącym, starszy niż 30 dni jest pomijany.
+  `createdAt`, więc licznik po synchronizacji liczy dalej; przyszły czas staje się bieżącym, starszy niż rok jest pomijany.
 - `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
   publiczny; inaczej `404 Nie znaleziono planu`.
   Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający

@@ -2,6 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react-native";
 import { getProfile, saveProfile, setBodyWeight } from "@/db/repositories";
 import { outbox } from "@/db/schema";
 import { outboxOps, setupWorld } from "@/db/testing";
+import { localDayString } from "@/domain/workoutDates";
 import type { Ctx, Db } from "@/db/types";
 import { applyPull } from "@/sync/apply";
 import { operationSchema } from "@/sync/wireFixture";
@@ -97,5 +98,26 @@ describe("body weight", () => {
     await act(() => jest.advanceTimersByTime(5000));
     expect(log()).toEqual([{ date: "2026-10-01", kg: 82 }]);
     expect(weightOps().at(-1)).toMatchObject({ date: "2026-11-01", kg: null });
+  });
+
+  it("a weight typed for a day whose delete still waits for 'Cofnij' stays", async () => {
+    const day = localDayString(new Date());
+    setBodyWeight(mockWorld.ctx!, day, 82);
+    const only = await renderThemed(<WeightScreen />);
+    await fireEvent.press(screen.getByTestId(`weight-delete-${day}`));
+    await fireEvent.changeText(screen.getByTestId("first-weight-input"), "80");
+    await fireEvent.press(screen.getByTestId("first-weight-save"));
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(log()).toEqual([{ date: day, kg: 80 }]);
+    await only.unmount();
+
+    setBodyWeight(mockWorld.ctx!, "2026-01-01", 85);
+    await renderThemed(<WeightScreen />);
+    await fireEvent.press(screen.getByTestId(`weight-delete-${day}`));
+    await fireEvent.press(screen.getAllByTestId("weight-add")[0]!);
+    await fireEvent.changeText(screen.getByTestId("body-weight-input"), "79");
+    await fireEvent.press(screen.getByTestId("body-weight-save"));
+    await act(() => jest.advanceTimersByTime(5000));
+    expect(log()).toEqual([{ date: "2026-01-01", kg: 85 }, { date: day, kg: 79 }]);
   });
 });

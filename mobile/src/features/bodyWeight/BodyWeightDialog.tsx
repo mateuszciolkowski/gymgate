@@ -8,7 +8,7 @@ import { fonts, useTheme } from "@/theme";
 import { Button, FormField, Modal, TextField, useFormDirty } from "@/ui";
 
 /** "Waga ciała": sets the body weight of one day (#304, ADR 038); saved locally and sent by sync. */
-export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; initialKg: number | null; onClose: () => void }) {
+export function BodyWeightDialog({ date, initialKg, onClose, onSaving }: { date: string; initialKg: number | null; onClose: () => void; /** Just before the write. */ onSaving?: () => void }) {
   const { theme } = useTheme();
   const c = theme.colors;
   const act = useAction();
@@ -23,6 +23,7 @@ export function BodyWeightDialog({ date, initialKg, onClose }: { date: string; i
       setError("Podaj wagę od 20 do 400 kg (co 0,1 kg)");
       return;
     }
+    onSaving?.();
     act((ctx) => setBodyWeight(ctx, date, kg));
     onClose();
   };

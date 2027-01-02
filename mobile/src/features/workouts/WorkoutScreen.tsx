@@ -18,6 +18,7 @@ import {
   deleteWorkout,
   skipPlanExercise,
   swapItem,
+  itemExists,
   updateItemNotes,
   updateSet,
   updateWorkout,
@@ -377,7 +378,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           }}
           onDeleteItem={(itemId) => requestDelete({ id: itemId, item: true })}
           skips={(item) => skipWith(item) !== null}
-          onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => updateItemNotes(ctx, itemId, notes)))}
+          onUpdateNotes={(itemId, notes) => guardWrite(() => act((ctx) => void (itemExists(ctx.db, itemId) && updateItemNotes(ctx, itemId, notes))))}
           planRemaining={plan && !isCompleted ? { count: planRemainingCount, nextName: nextName ?? undefined } : undefined}
           onAddNext={addNextFromPlan}
           onAddAll={addAllFromPlan}

@@ -3,6 +3,7 @@ import { WorkoutNotFoundError } from "@/contexts/data";
 import type { Workout, WorkoutPlan } from "@/types";
 import { showToast } from "@/utils/toast";
 import { computeWorkoutSummary, planResult, summaryRecords, type RecordPlace, type WorkoutSummary } from "@/utils/workoutSummary";
+import { saveOpenNotes } from "./openNotes";
 import { prepareCompletion, withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 
 interface Params {
@@ -48,6 +49,7 @@ export function useWorkoutCompletion({
       const finished = computeWorkoutSummary(items, elapsed);
       finished.comparisons = workout ? summaryRecords(finished.exercises, { ...workout, items }, workouts, place) : {};
       finished.plan = planResult(plan, items);
+      await saveOpenNotes(); // before the completion: it copies the notes to the next workout
       await completeWorkout(elapsed);
       setSummary(finished); // "Gotowe" then goes back, where completion used to go
     } catch (error) {

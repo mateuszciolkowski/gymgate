@@ -8,6 +8,7 @@ vi.mock("@/contexts/AuthContext", () => ({
   useAuth: () => ({ user: { bodyWeights: auth.bodyWeights }, saveBodyWeight: auth.save }),
 }));
 
+const TODAY = "2026-12-18";
 const dialog = () => within(screen.getByRole("dialog"));
 
 beforeEach(() => {
@@ -65,5 +66,17 @@ describe("BodyWeightScreen", () => {
     fireEvent.click(screen.getByLabelText("Usuń wpis 17.12.2026"));
     act(() => vi.advanceTimersByTime(5000));
     expect(auth.save).toHaveBeenCalledWith({ date: "2026-12-17", kg: null });
+  });
+
+  it("a weight typed for a day whose delete still waits for Cofnij is not deleted", () => {
+    auth.bodyWeights = [{ date: "2026-12-17", kg: 80 }, { date: TODAY, kg: 81 }];
+    auth.save.mockClear();
+    render(<BodyWeightScreen onBack={vi.fn()} />);
+    fireEvent.click(screen.getByLabelText(`Usuń wpis ${TODAY.split("-").reverse().join(".")}`));
+    fireEvent.click(screen.getByText("Dodaj dzisiejszą wagę"));
+    fireEvent.change(dialog().getByLabelText("Waga w kg"), { target: { value: "79" } });
+    fireEvent.click(dialog().getByText("Zapisz"));
+    act(() => vi.advanceTimersByTime(5000));
+    expect(auth.save.mock.calls).toEqual([[{ date: TODAY, kg: 79 }]]);
   });
 });

@@ -72,6 +72,10 @@ export function retryIssue(ctx: Ctx, issueId: number, patch: Record<string, unkn
   });
 }
 
+/** Refused changes that exist only on this phone; the ones of a record deleted elsewhere have nothing left to send. */
+export const unsentIssueCount = (db: Db): number =>
+  groupIssues(listOpenIssues(db)).reduce((n, g) => n + (g.kind === "single" ? g.issues.length : 0), 0);
+
 export interface IssueGroup {
   /** `parentDeleted`: the record was deleted elsewhere (not_found, nothing on the server); several ops collapse into one notice. */
   kind: "parentDeleted" | "single";
@@ -94,14 +98,31 @@ const DELETED_TEXT: Record<IssueGroup["subject"], string> = {
   profile: "Nie znaleziono konta na serwerze",
 };
 
-/** PLAN 5.5: rejected ops of a record deleted elsewhere become one message, e.g. "...; 3 niewysłane zmiany pominięto". */
+const isCreate = (type: string) => /\.(create|add)$/.test(type);
+
+/** PLAN 5.5: rejected ops of a record deleted elsewhere become one message, e.g. "...; 3 niewysłane zmiany pominięto".
+ * The exercises and sets of a workout the server refused were refused with it: they belong to that one issue (retried
+ * together, in order), nothing was deleted anywhere.
+ */
 export function groupIssues(issues: SyncIssue[]): IssueGroup[] {
   const groups: IssueGroup[] = [];
   const deleted = new Map<IssueGroup["subject"], SyncIssue[]>();
+  /** Ids of the records refused when they were created, each with the group that carries them. */
+  const refused = new Map<string, IssueGroup>();
   for (const issue of issues) {
     const subject = subjectOf(issue);
+    const parent = issue.code === "not_found" ? Object.values(JSON.parse(issue.payload) as Record<string, unknown>).flatMap((v) => (typeof v === "string" ? (refused.get(v) ?? []) : []))[0] : undefined;
+    if (parent) {
+      parent.issues.push(issue);
+      if (isCreate(issue.type)) refused.set(issue.entityId, parent);
+      continue;
+    }
     if (issue.code === "not_found" && issue.current === null) deleted.set(subject, [...(deleted.get(subject) ?? []), issue]);
-    else groups.push({ kind: "single", subject, issues: [issue], message: polishServerMessage(issue.error) });
+    else {
+      const group: IssueGroup = { kind: "single", subject, issues: [issue], message: polishServerMessage(issue.error) };
+      groups.push(group);
+      if (isCreate(issue.type)) refused.set(issue.entityId, group);
+    }
   }
   for (const [subject, list] of deleted) {
     const n = list.length;

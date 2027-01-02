@@ -3,6 +3,7 @@ import { createApiClient, type RequestOptions } from "../api/client";
 import { HttpError, ReauthRequiredError } from "../api/errors";
 import { getProfile, saveProfile } from "../db/repositories/profile";
 import type { Db } from "../db/types";
+import { unsentIssueCount } from "../sync/issues";
 import { pendingCount } from "../sync/outbox";
 import { flushFeedback as flushQueuedFeedback, isFeedbackRateLimited, queueFeedback, queuedFeedbackCount, shouldQueueFeedback, type FeedbackPayload } from "./feedbackQueue";
 
@@ -77,8 +78,8 @@ export function createSession(opts: SessionOptions) {
     listeners.forEach((l) => l());
   };
   const client = createApiClient({ baseUrl: opts.baseUrl, fetchImpl: opts.fetchImpl, tokenProvider: { getToken: () => accessToken } });
-  /** Unsent outbox changes plus queued feedback reports: both are lost when the account's database is deleted. */
-  const unsent = (d: Db) => pendingCount(d) + queuedFeedbackCount(d);
+  /** Unsent and refused changes plus queued feedback reports: all are lost when the account's database is deleted. */
+  const unsent = (d: Db) => pendingCount(d) + unsentIssueCount(d) + queuedFeedbackCount(d);
   const pendingOf = (id: string) => unsent(db && userId === id ? db : opts.openDb(id));
 
   function flushFeedback(): Promise<number> {

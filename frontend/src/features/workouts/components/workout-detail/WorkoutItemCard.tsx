@@ -21,6 +21,7 @@ import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitK
 import { saveWeightUnit, useWeightUnit } from "@/utils/weightUnitStore";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { ExerciseNotes } from "./ExerciseNotes";
+import { useOpenNote } from "./openNotes";
 import { useSetMotion } from "./useSetMotion";
 import { ExerciseHistoryModal } from "./ExerciseHistoryModal";
 import { ExerciseSwapModal } from "./ExerciseSwapModal";
@@ -301,7 +302,9 @@ export const WorkoutItemCard = memo(
       if (!isExpanded) setDraftSet(null);
     }, [isExpanded]);
 
+    const noteClosed = useOpenNote(isEditingNotes, editNotesValue, item.notes ?? "", (notes) => onUpdateExerciseNotes(item.id, notes));
     const handleSaveExerciseNotes = async () => {
+      noteClosed();
       const notes = editNotesValue.trim();
       setDisplayedNotes(notes);
       setIsEditingNotes(false);
@@ -467,7 +470,7 @@ export const WorkoutItemCard = memo(
               value={editNotesValue}
               onChangeValue={setEditNotesValue}
               onStartEdit={() => setIsEditingNotes(true)}
-              onCancel={() => { setEditNotesValue(item.notes ?? ""); setIsEditingNotes(false); }}
+              onCancel={() => { noteClosed(); setEditNotesValue(item.notes ?? ""); setIsEditingNotes(false); }}
               onSave={handleSaveExerciseNotes}
             />
           </div>

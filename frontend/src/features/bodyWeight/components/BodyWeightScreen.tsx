@@ -17,6 +17,11 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
   const [editing, setEditing] = useState<string | null>(null);
   // The entry disappears at once and is deleted when "Cofnij" goes away (#201, ADR 023).
   const { pending, request, undo } = useUndoableSetDelete((date) => save({ date, kg: null }));
+  /** A weight typed for the day whose delete still waits replaces it: the late delete would take the new one. */
+  const saveDay = (date: string, kg: number) => {
+    if (pending?.itemId === date) undo();
+    save({ date, kg });
+  };
   const log = stored.filter((e) => e.date !== pending?.itemId);
   const latest = weightOn(log, today);
   const editingKg = editing === null ? null : (log.find((e) => e.date === editing)?.kg ?? latest?.kg ?? null);
@@ -30,7 +35,7 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
     <div className="px-5 pt-6 pb-28 screen-enter max-w-2xl mx-auto">
       <ScreenHeader title="Waga" onBack={onBack} />
       {log.length === 0 ? (
-        <FirstWeight onSave={(kg) => save({ date: today, kg })} />
+        <FirstWeight onSave={(kg) => saveDay(today, kg)} />
       ) : (
         <div className="flex flex-col gap-4">
           {latest?.stale && (
@@ -81,7 +86,7 @@ export function BodyWeightScreen({ onBack }: { onBack: () => void }) {
           onClose={() => setEditing(null)}
           onSave={(kg) => {
             setEditing(null);
-            save({ date: editing, kg });
+            saveDay(editing, kg);
           }}
         />
       )}

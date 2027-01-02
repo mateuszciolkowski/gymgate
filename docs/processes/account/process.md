@@ -77,9 +77,10 @@ sessions that start and end.
    device is signed out, this one stays. Forgotten, you ask for a link by e-mail (in either
    client); the link opens a page of the PWA, valid 60 minutes and only once, where you set a
    new password; then every session everywhere is signed out.
+   A new password also cancels a change of address that still waits for its link.
 7. **E-mail address.** You give your password and the new address; the system mails a link to
    the new address, valid 24 hours. The address changes only when the link is opened (a PWA
-   page); the old address is told.
+   page); the old address is told when it is asked for and when it happens.
 8. **Profile.** First name, last name and phone can be changed in either client, and so
    can the default gym (Ustawienia → Siłownia i jednostki), which every new workout gets, and the weekly goal
    with its history (ADR 022). Body weight is an optional log, one entry a day, behind the "Zapisywanie wagi" switch (ADR 053; off unless
@@ -236,7 +237,7 @@ is `400` with `error` "Nieprawidłowe dane" and the field messages in `details`.
 
 - **Mail** (`common/mailer.ts`), sent in the background so a mail failure never changes the
   answer: welcome (sign up in either client), reset link, password changed (change and reset),
-  confirmation link to the new address, e-mail changed (to the old address), account deleted.
+  confirmation link to the new address with a notice to the old one, e-mail changed (to the old address), account deleted.
   Without `RESEND_API_KEY` (the e2e stack) a mail is written to the api log.
 - **Sync log:** every update of a `users` row (profile, confirmed e-mail, password) is logged by
   the trigger `gg_sync_users`; the app receives the profile through `GET /api/sync/pull`
@@ -308,10 +309,10 @@ tylko sesje, które się zaczynają i kończą.
 6. **Hasło.** Zalogowany zmieniasz je, podając obecne i nowe: każde inne urządzenie zostaje
    wylogowane, to zostaje. Zapomniane: prosisz o link mailem (w dowolnym kliencie); link otwiera
    stronę PWA, ważny 60 minut i tylko raz, na której ustawiasz nowe hasło; wtedy każda sesja
-   wszędzie zostaje wylogowana.
+   wszędzie zostaje wylogowana. Nowe hasło anuluje też zmianę adresu, która czeka na swój link.
 7. **Adres e-mail.** Podajesz hasło i nowy adres; system wysyła link na nowy adres, ważny 24
    godziny. Adres zmienia się dopiero po otwarciu linku (strona PWA); stary adres dostaje
-   powiadomienie.
+   powiadomienie przy prośbie i po zmianie.
 8. **Profil.** Imię, nazwisko i telefon zmienisz w dowolnym kliencie, tak samo
    siłownię domyślną (Ustawienia → Siłownia i jednostki), którą dostaje każdy nowy trening, i cel tygodniowy
    z historią (ADR 022). Waga ciała to opcjonalny dziennik, jeden wpis na dzień, za przełącznikiem „Zapisywanie wagi” (ADR 053; wyłączony, chyba że
@@ -465,7 +466,7 @@ schematem daje `400` z `error` „Nieprawidłowe dane” i komunikatami pól w `
 
 - **Maile** (`common/mailer.ts`), wysyłane w tle, więc awaria maila nigdy nie zmienia
   odpowiedzi: powitanie (rejestracja w dowolnym kliencie), link do resetu, hasło zmienione
-  (zmiana i reset), link potwierdzający na nowy adres, e-mail zmieniony (na stary adres), konto
+  (zmiana i reset), link potwierdzający na nowy adres z powiadomieniem na stary, e-mail zmieniony (na stary adres), konto
   usunięte. Bez `RESEND_API_KEY` (stack e2e) mail trafia do logu api.
 - **Log synchronizacji:** każdą zmianę wiersza `users` (profil, potwierdzony e-mail, hasło)
   zapisuje wyzwalacz `gg_sync_users`; aplikacja dostaje profil przez `GET /api/sync/pull`

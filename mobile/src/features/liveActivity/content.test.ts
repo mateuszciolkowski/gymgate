@@ -1,6 +1,6 @@
 import type { Workout } from "@/domain/types";
 import { STALE_WORKOUT_MS } from "@/domain/workoutTimer";
-import { proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
+import { proposedSet, readTarget, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
 const at = (m: number) => new Date(Date.UTC(2026, 0, 1, 10, m)).toISOString();
 const set = (n: number, weight: string, reps: number, m: number) => ({ id: `s${n}`, itemId: "i", setNumber: n, weight, repetitions: reps, createdAt: at(m), updatedAt: at(m) });
@@ -15,12 +15,12 @@ describe("proposedSet", () => {
   const none = () => undefined;
   it("follows the app's draft defaults: last set, else previous session's set 1, else stats, else nothing valid", () => {
     const withSets = workout({ items: [item("a", "Przysiad", 0, 1, [set(1, "100", 5, 2), set(2, "105", 3, 3)])] });
-    expect(proposedSet(withSets, none, none)).toEqual({ itemId: "a", weight: "105", repetitions: 3 });
+    expect(proposedSet(withSets, none, none)).toEqual({ itemId: "a", weight: "105", repetitions: 3, after: 2 });
     const empty = workout({ items: [item("a", "Przysiad", 0, 1)] });
     const prev = [{ setNumber: 1, weight: "90", repetitions: 6 }] as never;
-    expect(proposedSet(empty, () => prev, none)).toEqual({ itemId: "a", weight: "90", repetitions: 6 });
-    expect(proposedSet(empty, none, () => ({ lastWeight: "80", lastReps: 8 }))).toEqual({ itemId: "a", weight: "80", repetitions: 8 });
-    expect(proposedSet(empty, none, none)).toEqual({ itemId: "a", weight: "0", repetitions: 1 });
+    expect(proposedSet(empty, () => prev, none)).toEqual({ itemId: "a", weight: "90", repetitions: 6, after: 0 });
+    expect(proposedSet(empty, none, () => ({ lastWeight: "80", lastReps: 8 }))).toEqual({ itemId: "a", weight: "80", repetitions: 8, after: 0 });
+    expect(proposedSet(empty, none, none)).toBeNull(); // the first time ever: no "0 kg × 1"
     expect(proposedSet(workout(), none, none)).toBeNull();
     expect(proposedSet(workout({ status: "COMPLETED" }), none, none)).toBeNull();
   });
@@ -30,11 +30,16 @@ describe("workoutToActivity", () => {
   it("builds button labels, totals and plan progress (short, one line)", () => {
     const w = workout({ items: [item("a", "Przysiad", 0, 1, [set(1, "100", 5, 2)]), item("b", "Wyciskanie", 1, 3, [set(1, "60", 8, 4), set(2, "62.5", 6, 9)])] });
     const p = workoutToActivity(w, 0, "#fff", Date.now(), {
-      proposal: { itemId: "b", weight: "62.5", repetitions: 6 },
+      proposal: { itemId: "b", weight: "62.5", repetitions: 6, after: 2 },
+      nextExerciseId: "c",
       nextName: "Rozpiętki na ławce skośnej",
       plan: { done: 2, total: 5 },
     })!;
     expect(p).toMatchObject({ plan: "Plan 2/5", setLabel: "seria 3", proposal: "62,5 kg × 6", logged: "Seria 2: 62,5 kg × 6" });
+    // The button carries the set its label shows.
+    expect(readTarget(p.proposalTarget!)).toEqual({ set: { itemId: "b", weight: "62.5", repetitions: 6, after: 2 } });
+    expect(readTarget(p.nextTarget!)).toEqual({ nextExerciseId: "c" });
+    expect(readTarget("add-set")).toBeNull();
     expect(p.next!.startsWith("Rozpiętki")).toBe(true);
     expect(p.next!.length).toBeLessThanOrEqual(14);
     expect(workoutToActivity(workout(), 0, "#fff")).toMatchObject({ next: null, proposal: null, plan: null, setLabel: null });
@@ -81,7 +86,7 @@ describe("workoutToActivity", () => {
 });
 
 describe("reconcile", () => {
-  const props = (over: Partial<ActivityProps> = {}): ActivityProps => ({ workoutId: "w", name: "Push", startedAt: 1, lastActivityAt: 1, abandoned: false, exercise: null, plan: null, setLabel: null, logged: null, proposal: null, next: null, accent: "#fff", ...over });
+  const props = (over: Partial<ActivityProps> = {}): ActivityProps => ({ workoutId: "w", name: "Push", startedAt: 1, lastActivityAt: 1, abandoned: false, exercise: null, plan: null, setLabel: null, logged: null, proposal: null, proposalTarget: null, next: null, nextTarget: null, accent: "#fff", ...over });
   const fake = (exists = false) => {
     const calls: string[] = [];
     const api: ActivityApi = {
