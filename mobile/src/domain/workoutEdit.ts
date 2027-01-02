@@ -21,4 +21,4 @@ export function initialTimes(createdAt: string | undefined, durationSeconds: num
 }
 
 /** Moving the workout to another day keeps the stored instant when the day is unchanged (shared fixture `workoutDates.json`). */
-export { movedWorkoutDate } from "./workoutDates";
+export { movedWorkoutDate, startOn } from "./workoutDates";

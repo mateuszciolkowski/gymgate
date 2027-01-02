@@ -1413,6 +1413,19 @@ describe("DataContext shows the server's own rejection reason (#191)", () => {
     await expect(result.current.updateExercise("e1", { name: "y" })).rejects.toThrow("Nie udało się zapisać ćwiczenia");
   });
 
+  it("a corrected start is sent as startedAt and kept as the workout's start", async () => {
+    mockedFetch.mockImplementation((url: unknown, opts: unknown) => {
+      if ((opts as RequestInit | undefined)?.method === "PATCH") return Promise.reject(new TypeError("Failed to fetch"));
+      const list = String(url).includes("/api/workouts") && !String(url).includes("stats") && !String(url).includes("active");
+      return Promise.resolve(makeRes(200, { data: list ? [{ id: "w1", userId: "u1", workoutDate: "2026-01-01T10:00:00.000Z", status: "COMPLETED", items: [], createdAt: "2026-01-01T10:00:00.000Z", updatedAt: "2026-01-01T10:00:00.000Z" }] : [] }));
+    });
+    const { result } = await renderData();
+    await act(() => result.current.updateWorkout("w1", { startedAt: "2026-01-01T09:30:00.000Z" }));
+    expect(result.current.getWorkout("w1")).toMatchObject({ createdAt: "2026-01-01T09:30:00.000Z" });
+    expect(result.current.getWorkout("w1")).not.toHaveProperty("startedAt");
+    expect((await queued())[0]?.data).toEqual({ startedAt: "2026-01-01T09:30:00.000Z" });
+  });
+
   it("updateWorkout throws the first validation detail", async () => {
     reject("PATCH", "/api/workouts/w1", "Nieprawidłowa nazwa treningu");
     const { result } = await renderData();

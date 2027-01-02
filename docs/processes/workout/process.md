@@ -165,10 +165,15 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 
 - `POST /api/workouts` locks the user row. With a `clientId` already used, it returns that
   workout. Otherwise, when `activeWorkoutId` points to a `DRAFT`, it returns that workout
-  (201, the request body is ignored, a `workoutPlanId` too). Only then it creates a new
-  `DRAFT` and makes it the one in progress.
+  (201, the request body is ignored, a `workoutPlanId` too), unless the sent one began offline:
+  it arrives over a minute after its `startedAt`, and that start is over a minute away from the
+  running one's. Then it is a workout of its own, and the later start is the one in progress.
+  In every other case it creates a new `DRAFT` and makes it the one in progress.
 - `startedAt` (optional) of `POST /api/workouts` is the real start of a workout begun offline and is stored as `createdAt`,
   so the timer keeps counting after the sync; a future time becomes now, one older than a year is ignored.
+- `startedAt` of `PATCH` / `workout.update` corrects the start of a finished workout (`createdAt`), never to the future.
+- A change that waited in the PWA's queue says how long (`changeAgeMs`). When the record was changed over two minutes
+  after it was made, the newer version stays (200). Finishing always finishes the workout (ADR 181).
 - `workoutPlanId` must name a plan the user can see: own, built-in or public; else
   `404 Nie znaleziono planu`.
   The id of a built-in `<series> - vN` plan merged into one plan by #338 (a workout queued
@@ -181,8 +186,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 - `GET /api/workouts/active` clears a pointer to a missing or `COMPLETED` workout and answers
   `activeWorkoutId: null`.
 - `workout.create` always creates the workout (its `id` comes from the phone). It becomes the
-  one in progress unless the current one is a `DRAFT` started later. A start older than 30
-  days is rejected (`stale_start`); the mechanics of pushing belong to the
+  one in progress unless the current one is a `DRAFT` started later. A start older than a
+  year is rejected (`stale_start`); the mechanics of pushing belong to the
   [sync process](../sync/process.md).
 
 ### Plan guidance
@@ -441,10 +446,15 @@ brakujący 404.
 
 - `POST /api/workouts` blokuje wiersz użytkownika. Z już użytym `clientId` zwraca tamten
   trening. W przeciwnym razie, gdy `activeWorkoutId` wskazuje `DRAFT`, zwraca ten trening
-  (201, treść żądania jest pomijana, także `workoutPlanId`). Dopiero wtedy tworzy nowy `DRAFT`
-  i czyni go trwającym.
+  (201, treść żądania jest pomijana, także `workoutPlanId`), chyba że wysłany zaczął się offline:
+  dociera ponad minutę po swoim `startedAt`, a ten start dzieli ponad minuta od startu trwającego.
+  Wtedy jest osobnym treningiem, a trwającym zostaje ten zaczęty później.
+  W każdym innym przypadku powstaje nowy `DRAFT` i staje się trwającym.
 - `startedAt` (opcjonalne) w `POST /api/workouts` to prawdziwy start treningu zaczętego offline i zapisuje się jako
   `createdAt`, więc licznik po synchronizacji liczy dalej; przyszły czas staje się bieżącym, starszy niż rok jest pomijany.
+- `startedAt` w `PATCH` / `workout.update` poprawia start zakończonego treningu (`createdAt`), nigdy na przyszły.
+- Zmiana, która czekała w kolejce PWA, mówi, jak długo (`changeAgeMs`). Gdy rekord zmieniono ponad dwie minuty po jej
+  zrobieniu, zostaje nowsza wersja (200). Zakończenie zawsze kończy trening (ADR 181).
 - `workoutPlanId` musi wskazywać plan, który użytkownik widzi: własny, wbudowany albo
   publiczny; inaczej `404 Nie znaleziono planu`.
   Id wbudowanego planu `<series> - vN` scalonego w jeden plan przez #338 (trening czekający
@@ -458,7 +468,7 @@ brakujący 404.
 - `GET /api/workouts/active` czyści wskaźnik na brakujący albo `COMPLETED` trening i odpowiada
   `activeWorkoutId: null`.
 - `workout.create` zawsze tworzy trening (jego `id` pochodzi z telefonu). Staje się trwającym,
-  chyba że obecny to `DRAFT` zaczęty później. Start starszy niż 30 dni jest odrzucany
+  chyba że obecny to `DRAFT` zaczęty później. Start starszy niż rok jest odrzucany
   (`stale_start`); mechanika pusha należy do [procesu synchronizacji](../sync/process.md).
 
 ### Prowadzenie planem

@@ -78,6 +78,13 @@ export function movedWorkoutDate(originalIso: string, day: Date, timeZone?: stri
   return instantOf({ ...next, h: original.h, min: original.min }, timeZone).toISOString();
 }
 
+/** A corrected start of a finished workout: the chosen day at "HH:MM", exactly as the form shows it, never after `now`. */
+export function startOn(day: Date, time: string, now: Date = new Date(), timeZone?: string): string {
+  const [h, min] = time.split(":").map(Number);
+  const start = instantOf({ ...dayParts(day), h, min }, timeZone);
+  return (start > now ? now : start).toISOString();
+}
+
 /** Name of a workout started from a plan (or empty): a typed name wins, else the day's name, or the plan's when it has no days (ADR 178). */
 export const nextWorkoutName = (current: string, plan: Parameters<typeof dayTitle>[0] | null | undefined): string => current.trim() || (plan ? dayTitle(plan) : "");
 

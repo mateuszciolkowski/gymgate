@@ -51,6 +51,16 @@ describe("WorkoutEditModal", () => {
     expect(onSave.mock.calls[0][0].workoutDate).toBe("2026-06-30T22:40:00.000Z");
   });
 
+  it("a changed start of a finished workout is saved together with the new duration", async () => {
+    const onSave = vi.fn().mockResolvedValue(undefined);
+    const start = "2026-07-14T16:00:00.000Z"; // 18:00 in Warsaw
+    render(<WorkoutEditModal isOpen onClose={vi.fn()} isCompleted initialData={{ ...initial(), workoutDate: start, createdAt: start, durationSeconds: 3600 }} onSave={onSave} />);
+    fireEvent.change(screen.getByDisplayValue("18:00"), { target: { value: "17:30" } });
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    await waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0][0]).toMatchObject({ startedAt: "2026-07-14T15:30:00.000Z", workoutDate: "2026-07-14T15:30:00.000Z", durationSeconds: 5400 });
+  });
+
   it("sends emptied name and gym as empty strings so they are cleared (D-23)", async () => {
     const onSave = setup();
     fireEvent.change(screen.getByDisplayValue("Klatka"), { target: { value: "  " } });

@@ -104,6 +104,7 @@ describe("workout.service", () => {
         gymName: "Gym A",
         user: { connect: { id: "u1" } },
       }),
+      expect.any(Function),
     );
     expect(workoutRepo.createWorkout).not.toHaveBeenCalled();
     expect(result).toEqual({ id: "w-new", userId: "u1", status: "DRAFT" });
@@ -122,6 +123,7 @@ describe("workout.service", () => {
     expect(workoutRepo.createWorkoutWithActiveGuard).toHaveBeenCalledWith(
       "u1",
       expect.objectContaining({ clientId: "temp_workout_1" }),
+      expect.any(Function),
     );
     expect(result).toEqual({
       id: "w1",

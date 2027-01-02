@@ -131,6 +131,8 @@ Each stats entry may include `lastNote: null` if no note was saved on the latest
 }
 ```
 
+`startedAt` (optional, ISO) corrects the start: stored as `createdAt`, a future time becomes now.
+
 `workoutDate` accepts both forms on PATCH (the PWA edit modal sends a date-only value). `POST /api/workouts` still requires the full timestamp.
 
 **Note:** When status is changed to `COMPLETED`, the system automatically:
@@ -492,6 +494,14 @@ Three "create" endpoints accept an optional `clientId` (string, max 64 chars) so
 `clientId` is optional. Omitting it (e.g. calls that don't originate from the offline-sync queue) falls back to the previous create-always behavior — for workout creation this is still protected by the separate active-workout guard (a DRAFT workout is reused per user regardless of `clientId`).
 
 The frontend offline-sync queue (`syncManager.ts`) generates the id used here from the same temporary id (`temp_workout_*` / `temp_item_*` / `temp_set_*`) it already uses locally for optimistic UI updates, so no extra id needs to be tracked client-side.
+
+## Changes that waited on the device (changeAgeMs)
+
+Every write of a workout, its exercises and its sets takes an optional `changeAgeMs`: how many milliseconds ago the change was made (ADR 181). The PWA sends it from its queue for changes older than 10 seconds.
+
+- The change counts as made at "server time minus age", and that time is stored as `updatedAt` (it never moves back).
+- When the record was changed more than 2 minutes after that, the newer version stays and is returned with `200`. Exception: finishing a workout always finishes it, only the other fields are ignored.
+- Omitted = a change from now.
 
 ## Write guarantees
 

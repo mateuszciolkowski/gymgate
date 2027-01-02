@@ -172,7 +172,10 @@ export function useWorkoutActions(store: DataStore) {
       const isThis = (other: string | null) => other === id || other === realWorkoutId;
 
       const completes = data.status === "COMPLETED";
-      const change = (w: Workout) => ({ ...w, ...data, updatedAt: new Date().toISOString() }) as Workout;
+      // Stored as the workout's start, as on the server.
+      const { startedAt, ...rest } = data;
+      const fields = startedAt ? { ...rest, createdAt: startedAt } : rest;
+      const change = (w: Workout) => ({ ...w, ...fields, updatedAt: new Date().toISOString() }) as Workout;
       const before = workoutsRef.current.find((w) => isThis(w.id)) ?? null;
       const activeBefore = completes ? await localStore.getActiveWorkoutId().catch(() => null) : null;
 
@@ -196,7 +199,7 @@ export function useWorkoutActions(store: DataStore) {
         }
         // The device goes back to what the screen shows, with everything added to the workout meanwhile.
         if (before) {
-          const undo = Object.fromEntries(Object.keys(data).map((key) => [key, before[key as keyof Workout]]));
+          const undo = Object.fromEntries(Object.keys(fields).map((key) => [key, before[key as keyof Workout]]));
           const restored = applyWorkoutUpdate(before.id, (w) => ({ ...w, ...undo }) as Workout);
           await localStore.saveChange([], { workout: restored, ...(completes ? { activeWorkoutId: activeBefore } : {}) });
         }

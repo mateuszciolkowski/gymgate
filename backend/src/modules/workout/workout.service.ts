@@ -10,6 +10,7 @@ import type {
 } from "./workout.schema.js";
 import * as workoutRepo from "./workout.repository.js";
 import type { WriteStamp } from "./workout.repository.js";
+import { changedAt, isOlderChange, queuedUpdate } from "./changeTime.js";
 import { Prisma } from "@prisma/client";
 import { ExerciseService } from "../exercise/exercise.service.js";
 import { PlanService } from "../plan/plan.service.js";
@@ -30,6 +31,18 @@ const isUniqueConstraintViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
 const MAX_START_AGE_MS = 366 * 24 * 60 * 60 * 1000; // as in the sync module
+
+/** Longer than any double tap or slow request, shorter than two workouts can be apart. */
+const SAME_START_MS = 60_000;
+
+/**
+ * A create that reaches the server over a minute after its start waited on a phone without network. When the running
+ * workout began at another moment, they are two workouts: merging them would mix their sets.
+ */
+export const beganOffline = (startedAt: Date | undefined, runningSince: Date, now = new Date()): boolean =>
+  startedAt !== undefined &&
+  now.getTime() - startedAt.getTime() > SAME_START_MS &&
+  Math.abs(runningSince.getTime() - startedAt.getTime()) > SAME_START_MS;
 
 /** The start sent by the client, never in the future; one older than a year is a wrong clock and is ignored. */
 export const startTime = (startedAt: string | undefined, now = new Date()): Date | undefined => {
@@ -60,6 +73,8 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     outsideGoal: data.outsideGoal ?? plan?.outsideGoal ?? false,
     ...(data.clientId && { clientId: data.clientId }),
     ...(createdAt && { createdAt }),
+    // Created from a queue: the edits queued after it must not look older than it.
+    ...(data.changeAgeMs !== undefined && { updatedAt: changedAt(data.changeAgeMs)! }),
   };
 
   try {
@@ -70,6 +85,7 @@ export const createWorkout = async (userId: string, data: CreateWorkoutDto) => {
     const { workout } = await workoutRepo.createWorkoutWithActiveGuard(
       userId,
       workoutData,
+      (running) => beganOffline(createdAt, running.createdAt),
     );
 
     return workout;
@@ -116,6 +132,12 @@ export const updateWorkout = async (
   stamp?: Pick<WriteStamp, "updatedAt">,
 ) => {
   const existingWorkout = await getWorkoutById(id, userId);
+  const madeAt = changedAt(data.changeAgeMs);
+  if (isOlderChange(madeAt, existingWorkout.updatedAt)) {
+    // The newer name or date stays, but a workout finished offline is never left running.
+    if (data.status !== "COMPLETED" || existingWorkout.status === "COMPLETED") return existingWorkout;
+    data = { status: data.status, ...(data.durationSeconds !== undefined && { durationSeconds: data.durationSeconds }) };
+  }
   const previousStatus = existingWorkout.status;
   const nextStatus = data.status ?? previousStatus;
   const affectedExerciseIds = [
@@ -133,7 +155,8 @@ export const updateWorkout = async (
     ...(data.workoutNotes !== undefined && { workoutNotes: data.workoutNotes }),
     ...(data.durationSeconds !== undefined && { durationSeconds: data.durationSeconds }),
     ...(data.outsideGoal !== undefined && { outsideGoal: data.outsideGoal }),
-    ...(stamp?.updatedAt !== undefined && { updatedAt: stamp.updatedAt }),
+    ...(data.startedAt && { createdAt: new Date(Math.min(Date.parse(data.startedAt), Date.now())) }),
+    ...(stamp?.updatedAt !== undefined ? { updatedAt: stamp.updatedAt } : queuedUpdate(madeAt, existingWorkout.updatedAt)),
   };
 
   const updatedWorkout = await workoutRepo.updateWorkout(id, updateData);
@@ -221,6 +244,7 @@ export const addExerciseToWorkout = async (
   data: AddExerciseToWorkoutDto,
   stamp?: WriteStamp,
 ) => {
+  if (!stamp && data.changeAgeMs !== undefined) stamp = { updatedAt: changedAt(data.changeAgeMs)! };
   const workout = await getWorkoutById(workoutId, userId);
 
   // Retry of an already applied request: return the existing item. Checked up front because
@@ -289,7 +313,10 @@ export const updateWorkoutItem = async (
     throw new ForbiddenError("Brak uprawnień");
   }
 
-  const updateData: any = {};
+  const madeAt = changedAt(data.changeAgeMs);
+  if (isOlderChange(madeAt, item.updatedAt)) return item;
+
+  const updateData: any = queuedUpdate(madeAt, item.updatedAt);
   if (data.orderInWorkout !== undefined)
     updateData.orderInWorkout = data.orderInWorkout;
   if (data.notes !== undefined) updateData.notes = data.notes ?? null;
@@ -334,6 +361,7 @@ export const addSetToWorkoutItem = async (
   data: CreateWorkoutSetDto,
   stamp?: WriteStamp & { setNumber?: number },
 ) => {
+  if (!stamp && data.changeAgeMs !== undefined) stamp = { updatedAt: changedAt(data.changeAgeMs)! };
   const item = await workoutRepo.findWorkoutItemById(itemId);
   if (!item) {
     throw new NotFoundError("Pozycja treningowa nie znaleziona");
@@ -398,7 +426,10 @@ export const updateWorkoutSet = async (
     throw new ForbiddenError("Brak uprawnień");
   }
 
-  const updateData: any = {};
+  const madeAt = changedAt(data.changeAgeMs);
+  if (isOlderChange(madeAt, set.updatedAt)) return set;
+
+  const updateData: any = queuedUpdate(madeAt, set.updatedAt);
   if (data.weight !== undefined) updateData.weight = data.weight;
   // A set is timed or counted, never both (ADR 128). Repetitions alone, e.g. from an older app, make it a counted one.
   if (data.durationSeconds != null) Object.assign(updateData, { durationSeconds: data.durationSeconds, repetitions: 0 });
@@ -607,6 +638,7 @@ export const skipPlanExercise = async (
   userId: string,
   exerciseId: string,
   stamp?: Pick<WriteStamp, "updatedAt">,
+  changeAgeMs?: number,
 ) => {
   const workout = await workoutRepo.findWorkoutWithPlan(workoutId);
   if (!workout) {
@@ -628,8 +660,9 @@ export const skipPlanExercise = async (
   }
 
   const next = [...workout.skippedPlanExerciseIds, exerciseId];
-  const updated = stamp?.updatedAt !== undefined
-    ? await workoutRepo.setSkippedPlanExerciseIds(workoutId, next, stamp.updatedAt)
+  const updatedAt = stamp?.updatedAt ?? queuedUpdate(changedAt(changeAgeMs), workout.updatedAt).updatedAt;
+  const updated = updatedAt !== undefined
+    ? await workoutRepo.setSkippedPlanExerciseIds(workoutId, next, updatedAt)
     : await workoutRepo.setSkippedPlanExerciseIds(workoutId, next);
   return {
     workoutId: updated.id,
