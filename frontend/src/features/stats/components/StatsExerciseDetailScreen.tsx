@@ -392,9 +392,9 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
         />
       )}
 
-      {/* Sections: tabs (with the gym filter in the same row, #381, or under five of them) and pages swiped sideways (CSS scroll-snap) */}
+      {/* Sections: tabs (the gym filter under them on a phone, where one row cut their names, or next to four of them on a wider screen, #381) and pages swiped sideways (CSS scroll-snap) */}
       <div className="sticky top-0 z-10 flex flex-wrap items-center justify-end gap-2 mb-3" style={{ background: "var(--gg-bg)" }} data-testid="exercise-tabs-row">
-        <div role="tablist" aria-label="Sekcje" className={`gg-tabs flex min-w-0 ${tabs.length > TABS.length ? "basis-full" : "flex-1"}`}>
+        <div role="tablist" aria-label="Sekcje" className={`gg-tabs flex min-w-0 ${tabs.length > TABS.length ? "basis-full" : exerciseGymKeys.length > 1 ? "basis-full sm:basis-0 sm:flex-1" : "flex-1"}`}>
           {tabs.map((t, i) => (
             <button
               key={t}

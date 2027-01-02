@@ -175,6 +175,19 @@ describe("PlanService", () => {
   });
 
   describe("updatePlan", () => {
+    it("an admin's own plan stays private on save, also when it was a ready one", async () => {
+      const ready = { id: "p1", creatorUserId: null, isPublic: true, name: "p", items: [] };
+      mockRepo.findById.mockResolvedValue({ ...ready, creatorUserId: "admin", isPublic: false });
+      await service.updatePlan("p1", { isGlobal: false, isPublic: false }, "admin", true);
+      expect(mockRepo.update).toHaveBeenLastCalledWith("p1", { creatorUserId: "admin", isPublic: false }, "admin");
+      mockRepo.findById.mockResolvedValue(ready);
+      await service.updatePlan("p1", { isGlobal: false }, "admin", true);
+      expect(mockRepo.update).toHaveBeenLastCalledWith("p1", { creatorUserId: "admin", isPublic: false }, "admin");
+      mockRepo.findExercisesByIds.mockResolvedValue([]);
+      await service.updatePlan("p1", { isGlobal: true }, "admin", true);
+      expect(mockRepo.update).toHaveBeenLastCalledWith("p1", { creatorUserId: null, isPublic: true }, "admin");
+    });
+
     it("rejects when caller is not the owner", async () => {
       mockRepo.findById.mockResolvedValue({
         id: "p1",

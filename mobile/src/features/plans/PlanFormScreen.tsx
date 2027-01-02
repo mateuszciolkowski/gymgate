@@ -153,7 +153,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         audience: draft.audience, // "Dla kogo" (ADR 060)
       };
       if (plan) {
-        // The server forces a plan public whenever `isGlobal` is sent, so only send it when the admin changed it.
+        // Servers before 2027-01 forced a plan public whenever `isGlobal` was sent, so only send it when the admin changed it.
         const globalChanged = isAdmin && draft.isGlobal !== (plan.creatorUserId === null);
         act((ctx) =>
           updatePlan(ctx, plan.id, { ...base, ...(globalChanged && { isGlobal: draft.isGlobal }) }),

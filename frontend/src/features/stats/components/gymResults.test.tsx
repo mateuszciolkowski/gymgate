@@ -67,7 +67,9 @@ describe("gym filter on the exercise screen (#304)", () => {
     expect(button.classList.contains("gg-tab")).toBe(true);
     expect(button.classList.contains("min-h-9")).toBe(true);
     expect(button.parentElement!.classList.contains("gg-tabs")).toBe(true);
-    expect(button.parentElement!.className).toContain("max-w-[96px]");
+    expect(button.parentElement!.className).toContain("sm:max-w-[96px]");
+    // On a phone the tabs take the whole row and keep their whole names; the filter stands under them.
+    expect(screen.getByRole("tablist").className).toContain("basis-full sm:basis-0");
     expect(button.getAttribute("aria-expanded")).toBe("false");
     expect(screen.queryByRole("listbox")).toBeNull();
     fireEvent.click(button);

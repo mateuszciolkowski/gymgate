@@ -3,6 +3,8 @@ import { HttpError, NetworkError, TimeoutError } from "./errors";
 import { polishServerMessage } from "../domain/serverMessages";
 
 export const REQUEST_TIMEOUT_MS = 15_000;
+/** After the headers came the body may still hang; a longer limit, because a pull is big on a weak link (PWA authFetch). */
+export const BODY_TIMEOUT_MS = 60_000;
 
 /** Backend envelope: `{ success: true, data }` or `{ success: false, error }`. */
 export type ApiEnvelope<T> = { success: true; data: T } | { success: false; error: string };
@@ -62,12 +64,15 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     const controller = new AbortController();
     let timedOut = false;
-    const timer = setTimeout(() => {
-      timedOut = true;
-      controller.abort();
-    }, timeoutMs);
+    const limit = (ms: number) =>
+      setTimeout(() => {
+        timedOut = true;
+        controller.abort();
+      }, ms);
+    let timer = limit(timeoutMs);
 
     let response: Response;
+    let body: unknown;
     try {
       response = await doFetch(url, {
         method: opts.method ?? "GET",
@@ -75,14 +80,17 @@ export function createApiClient(options: ApiClientOptions = {}) {
         body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
         signal: controller.signal,
       });
+      // Without this a body that never ends would hold the sync until the app restarts.
+      clearTimeout(timer);
+      timer = limit(BODY_TIMEOUT_MS);
+      body = await readBody(response);
     } catch (error) {
-      if (timedOut) throw new TimeoutError(`Request timed out after ${timeoutMs} ms: ${url}`);
+      if (timedOut) throw new TimeoutError(`Request timed out: ${url}`);
       throw new NetworkError(error instanceof Error ? error.message : "Network request failed");
     } finally {
       clearTimeout(timer);
     }
 
-    const body = await readBody(response);
     if (!response.ok)
       throw new HttpError(response.status, errorMessage(response.status, body), body);
     return body as T;

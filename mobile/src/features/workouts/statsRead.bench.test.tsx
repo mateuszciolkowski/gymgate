@@ -38,22 +38,23 @@ function seedHistory(db: ReturnType<typeof setupWorld>["db"]) {
   db.insert(exercises)
     .values(ex.map((id, i) => ({ id, name: `E${i}`, muscleGroups: ["CHEST"], description: null, creatorUserId: null, photos: [], createdAt: iso(0), updatedAt: iso(0) })))
     .run();
+  // Many rows per insert: one by one the 7200 sets took most of the test's time limit on a busy machine.
+  const many = <T,>(rows: T[], insert: (part: T[]) => void) => {
+    for (let i = 0; i < rows.length; i += 500) insert(rows.slice(i, i + 500));
+  };
+  const all = Array.from({ length: COMPLETED }, (_, w) => w);
+  const workoutId = (w: number) => `00000000-bbbb-4000-8000-${String(w).padStart(12, "0")}`;
+  const itemId = (w: number, i: number) => `00000000-cccc-4000-8000-${String(w * ITEMS + i).padStart(12, "0")}`;
+  const items = all.flatMap((w) => ex.map((exerciseId, i) => ({ w, i, exerciseId })));
   db.transaction((tx) => {
-    for (let w = 0; w < COMPLETED; w++) {
-      const wid = `00000000-bbbb-4000-8000-${String(w).padStart(12, "0")}`;
-      tx.insert(workouts)
-        .values({ id: wid, userId: "u1", status: "COMPLETED", workoutDate: iso(w), durationSeconds: 3000, createdAt: iso(w), updatedAt: iso(w) } as never)
-        .run();
-      ex.forEach((exerciseId, i) => {
-        const iid = `00000000-cccc-4000-8000-${String(w * ITEMS + i).padStart(12, "0")}`;
-        tx.insert(workoutItems).values({ id: iid, workoutId: wid, exerciseId, orderInWorkout: i, createdAt: iso(w), updatedAt: iso(w) }).run();
-        for (let s = 0; s < SETS; s++) {
-          tx.insert(workoutSets)
-            .values({ id: `00000000-dddd-4000-8000-${String((w * ITEMS + i) * SETS + s).padStart(12, "0")}`, itemId: iid, setNumber: s + 1, weight: String(40 + s * 2.5), repetitions: 8, createdAt: iso(w), updatedAt: iso(w) })
-            .run();
-        }
-      });
-    }
+    many(all.map((w) => ({ id: workoutId(w), userId: "u1", status: "COMPLETED", workoutDate: iso(w), durationSeconds: 3000, createdAt: iso(w), updatedAt: iso(w) }) as never), (rows) => tx.insert(workouts).values(rows).run());
+    many(items.map(({ w, i, exerciseId }) => ({ id: itemId(w, i), workoutId: workoutId(w), exerciseId, orderInWorkout: i, createdAt: iso(w), updatedAt: iso(w) })), (rows) => tx.insert(workoutItems).values(rows).run());
+    many(
+      items.flatMap(({ w, i }) =>
+        Array.from({ length: SETS }, (_, s) => ({ id: `00000000-dddd-4000-8000-${String((w * ITEMS + i) * SETS + s).padStart(12, "0")}`, itemId: itemId(w, i), setNumber: s + 1, weight: String(40 + s * 2.5), repetitions: 8, createdAt: iso(w), updatedAt: iso(w) })),
+      ),
+      (rows) => tx.insert(workoutSets).values(rows).run(),
+    );
   });
   return ex;
 }

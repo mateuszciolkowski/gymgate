@@ -1,8 +1,9 @@
 import { lazy, Suspense, useMemo, useState, type ButtonHTMLAttributes, type KeyboardEvent } from "react";
-import { Button, FormField, Modal, Switch, TextField } from "@/components/ui";
+import { Button, ConfirmModal, FormField, Modal, Switch, TextField } from "@/components/ui";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
-import { addGym, recentGymIds, useGyms, type Gym, type GymChoice } from "@/utils/gyms";
+import { addGym, deleteGym, recentGymIds, saveGym, useGyms, type Gym, type GymChoice } from "@/utils/gyms";
+import { refreshGymMachines } from "@/utils/gymMachines";
 import { nearestGyms, type Position } from "@/utils/gymNear";
 import { gymAddress, searchGyms } from "@/utils/gymSearch";
 import { showToast } from "@/utils/toast";
@@ -42,6 +43,7 @@ export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
   const gyms = useMemo(() => (ownGyms ? [...known.filter((g) => !g.creatorUserId), ...ownGyms] : known), [known, ownGyms]);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Gym | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const openMap = () => {
     if (mapImportFailed) {
@@ -55,7 +57,7 @@ export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
   const [position, setPosition] = useState<Position | null>(null);
 
   const defaultGymId = ownGyms ? value.gymId : user?.defaultGymId;
-  const firstIds = useMemo(() => [...(defaultGymId ? [defaultGymId] : []), ...(ownGyms ? ownGyms.map((g) => g.id) : recentGymIds(workouts))], [defaultGymId, workouts, ownGyms]);
+  const firstIds = useMemo(() => [...(defaultGymId ? [defaultGymId] : []), ...(ownGyms ? ownGyms.map((g) => g.id) : [...recentGymIds(workouts), ...known.filter((g) => g.creatorUserId && g.creatorUserId === user?.id).map((g) => g.id)])], [defaultGymId, workouts, ownGyms, known, user?.id]);
   const results = useMemo<Array<{ gym: Gym; distance?: string }>>(
     () => (position && !query.trim() ? nearestGyms(gyms, position) : searchGyms(gyms, query, firstIds).map((gym) => ({ gym }))),
     [gyms, query, firstIds, position],
@@ -83,7 +85,14 @@ export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
   const nearby = <Toggle pressed={position !== null} disabled={locating} onClick={locate}>{locating ? "Szukam…" : "W pobliżu"}</Toggle>;
 
   if (adding) {
-    return <AddGym initialName={query.trim()} isAdmin={user?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
+    return <GymForm initialName={query.trim()} isAdmin={user?.isAdmin ?? false} onCancel={() => setAdding(false)} onSaved={onPick} />;
+  }
+  if (editing) {
+    const done = (choice: GymChoice) => {
+      setEditing(null);
+      if (editing.id === value.gymId) onPick(choice);
+    };
+    return <GymForm gym={editing} initialName={editing.name} isAdmin={false} onCancel={() => setEditing(null)} onSaved={done} onDeleted={() => done({ gymId: null, gymName: "" })} />;
   }
 
   return (
@@ -122,7 +131,8 @@ export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
       </Modal>
       <div className="max-h-52 overflow-y-auto">
         {results.map(({ gym, distance }) => (
-          <button key={gym.id} type="button" className={rowClass} onClick={() => onPick({ gymId: gym.id, gymName: gym.name })}>
+          <div key={gym.id} className="flex items-center">
+          <button type="button" className={`${rowClass} min-w-0 flex-1`} onClick={() => onPick({ gymId: gym.id, gymName: gym.name })}>
             <span className="block truncate font-semibold" style={{ color: gym.id === value.gymId ? "var(--gg-a2)" : "var(--gg-text)" }}>
               {gym.name}
             </span>
@@ -130,6 +140,15 @@ export function GymPicker({ value, onPick, ownGyms }: GymPickerProps) {
               {[distance, gymAddress(gym), gym.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
             </span>
           </button>
+          {!ownGyms && gym.creatorUserId && gym.creatorUserId === user?.id && (
+            <button type="button" aria-label={`Zmień siłownię ${gym.name}`} className="w-11 h-11 mr-1.5 shrink-0 flex items-center justify-center cursor-pointer border-none bg-transparent" style={{ color: "var(--gg-text-sub)" }} onClick={() => setEditing(gym)}>
+              <svg className="gg-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </button>
+          )}
+          </div>
         ))}
         {query.trim() && results.length === 0 && (
           <p className="px-3.5 py-2 m-0 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>
@@ -168,10 +187,22 @@ const keepInForm = (e: KeyboardEvent) => {
   if (e.key === "Enter") e.preventDefault();
 };
 
-function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: string; isAdmin: boolean; onCancel: () => void; onAdded: (choice: GymChoice) => void }) {
+interface GymFormProps {
+  /** The user's own gym to change; without it a new one is added. */
+  gym?: Gym;
+  initialName: string;
+  isAdmin: boolean;
+  onCancel: () => void;
+  onSaved: (choice: GymChoice) => void;
+  onDeleted?: () => void;
+}
+
+function GymForm({ gym: own, initialName, isAdmin, onCancel, onSaved, onDeleted }: GymFormProps) {
+  const { user, refreshUser } = useAuth();
   const [name, setName] = useState(initialName);
-  const [street, setStreet] = useState("");
-  const [city, setCity] = useState("");
+  const [street, setStreet] = useState(own?.street ?? "");
+  const [city, setCity] = useState(own?.city ?? "");
+  const [deleting, setDeleting] = useState(false);
   const [isGlobal, setIsGlobal] = useState(false);
   const [saving, setSaving] = useState(false);
   // Shown under the name field, which is what the server rejects (WCAG 3.3.1, #208).
@@ -180,15 +211,34 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
   const save = async () => {
     setSaving(true);
     try {
+      if (own) {
+        const change = { name: name.trim(), street: street.trim(), city: city.trim() };
+        // Another address is another place: the pin of the old one goes.
+        await saveGym(own.id, { ...change, ...((change.street !== (own.street ?? "") || change.city !== (own.city ?? "")) && { latitude: null, longitude: null }) });
+        return onSaved({ gymId: own.id, gymName: change.name });
+      }
       const gym = await addGym({
         name: name.trim(),
         ...(street.trim() && { street: street.trim() }),
         ...(city.trim() && { city: city.trim() }),
         ...(isGlobal && { isGlobal }),
       });
-      onAdded({ gymId: gym.id, gymName: gym.name });
+      onSaved({ gymId: gym.id, gymName: gym.name });
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Nie udało się dodać siłowni");
+      setError(error instanceof Error ? error.message : "Nie udało się zapisać siłowni");
+      setSaving(false);
+    }
+  };
+  const remove = async () => {
+    setDeleting(false);
+    setSaving(true);
+    try {
+      await deleteGym(own!.id);
+      void refreshGymMachines();
+      if (user?.defaultGymId === own!.id) void refreshUser();
+      onDeleted?.();
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Nie udało się usunąć siłowni");
       setSaving(false);
     }
   };
@@ -219,8 +269,10 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
       )}
       <div className="flex gap-2">
         <Button type="button" variant="secondary" className="flex-1" onClick={onCancel}>Wróć</Button>
-        <Button type="button" className="flex-1" disabled={!name.trim() || saving} onClick={() => void save()}>Dodaj</Button>
+        <Button type="button" className="flex-1" disabled={!name.trim() || saving} onClick={() => void save()}>{own ? "Zapisz" : "Dodaj"}</Button>
       </div>
+      {own && <Button type="button" variant="ghost" fullWidth disabled={saving} onClick={() => setDeleting(true)}>Usuń siłownię</Button>}
+      <ConfirmModal title="Usuń siłownię" message={deleting ? `Usunąć „${own!.name}”? Treningi zostaną, ale znikną maszyny dodane w tej siłowni i ich zdjęcia.` : null} confirmLabel="Usuń siłownię" onClose={() => setDeleting(false)} onConfirm={() => void remove()} />
     </div>
   );
 }

@@ -49,8 +49,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Wybierzesz zdjęcie maszyny do swojego ćwiczenia. Widzisz je tylko Ty.",
-          "cameraPermission": "Zrobisz zdjęcie maszyny do swojego ćwiczenia. Widzisz je tylko Ty.",
+          "photosPermission": "Wybierzesz zdjęcie swojej maszyny, żeby łatwiej ją rozpoznać.",
+          "cameraPermission": "Zrobisz zdjęcie swojej maszyny, żeby łatwiej ją rozpoznać.",
           "microphonePermission": false
         }
       ]

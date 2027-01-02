@@ -53,6 +53,35 @@ export function createGym(ctx: Ctx, input: CreateGymInput): Gym {
   });
 }
 
+/** The own gym as the user may change it; a shared one only the admin changes, in the PWA's panel. */
+function ownGym(tx: Db, ctx: Ctx, id: string): Gym {
+  const gym = getGym(tx, id);
+  if (gym?.creatorUserId !== ctx.userId) throw new ValidationError("Możesz zmieniać tylko własne siłownie");
+  return gym;
+}
+
+export function updateGym(ctx: Ctx, id: string, input: { name: string; street: string; city: string }): void {
+  const name = input.name.trim();
+  if (!name) throw new ValidationError("Podaj nazwę siłowni");
+  act(ctx, (tx, at) => {
+    const gym = ownGym(tx, ctx, id);
+    const [street, city] = [input.street.trim() || null, input.city.trim() || null];
+    // Another address is another place: the pin of the old one goes.
+    const moved = street !== gym.street || city !== gym.city;
+    const change = { name, street, city, ...(moved && { latitude: null, longitude: null }) };
+    tx.update(gyms).set({ ...change, updatedAt: at }).where(eq(gyms.id, id)).run();
+    emit(ctx, tx, at, "gym.update", "gym", id, { id, ...change });
+  });
+}
+
+export function deleteGym(ctx: Ctx, id: string): void {
+  act(ctx, (tx, at) => {
+    ownGym(tx, ctx, id);
+    deleteGymRows(tx, id);
+    emit(ctx, tx, at, "gym.delete", "gym", id, { id });
+  });
+}
+
 export function setDefaultGym(ctx: Ctx, gymId: string | null): void {
   act(ctx, (tx, at) => {
     tx.update(profile).set({ defaultGymId: gymId }).where(eq(profile.id, ctx.userId)).run();

@@ -39,11 +39,15 @@ describe("GymField (#249)", () => {
   it("shows the default gym first and finds another one by address without diacritics", async () => {
     const home = createGym(mockWorld.ctx, { name: "Dom" });
     const other = createGym(mockWorld.ctx, { name: "Zdrofit", street: "Długa 3", city: "Gdańsk" });
+    mockWorld.db.update(gyms).set({ creatorUserId: null }).where(eq(gyms.id, other.id)).run();
+    createGym(mockWorld.ctx, { name: "Garaż" });
     setDefaultGym(mockWorld.ctx, home.id);
     const onChange = jest.fn();
     await renderThemed(<GymField testID="gym" value={none} onChange={onChange} />);
     await fireEvent.press(screen.getByTestId("gym"));
     expect(screen.getByText("domyślna")).toBeOnTheScreen();
+    // An own gym is there without a search, so it can be changed; one of the catalogue has to be found.
+    expect(screen.getByText("Garaż")).toBeOnTheScreen();
     expect(screen.queryByText("Zdrofit")).toBeNull();
     expect(screen.getByText("© OpenStreetMap")).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("gym-search"), "gdansk dluga");
@@ -76,6 +80,29 @@ describe("GymField (#249)", () => {
     await fireEvent.press(screen.getByTestId("gym-add-save"));
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ gymName: "Garaż" }));
     expect(outboxOps(mockWorld.db)).toMatchObject([{ type: "gym.create", name: "Garaż" }]);
+  });
+
+  it("changes and deletes an own gym, not a shared one", async () => {
+    const own = createGym(mockWorld.ctx, { name: "Garaż", city: "Radom" });
+    mockWorld.db.insert(gyms).values({ ...own, id: "shared", name: "Garaż Wspólny", creatorUserId: null }).run();
+    const onChange = jest.fn();
+    await renderThemed(<GymField testID="gym" value={{ gymId: own.id, gymName: "Garaż" }} onChange={onChange} />);
+    await fireEvent.press(screen.getByTestId("gym"));
+    await fireEvent.changeText(screen.getByTestId("gym-search"), "garaz");
+    expect(screen.getByTestId("gym-shared")).toBeOnTheScreen();
+    expect(screen.queryByTestId("gym-edit-shared")).toBeNull();
+    await fireEvent.press(screen.getByTestId(`gym-edit-${own.id}`));
+    await fireEvent.changeText(screen.getByTestId("gym-name"), "Piwnica");
+    await fireEvent.press(screen.getByTestId("gym-add-save"));
+    expect(onChange).toHaveBeenLastCalledWith({ gymId: own.id, gymName: "Piwnica" });
+
+    await fireEvent.press(screen.getByTestId("gym"));
+    await fireEvent.changeText(screen.getByTestId("gym-search"), "piwnica");
+    await fireEvent.press(screen.getByTestId(`gym-edit-${own.id}`));
+    await fireEvent.press(screen.getByTestId("gym-delete"));
+    await fireEvent.press(screen.getByTestId("confirm-yes"));
+    expect(onChange).toHaveBeenLastCalledWith({ gymId: null, gymName: "" });
+    expect(outboxOps(mockWorld.db).map((o) => o.type)).toEqual(["gym.create", "gym.update", "gym.delete"]);
   });
 
   it("shows a rejected save under the name field and clears it on typing (#208)", async () => {

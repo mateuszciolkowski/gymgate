@@ -1,13 +1,13 @@
 import * as Location from "expo-location";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { createGym, getProfile, listGyms, recentGymIds } from "@/db/repositories";
+import { createGym, deleteGym, getProfile, listGyms, recentGymIds, updateGym, type Gym } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { nearestGyms, type Position } from "@/domain/gymNear";
 import { gymAddress, searchGyms, type GymLike } from "@/domain/gymSearch";
 import { useAction, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
-import { Button, FormField, Modal, openUrl, Switch, TextField } from "@/ui";
+import { Button, ConfirmModal, FormField, Icon, Modal, openUrl, Switch, TextField } from "@/ui";
 import { GymMap } from "./GymMap";
 
 const LOCATE_TIMEOUT_MS = 10_000;
@@ -31,9 +31,12 @@ export function GymPicker({ value, onPick, ownGyms }: Props) {
   const c = theme.colors;
   const { gyms: known, profile, recent: recentIds } = useDbQuery(useCallback((db: Db) => ({ gyms: listGyms(db), profile: getProfile(db), recent: recentGymIds(db) }), []));
   const gyms = useMemo<GymLike[]>(() => (ownGyms ? [...known.filter((g) => !g.creatorUserId), ...ownGyms] : known), [known, ownGyms]);
-  const recent = useMemo(() => (ownGyms ? ownGyms.map((g) => g.id) : recentIds), [ownGyms, recentIds]);
+  /** The user's own gyms, which they may change. */
+  const own = useMemo(() => new Map(ownGyms || !profile ? [] : known.filter((g) => g.creatorUserId === profile.id).map((g) => [g.id, g])), [known, ownGyms, profile]);
+  const recent = useMemo(() => (ownGyms ? ownGyms.map((g) => g.id) : [...recentIds, ...own.keys()]), [ownGyms, recentIds, own]);
   const [query, setQuery] = useState("");
   const [adding, setAdding] = useState(false);
+  const [editing, setEditing] = useState<Gym | null>(null);
   const [mapOpen, setMapOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   // Kept only while the picker is open; never stored or sent to our server.
@@ -83,7 +86,14 @@ export function GymPicker({ value, onPick, ownGyms }: Props) {
     </Text>
   ) : null;
 
-  if (adding) return <AddGym initialName={typed} isAdmin={profile?.isAdmin ?? false} onCancel={() => setAdding(false)} onAdded={onPick} />;
+  if (adding) return <GymForm initialName={typed} isAdmin={profile?.isAdmin ?? false} onCancel={() => setAdding(false)} onSaved={onPick} />;
+  if (editing) {
+    const done = (choice: GymChoice) => {
+      setEditing(null);
+      if (editing.id === value.gymId) onPick(choice);
+    };
+    return <GymForm gym={editing} initialName={editing.name} isAdmin={false} onCancel={() => setEditing(null)} onSaved={done} onDeleted={() => done({ gymId: null, gymName: "" })} />;
+  }
 
   return (
     <View style={[styles.box, { backgroundColor: c.surface2, borderColor: c.borderMed }]}>
@@ -120,7 +130,8 @@ export function GymPicker({ value, onPick, ownGyms }: Props) {
       </Modal>
       <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled" style={styles.results}>
         {results.map(({ gym: g, distance }) => (
-          <Pressable key={g.id} testID={`gym-${g.id}`} accessibilityRole="button" accessibilityState={{ selected: g.id === value.gymId }} onPress={() => onPick({ gymId: g.id, gymName: g.name })} style={styles.row}>
+          <View key={g.id} style={styles.line}>
+          <Pressable testID={`gym-${g.id}`} accessibilityRole="button" accessibilityState={{ selected: g.id === value.gymId }} onPress={() => onPick({ gymId: g.id, gymName: g.name })} style={[styles.row, styles.flex]}>
             <Text numberOfLines={1} style={[styles.name, { color: g.id === value.gymId ? c.a2 : c.text }]}>
               {g.name}
             </Text>
@@ -128,6 +139,12 @@ export function GymPicker({ value, onPick, ownGyms }: Props) {
               {[distance, gymAddress(g), g.id === defaultGymId && "domyślna"].filter(Boolean).join(" · ")}
             </Text>
           </Pressable>
+          {own.has(g.id) ? (
+            <Pressable testID={`gym-edit-${g.id}`} accessibilityRole="button" accessibilityLabel={`Zmień siłownię ${g.name}`} onPress={() => setEditing(own.get(g.id)!)} style={styles.edit}>
+              <Icon name="pencil" size={16} color={c.textSub} />
+            </Pressable>
+          ) : null}
+          </View>
         ))}
         {typed && results.length === 0 ? <Text style={[styles.address, styles.empty, { color: c.textMuted }]}>Nie ma takiej siłowni na liście.</Text> : null}
       </ScrollView>
@@ -154,24 +171,44 @@ function Toggle({ label, pressed = false, disabled, onPress, testID }: { label: 
   );
 }
 
-function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: string; isAdmin: boolean; onCancel: () => void; onAdded: (choice: GymChoice) => void }) {
+interface GymFormProps {
+  /** The user's own gym to change; without it a new one is added. */
+  gym?: Gym;
+  initialName: string;
+  isAdmin: boolean;
+  onCancel: () => void;
+  onSaved: (choice: GymChoice) => void;
+  onDeleted?: () => void;
+}
+
+function GymForm({ gym: own, initialName, isAdmin, onCancel, onSaved, onDeleted }: GymFormProps) {
   const { theme } = useTheme();
   const c = theme.colors;
   const act = useAction();
   const [name, setName] = useState(initialName);
-  const [street, setStreet] = useState("");
-  const [city, setCity] = useState("");
+  const [street, setStreet] = useState(own?.street ?? "");
+  const [city, setCity] = useState(own?.city ?? "");
+  const [deleting, setDeleting] = useState(false);
   const [isGlobal, setIsGlobal] = useState(false);
   // Shown under the name field, which is what a save rejects (WCAG 3.3.1, #208, same as the PWA).
   const [error, setError] = useState<string | null>(null);
 
   const save = () => {
     try {
+      if (own) {
+        act((ctx) => updateGym(ctx, own.id, { name, street, city }));
+        return onSaved({ gymId: own.id, gymName: name.trim() });
+      }
       const gym = act((ctx) => createGym(ctx, { name, street, city, isGlobal }));
-      onAdded({ gymId: gym.id, gymName: gym.name });
+      onSaved({ gymId: gym.id, gymName: gym.name });
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Nie udało się dodać siłowni");
+      setError(e instanceof Error ? e.message : "Nie udało się zapisać siłowni");
     }
+  };
+  const remove = () => {
+    setDeleting(false);
+    act((ctx) => deleteGym(ctx, own!.id));
+    onDeleted?.();
   };
 
   return (
@@ -202,14 +239,18 @@ function AddGym({ initialName, isAdmin, onCancel, onAdded }: { initialName: stri
           Wróć
         </Button>
         <Button testID="gym-add-save" disabled={!name.trim()} onPress={save} style={styles.flex}>
-          Dodaj
+          {own ? "Zapisz" : "Dodaj"}
         </Button>
       </View>
+      {own ? <Button variant="ghost" testID="gym-delete" onPress={() => setDeleting(true)}>Usuń siłownię</Button> : null}
+      <ConfirmModal title="Usuń siłownię" message={deleting ? `Usunąć „${own!.name}”? Treningi zostaną, ale znikną maszyny dodane w tej siłowni i ich zdjęcia.` : null} confirmLabel="Usuń siłownię" onClose={() => setDeleting(false)} onConfirm={remove} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  line: { flexDirection: "row", alignItems: "center" },
+  edit: { width: 44, height: 44, marginRight: 6, alignItems: "center", justifyContent: "center" },
   box: { marginTop: 6, borderRadius: 12, borderWidth: 1, overflow: "hidden" },
   search: { padding: 8, gap: 8 },
   toggle: { flex: 1, minHeight: 44, alignItems: "center", justifyContent: "center", borderRadius: 12, borderWidth: 1 },

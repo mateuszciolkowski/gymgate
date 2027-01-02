@@ -6,7 +6,7 @@ import type { AuthRequest } from "./auth.js";
 /** What the PWA reads to show the app. Everything else stays closed: other people's data (coach), own photos, the export, the panel. */
 const READABLE = /^\/api\/(auth\/me|exercises|workouts|plans|gyms|gym-machines)(\/|\?|$)/;
 /** The privacy policy promises that the administrator does not see these. */
-const HIDDEN = /note|^bodyWeights$|^phone$/i;
+const HIDDEN = /note|^bodyWeights$|^phone$|^(image|thumb)$/i;
 
 /**
  * "Zobacz jak ta osoba" (ADR 110): with `X-View-As: <user id>` an admin reads as that person. Reading only, only after

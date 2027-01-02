@@ -126,7 +126,8 @@ export class PlanService {
           : userId
         : plan.creatorUserId;
 
-    const nextIsPublic = data.isGlobal ? true : (data.isPublic ?? plan.isPublic);
+    // Taken off the ready plans it is an own one again: private unless said otherwise.
+    const nextIsPublic = data.isGlobal ? true : (data.isPublic ?? (data.isGlobal === false && plan.creatorUserId === null ? false : plan.isPublic));
 
     const planExerciseIds = data.exerciseIds ?? plan.items.map((i) => i.exerciseId);
     const issue =
@@ -157,7 +158,7 @@ export class PlanService {
     if (data.isPublic !== undefined) updateData.isPublic = data.isPublic;
     if (data.isGlobal !== undefined) {
       updateData.creatorUserId = data.isGlobal && isAdmin ? null : userId;
-      updateData.isPublic = true;
+      updateData.isPublic = nextIsPublic;
     }
     // Absent (older app builds) keeps the stored value (ADR 060).
     if (data.audience !== undefined) updateData.audience = data.audience;
