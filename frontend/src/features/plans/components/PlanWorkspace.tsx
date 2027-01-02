@@ -567,7 +567,9 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
         </div>
       </Modal>
       <PlanChangedModal
-        name={changedTo && (changedTo.dayName || changedTo.name)}
+        now={changedTo}
+        base={changedTo && bases.current[changedTo.id]}
+        mine={changedTo && edits[changedTo.id]}
         onClose={() => setChangedTo(null)}
         onLoadNew={() => {
           if (changedTo) dropEdits(changedTo.id);

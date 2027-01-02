@@ -563,13 +563,13 @@ describe("a plan changed while it is edited (ADR 182)", () => {
     updatePlan(ctx, p.id, { exerciseIds: ["e1", "e2"] });
     mockRouter.back.mockClear();
     await fireEvent.press(screen.getByTestId("plan-submit"));
-    expect(screen.getByText("Plan się zmienił")).toBeOnTheScreen();
+    expect(screen.getByText("Którą wersję zostawić?")).toBeOnTheScreen();
     expect(getPlan(db, p.id)!.name).toBe("Plan A");
     expect(mockRouter.back).not.toHaveBeenCalled();
     return { db, id: p.id };
   };
 
-  it("'Wczytaj nową wersję' shows the plan as it is now and saves nothing", async () => {
+  it("'Weź nową' shows the plan as it is now and saves nothing", async () => {
     const { db, id } = await edited();
     await fireEvent.press(screen.getByTestId("plan-changed-load"));
     expect(screen.getByTestId("plan-name").props.value).toBe("Plan A");

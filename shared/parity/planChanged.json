@@ -1,5 +1,5 @@
 {
-  "note": "samePlan(a, b): whether a plan day was really changed since an edit started (ADR 182).",
+  "note": "samePlan(a, b): whether a plan day was really changed since an edit started (ADR 182). changes: what one side did since then, in words (planSideChanges). savedAt: when the newer one was saved (Europe/Warsaw).",
   "cases": [
     {
       "name": "the same",
@@ -502,6 +502,314 @@
         ]
       },
       "expected": false
+    }
+  ],
+  "changes": [
+    {
+      "name": "nothing",
+      "from": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "to": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "expected": []
+    },
+    {
+      "name": "one in, one out, a new name",
+      "from": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "c",
+            "name": "Rozpiętki",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "to": {
+        "programName": "Split",
+        "name": "Góra B",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "e",
+            "name": "Podciąganie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "expected": [
+        {
+          "sign": "+",
+          "text": "Podciąganie"
+        },
+        {
+          "sign": "−",
+          "text": "Rozpiętki"
+        },
+        {
+          "sign": "✎",
+          "text": "Nazwa: Góra B"
+        }
+      ]
+    },
+    {
+      "name": "only another order is one line",
+      "from": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "c",
+            "name": "Rozpiętki",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "to": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "c",
+            "name": "Rozpiętki",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "expected": [
+        {
+          "sign": "↕",
+          "text": "Inna kolejność ćwiczeń"
+        }
+      ]
+    },
+    {
+      "name": "alternatives, a pair, who it is for, the plan's name",
+      "from": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "to": {
+        "programName": "Nowy split",
+        "name": "Góra",
+        "audience": "FEMALE",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [
+              "e"
+            ],
+            "supersetGroup": "g"
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": "g"
+          }
+        ]
+      },
+      "expected": [
+        {
+          "sign": "✎",
+          "text": "Nazwa planu: Nowy split"
+        },
+        {
+          "sign": "✎",
+          "text": "Alternatywy: Wyciskanie"
+        },
+        {
+          "sign": "✎",
+          "text": "Superserie"
+        },
+        {
+          "sign": "✎",
+          "text": "Dla kogo jest plan"
+        }
+      ]
+    },
+    {
+      "name": "the same pair under another id, and a pair that lost an exercise, say nothing extra",
+      "from": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": "g"
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": "g"
+          },
+          {
+            "exerciseId": "c",
+            "name": "Rozpiętki",
+            "alternativeIds": [],
+            "supersetGroup": "h"
+          },
+          {
+            "exerciseId": "e",
+            "name": "Podciąganie",
+            "alternativeIds": [],
+            "supersetGroup": "h"
+          }
+        ]
+      },
+      "to": {
+        "programName": "Split",
+        "name": "Góra",
+        "audience": "UNISEX",
+        "items": [
+          {
+            "exerciseId": "a",
+            "name": "Wyciskanie",
+            "alternativeIds": [],
+            "supersetGroup": "x"
+          },
+          {
+            "exerciseId": "b",
+            "name": "Wiosłowanie",
+            "alternativeIds": [],
+            "supersetGroup": "x"
+          },
+          {
+            "exerciseId": "c",
+            "name": "Rozpiętki",
+            "alternativeIds": [],
+            "supersetGroup": null
+          }
+        ]
+      },
+      "expected": [
+        {
+          "sign": "−",
+          "text": "Podciąganie"
+        }
+      ]
+    }
+  ],
+  "savedAt": [
+    {
+      "iso": "2027-01-02T13:32:00.000Z",
+      "now": "2027-01-02T14:00:00.000Z",
+      "expected": "dziś 14:32"
+    },
+    {
+      "iso": "2027-01-01T13:05:00.000Z",
+      "now": "2027-01-02T14:00:00.000Z",
+      "expected": "1 sty, 14:05"
     }
   ]
 }

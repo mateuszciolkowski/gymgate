@@ -275,7 +275,9 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       </div>
 
       <PlanChangedModal
-        name={changedTo && (changedTo.dayName || changedTo.name)}
+        now={changedTo}
+        base={base}
+        mine={{ ...draftFromPlan(base), name, isPublic, isGlobal, audience, items }}
         onClose={() => setChangedTo(null)}
         onLoadNew={() => {
           const now = draftFromPlan(changedTo);

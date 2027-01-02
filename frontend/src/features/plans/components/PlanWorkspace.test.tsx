@@ -65,14 +65,14 @@ describe("PlanWorkspace (ADR 095)", () => {
         return Promise.reject(new PlanChangedError(coachs));
       });
       fireEvent.click(save());
-      expect(await screen.findByText("Plan się zmienił")).toBeTruthy();
+      expect(await screen.findByText("Którą wersję zostawić?")).toBeTruthy();
       expect(data.updatePlan.mock.calls[0]![2]).toBe(first);
       rerender(<PlanWorkspace target={{ programId: "p" }} onBack={vi.fn()} />);
     };
 
-    it("'Wczytaj nową wersję' drops the edit of that day", async () => {
+    it("'Weź nową' drops the edit of that day", async () => {
       await conflict();
-      fireEvent.click(screen.getByText("Wczytaj nową wersję"));
+      fireEvent.click(screen.getByText("Weź nową"));
       expect(rows()).toBe(1);
       expect(save().disabled).toBe(true);
     });

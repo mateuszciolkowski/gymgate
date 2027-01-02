@@ -334,14 +334,16 @@ describe("a plan changed while it is edited (ADR 182)", () => {
     render(<PlanFormScreen editingPlan={opened as never} onBack={noop} onSaved={onSaved} />);
     fireEvent.change(screen.getByLabelText("Nazwa planu"), { target: { value: "Moja nazwa" } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
-    expect(await screen.findByText("Plan się zmienił")).toBeTruthy();
+    expect(await screen.findByText("Którą wersję zostawić?")).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Nowa wersja" }).textContent).toContain("Dodane: Wyciskanie hantli");
+    expect(screen.getByRole("region", { name: "Twoja wersja" }).textContent).toContain("Nazwa: Moja nazwa");
     expect(onSaved).not.toHaveBeenCalled();
     return onSaved;
   };
 
-  it("'Wczytaj nową wersję' shows the plan as it is now and saves nothing", async () => {
+  it("'Weź nową' shows the plan as it is now and saves nothing", async () => {
     await conflict();
-    fireEvent.click(screen.getByText("Wczytaj nową wersję"));
+    fireEvent.click(screen.getByText("Weź nową"));
     expect(screen.getByDisplayValue("Plan trenera")).toBeTruthy();
     expect(screen.getByText("Wyciskanie hantli")).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Zapisz zmiany" }).disabled).toBe(true);

@@ -13,7 +13,7 @@ A coach's send is refused when the trainee's plan changed (ADR 074), but the tra
 
 ## Decision
 
-1. Saving a plan day whose content changed since the edit started asks (owner, 2027-01-02): "Plan się zmienił", "Wczytaj nową wersję" or "Zapisz moją". Closing the window goes back to the edit.
+1. Saving a plan day whose content changed since the edit started asks (owner, 2027-01-02): "Którą wersję zostawić?", "Weź nową" or "Zapisz moją". The window lists what each version changed since the edit started (`planSideChanges`) and says the other one is lost. Closing it goes back to the edit.
 2. Content = names, who it is for, exercises with their order, alternatives and pairs (`samePlan`, `shared/parity/planChanged.json`). Another place among the days or a new version is saved without a question.
 3. The PWA sends the optional `expectedUpdatedAt`; the server answers 409. Older clients send none and are not checked.
 4. The app compares with the plan on the phone and asks for a sync when the form opens.
@@ -40,7 +40,7 @@ Wysyłka trenera jest odrzucana, gdy plan podopiecznego się zmienił (ADR 074),
 
 ## Decyzja
 
-1. Zapis dnia planu, którego treść zmieniła się od początku edycji, pyta (właściciel, 2027-01-02): „Plan się zmienił”, „Wczytaj nową wersję” albo „Zapisz moją”. Zamknięcie okna wraca do edycji.
+1. Zapis dnia planu, którego treść zmieniła się od początku edycji, pyta (właściciel, 2027-01-02): „Którą wersję zostawić?”, „Weź nową” albo „Zapisz moją”. Okno wypisuje, co każda wersja zmieniła od początku edycji (`planSideChanges`), i mówi, że druga przepadnie. Zamknięcie wraca do edycji.
 2. Treść = nazwy, dla kogo, ćwiczenia z kolejnością, alternatywami i parami (`samePlan`, `shared/parity/planChanged.json`). Inne miejsce wśród dni albo nowa wersja zapisuje się bez pytania.
 3. PWA wysyła opcjonalne `expectedUpdatedAt`; serwer odpowiada 409. Starsze klienty go nie wysyłają i nie są sprawdzane.
 4. Apka porównuje z planem w telefonie i prosi o synchronizację przy otwarciu formularza.

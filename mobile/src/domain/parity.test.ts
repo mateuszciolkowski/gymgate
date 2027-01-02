@@ -23,7 +23,7 @@ import { canAddAllFromPlan, nextFromPlan, planChecklist, planSlotOf, remainingFr
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "./planDraft";
 import { diffVersions } from "./planHistory";
 import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "./planVersion";
-import { samePlan } from "./planChanged";
+import { planSideChanges, samePlan, savedAtLabel } from "./planChanged";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
@@ -208,6 +208,8 @@ describe("shared parity fixtures", () => {
 
   it("planChanged", () => {
     for (const c of fixture("planChanged").cases) expect([c.name, samePlan(c.a, c.b)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("planChanged").changes) expect([c.name, planSideChanges(c.from, c.to)]).toEqual([c.name, c.expected]);
+    for (const c of fixture("planChanged").savedAt) expect(savedAtLabel(c.iso, new Date(c.now), "Europe/Warsaw")).toBe(c.expected);
   });
 
   it("planHistory", () => {

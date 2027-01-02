@@ -304,7 +304,9 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
         </View>
       </KeyboardAwareScrollView>
       <PlanChangedModal
-        name={changedTo && (changedTo.dayName || changedTo.name)}
+        now={changedTo}
+        base={base}
+        mine={draft}
         onClose={() => setChangedTo(null)}
         onLoadNew={() => {
           setChangedTo(null);
