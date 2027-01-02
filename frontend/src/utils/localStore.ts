@@ -73,6 +73,9 @@ let db: IDBDatabase | null = null;
 // come from refreshes themselves, so they don't bump the counter.
 let workoutWriteEpoch = 0;
 
+// Same for plans: a list read before a plan was saved here must not replace it.
+let planWriteEpoch = 0;
+
 // Workout changes on their way to the server right now. A read answered in the meantime does not know them yet, and
 // they are neither in the queue nor a new local write, so a just added set disappeared until the next sync (#507).
 let workoutRequestsInFlight = 0;
@@ -228,6 +231,10 @@ export const localStore = {
     return workoutRequestsInFlight > 0 || workoutWriteEpoch !== epochBefore;
   },
 
+  getPlanWriteEpoch(): number {
+    return planWriteEpoch;
+  },
+
   async put<T extends { id?: string }>(
     storeName: keyof StoreConfig,
     data: T,
@@ -235,6 +242,7 @@ export const localStore = {
     if (storeName === "workouts" || storeName === "activeWorkout") {
       workoutWriteEpoch++;
     }
+    if (storeName === "plans") planWriteEpoch++;
     const transaction = await openTx(storeName, "readwrite");
     return new Promise((resolve, reject) => {
       const store = transaction.objectStore(storeName);
@@ -307,6 +315,7 @@ export const localStore = {
     if (storeName === "workouts" || storeName === "activeWorkout") {
       workoutWriteEpoch++;
     }
+    if (storeName === "plans") planWriteEpoch++;
     const transaction = await openTx(storeName, "readwrite");
     return new Promise((resolve, reject) => {
       const store = transaction.objectStore(storeName);

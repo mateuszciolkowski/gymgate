@@ -1,16 +1,18 @@
 import { useRouter } from "expo-router";
-import { useCallback, useRef, useState, type ComponentRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ComponentRef } from "react";
 import { Keyboard, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createPlan, getPlan, getProfile, listAllPlans, startPlanVersion, updatePlan } from "@/db/repositories";
 import { dayRowName } from "@/domain/planDays";
 import type { Db } from "@/db/types";
+import { samePlan } from "@/domain/planChanged";
+import type { WorkoutPlan } from "@/domain/types";
 import { planDraftError } from "@/domain/planDraft";
 import { AUDIENCE_FILTERS } from "@/domain/planList";
 import { ValidationError } from "@/domain/validation";
 import { useExercises } from "@/features/workouts/queries";
-import { useAction, useDb, useDbQuery } from "@/providers";
+import { useAction, useDb, useDbQuery, useSyncRequest } from "@/providers";
 import { fonts, pwaBarlow, useTheme } from "@/theme";
 import {
   Button,
@@ -33,10 +35,13 @@ import {
   draftSupersetGroups,
   draftWithAlternatives,
   ensureDraft,
+  getDraftBase,
+  setDraft,
   updateDraft,
   usePlanDraft,
 } from "./draftStore";
 import { NewVersionConfirm } from "./NewVersionConfirm";
+import { PlanChangedModal } from "./PlanChangedModal";
 import { PlanItemsEditor } from "./PlanItemsEditor";
 import { PlanVersionsModal } from "./PlanVersionsModal";
 
@@ -73,9 +78,16 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const plan = useDbQuery(useCallback((db: Db) => (editId ? getPlan(db, editId) : null), [editId]));
   const isAdmin = useDbQuery(useCallback((db: Db) => getProfile(db)?.isAdmin ?? false, []));
   const exercises = useExercises();
-  useState(() => ensureDraft(key, () => draftWithAlternatives(plan)));
+  useState(() => ensureDraft(key, () => draftWithAlternatives(plan), plan));
   const draft = usePlanDraft(key);
-  const { userId } = useDb();
+  const base = getDraftBase(key) ?? plan;
+  const [changedTo, setChangedTo] = useState<WorkoutPlan | null>(null);
+  // A change made elsewhere comes while the form is open, not only after the save (ADR 182).
+  const requestSync = useSyncRequest();
+  useEffect(() => {
+    if (editing) requestSync("manual");
+  }, [editing, requestSync]);
+  const { db, userId } = useDb();
   const allPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db), []));
   const ownPlans = allPlans.filter((p) => p.creatorUserId === (draft.isGlobal ? null : userId));
   // The plan this one is a day of (ADR 065, ADR 070): a new day of `newDayOf`, or the edited day's own plan.
@@ -89,7 +101,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
 
   // Compared with the saved plan (or an empty one), not with the draft that came back from the picker.
   const { isDirty, markSaved, dirtyRef } = useFormDirty(
-    planFormValues(draftWithAlternatives(plan)),
+    planFormValues(draftWithAlternatives(base)),
     planFormValues(draft),
   );
   // The draft goes when the screen is left, so "Zostań" in the unsaved-changes question keeps it.
@@ -105,7 +117,7 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
   const ownVersions = editing && !plan?.programId;
 
   /** False = not saved, the error is shown. */
-  const save = (): boolean => {
+  const save = (from = base): boolean => {
     Keyboard.dismiss();
     const creators = new Map(exercises.map((e) => [e.id, e.creatorUserId]));
     const sameName = program ? ownPlans.find((p) => p.id !== editId && p.name === fullName.trim()) : undefined;
@@ -114,6 +126,11 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
       (program && !draft.name.trim() ? "Podaj nazwę dnia" : null) ?? nameTaken ?? planDraftError({ ...draft, name: fullName }, (id) => creators.get(id));
     if (invalid) {
       setError(invalid);
+      return false;
+    }
+    const now = editId ? getPlan(db, editId) : null; // read now: a sync may have changed it a moment ago
+    if (now && from && !samePlan(from, now)) {
+      setChangedTo(now);
       return false;
     }
     setBusy(true);
@@ -152,8 +169,8 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
       return false;
     }
   };
-  const submit = () => {
-    if (save()) back();
+  const submit = (from = base) => {
+    if (save(from)) back();
   };
 
   const openPicker = () => router.push({ pathname: "/exercise-picker", params: { planKey: key } });
@@ -280,12 +297,27 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
             loading={busy}
             disabled={!isDirty}
             loadingText="Zapisywanie…"
-            onPress={submit}
+            onPress={() => submit()}
           >
             {editing ? "Zapisz zmiany" : program ? "Zapisz dzień" : "Zapisz plan"}
           </Button>
         </View>
       </KeyboardAwareScrollView>
+      <PlanChangedModal
+        now={changedTo}
+        base={base}
+        mine={draft}
+        onClose={() => setChangedTo(null)}
+        onLoadNew={() => {
+          setChangedTo(null);
+          setDraft(key, draftWithAlternatives(changedTo), changedTo);
+        }}
+        onSaveMine={() => {
+          setChangedTo(null);
+          setDraft(key, draft, changedTo);
+          submit(changedTo);
+        }}
+      />
       <NewVersionConfirm
         isOpen={newVersionOpen && editing}
         onClose={() => setNewVersionOpen(false)}

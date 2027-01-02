@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { hasUnsavedForm } from "@/utils/leaveGuard";
 import type { WorkoutPlan } from "@/types";
 import { TodayPlan } from "@/features/workouts/components/TodayPlan";
+import { PlanChangedError } from "@/utils/planChanged";
 import { PlanWorkspace } from "./PlanWorkspace";
 
 const item = (id: string, name: string, part: string) => ({ exerciseId: id, exercise: { id, name, muscleGroups: [part] }, alternatives: [], supersetGroup: null });
@@ -12,7 +13,7 @@ const day = (n: number, items: unknown[]) =>
 
 const data = vi.hoisted(() => ({
   createPlan: vi.fn((d: Record<string, unknown>) => Promise.resolve({ id: `made-${String(d.dayName)}`, currentVersion: 1 })),
-  updatePlan: vi.fn<(id: string, d: Record<string, unknown>) => Promise<void>>(() => Promise.resolve()),
+  updatePlan: vi.fn<(id: string, d: Record<string, unknown>, base?: unknown) => Promise<void>>(() => Promise.resolve()),
   deletePlan: vi.fn(() => Promise.resolve()),
   createPlanVersion: vi.fn(() => Promise.resolve({})),
   createExercise: vi.fn(),
@@ -53,6 +54,37 @@ describe("PlanWorkspace (ADR 095)", () => {
   afterEach(cleanup);
   const open = () => render(<PlanWorkspace target={{ programId: "p" }} onBack={vi.fn()} />);
 
+  describe("a day changed elsewhere meanwhile (ADR 182)", () => {
+    const coachs = { ...day(1, [item("row", "Wiosłowanie", "BACK")]), updatedAt: "later" } as WorkoutPlan;
+    const conflict = async () => {
+      const [first] = data.plans;
+      const { rerender } = open();
+      fireEvent.click(screen.getByText("Dodaj wspięcia"));
+      data.updatePlan.mockImplementationOnce(() => {
+        data.plans = [coachs, data.plans[1]];
+        return Promise.reject(new PlanChangedError(coachs));
+      });
+      fireEvent.click(save());
+      expect(await screen.findByText("Którą wersję zostawić?")).toBeTruthy();
+      expect(data.updatePlan.mock.calls[0]![2]).toBe(first);
+      rerender(<PlanWorkspace target={{ programId: "p" }} onBack={vi.fn()} />);
+    };
+
+    it("'Weź nową' drops the edit of that day", async () => {
+      await conflict();
+      fireEvent.click(screen.getByText("Weź nową"));
+      expect(rows()).toBe(1);
+      expect(save().disabled).toBe(true);
+    });
+
+    it("'Zapisz moją' saves the edit over the new version", async () => {
+      await conflict();
+      fireEvent.click(screen.getByText("Zapisz moją"));
+      await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(2));
+      expect(data.updatePlan.mock.calls[1]).toEqual(["d1", expect.objectContaining({ exerciseIds: ["bench", "calf"] }), coachs]);
+    });
+  });
+
   it("keeps the changes of every day and saves the changed days with one button", async () => {
     open();
     expect(save().disabled).toBe(true);
@@ -65,7 +97,7 @@ describe("PlanWorkspace (ADR 095)", () => {
     fireEvent.click(save());
     await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(2));
     expect(data.updatePlan.mock.calls.map(([id, d]) => [id, d.exerciseIds])).toEqual([["d1", ["bench", "calf"]], ["d2", ["row", "calf"]]]);
-    expect(data.updatePlan.mock.calls[0]![1]).toMatchObject({ name: "Split - Dzień 1", programId: "p", dayOrder: 0 });
+    expect(data.updatePlan.mock.calls[0]![1]).toMatchObject({ name: "Split - Dzień 1", programId: "p" });
   });
 
   it("a ready plan keeps its name and stays ready, a new day too (ADR 132)", async () => {

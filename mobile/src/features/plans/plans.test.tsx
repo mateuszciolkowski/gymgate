@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
 import { planItems, plans, workoutItems, workoutSets, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan, setPlanFavorite, startPlanVersion } from "@/db/repositories";
+import { createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan, setPlanFavorite, startPlanVersion, updatePlan } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { operationSchema } from "@/sync/wireFixture";
@@ -27,12 +27,14 @@ const mockRouter = { back: jest.fn(), canGoBack: () => true, replace: jest.fn(),
 jest.mock("expo-router", () => ({ useRouter: () => mockRouter, useIsFocused: () => true, usePreventRemove: jest.fn() }));
 const mockApi = { get: jest.fn(), post: jest.fn() };
 const mockSession = { session: { api: mockApi } }; // stable: the history effect depends on it
+const mockRequestSync = jest.fn();
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
 jest.mock("@/providers", () => ({
   useDb: () => ({ db: mockWorld.ctx.db, userId: mockWorld.ctx.userId }),
   useDbQuery: (read: (db: Db) => unknown) => read(mockWorld.ctx.db),
   useAction: () => (run: (ctx: Ctx) => unknown) => run(mockWorld.ctx),
   useSession: () => mockSession,
+  useSyncRequest: () => mockRequestSync,
 }));
 
 function world(isAdmin = false) {
@@ -547,6 +549,50 @@ describe("'Edytuj plan' (ADR 068)", () => {
     expect(listAllPlans(ctx.db).map((p) => p.name)).toEqual(["Push"]);
     expect(outboxOps(ctx.db).filter((o) => o.type === "plan.delete")).toHaveLength(2);
     expect(mockRouter.back).toHaveBeenCalled();
+  });
+});
+
+describe("a plan changed while it is edited (ADR 182)", () => {
+  /** The form open on a plan, "Wspięcia"-like edit done here, and another change that came with a sync. */
+  const edited = async () => {
+    const { ctx, db } = world();
+    const p = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlanFormScreen editId={p.id} />);
+    expect(mockRequestSync).toHaveBeenCalledWith("manual");
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Moja nazwa");
+    updatePlan(ctx, p.id, { exerciseIds: ["e1", "e2"] });
+    mockRouter.back.mockClear();
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(screen.getByText("Którą wersję zostawić?")).toBeOnTheScreen();
+    expect(getPlan(db, p.id)!.name).toBe("Plan A");
+    expect(mockRouter.back).not.toHaveBeenCalled();
+    return { db, id: p.id };
+  };
+
+  it("'Weź nową' shows the plan as it is now and saves nothing", async () => {
+    const { db, id } = await edited();
+    await fireEvent.press(screen.getByTestId("plan-changed-load"));
+    expect(screen.getByTestId("plan-name").props.value).toBe("Plan A");
+    expect(screen.getByTestId("plan-count")).toHaveTextContent("(2/50)");
+    expect(screen.getByTestId("plan-submit")).toBeDisabled();
+    expect(getPlan(db, id)!.items).toHaveLength(2);
+  });
+
+  it("'Zapisz moją' saves what is in the form", async () => {
+    const { db, id } = await edited();
+    await fireEvent.press(screen.getByTestId("plan-changed-mine"));
+    expect(getPlan(db, id)).toMatchObject({ name: "Moja nazwa", items: [{ exerciseId: "e1" }] });
+    expect(mockRouter.back).toHaveBeenCalled();
+  });
+
+  it("another place among the days does not ask", async () => {
+    const { ctx, db } = world();
+    const p = createPlan(ctx, { name: "Plan A", exerciseIds: ["e1"], isPublic: false });
+    await renderThemed(<PlanFormScreen editId={p.id} />);
+    await fireEvent.changeText(screen.getByTestId("plan-name"), "Moja nazwa");
+    updatePlan(ctx, p.id, { dayOrder: 3 });
+    await fireEvent.press(screen.getByTestId("plan-submit"));
+    expect(getPlan(db, p.id)).toMatchObject({ name: "Moja nazwa", dayOrder: 3 });
   });
 });
 

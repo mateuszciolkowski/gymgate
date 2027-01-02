@@ -188,8 +188,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 179 | [The privacy policy promises no notice of changes](179-policy-promises-no-notice.md) (partly supersedes 145) |
 | 180 | [What a person typed is saved without asking](180-typed-data-is-never-lost.md) |
 | 181 | [A change that waited offline does not beat a newer one](181-late-changes-do-not-win.md) |
+| 182 | [Ask before overwriting a plan day changed meanwhile](182-ask-before-overwriting-a-changed-plan.md) |
 
-Next free number: 182
+Next free number: 183
 
 ---
 
@@ -386,5 +387,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 179 | [Polityka prywatności nie obiecuje powiadomień o zmianach](179-policy-promises-no-notice.md) (częściowo zastępuje 145) |
 | 180 | [To, co ktoś wpisał, zapisuje się bez pytania](180-typed-data-is-never-lost.md) |
 | 181 | [Zmiana, która czekała offline, nie wygrywa z nowszą](181-late-changes-do-not-win.md) |
+| 182 | [Pytanie przed nadpisaniem dnia planu zmienionego w międzyczasie](182-ask-before-overwriting-a-changed-plan.md) |
 
-Następny wolny numer: 182
+Następny wolny numer: 183

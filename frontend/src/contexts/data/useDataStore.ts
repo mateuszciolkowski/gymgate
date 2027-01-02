@@ -420,6 +420,7 @@ export function useDataStore() {
     // powrocie sprawdzamy ponownie, żeby wolna odpowiedź serwera nie cofnęła
     // zmiany zrobionej w międzyczasie (np. zakończenia treningu offline).
     const workoutEpochBefore = localStore.getWorkoutWriteEpoch();
+    const planEpochBefore = localStore.getPlanWriteEpoch();
 
     try {
       const [data, exercisesRes, activeRes, statsRes, overviewRes, plansMineRes, plansBuiltinRes, plansCommunityRes] =
@@ -503,7 +504,9 @@ export function useDataStore() {
           plansAll.push(...(data.data || []));
         }
       }
-      if (plansAll.length > 0 || (plansMineRes?.ok && plansBuiltinRes?.ok && plansCommunityRes?.ok)) {
+      // All three or none: with one missing, its plans would vanish from the screen.
+      const allPlansRead = plansMineRes?.ok && plansBuiltinRes?.ok && plansCommunityRes?.ok;
+      if (allPlansRead && localStore.getPlanWriteEpoch() === planEpochBefore) {
         const uniquePlans = Array.from(new Map(plansAll.map((p) => [p.id, p])).values());
         setPlans(uniquePlans);
         persistenceJobs.push(

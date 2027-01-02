@@ -26,6 +26,8 @@ import { showRetryToast, showToast } from "@/utils/toast";
 import { useStatsUnit } from "@/utils/weightUnitStore";
 import { EMPTY_PLAN_DRAFT, MAX_PLAN_EXERCISES, appendExercise, draftFromPlan, dropIndex, dropPlanItem, formValues, planDraftError, planPayload, type PlanDraft } from "../planDraft";
 import { PLAN_DROP_ID, draggedFromLibrary, planCollisions } from "../libraryDrag";
+import { PlanChangedError } from "@/utils/planChanged";
+import { PlanChangedModal } from "./PlanChangedModal";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { SortableDay } from "./PlanEditScreen";
 import { PlanItemsEditor } from "./PlanItemsEditor";
@@ -94,6 +96,9 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
   const [name, setName] = useState(savedName);
   /** Unsaved changes of saved days, by plan id. */
   const [edits, setEdits] = useState<Record<string, PlanDraft>>({});
+  /** Each edited day as it was when its edit started (ADR 182). */
+  const bases = useRef<Record<string, WorkoutPlan>>({});
+  const [changedTo, setChangedTo] = useState<WorkoutPlan | null>(null);
   /** Days added here; a new plan opens with one, so its first exercise is one click away. */
   const [added, setAdded] = useState(() => (isNew ? [freshDay("Dzień 1")] : []));
   const [picked, setPicked] = useState<string | null>(null);
@@ -158,6 +163,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
   const change = (key: string, update: (d: PlanDraft) => PlanDraft) => {
     setError(null);
     const plan = savedDays.find((p) => p.id === key);
+    if (plan && !edits[key]) bases.current[key] = plan;
     if (plan) setEdits((all) => ({ ...all, [key]: update(all[key] ?? draftFromPlan(plan)) }));
     else setAdded((all) => all.map((d) => (d.key === key ? { ...d, draft: update(d.draft) } : d)));
   };
@@ -205,8 +211,8 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
         const { plan } = d;
         if (!plan) continue;
         if (isEdited(d)) {
-          const day = programId ? { programId, programName: planName, dayName: d.draft.name.trim(), dayOrder: plan.dayOrder ?? 0 } : {};
-          await updatePlan(plan.id, { ...day, ...planPayload(d.draft, titleOf(d), isAdmin, known) });
+          const day = programId ? { programId, programName: planName, dayName: d.draft.name.trim() } : {};
+          await updatePlan(plan.id, { ...day, ...planPayload(d.draft, titleOf(d), isAdmin, known) }, bases.current[plan.id]);
           dropEdits(plan.id);
         } else if (renamed && programId) {
           await updatePlan(plan.id, { name: titleOf(d), programName: planName });
@@ -231,6 +237,11 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
       showToast(behind ? "Zapisano. Wersja nowego dnia wyrówna się przy następnej nowej wersji planu." : "Zapisano plan");
       return true;
     } catch (e) {
+      if (e instanceof PlanChangedError) {
+        setPicked(e.plan.id);
+        setChangedTo(e.plan);
+        return false;
+      }
       return fail(e instanceof Error ? e.message : "Nie udało się zapisać planu");
     } finally {
       setSaving(false);
@@ -555,6 +566,21 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
           {!ready && <Button variant="danger" fullWidth onClick={() => { setPlanMenu(false); setDeleteOpen(true); }}>Usuń plan</Button>}
         </div>
       </Modal>
+      <PlanChangedModal
+        now={changedTo}
+        base={changedTo && bases.current[changedTo.id]}
+        mine={changedTo && edits[changedTo.id]}
+        onClose={() => setChangedTo(null)}
+        onLoadNew={() => {
+          if (changedTo) dropEdits(changedTo.id);
+          setChangedTo(null);
+        }}
+        onSaveMine={() => {
+          if (changedTo) bases.current[changedTo.id] = changedTo;
+          setChangedTo(null);
+          void save();
+        }}
+      />
       <NewVersionConfirm isOpen={versionTarget !== null} onConfirm={createVersion} onClose={() => setVersionTarget(null)} />
       {versionsOpen && (programId ? <ProgramVersionsModal days={savedDays} onClose={() => setVersionsOpen(false)} /> : <PlanVersionsModal planId={current.key} onClose={() => setVersionsOpen(false)} onOpenWorkout={onOpenWorkout} />)}
       {historyOf && <DayHistoryModal day={historyOf} onClose={() => setHistoryOf(null)} />}

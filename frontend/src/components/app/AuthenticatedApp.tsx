@@ -719,7 +719,8 @@ export function AuthenticatedApp({
     if (screen === "plan-form") {
       return (
         <PlanFormScreen
-          editingPlan={editingPlan}
+          // The store's copy: the plan may have just been renamed on "Edytuj plan".
+          editingPlan={editingPlan && (plans.find((p) => p.id === editingPlan.id) ?? editingPlan)}
           initialDraft={planDraft}
           newDayOf={newDayOf}
           asReady={fromPanel}

@@ -202,6 +202,7 @@ export function useDataSync(store: DataStore) {
         // A local optimistic write that lands while we read IndexedDB would be
         // overwritten by the (older) snapshot - detect it and skip workouts.
         const epochBefore = localStore.getWorkoutWriteEpoch();
+        const planEpochBefore = localStore.getPlanWriteEpoch();
         const [
           serverWorkouts,
           serverExercises,
@@ -234,7 +235,7 @@ export function useDataSync(store: DataStore) {
         setStats(serverStats);
         setStatsOverview(serverStatsOverview ?? null);
         setLastSync(syncTime);
-        setPlans(serverPlans);
+        if (localStore.getPlanWriteEpoch() === planEpochBefore) setPlans(serverPlans);
 
         invalidateProgressionCache();
       } catch (error) {

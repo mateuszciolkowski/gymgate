@@ -7,6 +7,7 @@ import { localStore, type LocalChange, type SyncOperation } from "./localStore";
 import { authFetch, getAuthHeaders } from "./auth";
 import { refreshedWorkouts } from "./workoutsRefresh";
 import { API_BASE } from "@/config/api";
+import type { WorkoutPlan } from "@/types";
 
 const SYNC_INTERVAL = 2 * 60 * 1000; // 2 minutes
 const MAX_RETRIES = 3;
@@ -709,13 +710,16 @@ class SyncManager {
         authFetch(`${API_BASE}${path}`, {
           signal: this.abortController.signal,
         }).catch(() => null);
-      const [workoutsData, exercisesRes, activeRes, statsRes, overviewRes] =
+      const planEpochBefore = localStore.getPlanWriteEpoch();
+      const [workoutsData, exercisesRes, activeRes, statsRes, overviewRes, plansRes] =
         await Promise.all([
           hasPendingWorkoutMutations ? null : refreshedWorkouts(this.abortController.signal),
           get("/api/exercises"),
           hasPendingWorkoutMutations ? null : get("/api/workouts/active"),
           get("/api/workouts/stats/all"),
           get("/api/workouts/stats/overview"),
+          // The user's own: changed in the app or by a coach. The ready ones come with the full fetch at the start.
+          get("/api/plans?tab=mine"),
         ]);
       if (this.stopped) return;
 
@@ -765,6 +769,15 @@ class SyncManager {
       if (overviewRes?.ok) {
         const data = await overviewRes.json();
         await localStore.setMetadata("statsOverview", data.data || null);
+      }
+
+      const userId = plansRes?.ok ? await localStore.getMetadata<string>("ownerUserId") : null;
+      if (plansRes?.ok && userId) {
+        const { data: mine } = (await plansRes.json()) as { data?: WorkoutPlan[] };
+        const others = (await localStore.getAll<WorkoutPlan>("plans")).filter((p) => p.creatorUserId !== userId);
+        if (mine && localStore.getPlanWriteEpoch() === planEpochBefore) {
+          await localStore.replaceAll("plans", [...mine, ...others]);
+        }
       }
     } catch (error) {
       console.error("[SyncManager] Failed to fetch fresh data:", error);

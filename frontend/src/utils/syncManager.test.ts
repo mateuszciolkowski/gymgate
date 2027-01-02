@@ -18,6 +18,9 @@ vi.mock("./localStore", () => {
     putMany: vi.fn(),
     replaceAll: vi.fn(),
     getWorkoutWriteEpoch: vi.fn(() => 0),
+    getPlanWriteEpoch: vi.fn(() => 0),
+    getMetadata: vi.fn(),
+    getAll: vi.fn(),
     workoutsChangedSince: vi.fn((before: number) => localStore.getWorkoutWriteEpoch() !== before),
     getWorkoutsWithFailedChanges: vi.fn(),
     getActiveWorkoutId: vi.fn(),
@@ -107,6 +110,27 @@ describe("syncManager", () => {
     mockedStore.getWorkoutWriteEpoch.mockReturnValue(0);
     // Default response for fetchFreshData GETs.
     mockedFetch.mockResolvedValue(makeRes(200, { data: null }));
+  });
+
+  describe("own plans come with every refresh (ADR 182)", () => {
+    beforeEach(() => {
+      mockedStore.getMetadata.mockResolvedValue("u1");
+      mockedStore.getAll.mockResolvedValue([{ id: "old", creatorUserId: "u1" }, { id: "ready", creatorUserId: null }]);
+      mockedFetch.mockImplementation(async (url: string) => makeRes(200, { data: url.includes("/api/plans") ? [{ id: "new", creatorUserId: "u1" }] : null }));
+      mockedStore.getPlanWriteEpoch.mockReset().mockReturnValue(0);
+    });
+    const saved = () => mockedStore.replaceAll.mock.calls.find(([store]) => store === "plans")?.[1];
+
+    it("replaces the user's own and keeps the ready ones", async () => {
+      await syncManager.syncNow();
+      expect(saved()).toEqual([{ id: "new", creatorUserId: "u1" }, { id: "ready", creatorUserId: null }]);
+    });
+
+    it("a plan saved here while the list was read is not overwritten", async () => {
+      mockedStore.getPlanWriteEpoch.mockReturnValueOnce(0).mockReturnValue(1);
+      await syncManager.syncNow();
+      expect(saved()).toBeUndefined();
+    });
   });
 
   it("resolves temp ids in endpoint and data, maps internal field to clientId, captures + persists mapping, removes op", async () => {
@@ -320,7 +344,7 @@ describe("syncManager", () => {
 
     // Nie wysyłamy jej automatycznie…
     const sentSetPost = mockedFetch.mock.calls.some(
-      ([, init]) => (init as RequestInit | undefined)?.method === "POST",
+      ([url, init]) => String(url).endsWith("/sets") && (init as RequestInit | undefined)?.method === "POST",
     );
     expect(sentSetPost).toBe(false);
     // ...i nadal jej nie kasujemy.

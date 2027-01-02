@@ -8,17 +8,19 @@ import type { Exercise, WorkoutPlan } from "@/domain/types";
  * The unsaved plan form (PWA: `planDraft` state in AuthenticatedApp). Lives outside the screen so it survives the trip to
  * the exercise picker and "Nowe ćwiczenie". `key` is the edited plan id or "new"; a draft of another plan is never reused.
  */
-let current: { key: string; draft: PlanDraft } | null = null;
+let current: { key: string; draft: PlanDraft; base: WorkoutPlan | null } | null = null;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
 export const getDraft = (key: string): PlanDraft | null => (current?.key === key ? current.draft : null);
+/** The saved plan the draft of `key` started from (ADR 182); null for a new plan. */
+export const getDraftBase = (key: string): WorkoutPlan | null => (current?.key === key ? current.base : null);
 export const clearDraft = (): void => {
   current = null;
   emit();
 };
-export function setDraft(key: string, draft: PlanDraft): void {
-  current = { key, draft };
+export function setDraft(key: string, draft: PlanDraft, base: WorkoutPlan | null = getDraftBase(key)): void {
+  current = { key, draft, base };
   emit();
 }
 /** Applies `change` to the draft of `key`, if there is one. */
@@ -33,8 +35,8 @@ export function usePlanDraft(key: string): PlanDraft {
 }
 
 /** Stores `initial()` as the draft of `key` unless the form already has one (e.g. coming back from the picker). */
-export function ensureDraft(key: string, initial: () => PlanDraft): void {
-  if (!getDraft(key)) setDraft(key, initial());
+export function ensureDraft(key: string, initial: () => PlanDraft, base: WorkoutPlan | null = null): void {
+  if (!getDraft(key)) setDraft(key, initial(), base);
 }
 
 /** Adds an exercise to the form draft (the picker and "Nowe ćwiczenie" return their result this way). */

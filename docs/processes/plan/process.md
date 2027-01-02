@@ -202,6 +202,10 @@ the plan). A missing plan answers 404 `Nie znaleziono planu`; an id that is not 
 - `outsideGoal` (ADR 125; since ADR 130 no client sends it and it changes nothing) is optional on create, change and copy. The server
   writes a change to every day of the plan, and a day joining a plan takes the plan's value. It affects only workouts
   started later. Omitted: false on create, unchanged on change, the source's value on a copy.
+- A save asks first when the day's content changed since the edit started (ADR 182): „Którą wersję zostawić?”, with „Weź
+  nową” or „Zapisz moją”. The PWA sends `expectedUpdatedAt` and the server answers 409 `Plan zmienił się w
+  trakcie edycji`; the app compares with the plan on the phone and asks for a sync when the form opens. Another place
+  among the days or a new version does not count.
 
 ### New version
 
@@ -468,6 +472,10 @@ id, które nie jest UUID, odpowiada 400 `Nieprawidłowe dane`.
 - `outsideGoal` (ADR 125; od ADR 130 żaden klient go nie wysyła i nic nie zmienia) jest opcjonalne przy tworzeniu, zmianie i kopii. Serwer
   zapisuje zmianę w każdym dniu planu, a dzień dołączany do planu przejmuje jego wartość. Dotyczy tylko treningów
   zaczętych później. Pominięte: false przy tworzeniu, bez zmian przy zmianie, wartość źródła przy kopii.
+- Zapis najpierw pyta, gdy treść dnia zmieniła się od początku edycji (ADR 182): „Którą wersję zostawić?”, z wyborem „Weź
+  nową” albo „Zapisz moją”. PWA wysyła `expectedUpdatedAt`, a serwer odpowiada 409 `Plan zmienił się w trakcie
+  edycji`; apka porównuje z planem w telefonie i prosi o synchronizację przy otwarciu formularza. Inne miejsce wśród
+  dni i nowa wersja się nie liczą.
 
 ### Nowa wersja
 

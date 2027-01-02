@@ -51,6 +51,21 @@ describe("plan versions", () => {
     expect((row.exercises as { exerciseId: string }[]).map((e) => e.exerciseId)).toEqual([b.id, a.id]);
   });
 
+  it("PUT with expectedUpdatedAt of an older copy is a 409 and changes nothing; without it, it saves (older clients) (ADR 182)", async () => {
+    const planId = await createPlan();
+    const put = (body: Record<string, unknown>) => request(app).put(`/api/plans/${planId}`).set(auth(user)).send(body);
+    const loaded = (await request(app).get(`/api/plans/${planId}`).set(auth(user))).body.data.updatedAt as string;
+    await new Promise((r) => setTimeout(r, 5));
+    const first = await put({ name: "Push day B", expectedUpdatedAt: loaded });
+    expect(first.status).toBe(200);
+    const late = await put({ name: "Push day C", exerciseIds: [a.id], expectedUpdatedAt: loaded });
+    expect([late.status, late.body.error]).toEqual([409, "Plan zmienił się w trakcie edycji"]);
+    const row = await prisma.workoutPlan.findUniqueOrThrow({ where: { id: planId }, include: { items: true } });
+    expect([row.name, row.items.length]).toEqual(["Push day B", 2]);
+    expect((await put({ name: "Push day C", expectedUpdatedAt: first.body.data.updatedAt })).status).toBe(200);
+    expect((await put({ name: "Push day D" })).status).toBe(200);
+  });
+
   it("an exercise change is logged in the version's edits; a rename is not; GET history returns them (ADR 069)", async () => {
     const planId = await createPlan();
     await request(app).put(`/api/plans/${planId}`).set(auth(user)).send({ name: "Push day B" });

@@ -120,7 +120,7 @@ export interface DataContextType {
 
   // Actions - Plans
   createPlan: (data: { name: string; shortName?: string | null; exerciseIds: string[]; isPublic: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }) => Promise<WorkoutPlan>;
-  updatePlan: (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }) => Promise<void>;
+  updatePlan: (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }, base?: WorkoutPlan) => Promise<void>;
   deletePlan: (id: string) => Promise<void>;
   duplicatePlan: (id: string, name?: string, group?: { programId: string; programName: string }) => Promise<WorkoutPlan>;
   favoritePlan: (id: string) => Promise<void>;

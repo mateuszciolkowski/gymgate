@@ -2146,7 +2146,9 @@ paths:
                 dayOrder: { type: integer, minimum: 0, maximum: 50, nullable: true, description: "Kolejność dnia, od 0 (ADR 065)" }
                 dayOptional: { type: boolean, description: "Dzień dodatkowy (ADR 070); pominięte zostawia zapisaną wartość" }
                 outsideGoal: { type: boolean, description: "ADR 125, od ADR 130 bez wpływu, zapisywane we wszystkich dniach planu; pominięte zostawia zapisaną wartość" }
+                expectedUpdatedAt: { type: string, format: date-time, description: "updatedAt planu, od którego zaczęła się edycja (ADR 182). Inny niż obecny = 409 i nic się nie zapisuje. Pominięte (starsze wersje): bez sprawdzania" }
       responses:
+        "409": { description: "Plan zmienił się w trakcie edycji (ADR 182) albo nazwa jest zajęta" }
         "200":
           description: Plan zaktualizowany
           content:
