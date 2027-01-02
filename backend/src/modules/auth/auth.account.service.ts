@@ -126,6 +126,24 @@ export const sendEmailChange = async (user: { id: string; email: string; firstNa
       note: "Jeśli to nie Ty, zignoruj tę wiadomość. Adres pozostanie bez zmian.",
     }),
   });
+  // The old address hears about it while a reset still helps: it cancels the change (setPasswordAndRevokeSessions).
+  sendInBackground({
+    to: user.email,
+    subject: "GymGate: prośba o zmianę adresu e-mail",
+    text:
+      `Cześć ${user.firstName},\n\n` +
+      `ktoś poprosił o zmianę adresu e-mail Twojego konta GymGate na ${newEmail}. Adres zmieni się po potwierdzeniu z nowej skrzynki.\n` +
+      `Jeśli to nie Ty, zresetuj hasło, a zmiana zostanie anulowana: ${appUrl()}/forgot-password`,
+    html: renderMailHtml({
+      heading: "Prośba o zmianę adresu e-mail",
+      paragraphs: [
+        `Cześć ${user.firstName},`,
+        `ktoś poprosił o zmianę adresu e-mail Twojego konta GymGate na ${newEmail}. Adres zmieni się po potwierdzeniu z nowej skrzynki.`,
+      ],
+      button: { label: "To nie ja: zresetuj hasło", url: `${appUrl()}/forgot-password` },
+      note: "Nowe hasło anuluje tę zmianę. Jeśli to Ty, nic nie musisz robić.",
+    }),
+  });
 };
 
 export const confirmEmailChange = async (token: string) => {
@@ -148,11 +166,12 @@ export const confirmEmailChange = async (token: string) => {
     text:
       `Cześć ${before.firstName},\n\n` +
       `adres e-mail Twojego konta GymGate został zmieniony na ${row.newEmail}.\n` +
-      `Jeśli to nie Ty, zresetuj hasło: ${appUrl()}/forgot-password`,
+      `Jeśli to nie Ty, napisz do nas. Kontakt: ${appUrl()}/regulamin.html`,
     html: renderMailHtml({
       heading: "Adres e-mail został zmieniony",
       paragraphs: [`Cześć ${before.firstName},`, `adres e-mail Twojego konta GymGate został zmieniony na ${row.newEmail}.`],
-      button: { label: "To nie ja: zresetuj hasło", url: `${appUrl()}/forgot-password` },
+      // A reset from the old address no longer finds the account.
+      button: { label: "To nie ja: napisz do nas", url: `${appUrl()}/regulamin.html` },
       note: "Jeśli zmiana była Twoja, nic nie musisz robić.",
     }),
   });

@@ -97,5 +97,6 @@ describe("stats reads on a set tap (#192)", () => {
     jest.useRealTimers();
     console.log(`BENCH #192: ${perTapMs.toFixed(1)} ms per set tap, ${passesPerTap} getAllStats passes per set write`);
     expect(passesPerTap).toBe(0);
-  });
+    // Seeding 7200 sets takes seconds on a busy machine; what is asserted is a count, not a time.
+  }, 30_000);
 });

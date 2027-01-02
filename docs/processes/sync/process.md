@@ -127,8 +127,8 @@ Per-operation results (`data.results[]`, always HTTP 200):
 | `superseded` | a newer change is on the server, or a coach sent the plan later ([coach process](../coach/process.md)), `current` is its row | none |
 | `rejected` | permanent refusal, `error` is the message, `current` the server row or null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
-Examples of the representative operation: `workout.create` with `startedAt` older than 30 days
-is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); a
+Examples of the representative operation: `workout.create` with `startedAt` older than a year
+is `rejected` with `stale_start` (`Czas startu treningu jest starszy niż rok`); a
 `workout.create` for an id that already exists for the same user is `applied` (idempotent
 create) even under a new `opId`. `gym.create|update|delete` follow the exercise rules;
 `gymMachine.create|update|delete` work on the user's own machines only (another user's machine is
@@ -341,8 +341,8 @@ Wyniki operacji (`data.results[]`, zawsze HTTP 200):
 | `superseded` | na serwerze jest nowsza zmiana albo trener wysłał plan później ([proces trenera](../coach/process.md)), `current` to jej wiersz | brak |
 | `rejected` | trwała odmowa, `error` to komunikat, `current` wiersz z serwera albo null | `validation`, `not_found`, `forbidden`, `conflict`, `bad_request`, `stale_start`, `unknown_type` |
 
-Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż 30 dni jest
-`rejected` z `stale_start` (`Czas startu treningu jest starszy niż 30 dni`); `workout.create` dla
+Przykłady dla operacji reprezentatywnej: `workout.create` ze `startedAt` starszym niż rok jest
+`rejected` z `stale_start` (`Czas startu treningu jest starszy niż rok`); `workout.create` dla
 id, które już istnieje u tego samego użytkownika, jest `applied` (idempotentne tworzenie) nawet
 pod nowym `opId`. `gym.create|update|delete` działają według zasad ćwiczeń;
 `gymMachine.create|update|delete` działają tylko na własnych maszynach użytkownika (cudza maszyna to

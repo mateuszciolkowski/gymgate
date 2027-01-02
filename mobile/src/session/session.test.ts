@@ -3,6 +3,7 @@ import { createWorkout, getProfile } from "../db/repositories";
 import { feedbackQueue, profile } from "../db/schema";
 import { openNodeDb, testCtx } from "../db/testing";
 import type { Db } from "../db/types";
+import { markRejected, nextBatch } from "../sync/outbox";
 import { createSession, PendingChangesError, type KeyValueStore } from "./session";
 
 const user = (id: string) => ({ id, email: `${id}@t.pl`, firstName: "T", lastName: "T", phone: null, isAdmin: false, activeWorkoutId: null });
@@ -293,6 +294,16 @@ describe("session", () => {
     expect(dbs.has("u1")).toBe(false);
     expect(store.data.has("gymgate.userId")).toBe(false);
     expect(store.data.get("gymgate.deviceId")).toBe("dev-1");
+  });
+
+  it("logout asks also when the only changes left are ones the server refused", async () => {
+    const { session, dbs } = setup((url) => (url.endsWith("/login") ? json(200, auth("u1")) : json(200, { success: true, data: null })));
+    const db = await session.login("a", "b");
+    createWorkout(testCtx(db, "u1"));
+    for (const op of nextBatch(db)) markRejected(db, op.opId, { code: "stale_start", error: "x", current: null }, "2026-01-01T12:00:00.000Z");
+    await expect(session.logout()).rejects.toEqual(new PendingChangesError(1));
+    await session.logout({ pendingChanges: "keep" });
+    expect(dbs.has("u1")).toBe(true);
   });
 
   it("logout sends queued feedback first; reports it cannot send count as unsent changes (#144)", async () => {

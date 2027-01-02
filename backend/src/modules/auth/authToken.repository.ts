@@ -27,7 +27,7 @@ export const consumeToken = async (tokenHash: string, type: AuthTokenType, now: 
 /**
  * New password hash + session revocation in one transaction: bumps `tokenVersion` (kills every
  * access JWT), revokes refresh tokens (except the caller's own family, when given) and drops
- * pending reset tokens.
+ * every pending e-mailed link: a change of address asked for by whoever knew the old password must not survive it.
  */
 export const setPasswordAndRevokeSessions = async (
   userId: string,
@@ -41,7 +41,7 @@ export const setPasswordAndRevokeSessions = async (
       where: { userId, revokedAt: null, ...(keepFamilyId ? { familyId: { not: keepFamilyId } } : {}) },
       data: { revokedAt: now },
     }),
-    prisma.authToken.deleteMany({ where: { userId, type: "PASSWORD_RESET" } }),
+    prisma.authToken.deleteMany({ where: { userId } }),
   ]);
   return user;
 };

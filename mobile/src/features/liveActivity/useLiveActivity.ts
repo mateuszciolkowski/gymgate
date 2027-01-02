@@ -18,7 +18,7 @@ import { getClockOffset } from "@/sync/clock";
 import { useTheme } from "@/theme";
 import { startRest } from "@/features/workouts/restTimerStore";
 import { guardWrite } from "@/ui/alerts";
-import { currentItem, proposedSet, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
+import { currentItem, proposedSet, readTarget, reconcile, staleDateOf, workoutToActivity, type ActivityApi, type ActivityProps, type Reconciler } from "./content";
 
 /** iOS only; lazy so Android never touches `createLiveActivity` (it throws there in SDK 58, expo#52675). */
 function iosApi(): ActivityApi {
@@ -77,12 +77,17 @@ function readActivity(db: Db, accent: string): ActivityProps | null {
   return workoutToActivity(w, getClockOffset(db), accent, undefined, buildGuide(w, plan, previous, stats, machines));
 }
 
-type Guide = ReturnType<typeof buildGuide>;
-
-/** A button on the activity: "add-set" saves the proposed set and starts the rest timer like a tap in the app (#339). False when there is nothing to do. */
-export function runActivityButton(target: string, w: Workout, g: Guide, act: ReturnType<typeof useAction>): boolean {
-  if (target === "add-set" && g.proposal) {
-    const { itemId, weight, repetitions } = g.proposal;
+/**
+ * A button on the activity: "add-set" saves the set it shows and starts the rest timer like a tap in the app (#339).
+ * The button carries its own exercise and numbers, because in the background the app's last render may be older than
+ * the card. `w` is the workout as stored now. False when there is nothing to do.
+ */
+export function runActivityButton(target: string, w: Workout, act: ReturnType<typeof useAction>): boolean {
+  const tapped = readTarget(target);
+  if (!tapped) return false;
+  if ("set" in tapped) {
+    const { itemId, weight, repetitions, after } = tapped.set;
+    if (w.items.find((i) => i.id === itemId)?.sets.length !== after) return false;
     guardWrite(() => {
       act((ctx) => addSet(ctx, itemId, { weight, repetitions, ...(loadDeviceFlag(RESERVE_STORAGE_KEY) && { repsInReserve: USUAL_RESERVE }) }));
       // No rest after the first exercise of a superset pair (#341).
@@ -91,12 +96,10 @@ export function runActivityButton(target: string, w: Workout, g: Guide, act: Ret
     });
     return true;
   }
-  if (target === "next-exercise" && g.nextExerciseId) {
-    const exerciseId = g.nextExerciseId;
-    guardWrite(() => act((ctx) => addExerciseWithPair(ctx, w.id, exerciseId)));
-    return true;
-  }
-  return false;
+  const exerciseId = tapped.nextExerciseId;
+  if (w.items.some((i) => i.exerciseId === exerciseId)) return false;
+  guardWrite(() => act((ctx) => addExerciseWithPair(ctx, w.id, exerciseId)));
+  return true;
 }
 
 /**
@@ -135,22 +138,21 @@ export function useLiveActivity(): void {
   const api = useRef<ActivityApi | null>(null);
   // Buttons on the activity: save the proposed set / add the next plan exercise (app runs them in the background).
   const act = useAction();
-  const latest = useRef({ workout, guide, accent: theme.colors.a1 });
+  const accent = useRef(theme.colors.a1);
   useEffect(() => {
-    latest.current = { workout, guide, accent: theme.colors.a1 };
-  }, [workout, guide, theme.colors.a1]);
+    accent.current = theme.colors.a1;
+  }, [theme.colors.a1]);
   useEffect(() => {
     if (Platform.OS !== "ios") return;
     try {
       // eslint-disable-next-line @typescript-eslint/no-require-imports
       const { onActivityButton } = require("./activity") as typeof import("./activity");
       const sub = onActivityButton((target) => {
-        const { workout: w, guide: g } = latest.current;
-        if (!w || !g) return;
-        if (!runActivityButton(target, w, g, act)) return;
+        const w = getActiveWorkout(db);
+        if (w) runActivityButton(target, w, act);
         // The app may be in the background (no React render until it is opened): push the new content now.
         api.current ??= iosApi();
-        reconcile(state.current, readActivity(db, latest.current.accent), api.current);
+        reconcile(state.current, readActivity(db, accent.current), api.current);
       });
       return () => sub.remove();
     } catch (e) {

@@ -23,12 +23,10 @@ export function SyncIssuesBanner({ issues, online, onHide }: { issues: SyncIssue
   const lines = [...new Set(groups.map((g) => (g.kind === "single" ? describeIssue(g.issues[0]!) : g.message)))];
 
   const retry = () => {
-    for (const g of groups) {
-      for (const i of g.issues) {
-        if (g.kind === "single") act((ctx) => retryIssue(ctx, i.id));
-        else discardIssue(db, i.id);
-      }
-    }
+    // In the order they were made: a workout before its exercises and sets.
+    const again = groups.filter((g) => g.kind === "single").flatMap((g) => g.issues).sort((a, b) => a.id - b.id);
+    for (const i of again) act((ctx) => retryIssue(ctx, i.id));
+    for (const g of groups) if (g.kind !== "single") g.issues.forEach((i) => discardIssue(db, i.id));
   };
   const showDetails = () =>
     Alert.alert(

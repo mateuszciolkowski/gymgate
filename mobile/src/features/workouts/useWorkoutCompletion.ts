@@ -7,6 +7,7 @@ import { useAction, useDb } from "@/providers";
 import { getClockOffset } from "@/sync/clock";
 import { showToast, successHaptic } from "@/ui";
 import { readRecordPlace } from "./machineContext";
+import { saveOpenNotes } from "./openNotes";
 import { prepareCompletion, type PendingDelete } from "./useUndoableSetDelete";
 
 interface Params {
@@ -42,6 +43,7 @@ export function useWorkoutCompletion({ id, workout, items, plan, pendingDelete, 
       const done = listWorkouts(db, { status: "COMPLETED" });
       finished.comparisons = summaryRecords(finished.exercises, { ...workout, items: summaryItems }, done, readRecordPlace(db, done));
       finished.plan = planResult(plan, summaryItems);
+      saveOpenNotes(); // before the completion: it copies the notes to the next workout
       act((ctx) => completeWorkout(ctx, id, elapsed));
       successHaptic();
       // The summary (from the local data) shows first; "Gotowe" goes back where finishing used to go.

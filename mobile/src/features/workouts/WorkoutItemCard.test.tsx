@@ -5,6 +5,7 @@ import { renderThemed } from "@/ui/testUtils";
 import { ThemeProvider } from "@/theme";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { setProgressionStore } from "@/features/settings/progressionStore";
+import { saveOpenNotes } from "./openNotes";
 import { WorkoutItemCard } from "./WorkoutItemCard";
 import { WorkoutItemHeader } from "./WorkoutItemHeader";
 import { swapChoices, WorkoutExerciseList } from "./WorkoutExerciseList";
@@ -165,6 +166,26 @@ describe("WorkoutItemCard", () => {
     await fireEvent.press(screen.getByTestId("item-notes-cancel-1"));
     expect(p.onUpdateNotes).not.toHaveBeenCalled();
     expect(screen.getByText("stara")).toBeOnTheScreen();
+  });
+  it("a note being typed is saved on finishing and on leaving the screen, once; a cancelled one is not", async () => {
+    const p = props({ item: { ...item, notes: "stara" } });
+    const view = await renderThemed(<WorkoutItemCard {...p} />);
+    const edit = async (text: string) => {
+      await fireEvent.press(screen.getByTestId("item-more-1"));
+      await fireEvent.press(screen.getByText("Edytuj notatkę"));
+      await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), text);
+    };
+    await edit("odrzucona");
+    await fireEvent.press(screen.getByTestId("item-notes-cancel-1"));
+    await edit("Ławka na 4 ");
+    saveOpenNotes();
+    saveOpenNotes();
+    expect((p.onUpdateNotes as jest.Mock).mock.calls).toEqual([["i1", "Ławka na 4"]]);
+    await fireEvent.changeText(screen.getByTestId("item-notes-input-1"), "Ławka na 5");
+    await view.unmount();
+    expect((p.onUpdateNotes as jest.Mock).mock.calls.slice(1)).toEqual([["i1", "Ławka na 5"]]);
+    saveOpenNotes();
+    expect(p.onUpdateNotes).toHaveBeenCalledTimes(2);
   });
   it("read-only card shows the note but no way to edit it", async () => {
     await renderThemed(<WorkoutItemCard {...props({ canEdit: false, item: { ...item, notes: "tylko odczyt" } })} />);

@@ -113,6 +113,9 @@ export function swapItem(ctx: Ctx, itemId: string, exerciseId: string): ItemRow 
 }
 
 /** Every notes change also upserts (or clears) the pending carry-over note, like the server. */
+/** False once the exercise or its workout was deleted: a note saved as its card goes away then has nowhere to go. */
+export const itemExists = (db: Db, itemId: string): boolean => !!db.select({ id: workoutItems.id }).from(workoutItems).where(eq(workoutItems.id, itemId)).get();
+
 export function updateItemNotes(ctx: Ctx, itemId: string, notes: string | null): void {
   act(ctx, (tx, at) => {
     const item = requireItem(tx, itemId);

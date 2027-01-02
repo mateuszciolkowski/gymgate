@@ -22,7 +22,7 @@ Base URL: `/api/workouts`
   "workoutPlanVersion": 2, // optional, positive int; with workoutPlanId the server fills the plan's currentVersion when omitted and caps a higher value at it (ADR 046); the id of a built-in `- vN` plan merged by #338 links to the merged plan and its version N
   "outsideGoal": true, // optional (ADR 125); since ADR 130 it changes nothing, every workout counts; omitted = the plan's value, false without a plan
   "clientId": "temp_workout_1700000000000", // optional, max 64 chars — see "Idempotency (clientId)" below
-  "startedAt": "2025-12-30T10:00:00Z" // optional: real start of a workout begun offline, stored as createdAt; a future time becomes now, one older than 30 days is ignored
+  "startedAt": "2025-12-30T10:00:00Z" // optional: real start of a workout begun offline, stored as createdAt; a future time becomes now, one older than a year (366 days) is ignored
 }
 ```
 

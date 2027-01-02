@@ -568,10 +568,10 @@ describe("POST /api/sync/push", () => {
       expect(w.updatedAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
     });
 
-    it("startedAt z przyszłości jest obcinany, starszy niż 30 dni odrzucany", async () => {
+    it("startedAt z przyszłości jest obcinany, starszy niż rok odrzucany", async () => {
       const future = workoutOps(uuid(), iso(3_600_000));
-      const old = workoutOps(uuid(), iso(-31 * 24 * 3_600_000));
-      const ok = workoutOps(uuid(), iso(-29 * 24 * 3_600_000));
+      const old = workoutOps(uuid(), iso(-367 * 24 * 3_600_000));
+      const ok = workoutOps(uuid(), iso(-40 * 24 * 3_600_000));
       const r = await pushOk(user, [future.create, old.create, ok.create]);
       expect(r.map((x) => [x.status, x.code])).toEqual([["applied", undefined], ["rejected", "stale_start"], ["applied", undefined]]);
       expect((await prisma.workout.findUniqueOrThrow({ where: { id: future.id } })).createdAt.getTime()).toBeLessThanOrEqual(Date.now());

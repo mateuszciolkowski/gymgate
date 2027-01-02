@@ -42,9 +42,9 @@ describe("sync pure rules", () => {
     expect(isSuperseded(new Date("2026-11-15T10:00:01Z"), rec)).toBe(false);
   });
 
-  it("isStartTooOld: 30 days boundary", () => {
-    expect(isStartTooOld(new Date(now.getTime() - 30 * 86_400_000), now)).toBe(false);
-    expect(isStartTooOld(new Date(now.getTime() - 30 * 86_400_000 - 1), now)).toBe(true);
+  it("isStartTooOld: 366 days boundary", () => {
+    expect(isStartTooOld(new Date(now.getTime() - 366 * 86_400_000), now)).toBe(false);
+    expect(isStartTooOld(new Date(now.getTime() - 366 * 86_400_000 - 1), now)).toBe(true);
   });
 
   it("toRejection maps service errors and leaves unknown ones to the caller", () => {

@@ -534,7 +534,8 @@ describe("machine UI in the workout (#304)", () => {
     const { previous, machines } = readPrevious(db, w);
     expect(previous?.previousSetsByExerciseId.get(e)).toBeUndefined();
     expect(getStatsMap(db).get(e)).toMatchObject({ lastWeight: "80" });
-    expect(buildGuide(w, null, previous, getStatsMap(db), machines).proposal).toMatchObject({ weight: "0", repetitions: 1 });
+    // Nothing done on this machine yet: no button rather than "0 kg × 1".
+    expect(buildGuide(w, null, previous, getStatsMap(db), machines).proposal).toBeNull();
   });
 
   it("the machine key (screen and Live Activity re-read) changes on a rename and a new default gym", () => {

@@ -71,7 +71,7 @@ const WorkoutActivity = (p: ActivityProps, env: LiveActivityEnvironment) => {
           <Button
             label={p.proposal}
             systemImage="plus.circle.fill"
-            target="add-set"
+            target={p.proposalTarget ?? undefined}
             modifiers={[buttonStyle("borderedProminent"), controlSize("regular"), tint(p.accent), lineLimit(1), wide]}
           />
         ) : null}
@@ -79,7 +79,7 @@ const WorkoutActivity = (p: ActivityProps, env: LiveActivityEnvironment) => {
           <Button
             label={p.next}
             systemImage="forward.end.fill"
-            target="next-exercise"
+            target={p.nextTarget ?? undefined}
             modifiers={[buttonStyle("bordered"), controlSize("regular"), tint(p.accent), lineLimit(1), wide]}
           />
         ) : null}
@@ -164,5 +164,5 @@ const WorkoutActivity = (p: ActivityProps, env: LiveActivityEnvironment) => {
 
 export const workoutActivity = createLiveActivity("WorkoutActivity", WorkoutActivity);
 
-/** Taps on the activity's buttons ("add-set", "next-exercise"), delivered to the running app. */
+/** Taps on the activity's buttons (`setTarget`, `nextTarget`), delivered to the running app. */
 export const onActivityButton = (cb: (target: string) => void) => addUserInteractionListener((e) => cb(e.target));

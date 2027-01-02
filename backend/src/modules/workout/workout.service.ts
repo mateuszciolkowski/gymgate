@@ -29,9 +29,9 @@ type StatsProgressMetric = "maxSetWeight" | "volume";
 const isUniqueConstraintViolation = (error: unknown): boolean =>
   error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002";
 
-const MAX_START_AGE_MS = 30 * 24 * 60 * 60 * 1000; // as in the sync module
+const MAX_START_AGE_MS = 366 * 24 * 60 * 60 * 1000; // as in the sync module
 
-/** The start sent by the client, never in the future; one older than 30 days is a wrong clock and is ignored. */
+/** The start sent by the client, never in the future; one older than a year is a wrong clock and is ignored. */
 export const startTime = (startedAt: string | undefined, now = new Date()): Date | undefined => {
   if (!startedAt) return undefined;
   const start = new Date(startedAt);

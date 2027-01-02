@@ -30,7 +30,8 @@ import {
 } from "./sync.schema.js";
 
 /** `startedAt` older than this is a data error (PLAN 5.5). */
-export const MAX_START_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+/** A start older than a year is a wrong clock; a phone left offline for weeks still gets its workouts saved. */
+export const MAX_START_AGE_MS = 366 * 24 * 60 * 60 * 1000;
 
 interface Ctx {
   userId: string;
@@ -111,7 +112,7 @@ const workoutHandlers = {
 
     const startedAt = new Date(op.startedAt);
     if (isStartTooOld(startedAt, c.serverNow)) {
-      throw new Reject("stale_start", "Czas startu treningu jest starszy niż 30 dni");
+      throw new Reject("stale_start", "Czas startu treningu jest starszy niż rok");
     }
     const createdAt = clampAt(startedAt, c.serverNow);
 
