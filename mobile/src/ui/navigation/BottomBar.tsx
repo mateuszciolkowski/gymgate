@@ -1,7 +1,7 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
 import { useState, type ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { Enter } from "../motion";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
@@ -17,9 +17,17 @@ interface BottomBarProps {
   workoutPill?: ReactNode;
 }
 
-/** Bottom padding that keeps scrollable content clear of the floating bar (56 bar + 11 of the centre button above it + safe area + 23 gap). */
+/**
+ * Space under a floating bottom bar. The iPhone inset (34) is 14 more than the home indicator needs, and with the whole
+ * of it the bar stood too high (#722). Android keeps its inset: the system buttons fill all of it.
+ */
+export function barGap(bottomInset: number): number {
+  return Platform.OS === "ios" ? Math.max(8, bottomInset - 14) : Math.max(8, bottomInset);
+}
+
+/** Bottom padding that keeps scrollable content clear of the floating bar (56 bar + 11 of the centre button above it + the space under it + 23 gap). */
 export function useBarClearance(): number {
-  return 90 + Math.max(16, useSafeAreaInsets().bottom);
+  return 90 + barGap(useSafeAreaInsets().bottom);
 }
 
 /** Caption under a bar icon. The bar has a fixed height and five columns, so the text does not scale with the system font. */
@@ -113,14 +121,14 @@ export function BottomBar({
     <View
       pointerEvents="box-none"
       accessibilityRole="tablist"
-      style={[styles.outer, flat ? styles.outerFlat : { paddingBottom: Math.max(16, insets.bottom) }]}
+      style={[styles.outer, flat ? styles.outerFlat : { paddingBottom: barGap(insets.bottom) }]}
     >
       <View style={flat ? styles.shadowFlat : [styles.shadow, { boxShadow: toBoxShadow(theme.shadowElevated) }]}>
         <View
           testID={flat ? "bar-flat" : undefined}
           style={
             flat
-              ? [styles.bar, styles.barFlat, { borderTopColor: c.borderMed, paddingBottom: 5 + insets.bottom }]
+              ? [styles.bar, styles.barFlat, { borderTopColor: c.borderMed, paddingBottom: Platform.OS === "ios" ? Math.max(5, insets.bottom - 14) : 5 + insets.bottom }]
               : [styles.bar, { borderColor: hasGlass ? "transparent" : c.borderMed }]
           }
         >

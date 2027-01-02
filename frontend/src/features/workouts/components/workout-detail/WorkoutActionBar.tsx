@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { buttonVariantStyle } from "@/components/ui/buttonStyles";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
-import { FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
+import { BOTTOM_BAR_GAP, FORWARD_WHEEL_ATTR } from "@/components/layouts/bottomBar";
 import { CustomTimerChip } from "./CustomTimerChip";
 import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
@@ -80,7 +80,7 @@ export function WorkoutActionBar({ isCompleted, isEditMode, workoutId, allDone =
     <div
       {...{ [FORWARD_WHEEL_ATTR]: "" }}
       className="absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center gap-2 pointer-events-none"
-      style={{ padding: "0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem))" }}
+      style={{ padding: `0.5rem 1rem ${BOTTOM_BAR_GAP}` }}
     >
       {workoutId && <CustomTimerChip workoutId={workoutId} />}
       {workoutId && <RestOfferBar workoutId={workoutId} />}
