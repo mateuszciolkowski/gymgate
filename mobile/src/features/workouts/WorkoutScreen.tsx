@@ -309,6 +309,8 @@ export function WorkoutScreen({ id }: { id: string }) {
       <WorkoutOverview
         workout={workout}
         records={records}
+        editMode={editMode}
+        onStartEdit={() => setEditMode(true)}
         items={items}
         planBanner={bannerId === null ? planBanner(false) : null}
         onOpenNotes={() => setNotesOpen(true)}

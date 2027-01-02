@@ -8,7 +8,7 @@ interface WorkoutTopBarProps {
   isEditMode: boolean;
   /** Absent beside the history on a computer, where there is nothing to go back to. */
   onBack?: () => void;
-  /** Toggles the exercise/set edit mode. */
+  /** Toggles the edit mode of the whole workout (#721). */
   onToggleEditMode: () => void;
   onDelete: () => void;
 }
@@ -22,7 +22,7 @@ export function WorkoutTopBar({
   onToggleEditMode,
   onDelete,
 }: WorkoutTopBarProps) {
-  const editLabel = isEditMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia";
+  const editLabel = isEditMode ? "Zakończ edycję" : "Edytuj trening";
   return (
     <div className="flex items-center justify-between gap-3 mb-4">
       <div className="flex items-center gap-2.5 min-w-0">
@@ -44,7 +44,7 @@ export function WorkoutTopBar({
       </div>
 
       <div className="flex items-center gap-1.5 shrink-0">
-        {/* Toggles the edit mode for exercises and sets. */}
+        {/* One edit mode: details, notes, exercises and sets (#721). */}
         <IconButton
           label={editLabel}
           title={editLabel}

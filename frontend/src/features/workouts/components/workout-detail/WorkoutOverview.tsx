@@ -10,6 +10,9 @@ interface WorkoutOverviewProps {
   records: readonly WorkoutRecord[];
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
   planBanner: ReactNode;
+  /** A finished workout in its edit mode (#721). */
+  isEditMode: boolean;
+  onStartEdit: () => void;
   onOpenNotes: () => void;
   /** Opens the details (name, gym, date, duration) of a finished workout. */
   onOpenDetails: () => void;
@@ -20,13 +23,15 @@ export function WorkoutOverview({
   workout,
   records,
   planBanner,
+  isEditMode,
+  onStartEdit,
   onOpenNotes,
   onOpenDetails,
 }: WorkoutOverviewProps) {
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
+        <WorkoutSummaryCard workout={workout} records={records} isEditMode={isEditMode} onStartEdit={onStartEdit} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={workout.items} />
       </>

@@ -89,7 +89,9 @@ appId: com.gymgate.app
 - assertVisible: "Zacznij trening|Trening w toku|Znajdźmy plan dla Ciebie"
 - tapOn: "Detale B.*"
 - tapOn:
-    id: "workout-details"
+    id: "workout-start-edit"
+- tapOn:
+    id: "edit-row-date"
 - assertVisible: "Zakończony trening"
 - assertVisible: "(?i).*czas ca.kowity.*"
 - takeScreenshot: ${OUT}/25-szczegoly-zakonczony

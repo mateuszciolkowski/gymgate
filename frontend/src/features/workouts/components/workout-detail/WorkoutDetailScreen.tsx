@@ -439,6 +439,8 @@ export function WorkoutDetailScreen({
         <WorkoutOverview
           workout={workout}
           records={records}
+          isEditMode={isEditMode}
+          onStartEdit={() => setIsEditMode(true)}
           planBanner={bannerKey === null ? planBanner(false) : null}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
           onOpenDetails={() => setIsWorkoutEditModalOpen(true)}

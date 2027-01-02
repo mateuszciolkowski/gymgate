@@ -602,3 +602,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-225 (2027-01-01) Trener widzi i zmienia wagę i siłownię za zgodą podopiecznego (ADR 175).** Zgodę daje przyjęcie nowego zaproszenia albo przełącznik „Trener widzi wagę i siłownię” w Ustawieniach podopiecznego; tam też się ją cofa. Obecni podopieczni mają ją wyłączoną i nikt ich o to nie pyta. Trener ma wtedy w „Ustawieniach” podopiecznego wagę z wykresem i domyślną siłownię. Admin widzi i zmienia domyślną siłownię, nigdy wagę.
 
 **D-226 (2027-01-01) Zgłoszenia w panelu admina (ADR 176).** Admin widzi w „Dzienniku” uwagi wysłane z PWA i apki, oznacza je jako zrobione albo odrzucone, może poprawić ich opis i wszystko cofnąć. Trzyma je dalej GitHub, a panel nie mówi, kto je wysłał. Tylko PWA, jak cały panel; wysyłanie uwag w apce się nie zmienia.
+
+**D-227 (2027-01-02) Dolny pasek niżej (#722).** Pod paskiem zakładek i paskiem treningu zostaje 20 px zamiast 34 na iPhonie z paskiem systemowym, a 8 zamiast 16 tam, gdzie go nie ma. Oba klienty tak samo. W apce na Androidzie zostaje cały margines systemu, bo zajmują go przyciski.
+
+**D-228 (2027-01-02) Jeden tryb edycji zakończonego treningu (#721).** Ołówek i przycisk „Edytuj trening” włączają ten sam tryb: nazwa, data, czas, siłownia i notatki są wierszami do dotknięcia, a niżej zmienia się ćwiczenia i serie. Zastępuje przycisk „Zmień siłownię, datę lub czas” z D-215. Notatkę można teraz dodać także po treningu. Oba klienty tak samo.
