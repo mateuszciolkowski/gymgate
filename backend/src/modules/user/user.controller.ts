@@ -17,7 +17,8 @@ export const getUserById = async (req: AuthRequest, res: Response) => {
     }
 
     const user = await getUser(id);
-    res.json({ success: true, data: user });
+    // The privacy policy promises that the administrator does not see the phone and the body weight.
+    res.json({ success: true, data: req.userId === id ? user : { ...user, phone: null, bodyWeights: null } });
   } catch (error) {
     sendError(res, error);
   }

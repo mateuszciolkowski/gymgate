@@ -3,7 +3,7 @@
 ## Get User by ID
 
 - **Endpoint:** `GET /api/users/:id`
-- **Description:** Retrieves a user by their ID.
+- **Description:** Retrieves a user by their ID. Only the person and an administrator; the administrator gets `phone` and `bodyWeights` as `null`.
 - **Success Response:**
   - **Code:** 200
   - **Content:**

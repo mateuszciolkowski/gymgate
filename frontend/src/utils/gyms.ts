@@ -64,8 +64,8 @@ export async function addGym(input: { name: string; street?: string; city?: stri
   return gym;
 }
 
-/** The panel's change of a shared gym (ADR 110); online only. */
-export async function saveGym(id: string, data: { name: string; street: string; city: string; latitude: number | null; longitude: number | null; website: string }): Promise<void> {
+/** A change of an own gym, or of a shared one in the panel (ADR 110); online only. */
+export async function saveGym(id: string, data: { name: string; street: string; city: string; latitude?: number | null; longitude?: number | null; website?: string }): Promise<void> {
   await localStore.put("gyms", await apiRequest<Gym>(`${URL}/${id}`, "PATCH", data));
   changed.dispatchEvent(new Event("change"));
 }

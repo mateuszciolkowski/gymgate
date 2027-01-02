@@ -27,8 +27,8 @@ describe("user.controller getUserById", () => {
     expect(res.body).toEqual({ success: true, data: user });
   });
 
-  it("admin: może pobrać dane innego użytkownika", async () => {
-    const user = { id: "u2" };
+  it("admin: może pobrać dane innego użytkownika, bez telefonu i masy ciała", async () => {
+    const user = { id: "u2", phone: "+48123", bodyWeights: [{ date: "2026-01-01", kg: 80 }] };
     vi.mocked(getUserService).mockResolvedValue(user as any);
     const res = createMockRes();
 
@@ -38,7 +38,7 @@ describe("user.controller getUserById", () => {
     );
 
     expect(res.statusCode).toBe(200);
-    expect(res.body).toEqual({ success: true, data: user });
+    expect(res.body).toEqual({ success: true, data: { id: "u2", phone: null, bodyWeights: null } });
   });
 
   it("obcy nie-admin: 403 i NIE woła serwisu (brak wycieku)", async () => {

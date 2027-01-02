@@ -1,6 +1,6 @@
 import { setProgressionStore } from "@/features/settings/progressionStore";
 import { act, fireEvent, screen, within } from "@testing-library/react-native";
-import { StyleSheet } from "react-native";
+import { Dimensions, StyleSheet } from "react-native";
 import { addItem, addSet, completeWorkout, createGym, createMachine, createWorkout, setBodyWeight, setExerciseTimed, setWeeklyGoals } from "@/db/repositories";
 import { eq } from "drizzle-orm";
 import { exercises } from "@/db/schema";
@@ -765,6 +765,12 @@ describe("gym filter and results per gym (#304, #335, #351)", () => {
     expect(stripBg).toBeTruthy();
     expect(screen.getByTestId("gym-filter")).toHaveStyle({ maxWidth: 96, backgroundColor: stripBg });
     expect(StyleSheet.flatten(screen.getByTestId("gym-filter").parent!.props.style).alignItems).toBe("stretch");
+    // On a phone it stands under the tabs, which keep their whole names.
+    const wide = Dimensions.get("window");
+    await act(async () => Dimensions.set({ window: { ...wide, width: 360 } }));
+    expect(screen.getByTestId("gym-filter").parent).toHaveStyle({ flexDirection: "column" });
+    expect(screen.getByTestId("gym-filter")).toHaveStyle({ maxWidth: "100%" });
+    await act(async () => Dimensions.set({ window: wide }));
     expect(screen.queryByTestId("gym-filter-list")).toBeNull();
     await fireEvent.press(screen.getByTestId("gym-filter"));
     expect(screen.getByTestId("gym-filter-all")).toHaveTextContent("Wszystkie siłownie");

@@ -136,6 +136,8 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
   // Planned working sets (#304): shown with the range and edited in the same window.
   const targetSets = exercise ? exerciseTargetSets(exercise.id, progression) : null;
   const { width: windowWidth } = useWindowDimensions();
+  /** The gym filter goes under the tabs: always with five of them, and with four on a phone, where one row cut their names. */
+  const filterBelow = tabs.length > TABS.length || (gymKeys.length > 1 && windowWidth < 640);
   // Measured on layout; until then the content width (screen minus padding, capped like `content`).
   const [pageWidth, setPageWidth] = useState(() => Math.min(windowWidth, 672) - 40);
   const [tab, setTab] = useState(0);
@@ -467,15 +469,14 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
           </View>
         ) : null}
 
-        {/* Five tabs need the whole width: the gym filter goes under them. */}
-        <View style={[styles.tabsRow, tabs.length > TABS.length && styles.tabsColumn]}>
+        <View style={[styles.tabsRow, filterBelow && styles.tabsColumn]}>
         <View
           accessibilityRole="tablist"
           testID={`exercise-tabs-${theme.tabs}`}
           style={[
             styles.sort,
             styles.tabs,
-            tabs.length > TABS.length && styles.tabsWide,
+            filterBelow && styles.tabsWide,
             theme.tabs === "pill" ? { backgroundColor: c.surface2 } : theme.tabs === "boxed" ? styles.tabsBoxed : styles.tabsUnderline,
           ]}
         >
@@ -504,7 +505,7 @@ export function StatsExerciseScreen({ exerciseId }: { exerciseId: string }) {
             );
           })}
         </View>
-          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} wide={tabs.length > TABS.length} /> : null}
+          {gymKeys.length > 1 ? <GymDropdown gyms={gymKeys} names={gymNames} selected={gym} open={gymOpen} onToggle={() => setGymOpen((o) => !o)} wide={filterBelow} /> : null}
         </View>
         {gymKeys.length > 1 && gymOpen ? (
           <GymDropdownList

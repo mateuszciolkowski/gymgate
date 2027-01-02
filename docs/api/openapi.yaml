@@ -1991,7 +1991,7 @@ paths:
   /api/users/{id}:
     get:
       tags: [Users]
-      summary: Pobierz użytkownika po ID
+      summary: Pobierz użytkownika po ID (tylko własne konto; administrator dostaje cudze bez telefonu i masy ciała)
       parameters:
         - in: path
           name: id

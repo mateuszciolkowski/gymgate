@@ -616,3 +616,7 @@ Format: numer, data, decyzja, powód, skutek.
 **D-232 (2027-01-02) Przeciąganie ćwiczeń z biblioteki do planu, tylko PWA na komputerze.** Ćwiczenie trafia tam, gdzie pokazuje linia, nigdy między dwa z superserii; puszczone poza planem nic nie zmienia. Kliknięcie dalej dodaje na koniec. Tylko mysz: palec przewija listę. Apka i telefon nie mają biblioteki obok planu, więc nie mają czego przeciągać. Plus przy dodawaniu ćwiczenia jest większy w obu klientach (44 px, w bibliotece 40 px, klika się cały wiersz).
 
 **D-233 (2027-01-02) Skrót planu usunięty (ADR 178, zastępuje ADR 024).** Decyzja właściciela: odkąd plany mają dni, trening nazywa się jak dzień („Trening A”), a plan bez dni jak plan. Nie ma pola, skrótu na karcie ani w wyszukiwarce. Kolumna i API zostają dla starszych wersji apki. Oba klienty.
+
+**D-234 (2027-01-02) Własną siłownię da się zmienić i usunąć.** W wyborze siłowni własna jest od razu na liście, z ołówkiem: nazwa, adres i „Usuń siłownię” po pytaniu. Treningi zostają z nazwą siłowni, znikają maszyny dodane w niej i ich zdjęcia. Zmiana adresu kasuje starą pinezkę. Siłowni wspólnej użytkownik nie zmienia. PWA robi to tylko z internetem, apka także bez (`gym.update`, `gym.delete`).
+
+**D-235 (2027-01-02) Filtr siłowni pod zakładkami ćwiczenia na telefonie.** W jednym rzędzie z czterema zakładkami ucinał ich nazwy, gdy ćwiczenie było robione na dwóch siłowniach. Od 640 px szerokości stoi dalej obok. Oba klienty tak samo.

@@ -3,7 +3,7 @@ import { gymLabel } from "@/utils/gymResults";
 
 /**
  * Gym filter of the exercise screen (ADR 044, compact since #381): one small button with the current choice ("Wszystkie"
- * or the gym name, truncated) and a chevron, sitting in the row of the section tabs; since #400 it is a narrow
+ * or the gym name, truncated) and a chevron, under the section tabs on a phone and in their row on a wider screen; since #400 it is a narrow
  * `gg-tabs` strip of its own, so every theme gives it the tab bar's height and look; it opens a list underneath
  * ("Wszystkie siłownie" plus one option per gym). `selected` null = all. Picking an option closes the list.
  */
@@ -20,7 +20,7 @@ export function GymDropdown({
   selected: string | null;
   onSelect: (gym: string | null) => void;
   testId?: string;
-  /** In a row of its own: room for the whole name. */
+  /** In a row of its own on every screen (on a phone it always is): room for the whole name. */
   wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
@@ -45,7 +45,7 @@ export function GymDropdown({
   return (
     <div
       ref={root}
-      className={`gg-tabs relative shrink-0 ${wide ? "max-w-full" : "max-w-[96px]"}`}
+      className={`gg-tabs relative shrink-0 ${wide ? "max-w-full" : "max-w-full sm:max-w-[96px]"}`}
       onKeyDown={(e) => {
         if (e.key === "Escape" && open) {
           e.stopPropagation();

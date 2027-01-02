@@ -427,7 +427,8 @@ describe("plans", () => {
     expect(plain.audience).toBeNull();
     const own = createPlan(ctx, { name: "Mój plan", exerciseIds: [EX_A], isPublic: false, audience: "MALE" });
     expect(own.audience).toBe("MALE");
-    updatePlan(ctx, own.id, { name: "Mój plan 2" });
+    updatePlan(ctx, own.id, { name: "Mój plan 2", isGlobal: false });
+    expect(getPlan(db, own.id)?.isPublic).toBe(false); // an admin's own plan stays private
     expect(getPlan(db, own.id)?.audience).toBe("MALE");
     updatePlan(ctx, own.id, { audience: "FEMALE" });
     expect(getPlan(db, own.id)?.audience).toBe("FEMALE");

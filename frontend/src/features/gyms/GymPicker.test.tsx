@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { addGym } from "@/utils/gyms";
+import { addGym, deleteGym, saveGym } from "@/utils/gyms";
 import { GymPicker } from "./GymPicker";
 
 const { data, gyms } = vi.hoisted(() => ({
@@ -9,11 +9,13 @@ const { data, gyms } = vi.hoisted(() => ({
   gyms: [
     { id: "far", name: "Gdańsk", latitude: 54.352, longitude: 18.6466 },
     { id: "near", name: "Mokotów", website: "https://sila.pl", latitude: 52.1805, longitude: 21.0029 },
+    { id: "own", name: "Garaż", street: "Leśna 1", city: "Radom", creatorUserId: "me" },
   ],
 }));
-vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { isAdmin: false, defaultGymId: null } }) }));
+vi.mock("@/contexts/AuthContext", () => ({ useAuth: () => ({ user: { id: "me", isAdmin: false, defaultGymId: null } }) }));
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
-vi.mock("@/utils/gyms", async (load) => ({ ...(await load<typeof import("@/utils/gyms")>()), useGyms: () => gyms, addGym: vi.fn() }));
+vi.mock("@/utils/gyms", async (load) => ({ ...(await load<typeof import("@/utils/gyms")>()), useGyms: () => gyms, addGym: vi.fn(), saveGym: vi.fn(async () => {}), deleteGym: vi.fn(async () => {}) }));
+vi.mock("@/utils/gymMachines", () => ({ refreshGymMachines: vi.fn() }));
 // jsdom has no WebGL: the stand-in lists the gyms it was given as markers.
 vi.mock("./GymMap", () => ({
   default: (p: { gyms: typeof gyms; onPick: (g: unknown) => void }) => p.gyms.map((g) => <button key={g.id} data-testid={`marker-${g.id}`} onClick={() => p.onPick(g)} />),
@@ -83,5 +85,48 @@ describe("GymPicker add gym (#208)", () => {
     expect(name.getAttribute("aria-describedby")).toBe(error.id);
     fireEvent.change(name, { target: { value: "Garaż 2" } });
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("GymPicker own gym", () => {
+  const open = (gymId: string | null) => {
+    const onPick = vi.fn();
+    render(<GymPicker value={{ gymId, gymName: gymId ? "Garaż" : "" }} onPick={onPick} />);
+    // No search: an own gym is always on the short list.
+    fireEvent.click(screen.getByRole("button", { name: "Zmień siłownię Garaż" }));
+    return onPick;
+  };
+
+  it("only the user's own gym can be changed", () => {
+    setup();
+    fireEvent.change(screen.getByPlaceholderText("Nazwa, ulica albo miasto"), { target: { value: "mokotow" } });
+    expect(screen.getByText("Mokotów")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Zmień siłownię/ })).toBeNull();
+  });
+
+  it("saves a new name; the chosen gym gets it in the form at once", async () => {
+    const onPick = open("own");
+    fireEvent.change(screen.getByLabelText("Nazwa siłowni"), { target: { value: "Piwnica" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    await vi.waitFor(() => expect(onPick).toHaveBeenCalledWith({ gymId: "own", gymName: "Piwnica" }));
+    expect(saveGym).toHaveBeenCalledWith("own", { name: "Piwnica", street: "Leśna 1", city: "Radom" });
+  });
+
+  it("another address drops the old pin", async () => {
+    open(null);
+    fireEvent.change(screen.getByLabelText("Ulica i numer"), { target: { value: "Polna 2" } });
+    fireEvent.click(screen.getByRole("button", { name: "Zapisz" }));
+    await vi.waitFor(() => expect(saveGym).toHaveBeenLastCalledWith("own", { name: "Garaż", street: "Polna 2", city: "Radom", latitude: null, longitude: null }));
+  });
+
+  it("deletes after a question; another chosen gym stays", async () => {
+    const onPick = open(null);
+    fireEvent.click(screen.getByRole("button", { name: "Usuń siłownię" }));
+    expect(deleteGym).not.toHaveBeenCalled();
+    expect(screen.getByText(/Treningi zostaną/)).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Usuń siłownię" }).at(-1)!);
+    await vi.waitFor(() => expect(deleteGym).toHaveBeenCalledWith("own"));
+    expect(await screen.findByPlaceholderText("Nazwa, ulica albo miasto")).toBeTruthy();
+    expect(onPick).not.toHaveBeenCalled();
   });
 });

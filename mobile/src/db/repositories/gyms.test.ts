@@ -4,7 +4,7 @@ import { outboxOps, setupWorld } from "../testing";
 import { operationSchema } from "../../sync/wireFixture";
 import { applyPull } from "../../sync/apply";
 import { emptyPull } from "../../sync/testApi";
-import { createGym, createWorkout, getDefaultGym, getProfile, listGyms, recentGymIds, saveProfile, setDefaultGym, updateWorkout } from ".";
+import { createGym, createWorkout, deleteGym, getDefaultGym, getProfile, listGyms, recentGymIds, saveProfile, setDefaultGym, updateGym, updateWorkout } from ".";
 
 const stamp = "2026-01-01T09:00:00.000Z";
 const gym = (id: string, over: object = {}) => ({ id, name: `Gym ${id}`, street: null, city: null, latitude: null, longitude: null, creatorUserId: null, createdAt: stamp, updatedAt: stamp, ...over });
@@ -26,6 +26,25 @@ describe("gyms (#249)", () => {
     expect(() => createGym(setupWorld().ctx, { name: "X", isGlobal: true })).toThrow("Brak uprawnień");
     expect(() => createGym(setupWorld().ctx, { name: "  " })).toThrow("Podaj nazwę");
     expect(createGym(setupWorld({ isAdmin: true }).ctx, { name: "X", isGlobal: true }).creatorUserId).toBeNull();
+  });
+
+  it("changes and deletes an own gym only; a new address drops the pin, workouts stay without the link", () => {
+    const { db, ctx } = setupWorld();
+    const own = createGym(ctx, { name: "Garaż", city: "Radom" });
+    db.insert(gyms).values(gym("shared")).run();
+    db.update(gyms).set({ latitude: 51, longitude: 21 }).run();
+    setDefaultGym(ctx, own.id);
+    const w = createWorkout(ctx, {});
+    updateGym(ctx, own.id, { name: " Piwnica ", street: "", city: "Radom" });
+    expect(listGyms(db).find((g) => g.id === own.id)).toMatchObject({ name: "Piwnica", latitude: 51 });
+    updateGym(ctx, own.id, { name: "Piwnica", street: "Polna 2", city: "Radom" });
+    expect(listGyms(db).find((g) => g.id === own.id)).toMatchObject({ street: "Polna 2", latitude: null, longitude: null });
+    expect(() => updateGym(ctx, "shared", { name: "X", street: "", city: "" })).toThrow("tylko własne");
+    expect(() => deleteGym(ctx, "shared")).toThrow("tylko własne");
+    deleteGym(ctx, own.id);
+    expect(getDefaultGym(db)).toBeNull();
+    expect(db.select().from(workouts).where(eq(workouts.id, w.id)).get()).toMatchObject({ gymId: null, gymName: "Garaż" });
+    for (const op of outboxOps(db).filter((o) => o.type !== "profile.setDefaultGym")) expect(operationSchema.safeParse(op).error).toBeUndefined();
   });
 
   it("a new workout gets the default gym unless another choice was made", () => {

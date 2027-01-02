@@ -187,6 +187,11 @@ describe("seeing the app as a person", () => {
     expect(workouts.status).toBe(200);
     expect(JSON.stringify(workouts.body)).toContain("Przysiad COMPLETED");
     expect(JSON.stringify(workouts.body)).not.toContain("prywatna notatka");
+    const gym = await prisma.gym.create({ data: { name: "Garaż", creatorUserId: anna.id } });
+    await prisma.gymMachine.create({ data: { userId: anna.id, gymId: gym.id, name: "Wyciąg", thumb: "data:image/webp;base64,AAAA" } });
+    const machines = await as(admin, anna, "/api/gym-machines");
+    expect(JSON.stringify(machines.body)).toContain("Wyciąg");
+    expect(JSON.stringify(machines.body)).not.toContain("AAAA");
     expect(await prisma.adminLog.count({ where: { action: "VIEWED", subjectUserId: anna.id } })).toBe(1);
   });
 

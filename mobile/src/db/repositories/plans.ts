@@ -250,7 +250,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
     if (patch.isGlobal && !isAdmin) throw new ValidationError("Tylko administrator może tworzyć plany globalne");
 
     const nextCreator = patch.isGlobal !== undefined ? (patch.isGlobal ? null : ctx.userId) : plan.creatorUserId;
-    const nextPublic = patch.isGlobal ? true : (patch.isPublic ?? plan.isPublic);
+    const nextPublic = patch.isGlobal ? true : (patch.isPublic ?? (patch.isGlobal === false && plan.creatorUserId === null ? false : plan.isPublic));
     const current = tx.select().from(planItems).where(eq(planItems.planId, id)).all();
     if (patch.exerciseIds) {
       const exs = loadExercises(tx, patch.exerciseIds);
@@ -269,7 +269,7 @@ export function updatePlan(ctx: Ctx, id: string, patch: UpdatePlanInput): Workou
       ...(patch.audience && { audience: patch.audience }),
       ...(patch.shortName !== undefined && { shortName: patch.shortName?.trim() || null }),
       ...(patch.isPublic !== undefined && { isPublic: patch.isPublic }),
-      ...(patch.isGlobal !== undefined && { creatorUserId: nextCreator, isPublic: true }),
+      ...(patch.isGlobal !== undefined && { creatorUserId: nextCreator, isPublic: nextPublic }),
       ...dayFields(patch),
       updatedAt: at,
     };

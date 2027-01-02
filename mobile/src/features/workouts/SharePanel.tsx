@@ -110,7 +110,7 @@ export function ShareButton({ workout }: { workout: Workout }) {
       <Button fullWidth variant="secondary" testID="workout-share" style={styles.open} onPress={open}>
         Udostępnij
       </Button>
-      <Modal isOpen={summary !== null} onClose={() => setSummary(null)} title="Udostępnij trening">
+      <Modal isOpen={summary !== null} onClose={() => setSummary(null)} title="Udostępnij trening" scroll>
         {summary ? <SharePanel workoutId={workout.id} workout={{ name: workout.workoutName || "Trening", date: workout.workoutDate }} summary={summary} /> : null}
       </Modal>
     </>

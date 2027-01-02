@@ -1,4 +1,4 @@
-import { createApiClient } from "./client";
+import { BODY_TIMEOUT_MS, createApiClient } from "./client";
 import { HttpError, NetworkError, TimeoutError, isTransient } from "./errors";
 
 function jsonResponse(status: number, body: unknown): Response {
@@ -120,6 +120,20 @@ describe("createApiClient", () => {
     expect(settled).toBe(false);
     await jest.advanceTimersByTimeAsync(1);
     expect(await pending).toBeInstanceOf(TimeoutError);
+  });
+
+  it("gives up on a body that never ends, later than on missing headers", async () => {
+    jest.useFakeTimers();
+    const fetchImpl = mockFetch(async (_url, init) => {
+      const text = () => new Promise<string>((_resolve, reject) => init.signal!.addEventListener("abort", () => reject(new DOMException("Aborted", "AbortError"))));
+      return { ok: true, status: 200, text } as unknown as Response;
+    });
+    let error: unknown = null;
+    void createApiClient({ baseUrl: "http://x.test", fetchImpl }).get("/slow").catch((e: unknown) => (error = e));
+    await jest.advanceTimersByTimeAsync(BODY_TIMEOUT_MS - 1);
+    expect(error).toBeNull();
+    await jest.advanceTimersByTimeAsync(1);
+    expect(error).toBeInstanceOf(TimeoutError);
   });
 });
 

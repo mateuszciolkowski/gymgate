@@ -42,4 +42,4 @@ Account changes answer `null` and write `ACCOUNT_RENAMED`, `ACCOUNT_EMAIL_LINK`,
 
 The four exercise changes answer the exercise as in the list. When it belongs to a person they write `EXERCISE_UPDATED`, `EXERCISE_PHOTO` or `EXERCISE_SHARED` with the exercise's name. The image is stored in `exercise_photo_files` and served without a login at `/uploads/exercise-photos/<name>`, like the files of the repository.
 
-`X-View-As: <userId>` on a `GET` of `/api/auth/me`, `/api/exercises`, `/api/workouts`, `/api/plans`, `/api/gyms` or `/api/gym-machines` answers as that person would see it, with phone, body weight and notes as `null`. Any other method or address, a caller who is not an admin, or no `VIEWED` entry from the last hour: 403.
+`X-View-As: <userId>` on a `GET` of `/api/auth/me`, `/api/exercises`, `/api/workouts`, `/api/plans`, `/api/gyms` or `/api/gym-machines` answers as that person would see it, with phone, body weight, notes and machine photos as `null`. Any other method or address, a caller who is not an admin, or no `VIEWED` entry from the last hour: 403.
