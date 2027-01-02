@@ -46,14 +46,14 @@ describe("startWorkoutFromPlan", () => {
 });
 
 describe("startWorkoutFromPlan on a built-in plan (#402, ADR 058)", () => {
-  const builtIn = { id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", programId: "fbw", programName: "FBW Mężczyzna", dayName: "Trening A", creatorUserId: null, items: [] } as unknown as WorkoutPlan;
+  const builtIn = { id: "b1", name: "FBW Mężczyzna - Trening A", shortName: "FBW A", creatorUserId: null, items: [] } as unknown as WorkoutPlan;
 
   it("copies the plan under its name and starts on the copy", async () => {
     const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
     const duplicatePlan = vi.fn().mockResolvedValue({ ...builtIn, id: "copy", creatorUserId: "u1" });
     await startWorkoutFromPlan(builtIn, { activeWorkout: null, createWorkout, copy: { plans: [], userId: "u1", duplicatePlan } });
     expect(duplicatePlan).toHaveBeenCalledWith("b1", "FBW Mężczyzna - Trening A");
-    expect(createWorkout.mock.calls[0][0]).toMatchObject({ workoutPlanId: "copy", workoutName: "Trening A" });
+    expect(createWorkout.mock.calls[0][0]).toMatchObject({ workoutPlanId: "copy", workoutName: "FBW Mężczyzna - Trening A" });
   });
 
   it("reuses the user's plan with that name; copies nothing while a workout is in progress", async () => {
