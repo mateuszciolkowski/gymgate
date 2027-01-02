@@ -34,10 +34,10 @@ owner: "@mateuszciolkowski"
 Always into a new, empty database first, never over the live one:
 
 ```
-pg_restore --dbname="NEW_DATABASE_URL" --clean --if-exists --no-owner --exit-on-error gymgate-DATE.dump
+pg_restore --clean --if-exists --no-owner --file=- gymgate-DATE.dump | sed '/^SET transaction_timeout/d' | psql "NEW_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction
 ```
 
-Look at the numbers of users and workouts, then point the backend at the new database.
+Everything goes in or nothing does. The `sed` drops a setting that `pg_dump` 17 writes and an older server does not know. Look at the numbers of users and workouts, then point the backend at the new database.
 
 ## Fragile spots
 
@@ -84,10 +84,10 @@ Look at the numbers of users and workouts, then point the backend at the new dat
 Zawsze najpierw do nowej, pustej bazy, nigdy na działającą:
 
 ```
-pg_restore --dbname="NEW_DATABASE_URL" --clean --if-exists --no-owner --exit-on-error gymgate-DATE.dump
+pg_restore --clean --if-exists --no-owner --file=- gymgate-DATE.dump | sed '/^SET transaction_timeout/d' | psql "NEW_DATABASE_URL" -v ON_ERROR_STOP=1 --single-transaction
 ```
 
-Sprawdź liczbę użytkowników i treningów, a potem wskaż backendowi nową bazę.
+Wchodzi wszystko albo nic. `sed` usuwa ustawienie, które zapisuje `pg_dump` 17, a którego nie zna starszy serwer. Sprawdź liczbę użytkowników i treningów, a potem wskaż backendowi nową bazę.
 
 ## Kruche miejsca
 

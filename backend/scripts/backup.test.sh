@@ -54,7 +54,8 @@ remote="$tmp/remote"; mkdir "$remote"
 touch -d '31 days ago' "$remote/gymgate-old.dump" "$remote/other.txt"; touch -d '29 days ago' "$remote/gymgate-young.dump"
 DIRECT_URL="$server/backup_src_test?schema=public" BACKUP_REMOTE="$remote" sh scripts/nightly-backup.sh
 [ ! -e "$remote/gymgate-old.dump" ] && [ -e "$remote/gymgate-young.dump" ] && [ -e "$remote/other.txt" ] || fail "wrong copies deleted"
-pg_restore --dbname="$server/backup_dump_test" --clean --if-exists --no-owner --exit-on-error "$remote"/gymgate-20*.dump
+# As in docs/areas/backups.md. A pg_dump newer than the server writes a setting the server does not know, hence the sed.
+pg_restore --clean --if-exists --no-owner --file=- "$remote"/gymgate-20*.dump | sed '/^SET transaction_timeout/d' | q backup_dump_test --single-transaction > /dev/null
 same backup_dump_test ""
 triggers="SELECT count(*) FROM pg_trigger WHERE NOT tgisinternal"
 [ "$(q backup_dump_test -c "$triggers")" = "$(q backup_src_test -c "$triggers")" ] || fail "triggers are missing"
