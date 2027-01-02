@@ -185,8 +185,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 176 | [The admin handles reports in the panel and GitHub keeps them](176-reports-in-the-admin-panel.md) |
 | 177 | [A coach's message at an exercise, for the next workout](177-coach-message-at-an-exercise.md) (extends 074, 174) |
 | 178 | [A plan has one name; a workout is called after the day](178-a-plan-has-one-name.md) (supersedes 024) |
+| 179 | [The privacy policy promises no notice of changes](179-policy-promises-no-notice.md) (partly supersedes 145) |
 
-Next free number: 133
+Next free number: 180
 
 ---
 
@@ -380,5 +381,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 176 | [Admin obsługuje zgłoszenia w panelu, a trzyma je GitHub](176-reports-in-the-admin-panel.md) |
 | 177 | [Wiadomość trenera przy ćwiczeniu, na następny trening](177-coach-message-at-an-exercise.md) (rozszerza 074, 174) |
 | 178 | [Plan ma jedną nazwę, a trening nazywa się jak dzień](178-a-plan-has-one-name.md) (zastępuje 024) |
+| 179 | [Polityka prywatności nie obiecuje powiadomień o zmianach](179-policy-promises-no-notice.md) (częściowo zastępuje 145) |
 
-Następny wolny numer: 133
+Następny wolny numer: 180
