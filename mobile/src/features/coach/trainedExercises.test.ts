@@ -21,7 +21,7 @@ it("lists exercises with sets, the most recently trained first", () => {
 
 it("a record is weight and reps, added load, or reps alone", () => {
   const [pull, bench, plank] = trainedExercises(workouts);
-  expect(recordText(workouts, bench!)).toBe("100 kg × 5"); // the first set with that weight, like the own statistics
+  expect(recordText(workouts, bench!)).toBe("100 kg × 8"); // the most reps at that weight, like the own statistics (ADR 183)
   expect(recordText(workouts, pull!)).toBe("+10 kg × 5");
   expect(recordText(workouts, plank!)).toBe("3 powt.");
 });

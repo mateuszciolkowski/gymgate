@@ -30,6 +30,12 @@ export function liftedTotals(workouts: readonly { status: string; workoutDate: s
   return total;
 }
 
+/** The last 30 days, today included. */
+export function liftedLast30(workouts: Parameters<typeof liftedTotals>[0], now: Date): number {
+  const from = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29).getTime();
+  return workouts.reduce((sum, w) => (w.status === "COMPLETED" && Date.parse(w.workoutDate) >= from && Date.parse(w.workoutDate) <= now.getTime() ? sum + liftedKg(w.items) : sum), 0);
+}
+
 /** Typical weights, rounded; `of` is the genitive ("do wagi słonia brakuje"). */
 export const THINGS = [
   { id: "washer", kg: 70, one: "pralka", few: "pralki", many: "pralek", of: "pralki" },

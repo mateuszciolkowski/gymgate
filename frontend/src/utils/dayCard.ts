@@ -3,7 +3,7 @@
  * the screen: a chart alone or two short cards. The rest take turns by the day. Same module in both clients (fixture `dayCard.json`).
  */
 import { atLastPlace, countedOnly, dipNote, planAdvices, todayTarget, type DipNote, type HintPlan, type HintWorkout, type UnitOf } from "./homeHints";
-import { compareLifted, FACT_EVERY, liftedFact, liftedTotals } from "./liftedKg";
+import { compareLifted, FACT_EVERY, liftedFact, liftedLast30, type liftedTotals } from "./liftedKg";
 import { homeGymId } from "./machineRatio";
 import { plural, weeksWord, workoutsWord } from "./plural";
 import type { ProgressionSettings } from "./progression";
@@ -97,7 +97,7 @@ const IN_MONTH = ["styczniu", "lutym", "marcu", "kwietniu", "maju", "czerwcu", "
 
 /** The kilograms of the last 30 days against something heavy; from the first workout on. */
 function liftedCard(workouts: Parameters<typeof liftedTotals>[0], now: Date): DayCard | null {
-  const kg = liftedTotals(workouts, now).month;
+  const kg = liftedLast30(workouts, now);
   const { thing, text } = compareLifted(kg, "kg");
   return text.startsWith("To ") ? { kind: "fact", fact: { kg, thing, period: "Ostatnie 30 dni", text } } : null;
 }

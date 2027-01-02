@@ -532,7 +532,7 @@ export const rebuildExerciseStatsFromCompletedWorkouts = async (
   const withReps = counted.length > 0 ? counted : progression;
   const lastPoint = withReps[withReps.length - 1]!;
   const maxPoint = withReps.reduce((currentMax, point) =>
-    point.maxSetWeight > currentMax.maxSetWeight ? point : currentMax
+    point.maxSetWeight > currentMax.maxSetWeight || (point.maxSetWeight === currentMax.maxSetWeight && point.repetitionsAtMaxSet > currentMax.repetitionsAtMaxSet) ? point : currentMax
   );
 
   await workoutRepo.upsertExerciseStats(userId, exerciseId, {

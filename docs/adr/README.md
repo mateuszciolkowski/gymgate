@@ -189,8 +189,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 180 | [What a person typed is saved without asking](180-typed-data-is-never-lost.md) |
 | 181 | [A change that waited offline does not beat a newer one](181-late-changes-do-not-win.md) |
 | 182 | [Ask before overwriting a plan day changed meanwhile](182-ask-before-overwriting-a-changed-plan.md) |
+| 183 | [The better set wins, and trends can go down](183-better-set-wins-and-honest-trends.md) |
 
-Next free number: 183
+Next free number: 184
 
 ---
 
@@ -388,5 +389,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 180 | [To, co ktoś wpisał, zapisuje się bez pytania](180-typed-data-is-never-lost.md) |
 | 181 | [Zmiana, która czekała offline, nie wygrywa z nowszą](181-late-changes-do-not-win.md) |
 | 182 | [Pytanie przed nadpisaniem dnia planu zmienionego w międzyczasie](182-ask-before-overwriting-a-changed-plan.md) |
+| 183 | [Wygrywa lepsza seria, a trend może spaść](183-better-set-wins-and-honest-trends.md) |
 
-Następny wolny numer: 183
+Następny wolny numer: 184

@@ -69,7 +69,7 @@ export interface GymSetupResult {
   setup: string;
   machineId: string | null;
   sessions: number;
-  /** Heaviest set of the newest session here (the app's "Ostatnio"). */
+  /** Heaviest set of the newest session here, more reps on a tie (the app's "Ostatnio", ADR 183). */
   last: GymSetResult;
   /** Heaviest set here, more reps on a tie, the earliest on a full tie. */
   best: GymSetResult;
@@ -96,8 +96,6 @@ export function gymSetupResults(workouts: WorkoutLike[], home: string | null, ma
       groups.set(key, group);
     }
     for (const g of groups.values()) {
-      const top = g.sets.reduce((best, s) => (Number(s.weight) > Number(best.weight) ? s : best));
-      const last: GymSetResult = { weight: Number(top.weight), reps: top.repetitions, date: w.workoutDate };
       let best: GymSetResult | null = null;
       for (const s of g.sets) {
         const weight = Number(s.weight);
@@ -107,7 +105,7 @@ export function gymSetupResults(workouts: WorkoutLike[], home: string | null, ma
       const prev = acc.get(key);
       const prevBest = prev?.best;
       const better = !prevBest || best!.weight > prevBest.weight || (best!.weight === prevBest.weight && best!.reps > prevBest.reps);
-      acc.set(key, { exerciseId: g.exerciseId, gym: g.gym, setup: g.setup, machineId: g.machineId, sessions: (prev?.sessions ?? 0) + 1, last, best: better ? best! : prevBest! });
+      acc.set(key, { exerciseId: g.exerciseId, gym: g.gym, setup: g.setup, machineId: g.machineId, sessions: (prev?.sessions ?? 0) + 1, last: best!, best: better ? best! : prevBest! });
     }
   }
   return [...acc.values()].sort((a, b) => time(b.last.date) - time(a.last.date) || (a.exerciseId < b.exerciseId ? -1 : a.exerciseId > b.exerciseId ? 1 : 0) || (a.setup < b.setup ? -1 : a.setup > b.setup ? 1 : 0));

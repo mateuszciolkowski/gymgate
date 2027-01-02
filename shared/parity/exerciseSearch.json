@@ -661,6 +661,43 @@
         "RDL z gumą",
         "Martwy ciąg rumuński"
       ]
+    },
+    {
+      "name": "slang for a body part, and a muscle's name is no typo of an exercise's name",
+      "query": "klata",
+      "exercises": [
+        {
+          "name": "Martwy ciąg klasyczny",
+          "muscleGroups": [
+            "LOWER_BACK"
+          ],
+          "primaryMuscleGroups": [
+            "LOWER_BACK"
+          ]
+        },
+        {
+          "name": "Wyciskanie",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        },
+        {
+          "name": "Klata w domu",
+          "muscleGroups": [
+            "CHEST"
+          ],
+          "primaryMuscleGroups": [
+            "CHEST"
+          ]
+        }
+      ],
+      "expected": [
+        "Klata w domu",
+        "Wyciskanie"
+      ]
     }
   ],
   "tags": {

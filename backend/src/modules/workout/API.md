@@ -374,7 +374,7 @@ All values are calculated only from workouts with status `COMPLETED`.
 - `from` (optional): ISO datetime lower bound
 - `to` (optional): ISO datetime upper bound
 
-`repetitionsAtMaxSet` (and `maxWeightReps` in stats) come from the first set with the max weight in a workout, ordered by `setNumber`, then `createdAt`, then `id`; ties on weight are therefore deterministic. Timed sets (ADR 128) are left out here and add no weight to the stats; their workouts still count in `totalWorkouts` and `lastWorkoutDate`.
+`repetitionsAtMaxSet` (and `maxWeightReps` in stats) come from the set with the most repetitions at the max weight (ADR 183). Timed sets (ADR 128) are left out here and add no weight to the stats; their workouts still count in `totalWorkouts` and `lastWorkoutDate`.
 
 **Response:**
 

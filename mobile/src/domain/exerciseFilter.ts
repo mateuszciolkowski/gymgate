@@ -1,4 +1,4 @@
-import { aliasMatch } from "./exerciseAliases";
+import { aliasMatch, withoutSlang } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { MUSCLE_GROUPS } from "./muscleGroups";
 import { bodyPartLabel, bodyPartOf, bodyParts, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, MUSCLES } from "./muscles";
@@ -42,15 +42,19 @@ function namesMuscle(q: string): boolean {
 }
 
 /** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
-const muscleMatches = (m: string, q: string) => {
+const muscleMatches = (m: string, query: string) => {
+  const q = withoutSlang(query);
   const matches = namesMuscle(q) ? exactMatch : fuzzyMatch;
   return matches(m, q) || matches(muscleLabel(m), q) || matches(bodyPartLabel(bodyPartOf(m)), q);
 };
 
+/** A typo is forgiven in the exercise's name too, but the name of a muscle is none: "klatka" does not find "Martwy ciąg klasyczny". */
+const nameMatches = (name: string, q: string) => (namesMuscle(withoutSlang(q)) ? exactMatch : fuzzyMatch)(name, q);
+
 /** Lowest first: the name holds the query's words, another name of it does (#497; weaker than the name, owner), a primary muscle (or the name with a typo), a secondary one; the muscle filter adds one for a secondary match (PWA exerciseRank). */
 function rank(e: FilterableExercise, q: string, muscles: readonly string[]): number {
   const primary = exercisePrimaryMuscles(e);
-  const byQuery = !q || exactMatch(e.name, q) ? 0 : aliasMatch(e.name, q) ? 0.5 : !fuzzyMatch(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
+  const byQuery = !q || exactMatch(e.name, q) ? 0 : aliasMatch(e.name, q) ? 0.5 : !nameMatches(e.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
   const byMuscle = muscles.length > 0 && !primary.some((m) => muscles.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }
@@ -66,7 +70,7 @@ export function filterExercises<T extends FilterableExercise>(all: T[], f: Exerc
     .filter((e) => picked.length === 0 || exerciseMuscles(e).some((m) => picked.includes(m)))
     .filter((e) => e.creatorUserId == null || e.creatorUserId === "1" || e.creatorUserId === f.userId)
     .filter((e) => !f.excludeIds?.has(e.id))
-    .filter((e) => !q || fuzzyMatch(e.name, q) || aliasMatch(e.name, q) || exerciseMuscles(e).some((m) => muscleMatches(m, q)))
+    .filter((e) => !q || nameMatches(e.name, q) || aliasMatch(e.name, q) || exerciseMuscles(e).some((m) => muscleMatches(m, q)))
     .filter((e) => !f.onlyMine || e.creatorUserId === f.userId);
   const ranks = new Map(listed.map((e) => [e, rank(e, q, picked)]));
   return listed.sort((a, b) => ranks.get(a)! - ranks.get(b)! || byUse(f.uses)(a, b));

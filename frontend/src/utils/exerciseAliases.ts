@@ -1,5 +1,11 @@
 import { normalize } from "./fuzzyMatch";
 
+/** What people at the gym call a body part → the name of its muscle group. */
+const PART_SLANG: Record<string, string> = { klata: "klatka", klate: "klatka", plery: "plecy", bary: "barki", bic: "biceps", bicek: "biceps", tric: "triceps", tricek: "triceps", dupa: "posladki", tylek: "posladki", pupa: "posladki" };
+
+/** The query with slang names of body parts put right: "klata" → "klatka". */
+export const withoutSlang = (query: string): string => query.split(/\s+/).map((w) => PART_SLANG[normalize(w)] ?? w).join(" ");
+
 /**
  * Other names people type for an exercise (#497): gym shorthand ("rdl", "ohp"), English names and older Polish ones.
  * A rule applies when the exercise's name has all of its word starts (`all`) and none of `not`, so the user's own

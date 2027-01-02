@@ -1,5 +1,5 @@
 {
- "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). compareLifted(kg, unit) → [thing id, text, note]; totals: liftedTotals(workouts, now). fact: liftedFact(workouts [date, kg lifted, status?], now) → [thing id, kg, period, text] or null; one comparison every fourth day (ADR 120).",
+ "description": "liftedKg(items): weight × reps as typed, dumbbells not doubled, body weight only with its extra load, nothing on exercises where the weight helps (ADR 119). compareLifted(kg, unit) → [thing id, text, note]; totals: liftedTotals(workouts, now). fact: liftedFact(workouts [date, kg lifted, status?], now) → [thing id, kg, period, text] or null; one comparison every fourth day (ADR 120). last30: liftedLast30(workouts, now), today and the 29 days before.",
  "items": [
   {
    "name": "empty",
@@ -488,5 +488,79 @@
    ],
    "expected": null
   }
- ]
+ ],
+ "last30": {
+  "now": "2027-01-02T12:00:00.000Z",
+  "workouts": [
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2027-01-01T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "1",
+        "repetitions": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-10T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "10",
+        "repetitions": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-04T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "100",
+        "repetitions": 1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "status": "COMPLETED",
+    "workoutDate": "2026-12-03T12:00:00.000Z",
+    "items": [
+     {
+      "exercise": {
+       "name": "Przysiad"
+      },
+      "sets": [
+       {
+        "weight": "1000",
+        "repetitions": 1
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "expected": 111
+ }
 }
