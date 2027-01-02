@@ -163,9 +163,14 @@ describe("Edycja planu podopiecznego", () => {
       calls.push([method, "/settings", body]);
       return settings;
     });
+    // The range follows what the trainee usually does, as in their workout.
+    workouts = async () => ({ workouts: Array.from({ length: 6 }, (_, n) => ({
+      id: `w${n}`, status: "COMPLETED", workoutName: "A", workoutDate: `2026-12-${10 + n}T10:00:00.000Z`, createdAt: `2026-12-${10 + n}T10:00:00.000Z`, durationSeconds: 60,
+      items: [{ id: `i${n}`, exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"] }, sets: [{ id: `x${n}`, setNumber: 1, weight: "40", repetitions: 18 }] }],
+    })) });
     await editFbw();
     fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[0]!);
-    fireEvent.click(await screen.findByRole("button", { name: /^Serie i powtórzenia: 4 × /, hidden: false }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Serie i powtórzenia: 4 × 15-20/, hidden: false }));
     const dialog = within(screen.getByRole("dialog"));
     expect(dialog.getByText("Co zapisuje w serii")).toBeTruthy();
     fireEvent.click(dialog.getByRole("button", { name: "Więcej serii" }));

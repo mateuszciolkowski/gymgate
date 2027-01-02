@@ -439,12 +439,18 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   return level(last, previous) || early ? { kind: "reps", weight, sets: last.count } : null;
 }
 
-/** The user's usual reps in one exercise, for `exerciseRepRange` outside a workout. */
-export const usualReps = (workouts: Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }> }>, exerciseId: string): number | undefined =>
-  exerciseHistory(
-    workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId).map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions, durationSeconds: s.durationSeconds })) })) })),
+type DoneWorkouts = Array<Pick<HistoryWorkout, "id" | "workoutDate"> & { items: Array<{ exerciseId: string; sets: Array<{ setNumber?: number; weight: string | number; repetitions: number; durationSeconds?: number | null; warmUp?: boolean | null }> }> }>;
+
+/** The usual reps of every exercise, for `exerciseRepRange` outside a workout. */
+export const usualRepsById = (workouts: DoneWorkouts): Map<string, number | undefined> =>
+  new Map([...exerciseHistory(
+    workouts.map((w) => ({ ...w, items: w.items.map((i) => ({ ...i, exercise: { muscleGroups: [] }, sets: i.sets.map((s, n) => ({ setNumber: s.setNumber ?? n + 1, weight: String(s.weight), repetitions: s.repetitions, durationSeconds: s.durationSeconds })) })) })),
     { id: "", workoutDate: new Date().toISOString() },
-  ).get(exerciseId)?.usualReps;
+  )].map(([id, h]) => [id, h.usualReps]));
+
+/** The same for one exercise. */
+export const usualReps = (workouts: DoneWorkouts, exerciseId: string): number | undefined =>
+  usualRepsById(workouts.map((w) => ({ ...w, items: w.items.filter((i) => i.exerciseId === exerciseId) }))).get(exerciseId);
 
 /** The first set of a session that is not a warm-up. */
 export const firstWorkingSet = (sets: LoggedSet[]): number => sets.findIndex((s) => s === workingSets(sets)[0]) + 1;

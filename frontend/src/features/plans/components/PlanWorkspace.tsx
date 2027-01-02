@@ -20,7 +20,7 @@ import { AUDIENCE_FILTERS, planTabs } from "@/utils/planTabs";
 import { fmtDuration } from "@/utils/formatDuration";
 import { daySeconds, userPace } from "@/utils/planTime";
 import { lateCompound, plannedSets, planVolume } from "@/utils/planVolume";
-import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/utils/progression";
+import { exerciseRepRange, exerciseTargetSets, suggestsFor, usualRepsById } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/utils/progressionStore";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { useStatsUnit } from "@/utils/weightUnitStore";
@@ -135,6 +135,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const statsById = useMemo(() => new Map(stats.map((s) => [s.exerciseId, s])), [stats]);
+  const usual = useMemo(() => usualRepsById(workouts), [workouts]);
   const times = useMemo(() => timedStats(workouts), [workouts]);
   const pace = useMemo(() => userPace(workouts, byId), [workouts, byId]);
   const exercisesOf = (d: PlanDraft) => d.items.map((i) => byId.get(i.exerciseId) ?? { id: i.exerciseId, muscleGroups: i.muscleGroups, name: i.name });
@@ -431,7 +432,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
               rowExtra={(id) => {
                 const ex = byId.get(id);
                 if (!ex) return {};
-                const range = exerciseRepRange(ex, settings);
+                const range = exerciseRepRange(ex, settings, usual.get(id));
                 const text = `${exerciseTargetSets(id, settings).sets} × ${ex.timed ? "czas" : `${range.repMin}-${range.repMax}`}`;
                 return {
                   note: lastResult(id),
@@ -513,11 +514,11 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
       </DndContext>
 
       {rangeExercise && (() => {
-        const range = exerciseRepRange(rangeExercise, settings);
+        const range = exerciseRepRange(rangeExercise, settings, usual.get(rangeExercise.id));
         return (
           <RepRangeModal
             initial={range}
-            fallback={exerciseRepRange(rangeExercise, { ...settings, ranges: {} })}
+            fallback={exerciseRepRange(rangeExercise, { ...settings, ranges: {} }, usual.get(rangeExercise.id))}
             initialSets={exerciseTargetSets(rangeExercise.id, settings).sets}
             fallbackSets={settings.defaultSets}
             suggests={settings.enabled ? suggestsFor(rangeExercise.id, settings) : null}

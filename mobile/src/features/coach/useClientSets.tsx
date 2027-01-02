@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import type { ExerciseRow } from "@/db/repositories";
 import { personSets, personSetsChange } from "@/domain/personSets";
+import { usualRepsById } from "@/domain/progression";
 import { RepRangeModal } from "@/features/settings/RepRangeModal";
 import { HIT_SLOP_Y } from "@/ui/touch";
+import { useCoachApi } from "./coachApi";
 import { Note } from "./parts";
 import { usePersonSettings } from "./usePersonSettings";
 
@@ -14,9 +16,26 @@ import { usePersonSettings } from "./usePersonSettings";
 export function useClientSets(clientId: string, exercises: ExerciseRow[]) {
   const { settings, error, change, retry } = usePersonSettings(clientId);
   const [editing, setEditing] = useState<string | null>(null);
+  // What they usually do moves the automatic range, as in their workout; without it the default shows.
+  const api = useCoachApi();
+  const [usual, setUsual] = useState<Map<string, number | undefined> | null>(null);
+  useEffect(() => {
+    let current = true;
+    api.clientWorkouts(clientId).then(
+      (workouts) => {
+        if (current) setUsual(usualRepsById(workouts));
+      },
+      () => {
+        if (current) setUsual(new Map());
+      },
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, clientId]);
   const of = (id: string | null) => {
     const exercise = exercises.find((e) => e.id === id);
-    return settings && exercise ? { id: exercise.id, ...personSets(settings, exercise) } : null;
+    return settings && usual && exercise ? { id: exercise.id, ...personSets(settings, exercise, usual.get(exercise.id)) } : null;
   };
   const open = of(editing);
   const note = error ? (
@@ -46,7 +65,7 @@ export function useClientSets(clientId: string, exercises: ExerciseRow[]) {
       }}
     />
   ) : null;
-  return { rows: settings ? { textOf: (id: string) => of(id)?.text ?? null, onEdit: setEditing } : undefined, note, window };
+  return { rows: settings && usual ? { textOf: (id: string) => of(id)?.text ?? null, onEdit: setEditing } : undefined, note, window };
 }
 
 const styles = StyleSheet.create({ note: { marginTop: 10 } });

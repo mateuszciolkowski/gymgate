@@ -3,14 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { ARTICLES, articleReadKey } from "@/utils/articles";
 import { saveDeviceFlag, saveWeightTracking } from "@/utils/progressionStore";
+import { dayCards } from "@/utils/dayCard";
 import fixture from "../../../../../shared/parity/homeHints.json";
 import { HomeScreen } from "./HomeScreen";
 
-const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn(), activePlanKey: null as string | null }));
+const auth = vi.hoisted(() => ({ bodyWeights: null as Array<{ date: string; kg: number }> | null, save: vi.fn(), activePlanKey: null as string | null, coachTips: null as unknown }));
 const data = vi.hoisted(() => ({ workouts: [] as unknown[], plans: [] as unknown[] }));
 vi.mock("@/contexts/AuthContext", () => ({
-  useAuth: () => ({ user: { id: "u1", weeklyGoals: null, bodyWeights: auth.bodyWeights, activePlanKey: auth.activePlanKey }, saveBodyWeight: auth.save }),
+  useAuth: () => ({ user: { id: "u1", weeklyGoals: null, bodyWeights: auth.bodyWeights, activePlanKey: auth.activePlanKey, coachTips: auth.coachTips }, saveBodyWeight: auth.save }),
 }));
+vi.mock("@/utils/dayCard", async (original) => {
+  const real = await original<typeof import("@/utils/dayCard")>();
+  return { ...real, dayCards: vi.fn(real.dayCards) };
+});
 vi.mock("@/contexts/data", () => ({ useData: () => ({ workouts: data.workouts, plans: data.plans, isLoading: false }) }));
 
 const props = () => ({ onSelectWorkout: vi.fn(), onNewWorkout: vi.fn(), onStartPlan: vi.fn(), onChoosePlan: vi.fn(), onOpenPlans: vi.fn(), onOpenArticle: vi.fn(), onOpenKnowledge: vi.fn(), onOpenExercise: vi.fn(), onOpenStats: vi.fn() });
@@ -149,6 +154,17 @@ describe("HomeScreen: quick start and hints (#404)", () => {
     expect(screen.queryByTestId("quick-start")).toBeNull();
     fireEvent.click(screen.getByText("Nogi"));
     expect(p.onSelectWorkout).toHaveBeenCalledWith("draft");
+  });
+
+  it("a coach's suggestion that comes while Start is open silences the assistant there at once (ADR 177)", () => {
+    data.workouts = fixture.hints.workouts.filter((w) => w.status !== "DRAFT");
+    const muted = () => vi.mocked(dayCards).mock.lastCall![0].settings.muted;
+    const view = render(<HomeScreen {...props()} />);
+    expect(muted()).toEqual([]);
+    auth.coachTips = { bench: { weight: 50, reps: 5, note: null, at: "2026-12-20T11:00:00.000Z" } };
+    view.rerender(<HomeScreen {...props()} />);
+    auth.coachTips = null;
+    expect(muted()).toEqual(["bench"]);
   });
 
   it("a chart alone or two short cards, other ones tomorrow; progress goes to the next exercise and its history (ADR 172)", () => {

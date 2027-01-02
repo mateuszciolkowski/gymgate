@@ -99,6 +99,63 @@
    },
    "text": "3 × 6-8",
    "suggests": null
+  },
+  {
+   "name": "what they usually do moves the default, as in a workout",
+   "settings": {
+    "hintSettings": null,
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": false
+   },
+   "text": "3 × 8-12",
+   "suggests": null,
+   "usualReps": 11
+  },
+  {
+   "name": "their own choice stays whatever they usually do",
+   "settings": {
+    "hintSettings": {
+     "enabled": true,
+     "defaultSets": 4,
+     "ranges": {
+      "e": {
+       "repMin": 10,
+       "repMax": 15
+      }
+     },
+     "sets": {
+      "e": 5
+     },
+     "muted": {
+      "e": true
+     }
+    },
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": false
+   },
+   "text": "5 × 10-15",
+   "suggests": false,
+   "usualReps": 5
   }
  ],
  "changes": [

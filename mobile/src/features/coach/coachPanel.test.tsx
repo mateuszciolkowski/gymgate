@@ -254,10 +254,15 @@ describe("Plany podopiecznego", () => {
 describe("Edycja planu podopiecznego", () => {
   it("sets and repetitions on a row are the trainee's own settings, saved at once without sending the plan (D-231)", async () => {
     settings = { ...settings, hintSettings: { enabled: true, sets: { s: 4 } } };
+    // The range follows what the trainee usually does, as in their workout.
+    workouts = async () => ({ workouts: Array.from({ length: 6 }, (_, n) => ({
+      id: `w${n}`, status: "COMPLETED", workoutName: "A", workoutDate: `2026-12-${10 + n}T10:00:00.000Z`, createdAt: `2026-12-${10 + n}T10:00:00.000Z`, durationSeconds: 60,
+      items: [{ id: `i${n}`, exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"] }, sets: [{ id: `x${n}`, setNumber: 1, weight: "40", repetitions: 18 }] }],
+    })) });
     await editFbw();
     await press("client-day-edit-d1");
     const row = await screen.findByTestId("plan-sets-s");
-    expect(row).toHaveTextContent(/^4 × /);
+    expect(row).toHaveTextContent(/^4 × 15-20/);
     await press("plan-sets-s");
     await press("rep-range-sets-5");
     await press("rep-range-save");

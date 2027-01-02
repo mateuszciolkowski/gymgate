@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RepRangeModal } from "@/features/menu/components/RepRangeModal";
 import type { PlanRowExtra } from "@/features/plans/components/PlanItemsEditor";
 import { SetsButton } from "@/features/plans/components/SetsButton";
 import type { Exercise } from "@/types";
 import { personSets, personSetsChange } from "@/utils/personSets";
+import { usualRepsById } from "@/utils/progression";
 import type { PersonApi } from "./coachApi";
 import { usePersonSettings } from "./usePersonSettings";
 
@@ -14,9 +15,21 @@ import { usePersonSettings } from "./usePersonSettings";
 export function useClientSets(api: PersonApi, clientId: string, exercises: Exercise[]) {
   const { settings, error, change, retry } = usePersonSettings(api, clientId);
   const [editing, setEditing] = useState<string | null>(null);
+  // What they usually do moves the automatic range, as in their workout; without it the default shows.
+  const [usual, setUsual] = useState<Map<string, number | undefined> | null>(null);
+  useEffect(() => {
+    let current = true;
+    api.clientWorkouts(clientId).then(
+      (workouts) => current && setUsual(usualRepsById(workouts)),
+      () => current && setUsual(new Map()),
+    );
+    return () => {
+      current = false;
+    };
+  }, [api, clientId]);
   const of = (id: string | null) => {
     const exercise = exercises.find((e) => e.id === id);
-    return settings && exercise ? { id: exercise.id, ...personSets(settings, exercise) } : null;
+    return settings && usual && exercise ? { id: exercise.id, ...personSets(settings, exercise, usual.get(exercise.id)) } : null;
   };
   const open = of(editing);
   const rowExtra = (id: string): PlanRowExtra => {

@@ -120,7 +120,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
     const settings = coachFirst(loadProgressionSettings(), waitingTips(user?.coachTips, workouts));
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
     return dayCards({ workouts, now: new Date(), plan: nextPlan, doneToday, settings, step: loadWeightStep(), bodyKg, unitOf: loadWeightUnit, defaultGymId: homeGym, place, goals });
-  }, [workouts, nextPlan, doneToday, tracking, weightLog, today, homeGym, place, goals]);
+  }, [workouts, nextPlan, doneToday, tracking, weightLog, today, homeGym, place, goals, user?.coachTips]);
   const [showingDays, setShowingDays] = useState(false);
 
   if (isLoading) return null;

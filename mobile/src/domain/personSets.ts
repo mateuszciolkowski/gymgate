@@ -5,11 +5,11 @@ import { measuredInTime } from "./timedSets";
 
 type SetExercise = Parameters<typeof exerciseRepRange>[0] & { timed?: boolean | null };
 
-/** "3 × 6-8" of one exercise as another person has it: their own choice, else their default (D-231). */
-export function personSets(settings: PersonSettings, exercise: SetExercise) {
+/** "3 × 6-8" of one exercise as another person has it: their own choice, else their default, moved to `usualReps` as in a workout (D-231). */
+export function personSets(settings: PersonSettings, exercise: SetExercise, usualReps?: number | null) {
   const hints = hintSettingsOf(settings.hintSettings, null);
   const ends = (ranges: typeof hints.ranges) => {
-    const { repMin, repMax } = exerciseRepRange(exercise, { ...hints, ranges });
+    const { repMin, repMax } = exerciseRepRange(exercise, { ...hints, ranges }, usualReps);
     return { repMin, repMax };
   };
   const timed = measuredInTime(exercise, settings.timedExercises);

@@ -34,6 +34,7 @@ The owner wants a coach to suggest a heavier weight or more repetitions for one 
 
 - A message sent during a workout that already has the exercise can show in that one and once more in the next.
 - The coach can write only at exercises the trainee has done: "Postępy" lists no others.
+- At an exercise the trainee measures in time only the words show: a weight and repetitions have no place in a set for time.
 - Installed apps without this version do not show the message, and the coach is not told.
 - **Guardrail:** `shared/parity/coachTip.json`, `clientTips.itest.ts`, `clientTip.test.tsx`, `coachTips.test.tsx`, `WorkoutItemCard.test.tsx` in both clients.
 
@@ -70,5 +71,6 @@ Właściciel chce, żeby trener mógł jednorazowo zasugerować większy cięża
 
 - Wiadomość wysłana w trakcie treningu, w którym to ćwiczenie już jest, może pokazać się w nim i jeszcze raz w następnym.
 - Trener pisze tylko przy ćwiczeniach, które podopieczny już robił: „Postępy” innych nie pokazują.
+- Przy ćwiczeniu, które podopieczny mierzy czasem, widać tylko słowa: ciężar i powtórzenia nie mają miejsca w serii na czas.
 - Zainstalowane aplikacje bez tej wersji nie pokażą wiadomości, a trener się o tym nie dowie.
 - **Zabezpieczenie:** `shared/parity/coachTip.json`, `clientTips.itest.ts`, `clientTip.test.tsx`, `coachTips.test.tsx`, `WorkoutItemCard.test.tsx` w obu klientach.
