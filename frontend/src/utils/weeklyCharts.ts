@@ -8,6 +8,7 @@
  */
 import { MUSCLE_GROUPS } from "@/constants/muscleGroups";
 import { primaryMuscles } from "./primaryMuscles";
+import { workSets } from "./timedSets";
 import { localDayNumber, weekIndex } from "./weeklyStreak";
 
 export const MUSCLE_WEEKS = 4;
@@ -17,7 +18,7 @@ interface ChartWorkout {
   workoutDate: string;
   items: ReadonlyArray<{
     exercise: { muscleGroups: readonly string[]; primaryMuscleGroups?: readonly string[] | null };
-    sets: ReadonlyArray<{ weight: string | number; repetitions: number }>;
+    sets: ReadonlyArray<{ weight: string | number; repetitions: number; warmUp?: boolean | null }>;
   }>;
 }
 
@@ -41,12 +42,12 @@ export interface MuscleFrequency {
   sets: number;
 }
 
-/** Sets per primary muscle group over the last `weeks` weeks, most first (ties keep the MUSCLE_GROUPS order). */
+/** Sets without warm-ups per primary muscle group over the last `weeks` weeks, most first (ties keep the MUSCLE_GROUPS order). */
 export function weeklyMuscleSets(workouts: readonly ChartWorkout[], now: Date, timeZone?: string, weeks = MUSCLE_WEEKS): MuscleFrequency[] {
   const sets = new Map<string, number>();
   for (const { workout } of inWeeks(workouts, now, timeZone, weeks).found)
     for (const { exercise, sets: done } of workout.items)
-      for (const g of primaryMuscles(exercise)) sets.set(g, (sets.get(g) ?? 0) + done.length);
+      for (const g of primaryMuscles(exercise)) sets.set(g, (sets.get(g) ?? 0) + workSets(done).length);
   const rank = (value: string) => {
     const i = MUSCLE_GROUPS.findIndex((g) => g.value === value);
     return i === -1 ? MUSCLE_GROUPS.length : i;

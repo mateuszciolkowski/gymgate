@@ -1,4 +1,4 @@
-import { aliasMatch } from "./exerciseAliases";
+import { aliasMatch, withoutSlang } from "./exerciseAliases";
 import { exactMatch, fuzzyMatch } from "./fuzzyMatch";
 import { bodyPartLabel, bodyPartOf, exerciseMuscles, exercisePrimaryMuscles, muscleLabel, MUSCLES } from "./muscles";
 import { formatNumber } from "./numberFormat";
@@ -21,10 +21,14 @@ function namesMuscle(q: string): boolean {
 }
 
 /** The query matches a detailed muscle by enum value, Polish label or its body part's label (ADR 029). */
-const muscleMatches = (m: string, q: string) => {
+const muscleMatches = (m: string, query: string) => {
+  const q = withoutSlang(query);
   const matches = namesMuscle(q) ? exactMatch : fuzzyMatch;
   return matches(m, q) || matches(muscleLabel(m), q) || matches(bodyPartLabel(bodyPartOf(m)), q);
 };
+
+/** A typo is forgiven in the exercise's name too, but the name of a muscle is none: "klatka" does not find "Martwy ciąg klasyczny". */
+const nameMatches = (name: string, q: string) => (namesMuscle(withoutSlang(q)) ? exactMatch : fuzzyMatch)(name, q);
 
 /** Muscle filter: no muscle picked lists all, else exercises with any picked muscle (a body part picks all of its muscles). */
 export function exerciseHasMuscle(ex: SearchableExercise, picked: readonly string[]): boolean {
@@ -38,7 +42,7 @@ export function exerciseHasMuscle(ex: SearchableExercise, picked: readonly strin
 export function exerciseMatchesQuery(ex: SearchableExercise, query: string): boolean {
   const q = query.trim();
   if (!q) return true;
-  return fuzzyMatch(ex.name, q) || aliasMatch(ex.name, q) || exerciseMuscles(ex).some((m) => muscleMatches(m, q));
+  return nameMatches(ex.name, q) || aliasMatch(ex.name, q) || exerciseMuscles(ex).some((m) => muscleMatches(m, q));
 }
 
 /**
@@ -48,7 +52,7 @@ export function exerciseMatchesQuery(ex: SearchableExercise, query: string): boo
 export function exerciseRank(ex: SearchableExercise, query: string, picked: readonly string[] = []): number {
   const primary = exercisePrimaryMuscles(ex);
   const q = query.trim();
-  const byQuery = !q || exactMatch(ex.name, q) ? 0 : aliasMatch(ex.name, q) ? 0.5 : !fuzzyMatch(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
+  const byQuery = !q || exactMatch(ex.name, q) ? 0 : aliasMatch(ex.name, q) ? 0.5 : !nameMatches(ex.name, q) && !primary.some((m) => muscleMatches(m, q)) ? 2 : 1;
   const byMuscle = picked.length > 0 && !primary.some((m) => picked.includes(m)) ? 1 : 0;
   return byQuery + byMuscle;
 }

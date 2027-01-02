@@ -475,7 +475,7 @@
       }
     ]
   },
-  "_dipDoc": "ADR 062, 102, 143: dipNote(workouts, now, defaultGymId) -> the exercise of the newest COMPLETED workout (within 14 days) whose heaviest set was lighter in the last two or three sessions in a row, in the same gym (or on the same named machine), the biggest relative drop first; null after one weaker session, when the newest one goes up, and when the lighter weight lasts longer.",
+  "_dipDoc": "ADR 062, 102, 143: dipNote(workouts, now, defaultGymId) -> the exercise of the newest COMPLETED workout (within 14 days) whose heaviest set was lighter in the last two or three sessions in a row, in the same gym (or on the same named machine), the biggest relative drop first; null after one weaker session, when the newest one goes up, and when the lighter weight lasts longer. A lighter session whose estimated maximum (e1RM) is not lower is not weaker (ADR 183).",
   "dip": [
     {
       "name": "bench lighter in the last two workouts",
@@ -1926,6 +1926,127 @@
         "title": "Ostatnio słabiej: Wypychanie nóg",
         "detail": "Dwa ostatnie treningi lżej: 50 kg, wcześniej 60 kg. Tak bywa, wracaj do 60 kg spokojnie, po trochu."
       }
+    },
+    {
+      "name": "lighter with enough more repetitions is not weaker (ADR 183)",
+      "now": "2026-12-20T12:00:00.000Z",
+      "workouts": [
+        {
+          "id": "d1",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-05T10:00:00.000Z",
+          "createdAt": "2026-12-05T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "80",
+                  "repetitions": 8
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "exercise": {
+                "id": "squat",
+                "name": "Przysiad",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d2",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-10T10:00:00.000Z",
+          "createdAt": "2026-12-10T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 12
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "exercise": {
+                "id": "squat",
+                "name": "Przysiad",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "d3",
+          "status": "COMPLETED",
+          "workoutDate": "2026-12-15T10:00:00.000Z",
+          "createdAt": "2026-12-15T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "bench",
+              "exercise": {
+                "id": "bench",
+                "name": "Wyciskanie leżąc",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "75",
+                  "repetitions": 12
+                }
+              ]
+            },
+            {
+              "exerciseId": "squat",
+              "exercise": {
+                "id": "squat",
+                "name": "Przysiad",
+                "muscleGroups": []
+              },
+              "sets": [
+                {
+                  "setNumber": 1,
+                  "weight": "100",
+                  "repetitions": 8
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": null
     }
   ],
   "_gymsDoc": "ADR 102: todayTarget with sessions in two gyms, suggestions on. The plan has this one exercise.",

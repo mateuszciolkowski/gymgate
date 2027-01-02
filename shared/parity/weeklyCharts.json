@@ -1,10 +1,10 @@
 {
-  "_doc": "#343, ADR 017/039. weeklyMuscleSets(workouts, now, timeZone, weeks = 4): sets per PRIMARY muscle group over the last `weeks` weeks (the current one included), most first, ties in MUSCLE_GROUPS order; a set counts once for each primary group, secondary groups are left out; an exercise without primaryMuscleGroups uses its first group.",
+  "_doc": "#343, ADR 017/039. weeklyMuscleSets(workouts, now, timeZone, weeks = 4): sets per PRIMARY muscle group over the last `weeks` weeks (the current one included), most first, ties in MUSCLE_GROUPS order; a set counts once for each primary group, secondary groups are left out; an exercise without primaryMuscleGroups uses its first group. A warm-up set does not count.",
   "now": "2026-05-13T10:00:00Z",
   "timeZone": "Europe/Warsaw",
   "workouts": [
     { "status": "COMPLETED", "workoutDate": "2026-05-12T10:00:00Z", "items": [
-      { "exercise": { "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "100", "repetitions": 5 }, { "weight": "100", "repetitions": 5 }] },
+      { "exercise": { "muscleGroups": ["CHEST", "TRICEPS"], "primaryMuscleGroups": ["CHEST"] }, "sets": [{ "weight": "40", "repetitions": 10, "warmUp": true }, { "weight": "100", "repetitions": 5 }, { "weight": "100", "repetitions": 5 }] },
       { "exercise": { "muscleGroups": ["BICEPS", "FOREARMS"] }, "sets": [{ "weight": "20", "repetitions": 10 }] }
     ] },
     { "status": "COMPLETED", "workoutDate": "2026-05-10T22:30:00Z", "items": [

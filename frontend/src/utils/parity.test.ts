@@ -45,7 +45,7 @@ import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
 import { fittedCopy, fittedDays, tailorNote, tailorPlan } from "./planTailor";
 import { familyDays, planFamilies, shownVariant, ownPlanName } from "./planFamilies";
-import { bigWeight, compareLifted, liftedFact, liftedKg, liftedTotals } from "./liftedKg";
+import { bigWeight, compareLifted, liftedFact, liftedKg, liftedLast30, liftedTotals } from "./liftedKg";
 import { builtInCopy } from "./starterPlans";
 import { bubbleTop, isLastStep, parseTourSeen, pressedByNext, tourCount, tourStep, TOUR_TEXT, type TourStepId } from "./tour";
 import { primaryMuscles, resolvePrimary } from "./primaryMuscles";
@@ -249,6 +249,7 @@ describe("shared parity fixtures", () => {
       expect([c.name, got && [got.thing, got.kg, got.period, got.text]]).toEqual([c.name, c.expected]);
     }
     expect(liftedTotals(f.totals.workouts, new Date(f.totals.now))).toEqual(f.totals.expected);
+    expect(liftedLast30(f.last30.workouts, new Date(f.last30.now))).toBe(f.last30.expected);
   });
 
   it("names and finds the user's copy of a ready plan (#593)", () => {
@@ -440,7 +441,7 @@ describe("shared parity fixtures", () => {
   });
 
   it("exerciseInsights", () => {
-    for (const c of fixture("exerciseInsights").cases) expect([c.name, exerciseInsights(c.series, new Date(c.now))]).toEqual([c.name, c.expected]);
+    for (const c of fixture("exerciseInsights").cases) expect([c.name, exerciseInsights(c.series, new Date(c.now), "Europe/Warsaw")]).toEqual([c.name, c.expected]);
   });
 
   it("strengthMetrics", () => {

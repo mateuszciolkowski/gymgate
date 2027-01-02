@@ -282,7 +282,7 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
 
 - **Stats** (`rebuildExerciseStatsFromCompletedWorkouts`, ADR
   [005](../../adr/005-stats-rebuild.md)): always rebuilt from all `COMPLETED` workouts of the
-  user, never incremented. `maxWeight` is the heaviest set (the first one wins a tie) with its
+  user, never incremented. `maxWeight` is the heaviest set (more repetitions win a tie, ADR 183) with its
   `maxWeightReps` and `maxWeightDate`; `lastWeight` / `lastReps` are the heaviest set of the
   last finished workout by date; `totalWorkouts`; `lastNote`. With no finished workout left
   the row is deleted and the endpoint answers `data: null` with
@@ -563,7 +563,7 @@ brakujący 404.
 - **Statystyki** (`rebuildExerciseStatsFromCompletedWorkouts`, ADR
   [005](../../adr/005-stats-rebuild.md)): zawsze budowane od nowa ze wszystkich treningów
   `COMPLETED` użytkownika, nigdy nie dopisywane. `maxWeight` to najcięższa seria (przy remisie
-  wygrywa pierwsza) z jej `maxWeightReps` i `maxWeightDate`; `lastWeight` / `lastReps` to
+  wygrywa więcej powtórzeń, ADR 183) z jej `maxWeightReps` i `maxWeightDate`; `lastWeight` / `lastReps` to
   najcięższa seria ostatniego zakończonego treningu według daty; `totalWorkouts`; `lastNote`.
   Gdy nie zostaje żaden zakończony trening, wiersz jest usuwany, a endpoint odpowiada
   `data: null` z „To twoje pierwsze wykonanie tego ćwiczenia”.

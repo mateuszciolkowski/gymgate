@@ -162,7 +162,11 @@ export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string
     let from = at;
     while (from > 0 && at - from < DIP_MAX_SESSIONS && series[from - 1]!.value >= series[from]!.value) from--;
     const before = series[from]!.value;
-    const weaker = series.slice(from, at + 1).filter((p) => p.value < before).length;
+    // Lighter with enough more repetitions is as strong as before.
+    const strength = new Map(sessionSeries(done, item.exerciseId, "e1rm").map((p) => [p.workoutId, p.value]));
+    const level = strength.get(series[from]!.workoutId) ?? 0;
+    if ((strength.get(last.id) ?? 0) >= level) continue;
+    const weaker = series.slice(from, at + 1).filter((p) => p.value < before && (strength.get(p.workoutId) ?? 0) < level).length;
     if (weaker < 2) continue;
     const drop = (before - after) / before;
     if (dip && drop <= dip.drop) continue;

@@ -598,8 +598,6 @@ export const getExerciseProgression = async (
           },
         },
       },
-      // Deterministic "reps at max weight": the first set with the max weight wins
-      // (strict > below), so order sets by setNumber, then createdAt, then id.
       { setNumber: "asc" },
       { createdAt: "asc" },
       { id: "asc" },
@@ -627,7 +625,8 @@ export const getExerciseProgression = async (
     }
 
     existing.volume += setVolume;
-    if (weight > existing.maxSetWeight || (existing.repetitionsAtMaxSet === 0 && repetitions > 0)) {
+    // At the same weight more repetitions is the better set; a timed set (0 kg, no repetitions) never wins over a counted one.
+    if (weight > existing.maxSetWeight || (weight === existing.maxSetWeight && repetitions > existing.repetitionsAtMaxSet)) {
       existing.maxSetWeight = weight;
       existing.repetitionsAtMaxSet = repetitions;
     }

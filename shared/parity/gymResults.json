@@ -1,5 +1,5 @@
 {
-  "_doc": "Results per gym (#304, #335, #351, ADR 040). The gym of an item is its machine's gym, else the workout's gym, else the home gym, else 'none'. Only COMPLETED workouts count. exerciseGyms lists the gyms of an exercise, newest session first; workoutsAtGym keeps only the exercise's items at that gym (listed as item ids per workout); gymSetupResults gives, per exercise and setup (machine-type exercises split by named machine, others by gym), the session count, the heaviest set of the newest session (last) and the heaviest set overall (best, more reps on a tie); resultGyms orders the gyms by newest result.",
+  "_doc": "Results per gym (#304, #335, #351, ADR 040). The gym of an item is its machine's gym, else the workout's gym, else the home gym, else 'none'. Only COMPLETED workouts count. exerciseGyms lists the gyms of an exercise, newest session first; workoutsAtGym keeps only the exercise's items at that gym (listed as item ids per workout); gymSetupResults gives, per exercise and setup (machine-type exercises split by named machine, others by gym), the session count, the heaviest set of the newest session (last) and the heaviest set overall (best), more reps on a tie in both (ADR 183); resultGyms orders the gyms by newest result.",
   "home": "g1",
   "machineGym": {
     "m1": "g1",
@@ -249,6 +249,11 @@
               "weight": "75",
               "repetitions": 4,
               "setNumber": 2
+            },
+            {
+              "weight": "75",
+              "repetitions": 6,
+              "setNumber": 3
             }
           ]
         }
@@ -505,12 +510,12 @@
       "sessions": 2,
       "last": {
         "weight": 75,
-        "reps": 4,
+        "reps": 6,
         "date": "2026-02-09T10:00:00.000Z"
       },
       "best": {
         "weight": 75,
-        "reps": 4,
+        "reps": 6,
         "date": "2026-02-09T10:00:00.000Z"
       }
     },

@@ -112,14 +112,14 @@ describe("workout.repository", () => {
   });
 
   describe("getExerciseProgression max-weight ties", () => {
-    it("takes reps from the first set (query order) among sets sharing the max weight", async () => {
+    it("takes the most reps among sets sharing the max weight (ADR 183)", async () => {
       const d = new Date("2026-08-30T00:00:00.000Z");
       const set = (weight: string, repetitions: number) => ({ weight, repetitions, item: { workout: { id: "w1", workoutDate: d } } });
       workoutSetFindManyMock.mockResolvedValue([set("100", 5), set("100", 8), set("90", 12)]);
 
       const [point] = await workoutRepository.getExerciseProgression("u1", "e1");
 
-      expect(point).toMatchObject({ maxSetWeight: 100, repetitionsAtMaxSet: 5, volume: 500 + 800 + 1080 });
+      expect(point).toMatchObject({ maxSetWeight: 100, repetitionsAtMaxSet: 8, volume: 500 + 800 + 1080 });
     });
   });
 

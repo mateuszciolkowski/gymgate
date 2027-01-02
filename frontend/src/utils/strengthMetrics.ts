@@ -1,5 +1,6 @@
 /** Estimated 1RM and per-session strength series; timed sets (ADR 128) are left out. Same rules as mobile/src/domain/strengthMetrics.ts (parity fixture shared/parity/strengthMetrics.json). */
 import { repSets } from "./timedSets";
+import { localDayNumber } from "./weeklyStreak";
 
 export type StrengthMetric = "weight" | "e1rm";
 
@@ -64,8 +65,8 @@ export interface LocalExerciseStats {
 /**
  * The stats tiles from the workouts on the device, so they agree with the chart and history offline and right after
  * a workout. Same rules as the backend's exercise stats and the app's domain/stats.ts exerciseStats: per session the
- * heaviest set (the first one in item and set order wins a tie, giving the reps), record = heaviest session (earliest
- * on a tie), last = newest session. Null when no completed workout has the exercise.
+ * heaviest set (the most repetitions at that weight), record = heaviest session, then the most repetitions (earliest on
+ * a full tie), last = newest session. Null when no completed workout has the exercise.
  */
 export function localExerciseStats(workouts: MetricsWorkout[], exerciseId: string): LocalExerciseStats | null {
   let record: { weight: number; reps: number } | null = null;
@@ -77,9 +78,9 @@ export function localExerciseStats(workouts: MetricsWorkout[], exerciseId: strin
       .filter((i) => i.exerciseId === exerciseId)
       .flatMap((i) => repSets(i.sets).sort((a, b) => (a.setNumber ?? 0) - (b.setNumber ?? 0)));
     if (sets.length === 0) continue;
-    const top = sets.reduce((best, s) => (Number(s.weight) > Number(best.weight) ? s : best));
+    const top = sets.reduce((best, s) => (Number(s.weight) > Number(best.weight) || (Number(s.weight) === Number(best.weight) && s.repetitions > best.repetitions) ? s : best));
     last = { weight: Number(top.weight), reps: top.repetitions };
-    if (!record || last.weight > record.weight) record = last;
+    if (!record || last.weight > record.weight || (last.weight === record.weight && last.reps > record.reps)) record = last;
     totalWorkouts++;
   }
   if (!record || !last) return null;
@@ -113,28 +114,28 @@ export function bodyweightRecord(workouts: MetricsWorkout[], exerciseId: string)
 }
 
 export interface ExerciseInsights {
-  /** % change of the best e1RM so far against the best one 4 / 12 weeks ago; null when there was no session back then. */
+  /** % change of the best e1RM of the last 4 / 12 weeks against the 4 / 12 weeks before (or the last session before those); null without one of them. */
   e1rmChange4w: number | null;
   e1rmChange12w: number | null;
   /** Sessions after the last one that beat every earlier session; null without sessions. */
   sessionsSinceRecord: number | null;
   /** Sessions per week over the last 28 days. */
   perWeek4w: number;
-  /** Whole days since the last session; null without sessions. */
+  /** Calendar days since the last session (yesterday evening = 1); null without sessions. */
   daysSinceLast: number | null;
 }
 
 const DAY_MS = 86_400_000;
 
 /** Trend tiles of the exercise stats screen, from sessionSeries(..., "e1rm") (oldest first). Parity fixture exerciseInsights.json. */
-export function exerciseInsights(e1rm: SessionPoint[], now: Date): ExerciseInsights {
+export function exerciseInsights(e1rm: SessionPoint[], now: Date, timeZone?: string): ExerciseInsights {
   const nowMs = now.getTime();
-  const best = Math.max(0, ...e1rm.map((p) => p.value));
   const change = (weeks: number): number | null => {
-    const cutoff = nowMs - weeks * 7 * DAY_MS;
-    const before = e1rm.filter((p) => time(p.workoutDate) <= cutoff);
-    const bestBefore = Math.max(0, ...before.map((p) => p.value));
-    return bestBefore > 0 ? round((best / bestBefore - 1) * 100, 1) : null;
+    const span = weeks * 7 * DAY_MS;
+    const best = (from: number, to: number) => Math.max(0, ...e1rm.filter((p) => time(p.workoutDate) > from && time(p.workoutDate) <= to).map((p) => p.value));
+    const earlier = e1rm.filter((p) => time(p.workoutDate) <= nowMs - span).at(-1)?.value ?? 0;
+    const [now, before] = [best(nowMs - span, nowMs), best(nowMs - 2 * span, nowMs - span) || earlier];
+    return now > 0 && before > 0 ? round((now / before - 1) * 100, 1) : null;
   };
   let record = -Infinity;
   let lastRecord = -1;
@@ -151,6 +152,6 @@ export function exerciseInsights(e1rm: SessionPoint[], now: Date): ExerciseInsig
     e1rmChange12w: change(12),
     sessionsSinceRecord: last ? e1rm.length - 1 - lastRecord : null,
     perWeek4w: round(recent / 4, 1),
-    daysSinceLast: last ? Math.max(0, Math.floor((nowMs - time(last.workoutDate)) / DAY_MS)) : null,
+    daysSinceLast: last ? Math.max(0, localDayNumber(now, timeZone) - localDayNumber(new Date(last.workoutDate), timeZone)) : null,
   };
 }

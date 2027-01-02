@@ -58,8 +58,8 @@ const orderedItems = (w: StatsWorkoutRow) =>
   w.items.some((i) => i.orderInWorkout !== undefined) ? [...w.items].sort((a, b) => (a.orderInWorkout ?? 0) - (b.orderInWorkout ?? 0)) : w.items;
 
 /**
- * One point per completed workout containing the exercise: heaviest set (the FIRST set with that weight
- * wins the reps), volume = sum(weight x reps). Oldest first. `from`/`to` filter on workoutDate (inclusive).
+ * One point per completed workout containing the exercise: heaviest set (the one with the most
+ * repetitions at that weight), volume = sum(weight x reps). Oldest first. `from`/`to` filter on workoutDate (inclusive).
  * Timed sets (ADR 128) are left out, and so are workouts that have only those.
  */
 export const progression = (workouts: StatsWorkoutRow[], exerciseId: string, range?: { from?: string; to?: string }): ProgressionPoint[] =>
@@ -85,7 +85,7 @@ function sessions(
         const h = isTimedSet(s) ? 0 : toHundredths(s.weight);
         seen = true;
         volumeH += h * s.repetitions;
-        if (h > maxH || (h === maxH && reps === 0)) {
+        if (h > maxH || (h === maxH && s.repetitions > reps)) {
           maxH = h;
           reps = s.repetitions;
         }
@@ -118,9 +118,9 @@ export function progressionSeries(
   };
 }
 
-/** Record = point with the largest weight; on a tie the earliest one. */
+/** Record = point with the largest weight, then the most repetitions; on a full tie the earliest one. */
 export function recordPoint(points: ProgressionPoint[]): ProgressionPoint | null {
-  return points.reduce<ProgressionPoint | null>((best, p) => (best === null || p.maxSetWeight > best.maxSetWeight ? p : best), null);
+  return points.reduce<ProgressionPoint | null>((best, p) => (best === null || p.maxSetWeight > best.maxSetWeight || (p.maxSetWeight === best.maxSetWeight && p.repetitionsAtMaxSet > best.repetitionsAtMaxSet) ? p : best), null);
 }
 
 export const lastPoint = (points: ProgressionPoint[]): ProgressionPoint | null => points[points.length - 1] ?? null;

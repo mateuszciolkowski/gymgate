@@ -32,12 +32,12 @@ const workout = (
 });
 
 describe("progression", () => {
-  it("heaviest set per workout, reps of the FIRST set with that weight, volume = sum", () => {
+  it("heaviest set per workout, the most reps at that weight (ADR 183), volume = sum", () => {
     const w = workout("2026-01-01T00:00:00.000Z", "2026-01-01T09:00:00.000Z", [
       { ex: "e", sets: [[50, 10], [60, 5], [60, 8], [55, 6]] },
     ]);
     expect(progression([w], "e")).toEqual([
-      { workoutId: w.id, workoutDate: w.workoutDate, maxSetWeight: 60, repetitionsAtMaxSet: 5, volume: 500 + 300 + 480 + 330 },
+      { workoutId: w.id, workoutDate: w.workoutDate, maxSetWeight: 60, repetitionsAtMaxSet: 8, volume: 500 + 300 + 480 + 330 },
     ]);
   });
 
@@ -56,7 +56,7 @@ describe("progression", () => {
     const w = workout("2026-01-01T00:00:00.000Z", "2026-01-01T09:00:00.000Z", [
       { ex: "e", sets: [[0, 10], [0, 12]] },
     ]);
-    expect(progression([w], "e")[0]).toMatchObject({ maxSetWeight: 0, repetitionsAtMaxSet: 10, volume: 0 });
+    expect(progression([w], "e")[0]).toMatchObject({ maxSetWeight: 0, repetitionsAtMaxSet: 12, volume: 0 });
     const f = workout("2026-01-02T00:00:00.000Z", "2026-01-02T09:00:00.000Z", [
       { ex: "e", sets: [["22.5", 3], ["0.1", 3], ["0.2", 3]] },
     ]);
@@ -76,21 +76,23 @@ describe("progression", () => {
 });
 
 describe("record, last, count", () => {
-  it("record tie goes to the earliest workout", () => {
+  it("the record at the same weight is the workout with more reps, on a full tie the earliest (ADR 183)", () => {
     const a = workout("2026-01-01T00:00:00.000Z", "a", [{ ex: "e", sets: [[100, 3]] }]);
     const b = workout("2026-01-08T00:00:00.000Z", "b", [{ ex: "e", sets: [[100, 5]] }]);
     const c = workout("2026-01-15T00:00:00.000Z", "c", [{ ex: "e", sets: [[90, 8]] }]);
     const s = exerciseStats([c, b, a], "e")!;
     expect(s).toMatchObject({
       maxWeight: "100",
-      maxWeightReps: 3,
-      maxWeightDate: a.workoutDate,
+      maxWeightReps: 5,
+      maxWeightDate: b.workoutDate,
       lastWeight: "90",
       lastReps: 8,
       lastWorkoutDate: c.workoutDate,
       totalWorkouts: 3,
     });
-    expect(recordPoint(progression([a, b, c], "e"))?.workoutId).toBe(a.id);
+    expect(recordPoint(progression([a, b, c], "e"))?.workoutId).toBe(b.id);
+    const again = workout("2026-01-22T00:00:00.000Z", "again", [{ ex: "e", sets: [[100, 5]] }]);
+    expect(recordPoint(progression([a, b, c, again], "e"))?.workoutId).toBe(b.id);
   });
 
   it("lastNote comes from the newest completed workout containing the exercise (empty -> null)", () => {

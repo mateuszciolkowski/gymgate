@@ -6,7 +6,7 @@ import { rebuildExerciseStatsFromCompletedWorkouts } from "./workout.service.js"
 
 const app = createApp();
 
-describe("reps at max weight: deterministic on weight ties", () => {
+describe("reps at max weight: more reps win at the same weight (ADR 183)", () => {
   let user: Awaited<ReturnType<typeof createTestUser>>;
   let exerciseId: string;
 
@@ -30,8 +30,7 @@ describe("reps at max weight: deterministic on weight ties", () => {
     exerciseId = (await createTestExercise(null)).id;
   });
 
-  it("progression and rebuilt stats take reps from the lowest setNumber, then createdAt", async () => {
-    // setNumber 1 was created last but still wins; the two setNumber 2 sets tie, createdAt decides.
+  it("progression and rebuilt stats take the most reps, whatever the order of the sets", async () => {
     await addWorkout("2026-03-01T00:00:00.000Z", [
       { n: 2, w: 100, r: 8, at: 1 },
       { n: 1, w: 100, r: 5, at: 9 },
@@ -47,12 +46,12 @@ describe("reps at max weight: deterministic on weight ties", () => {
       .get(`/api/workouts/stats/progression/${exerciseId}`)
       .set({ Authorization: `Bearer ${tokenFor(user)}` });
     expect(res.status).toBe(200);
-    expect(res.body.data.points.map((p: { repetitionsAtMaxSet: number }) => p.repetitionsAtMaxSet)).toEqual([5, 3]);
+    expect(res.body.data.points.map((p: { repetitionsAtMaxSet: number }) => p.repetitionsAtMaxSet)).toEqual([8, 7]);
 
     await rebuildExerciseStatsFromCompletedWorkouts(user.id, exerciseId);
     const stats = await prisma.exerciseUserStats.findUniqueOrThrow({ where: { userId_exerciseId: { userId: user.id, exerciseId } } });
     expect(Number(stats.maxWeight)).toBe(100);
-    expect(stats.maxWeightReps).toBe(5); // earliest workout holding the max
-    expect(stats.lastReps).toBe(3);
+    expect(stats.maxWeightReps).toBe(8);
+    expect(stats.lastReps).toBe(7);
   });
 });

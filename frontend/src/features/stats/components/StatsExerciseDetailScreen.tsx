@@ -462,7 +462,7 @@ export const StatsExerciseDetailScreen = memo(function StatsExerciseDetailScreen
           )}
           {hasHistory && !times && lastBody?.stale && (
             <p data-testid="body-weight-stale" className="m-0 mb-4 text-[12px] text-center" style={{ color: "var(--gg-text-muted)" }}>
-              1RM liczone z wagi sprzed {lastBody.gapDays} dni
+              1RM liczone z wagi sprzed {lastBody.gapDays} {lastBody.gapDays === 1 ? "dnia" : "dni"}
             </p>
           )}
           {!times && gymResults.length > 0 && <ExerciseGymResults results={gymResults} gymNames={gymNames} machineNames={machineNames} />}
