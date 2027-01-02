@@ -63,15 +63,15 @@ describe("PlansScreen delete with undo (ADR 023)", () => {
   });
 });
 
-describe("PlansScreen names (ADR 024)", () => {
+describe("PlansScreen names (ADR 178)", () => {
   afterEach(cleanup);
 
-  it("titles the card with the full name, shows the short one beside and finds the plan by either", () => {
+  it("titles the card with the name and finds the plan by it; a short name saved before does not show", () => {
     const original = data.plans;
     data.plans = [...original, ...fill()] as never;
     renderScreen();
     expect(screen.getByRole("heading", { name: "Push dzień" })).toBeTruthy();
-    expect(screen.getByTestId("plan-meta-p1").textContent).toContain("Skrót: Push");
+    expect(screen.getByTestId("plan-meta-p1").textContent).not.toContain("Skrót");
     const search = screen.getByPlaceholderText(/Szukaj/);
     for (const [query, found] of [["dzień", 1], ["push", 1], ["nogi", 0]] as const) {
       fireEvent.change(search, { target: { value: query } });

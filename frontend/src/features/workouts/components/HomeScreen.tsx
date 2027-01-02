@@ -17,7 +17,7 @@ import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, l
 import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { otherWorkouts } from "@/utils/planShelf";
-import { mainWorkouts, planLabel, trainedToday } from "@/utils/workoutDates";
+import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
 import { useRecordPlace } from "@/utils/recordPlaceStore";
 import { DayCard } from "./DayCard";
 import { FirstSetupCard } from "./FirstSetupCard";
@@ -212,7 +212,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
               </div>
               <div className="flex flex-col gap-2.5">
                 {quick.map((plan) => (
-                  <StartRow key={plan.id} plan={plan} title={planLabel(plan)} onStart={onStartPlan} />
+                  <StartRow key={plan.id} plan={plan} title={plan.name} onStart={onStartPlan} />
                 ))}
               </div>
             </section>

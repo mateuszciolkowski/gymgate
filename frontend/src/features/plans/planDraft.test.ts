@@ -47,7 +47,6 @@ describe("draftFromPlan", () => {
   it("maps fields and sorts items by orderInPlan", () => {
     const draft = draftFromPlan(makePlan());
     expect(draft.name).toBe("FBW");
-    expect(draft.shortName).toBe("");
     expect(draft.isPublic).toBe(false); // a public own plan turns private on save (#403)
     expect(draft.isGlobal).toBe(false);
     expect(draft.items.map((i) => i.exerciseId)).toEqual(["bench", "squat"]);

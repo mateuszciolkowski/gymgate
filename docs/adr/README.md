@@ -33,7 +33,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 021 | [Each Week Is Judged by the Goal It Had](021-weekly-goal-per-week.md) |
 | 022 | [The Weekly Goal Lives on the Account](022-weekly-goal-on-account.md) (superseded by 025) |
 | 023 | [Deleting Is Undone, Not Confirmed, Except for a Whole Workout](023-undo-instead-of-confirmation.md) |
-| 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) |
+| 024 | [A Plan Keeps Two Names: the Short One for Training, the Full One for Choosing](024-two-plan-names.md) (superseded by 178) |
 | 025 | [The Weekly Goal Lives on the Account and the Server Merges It by Week](025-weekly-goal-merged-by-week.md) (superseded by 026) |
 | 026 | [The Server Merges the Weekly Goal by Week and Keeps Later Weeks](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [No Progression After 10 Days Without Training; the Extra Set Can Be Switched Off](027-progression-rest-days-and-extra-set-switch.md) |
@@ -184,6 +184,7 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 175 | [A coach sees and changes weight and gym with the trainee's consent](175-consent-to-weight-and-gym.md) (partly supersedes 074) |
 | 176 | [The admin handles reports in the panel and GitHub keeps them](176-reports-in-the-admin-panel.md) |
 | 177 | [A coach's message at an exercise, for the next workout](177-coach-message-at-an-exercise.md) (extends 074, 174) |
+| 178 | [A plan has one name; a workout is called after the day](178-a-plan-has-one-name.md) (supersedes 024) |
 
 Next free number: 133
 
@@ -226,7 +227,7 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 021 | [Każdy tydzień ocenia cel, który wtedy obowiązywał](021-weekly-goal-per-week.md) |
 | 022 | [Cel tygodniowy jest zapisany na koncie](022-weekly-goal-on-account.md) (zastąpiony przez 025) |
 | 023 | [Usunięcie można cofnąć zamiast potwierdzać, poza całym treningiem](023-undo-instead-of-confirmation.md) |
-| 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) |
+| 024 | [Plan ma dwie nazwy: skrót na trening, pełną do wybierania](024-two-plan-names.md) (zastąpione przez 178) |
 | 025 | [Cel tygodniowy jest na koncie, a serwer scala go po tygodniach](025-weekly-goal-merged-by-week.md) (zastąpiony przez 026) |
 | 026 | [Serwer scala cel tygodniowy po tygodniach i zachowuje późniejsze tygodnie](026-weekly-goal-keeps-later-weeks.md) |
 | 027 | [Bez progresji po 10 dniach bez treningu; dodatkową serię można wyłączyć](027-progression-rest-days-and-extra-set-switch.md) |
@@ -378,5 +379,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 175 | [Trener widzi i zmienia wagę i siłownię za zgodą podopiecznego](175-consent-to-weight-and-gym.md) (częściowo zastępuje 074) |
 | 176 | [Admin obsługuje zgłoszenia w panelu, a trzyma je GitHub](176-reports-in-the-admin-panel.md) |
 | 177 | [Wiadomość trenera przy ćwiczeniu, na następny trening](177-coach-message-at-an-exercise.md) (rozszerza 074, 174) |
+| 178 | [Plan ma jedną nazwę, a trening nazywa się jak dzień](178-a-plan-has-one-name.md) (zastępuje 024) |
 
 Następny wolny numer: 133

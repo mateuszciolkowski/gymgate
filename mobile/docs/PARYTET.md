@@ -1130,3 +1130,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC10 Wiadomość trenera przy ćwiczeniu (D-229): `coachTip.json` i `WorkoutItemCard.test.tsx` (oba), `clientTip.test.tsx` (PWA), `coachPanel.test.tsx` i `coachTips.test.tsx` (apka); apka na urządzeniu niesprawdzona
 - [~] FC11 Jeden przycisk „Filtruj” na ćwiczeniu podopiecznego (D-230): `coachPanel.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC12 Serie i powtórzenia w planie podopiecznego (D-231): `personSets.json` i `coachPanel.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] FC13 Bez skrótu planu, trening nazwany jak dzień (D-233, zmienia AD3, BE1, BH1, BH2): `workoutDates.json` w obu runnerach, testy w obu klientach; apka na urządzeniu niesprawdzona

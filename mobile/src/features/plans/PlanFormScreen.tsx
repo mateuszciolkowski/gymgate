@@ -44,7 +44,6 @@ import { PlanVersionsModal } from "./PlanVersionsModal";
 function planFormValues(d: ReturnType<typeof draftWithAlternatives>) {
   return {
     name: d.name,
-    shortName: d.shortName,
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
     audience: d.audience,
@@ -130,7 +129,6 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
       const base = {
         ...days,
         name: fullName.trim(),
-        shortName: draft.shortName.trim() || null,
         exerciseIds: draft.items.map((i) => i.exerciseId),
         alternatives: draftAlternatives(draft),
         supersetGroups: draftSupersetGroups(draft), // only valid pairs in the saved order (#341)
@@ -234,21 +232,6 @@ export function PlanFormScreen({ editId, newDayOf }: { editId?: string; newDayOf
             onChangeText={(name) => set({ name })}
             placeholder={program ? "np. Trening A, Nogi" : "np. Push: klatka, barki i triceps"}
             maxLength={program ? 40 : 100}
-            editable={!busy}
-            style={styles.field}
-          />
-        </FormField>
-        <FormField
-          label="Skrót"
-          optional
-          hint="Tak nazwiemy trening z tego planu"
-        >
-          <TextField
-            testID="plan-short-name"
-            value={draft.shortName}
-            onChangeText={(shortName) => set({ shortName })}
-            placeholder="np. Push"
-            maxLength={50}
             editable={!busy}
             style={styles.field}
           />

@@ -243,7 +243,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
     const base = draft ? draft.name.trim().slice(0, 36) : "Dzień";
     while (names.has(`${base} ${n}`)) n++;
     const day = freshDay(`${base} ${n}`);
-    if (draft) day.draft = { ...draft, name: day.draft.name, shortName: "" };
+    if (draft) day.draft = { ...draft, name: day.draft.name };
     setAdded((all) => [...all, day]);
     setPicked(day.key);
   };
@@ -412,14 +412,9 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
         </div>
 
         <div className="order-2 min-w-0 wide:col-start-1 min-[1200px]:!col-start-2 min-[1200px]:row-start-1">
-          <div className="grid grid-cols-[2fr_1fr] gap-3">
-            <FormField label={programId ? "Nazwa dnia" : "Nazwa planu"}>
-              <TextField value={current.draft.name} maxLength={programId ? 40 : 100} onChange={(e) => change(current.key, (d) => ({ ...d, name: e.target.value }))} />
-            </FormField>
-            <FormField label="Skrót" optional>
-              <TextField value={current.draft.shortName} maxLength={50} placeholder="np. Push" title="Tak nazwiemy trening z tego planu" onChange={(e) => change(current.key, (d) => ({ ...d, shortName: e.target.value }))} />
-            </FormField>
-          </div>
+          <FormField label={programId ? "Nazwa dnia" : "Nazwa planu"}>
+            <TextField value={current.draft.name} maxLength={programId ? 40 : 100} onChange={(e) => change(current.key, (d) => ({ ...d, name: e.target.value }))} />
+          </FormField>
           <DropArea>
             <PlanItemsEditor
               key={current.key}

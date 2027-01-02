@@ -13,7 +13,7 @@ import { coachFirst, waitingTips } from "@/domain/coachTip";
 import { quickStartPlans } from "@/domain/homeHints";
 import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
-import { localDayString, mainWorkouts, planLabel, trainedToday } from "@/domain/workoutDates";
+import { localDayString, mainWorkouts, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard, SettingsChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
@@ -206,7 +206,7 @@ export function HomeScreen() {
           {quick.length > 0 ? (
             <View testID="quick-start">
               <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
-              <View style={styles.list}>{quick.map((plan) => planRow(plan, planLabel(plan)))}</View>
+              <View style={styles.list}>{quick.map((plan) => planRow(plan, plan.name))}</View>
             </View>
           ) : null}
         </View>

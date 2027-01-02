@@ -2,7 +2,7 @@ import { memo } from "react";
 import { Modal } from "@/components/ui";
 import type { WorkoutPlan } from "@/types/workout";
 import { planChecklist, type PlanItemState } from "@/utils/planChecklist";
-import { planLabel } from "@/utils/workoutDates";
+import { dayTitle } from "@/utils/planDays";
 
 const LABEL: Record<PlanItemState, string> = { added: "Dodane", next: "Następne", skipped: "Pominięte", todo: "" };
 
@@ -35,7 +35,7 @@ export const PlanChecklistModal = memo(function PlanChecklistModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={plan ? planLabel(plan) : "Plan"}
+      title={plan ? dayTitle(plan) : "Plan"}
       subtitle={`Plan ${done}/${rows.length} · dotknij, żeby dodać`}
       maxWidth="md"
     >

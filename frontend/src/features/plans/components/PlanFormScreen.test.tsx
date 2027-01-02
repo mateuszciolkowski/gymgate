@@ -30,7 +30,6 @@ vi.mock("@/features/exercises", () => ({
 
 const draft: PlanDraft = {
   name: "Moj plan",
-  shortName: "MP",
   isPublic: false,
   isGlobal: false,
   audience: "UNISEX",

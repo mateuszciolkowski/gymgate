@@ -1,5 +1,5 @@
 {
-  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the plan's short name, else its full name (ADR 024). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts of another plan than the active one; all of them without an active plan (ADR 130).",
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the day's name, or the plan's when it has no days (ADR 178). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts of another plan than the active one; all of them without an active plan (ADR 130).",
   "localDay": [
     {
       "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC",
@@ -95,47 +95,53 @@
   ],
   "nextWorkoutName": [
     {
-      "name": "empty name takes the short name",
+      "name": "a day of a plan gives its own name",
       "current": "",
       "plan": {
-        "name": "Push dzień",
-        "shortName": "Push"
+        "name": "Siła - Trening A",
+        "programId": "p",
+        "dayName": "Trening A"
       },
-      "expected": "Push"
+      "expected": "Trening A"
     },
     {
-      "name": "blank name takes the short name",
+      "name": "blank name counts as none",
       "current": "   ",
       "plan": {
-        "name": "Push dzień",
-        "shortName": "Push"
+        "name": "Siła - Trening A",
+        "programId": "p",
+        "dayName": "Trening A"
       },
-      "expected": "Push"
+      "expected": "Trening A"
     },
     {
       "name": "typed name is kept, trimmed",
       "current": " Moje ",
       "plan": {
-        "name": "Push dzień",
-        "shortName": "Push"
+        "name": "Siła - Trening A",
+        "programId": "p",
+        "dayName": "Trening A"
       },
       "expected": "Moje"
     },
     {
-      "name": "no short name: the full name",
+      "name": "a plan without days: its name",
       "current": "",
       "plan": {
         "name": "Push dzień",
-        "shortName": null
+        "programId": null,
+        "dayName": null
       },
       "expected": "Push dzień"
     },
     {
-      "name": "blank short name: the full name",
+      "name": "a short name saved before is not used (ADR 178)",
       "current": "",
       "plan": {
         "name": "Push dzień",
-        "shortName": " "
+        "shortName": "Push",
+        "programId": null,
+        "dayName": null
       },
       "expected": "Push dzień"
     },
