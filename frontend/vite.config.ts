@@ -63,7 +63,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png,webp,svg,woff2}'],
         // The map needs the internet anyway: do not download its library on install.
-        globIgnores: ['**/GymMap-*', '**/maplibre-gl*'],
+        globIgnores: ['**/GymMap-*', '**/PinMap-*', '**/mapStyle-*', '**/maplibre-gl*'],
+        // The build fails on a bigger file, so a library under a new name does not slip into the install again.
+        maximumFileSizeToCacheInBytes: 1_000_000,
         navigateFallback: '/index.html',
         // Static legal pages are real files, not SPA routes (any URL form, query string included).
         navigateFallbackDenylist: [/^\/api\//, LEGAL_PATH_PATTERN],

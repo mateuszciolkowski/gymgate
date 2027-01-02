@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import fixture from "../../../../../shared/parity/historyFilter.json";
 import { KeptStateContext } from "@/hooks/useKeptState";
 import { TrainingsScreen } from "./TrainingsScreen";
@@ -61,6 +61,23 @@ describe("TrainingsScreen: history filters (ADR 063)", () => {
     data.workouts = [{ ...workouts[0]!, status: "DRAFT" }];
     render(<TrainingsScreen onNewWorkout={start} onSelectWorkout={vi.fn()} />);
     expect(within(screen.getByTestId("first-week")).queryByRole("button")).toBeNull();
+  });
+
+  it("a long history is drawn in parts: more weeks when the end comes near", () => {
+    let near = () => {};
+    vi.stubGlobal("IntersectionObserver", class {
+      constructor(cb: (e: { isIntersecting: boolean }[]) => void) { near = () => cb([{ isIntersecting: true }]); }
+      observe() {}
+      disconnect() {}
+    });
+    data.workouts = Array.from({ length: 100 }, (_, i) => ({ ...workouts.find((w) => w.status === "COMPLETED")!, id: `w${i}`, workoutName: "Nogi", workoutDate: new Date(Date.parse(fixture.now) - i * 864e5).toISOString() }));
+    render(<TrainingsScreen onNewWorkout={vi.fn()} onSelectWorkout={vi.fn()} />);
+    expect(cards().length).toBeGreaterThanOrEqual(60);
+    expect(cards().length).toBeLessThan(70);
+    act(() => near());
+    expect(cards()).toHaveLength(100);
+    expect(screen.queryByTestId("history-more")).toBeNull();
+    vi.unstubAllGlobals();
   });
 
   it("set filters are chips above the list; a tap removes one, 'Wyczyść' all", () => {

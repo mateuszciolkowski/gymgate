@@ -176,6 +176,12 @@ export const recordPlace = (defaultGymId: string | null, workouts: Parameters<ty
 });
 const NO_PLACE: RecordPlace = { home: null, machineGym: {} };
 
+/** The workout with these exercises only, or nothing: a record depends on its own exercise, and the rest costs time in a long history. */
+function onlyExercises(w: HistoryWorkout, ids: ReadonlySet<string>): HistoryWorkout[] {
+  const items = w.items.filter((i) => ids.has(i.exerciseId));
+  return items.length > 0 ? [{ ...w, items }] : [];
+}
+
 /** Records of the workout just finished, for its summary (#203): the rule of `workoutRecords` (fixture `summaryRecords.json`). */
 export function summaryRecords(
   exercises: ExerciseSummary[],
@@ -183,7 +189,8 @@ export function summaryRecords(
   workouts: readonly HistoryWorkout[],
   place: RecordPlace = NO_PLACE,
 ): Record<string, ExerciseComparison> {
-  const others = workouts.filter((w) => w.id !== workout.id);
+  const ids = new Set(workout.items.map((i) => i.exerciseId));
+  const others = workouts.filter((w) => w.id !== workout.id).flatMap((w) => onlyExercises(w, ids));
   const beaten = workoutRecords([...others, { ...workout, status: "COMPLETED" }], place).get(workout.id) ?? [];
   return Object.fromEntries(
     exercises
@@ -305,7 +312,8 @@ export function recordSetIndex(item: HistoryItem, workout: Pick<HistoryWorkout, 
   const { sets } = item;
   if (sets.length === 0) return -1;
   const now = { ...workout, status: "COMPLETED", items: [item] };
-  const earlier = workouts.filter((w) => w.id !== workout.id && w.items.some((i) => i.exerciseId === item.exerciseId));
+  const exercise = new Set([item.exerciseId]);
+  const earlier = workouts.filter((w) => w.id !== workout.id).flatMap((w) => onlyExercises(w, exercise));
   const record = workoutRecords([...earlier, now], place).get(workout.id)?.[0];
   if (!record) return -1;
   const { seconds } = record;

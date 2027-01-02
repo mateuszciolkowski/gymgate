@@ -1,5 +1,5 @@
 import { workSets } from "@/utils/timedSets";
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef } from "react";
 import { useKeptState } from "@/hooks/useKeptState";
 import { useAuth } from "@/contexts/AuthContext";
 import { useData } from "@/contexts/data";
@@ -21,6 +21,37 @@ interface TrainingsScreenProps {
   /** The workout open beside the list on a computer (ADR 095). */
   selectedId?: string | null;
   onSelectWorkout: (workoutId: string) => void;
+}
+
+/** The months down to the week that completes `rows` workouts. */
+function firstRows(months: HistoryMonth<Workout>[], rows: number): HistoryMonth<Workout>[] {
+  let left = rows;
+  return months.flatMap((m) => {
+    const weeks = m.weeks.filter((w) => {
+      const drawn = left > 0;
+      left -= drawn ? w.rows.length : 0;
+      return drawn;
+    });
+    return weeks.length > 0 ? [{ ...m, weeks }] : [];
+  });
+}
+
+/** Workouts drawn at first and added when the end of the list comes near. */
+const HISTORY_STEP = 60;
+
+/** Calls `onNear` when the end of the list is about two screens away: the box reaches up over the rows before it. */
+function MoreBelow({ onNear }: { onNear: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && onNear());
+    observer.observe(ref.current!);
+    return () => observer.disconnect();
+  }, [onNear]);
+  return (
+    <div className="relative" aria-hidden="true">
+      <div ref={ref} data-testid="history-more" className="absolute left-0 bottom-0 w-px h-[1600px] pointer-events-none" />
+    </div>
+  );
 }
 
 const WorkoutRow = memo(function WorkoutRow({
@@ -189,6 +220,11 @@ export const TrainingsScreen = memo(function TrainingsScreen({
     [completedWorkouts, workouts, filtered, user?.weeklyGoals],
   );
 
+  // A long history is drawn in parts: all of it at once stops the screen for a second. Without the observer, all of it.
+  const [shown, setShown] = useKeptState("history.shown", HISTORY_STEP);
+  const hasMore = typeof IntersectionObserver !== "undefined" && completedWorkouts.length > shown;
+  const shownMonths = useMemo(() => (hasMore ? firstRows(months, shown) : months), [months, shown, hasMore]);
+
   if (loading) {
     return (
       <div className="px-5 pt-6 screen-enter">
@@ -251,7 +287,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
           <FirstWeekCard onStart={draftWorkouts.length > 0 ? undefined : onNewWorkout} />
         ) : (
           <div className="flex flex-col gap-6">
-            {months.map((m, i) => (
+            {shownMonths.map((m, i) => (
               <section key={m.key} aria-label={m.label} className="flex flex-col gap-4">
                 {i > 0 && <MonthTitle month={m} />}
                 {m.weeks.map((w) => (
@@ -278,6 +314,7 @@ export const TrainingsScreen = memo(function TrainingsScreen({
                 ))}
               </section>
             ))}
+            {hasMore && <MoreBelow onNear={() => setShown((n) => n + HISTORY_STEP)} />}
           </div>
         )}
       </div>

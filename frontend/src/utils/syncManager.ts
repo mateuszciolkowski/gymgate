@@ -5,7 +5,7 @@
 
 import { localStore, type LocalChange, type SyncOperation } from "./localStore";
 import { authFetch, getAuthHeaders } from "./auth";
-import { refreshedWorkouts } from "./workoutsRefresh";
+import { asStored, refreshedWorkouts } from "./workoutsRefresh";
 import { API_BASE } from "@/config/api";
 import type { WorkoutPlan } from "@/types";
 
@@ -739,7 +739,7 @@ class SyncManager {
       if (!workoutDataIsStale) {
         const writes: Promise<void>[] = [];
         if (workoutsData) {
-          writes.push(localStore.replaceAll("workouts", keepLocalWorkouts(localOnlyWorkouts, workoutsData)));
+          writes.push(localStore.replaceWorkouts(keepLocalWorkouts(localOnlyWorkouts, workoutsData), asStored));
         }
         if (activeData) {
           const serverActiveId = activeData.data?.activeWorkoutId || null;

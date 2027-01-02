@@ -71,7 +71,6 @@ interface WorkoutLike {
 
 const DAY = 86_400_000;
 const time = (iso: string) => new Date(iso).getTime();
-const within = (a: string, b: string, days: number) => Math.abs(time(a) - time(b)) <= days * DAY;
 const median = (xs: number[]) => {
   const s = [...xs].sort((a, b) => a - b);
   const mid = Math.floor(s.length / 2);
@@ -99,13 +98,15 @@ export function setupKey(item: { gymMachineId?: string | null }, workoutGymId: s
 
 /** One session per item of the exercise with sets, in COMPLETED workouts, oldest first; value = best estimated 1RM. */
 export function ratioSessions(workouts: WorkoutLike[], exerciseId: string, home: string | null, machineGym: Record<string, string>): RatioSession[] {
+  // The exercise first: this runs for every machine exercise of a workout, over the whole history.
   return workouts
-    .filter((w) => w.status === "COMPLETED")
+    .filter((w) => w.status === "COMPLETED" && w.items.some((i) => i.exerciseId === exerciseId))
     .sort((a, b) => time(a.workoutDate) - time(b.workoutDate))
     .flatMap((w) =>
       w.items
+        .filter((i) => i.exerciseId === exerciseId)
         .map((i) => ({ ...i, sets: repSets(i.sets) }))
-        .filter((i) => i.exerciseId === exerciseId && i.sets.length > 0)
+        .filter((i) => i.sets.length > 0)
         .map((i) => {
           const values = i.sets.map((s) => estimate1RM(s.weight, s.repetitions));
           const value = Math.max(...values);
@@ -152,7 +153,11 @@ function ratioFromSamples(samples: number[], sessions: number, loose: boolean): 
 
 /** The setup with most sessions in the 90 days before `at`, else ever. */
 function referenceAt(own: RatioSession[], at: string): SetupKey | null {
-  const recent = own.filter((s) => time(s.date) <= time(at) && time(at) - time(s.date) <= REFERENCE_RECENT_DAYS * DAY);
+  const until = time(at);
+  const recent = own.filter((s) => {
+    const age = until - time(s.date);
+    return age >= 0 && age <= REFERENCE_RECENT_DAYS * DAY;
+  });
   return pickReference(recent.length > 0 ? recent : own);
 }
 
@@ -171,6 +176,8 @@ export function machineRatios(sessions: RatioSession[], now: string): RatioResul
   }
   const placed = sessions.map((s) => (s.usualRatio ? { ...s, setup: same[s.setup] ?? reference } : s));
   const refSessions = placed.filter((s) => s.setup === reference);
+  // Dates are read once: every session is compared with every one of the reference.
+  const refTimes = refSessions.map((r) => time(r.date));
   setups[reference] = { factor: 1, status: "reference", samples: 0, sessions: refSessions.length };
   for (const key of new Set(placed.map((s) => s.setup))) {
     if (key === reference) continue;
@@ -178,7 +185,8 @@ export function machineRatios(sessions: RatioSession[], now: string): RatioResul
     const samples: number[] = [];
     const looseSamples: number[] = [];
     for (const s of onKey) {
-      const near = refSessions.filter((r) => within(r.date, s.date, RATIO_WINDOW_DAYS));
+      const at = time(s.date);
+      const near = refSessions.filter((_, i) => Math.abs(refTimes[i]! - at) <= RATIO_WINDOW_DAYS * DAY);
       const alike = near.filter((r) => Math.abs((r.reps ?? 0) - (s.reps ?? 0)) <= REPS_APART);
       const levels = (alike.length > 0 ? alike : near).map((r) => r.value);
       if (s.value > 0 && levels.length > 0) (alike.length > 0 ? samples : looseSamples).push(median(levels) / s.value);

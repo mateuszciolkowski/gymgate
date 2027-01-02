@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { localStore } from "./localStore";
-import { refreshedWorkouts } from "./workoutsRefresh";
+import { asStored, refreshedWorkouts } from "./workoutsRefresh";
 
 const { authFetch } = vi.hoisted(() => ({ authFetch: vi.fn() }));
 vi.mock("./auth", () => ({ authFetch, getAuthHeaders: () => ({}) }));
@@ -23,6 +23,19 @@ describe("refreshedWorkouts (#585)", () => {
     expect(await refreshedWorkouts()).toEqual([c, a]);
     expect(sent()).toEqual({ a: "v1", b: "v1" });
     expect(authFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes only what the answer changed, and deletes what is gone", async () => {
+    const c = { id: "c", serverVersion: "v1" };
+    const b2 = { ...b, workoutName: "B2", serverVersion: "v2" };
+    await localStore.put("workouts", c);
+    authFetch.mockResolvedValueOnce(json(200, { ids: ["a", "b"], changed: [b2] }));
+    const answer = (await refreshedWorkouts<typeof a>())!;
+    const put = vi.spyOn(IDBObjectStore.prototype, "put");
+    await localStore.replaceWorkouts(answer, asStored);
+    expect(put.mock.calls.map(([row]) => row.id)).toEqual(["b"]);
+    put.mockRestore();
+    expect(await localStore.getAll("workouts")).toEqual([a, b2]);
   });
 
   it("a workout changed on this device is asked for again", async () => {

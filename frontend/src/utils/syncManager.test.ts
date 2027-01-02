@@ -17,6 +17,7 @@ vi.mock("./localStore", () => {
     clear: vi.fn(),
     putMany: vi.fn(),
     replaceAll: vi.fn(),
+    replaceWorkouts: vi.fn(),
     getWorkoutWriteEpoch: vi.fn(() => 0),
     getPlanWriteEpoch: vi.fn(() => 0),
     getMetadata: vi.fn(),
@@ -107,6 +108,7 @@ describe("syncManager", () => {
     mockedStore.clear.mockResolvedValue(undefined);
     mockedStore.putMany.mockResolvedValue(undefined);
     mockedStore.replaceAll.mockResolvedValue(undefined);
+    mockedStore.replaceWorkouts.mockResolvedValue(undefined);
     mockedStore.getWorkoutWriteEpoch.mockReturnValue(0);
     // Default response for fetchFreshData GETs.
     mockedFetch.mockResolvedValue(makeRes(200, { data: null }));
@@ -403,7 +405,7 @@ describe("syncManager", () => {
     await syncManager.syncNow();
 
     // Guard nie blokuje już odświeżania — aplikacja nie utyka na stanie lokalnym.
-    expect(mockedStore.replaceAll).toHaveBeenCalledWith("workouts", [{ id: "w1" }]);
+    expect(mockedStore.replaceWorkouts).toHaveBeenCalledWith([{ id: "w1" }], expect.anything());
   });
 
   it("does NOT overwrite workouts when a local workout change lands while the GETs are in flight", async () => {
@@ -420,10 +422,7 @@ describe("syncManager", () => {
 
     await syncManager.syncNow();
 
-    expect(mockedStore.replaceAll).not.toHaveBeenCalledWith(
-      "workouts",
-      expect.anything(),
-    );
+    expect(mockedStore.replaceWorkouts).not.toHaveBeenCalled();
     expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
     // Pozostałe dane (ćwiczenia, statystyki) wolno odświeżyć normalnie.
     expect(mockedStore.replaceAll).toHaveBeenCalledWith("exercises", expect.anything());
@@ -437,7 +436,7 @@ describe("syncManager", () => {
 
     await syncManager.syncNow();
 
-    expect(mockedStore.replaceAll).not.toHaveBeenCalledWith("workouts", expect.anything());
+    expect(mockedStore.replaceWorkouts).not.toHaveBeenCalled();
     expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
   });
 
@@ -667,7 +666,7 @@ describe("syncManager", () => {
 
     await syncManager.syncNow();
 
-    expect(mockedStore.replaceAll).toHaveBeenCalledWith("workouts", [localOnly, { id: "w-server" }]);
+    expect(mockedStore.replaceWorkouts).toHaveBeenCalledWith([localOnly, { id: "w-server" }], expect.anything());
     expect(mockedStore.setActiveWorkoutId).not.toHaveBeenCalled();
   });
 

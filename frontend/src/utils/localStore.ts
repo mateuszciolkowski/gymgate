@@ -311,6 +311,27 @@ export const localStore = {
     });
   },
 
+  /**
+   * `replaceAll` of the workouts that writes only what differs: the whole history took half a second on a slow phone, on
+   * every refresh. A row not in `asStored` is written, a row missing from `items` is deleted.
+   */
+  async replaceWorkouts<T extends { id: string }>(items: T[], asStored: { has(row: T): boolean }): Promise<void> {
+    const transaction = await openTx("workouts", "readwrite");
+    return new Promise((resolve, reject) => {
+      const store = transaction.objectStore("workouts");
+      const keys = store.getAllKeys();
+      keys.onsuccess = () => {
+        const kept = new Set<IDBValidKey>(items.map((item) => item.id));
+        const stored = new Set(keys.result);
+        for (const key of keys.result) if (!kept.has(key)) store.delete(key);
+        for (const item of items) if (!stored.has(item.id) || !asStored.has(item)) store.put(item);
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  },
+
   async delete(storeName: keyof StoreConfig, key: string): Promise<void> {
     if (storeName === "workouts" || storeName === "activeWorkout") {
       workoutWriteEpoch++;
