@@ -1,7 +1,8 @@
 import { useState, useCallback, useRef } from "react";
 import { localStore } from "@/utils/localStore";
 import type { SyncOperation } from "@/utils/localStore";
-import { refreshedWorkouts } from "@/utils/workoutsRefresh";
+import { keepUnchanged } from "@/utils/keepUnchanged";
+import { asStored, refreshedWorkouts } from "@/utils/workoutsRefresh";
 import { syncManager, hasPendingWorkoutMutationsNow, keepLocalWorkouts, keepsLocalActive } from "@/utils/syncManager";
 import { authFetch } from "@/utils/auth";
 import { refreshGymsIfStale } from "@/utils/gyms";
@@ -452,10 +453,10 @@ export function useDataStore() {
 
       if (data && !workoutDataIsStale) {
         const newWorkouts = keepLocalWorkouts<Workout>(localOnlyWorkouts, data);
-        setWorkouts(newWorkouts);
+        setWorkouts((before) => keepUnchanged(before, newWorkouts));
         persistenceJobs.push(
           (async () => {
-            await localStore.replaceAll("workouts", newWorkouts);
+            await localStore.replaceWorkouts(newWorkouts, asStored);
           })(),
         );
       }

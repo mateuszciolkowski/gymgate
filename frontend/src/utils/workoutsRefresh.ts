@@ -9,13 +9,18 @@ interface StoredWorkout {
   serverVersion?: string;
 }
 
+/** Rows of the last answers that are on this device just as they are (`localStore.replaceWorkouts`). */
+export const asStored = new WeakSet<object>();
+
 async function changedOnly<T extends StoredWorkout>(signal?: AbortSignal): Promise<T[] | null> {
   const stored = await localStore.getAll<T>("workouts");
   const known = Object.fromEntries(stored.flatMap((w) => (w.serverVersion ? [[w.id, w.serverVersion]] : [])));
   const res = await authFetch(`${API_BASE}/api/sync/workouts`, { method: "POST", headers: getAuthHeaders(), body: JSON.stringify({ known }), signal });
   const data: { ids?: string[]; changed?: T[] } | undefined = res.ok ? (await res.json()).data : undefined;
   if (!data?.ids || !data.changed) return null;
-  const byId = new Map([...stored.filter((w) => w.id in known), ...data.changed].map((w) => [w.id, w]));
+  const unchanged = stored.filter((w) => w.id in known);
+  unchanged.forEach((w) => asStored.add(w));
+  const byId = new Map([...unchanged, ...data.changed].map((w) => [w.id, w]));
   const all = data.ids.map((id) => byId.get(id));
   return all.every((w) => w !== undefined) ? (all as T[]) : null;
 }

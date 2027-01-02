@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
+import { keepUnchanged } from "@/utils/keepUnchanged";
 import { localStore, type SyncOperation } from "@/utils/localStore";
 import { syncManager } from "@/utils/syncManager";
 import type { Workout, ExerciseStats, StatsOverview, WorkoutPlan } from "@/types";
@@ -228,14 +229,14 @@ export function useDataSync(store: DataStore) {
         });
 
         if (localStore.getWorkoutWriteEpoch() === epochBefore) {
-          setWorkouts(serverWorkouts);
+          setWorkouts((before) => keepUnchanged(before, serverWorkouts));
           setActiveWorkoutId(serverActiveId);
         }
-        setExercises(serverExercises);
-        setStats(serverStats);
+        setExercises((before) => keepUnchanged(before, serverExercises));
+        setStats((before) => keepUnchanged(before, serverStats, (s) => s.exerciseId));
         setStatsOverview(serverStatsOverview ?? null);
         setLastSync(syncTime);
-        if (localStore.getPlanWriteEpoch() === planEpochBefore) setPlans(serverPlans);
+        if (localStore.getPlanWriteEpoch() === planEpochBefore) setPlans((before) => keepUnchanged(before, serverPlans));
 
         invalidateProgressionCache();
       } catch (error) {
