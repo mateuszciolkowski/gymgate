@@ -155,6 +155,27 @@ describe("Plany podopiecznego", () => {
 });
 
 describe("Edycja planu podopiecznego", () => {
+  it("sets and repetitions on a row are the trainee's own settings, saved at once without sending the plan (D-231)", async () => {
+    const settings = { hintSettings: { enabled: true, sets: { s: 4 } }, trainingSettings: null, weeklyGoals: null, timedExercises: null };
+    const answer = api.getMockImplementation()!;
+    api.mockImplementation(async (url: string, method: string, body?: unknown) => {
+      if (!url.endsWith("/settings")) return answer(url, method, body);
+      calls.push([method, "/settings", body]);
+      return settings;
+    });
+    await editFbw();
+    fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: /^Serie i powtórzenia: 4 × /, hidden: false }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Co zapisuje w serii")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Więcej serii" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Zapisz" }));
+    expect(screen.getByRole("button", { name: /^Serie i powtórzenia: 5 × / })).toBeTruthy(); // before the answer
+    await waitFor(() => expect(calls).toContainEqual(["PATCH", "/settings", { hintSettings: { sets: { s: 5 } } }]));
+    expect(published()).toEqual([]);
+    expect(hasUnsavedForm()).toBe(false);
+  });
+
   it("nothing changed: nothing to send", async () => {
     await editFbw();
     expect(sendButton().disabled).toBe(true);

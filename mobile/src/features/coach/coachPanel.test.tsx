@@ -252,6 +252,20 @@ describe("Plany podopiecznego", () => {
 });
 
 describe("Edycja planu podopiecznego", () => {
+  it("sets and repetitions on a row are the trainee's own settings, saved at once without sending the plan (D-231)", async () => {
+    settings = { ...settings, hintSettings: { enabled: true, sets: { s: 4 } } };
+    await editFbw();
+    await press("client-day-edit-d1");
+    const row = await screen.findByTestId("plan-sets-s");
+    expect(row).toHaveTextContent(/^4 × /);
+    await press("plan-sets-s");
+    await press("rep-range-sets-5");
+    await press("rep-range-save");
+    expect(screen.getByTestId("plan-sets-s")).toHaveTextContent(/^5 × /);
+    await waitFor(() => expect(calls).toContainEqual(["PATCH", expect.stringContaining("/settings"), { hintSettings: { sets: { s: 5 } } }]));
+    expect(calls.filter(([, url]) => url.endsWith("/publish"))).toEqual([]);
+  });
+
   it("nothing changed: nothing to send, and going back asks nothing", async () => {
     const alert = jest.spyOn(Alert, "alert");
     await editFbw();

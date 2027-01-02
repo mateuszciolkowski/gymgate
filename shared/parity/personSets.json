@@ -1,0 +1,196 @@
+{
+ "about": "Sets and repetitions of one exercise of another person, shown and changed from their plan (D-231).",
+ "shown": [
+  {
+   "name": "nothing set: the default of a heavy exercise",
+   "settings": {
+    "hintSettings": null,
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": false
+   },
+   "text": "3 × 6-8",
+   "suggests": null
+  },
+  {
+   "name": "the person's own choice",
+   "settings": {
+    "hintSettings": {
+     "enabled": true,
+     "defaultSets": 4,
+     "ranges": {
+      "e": {
+       "repMin": 10,
+       "repMax": 15
+      }
+     },
+     "sets": {
+      "e": 5
+     },
+     "muted": {
+      "e": true
+     }
+    },
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": false
+   },
+   "text": "5 × 10-15",
+   "suggests": false
+  },
+  {
+   "name": "done for time",
+   "settings": {
+    "hintSettings": null,
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": {
+     "e": true
+    }
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": false
+   },
+   "text": "3 × czas",
+   "suggests": null
+  },
+  {
+   "name": "their choice of repetitions wins over an exercise in time",
+   "settings": {
+    "hintSettings": null,
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": {
+     "e": false
+    }
+   },
+   "exercise": {
+    "id": "e",
+    "muscleGroups": [
+     "BACK"
+    ],
+    "compound": true,
+    "equipment": "BARBELL",
+    "timed": true
+   },
+   "text": "3 × 6-8",
+   "suggests": null
+  }
+ ],
+ "changes": [
+  {
+   "name": "only the sets",
+   "settings": {
+    "hintSettings": null,
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "range": null,
+   "sets": 4,
+   "suggests": true,
+   "change": {
+    "hintSettings": {
+     "sets": {
+      "e": 4
+     }
+    }
+   }
+  },
+  {
+   "name": "nothing differs",
+   "settings": {
+    "hintSettings": {
+     "enabled": true,
+     "defaultSets": 4,
+     "ranges": {
+      "e": {
+       "repMin": 10,
+       "repMax": 15
+      }
+     },
+     "sets": {
+      "e": 5
+     },
+     "muted": {
+      "e": true
+     }
+    },
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "range": {
+    "repMin": 10,
+    "repMax": 15
+   },
+   "sets": 5,
+   "suggests": false,
+   "change": null
+  },
+  {
+   "name": "back to the default",
+   "settings": {
+    "hintSettings": {
+     "enabled": true,
+     "defaultSets": 4,
+     "ranges": {
+      "e": {
+       "repMin": 10,
+       "repMax": 15
+      }
+     },
+     "sets": {
+      "e": 5
+     },
+     "muted": {
+      "e": true
+     }
+    },
+    "trainingSettings": null,
+    "weeklyGoals": null,
+    "timedExercises": null
+   },
+   "range": null,
+   "sets": null,
+   "suggests": true,
+   "change": {
+    "hintSettings": {
+     "ranges": {
+      "e": null
+     },
+     "sets": {
+      "e": null
+     },
+     "muted": {
+      "e": false
+     }
+    }
+   }
+  }
+ ]
+}

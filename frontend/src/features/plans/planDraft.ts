@@ -143,18 +143,36 @@ export function unlinkPlanItem(items: PlanExerciseItem[], index: number): PlanEx
   return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
 }
 
-/** Appends an exercise; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */
+/** A row held by its handle and dropped over another one. */
+export function dropPlanItem(items: PlanExerciseItem[], held: string, over: string): PlanExerciseItem[] {
+  const [from, to] = [held, over].map((id) => items.findIndex((i) => i.exerciseId === id)) as [number, number];
+  return from < 0 || to < 0 || from === to ? items : movePlanItem(items, from, to);
+}
+
+/** Where an exercise dropped on the upper or lower half of a row goes: never between two of a pair (D-232). */
+export function dropIndex(items: PlanExerciseItem[], over: string, after: boolean): number {
+  const at = items.findIndex((i) => i.exerciseId === over);
+  if (at < 0) return items.length;
+  const group = items[at]!.supersetGroup;
+  if (!group) return at + (after ? 1 : 0);
+  const pair = items.flatMap((i, n) => (i.supersetGroup === group ? [n] : []));
+  return after ? pair.at(-1)! + 1 : pair[0]!;
+}
+
+/** Appends an exercise, or puts it at `at`; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */
 export function appendExercise(
   draft: PlanDraft,
   exercise: Pick<Exercise, "id" | "name" | "muscleGroups">,
+  at = draft.items.length,
 ): PlanDraft {
   if (draft.items.length >= MAX_PLAN_EXERCISES) return draft;
   if (draft.items.some((i) => i.exerciseId === exercise.id)) return draft;
   return {
     ...draft,
     items: [
-      ...draft.items,
+      ...draft.items.slice(0, at),
       { exerciseId: exercise.id, name: exercise.name, muscleGroups: exercise.muscleGroups },
+      ...draft.items.slice(at),
     ],
   };
 }

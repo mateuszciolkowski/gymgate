@@ -1,4 +1,4 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useState, type ComponentProps, type ReactNode } from "react";
 import {
   DndContext,
   closestCenter,
@@ -26,7 +26,7 @@ import {
   MAX_PLAN_EXERCISES,
   addAlternative,
   linkPlanItemWith,
-  movePlanItem,
+  dropPlanItem,
   normalizePlanItems,
   planLinkChoices,
   removeAlternative,
@@ -58,6 +58,8 @@ export interface PlanRowExtra {
   note?: string;
   /** Before "⋯", e.g. the planned sets and reps. */
   action?: ReactNode;
+  /** On a line of its own under the name, where a phone has room for it. */
+  below?: ReactNode;
 }
 
 type DragProps = Pick<ReturnType<typeof useSortableRow>, "attributes" | "listeners">;
@@ -81,6 +83,18 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
     alignItems: "center",
     gap: 12,
   };
+
+  // Quiet on purpose: an alternative is an extra, and this stands on every row.
+  const alternativeButton = alternatives.length < MAX_PLAN_ALTERNATIVES && (
+      <button
+        type="button"
+        onClick={onAddAlternative}
+        className="hit-44 shrink-0 border-none bg-transparent cursor-pointer p-0 text-label font-medium"
+        style={{ color: "var(--gg-text-muted)" }}
+      >
+        + Alternatywa
+      </button>
+    );
 
   return (
     <div style={style}>
@@ -126,18 +140,14 @@ function SortableExerciseRow({ item, parts, alternatives, onRemove, onAddAlterna
           <p className={`${extra ? "text-[13px] num-tabular" : "text-label"} m-0 min-w-0 truncate`} style={{ color: extra ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
             {[parts.map(bodyPartLabel).join(", "), extra?.note].filter(Boolean).join(" · ")}
           </p>
-          {/* Quiet on purpose: an alternative is an extra, and this stands on every row. */}
-          {alternatives.length < MAX_PLAN_ALTERNATIVES && (
-            <button
-              type="button"
-              onClick={onAddAlternative}
-              className="hit-44 shrink-0 border-none bg-transparent cursor-pointer p-0 text-label font-medium"
-              style={{ color: "var(--gg-text-muted)" }}
-            >
-              + Alternatywa
-            </button>
-          )}
+          {!extra?.below && alternativeButton}
         </div>
+        {extra?.below && (
+          <div className="flex items-center justify-between gap-3 mt-2">
+            {extra.below}
+            {alternativeButton}
+          </div>
+        )}
         {/* Alternatives (#295): swappable in a workout when the machine is taken; one row each, "lub <name>". */}
         {alternatives.length > 0 && (
           <div className="mt-2 flex flex-col gap-1">
@@ -196,10 +206,24 @@ interface PlanItemsEditorProps {
   rowExtra?: (exerciseId: string) => PlanRowExtra;
   /** Shown on a computer in place of "Dodaj ćwiczenie": the exercise library stands beside the list (ADR 095). */
   libraryHint?: ReactNode;
+  /** The screen around drags the rows together with its library (D-232); `at` = where a held exercise would go. */
+  drop?: { at: number | null };
 }
 
+/** The rows' own drag context, unless the screen around already has one. */
+function Sorting({ own, sensors, onDragEnd, children }: { own: boolean; children: ReactNode } & Pick<ComponentProps<typeof DndContext>, "sensors" | "onDragEnd">) {
+  return own ? <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>{children}</DndContext> : children;
+}
+
+/** Where the exercise held over the plan would go; takes no room, so the rows stay still. */
+const DropLine = () => (
+  <div className="relative h-0 z-10" data-testid="plan-drop-line" aria-hidden="true">
+    <span className="absolute left-0 right-0 -top-[6px] h-[3px] rounded-full" style={{ background: "var(--gg-a1)" }} />
+  </div>
+);
+
 /** The exercises of one plan day: order, alternatives and supersets. Used by the plan form and the coach's editor. */
-export function PlanItemsEditor({ items, onChange, exercises, foreign = false, onCreateNewExercise, rowExtra, libraryHint }: PlanItemsEditorProps) {
+export function PlanItemsEditor({ items, onChange, exercises, foreign = false, onCreateNewExercise, rowExtra, libraryHint, drop }: PlanItemsEditorProps) {
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   /** The plan exercise whose alternative is being picked; null = picker closed. */
   const [alternativeFor, setAlternativeFor] = useState<string | null>(null);
@@ -214,14 +238,7 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    onChange((prev) =>
-      movePlanItem(
-        prev,
-        prev.findIndex((i) => i.exerciseId === active.id),
-        prev.findIndex((i) => i.exerciseId === over.id),
-      ),
-    );
+    if (over) onChange((prev) => dropPlanItem(prev, String(active.id), String(over.id)));
   }, [onChange]);
 
   const handleAddExercise = useCallback((exerciseId: string) => {
@@ -256,6 +273,7 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
     if (labels[i]?.endsWith("1") && labels[i + 1]?.endsWith("2")) { segments.push([i, i + 1]); i++; }
     else segments.push([i]);
   }
+  const mark = drop?.at ?? null;
   const existingIds = items.map((i) => i.exerciseId);
 
   return (
@@ -273,11 +291,7 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
         </label>
 
         {items.length > 0 && (
-          <DndContext
-            sensors={sensors}
-            collisionDetection={closestCenter}
-            onDragEnd={handleDragEnd}
-          >
+          <Sorting own={!drop} sensors={sensors} onDragEnd={handleDragEnd}>
             <SortableContext
               items={items.map((i) => i.exerciseId)}
               strategy={verticalListSortingStrategy}
@@ -285,43 +299,46 @@ export function PlanItemsEditor({ items, onChange, exercises, foreign = false, o
               {segments.map((segment) => {
                 const first = segment[0]!;
                 return (
-                  <SortableBlock key={items[first]!.exerciseId} id={items[first]!.exerciseId}>
-                    {(dragProps) => {
-                      const rows = segment.map((index) => {
-                        const item = items[index]!;
-                        return (
-                          <SortableExerciseRow
-                            key={item.exerciseId}
-                            item={item}
-                            parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
-                            alternatives={resolveAlternatives(item)}
-                            onRemove={() => handleRemove(item.exerciseId)}
-                            onAddAlternative={() => setAlternativeFor(item.exerciseId)}
-                            onRemoveAlternative={(id) => onChange((prev) => removeAlternative(prev, item.exerciseId, id))}
-                            supersetLabel={labels[index] ?? null}
-                            dragProps={dragProps}
-                            onOpenMenu={() => setMenuFor(item.exerciseId)}
-                            extra={rowExtra?.(item.exerciseId)}
-                          />
+                  <Fragment key={items[first]!.exerciseId}>
+                    {mark === first && <DropLine />}
+                    <SortableBlock id={items[first]!.exerciseId}>
+                      {(dragProps) => {
+                        const rows = segment.map((index) => {
+                          const item = items[index]!;
+                          return (
+                            <SortableExerciseRow
+                              key={item.exerciseId}
+                              item={item}
+                              parts={item.muscleGroups.length > 0 ? mainParts(exercises.find((e) => e.id === item.exerciseId) ?? item) : []}
+                              alternatives={resolveAlternatives(item)}
+                              onRemove={() => handleRemove(item.exerciseId)}
+                              onAddAlternative={() => setAlternativeFor(item.exerciseId)}
+                              onRemoveAlternative={(id) => onChange((prev) => removeAlternative(prev, item.exerciseId, id))}
+                              supersetLabel={labels[index] ?? null}
+                              dragProps={dragProps}
+                              onOpenMenu={() => setMenuFor(item.exerciseId)}
+                              extra={rowExtra?.(item.exerciseId)}
+                            />
+                          );
+                        });
+                        return segment.length === 2 ? (
+                          <SupersetFrame label="⇄ SUPERSERIA" testId={`plan-superset-frame-${first}`} onUnlink={() => onChange((prev) => unlinkPlanItem(prev, first))}>
+                            {rows}
+                          </SupersetFrame>
+                        ) : (
+                          rows
                         );
-                      });
-                      return segment.length === 2 ? (
-                        <SupersetFrame label="⇄ SUPERSERIA" testId={`plan-superset-frame-${first}`} onUnlink={() => onChange((prev) => unlinkPlanItem(prev, first))}>
-                          {rows}
-                        </SupersetFrame>
-                      ) : (
-                        rows
-                      );
-                    }}
-                  </SortableBlock>
+                      }}
+                    </SortableBlock>
+                  </Fragment>
                 );
               })}
             </SortableContext>
-          </DndContext>
+          </Sorting>
         )}
 
         {libraryHint && (
-          <p className="hidden wide:block m-0 py-3.5 px-4 text-center text-[13px] rounded-[12px]" style={{ border: "1.5px dashed var(--gg-border-med)", color: "var(--gg-text-muted)" }}>
+          <p className="hidden wide:block m-0 py-3.5 px-4 text-center text-[13px] rounded-[12px]" style={{ border: `1.5px dashed var(${mark === items.length ? "--gg-a1" : "--gg-border-med"})`, color: mark === items.length ? "var(--gg-text)" : "var(--gg-text-muted)" }}>
             {libraryHint}
           </p>
         )}

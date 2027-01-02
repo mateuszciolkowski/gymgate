@@ -5,6 +5,8 @@ import {
   addAlternative,
   alternativesPayload,
   appendExercise,
+  dropIndex,
+  dropPlanItem,
   draftFromPlan,
   linkPlanItemWith,
   movePlanItem,
@@ -164,5 +166,29 @@ describe("normalizePlanItems (#341)", () => {
     expect(normalizePlanItems(paired)).toBe(paired);
     expect(normalizePlanItems([row("a", "g"), row("c"), row("b", "g")]).map((i) => i.supersetGroup)).toEqual([null, null, null]);
     expect(normalizePlanItems([row("a", "g"), row("c")]).map((i) => i.supersetGroup)).toEqual([null, null]);
+  });
+});
+
+describe("dragging into a day (D-232)", () => {
+  const row = (exerciseId: string, supersetGroup: string | null = null) => ({ exerciseId, name: exerciseId, muscleGroups: [], supersetGroup });
+  const items = [row("a"), row("b", "g"), row("c", "g"), row("d")];
+
+  it("goes above or below the row under the pointer, never between two of a pair", () => {
+    expect(dropIndex(items, "a", false)).toBe(0);
+    expect(dropIndex(items, "a", true)).toBe(1);
+    expect(dropIndex(items, "b", false)).toBe(1);
+    expect(dropIndex(items, "b", true)).toBe(3);
+    expect(dropIndex([], "plan-drop", false)).toBe(0);
+  });
+
+  it("puts the exercise there and keeps the pair", () => {
+    const draft = { ...EMPTY_PLAN_DRAFT, items };
+    const next = appendExercise(draft, { id: "x", name: "x", muscleGroups: [] }, 1).items;
+    expect(next.map((i) => [i.exerciseId, i.supersetGroup ?? null])).toEqual([["a", null], ["x", null], ["b", "g"], ["c", "g"], ["d", null]]);
+  });
+
+  it("a row dropped where it was changes nothing", () => {
+    expect(dropPlanItem(items, "a", "a")).toBe(items);
+    expect(dropPlanItem(items, "d", "a").map((i) => i.exerciseId)).toEqual(["d", "a", "b", "c"]);
   });
 });

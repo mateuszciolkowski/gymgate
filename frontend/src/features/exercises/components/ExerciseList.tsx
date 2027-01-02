@@ -1,4 +1,6 @@
-import { Fragment, useState, useMemo } from "react";
+import { Fragment, useState, useMemo, type ReactNode } from "react";
+import { useDraggable } from "@dnd-kit/core";
+import { libraryDragId } from "@/features/plans/libraryDrag";
 import { useData } from "@/contexts/data";
 import type { Exercise, ExerciseStats, Workout } from "@/types";
 import { useAuth } from "@/contexts/AuthContext";
@@ -236,7 +238,9 @@ export function ExerciseList({
               {library ? (
                 <div className="-mx-3">
                   {section.items.map(({ exercise }, i) => (
-                    <ExerciseRow key={exercise.id} exercise={exercise} divided={i > 0} onSelect={onSelectExercise} adds={{ note: library.note(exercise.id) }} />
+                    <LibraryRow key={exercise.id} id={exercise.id}>
+                      <ExerciseRow exercise={exercise} divided={i > 0} onSelect={onSelectExercise} adds={{ note: library.note(exercise.id) }} />
+                    </LibraryRow>
                   ))}
                 </div>
               ) : mode === "manage" ? (
@@ -256,6 +260,21 @@ export function ExerciseList({
           ))
         )}
       </div>
+    </div>
+  );
+}
+
+/** Dragged into the plan with a mouse (D-232). A finger scrolls the list and a keyboard presses the row, so both add with a press. */
+function LibraryRow({ id, children }: { id: string; children: ReactNode }) {
+  const { listeners, setNodeRef, isDragging } = useDraggable({ id: libraryDragId(id) });
+  return (
+    <div
+      ref={setNodeRef}
+      onPointerDown={(e) => e.pointerType === "mouse" && listeners?.onPointerDown?.(e)}
+      onDragStart={(e) => e.preventDefault()} // the browser's own drag of the photo
+      style={{ opacity: isDragging ? 0.5 : undefined }}
+    >
+      {children}
     </div>
   );
 }

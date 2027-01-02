@@ -15,6 +15,8 @@ interface RepRangeModalProps {
   suggests: boolean | null;
   /** Measured in time (#591): no rep range and no suggestions then. */
   timed?: boolean;
+  /** Said otherwise when the exercise is somebody else's (D-231). */
+  measureLabel?: string;
   /** Called on "Zapisz" when the choice between time and repetitions changed. */
   onSetTimed: (timed: boolean) => void;
   /** null = use the default again (each one separately). */
@@ -29,7 +31,7 @@ const inputStyle = {
 };
 
 /** "Serie i powtórzenia" of one exercise (#137; app RepRangeModal): the assistant suggests within it. */
-export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, suggests, timed = false, onSetTimed, onSave, onClose }: RepRangeModalProps) {
+export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, suggests, timed = false, measureLabel = "Co zapisujesz w serii", onSetTimed, onSave, onClose }: RepRangeModalProps) {
   const [repMin, setRepMin] = useState(String(initial.repMin));
   const [repMax, setRepMax] = useState(String(initial.repMax));
   const [sets, setSets] = useState(initialSets);
@@ -82,9 +84,9 @@ export function RepRangeModal({ initial, fallback, initialSets, fallbackSets, su
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
           <span className="text-[12px] font-bold" style={{ color: "var(--gg-text-muted)" }}>
-            Co zapisujesz w serii
+            {measureLabel}
           </span>
-          <div role="group" aria-label="Co zapisujesz w serii" className="gg-tabs flex">
+          <div role="group" aria-label={measureLabel} className="gg-tabs flex">
             {([[false, "Powtórzenia"], [true, "Czas"]] as const).map(([value, label]) => (
               <button key={label} type="button" aria-pressed={inTime === value} onClick={() => setInTime(value)} className="gg-tab flex-1 min-h-11 px-2 text-[14px] font-bold cursor-pointer transition-all">
                 {label}

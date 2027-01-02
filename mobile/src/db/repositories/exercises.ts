@@ -15,6 +15,9 @@ export function listExercises(db: Db): ExerciseRow[] {
   return withOwnMeasure(db.select().from(exercises).orderBy(desc(exercises.createdAt)).all(), getProfile(db)?.timedExercises);
 }
 
+/** The same without this person's own choice of time or repetitions: for somebody else's account (D-231). */
+export const listCatalogue = (db: Db): ExerciseRow[] => db.select().from(exercises).orderBy(desc(exercises.createdAt)).all();
+
 export function getExercise(db: Db, id: string): ExerciseRow | null {
   return db.select().from(exercises).where(eq(exercises.id, id)).get() ?? null;
 }

@@ -51,6 +51,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     () => ({
       workouts,
       exercises,
+      catalogue,
       stats,
       statsOverview,
       activeWorkoutId,
@@ -70,6 +71,7 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     [
       workouts,
       exercises,
+      catalogue,
       stats,
       statsOverview,
       activeWorkoutId,
