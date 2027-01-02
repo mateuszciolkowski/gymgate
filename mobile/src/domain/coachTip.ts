@@ -1,4 +1,5 @@
-import type { ProgressTip } from "./progressTip";
+import type { LoggedSet } from "./progression";
+import { moreText, sessionText, type ProgressTip } from "./progressTip";
 import type { ReadyValues } from "./readySet";
 import { settableWeight, weightText, type WeightUnit } from "./weightUnit";
 
@@ -48,19 +49,21 @@ export function suggestionText({ weight, reps }: Pick<CoachTip, "weight" | "reps
 }
 
 /**
- * The coach's line and button at the next set, in place of the assistant's. What the coach left out comes from `last`; there is no button
- * when that is not known or when "Powtórz" already is the same. Null without a suggested weight or repetitions.
+ * The coach's suggestion at the next set, in the words of the assistant's own (`progressTip`): "Spróbuj +2,5 kg" or "Lżej". What the coach left
+ * out comes from `last`. There is no button when that is not known, then the line says it, or when "Powtórz" already is the same.
+ * `lastSession` only before the first set. Null without a suggested weight or repetitions.
  */
-export function coachSetTip(tip: CoachTip | undefined, last: ReadyValues | null, unit: WeightUnit, stepKg: number): ProgressTip | null {
+export function coachSetTip(tip: CoachTip | undefined, last: ReadyValues | null, unit: WeightUnit, stepKg: number, lastSession: LoggedSet[] | null): ProgressTip | null {
   if (!tip || !suggestsSet(tip)) return null;
-  const weight = tip.weight === null ? null : settableWeight(String(tip.weight), unit, stepKg);
-  const values = { weight: weight ?? last?.weight, reps: tip.reps === null ? last?.reps : String(tip.reps) };
-  const known = values.weight !== undefined && values.reps !== undefined ? { weight: values.weight, reps: values.reps } : null;
-  const same = !!known && !!last && Number(known.weight) === Number(last.weight) && Number(known.reps) === Number(last.reps);
-  return {
-    line: `Trener sugeruje ${suggestionText({ weight: weight === null ? null : Number(weight), reps: tip.reps }, unit)}`,
-    second: known && !same ? { label: "Od trenera", more: null, values: known } : null,
-  };
+  const weight = (tip.weight === null ? null : settableWeight(String(tip.weight), unit, stepKg)) ?? last?.weight;
+  const reps = tip.reps === null ? last?.reps : String(tip.reps);
+  const line = lastSession?.length ? `Ostatnio ${sessionText(lastSession, unit, stepKg)}` : null;
+  if (weight === undefined || reps === undefined) return { line: `Spróbuj ${suggestionText({ weight: weight === undefined ? null : Number(weight), reps: tip.reps }, unit)}`, second: null };
+  const values = { weight, reps };
+  if (!last) return { line, second: { label: "Spróbuj", more: null, values } };
+  const more = moreText(values, last, unit);
+  const same = Math.abs(Number(weight) - Number(last.weight)) < 0.01 && Number(reps) === Number(last.reps);
+  return { line, second: same ? null : { label: more ? "Spróbuj" : "Lżej", more, values } };
 }
 
 const MAX_KG = 9999.99;

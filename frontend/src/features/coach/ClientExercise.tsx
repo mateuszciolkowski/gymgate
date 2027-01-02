@@ -68,13 +68,13 @@ export function ClientExercise({ clientId, api, exercise, workouts, onBack }: { 
           </div>
         ))}
       </div>
+      {api.tips && api.saveTip && <ClientTip clientId={clientId} api={{ tips: api.tips, saveTip: api.saveTip }} exercise={exercise} workouts={workouts} />}
       {metrics.length > 1 && <Choice options={metrics.map((key) => ({ key, label: LABELS[key].button }))} value={metric} onChange={setMetric} />}
       <Choice options={CHART_RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
       <StatsProgressChart points={points} label={LABELS[metric].label} height={180} formatter={metric === "time" ? formatRest : undefined} ySuffix={metric === "reps" ? " powt." : ` ${unit}`} emptyText="Brak treningów w tym okresie" />
       {!times && <p className="m-0 mt-2 mb-3 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.
       </p>}
-      {api.tips && api.saveTip && <ClientTip clientId={clientId} api={{ tips: api.tips, saveTip: api.saveTip }} exercise={exercise} workouts={workouts} />}
       <ExerciseSettingsCard clientId={clientId} api={api} exercise={exercise} />
       <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} />
     </div>

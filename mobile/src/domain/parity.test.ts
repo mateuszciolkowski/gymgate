@@ -482,7 +482,7 @@ describe("shared parity fixtures", () => {
   it("coachTip", () => {
     const f = fixture("coachTip");
     for (const c of f.waiting) expect([c.name, Object.keys(waitingTips(c.tips, c.workouts))]).toEqual([c.name, c.expected]);
-    for (const c of f.set) expect([c.name, coachSetTip(c.tip ?? undefined, c.last, c.unit, c.stepKg)]).toEqual([c.name, c.expected]);
+    for (const c of f.set) expect([c.name, coachSetTip(c.tip ?? undefined, c.last, c.unit, c.stepKg, c.lastSession ?? null)]).toEqual([c.name, c.expected]);
     for (const c of f.coachFirst) expect([c.name, coachFirst({ muted: c.muted }, c.tips).muted]).toEqual([c.name, c.expected]);
     for (const c of f.parse) expect([c.input, parseTip(c.input[0], c.input[1], c.input[2])]).toEqual([c.input, c.expected]);
   });

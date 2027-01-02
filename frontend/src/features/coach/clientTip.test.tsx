@@ -26,26 +26,35 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it("sends own words alone, then a weight with them, and takes it back", async () => {
+const openForm = async () => {
+  await waitFor(() => expect(button("Dodaj sugestię").disabled).toBe(false));
+  fireEvent.click(button("Dodaj sugestię"));
+};
+
+it("sends a weight alone, then a note with it, and takes it back", async () => {
   show();
-  await waitFor(() => expect(api.tips).toHaveBeenCalled());
+  await openForm();
   expect(button("Wyślij").disabled).toBe(true);
-  type("Uwaga", "Kolana na zewnątrz");
-  fireEvent.click(button("Wyślij"));
-  await screen.findByText(/^Wysłano .*czeka na trening/);
-  expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: null, reps: null, note: "Kolana na zewnątrz" });
   type("Ciężar, kg", "62,5");
-  fireEvent.click(button("Wyślij zmianę"));
-  await waitFor(() => expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: 62.5, reps: null, note: "Kolana na zewnątrz" }));
-  await waitFor(() => expect(button("Cofnij wiadomość").disabled).toBe(false));
-  fireEvent.click(button("Cofnij wiadomość"));
-  await screen.findByText("Podopieczny zobaczy to raz, przy tym ćwiczeniu");
-  expect((screen.getByLabelText("Uwaga") as HTMLTextAreaElement).value).toBe("");
+  fireEvent.click(button("Wyślij"));
+  await waitFor(() => expect(screen.getByTestId("client-tip-waiting").textContent).toContain("62,5\u00a0kg"));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: 62.5, reps: null, note: null });
+  fireEvent.click(screen.getByTestId("client-tip-waiting"));
+  expect((screen.getByLabelText("Ciężar, kg") as HTMLInputElement).value).toBe("62,5");
+  type("Notatka, jeśli chcesz", "Kolana na zewnątrz");
+  fireEvent.click(button("Wyślij"));
+  await screen.findByText("Kolana na zewnątrz");
+  expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: 62.5, reps: null, note: "Kolana na zewnątrz" });
+  fireEvent.click(screen.getByTestId("client-tip-waiting"));
+  fireEvent.click(button("Usuń sugestię"));
+  await screen.findByRole("button", { name: "Dodaj sugestię" });
+  expect(api.saveTip).toHaveBeenLastCalledWith("ola", "s", { weight: null, reps: null, note: null });
 });
 
 it("a wrong number is not sent; a failed send keeps what was typed", async () => {
   show();
-  await waitFor(() => expect(api.tips).toHaveBeenCalled());
+  await openForm();
   type("Powtórzenia", "2,5");
   fireEvent.click(button("Wyślij"));
   expect((await screen.findByRole("alert")).textContent).toBe("Podaj ciężar większy od 0 i całą liczbę powtórzeń");
@@ -57,14 +66,27 @@ it("a wrong number is not sent; a failed send keeps what was typed", async () =>
   expect((screen.getByLabelText("Powtórzenia") as HTMLInputElement).value).toBe("8");
 });
 
-it("a used message leaves an empty form; an exercise done for time has only the words", async () => {
+it("does not open over a message it could not load; the next try does", async () => {
+  api.tips.mockRejectedValueOnce(new Error("Brak połączenia"));
+  show();
+  await screen.findByText("Brak połączenia");
+  expect(screen.queryByRole("button", { name: "Dodaj sugestię" })).toBeNull();
+  fireEvent.click(button("Spróbuj ponownie"));
+  await openForm();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+});
+
+it("after the workout the button is back with an empty form and the last sets; an exercise done for time has only the note", async () => {
   server = { s: { weight: 60, reps: 8, note: null, at: "2027-01-02T10:00:00.000Z" } };
-  const done = [{ status: "COMPLETED", createdAt: "2027-01-03T10:00:00.000Z", items: [{ exerciseId: "s", sets: [{}] }] }] as unknown as Workout[];
+  const done = [{ status: "COMPLETED", createdAt: "2027-01-03T10:00:00.000Z", items: [{ exerciseId: "s", sets: [{ setNumber: 1, weight: "60", repetitions: 8 }] }] }] as unknown as Workout[];
   const { unmount } = show(done);
-  await screen.findByText(/^Poprzednia wiadomość/);
+  await openForm();
   expect((screen.getByLabelText("Ciężar, kg") as HTMLInputElement).value).toBe("");
+  expect(screen.getByText(/^Ostatnio 60/)).toBeTruthy();
   unmount();
+  server = {};
   show(noWorkouts, { timed: true });
+  await openForm();
   expect(screen.queryByLabelText("Powtórzenia")).toBeNull();
-  expect(screen.getByLabelText("Uwaga")).toBeTruthy();
+  expect(screen.getByLabelText("Notatka")).toBeTruthy();
 });

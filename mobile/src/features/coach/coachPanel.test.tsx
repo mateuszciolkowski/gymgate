@@ -637,6 +637,9 @@ describe("a message for the next workout (ADR 177)", () => {
     await openOla();
     await press("client-view-progress");
     await fireEvent.press(await screen.findByTestId("client-exercise-s"));
+    await waitFor(() => expect(screen.getByTestId("client-tip-open")).toBeEnabled());
+    await press("client-tip-open");
+    expect(screen.getByText(/^Ostatnio 80\skg\s×\s8$/)).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByTestId("client-tip-weight"), "0");
     await press("client-tip-send");
     expect(screen.getByText("Podaj ciężar większy od 0 i całą liczbę powtórzeń")).toBeOnTheScreen();
@@ -644,10 +647,11 @@ describe("a message for the next workout (ADR 177)", () => {
     await fireEvent.changeText(screen.getByTestId("client-tip-reps"), "6");
     await fireEvent.changeText(screen.getByTestId("client-tip-note"), "Kolana na zewnątrz");
     await press("client-tip-send");
-    expect(await screen.findByText(/^Wysłano .*czeka na trening/)).toBeOnTheScreen();
+    expect(await screen.findByTestId("client-tip-waiting")).toHaveTextContent(/82,5\skg\s×\s6.*Kolana na zewnątrz/);
     expect(mockApi.put).toHaveBeenLastCalledWith(expect.stringMatching(/\/tips\/s$/), { weight: 82.5, reps: 6, note: "Kolana na zewnątrz" });
+    await press("client-tip-waiting");
     await press("client-tip-undo");
-    expect(await screen.findByText("Podopieczny zobaczy to raz, przy tym ćwiczeniu")).toBeOnTheScreen();
+    expect(await screen.findByTestId("client-tip-open")).toBeOnTheScreen();
     expect(mockApi.put).toHaveBeenLastCalledWith(expect.anything(), { weight: null, reps: null, note: null });
   });
 });

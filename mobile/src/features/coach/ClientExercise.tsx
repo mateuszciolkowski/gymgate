@@ -63,6 +63,7 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
           </View>
         ))}
       </View>
+      <ClientTip clientId={clientId} exercise={exercise} workouts={workouts} />
       <View style={styles.choices}>
         {metrics.length > 1 ? <Segments testID="client-metric" options={metrics.map((m) => METRICS[m])} value={metric} onChange={setMetric} /> : null}
         <Segments testID="client-range" options={RANGES} value={range.key} onChange={(key) => setRange({ key, now: Date.now() })} />
@@ -73,7 +74,6 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.`}
         </Note>}
       </View>
-      <ClientTip clientId={clientId} exercise={exercise} workouts={workouts} />
       <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
       <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
     </ScreenContainer>

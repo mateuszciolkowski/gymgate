@@ -236,13 +236,134 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 62,5 kg × 8",
+        "line": null,
         "second": {
-          "label": "Od trenera",
-          "more": null,
+          "label": "Spróbuj",
+          "more": "+2,5 kg",
           "values": {
             "weight": "62.5",
             "reps": "8"
+          }
+        }
+      }
+    },
+    {
+      "name": "before the first set the line is the last session",
+      "tip": {
+        "weight": 62.5,
+        "reps": 8,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Ostatnio 60 kg × 8, 8, 8",
+        "second": {
+          "label": "Spróbuj",
+          "more": "+2,5 kg",
+          "values": {
+            "weight": "62.5",
+            "reps": "8"
+          }
+        }
+      },
+      "lastSession": [
+        {
+          "setNumber": 1,
+          "weight": "60",
+          "repetitions": 8
+        },
+        {
+          "setNumber": 2,
+          "weight": "60",
+          "repetitions": 8
+        },
+        {
+          "setNumber": 3,
+          "weight": "60",
+          "repetitions": 8
+        }
+      ]
+    },
+    {
+      "name": "more weight, fewer repetitions",
+      "tip": {
+        "weight": 65,
+        "reps": 5,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": null,
+        "second": {
+          "label": "Spróbuj",
+          "more": "+5 kg",
+          "values": {
+            "weight": "65",
+            "reps": "5"
+          }
+        }
+      }
+    },
+    {
+      "name": "less weight",
+      "tip": {
+        "weight": 50,
+        "reps": 10,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": null,
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "50",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "fewer repetitions",
+      "tip": {
+        "weight": 60,
+        "reps": 6,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": null,
+        "second": {
+          "label": "Lżej",
+          "more": null,
+          "values": {
+            "weight": "60",
+            "reps": "6"
           }
         }
       }
@@ -262,10 +383,10 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 62,5 kg",
+        "line": null,
         "second": {
-          "label": "Od trenera",
-          "more": null,
+          "label": "Spróbuj",
+          "more": "+2,5 kg",
           "values": {
             "weight": "62.5",
             "reps": "8"
@@ -288,10 +409,10 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 10 powt.",
+        "line": null,
         "second": {
-          "label": "Od trenera",
-          "more": null,
+          "label": "Spróbuj",
+          "more": "+2 powt.",
           "values": {
             "weight": "60",
             "reps": "10"
@@ -300,7 +421,7 @@
       }
     },
     {
-      "name": "the same as Powtórz: only the line",
+      "name": "the same as Powtórz: nothing to add",
       "tip": {
         "weight": 60,
         "reps": 8,
@@ -314,7 +435,7 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 60 kg × 8",
+        "line": null,
         "second": null
       }
     },
@@ -330,7 +451,7 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 40 kg",
+        "line": "Spróbuj 40 kg",
         "second": null
       }
     },
@@ -346,9 +467,9 @@
       "unit": "kg",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 40 kg × 12",
+        "line": null,
         "second": {
-          "label": "Od trenera",
+          "label": "Spróbuj",
           "more": null,
           "values": {
             "weight": "40",
@@ -372,10 +493,10 @@
       "unit": "lb",
       "stepKg": 2.5,
       "expected": {
-        "line": "Trener sugeruje 130 lb × 8",
+        "line": null,
         "second": {
-          "label": "Od trenera",
-          "more": null,
+          "label": "Spróbuj",
+          "more": "+10 lb",
           "values": {
             "weight": "58.97",
             "reps": "8"

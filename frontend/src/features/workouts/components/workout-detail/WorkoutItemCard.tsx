@@ -262,7 +262,7 @@ export const WorkoutItemCard = memo(
     const showChoices = canEdit && !timed && done.length < readyLimit;
     // On a machine new to the user the first sets say how heavy it is (#659).
     const correction = !coached && hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
-    const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep()) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+    const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep(), done.length === 0 ? (history?.sessions[0] ?? null) : null) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
     // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
     const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)

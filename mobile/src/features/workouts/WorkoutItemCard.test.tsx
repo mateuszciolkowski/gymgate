@@ -568,14 +568,15 @@ describe("what the coach asks for (ADR 177)", () => {
   const assistant = (enabled: boolean) => setProgressionStore({ getItemSync: (key) => (key === "progression" ? JSON.stringify({ enabled }) : null), setItemSync: () => undefined });
   afterEach(() => setProgressionStore(null));
 
-  it("comes before the assistant and saves in one tap", async () => {
+  it("looks like the assistant's own and saves in one tap", async () => {
     assistant(true);
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({})} />);
     expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/Spróbuj/);
     await unmount();
     const p = card({ coachTip: tip({ weight: 70, reps: 5 }) });
     await renderThemed(<WorkoutItemCard {...p} />);
-    expect(screen.getByTestId("progress-tip")).toHaveTextContent(/^Trener sugeruje 70\skg\s×\s5$/);
+    expect(screen.getByTestId("progress-tip")).toHaveTextContent(/^Ostatnio 60\skg\s×\s12, 12, 12$/);
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/^Spróbuj \+10 kg/);
     await fireEvent.press(screen.getByTestId("set-choice-suggested"));
     expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 70, repetitions: 5 });
   });
@@ -583,7 +584,7 @@ describe("what the coach asks for (ADR 177)", () => {
   it("shows with the assistant off; words alone leave the assistant as it is", async () => {
     assistant(false);
     const { unmount } = await renderThemed(<WorkoutItemCard {...card({ coachTip: tip({ reps: 15 }) })} />);
-    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent("Od trenera60 kg × 15");
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/^Spróbuj \+3 powt\.\s*60 kg × 15$/);
     await unmount();
     assistant(true);
     await renderThemed(<WorkoutItemCard {...card({ coachTip: tip({ note: "Wolniej w dół" }) })} />);

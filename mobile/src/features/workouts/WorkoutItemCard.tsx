@@ -287,7 +287,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const showChoices = canEdit && !timed && done.length < readyLimit;
   // On a machine new to the user the first sets say how heavy it is (#659).
   const correction = !coached && hint && progression && suggestsFor(item.exercise.id, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
-  const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep()) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+  const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep(), done.length === 0 ? (history?.sessions[0] ?? null) : null) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
   const askChain = !!machine?.chain && !!hint && isExpanded && !timed && done.length === 0 && !answered;
   // Before the first set nobody knows how heavy a new machine is; after it the result says whether to ask at all (ADR 166).
   const askSame = !!machine && !!hint && !timed && done.length > 0 && !answered && asksSame(machine, bestSoFar);
