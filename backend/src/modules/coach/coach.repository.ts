@@ -1,4 +1,4 @@
-import type { Prisma } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { db } from "../../config/txContext.js";
 
 /** Prisma queries of the coach module (ADR 074). A coach's view never selects e-mail, phone or notes;
@@ -158,6 +158,12 @@ export const markSeen = async (clientUserId: string, ids: string[], now: Date) =
 /** Settings another person may change (ADR 174). The weight log and the gym are in `findPrivate`. */
 export const findSettings = (id: string) =>
   db().user.findUniqueOrThrow({ where: { id }, select: { hintSettings: true, trainingSettings: true, weeklyGoals: true, timedExercises: true } });
+
+/** What the coach asks for, per exercise (ADR 177). */
+export const findTips = async (id: string) => (await db().user.findUniqueOrThrow({ where: { id }, select: { coachTips: true } })).coachTips;
+
+export const saveTips = (id: string, tips: Prisma.InputJsonObject | null) =>
+  db().user.update({ where: { id }, data: { coachTips: tips ?? Prisma.DbNull }, select: { id: true } });
 
 /** The person's gym and weight log, for somebody who may see them (ADR 175). */
 export const findPrivate = (id: string) =>

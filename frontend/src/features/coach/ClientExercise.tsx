@@ -8,6 +8,7 @@ import { bestE1RM, localExerciseStats, sessionSeries } from "@/utils/strengthMet
 import { formatRest } from "@/utils/restTimer";
 import { timedStats } from "@/utils/timedSets";
 import { ExerciseSettingsCard } from "./ClientSettings";
+import { ClientTip } from "./ClientTip";
 import type { PersonApi } from "./coachApi";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
 import { useStatsUnit } from "@/utils/weightUnitStore";
@@ -73,6 +74,7 @@ export function ClientExercise({ clientId, api, exercise, workouts, onBack }: { 
       {!times && <p className="m-0 mt-2 mb-3 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.
       </p>}
+      {api.tips && api.saveTip && <ClientTip clientId={clientId} api={{ tips: api.tips, saveTip: api.saveTip }} exercise={exercise} workouts={workouts} />}
       <ExerciseSettingsCard clientId={clientId} api={api} exercise={exercise} />
       <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} />
     </div>

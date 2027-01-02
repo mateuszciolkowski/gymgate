@@ -606,3 +606,5 @@ Format: numer, data, decyzja, powód, skutek.
 **D-227 (2027-01-02) Dolny pasek niżej (#722).** Pod paskiem zakładek i paskiem treningu zostaje 20 px zamiast 34 na iPhonie z paskiem systemowym, a 8 zamiast 16 tam, gdzie go nie ma. Oba klienty tak samo. W apce na Androidzie zostaje cały margines systemu, bo zajmują go przyciski.
 
 **D-228 (2027-01-02) Jeden tryb edycji zakończonego treningu (#721).** Ołówek i przycisk „Edytuj trening” włączają ten sam tryb: nazwa, data, czas, siłownia i notatki są wierszami do dotknięcia, a niżej zmienia się ćwiczenia i serie. Zastępuje przycisk „Zmień siłownię, datę lub czas” z D-215. Notatkę można teraz dodać także po treningu. Oba klienty tak samo.
+
+**D-229 (2027-01-02) Trener zostawia wiadomość przy ćwiczeniu, na następny trening (ADR 177, #720).** W „Postępach”, pod ćwiczeniem podopiecznego, trener wpisuje ciężar, powtórzenia, własne słowa albo dowolne z nich. Na następnym treningu z tym ćwiczeniem podopieczny widzi „Trener sugeruje…” i przycisk „Od trenera” zamiast podpowiedzi asystenta oraz „Uwaga od trenera”. Po tym treningu wiadomość znika sama. Oba klienty tak samo; u podopiecznego działa offline.

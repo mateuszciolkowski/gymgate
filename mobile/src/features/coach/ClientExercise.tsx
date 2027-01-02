@@ -11,6 +11,7 @@ import { StatsProgressChart } from "@/features/stats/StatsProgressChart";
 import { pwaBarlow, tabularNums, useTheme } from "@/theme";
 import { ScreenContainer, ScreenHeader, Segments } from "@/ui";
 import { ExerciseSettingsCard } from "./ClientSettings";
+import { ClientTip } from "./ClientTip";
 import { Note, useCard } from "./parts";
 import { recordText, repsSeries, type TrainedExercise } from "./trainedExercises";
 import { useStatsUnit } from "@/features/settings/weightUnitStore";
@@ -72,6 +73,7 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.`}
         </Note>}
       </View>
+      <ClientTip clientId={clientId} exercise={exercise} workouts={workouts} />
       <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
       <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} />
     </ScreenContainer>

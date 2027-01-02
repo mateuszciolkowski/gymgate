@@ -65,7 +65,7 @@ export function WorkoutScreen({ id }: { id: string }) {
   const clearance = useBarClearance();
   const router = useRouter();
   const act = useAction();
-  const { workout, records, recordOf, plan, previous, history, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
+  const { workout, records, recordOf, plan, previous, history, coachTips, stats, times, machineViews, gymId, bodyKg } = useWorkoutScreen(id);
   useScreenAwake(useIsFocused() && !!workout && workout.status !== "COMPLETED");
   // An exercise of the plan without a set is skipped, not only deleted (#653).
   const skipWith = (item?: { exerciseId: string; sets: readonly unknown[] }) => (item && workout?.status !== "COMPLETED" && item.sets.length === 0 ? planSlotOf(plan, item.exerciseId) : null);
@@ -332,6 +332,7 @@ export function WorkoutScreen({ id }: { id: string }) {
           timesByExerciseId={times}
           onSetTimed={(exerciseId, timed) => guardWrite(() => act((ctx) => setExerciseTimed(ctx, exerciseId, timed)))}
           historyByExerciseId={history}
+          coachTips={coachTips}
           recordOf={recordOf}
           bodyKg={bodyKg}
           gymId={gymId}

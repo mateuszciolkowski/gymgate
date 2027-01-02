@@ -1,0 +1,525 @@
+{
+  "waiting": [
+    {
+      "name": "no messages",
+      "tips": null,
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "nothing trained since",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": 8,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-01T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "the workout in progress keeps it to its end",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": 8,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "DRAFT",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "used by the next finished workout with the exercise",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": 8,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        },
+        "b": {
+          "weight": null,
+          "reps": null,
+          "note": "Wolniej",
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "b"
+      ]
+    },
+    {
+      "name": "words are used up the same way",
+      "tips": {
+        "a": {
+          "weight": null,
+          "reps": null,
+          "note": "Wolniej",
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": []
+    },
+    {
+      "name": "another exercise does not use it",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": null,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "b",
+              "sets": [
+                {}
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "added but without a set: still waiting",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": null,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": []
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    },
+    {
+      "name": "only a warm-up: still waiting",
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": null,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "workouts": [
+        {
+          "status": "COMPLETED",
+          "createdAt": "2027-01-03T10:00:00.000Z",
+          "items": [
+            {
+              "exerciseId": "a",
+              "sets": [
+                {
+                  "warmUp": true
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "expected": [
+        "a"
+      ]
+    }
+  ],
+  "set": [
+    {
+      "name": "weight and repetitions",
+      "tip": {
+        "weight": 62.5,
+        "reps": 8,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 62,5 kg × 8",
+        "second": {
+          "label": "Od trenera",
+          "more": null,
+          "values": {
+            "weight": "62.5",
+            "reps": "8"
+          }
+        }
+      }
+    },
+    {
+      "name": "only a weight keeps the repetitions",
+      "tip": {
+        "weight": 62.5,
+        "reps": null,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 62,5 kg",
+        "second": {
+          "label": "Od trenera",
+          "more": null,
+          "values": {
+            "weight": "62.5",
+            "reps": "8"
+          }
+        }
+      }
+    },
+    {
+      "name": "only repetitions keep the weight",
+      "tip": {
+        "weight": null,
+        "reps": 10,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 10 powt.",
+        "second": {
+          "label": "Od trenera",
+          "more": null,
+          "values": {
+            "weight": "60",
+            "reps": "10"
+          }
+        }
+      }
+    },
+    {
+      "name": "the same as Powtórz: only the line",
+      "tip": {
+        "weight": 60,
+        "reps": 8,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 60 kg × 8",
+        "second": null
+      }
+    },
+    {
+      "name": "nothing known and only a weight: only the line",
+      "tip": {
+        "weight": 40,
+        "reps": null,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": null,
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 40 kg",
+        "second": null
+      }
+    },
+    {
+      "name": "nothing known but the coach says both",
+      "tip": {
+        "weight": 40,
+        "reps": 12,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": null,
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 40 kg × 12",
+        "second": {
+          "label": "Od trenera",
+          "more": null,
+          "values": {
+            "weight": "40",
+            "reps": "12"
+          }
+        }
+      }
+    },
+    {
+      "name": "a machine in pounds gets a weight that can be set",
+      "tip": {
+        "weight": 60,
+        "reps": 8,
+        "note": null,
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "54.43",
+        "reps": "8"
+      },
+      "unit": "lb",
+      "stepKg": 2.5,
+      "expected": {
+        "line": "Trener sugeruje 130 lb × 8",
+        "second": {
+          "label": "Od trenera",
+          "more": null,
+          "values": {
+            "weight": "58.97",
+            "reps": "8"
+          }
+        }
+      }
+    },
+    {
+      "name": "only words",
+      "tip": {
+        "weight": null,
+        "reps": null,
+        "note": "Wolniej w dół",
+        "at": "2027-01-02T10:00:00.000Z"
+      },
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": null
+    },
+    {
+      "name": "no message",
+      "tip": null,
+      "last": {
+        "weight": "60",
+        "reps": "8"
+      },
+      "unit": "kg",
+      "stepKg": 2.5,
+      "expected": null
+    }
+  ],
+  "coachFirst": [
+    {
+      "name": "a suggested set turns the assistant off at this exercise, words do not",
+      "muted": [
+        "z"
+      ],
+      "tips": {
+        "a": {
+          "weight": 60,
+          "reps": null,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        },
+        "b": {
+          "weight": null,
+          "reps": 8,
+          "note": null,
+          "at": "2027-01-02T10:00:00.000Z"
+        },
+        "c": {
+          "weight": null,
+          "reps": null,
+          "note": "Wolniej",
+          "at": "2027-01-02T10:00:00.000Z"
+        }
+      },
+      "expected": [
+        "z",
+        "a",
+        "b"
+      ]
+    }
+  ],
+  "parse": [
+    {
+      "input": [
+        "62,5",
+        " 8 ",
+        " Kolana na zewnątrz "
+      ],
+      "expected": {
+        "weight": 62.5,
+        "reps": 8,
+        "note": "Kolana na zewnątrz"
+      }
+    },
+    {
+      "input": [
+        "",
+        "",
+        ""
+      ],
+      "expected": {
+        "weight": null,
+        "reps": null,
+        "note": null
+      }
+    },
+    {
+      "input": [
+        "60",
+        "",
+        ""
+      ],
+      "expected": {
+        "weight": 60,
+        "reps": null,
+        "note": null
+      }
+    },
+    {
+      "input": [
+        "0",
+        "8",
+        ""
+      ],
+      "expected": null
+    },
+    {
+      "input": [
+        "abc",
+        "",
+        ""
+      ],
+      "expected": null
+    },
+    {
+      "input": [
+        "",
+        "2.5",
+        ""
+      ],
+      "expected": null
+    },
+    {
+      "input": [
+        "",
+        "0",
+        ""
+      ],
+      "expected": null
+    },
+    {
+      "input": [
+        "10000",
+        "",
+        ""
+      ],
+      "expected": null
+    }
+  ]
+}

@@ -1106,7 +1106,7 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 
 ## FA. Historia, artykuły i nazwy na Starcie (D-215)
 
-- [~] FA1 „Zmień siłownię, datę lub czas”: `WorkoutSummaryCard.test.tsx` (oba); apka na urządzeniu niesprawdzona
+- [~] FA1 „Edytuj trening”: nazwa, data, czas, siłownia i notatki w jednym trybie z ćwiczeniami i seriami (D-215, D-228): `WorkoutSummaryCard.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FA2 Rysunki artykułów: `articles.json` (oba); apka na urządzeniu niesprawdzona
 
 ## FB. Moje maszyny (D-216)
@@ -1126,3 +1126,5 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC6 Ustawienia treningu z konta, klucz po kluczu (D-223): `trainingSettings.json`, `AuthContext.test.tsx` (PWA), `syncHints.test.ts` (apka); apka na urządzeniu niesprawdzona
 - [~] FC7 Ustawienia podopiecznego i karta „Trener zmienił ustawienia” (D-224): `personSettings.json`, `hintSettings.json` (`missing`), `clientSettings.test.tsx` (PWA), `coachPanel.test.tsx` i `coach.test.tsx` (apka); panel admina tylko w PWA; apka na urządzeniu niesprawdzona
 - [~] FC8 Waga i siłownia podopiecznego oraz przełącznik zgody (D-225): `personSettings.json`, `clientSettings.test.tsx` i `coach.test.tsx` (PWA), `coachPanel.test.tsx` i `coach.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] FC9 Dolny pasek niżej (D-227): `MainLayout.test.tsx` (PWA), `BottomBar.test.tsx` (apka); apka na urządzeniu niesprawdzona
+- [~] FC10 Wiadomość trenera przy ćwiczeniu (D-229): `coachTip.json` i `WorkoutItemCard.test.tsx` (oba), `clientTip.test.tsx` (PWA), `coachPanel.test.tsx` i `coachTips.test.tsx` (apka); apka na urządzeniu niesprawdzona

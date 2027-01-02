@@ -15,7 +15,7 @@ export const findUserIds = async (id: string): Promise<string[]> => {
       UNION SELECT "userId" FROM "exercise_pending_notes" WHERE "exerciseId" = ${id}
       UNION SELECT "userId" FROM "exercise_gym_photos" WHERE "exerciseId" = ${id}
       UNION SELECT p."creatorUserId" FROM "workout_plan_items" i JOIN "workout_plans" p ON p."id" = i."planId" WHERE i."exerciseId" = ${id} OR ${id} = ANY(i."alternativeExerciseIds")
-      UNION SELECT "id" FROM "users" WHERE "timedExercises" ? ${id} OR strpos("hintSettings"::text, ${id}) > 0
+      UNION SELECT "id" FROM "users" WHERE "timedExercises" ? ${id} OR "coachTips" ? ${id} OR strpos("hintSettings"::text, ${id}) > 0
       UNION SELECT "creatorUserId" FROM "exercises" WHERE "id" = ${id}
     )`;
   return rows.map((r) => r.id);
@@ -70,6 +70,13 @@ export const moveHints = async (fromId: string, intoId: string) => {
         jsonb_build_object(${intoId}::text, "hintSettings" -> ${key}::text -> ${fromId}::text) || (("hintSettings" -> ${key}::text) - ${fromId}::text))
       WHERE "hintSettings" -> ${key}::text ? ${fromId}`;
   }
+};
+
+/** A coach's message waiting at the exercise (ADR 177); one at the right exercise wins. */
+export const moveTips = async (fromId: string, intoId: string) => {
+  await db().$executeRaw`
+    UPDATE "users" SET "coachTips" = jsonb_build_object(${intoId}::text, "coachTips" -> ${fromId}::text) || ("coachTips" - ${fromId}::text)
+    WHERE "coachTips" ? ${fromId}`;
 };
 
 /** Items of every plan that names the exercise, also as an alternative. */

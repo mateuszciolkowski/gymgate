@@ -1,6 +1,7 @@
 import { withoutPendingSet, type PendingSetDelete } from "./useUndoableSetDelete";
 import { useMemo, type ComponentProps, type ReactNode } from "react";
 import { clientKey, type ExerciseStats, type WorkoutItem } from "@/types";
+import type { CoachTips } from "@/utils/coachTip";
 import type { ExerciseHistory } from "@/utils/progression";
 import { Button } from "@/components/ui";
 import { canAddAllFromPlan } from "@/utils/planChecklist";
@@ -26,6 +27,8 @@ interface WorkoutExerciseListProps {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, CardProps["previousSets"]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** What the coach asks for, per exercise (ADR 177); only in a workout in progress. */
+  coachTips?: CoachTips;
   /** Exercises measured in time, with the timed sets of the last workout and the records (#591). */
   timedExerciseIds?: ReadonlySet<string>;
   previousTimesByExerciseId?: Map<string, NonNullable<CardProps["previousTimes"]>>;
@@ -77,6 +80,7 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  coachTips,
   timedExerciseIds,
   previousTimesByExerciseId,
   timesByExerciseId,
@@ -143,6 +147,7 @@ export function WorkoutExerciseList({
           bestTime={timesByExerciseId?.get(item.exerciseId)?.best}
           onSetTimed={onSetTimed}
           history={historyByExerciseId?.get(item.exerciseId)}
+          coachTip={coachTips?.[item.exerciseId]}
           machine={machineByItemId?.get(item.id)}
           gymId={gymId}
           swapOptions={swapOptionsByExerciseId?.get(item.exerciseId)}

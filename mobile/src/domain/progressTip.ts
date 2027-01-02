@@ -9,8 +9,8 @@ import { adviceStep, fromKg, settableWeight, weightText, type WeightUnit } from 
  */
 export interface ProgressTip {
   line: string | null;
-  /** "Spróbuj" with how much more it is, or "Lżej" after a suggested weight got too heavy or when the assistant starts lighter. */
-  second: { label: "Spróbuj" | "Lżej"; more: string | null; values: ReadyValues } | null;
+  /** "Spróbuj" with how much more it is, or "Lżej" after a suggested weight got too heavy or when the assistant starts lighter; "Od trenera" is the coach's (`coachTip`). */
+  second: { label: "Spróbuj" | "Lżej" | "Od trenera"; more: string | null; values: ReadyValues } | null;
 }
 
 export interface ProgressTipInput {

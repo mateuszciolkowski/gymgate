@@ -5,6 +5,8 @@ import { SetRowEditable, SetRowReadOnly } from "./SetRowEditable";
 import { SetEditor } from "./SetEditor";
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
+import { CoachNote } from "./CoachNote";
+import { coachSetTip, suggestsSet, type CoachTip } from "@/utils/coachTip";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, setPlaces, timeText, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets, type TimeResult } from "@/utils/timedSets";
 import { ChainQuestion, SameQuestion } from "./MachineDialog";
@@ -62,6 +64,8 @@ interface WorkoutItemCardProps {
   onSetTimed?: (exerciseId: string, timed: boolean) => void;
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
+  /** What the coach asks for (ADR 177); only in a workout in progress. */
+  coachTip?: CoachTip;
   /** Exercises of the same plan slot this one can be swapped to (#295). */
   swapOptions?: { id: string; name: string }[];
   /** "Zamień": replace the item with another exercise. */
@@ -116,6 +120,7 @@ export const WorkoutItemCard = memo(
     bestTime,
     onSetTimed,
     history,
+    coachTip,
     swapOptions,
     onSwap,
     machine,
@@ -236,7 +241,9 @@ export const WorkoutItemCard = memo(
     // Bodyweight exercises count today's body weight when both switches are on (ADR 039, 053); a weight means the log has one.
     const bodyweight = item.exercise.equipment === "BODYWEIGHT";
     const bodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKgToday : null;
-    const advice = progression && suggestsFor(item.exerciseId, progression) ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), bodyKg) : null;
+    // The coach's word comes before the assistant's (ADR 177).
+    const coached = !timed && suggestsSet(coachTip);
+    const advice = !coached && progression && suggestsFor(item.exerciseId, progression) ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), bodyKg) : null;
 
     const hint = machine?.hint && canEdit ? machine.hint : null;
     const readyInput: ReadySetInput = {
@@ -254,8 +261,8 @@ export const WorkoutItemCard = memo(
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
     const showChoices = canEdit && !timed && done.length < readyLimit;
     // On a machine new to the user the first sets say how heavy it is (#659).
-    const correction = hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
-    const tip = correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+    const correction = !coached && hint && progression && suggestsFor(item.exerciseId, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
+    const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep()) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
     const [draftSet, setDraftSet] = useState<ReadyValues | null>(null);
     // Only for the weights on the buttons, and only in kilograms: plates in pounds are a different set.
     const plateWeights = isExpanded && showChoices && unit === "kg" && isBarbell(item.exercise) && loadDeviceFlag(PLATES_STORAGE_KEY)
@@ -350,6 +357,7 @@ export const WorkoutItemCard = memo(
 
         {isExpanded && (
           <div className="px-3.5 pb-4">
+            {coachTip?.note && <CoachNote note={coachTip.note} />}
             {(item.sets.length > 0 || showChoices || draftSet || (timed && canEdit)) && (
               <div ref={listRef} className="gg-sets flex flex-col">
                 {item.sets.map((set, i) => {
@@ -536,7 +544,7 @@ export const WorkoutItemCard = memo(
     if (prevProps.previousSets !== nextProps.previousSets) return false;
     if (prevProps.timed !== nextProps.timed || prevProps.previousTimes !== nextProps.previousTimes || prevProps.bestTime !== nextProps.bestTime) return false;
     if (prevProps.onSetTimed !== nextProps.onSetTimed) return false;
-    if (prevProps.history !== nextProps.history) return false;
+    if (prevProps.history !== nextProps.history || prevProps.coachTip !== nextProps.coachTip) return false;
     if (prevProps.machine !== nextProps.machine) return false;
     if (prevProps.skips !== nextProps.skips) return false;
     if (prevProps.gymId !== nextProps.gymId || pi.gymMachineId !== ni.gymMachineId) return false;

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { WEB_URL } from "@/api/config";
+import type { CoachTip, CoachTips } from "@/domain/coachTip";
 import type { PersonSettings, SettingsChange } from "@/domain/personSettings";
 import type { Exercise, Workout, WorkoutPlan } from "@/domain/types";
 import { useSession } from "@/providers";
@@ -71,6 +72,9 @@ export function useCoachApi() {
       deletePlan: (clientId: string, planKey: string) => api.delete(`${URL}/clients/${clientId}/plans/${planKey}`),
       settings: (clientId: string) => data<PersonSettings>(api.get(`${URL}/clients/${clientId}/settings`)),
       saveSettings: (clientId: string, change: SettingsChange) => data<PersonSettings>(api.patch(`${URL}/clients/${clientId}/settings`, change)),
+      tips: (clientId: string) => data<CoachTips>(api.get(`${URL}/clients/${clientId}/tips`)),
+      /** An empty message takes the waiting one back. */
+      saveTip: (clientId: string, exerciseId: string, tip: Omit<CoachTip, "at">) => data<CoachTips>(api.put(`${URL}/clients/${clientId}/tips/${exerciseId}`, tip)),
     };
   }, [api]);
 }

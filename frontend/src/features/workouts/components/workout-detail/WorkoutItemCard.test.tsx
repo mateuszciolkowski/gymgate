@@ -581,3 +581,42 @@ describe("WorkoutItemCard after the server numbers a new exercise (#507)", () =>
     expect(onAddSet).toHaveBeenCalledWith("item-real", expect.objectContaining({ weight: 50, repetitions: 8 }));
   });
 });
+
+describe("what the coach asks for (ADR 177)", () => {
+  afterEach(() => {
+    cleanup();
+    localStorage.clear();
+  });
+  const previous = [1, 2, 3].map((setNumber) => ({ setNumber, weight: "60", repetitions: 12 }));
+  const tip = (over: object) => ({ weight: null, reps: null, note: null, at: "2026-01-09T00:00:00.000Z", ...over });
+  const card = (coachTip: ReturnType<typeof tip> | undefined, item = makeItem(), onAddSet: (...args: unknown[]) => void = noop) => (
+    <WorkoutItemCard item={item} exerciseNumber={1} isCompleted={false} isExpanded previousSets={previous} history={{ sessions: [previous, previous], weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 }} coachTip={coachTip}
+      onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop} onAddSet={onAddSet} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()} />
+  );
+
+  it("comes before the assistant, saves in one tap and holds for every set", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+    const add = vi.fn();
+    const view = render(card(undefined));
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("Spróbuj");
+    view.rerender(card(tip({ weight: 70, reps: 5 }), makeItem(), add));
+    expect(screen.getByTestId("progress-tip").textContent).toBe("Trener sugeruje 70\u00a0kg\u00a0×\u00a05");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Od trenera 70 kg × 5");
+    fireEvent.click(screen.getByTestId("set-choice-suggested"));
+    expect(add).toHaveBeenCalledWith("item-1", expect.objectContaining({ weight: 70, repetitions: 5 }));
+
+    const done = [{ id: "s", itemId: "item-1", setNumber: 1, weight: "65", repetitions: 5, createdAt: "", updatedAt: "" }];
+    view.rerender(card(tip({ weight: 70, reps: 5 }), makeItem({ sets: done })));
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Od trenera 70 kg × 5");
+  });
+
+  it("shows with the assistant off; words alone leave the assistant as it is", () => {
+    const view = render(card(tip({ reps: 15 })));
+    expect(screen.getByTestId("set-choice-suggested").textContent).toBe("Od trenera 60 kg × 15");
+    expect(screen.queryByTestId("coach-note")).toBeNull();
+    localStorage.setItem("progression", JSON.stringify({ enabled: true }));
+    view.rerender(card(tip({ note: "Wolniej w dół" })));
+    expect(screen.getByTestId("coach-note").textContent).toBe("Uwaga od treneraWolniej w dół");
+    expect(screen.getByTestId("set-choice-suggested").textContent).toContain("Spróbuj");
+  });
+});

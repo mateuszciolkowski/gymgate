@@ -50,7 +50,7 @@ jest.mock("expo-router", () => ({
     });
   },
 }));
-const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
+const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), put: jest.fn(), delete: jest.fn() };
 const mockSession = { session: { api: mockApi } };
 const mockSync = { offline: false, state: { lastSuccessAt: "t1" }, engine: null };
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -107,6 +107,7 @@ beforeEach(() => {
   const now = new Date().toISOString();
   mockApi.get.mockImplementation(async (url: string) => {
     calls.push(["GET", url]);
+    if (url.endsWith("/tips")) return { data: {} };
     if (url.endsWith("/clients"))
       return { data: { clients: [{ linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak", lastWorkoutAt: now, recentWorkouts: [now], activePlanName: "FBW" }], invites: [{ id: "i1", expiresAt: "2026-12-29T10:00:00.000Z" }] } };
     if (url.endsWith("/settings")) return { data: structuredClone(settings) };
@@ -626,6 +627,28 @@ describe("Ustawienia podopiecznego (ADR 174)", () => {
     await press("client-measure-time");
     await waitFor(() => expect(sent()).toEqual([{ hintSettings: { sets: { s: null } } }, { hintSettings: { ranges: { s: { repMin: 8, repMax: 12 } } } }, { hintSettings: { muted: { s: true } } }, { exerciseTimed: { exerciseId: "s", timed: true } }]));
     expect(screen.queryByTestId("client-exercise-range")).toBeNull();
+  });
+});
+
+describe("a message for the next workout (ADR 177)", () => {
+  it("sends the weight, the repetitions and own words, and takes them back", async () => {
+    workouts = async () => ({ workouts: [{ id: "w", status: "COMPLETED", workoutName: "A", workoutDate: "2026-12-20T10:00:00.000Z", createdAt: "2026-12-20T10:00:00.000Z", durationSeconds: 60, items: [{ id: "i", exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"], primaryMuscleGroups: [], muscles: [], primaryMuscles: [] }, sets: [{ id: "x", setNumber: 1, weight: "80", repetitions: 8 }] }] }] });
+    mockApi.put.mockImplementation(async (_url: string, tip: { note: string | null }) => ({ data: tip.note ? { s: { ...tip, at: new Date().toISOString() } } : {} }));
+    await openOla();
+    await press("client-view-progress");
+    await fireEvent.press(await screen.findByTestId("client-exercise-s"));
+    await fireEvent.changeText(screen.getByTestId("client-tip-weight"), "0");
+    await press("client-tip-send");
+    expect(screen.getByText("Podaj ciężar większy od 0 i całą liczbę powtórzeń")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("client-tip-weight"), "82,5");
+    await fireEvent.changeText(screen.getByTestId("client-tip-reps"), "6");
+    await fireEvent.changeText(screen.getByTestId("client-tip-note"), "Kolana na zewnątrz");
+    await press("client-tip-send");
+    expect(await screen.findByText(/^Wysłano .*czeka na trening/)).toBeOnTheScreen();
+    expect(mockApi.put).toHaveBeenLastCalledWith(expect.stringMatching(/\/tips\/s$/), { weight: 82.5, reps: 6, note: "Kolana na zewnątrz" });
+    await press("client-tip-undo");
+    expect(await screen.findByText("Podopieczny zobaczy to raz, przy tym ćwiczeniu")).toBeOnTheScreen();
+    expect(mockApi.put).toHaveBeenLastCalledWith(expect.anything(), { weight: null, reps: null, note: null });
   });
 });
 
