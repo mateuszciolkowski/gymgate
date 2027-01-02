@@ -4,7 +4,7 @@
 
 This repository uses three GitHub Actions quality-gate workflows:
 
-- `backend-ci.yml` (`backend-checks`): typecheck, unit tests, integration tests on a PostgreSQL service (applies all migrations to an empty database), build
+- `backend-ci.yml` (`backend-checks`): typecheck, unit tests, integration tests on a PostgreSQL service (applies all migrations to an empty database), restore test of both backups, build
 - `frontend-ci.yml` (`frontend-checks`): typecheck, lint, tests, build
 - `mobile-ci.yml` (`mobile-checks`): typecheck, lint, tests
 

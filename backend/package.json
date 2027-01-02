@@ -50,7 +50,8 @@
     "db:local:up": "docker-compose -f docker-compose.local.yml up -d",
     "db:local:down": "docker-compose -f docker-compose.local.yml down",
     "backup:db": "tsx scripts/backup-db.ts",
-    "backup:sql": "tsx scripts/backup-db-sql.ts"
+    "backup:sql": "tsx scripts/backup-db-sql.ts",
+    "backup:nightly": "sh scripts/nightly-backup.sh"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

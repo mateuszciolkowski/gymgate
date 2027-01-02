@@ -78,6 +78,15 @@ jobs:
         env:
           TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gymgate_test
 
+      # Makes both backups of a filled database and restores them (ADR 184).
+      - name: Backup restore test
+        if: steps.changes.outputs.backend == 'true'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone postgresql-client
+          bash scripts/backup.test.sh
+        env:
+          TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/gymgate_test
+
       - name: Build
         if: steps.changes.outputs.backend == 'true'
         run: npm run build

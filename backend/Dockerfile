@@ -1,6 +1,7 @@
 FROM node:20-alpine
 
-RUN apk add --no-cache openssl
+# pg_dump and rclone make the nightly backup (ADR 184). pg_dump must not be older than the database server.
+RUN apk add --no-cache openssl postgresql17-client rclone
 
 WORKDIR /app
 
