@@ -82,6 +82,7 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
         ))}
       </View>
       <ClientTip clientId={clientId} exercise={exercise} workouts={workouts} />
+      <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
       <View style={styles.filters}>
         <Text style={[styles.range, { color: c.textSub }]}>{RANGE_NAMES[range.key]}</Text>
         <Button testID="client-chart-filter" variant="secondary" size="sm" icon={<Icon name="sortLines" size={16} strokeWidth={2.2} color={c.text} />} onPress={() => setFiltering(true)}>Filtruj</Button>
@@ -100,7 +101,6 @@ export function ClientExercise({ clientId, exercise, workouts, onBack }: { clien
           {`Liczby mogą być inne niż u tej osoby: ${bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.`}
         </Note>}
       </View>
-      <ExerciseSettingsCard clientId={clientId} exercise={exercise} />
       <SessionHistoryCard rows={workouts} exerciseId={id} gymOf={noGym} order={order} />
     </ScreenContainer>
   );

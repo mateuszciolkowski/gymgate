@@ -73,6 +73,7 @@ export function ClientExercise({ clientId, api, exercise, workouts, onBack }: { 
         ))}
       </div>
       {api.tips && api.saveTip && <ClientTip clientId={clientId} api={{ tips: api.tips, saveTip: api.saveTip }} exercise={exercise} workouts={workouts} />}
+      <ExerciseSettingsCard clientId={clientId} api={api} exercise={exercise} />
       <div className="flex items-center justify-between gap-3 mb-2">
         <span className="text-[14px] font-medium" style={{ color: "var(--gg-text-sub)" }}>{RANGE_NAMES[range.key]}</span>
         <Button
@@ -99,7 +100,6 @@ export function ClientExercise({ clientId, api, exercise, workouts, onBack }: { 
       {!times && <p className="m-0 mt-2 mb-3 text-[12px]" style={{ color: "var(--gg-text-muted)" }}>
         Liczby mogą być inne niż u tej osoby: {bodyweight ? "wykres nie liczy wagi ciała ani szacowanego maksimum" : "wyniki z różnych maszyn są razem"}.
       </p>}
-      <ExerciseSettingsCard clientId={clientId} api={api} exercise={exercise} />
       <SessionHistoryCard workouts={workouts} exerciseId={id} gymOf={noGym} order={order} />
     </div>
   );
