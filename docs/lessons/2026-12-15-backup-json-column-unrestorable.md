@@ -20,7 +20,7 @@ The backup reads rows with raw `SELECT *` and writes each value through `escapeS
 
 ## How to detect next time
 
-When a migration adds a `Json` column, add it to the explicit `json(...)` mapping in `backup-db-sql.ts`. When it adds a table, add the table to the dump before every table that references it: it happened again with `gym_machines` (#304), whose rows `workout_items.gymMachineId` points at. A backup is proven only by a restore: apply the migrations to a throwaway Postgres and load the file with `psql -v ON_ERROR_STOP=1`.
+`backend/scripts/backup.test.sh` runs in CI since ADR 184: it fills every table, restores both backups and compares every row. Json columns are found in the catalogue, not listed by hand, and the script stops at a table it does not know. That last check came after `gym_machine_photos`, `shared_machines` and `workout_shares` had been missing from the file without anyone noticing. A backup is proven only by a restore.
 
 ---
 
@@ -42,4 +42,4 @@ Backup czyta wiersze surowym `SELECT *` i zapisuje każdą wartość przez `esca
 
 ## Jak wykryć następnym razem
 
-Gdy migracja dodaje kolumnę `Json`, dopisz ją do jawnego mapowania `json(...)` w `backup-db-sql.ts`. Gdy dodaje tabelę, dopisz ją do zrzutu przed każdą tabelą, która na nią wskazuje: zdarzyło się to ponownie z `gym_machines` (#304), na którą wskazuje `workout_items.gymMachineId`. Backup jest potwierdzony dopiero przez odtworzenie: zastosuj migracje na jednorazowym Postgresie i wczytaj plik przez `psql -v ON_ERROR_STOP=1`.
+`backend/scripts/backup.test.sh` działa w CI od ADR 184: wypełnia każdą tabelę, odtwarza obie kopie i porównuje każdy wiersz. Kolumny Json skrypt znajduje w katalogu bazy, a nie na ręcznej liście, i zatrzymuje się na nieznanej tabeli. To ostatnie sprawdzenie doszło, gdy w pliku niezauważenie brakowało `gym_machine_photos`, `shared_machines` i `workout_shares`. Backup jest potwierdzony dopiero przez odtworzenie.

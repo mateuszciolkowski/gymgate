@@ -25,6 +25,14 @@ while IFS= read -r seg; do
       files="backend/prisma/schema.prisma" # unknown file list: assume it changes the schema
     fi
     grep -qE "$schema" <<<"$files" && reason="merge of a PR that changes the database schema (or whose files could not be listed)"
+  elif [[ $seg =~ ^gh\ +api\  && $seg =~ PUT && $seg =~ repos/([^/\ ]+/[^/\ ]+/pulls/[0-9]+)/merge ]]; then
+    # The same merge through the REST API, the only way where `gh pr` is refused.
+    pr=${BASH_REMATCH[1]}
+    if [ -n "${BACKUP_GUARD_PR_FILES+x}" ]; then files=$BACKUP_GUARD_PR_FILES
+    elif ! files=$(${BACKUP_GUARD_GH:-gh} api --paginate "repos/$pr/files?per_page=100" -q '.[].filename' 2>/dev/null); then
+      files="backend/prisma/schema.prisma"
+    fi
+    grep -qE "$schema" <<<"$files" && reason="merge of a PR that changes the database schema (or whose files could not be listed)"
   elif [[ $seg =~ ^git\ +push\ .*(:|\ )main([[:space:]]|$) ]]; then
     # A direct push to main (the production backend) that carries schema changes it does not have yet.
     remote=$(awk '{print $3}' <<<"$seg")
