@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { PlanFormScreen } from "./PlanFormScreen";
 import type { PlanDraft } from "../planDraft";
+import { PlanChangedError } from "@/utils/planChanged";
 
 const data = vi.hoisted(() => ({
   createPlan: vi.fn((...args: [Record<string, unknown>]) => Promise.resolve(args.length)),
@@ -279,7 +280,10 @@ describe("PlanFormScreen days of a plan (ADR 065, ADR 070)", () => {
     fireEvent.change(screen.getByLabelText("Nazwa dnia"), { target: { value: "Klatka" } });
     fireEvent.click(screen.getByText("Zapisz zmiany"));
     await waitFor(() => expect(data.updatePlan).toHaveBeenCalledTimes(1));
-    expect(data.updatePlan.mock.calls[0]).toEqual(["s1", expect.objectContaining({ name: "Split - Klatka", programId: "g", programName: "Split", dayName: "Klatka", dayOrder: 0 })]);
+    const [id, sent, base] = data.updatePlan.mock.calls[0]!;
+    expect([id, sent]).toEqual(["s1", expect.objectContaining({ name: "Split - Klatka", programId: "g", programName: "Split", dayName: "Klatka" })]);
+    expect(sent).not.toHaveProperty("dayOrder"); // its place is not edited here, so a new order set elsewhere stays
+    expect(base).toMatchObject({ id: "s1", dayName: "Góra" });
   });
 
   it("a plan renamed just before the form opened keeps its new name in the edited day", async () => {
@@ -314,5 +318,40 @@ describe("PlanFormScreen days of a plan (ADR 065, ADR 070)", () => {
     fireEvent.click(screen.getByText("Zapisz dzień"));
     expect(await screen.findByText("Podaj nazwę dnia")).toBeTruthy();
     expect(data.createPlan).not.toHaveBeenCalled();
+  });
+});
+
+describe("a plan changed while it is edited (ADR 182)", () => {
+  afterEach(cleanup);
+  const item = (id: string, orderInPlan: number) => ({ id: `i-${id}`, exerciseId: id, orderInPlan, exercise: { id, name: id === "bench" ? "Wyciskanie" : "Wyciskanie hantli", muscleGroups: ["CHEST"] } });
+  const opened = { id: "p1", name: "Plan A", creatorUserId: "u", items: [item("bench", 0)], updatedAt: "2027-01-02T10:00:00.000Z" };
+  const now = { ...opened, name: "Plan trenera", items: [item("bench", 0), item("dbpress", 1)], updatedAt: "2027-01-02T11:00:00.000Z" };
+
+  const conflict = async (onSaved = vi.fn()) => {
+    data.updatePlan.mockReset();
+    data.updatePlan.mockRejectedValueOnce(new PlanChangedError(now as never)).mockResolvedValue(undefined);
+    data.plans = [opened] as never;
+    render(<PlanFormScreen editingPlan={opened as never} onBack={noop} onSaved={onSaved} />);
+    fireEvent.change(screen.getByLabelText("Nazwa planu"), { target: { value: "Moja nazwa" } });
+    fireEvent.click(screen.getByText("Zapisz zmiany"));
+    expect(await screen.findByText("Plan się zmienił")).toBeTruthy();
+    expect(onSaved).not.toHaveBeenCalled();
+    return onSaved;
+  };
+
+  it("'Wczytaj nową wersję' shows the plan as it is now and saves nothing", async () => {
+    await conflict();
+    fireEvent.click(screen.getByText("Wczytaj nową wersję"));
+    expect(screen.getByDisplayValue("Plan trenera")).toBeTruthy();
+    expect(screen.getByText("Wyciskanie hantli")).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>("button", { name: "Zapisz zmiany" }).disabled).toBe(true);
+    expect(data.updatePlan).toHaveBeenCalledTimes(1);
+  });
+
+  it("'Zapisz moją' sends the same edit again, now over the new plan", async () => {
+    const onSaved = await conflict();
+    fireEvent.click(screen.getByText("Zapisz moją"));
+    await waitFor(() => expect(onSaved).toHaveBeenCalled());
+    expect(data.updatePlan.mock.calls[1]).toEqual(["p1", expect.objectContaining({ name: "Moja nazwa", exerciseIds: ["bench"] }), now]);
   });
 });

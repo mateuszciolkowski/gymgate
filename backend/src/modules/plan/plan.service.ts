@@ -115,6 +115,9 @@ export class PlanService {
     if (!canModify(plan, userId, isAdmin)) {
       throw new ForbiddenError("Możesz edytować tylko własne plany");
     }
+    if (data.expectedUpdatedAt && data.expectedUpdatedAt.getTime() !== plan.updatedAt.getTime()) {
+      throw new ConflictError("Plan zmienił się w trakcie edycji");
+    }
 
     const nextCreatorUserId =
       data.isGlobal !== undefined

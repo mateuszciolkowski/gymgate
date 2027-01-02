@@ -35,6 +35,8 @@ vi.mock("../utils/auth", () => ({
 const auth = vi.hoisted(() => ({ user: { id: "u1", firstName: "T", lastName: "U", email: "t@e.com" } }));
 vi.mock("./AuthContext", () => ({ useAuth: () => ({ user: auth.user }) }));
 
+import { PlanChangedError } from "../utils/planChanged";
+import type { WorkoutPlan } from "../types";
 import { DataProvider, useData } from "./data";
 import { syncManager } from "../utils/syncManager";
 import { localStore, trackWorkoutRequest } from "../utils/localStore";
@@ -1457,5 +1459,44 @@ describe("DataContext.updateExercise keeps the workout copies current (body maps
       const stored = await localStore.get<{ items: { exercise: { primaryMuscleGroups?: string[] } }[] }>("workouts", "w1");
       expect(stored?.items[0].exercise.primaryMuscleGroups).toEqual(["GLUTES"]);
     });
+  });
+});
+
+describe("DataContext.updatePlan asks when the plan changed meanwhile (ADR 182)", () => {
+  const plan = (over: Partial<WorkoutPlan> = {}) =>
+    ({ id: "p1", name: "Plan A", creatorUserId: "u1", items: [], updatedAt: "2027-01-02T10:00:00.000Z", ...over }) as unknown as WorkoutPlan;
+
+  /** A server holding `current`; it checks the time the edit started from, like the real one. */
+  const withPlan = async (current: WorkoutPlan) => {
+    const puts: Record<string, unknown>[] = [];
+    mockedFetch.mockImplementation(async (url: string, options?: RequestInit) => {
+      if (options?.method === "PUT") {
+        const body = JSON.parse(options.body as string) as Record<string, unknown>;
+        puts.push(body);
+        if (body.expectedUpdatedAt && body.expectedUpdatedAt !== current.updatedAt) return makeRes(409, { error: "Plan zmienił się w trakcie edycji" });
+        return makeRes(200, { data: { ...current, ...body } });
+      }
+      return makeRes(200, { data: url.endsWith("/api/plans/p1") ? current : url.includes("tab=mine") ? [plan()] : [] });
+    });
+    const { result } = await renderData();
+    await waitFor(() => expect(result.current.plans).toHaveLength(1));
+    return { result, puts };
+  };
+
+  it("another content: nothing is saved, and the plan on the device is the new one", async () => {
+    const now = plan({ name: "Plan trenera", updatedAt: "2027-01-02T11:00:00.000Z" });
+    const { result, puts } = await withPlan(now);
+    const error = await act(() => result.current.updatePlan("p1", { name: "Moja" }, plan()).catch((e: unknown) => e));
+    expect(error).toBeInstanceOf(PlanChangedError);
+    expect(puts).toHaveLength(1);
+    expect(result.current.plans[0]!.name).toBe("Plan trenera");
+    await act(() => result.current.updatePlan("p1", { name: "Moja" }, now));
+    expect(result.current.plans[0]!.name).toBe("Moja");
+  });
+
+  it("only its place among the days changed: saved without a question", async () => {
+    const { result, puts } = await withPlan(plan({ dayOrder: 2, updatedAt: "2027-01-02T11:00:00.000Z" }));
+    await act(() => result.current.updatePlan("p1", { name: "Moja" }, plan()));
+    expect(puts.map((b) => b.expectedUpdatedAt)).toEqual(["2027-01-02T10:00:00.000Z", "2027-01-02T11:00:00.000Z"]);
   });
 });

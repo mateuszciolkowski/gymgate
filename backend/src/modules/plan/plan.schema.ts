@@ -141,6 +141,8 @@ export const updatePlanSchema = z.object({
     isGlobal: z.boolean().optional(),
     audience: planAudienceSchema.optional(),
     ...planDayFields,
+    /** `updatedAt` of the plan the edit started from (ADR 182): another one now is a 409. Omitted (older clients), nothing is checked. */
+    expectedUpdatedAt: z.coerce.date().optional(),
   }).superRefine(refinePlanItems),
 });
 

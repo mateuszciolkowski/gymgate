@@ -18,6 +18,8 @@ import {
 } from "../planDraft";
 import { PlanItemsEditor } from "./PlanItemsEditor";
 import { PlanVersionsModal } from "./PlanVersionsModal";
+import { PlanChangedError } from "@/utils/planChanged";
+import { PlanChangedModal } from "./PlanChangedModal";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { ThemedIcon } from "@/components/icons/ThemedIcon";
@@ -78,15 +80,17 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [showNewVersion, setShowNewVersion] = useState(false);
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
-  const [baseline] = useState(() => formValues(blank));
+  const [base, setBase] = useState<WorkoutPlan | null>(() => initial.base ?? editingPlan ?? null);
+  const [changedTo, setChangedTo] = useState<WorkoutPlan | null>(null);
+  const baseline = formValues(base ? draftFromPlan(base) : blank);
   const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, isPublic, isGlobal, audience, items }), () => handleSave());
   const [error, setError] = useState<string | null>(null);
 
   const ownPlans = plans.filter((p) => p.creatorUserId === (isGlobal ? null : (user?.id ?? "")));
   const fullName = dayOf ? dayRowName(dayOf.programName, name) : name;
   const siblings = dayOf ? ownPlans.filter((p) => p.programId === dayOf.programId && p.id !== editingPlan?.id) : [];
-  // A new day goes last in its plan; an edited day keeps its place.
-  const dayOrder = editingPlan?.programId ? (editingPlan.dayOrder ?? 0) : siblings.length > 0 ? Math.max(...siblings.map((p) => p.dayOrder ?? 0)) + 1 : 0;
+  // A new day goes last in its plan; an edited one keeps its place, so its order is not sent.
+  const dayOrder = siblings.length > 0 ? Math.max(...siblings.map((p) => p.dayOrder ?? 0)) + 1 : 0;
 
   const validate = (): string | null =>
     (isDay && !name.trim() ? "Podaj nazwę dnia" : null) ??
@@ -97,7 +101,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       return ex ? (ex.creator?.id ?? ex.creatorUserId) : undefined;
     });
 
-  const handleSave = async (): Promise<boolean> => {
+  const handleSave = async (from = base): Promise<boolean> => {
     const validationError = validate();
     if (validationError) {
       setError(validationError);
@@ -108,7 +112,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
     setError(null);
 
     try {
-      const days = dayOf ? { programId: dayOf.programId, programName: dayOf.programName, dayName: name.trim(), dayOrder } : {};
+      const days = dayOf ? { programId: dayOf.programId, programName: dayOf.programName, dayName: name.trim(), ...(!isEditing && { dayOrder }) } : {};
       const payload = {
         ...days,
         ...planPayload({ isPublic, isGlobal, audience, items }, fullName, isAdmin, (id) => exercises.some((e) => e.id === id)),
@@ -116,7 +120,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
       let saved: { id: string; currentVersion?: number | null };
       if (isEditing && editingPlan) {
-        await updatePlan(editingPlan.id, payload);
+        await updatePlan(editingPlan.id, payload, from ?? undefined);
         saved = editingPlan;
       } else {
         saved = await createPlan(payload);
@@ -138,7 +142,8 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       onSaved();
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Nie udało się zapisać planu");
+      if (err instanceof PlanChangedError) setChangedTo(err.plan);
+      else setError(err instanceof Error ? err.message : "Nie udało się zapisać planu");
       return false;
     } finally {
       setSaving(false);
@@ -244,7 +249,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         items={items}
         onChange={setItems}
         exercises={exercises}
-        onCreateNewExercise={onCreateNewExercise && (() => onCreateNewExercise({ programName, name, isPublic, isGlobal, audience, items }))}
+        onCreateNewExercise={onCreateNewExercise && (() => onCreateNewExercise({ programName, name, isPublic, isGlobal, audience, items, ...(base && { base }) }))}
       />
 
       <div className="pt-2">
@@ -255,7 +260,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       <div className="pb-6">
         <Button
           data-tour="save"
-          onClick={handleSave}
+          onClick={() => void handleSave()}
           loading={saving}
           disabled={!isDirty}
           loadingText="Zapisywanie…"
@@ -269,6 +274,24 @@ export const PlanFormScreen = memo(function PlanFormScreen({
 
       </div>
 
+      <PlanChangedModal
+        name={changedTo && (changedTo.dayName || changedTo.name)}
+        onClose={() => setChangedTo(null)}
+        onLoadNew={() => {
+          const now = draftFromPlan(changedTo);
+          setBase(changedTo);
+          setName(now.name);
+          setIsGlobal(now.isGlobal);
+          setAudience(now.audience);
+          setItems(now.items);
+          setChangedTo(null);
+        }}
+        onSaveMine={() => {
+          setBase(changedTo);
+          setChangedTo(null);
+          void handleSave(changedTo);
+        }}
+      />
       {showNewVersion && editingPlan && (
         <NewVersionConfirm isOpen onConfirm={() => createPlanVersion(editingPlan.id)} onClose={() => setShowNewVersion(false)} />
       )}

@@ -1,3 +1,4 @@
+import { PlanChangedError, samePlan } from "@/utils/planChanged";
 import { PLAN_GONE } from "@/utils/planGone";
 import { useCallback, useMemo } from "react";
 import { localStore } from "@/utils/localStore";
@@ -40,15 +41,38 @@ export function usePlanActions(store: DataStore) {
     [setPlans],
   );
 
+  /**
+   * `base`: the plan as it was when the edit started (ADR 182). When somebody changed its content since, nothing is saved
+   * and PlanChangedError carries the plan as it is now.
+   */
   const updatePlan = useCallback(
-    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }) => {
+    async (id: string, data: { name?: string; shortName?: string | null; exerciseIds?: string[]; isPublic?: boolean; isGlobal?: boolean; audience?: PlanAudience; alternatives?: Record<string, string[]>; supersetGroups?: Record<string, string>; programId?: string | null; programName?: string | null; dayName?: string | null; dayOrder?: number | null; dayOptional?: boolean }, base?: WorkoutPlan) => {
       if (!navigator.onLine) throw new Error(OFFLINE_MESSAGE);
 
-      const response = await authFetch(`${API_BASE}/api/plans/${id}`, {
-        method: "PUT",
-        headers: getAuthHeaders(),
-        body: JSON.stringify(data),
-      });
+      const send = (expectedUpdatedAt?: string) =>
+        authFetch(`${API_BASE}/api/plans/${id}`, {
+          method: "PUT",
+          headers: getAuthHeaders(),
+          body: JSON.stringify({ ...data, ...(expectedUpdatedAt && { expectedUpdatedAt }) }),
+        });
+
+      // A new order of the days or a new version moves the time but not the content: then the copy here is the base.
+      const here = plansRef.current.find((p) => p.id === id);
+      const from = base && here && samePlan(base, here) ? here : base;
+      let response = await send(from?.updatedAt);
+      if (response.status === 409 && from) {
+        const now = await authFetch(`${API_BASE}/api/plans/${id}`).catch(() => null);
+        const plan: WorkoutPlan | undefined = now?.ok ? (await now.json()).data : undefined;
+        // The same time: the 409 is about something else (the name is taken).
+        if (plan && plan.updatedAt !== from.updatedAt) {
+          if (!samePlan(from, plan)) {
+            setPlans((prev) => prev.map((p) => (p.id === id ? plan : p)));
+            await localStore.put("plans", plan);
+            throw new PlanChangedError(plan);
+          }
+          response = await send(plan.updatedAt);
+        }
+      }
 
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -62,7 +86,7 @@ export function usePlanActions(store: DataStore) {
       setPlans((prev) => prev.map((p) => (p.id === id ? updatedPlan : p)));
       await localStore.put("plans", updatedPlan);
     },
-    [setPlans],
+    [plansRef, setPlans],
   );
 
   const deletePlan = useCallback(

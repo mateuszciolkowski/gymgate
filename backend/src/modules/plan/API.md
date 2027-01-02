@@ -123,12 +123,13 @@ Updates a plan. Owner only.
   dayOrder?: number | null
   dayOptional?: boolean
   outsideGoal?: boolean         // ADR 125; written to every day of the plan; workouts already started keep theirs
+  expectedUpdatedAt?: string    // ADR 182: `updatedAt` the edit started from; another one now is a 409. Omitted: not checked
 }
 ```
 
 **Response:** `{ success: true, data: WorkoutPlan }`. A `PUT` never creates a version; it corrects the current one.
 
-**Errors:** `403` (not owner), `404` (not found), `400` (exercise validation / public), `409` (duplicate name).
+**Errors:** `403` (not owner), `404` (not found), `400` (exercise validation / public), `409` (duplicate name, or the plan changed since `expectedUpdatedAt`).
 
 ---
 

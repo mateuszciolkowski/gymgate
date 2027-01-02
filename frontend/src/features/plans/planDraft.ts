@@ -24,6 +24,8 @@ export interface PlanDraft {
   /** "Dla kogo" of the plan (ADR 060); a plan without one reads as UNISEX. */
   audience: PlanAudience;
   items: PlanExerciseItem[];
+  /** The saved plan this edit started from (ADR 182); none for a new one. */
+  base?: WorkoutPlan;
 }
 
 export const EMPTY_PLAN_DRAFT: PlanDraft = {

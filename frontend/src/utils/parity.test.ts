@@ -21,6 +21,7 @@ import { canAddAllFromPlan, nextFromPlan, planChecklist, planSlotOf, remainingFr
 import { MAX_PLAN_EXERCISES, appendExercise, planDraftError } from "@/features/plans/planDraft";
 import { diffVersions } from "@/features/plans/planHistory";
 import { setCountLabel, versionRangeLabel, versionSummaries, workoutCountLabel, workoutPlanVersionOf } from "@/features/plans/planVersion";
+import { samePlan } from "./planChanged";
 import { photoUrlsToCache, resolvePhotoUrl } from "./photoCache";
 import { sortPhotosByStage } from "./photoOrder";
 import { polishServerMessage } from "./serverMessages";
@@ -192,6 +193,10 @@ describe("shared parity fixtures", () => {
     for (const c of f.appendExercise) expect([c.name, appendExercise(c.draft, c.exercise).items.map((i) => i.exerciseId)]).toEqual([c.name, c.expectedIds]);
     for (const c of f.planDraftError) expect([c.name, planDraftError(c.draft, (id) => f.creators[id])]).toEqual([c.name, c.expected]);
     expect(MAX_PLAN_EXERCISES).toBe(50);
+  });
+
+  it("planChanged", () => {
+    for (const c of fixture("planChanged").cases) expect([c.name, samePlan(c.a, c.b)]).toEqual([c.name, c.expected]);
   });
 
   it("planHistory", () => {
