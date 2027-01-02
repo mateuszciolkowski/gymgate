@@ -19,7 +19,6 @@ export interface PlanDraft {
   /** Plan with days (ADR 065): the plan this one is a day of, "" = a one-day plan; then `name` is the day's name. */
   programName?: string;
   name: string;
-  shortName: string;
   isPublic: boolean;
   isGlobal: boolean;
   /** "Dla kogo" of the plan (ADR 060); a plan without one reads as UNISEX. */
@@ -30,7 +29,6 @@ export interface PlanDraft {
 export const EMPTY_PLAN_DRAFT: PlanDraft = {
   programName: "",
   name: "",
-  shortName: "",
   isPublic: false,
   isGlobal: false,
   audience: "UNISEX",
@@ -43,7 +41,6 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
   return {
     programName: isDay ? (plan.programName ?? "") : "",
     name: isDay ? plan.dayName! : plan.name,
-    shortName: plan.shortName ?? "",
     // No "public" switch any more (#403): saving an own plan makes it private; a global plan is public by isGlobal.
     isPublic: false,
     isGlobal: plan.creatorUserId === null,
@@ -91,7 +88,6 @@ export function supersetGroupsPayload(items: PlanExerciseItem[]): Record<string,
 export function planPayload(draft: Omit<PlanDraft, "name" | "programName">, name: string, isAdmin: boolean, isKnown: (exerciseId: string) => boolean) {
   return {
     name: name.trim(),
-    shortName: draft.shortName.trim() || null,
     exerciseIds: draft.items.map((i) => i.exerciseId),
     alternatives: alternativesPayload(draft.items, isKnown),
     supersetGroups: supersetGroupsPayload(draft.items),
@@ -102,11 +98,10 @@ export function planPayload(draft: Omit<PlanDraft, "name" | "programName">, name
 }
 
 /** What the form edits, for the unsaved-changes check: order and alternatives of the exercises count. */
-export function formValues(d: Pick<PlanDraft, "programName" | "name" | "shortName" | "isPublic" | "isGlobal" | "audience" | "items">) {
+export function formValues(d: Pick<PlanDraft, "programName" | "name" | "isPublic" | "isGlobal" | "audience" | "items">) {
   return {
     programName: d.programName?.trim() ?? "",
     name: d.name,
-    shortName: d.shortName,
     isPublic: d.isPublic,
     isGlobal: d.isGlobal,
     audience: d.audience,
@@ -143,18 +138,36 @@ export function unlinkPlanItem(items: PlanExerciseItem[], index: number): PlanEx
   return items.map((i, n) => ({ ...i, supersetGroup: groups[n] ?? null }));
 }
 
-/** Appends an exercise; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */
+/** A row held by its handle and dropped over another one. */
+export function dropPlanItem(items: PlanExerciseItem[], held: string, over: string): PlanExerciseItem[] {
+  const [from, to] = [held, over].map((id) => items.findIndex((i) => i.exerciseId === id)) as [number, number];
+  return from < 0 || to < 0 || from === to ? items : movePlanItem(items, from, to);
+}
+
+/** Where an exercise dropped on the upper or lower half of a row goes: never between two of a pair (D-232). */
+export function dropIndex(items: PlanExerciseItem[], over: string, after: boolean): number {
+  const at = items.findIndex((i) => i.exerciseId === over);
+  if (at < 0) return items.length;
+  const group = items[at]!.supersetGroup;
+  if (!group) return at + (after ? 1 : 0);
+  const pair = items.flatMap((i, n) => (i.supersetGroup === group ? [n] : []));
+  return after ? pair.at(-1)! + 1 : pair[0]!;
+}
+
+/** Appends an exercise, or puts it at `at`; ignores duplicates (backend has a unique [planId, exerciseId]) and the 50-item cap. */
 export function appendExercise(
   draft: PlanDraft,
   exercise: Pick<Exercise, "id" | "name" | "muscleGroups">,
+  at = draft.items.length,
 ): PlanDraft {
   if (draft.items.length >= MAX_PLAN_EXERCISES) return draft;
   if (draft.items.some((i) => i.exerciseId === exercise.id)) return draft;
   return {
     ...draft,
     items: [
-      ...draft.items,
+      ...draft.items.slice(0, at),
       { exerciseId: exercise.id, name: exercise.name, muscleGroups: exercise.muscleGroups },
+      ...draft.items.slice(at),
     ],
   };
 }

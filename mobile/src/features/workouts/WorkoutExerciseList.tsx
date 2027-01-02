@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import type { PreviousSetData } from "@/domain/previousSets";
+import type { CoachTips } from "@/domain/coachTip";
 import type { ExerciseHistory } from "@/domain/progression";
 import type { ExerciseStatsResult } from "@/domain/stats";
 import { isPlanSuperset, supersetDisplayOrder, supersetLabels, supersetRole } from "@/domain/superset";
@@ -37,6 +38,8 @@ interface Props {
   latestSetsByExerciseId: Map<string, string>;
   previousSetsByExerciseId: Map<string, PreviousSetData[]>;
   historyByExerciseId: Map<string, ExerciseHistory> | null;
+  /** What the coach asks for, per exercise (ADR 177); only in a workout in progress. */
+  coachTips?: CoachTips;
   /** Given only while the workout is in progress: marks the set that is a record (#613). */
   recordOf?: ItemCardProps["recordOf"];
   /** Timed sets of the last workout and the records (#591). */
@@ -87,6 +90,7 @@ export function WorkoutExerciseList({
   latestSetsByExerciseId,
   previousSetsByExerciseId,
   historyByExerciseId,
+  coachTips,
   recordOf,
   previousTimesByExerciseId,
   timesByExerciseId,
@@ -178,6 +182,7 @@ export function WorkoutExerciseList({
                     bestTime={timesByExerciseId?.get(item.exerciseId)?.best}
                     onSetTimed={onSetTimed}
                     history={historyByExerciseId?.get(item.exerciseId)}
+                    coachTip={coachTips?.[item.exerciseId]}
                     recordOf={recordOf}
                     bodyKg={bodyKg}
                     gymId={gymId}

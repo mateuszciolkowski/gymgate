@@ -80,6 +80,7 @@ export const mergeExercises = (adminId: string, fromId: string, intoId: string) 
     await repo.moveNotes(fromId, intoId);
     await repo.moveTimed(fromId, intoId);
     await repo.moveHints(fromId, intoId);
+    await repo.moveTips(fromId, intoId);
     await repo.movePhotos(fromId, intoId);
     await movePlans(fromId, into);
     await repo.remember(fromId, intoId);

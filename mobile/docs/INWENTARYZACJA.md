@@ -42,7 +42,7 @@ Jeden ekran obsługuje trening aktywny (`DRAFT`) i zakończony (`COMPLETED`); r�
 | Brak ćwiczeń | „Brak ćwiczeń w tej sesji”, a dla aktywnego dodatkowo „Kliknij przycisk „Dodaj ćwiczenie” powyżej” |
 | Aktywny | Karta czasu, przyciski akcji, lista ćwiczeń z edycją |
 | Zakończony | Karta podsumowania, lista ćwiczeń tylko do odczytu |
-| Zakończony w trybie edycji | Jak zakończony, plus „Dodaj ćwiczenie” i edycja serii, ćwiczeń i notatek |
+| Zakończony w trybie edycji | Jak zakończony, plus wiersze „Nazwa”, „Data”, „Czas treningu”, „Siłownia”, „Notatki” do zmiany, „Dodaj ćwiczenie” i edycja serii, ćwiczeń i ich notatek |
 
 ### 1.3 Górny pasek
 
@@ -50,7 +50,7 @@ Jeden ekran obsługuje trening aktywny (`DRAFT`) i zakończony (`COMPLETED`); r�
 - Tytuł: `workoutName` albo „Trening”. Pod nim data `fmtDate(workoutDate)`: `pl-PL`, dzień, pełna nazwa miesiąca, rok, godzina i minuty (np. „15 listopada 2026 00:03”).
 - Przyciski po prawej:
   - tylko zakończony: „Edytuj szczegóły treningu” (ikona kalendarza) otwiera modal szczegółów;
-  - przycisk edycji: dla aktywnego otwiera modal szczegółów (tytuł „Edytuj szczegóły treningu”); dla zakończonego przełącza tryb edycji (tytuły „Edytuj ćwiczenia” / „Zakończ edycję ćwiczeń”, w trybie edycji ikona ptaszka i tło `--gg-a1`);
+  - przycisk edycji: dla aktywnego otwiera modal szczegółów (tytuł „Edytuj szczegóły treningu”); dla zakończonego przełącza tryb edycji (tytuły „Edytuj trening” / „Zakończ edycję”, w trybie edycji ikona ptaszka i tło `--gg-a1`);
   - „Usuń trening”.
 
 ### 1.4 Trening aktywny: nagłówek

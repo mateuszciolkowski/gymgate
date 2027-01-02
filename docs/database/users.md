@@ -23,6 +23,7 @@ Purpose: One row is one account. Created by registration in the `auth` module; c
 - `timedExercises` — how the user measures an exercise, `{ [exerciseId]: boolean }`, true = time, false = repetitions (ADR 128); a client changes one exercise at a time and the server merges it; an exercise not in it has its default (`exercises.timed`); NULL when never changed.
 - `hintSettings` — settings of the weight hints, only what the user changed (ADR 149): plain settings plus `ranges`, `sets` and `muted` by exercise id; a client sends a change and the server merges it; NULL when never changed.
 - `trainingSettings` — training settings that were set (ADR 173): `reserve`, `warmUp`, `plates`, `restEnabled`, `restSeconds`, `weightTracking`, `weightStep`, `statsUnit`; a missing key has its default; a client sends a change and the server merges it; NULL when never set.
+- `coachTips` — what a coach asks for at the next workout with an exercise (ADR 177): `{ [exerciseId]: { weight, reps, note, at } }`, `weight` in kg, any of the three may be null, `at` = when it was sent. Written only by the coach's request; the end of the cooperation sets NULL. A used one stays until the next message: clients tell from the workouts that it was used. NULL when none.
 - `deletionRequestedAt` — since when the account is blocked and waits to be deleted from the admin panel (ADR 110); NULL = a normal account. A blocked person cannot sign in; restoring sets NULL. Nothing deletes the account by itself.
 
 ## Invariants
@@ -62,6 +63,7 @@ Cel: Jeden wiersz to jedno konto. Tworzy je rejestracja w module `auth`; zmienia
 - `timedExercises` — czym użytkownik mierzy ćwiczenie, `{ [exerciseId]: boolean }`, true = czas, false = powtórzenia (ADR 128); klient zmienia jedno ćwiczenie naraz, a serwer je scala; ćwiczenie spoza listy ma swój domyślny pomiar (`exercises.timed`); NULL, gdy nigdy nie zmieniono.
 - `hintSettings` — ustawienia podpowiedzi ciężaru, tylko to, co użytkownik zmienił (ADR 149): zwykłe ustawienia oraz `ranges`, `sets` i `muted` po id ćwiczenia; klient wysyła zmianę, a serwer ją scala; NULL, gdy nigdy nie zmieniono.
 - `trainingSettings` — ustawienia treningu, które ktoś ustawił (ADR 173): `reserve`, `warmUp`, `plates`, `restEnabled`, `restSeconds`, `weightTracking`, `weightStep`, `statsUnit`; brak klucza to wartość domyślna; klient wysyła zmianę, a serwer ją scala; NULL, gdy nigdy nie ustawiono.
+- `coachTips` — o co trener prosi na następnym treningu z ćwiczeniem (ADR 177): `{ [exerciseId]: { weight, reps, note, at } }`, `weight` w kg, każde z trzech może być null, `at` = kiedy wysłano. Zapisuje to tylko żądanie trenera; koniec współpracy ustawia NULL. Wykorzystana zostaje do następnej wiadomości: klienty poznają po treningach, że była użyta. NULL, gdy nie ma.
 - `deletionRequestedAt` — od kiedy konto jest zablokowane i czeka na usunięcie z panelu admina (ADR 110); NULL = zwykłe konto. Zablokowana osoba się nie zaloguje; przywrócenie ustawia NULL. Nic nie usuwa konta samo.
 
 ## Niezmienniki

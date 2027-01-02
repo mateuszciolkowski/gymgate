@@ -155,6 +155,32 @@ describe("Plany podopiecznego", () => {
 });
 
 describe("Edycja planu podopiecznego", () => {
+  it("sets and repetitions on a row are the trainee's own settings, saved at once without sending the plan (D-231)", async () => {
+    const settings = { hintSettings: { enabled: true, sets: { s: 4 } }, trainingSettings: null, weeklyGoals: null, timedExercises: null };
+    const answer = api.getMockImplementation()!;
+    api.mockImplementation(async (url: string, method: string, body?: unknown) => {
+      if (!url.endsWith("/settings")) return answer(url, method, body);
+      calls.push([method, "/settings", body]);
+      return settings;
+    });
+    // The range follows what the trainee usually does, as in their workout.
+    workouts = async () => ({ workouts: Array.from({ length: 6 }, (_, n) => ({
+      id: `w${n}`, status: "COMPLETED", workoutName: "A", workoutDate: `2026-12-${10 + n}T10:00:00.000Z`, createdAt: `2026-12-${10 + n}T10:00:00.000Z`, durationSeconds: 60,
+      items: [{ id: `i${n}`, exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"] }, sets: [{ id: `x${n}`, setNumber: 1, weight: "40", repetitions: 18 }] }],
+    })) });
+    await editFbw();
+    fireEvent.click(screen.getAllByRole("button", { name: "Edytuj" })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: /^Serie i powtórzenia: 4 × 15-20/, hidden: false }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByText("Co zapisuje w serii")).toBeTruthy();
+    fireEvent.click(dialog.getByRole("button", { name: "Więcej serii" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Zapisz" }));
+    expect(screen.getByRole("button", { name: /^Serie i powtórzenia: 5 × / })).toBeTruthy(); // before the answer
+    await waitFor(() => expect(calls).toContainEqual(["PATCH", "/settings", { hintSettings: { sets: { s: 5 } } }]));
+    expect(published()).toEqual([]);
+    expect(hasUnsavedForm()).toBe(false);
+  });
+
   it("nothing changed: nothing to send", async () => {
     await editFbw();
     expect(sendButton().disabled).toBe(true);
@@ -459,6 +485,19 @@ describe("Postępy podopiecznego", () => {
     expect(screen.getByText("Szac. 1RM")).toBeTruthy();
     expect(screen.getAllByTestId("session-row")).toHaveLength(2);
     expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeTruthy();
+    // The choices of the chart wait behind one button.
+    expect(screen.queryByRole("button", { name: "1RM" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
+    fireEvent.click(screen.getByRole("button", { name: "1RM" }));
+    fireEvent.click(screen.getByRole("button", { name: "3 miesiące" }));
+    const first = () => screen.getAllByTestId("session-row")[0]!.textContent;
+    const newest = first();
+    fireEvent.click(screen.getByRole("button", { name: "Najstarsze" }));
+    expect(first()).not.toBe(newest);
+    fireEvent.click(screen.getByRole("button", { name: "Gotowe" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByText("Szac. 1RM w czasie")).toBeTruthy();
+    expect(screen.getByText("3 miesiące")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
     expect(await screen.findByTestId("client-weeks")).toBeTruthy();
   });
@@ -533,6 +572,7 @@ describe("Postępy podopiecznego", () => {
     expect(screen.queryByText(/1RM|wagi ciała/)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Wróć" }));
     fireEvent.click(screen.getByRole("button", { name: /Podciąganie/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Filtruj" }));
     fireEvent.click(await screen.findByRole("button", { name: "Dołożony ciężar" }));
     expect(screen.getByText("Dołożony ciężar w czasie")).toBeTruthy();
   });

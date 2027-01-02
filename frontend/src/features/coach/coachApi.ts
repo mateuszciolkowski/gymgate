@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import { API_BASE } from "@/config/api";
 import type { Exercise, Workout, WorkoutPlan } from "@/types";
 import { apiRequest } from "@/utils/account";
+import type { CoachTip, CoachTips } from "@/utils/coachTip";
 import { IS_COACH_KEY } from "@/utils/auth";
 import type { PersonSettings, SettingsChange, SettingsNotice } from "@/utils/personSettings";
 
@@ -120,7 +121,12 @@ export const coachApi = {
   deletePlan: (clientId: string, planKey: string) => apiRequest(`${URL}/clients/${clientId}/plans/${planKey}`, "DELETE"),
   settings: (clientId: string) => apiRequest<PersonSettings>(`${URL}/clients/${clientId}/settings`, "GET"),
   saveSettings: (clientId: string, change: SettingsChange) => apiRequest<PersonSettings>(`${URL}/clients/${clientId}/settings`, "PATCH", change),
+  tips: (clientId: string) => apiRequest<CoachTips>(`${URL}/clients/${clientId}/tips`, "GET"),
+  /** An empty message takes the waiting one back. */
+  saveTip: (clientId: string, exerciseId: string, tip: Omit<CoachTip, "at">) => apiRequest<CoachTips>(`${URL}/clients/${clientId}/tips/${exerciseId}`, "PUT", tip),
 };
 
 /** Where a person's plans, workouts and settings come from and go to: a coach's addresses, or the admin's (ADR 108). */
-export type PersonApi = Pick<typeof coachApi, "clientPlans" | "clientWorkouts" | "publish" | "setActivePlan" | "deletePlan" | "settings" | "saveSettings">;
+export type PersonApi = Pick<typeof coachApi, "clientPlans" | "clientWorkouts" | "publish" | "setActivePlan" | "deletePlan" | "settings" | "saveSettings"> &
+  /** A coach only. */
+  Partial<Pick<typeof coachApi, "tips" | "saveTip">>;

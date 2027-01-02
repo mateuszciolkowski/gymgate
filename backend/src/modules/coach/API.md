@@ -19,6 +19,8 @@ Coach and trainee (ADR 074). Base path `/api/coach`, every endpoint needs `Autho
 | `DELETE /clients/:clientId/plans/:planKey` | coach | 204. 409: the active plan |
 | `GET /clients/:clientId/settings` | coach | `{ hintSettings, trainingSettings, weeklyGoals, timedExercises, gym?, bodyWeights? }`; the first four null when never set, the last two only with the consent |
 | `PATCH /clients/:clientId/settings` | coach | the settings after the change, as in GET |
+| `GET /clients/:clientId/tips` | coach | `{ [exerciseId]: { weight, reps, note, at } }`, `{}` without any (see Message at an exercise) |
+| `PUT /clients/:clientId/tips/:exerciseId` `{ weight, reps, note }` | coach | all of them after the change, as in GET |
 
 An unknown, used and expired code all answer 404 `Kod jest nieprawidłowy lub wygasł`; the own code 400. Preview and accept
 together: 20 tries per 15 minutes per user. Every `/clients/:clientId` endpoint answers 403 without an active link.
@@ -58,6 +60,14 @@ as in `PATCH /api/auth/me`; only what was sent changes (ADR 174). Without the co
 `changes` = `[{ key, exerciseId?, exerciseName?, date?, before, after }]`. `key` is the name of the setting, `weeklyGoal`, `defaultGym`, `bodyWeight` with its `date`, or for one
 exercise `ranges`, `sets`, `muted`, `timed`. The trainee has at most one unread message per coach: a later change replaces it
 with a new one (a new id) that joins both, and a setting put back leaves it.
+
+## Message at an exercise
+
+What the coach asks for at the trainee's next workout with the exercise (ADR 177). `weight` (kg, above 0), `reps` (1 to 1000) and `note` (own
+words, up to 500 characters) are all required and each may be null. A new message takes the place of the last one; all null, or an empty note alone,
+takes it back. 400: a wrong value, or `Ta osoba nie ma takiego ćwiczenia`. The trainee gets it in the profile (`coachTips` in `GET /api/auth/me` and sync
+pull). The server does not mark it as used: it is, once a completed workout with `createdAt` after `at` has a working set of the exercise.
+The end of the cooperation removes all of them.
 
 ## Sync
 

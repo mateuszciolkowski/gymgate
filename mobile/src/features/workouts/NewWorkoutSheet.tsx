@@ -6,7 +6,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createWorkout, getDefaultGym, getProfile, listPlans, listWorkouts } from "@/db/repositories";
 import type { Db } from "@/db/types";
-import { activeGroup } from "@/domain/planDays";
+import { activeGroup, dayTitle } from "@/domain/planDays";
 import { otherWorkouts } from "@/domain/planShelf";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/features/gyms/GymPicker";
@@ -15,7 +15,7 @@ import { fonts, pwaBarlow, toBoxShadow, useTheme } from "@/theme";
 import { Button, confirmDiscard, Icon, Invite, showToast, TextField } from "@/ui";
 import type { WorkoutPlan } from "@/domain/types";
 import { HIT_SLOP } from "@/ui/touch";
-import { nextWorkoutName, planLabel, startPlans, workoutDateIso } from "./newWorkout";
+import { nextWorkoutName, startPlans, workoutDateIso } from "./newWorkout";
 import { usePlansForNewWorkout } from "./queries";
 import { copyBuiltInPlan, startFromPlan } from "./startFromPlan";
 import { OtherWorkouts, StartRow } from "./OtherWorkouts";
@@ -141,7 +141,7 @@ export function NewWorkoutSheet() {
             ) : (
               <View style={styles.rows}>
                 {favorites.map((p) => (
-                  <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                  <StartRow key={p.id} testID={`plan-option-${p.id}`} label={dayTitle(p)} subLabel={dayTitle(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
                 ))}
                 {/* Above the other plans, so they fold back from the same place (#287). */}
                 {others.length > 0 ? (
@@ -151,7 +151,7 @@ export function NewWorkoutSheet() {
                 ) : null}
                 {showOthers
                   ? others.map((p) => (
-                      <StartRow key={p.id} testID={`plan-option-${p.id}`} label={planLabel(p)} subLabel={planLabel(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
+                      <StartRow key={p.id} testID={`plan-option-${p.id}`} label={dayTitle(p)} subLabel={dayTitle(p) === p.name ? undefined : p.name} favorite={p.isFavorite} detail={`${p.items.length} ćw.`} disabled={busy} onPress={() => start(p)} />
                     ))
                   : null}
                 <StartRow testID="workout-submit" label="Trenuj bez planu" subLabel="Ćwiczenia dodasz w trakcie" disabled={busy} onPress={() => start()} />

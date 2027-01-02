@@ -93,6 +93,18 @@ components:
           additionalProperties: { type: boolean }
         hintSettings: { allOf: [{ $ref: "#/components/schemas/HintSettings" }], nullable: true }
         trainingSettings: { allOf: [{ $ref: "#/components/schemas/TrainingSettings" }], nullable: true }
+        coachTips: { allOf: [{ $ref: "#/components/schemas/CoachTips" }], nullable: true }
+
+    CoachTips:
+      type: object
+      description: "O co trener prosi na następnym treningu z ćwiczeniem (ADR 177): id ćwiczenia -> wiadomość"
+      additionalProperties:
+        type: object
+        properties:
+          weight: { type: number, nullable: true, description: Kilogramy }
+          reps: { type: integer, nullable: true }
+          note: { type: string, nullable: true, description: Własne słowa trenera }
+          at: { type: string, format: date-time, description: Kiedy wysłano }
 
     TrainingSettings:
       type: object
@@ -506,7 +518,7 @@ components:
         pendingNotes: { type: array, items: { type: object }, description: "Identyfikatorem notatki jest `exerciseId`" }
         gyms: { type: array, items: { $ref: "#/components/schemas/Gym" } }
         gymMachines: { type: array, items: { type: object }, description: "Własne maszyny: id, gymId, name, ordinary, station, exerciseIds, thumb, createdAt, updatedAt (#304, ADR 165)" }
-        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, trainingSettings, activePlanKey" }
+        profile: { type: object, nullable: true, description: "id, email, firstName, lastName, phone, isAdmin, activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, timedExercises, hintSettings, trainingSettings, coachTips, activePlanKey" }
 
     SyncPullResponse:
       type: object
@@ -2660,6 +2672,55 @@ paths:
                   success: { type: boolean }
                   data: { $ref: "#/components/schemas/PersonSettings" }
         "400": { description: "Pusta albo błędna zmiana, albo ćwiczenie, którego ta osoba nie ma" }
+        "403": { description: "To nie jest Twój podopieczny" }
+
+  /api/coach/clients/{clientId}/tips:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+    get:
+      tags: [Coach]
+      summary: Wiadomości trenera do ćwiczeń podopiecznego, także już wykorzystane
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/CoachTips" }
+        "403": { description: "To nie jest Twój podopieczny" }
+
+  /api/coach/clients/{clientId}/tips/{exerciseId}:
+    parameters:
+      - { in: path, name: clientId, required: true, schema: { type: string, format: uuid } }
+      - { in: path, name: exerciseId, required: true, schema: { type: string, format: uuid } }
+    put:
+      tags: [Coach]
+      summary: Sugestia i uwaga na następny trening z tym ćwiczeniem; same null cofają wiadomość
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [weight, reps, note]
+              properties:
+                weight: { type: number, nullable: true, exclusiveMinimum: true, minimum: 0, maximum: 9999.99, description: Kilogramy }
+                reps: { type: integer, nullable: true, minimum: 1, maximum: 1000 }
+                note: { type: string, nullable: true, maxLength: 500 }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: "#/components/schemas/CoachTips" }
+        "400": { description: "Błędna wartość albo ćwiczenie, którego ta osoba nie ma" }
         "403": { description: "To nie jest Twój podopieczny" }
 
   /api/admin/users:

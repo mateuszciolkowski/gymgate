@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
+import { createPortal } from "react-dom";
+import { DndContext, DragOverlay, closestCenter, KeyboardSensor, PointerSensor, useDroppable, useSensor, useSensors, type DragEndEvent, type DragMoveEvent } from "@dnd-kit/core";
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { useData } from "@/contexts/data";
 import { useAuth } from "@/contexts/AuthContext";
@@ -19,14 +20,16 @@ import { AUDIENCE_FILTERS, planTabs } from "@/utils/planTabs";
 import { fmtDuration } from "@/utils/formatDuration";
 import { daySeconds, userPace } from "@/utils/planTime";
 import { lateCompound, plannedSets, planVolume } from "@/utils/planVolume";
-import { exerciseRepRange, exerciseTargetSets, suggestsFor } from "@/utils/progression";
+import { exerciseRepRange, exerciseTargetSets, suggestsFor, usualRepsById } from "@/utils/progression";
 import { loadProgressionSettings, saveExerciseRange, saveExerciseSets, saveExerciseSuggests } from "@/utils/progressionStore";
 import { showRetryToast, showToast } from "@/utils/toast";
 import { useStatsUnit } from "@/utils/weightUnitStore";
-import { EMPTY_PLAN_DRAFT, MAX_PLAN_EXERCISES, appendExercise, draftFromPlan, formValues, planDraftError, planPayload, type PlanDraft } from "../planDraft";
+import { EMPTY_PLAN_DRAFT, MAX_PLAN_EXERCISES, appendExercise, draftFromPlan, dropIndex, dropPlanItem, formValues, planDraftError, planPayload, type PlanDraft } from "../planDraft";
+import { PLAN_DROP_ID, draggedFromLibrary, planCollisions } from "../libraryDrag";
 import { NewVersionConfirm } from "./NewVersionConfirm";
 import { SortableDay } from "./PlanEditScreen";
 import { PlanItemsEditor } from "./PlanItemsEditor";
+import { SetsButton } from "./SetsButton";
 import { PlanVersionsModal } from "./PlanVersionsModal";
 import { PlanVolumePanel } from "./PlanVolumePanel";
 import { DayHistoryModal, ProgramVersionsModal } from "./ProgramVersionsModal";
@@ -54,6 +57,14 @@ interface Day {
 const setsText = (n: number) => `${n} ${n === 1 ? "seria" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? "serie" : "serii"}`;
 const load = (sets: number, seconds: number) => (sets === 0 ? "bez ćwiczeń" : `${setsText(sets)} · ok. ${fmtDuration(seconds)}`);
 const newDay = (name: string): { key: string; draft: PlanDraft } => ({ key: `new-${crypto.randomUUID()}`, draft: { ...EMPTY_PLAN_DRAFT, name } });
+
+/** The part of the screen that takes an exercise from the library. */
+function DropArea({ children }: { children: ReactNode }) {
+  const { setNodeRef } = useDroppable({ id: PLAN_DROP_ID });
+  return <div ref={setNodeRef} data-testid="workspace-items">{children}</div>;
+}
+/** The library stays where it is while an exercise is held near its edge. */
+const SCROLL_WHILE_HELD = { canScroll: (el: Element) => el.getAttribute("data-testid") !== "plan-library" };
 
 /**
  * The computer planner (ADR 095): the days and what they add up to, the exercises of one day, and the library beside them.
@@ -99,6 +110,8 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [orderShown, setOrderShown] = useState<string[] | null>(null);
+  /** An exercise held over the screen, and where in the day it would go (null = outside the plan). */
+  const [held, setHeld] = useState<{ id: string; at: number | null } | null>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   useBackLayer(creating, () => setCreating(false), "inner");
 
@@ -122,6 +135,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
 
   const byId = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const statsById = useMemo(() => new Map(stats.map((s) => [s.exerciseId, s])), [stats]);
+  const usual = useMemo(() => usualRepsById(workouts), [workouts]);
   const times = useMemo(() => timedStats(workouts), [workouts]);
   const pace = useMemo(() => userPace(workouts, byId), [workouts, byId]);
   const exercisesOf = (d: PlanDraft) => d.items.map((i) => byId.get(i.exerciseId) ?? { id: i.exerciseId, muscleGroups: i.muscleGroups, name: i.name });
@@ -229,7 +243,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
     const base = draft ? draft.name.trim().slice(0, 36) : "Dzień";
     while (names.has(`${base} ${n}`)) n++;
     const day = freshDay(`${base} ${n}`);
-    if (draft) day.draft = { ...draft, name: day.draft.name, shortName: "" };
+    if (draft) day.draft = { ...draft, name: day.draft.name };
     setAdded((all) => [...all, day]);
     setPicked(day.key);
   };
@@ -301,6 +315,21 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
   const rangeExercise = rangeFor ? byId.get(rangeFor) : undefined;
   const nameOf = (e: { id: string }) => byId.get(e.id)?.name ?? "";
 
+  const onHeld = ({ active, over, collisions }: DragMoveEvent) => {
+    const id = draggedFromLibrary(active);
+    if (!id) return;
+    const at = over ? dropIndex(current.draft.items, String(over.id), !!collisions?.[0]?.data?.after) : null;
+    setHeld((now) => (now?.id === id && now.at === at ? now : { id, at }));
+  };
+  const onDropped = ({ active, over }: DragEndEvent) => {
+    const ex = byId.get(draggedFromLibrary(active) ?? "");
+    const at = held?.at ?? null;
+    setHeld(null);
+    if (ex) {
+      if (at !== null) change(current.key, (d) => appendExercise(d, ex, at));
+    } else if (over && active.id !== over.id) change(current.key, (d) => ({ ...d, items: dropPlanItem(d.items, String(active.id), String(over.id)) }));
+  };
+
   const dayRow = (d: Day, handle: ReactNode) => {
     const on = d.key === current.key;
     const sets = setsOf(d.draft);
@@ -350,6 +379,7 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
       )}
       </div>
 
+      <DndContext sensors={sensors} collisionDetection={planCollisions} autoScroll={SCROLL_WHILE_HELD} onDragStart={(e) => onHeld({ ...e, over: null, collisions: null, delta: { x: 0, y: 0 } })} onDragMove={onHeld} onDragEnd={onDropped} onDragCancel={() => setHeld(null)}>
       <div className="flex flex-col gap-5 wide:grid wide:items-start wide:grid-cols-[minmax(0,1fr)_320px] min-[1200px]:!grid-cols-[272px_minmax(0,1fr)_304px] min-[1700px]:!grid-cols-[300px_minmax(0,1fr)_400px]">
         {/* Under 1200 px the sets per part move below the exercises. */}
         <div className="contents min-[1200px]:flex min-[1200px]:flex-col min-[1200px]:gap-4 min-w-0">
@@ -382,44 +412,32 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
         </div>
 
         <div className="order-2 min-w-0 wide:col-start-1 min-[1200px]:!col-start-2 min-[1200px]:row-start-1">
-          <div className="grid grid-cols-[2fr_1fr] gap-3">
-            <FormField label={programId ? "Nazwa dnia" : "Nazwa planu"}>
-              <TextField value={current.draft.name} maxLength={programId ? 40 : 100} onChange={(e) => change(current.key, (d) => ({ ...d, name: e.target.value }))} />
-            </FormField>
-            <FormField label="Skrót" optional>
-              <TextField value={current.draft.shortName} maxLength={50} placeholder="np. Push" title="Tak nazwiemy trening z tego planu" onChange={(e) => change(current.key, (d) => ({ ...d, shortName: e.target.value }))} />
-            </FormField>
-          </div>
-          <div data-testid="workspace-items">
+          <FormField label={programId ? "Nazwa dnia" : "Nazwa planu"}>
+            <TextField value={current.draft.name} maxLength={programId ? 40 : 100} onChange={(e) => change(current.key, (d) => ({ ...d, name: e.target.value }))} />
+          </FormField>
+          <DropArea>
             <PlanItemsEditor
               key={current.key}
               items={current.draft.items}
               onChange={(update) => change(current.key, (d) => ({ ...d, items: update(d.items) }))}
               exercises={exercises}
               onCreateNewExercise={() => setCreating(true)}
-              libraryHint="Kliknij ćwiczenie po prawej, żeby je dodać"
+              libraryHint="Kliknij ćwiczenie po prawej albo przeciągnij je tutaj"
+              drop={{ at: held?.at ?? null }}
               rowExtra={(id) => {
                 const ex = byId.get(id);
                 if (!ex) return {};
-                const range = exerciseRepRange(ex, settings);
+                const range = exerciseRepRange(ex, settings, usual.get(id));
                 const text = `${exerciseTargetSets(id, settings).sets} × ${ex.timed ? "czas" : `${range.repMin}-${range.repMax}`}`;
                 return {
                   note: lastResult(id),
                   action: (
-                    <button
-                      type="button"
-                      aria-label={`Serie i ${ex.timed ? "czas" : "powtórzenia"}: ${text}, zmień`}
-                      onClick={() => setRangeFor(id)}
-                      className="hit-44 shrink-0 min-w-[84px] text-center px-2 py-1.5 rounded-lg text-[14px] font-bold num-tabular whitespace-nowrap cursor-pointer"
-                      style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border-med)", color: "var(--gg-text)" }}
-                    >
-                      {text}
-                    </button>
+                    <SetsButton text={text} timed={ex.timed} onClick={() => setRangeFor(id)} />
                   ),
                 };
               }}
             />
-          </div>
+          </DropArea>
           {current.draft.items.length > 0 && (
             <p className="m-0 mt-3 text-[13px] num-tabular" style={{ color: "var(--gg-text-sub)" }}>{load(currentSets, timeOf(current.draft))}</p>
           )}
@@ -478,13 +496,24 @@ export function PlanWorkspace({ target, draftName, asReady = false, onBack, onCr
           </div>
         </aside>
       </div>
+      {createPortal(
+        <DragOverlay dropAnimation={null}>
+          {held && (
+            <div className="w-fit max-w-full px-4 py-3 rounded-[12px] font-barlow font-bold text-[15px] leading-5 cursor-grabbing" style={{ background: "var(--gg-surface2)", border: "1px solid var(--gg-a1)", color: "var(--gg-text)", boxShadow: "var(--gg-shadow-elevated)" }}>
+              {nameOf(held)}
+            </div>
+          )}
+        </DragOverlay>,
+        document.body,
+      )}
+      </DndContext>
 
       {rangeExercise && (() => {
-        const range = exerciseRepRange(rangeExercise, settings);
+        const range = exerciseRepRange(rangeExercise, settings, usual.get(rangeExercise.id));
         return (
           <RepRangeModal
             initial={range}
-            fallback={exerciseRepRange(rangeExercise, { ...settings, ranges: {} })}
+            fallback={exerciseRepRange(rangeExercise, { ...settings, ranges: {} }, usual.get(rangeExercise.id))}
             initialSets={exerciseTargetSets(rangeExercise.id, settings).sets}
             fallbackSets={settings.defaultSets}
             suggests={settings.enabled ? suggestsFor(rangeExercise.id, settings) : null}

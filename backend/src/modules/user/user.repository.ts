@@ -66,6 +66,7 @@ export const findUserExport = (id: string) => {
       timedExercises: true,
       hintSettings: true,
       trainingSettings: true,
+      coachTips: true,
       gyms: true,
       gymMachines: { include: { photo: { select: { image: true, updatedAt: true } } } },
       gymPhotos: { select: { exerciseId: true, gymId: true, image: true, updatedAt: true } },

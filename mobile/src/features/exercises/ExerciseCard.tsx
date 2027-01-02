@@ -153,7 +153,7 @@ export const Card = memo(function Card({
         <View style={styles.actions}>
           <ExercisePhotoButton photos={e.photos} exerciseName={e.name} thumbnail size={44} />
           <View style={[styles.action, { backgroundColor: c.btnBg }]}>
-            <Icon name="plusLines" size={14} color={c.onAccent} />
+            <Icon name="plusLines" size={22} color={c.onAccent} />
           </View>
         </View>
       </View>
@@ -237,9 +237,9 @@ const styles = StyleSheet.create({
   cardName: { flexShrink: 1, fontFamily: pwaBarlow[700], fontSize: 15, lineHeight: 22 },
   actions: { flexDirection: "row", gap: 6, marginLeft: 8 },
   action: {
-    width: 32,
-    height: 32,
-    borderRadius: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -1,7 +1,7 @@
 ---
 paths: [frontend/src/utils/workoutDates.ts, frontend/src/features/workouts/components/WorkoutFormModal.tsx, frontend/src/features/plans/components/PlansScreen.tsx, frontend/src/features/plans/components/PlanFormScreen.tsx, mobile/src/domain/workoutDates.ts, mobile/src/domain/planList.ts, mobile/src/features/workouts/NewWorkoutSheet.tsx, mobile/src/features/plans/PlansScreen.tsx, mobile/src/features/plans/PlanFormScreen.tsx]
 owner: @mateuszciolkowski
-status: accepted
+status: superseded
 date: 2026-12-13
 ---
 

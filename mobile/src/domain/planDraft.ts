@@ -17,7 +17,6 @@ export interface PlanDraft {
   /** Plan with days (ADR 065): the plan this one is a day of, "" = a one-day plan; then `name` is the day's name. */
   programName?: string;
   name: string;
-  shortName: string;
   isPublic: boolean;
   isGlobal: boolean;
   /** "Dla kogo" of the plan (ADR 060); a plan without one reads as UNISEX. */
@@ -28,7 +27,6 @@ export interface PlanDraft {
 export const EMPTY_PLAN_DRAFT: PlanDraft = {
   programName: "",
   name: "",
-  shortName: "",
   isPublic: false,
   isGlobal: false,
   audience: "UNISEX",
@@ -41,7 +39,6 @@ export function draftFromPlan(plan: WorkoutPlan | null | undefined): PlanDraft {
   return {
     programName: isDay ? (plan.programName ?? "") : "",
     name: isDay ? plan.dayName! : plan.name,
-    shortName: plan.shortName ?? "",
     // No "public" switch any more (#403): saving an own plan makes it private; a global plan is public by isGlobal.
     isPublic: false,
     isGlobal: plan.creatorUserId === null,

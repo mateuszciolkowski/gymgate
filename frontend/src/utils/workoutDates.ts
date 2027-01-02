@@ -5,6 +5,7 @@
  * the device's local zone is used. Never derive a day from `toISOString()`: that is the UTC date, which is
  * yesterday for the first hours after midnight in Poland.
  */
+import { dayTitle } from "./planDays";
 
 interface Parts {
   y: number;
@@ -77,12 +78,8 @@ export function movedWorkoutDate(originalIso: string, day: Date, timeZone?: stri
   return instantOf({ ...next, h: original.h, min: original.min }, timeZone).toISOString();
 }
 
-/** What a plan is called while training: its short name, or the full one when there is none (ADR 024). */
-export const planLabel = (plan: { name: string; shortName?: string | null }): string => plan.shortName?.trim() || plan.name;
-
-/** Name of a workout started from a plan (or empty): a typed name wins, else the plan's label. */
-export const nextWorkoutName = (current: string, plan: { name: string; shortName?: string | null } | null | undefined): string =>
-  current.trim() || (plan ? planLabel(plan) : "");
+/** Name of a workout started from a plan (or empty): a typed name wins, else the day's name, or the plan's when it has no days (ADR 178). */
+export const nextWorkoutName = (current: string, plan: Parameters<typeof dayTitle>[0] | null | undefined): string => current.trim() || (plan ? dayTitle(plan) : "");
 
 /** Plans in the new-workout sheet: favourites, and the rest under "Pozostałe plany" (fixture `startPlans.json`). Only own plans: a built-in one is a template the user copies first (ADR 058). */
 export function startPlans<P extends { creatorUserId: string | null; isFavorite?: boolean }>(plans: readonly P[], userId: string | undefined) {

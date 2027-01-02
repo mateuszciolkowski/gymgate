@@ -150,7 +150,7 @@ describe("PlansScreen", () => {
     expect(screen.getByTestId(`plan-delete-${p.id}`)).toBeOnTheScreen();
   });
 
-  it("'Rozpocznij trening' creates a draft with the plan id and short name and opens it", async () => {
+  it("'Rozpocznij trening' creates a draft with the plan id and name and opens it", async () => {
     const { ctx } = world();
     mockRouter.push.mockClear();
     const plan = createPlan(ctx, { name: "Push dzień", shortName: "Push", exerciseIds: ["e1"], isPublic: false });
@@ -158,7 +158,7 @@ describe("PlansScreen", () => {
     await fireEvent.press(screen.getByTestId("plans-tab-mine"));
     await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
     const active = getActiveWorkout(ctx.db)!;
-    expect(active).toMatchObject({ status: "DRAFT", workoutPlanId: plan.id, workoutName: "Push", gymName: null });
+    expect(active).toMatchObject({ status: "DRAFT", workoutPlanId: plan.id, workoutName: "Push dzień", gymName: null });
     expect(mockRouter.navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: active.id } });
     // A second quick tap opens the same workout.
     await fireEvent.press(screen.getByTestId(`plan-start-${plan.id}`));
@@ -568,7 +568,6 @@ describe("PlanFormScreen", () => {
     const { db } = world();
     await renderThemed(<PlanFormScreen />);
     await fireEvent.changeText(screen.getByTestId("plan-name"), "  Plan A ");
-    await fireEvent.changeText(screen.getByTestId("plan-short-name"), " A ");
     await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] }));
     await act(async () => appendToDraft("new", { id: "e2", name: "Martwy ciąg", muscleGroups: ["BACK"] }));
     await act(async () => appendToDraft("new", { id: "e1", name: "Wyciskanie", muscleGroups: ["CHEST"] })); // duplicate ignored
@@ -576,7 +575,7 @@ describe("PlanFormScreen", () => {
     await fireEvent(screen.getByTestId("plan-row-handle-e2"), "accessibilityAction", { nativeEvent: { actionName: "decrement" } });
     await fireEvent.press(screen.getByTestId("plan-submit"));
     const [plan] = listAllPlans(db);
-    expect(plan).toMatchObject({ name: "Plan A", shortName: "A", isPublic: false });
+    expect(plan).toMatchObject({ name: "Plan A", shortName: null, isPublic: false });
     expect(plan!.items.map((i) => i.exerciseId)).toEqual(["e2", "e1"]);
     expect(outboxOps(db)[0]).toMatchObject({ type: "plan.create", exerciseIds: ["e2", "e1"] });
     expect(mockRouter.back).toHaveBeenCalled();

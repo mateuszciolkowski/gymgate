@@ -560,3 +560,35 @@ describe("WorkoutExerciseList empty state with a plan (#337)", () => {
     expect(screen.queryByText("Od czego zaczynasz?")).toBeNull();
   });
 });
+
+describe("what the coach asks for (ADR 177)", () => {
+  const previous = [1, 2, 3].map((setNumber) => ({ setNumber, weight: "60", repetitions: 12 }));
+  const tip = (over: object) => ({ weight: null, reps: null, note: null, at: "2026-01-01T00:00:00.000Z", ...over });
+  const card = (over: Partial<Parameters<typeof WorkoutItemCard>[0]>) => props({ previousSets: previous, history: { sessions: [previous, previous], weeklySets: 12, daysSinceLast: 7, daysSinceLastWorkout: 7 }, ...over });
+  const assistant = (enabled: boolean) => setProgressionStore({ getItemSync: (key) => (key === "progression" ? JSON.stringify({ enabled }) : null), setItemSync: () => undefined });
+  afterEach(() => setProgressionStore(null));
+
+  it("looks like the assistant's own and saves in one tap", async () => {
+    assistant(true);
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({})} />);
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/Spróbuj/);
+    await unmount();
+    const p = card({ coachTip: tip({ weight: 70, reps: 5 }) });
+    await renderThemed(<WorkoutItemCard {...p} />);
+    expect(screen.getByTestId("progress-tip")).toHaveTextContent(/^Ostatnio 60\skg\s×\s12, 12, 12$/);
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/^Spróbuj \+10 kg/);
+    await fireEvent.press(screen.getByTestId("set-choice-suggested"));
+    expect(p.onAddSet).toHaveBeenLastCalledWith("i1", { weight: 70, repetitions: 5 });
+  });
+
+  it("shows with the assistant off; words alone leave the assistant as it is", async () => {
+    assistant(false);
+    const { unmount } = await renderThemed(<WorkoutItemCard {...card({ coachTip: tip({ reps: 15 }) })} />);
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/^Spróbuj \+3 powt\.\s*60 kg × 15$/);
+    await unmount();
+    assistant(true);
+    await renderThemed(<WorkoutItemCard {...card({ coachTip: tip({ note: "Wolniej w dół" }) })} />);
+    expect(screen.getByTestId("coach-note")).toHaveTextContent("Uwaga od treneraWolniej w dół");
+    expect(screen.getByTestId("set-choice-suggested")).toHaveTextContent(/Spróbuj/);
+  });
+});

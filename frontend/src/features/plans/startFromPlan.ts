@@ -2,7 +2,6 @@ import type { PlanAudience, Workout, WorkoutPlan } from "@/types";
 import { activeGroup, dayRowName, dayTitle, planKey } from "@/utils/planDays";
 import { fittedCopy } from "@/utils/planTailor";
 import { builtInCopy, ownCopyOf, starterDays } from "@/utils/starterPlans";
-import { planLabel } from "@/utils/workoutDates";
 
 interface CopyDeps {
   plans: WorkoutPlan[];
@@ -92,7 +91,7 @@ async function start(template: WorkoutPlan, { activeWorkout, createWorkout, copy
   // A built-in plan is a template: the workout runs on the user's own copy.
   const plan = copy && template.creatorUserId === null ? await copyBuiltInPlan(template, copy) : template;
   const created = await createWorkout({
-    workoutName: planLabel(plan),
+    workoutName: dayTitle(plan),
     workoutDate: new Date().toISOString(),
     workoutPlanId: plan.id,
   });

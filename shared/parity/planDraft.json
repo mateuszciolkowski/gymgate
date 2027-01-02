@@ -9,7 +9,6 @@
    "name": "appends",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -38,7 +37,6 @@
    "name": "ignores duplicate",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -74,7 +72,6 @@
    "name": "ignores past the 50 cap",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -494,7 +491,6 @@
    "name": "appends the 50th",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -909,7 +905,6 @@
    "name": "valid",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -928,7 +923,6 @@
    "name": "short name",
    "draft": {
     "name": " ab ",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -947,7 +941,6 @@
    "name": "long name",
    "draft": {
     "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -966,7 +959,6 @@
    "name": "no exercises",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": []
@@ -977,7 +969,6 @@
    "name": "too many",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -1346,7 +1337,6 @@
    "name": "public with private",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": true,
     "isGlobal": false,
     "items": [
@@ -1365,7 +1355,6 @@
    "name": "global with private",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": true,
     "items": [
@@ -1391,7 +1380,6 @@
    "name": "public with built-in, legacy and unknown",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": true,
     "isGlobal": false,
     "items": [
@@ -1424,7 +1412,6 @@
    "name": "private plan with private",
    "draft": {
     "name": "Push",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": [
@@ -1443,7 +1430,6 @@
    "name": "name error wins over items",
    "draft": {
     "name": "a",
-    "shortName": "",
     "isPublic": false,
     "isGlobal": false,
     "items": []

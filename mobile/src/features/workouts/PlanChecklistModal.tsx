@@ -3,7 +3,7 @@ import { ScaledText as Text } from "@/ui/ScaledText";
 import { planChecklist, type PlanItemState } from "@/domain/planNext";
 import { fonts, useTheme } from "@/theme";
 import { Button, Icon, Modal } from "@/ui";
-import { planLabel } from "@/domain/workoutDates";
+import { dayTitle } from "@/domain/planDays";
 
 interface PlanLike {
   name: string;
@@ -48,7 +48,7 @@ export function PlanChecklistModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={plan ? planLabel(plan) : "Plan"}
+      title={plan ? dayTitle(plan) : "Plan"}
       subtitle={`Plan ${done}/${rows.length} · dotknij, żeby dodać`}
     >
       <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>

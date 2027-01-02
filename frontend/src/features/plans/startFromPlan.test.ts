@@ -6,21 +6,21 @@ const item = (exerciseId: string, orderInPlan: number, supersetGroup: string | n
 const plan = { id: "p1", name: "Push dzień", shortName: "Push", items: [item("c", 3), item("a", 1, "g"), item("b", 2, "g")] } as unknown as WorkoutPlan;
 
 describe("startWorkoutFromPlan", () => {
-  it("creates a draft with the plan id and short name, dated now, without a gym", async () => {
+  it("creates a draft with the plan id and name, dated now, without a gym", async () => {
     const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
     const before = Date.now();
     const id = await startWorkoutFromPlan(plan, { activeWorkout: null, createWorkout });
     expect(id).toBe("w1");
     const arg = createWorkout.mock.calls[0][0];
-    expect(arg).toMatchObject({ workoutName: "Push", workoutPlanId: "p1" });
+    expect(arg).toMatchObject({ workoutName: "Push dzień", workoutPlanId: "p1" });
     expect(arg).not.toHaveProperty("gymName");
     expect(new Date(arg.workoutDate).getTime()).toBeGreaterThanOrEqual(before);
   });
 
-  it("uses the full name when the plan has no short name (ADR 024)", async () => {
+  it("a day of a plan gives the workout the day's name (ADR 178)", async () => {
     const createWorkout = vi.fn().mockResolvedValue({ id: "w1" });
-    await startWorkoutFromPlan({ ...plan, shortName: null }, { activeWorkout: null, createWorkout });
-    expect(createWorkout.mock.calls[0][0].workoutName).toBe("Push dzień");
+    await startWorkoutFromPlan({ ...plan, name: "Siła - Góra", programId: "s", programName: "Siła", dayName: "Góra" }, { activeWorkout: null, createWorkout });
+    expect(createWorkout.mock.calls[0][0].workoutName).toBe("Góra");
   });
 
   it("a second quick tap opens the same workout", async () => {
@@ -53,7 +53,7 @@ describe("startWorkoutFromPlan on a built-in plan (#402, ADR 058)", () => {
     const duplicatePlan = vi.fn().mockResolvedValue({ ...builtIn, id: "copy", creatorUserId: "u1" });
     await startWorkoutFromPlan(builtIn, { activeWorkout: null, createWorkout, copy: { plans: [], userId: "u1", duplicatePlan } });
     expect(duplicatePlan).toHaveBeenCalledWith("b1", "FBW Mężczyzna - Trening A");
-    expect(createWorkout.mock.calls[0][0]).toMatchObject({ workoutPlanId: "copy", workoutName: "FBW A" });
+    expect(createWorkout.mock.calls[0][0]).toMatchObject({ workoutPlanId: "copy", workoutName: "FBW Mężczyzna - Trening A" });
   });
 
   it("reuses the user's plan with that name; copies nothing while a workout is in progress", async () => {

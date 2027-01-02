@@ -30,14 +30,14 @@ describe("NewWorkoutSheet", () => {
     setPlanFavorite(mockWorld.ctx, planId, true);
   });
 
-  it("a tap on a plan starts it with the plan's short name", async () => {
+  it("a tap on a plan starts it with the plan's name; a short name saved before does not show (ADR 178)", async () => {
     await renderThemed(<NewWorkoutSheet />);
     expect(screen.queryByTestId("workout-name")).toBeNull();
-    expect(screen.getByText("Push")).toBeOnTheScreen();
-    expect(screen.getByText("Push dzień")).toBeOnTheScreen(); // built-in plans share short names, so both show
+    expect(screen.queryByText("Push")).toBeNull();
+    expect(screen.getByText("Push dzień")).toBeOnTheScreen();
     await fireEvent.press(screen.getByTestId(`plan-option-${planId}`));
     const w = getActiveWorkout(mockWorld.ctx.db)!;
-    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push", items: [] });
+    expect(w).toMatchObject({ workoutPlanId: planId, workoutName: "Push dzień", items: [] });
     expect(mockRouter.replace).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: w.id } });
   });
 

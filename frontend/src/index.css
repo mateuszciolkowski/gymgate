@@ -1299,7 +1299,8 @@ html[data-btn-font="display"] .gg-btn {
 }
 
 /* Tab bar: "float" is a pill over the content, "bar" a flat full-width bar glued to the bottom. */
-.gg-nav { padding: 0.5rem 1rem max(1rem, env(safe-area-inset-bottom, 1rem)); }
+/* --gg-bar-gap comes from BOTTOM_BAR_GAP (components/layouts/bottomBar.ts). */
+.gg-nav { padding: 0.5rem 1rem var(--gg-bar-gap); }
 .gg-nav-shell {
   background: var(--gg-nav-bg);
   border: 1px solid var(--gg-border-med);
@@ -1312,7 +1313,7 @@ html[data-nav="bar"] .gg-nav-shell {
   border-radius: 0;
   border-width: 1px 0 0;
   box-shadow: none;
-  padding-bottom: max(5px, env(safe-area-inset-bottom, 0px));
+  padding-bottom: max(5px, calc(env(safe-area-inset-bottom, 0px) - 14px));
 }
 .gg-nav-tab { color: var(--gg-text-muted); }
 .gg-nav-tab[aria-current="page"] { color: var(--gg-a2); }

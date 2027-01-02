@@ -1,23 +1,49 @@
 import { Pressable, StyleSheet, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
-import { fmtDuration } from "@/domain/formatters";
+import { fmtDate, fmtDuration } from "@/domain/formatters";
 import type { Workout } from "@/domain/types";
 import { recordText, type WorkoutRecord } from "@/domain/workoutSummary";
 import { fonts, tabularNums, toBoxShadow, useTheme } from "@/theme";
-import { Button } from "@/ui";
+import { Button, Icon } from "@/ui";
 import { notesStyles } from "./notesStyles";
 
 interface Props {
   workout: Workout;
   records: readonly WorkoutRecord[];
+  editMode: boolean;
+  onStartEdit: () => void;
   onOpenNotes: () => void;
   onOpenDetails: () => void;
 }
 
-/** Completed workout header: duration, gym, records (#501) and notes (PWA WorkoutSummaryCard). */
-export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetails }: Props) {
+function EditRow({ label, value, testID, last = false, onPress }: { label: string; value: string | null; testID: string; last?: boolean; onPress: () => void }) {
+  const c = useTheme().theme.colors;
+  return (
+    <Pressable accessibilityRole="button" testID={testID} onPress={onPress} style={[styles.editRow, !last && { borderBottomWidth: 1, borderBottomColor: c.border }]}>
+      <Text style={[styles.summaryLabel, { color: c.textMuted }]}>{label}</Text>
+      <View style={styles.editValue}>
+        <Text numberOfLines={2} style={[styles.summaryValue, styles.editText, { color: value ? c.text : c.a2 }]}>{value ?? "Dodaj"}</Text>
+        <Icon name="chevronRight" size={14} color={c.textMuted} />
+      </View>
+    </Pressable>
+  );
+}
+
+/** Completed workout header: duration, gym, records (#501) and notes; in the edit mode every detail is a row to tap (#721, PWA WorkoutSummaryCard). */
+export function WorkoutSummaryCard({ workout, records, editMode, onStartEdit, onOpenNotes, onOpenDetails }: Props) {
   const { theme } = useTheme();
   const c = theme.colors;
+  if (editMode) {
+    return (
+      <View testID="workout-edit-rows" style={[styles.summary, styles.editCard, { backgroundColor: c.surface, borderColor: c.border, boxShadow: toBoxShadow(theme.shadow) }]}>
+        <EditRow testID="edit-row-name" label="Nazwa" value={workout.workoutName || null} onPress={onOpenDetails} />
+        <EditRow testID="edit-row-date" label="Data" value={fmtDate(workout.workoutDate)} onPress={onOpenDetails} />
+        <EditRow testID="edit-row-time" label="Czas treningu" value={workout.durationSeconds ? fmtDuration(workout.durationSeconds) : null} onPress={onOpenDetails} />
+        <EditRow testID="edit-row-gym" label="Siłownia" value={workout.gymName || null} onPress={onOpenDetails} />
+        <EditRow testID="edit-row-notes" label="Notatki" value={workout.workoutNotes || null} last onPress={onOpenNotes} />
+      </View>
+    );
+  }
   return (
       <View
         style={[
@@ -40,8 +66,8 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetail
           <Text style={[styles.summaryLabel, { color: c.textMuted }]}>Siłownia</Text>
           <Text style={[styles.summaryValue, { color: workout.gymName ? c.text : c.textMuted, flexShrink: 1 }]}>{workout.gymName || "Nie podano"}</Text>
         </View>
-        <Button testID="workout-details" variant="secondary" fullWidth onPress={onOpenDetails} style={{ marginTop: 12 }}>
-          Zmień siłownię, datę lub czas
+        <Button testID="workout-start-edit" variant="secondary" fullWidth onPress={onStartEdit} style={{ marginTop: 12 }}>
+          Edytuj trening
         </Button>
         {records.length > 0 ? (
           <View testID="summary-records" style={[styles.summaryNotes, styles.records, { borderTopColor: c.border }]}>
@@ -73,6 +99,10 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetail
 
 const styles = StyleSheet.create({
   summary: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 16 },
+  editCard: { paddingVertical: 4 },
+  editRow: { minHeight: 48, paddingVertical: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12 },
+  editValue: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 8 },
+  editText: { flexShrink: 1, textAlign: "right" },
   summaryRow: {
     flexDirection: "row",
     alignItems: "center",

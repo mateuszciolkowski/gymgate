@@ -2,16 +2,42 @@ import { Button } from "@/components/ui";
 import type { Workout } from "@/types";
 import { recordText, type WorkoutRecord } from "@/utils/workoutSummary";
 import { fmtDuration } from "@/utils/formatDuration";
+import { fmtDate } from "./formatters";
 
 interface WorkoutSummaryCardProps {
   workout: Workout;
   records: readonly WorkoutRecord[];
+  isEditMode: boolean;
+  onStartEdit: () => void;
   onOpenNotes: () => void;
   onOpenDetails: () => void;
 }
 
-/** Completed workout header: duration, gym, records (#501) and notes. */
-export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetails }: WorkoutSummaryCardProps) {
+function EditRow({ label, value, onClick }: { label: string; value: string | null; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="w-full min-h-12 py-2 flex items-center justify-between gap-3 text-left bg-transparent border-0 border-b border-solid last:border-b-0 cursor-pointer" style={{ borderColor: "var(--gg-border)" }}>
+      <span className="shrink-0 text-[13px]" style={{ color: "var(--gg-text-muted)" }}>{label}</span>
+      <span className="min-w-0 flex items-center gap-2">
+        <span className="min-w-0 text-[14px] font-semibold text-right line-clamp-2" style={{ color: value ? "var(--gg-text)" : "var(--gg-a2)" }}>{value ?? "Dodaj"}</span>
+        <svg className="gg-icon shrink-0" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--gg-text-muted)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg>
+      </span>
+    </button>
+  );
+}
+
+/** Completed workout header: duration, gym, records (#501) and notes; in the edit mode every detail is a row to tap (#721). */
+export function WorkoutSummaryCard({ workout, records, isEditMode, onStartEdit, onOpenNotes, onOpenDetails }: WorkoutSummaryCardProps) {
+  if (isEditMode) {
+    return (
+      <div data-testid="workout-edit-rows" className="mb-4 rounded-2xl px-4 sm:px-5 py-1" style={{ background: "var(--gg-surface)", border: "1px solid var(--gg-border)", boxShadow: "var(--gg-shadow)" }}>
+        <EditRow label="Nazwa" value={workout.workoutName || null} onClick={onOpenDetails} />
+        <EditRow label="Data" value={fmtDate(workout.workoutDate)} onClick={onOpenDetails} />
+        <EditRow label="Czas treningu" value={workout.durationSeconds ? fmtDuration(workout.durationSeconds) : null} onClick={onOpenDetails} />
+        <EditRow label="Siłownia" value={workout.gymName || null} onClick={onOpenDetails} />
+        <EditRow label="Notatki" value={workout.workoutNotes || null} onClick={onOpenNotes} />
+      </div>
+    );
+  }
   return (
     <div
       className="mb-4 rounded-2xl p-4 sm:p-5"
@@ -29,7 +55,7 @@ export function WorkoutSummaryCard({ workout, records, onOpenNotes, onOpenDetail
           <span className="text-[13px]" style={{ color: "var(--gg-text-muted)" }}>Siłownia</span>
           <span className="text-[13px] font-semibold" style={{ color: workout.gymName ? "var(--gg-text)" : "var(--gg-text-muted)" }}>{workout.gymName || "Nie podano"}</span>
         </div>
-      <Button variant="secondary" fullWidth className="mt-3" onClick={onOpenDetails}>Zmień siłownię, datę lub czas</Button>
+      <Button variant="secondary" fullWidth className="mt-3" onClick={onStartEdit}>Edytuj trening</Button>
       {records.length > 0 && (
         <div data-testid="summary-records" className="mt-3 pt-3 border-t" style={{ borderColor: "var(--gg-border)" }}>
           <h3 className="m-0 mb-1 text-label font-bold" style={{ color: "var(--gg-medal)" }}>{records.length === 1 ? "Nowy rekord" : "Nowe rekordy"}</h3>

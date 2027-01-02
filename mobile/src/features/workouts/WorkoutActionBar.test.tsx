@@ -45,7 +45,7 @@ describe("WorkoutActionBar (#206)", () => {
     expect(screen.queryByTestId("workout-action-bar")).toBeNull();
   });
 
-  it.each([0, 34])("the screen keeps room for the whole bar above the content (#345, safe-area bottom %i)", async (bottom) => {
+  it.each([[0, 8], [34, 20]])("the screen keeps room for the whole bar above the content (#345, safe-area bottom %i)", async (bottom, gap) => {
     const metrics = { frame: { x: 0, y: 0, width: 390, height: 800 }, insets: { top: 0, left: 0, right: 0, bottom } };
     await renderThemed(
       <SafeAreaProvider initialMetrics={metrics}>
@@ -59,7 +59,7 @@ describe("WorkoutActionBar (#206)", () => {
     const action = StyleSheet.flatten(screen.getByTestId("finish-workout").props.style) as ViewStyle;
     const height =
       Number(outer.paddingTop) + Number(outer.paddingBottom) + 2 * (Number(inner.padding) + Number(inner.borderWidth)) + Number(action.minHeight);
-    expect(Number(outer.paddingBottom)).toBe(Math.max(16, bottom));
+    expect(Number(outer.paddingBottom)).toBe(gap); // lower than the whole inset (#722)
     expect(Number(screen.getByTestId("clearance").props.children)).toBeGreaterThanOrEqual(height);
   });
 });

@@ -64,7 +64,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    „Dodaj do moich planów”, which asks for a name (prefilled with the plan's name, „FBW 2 dni” for „FBW Kobieta 2 dni” (#593), or "<name> (kopia)"
    when the user already has it; 3–100 characters, not one of the user's plan names) and makes a
    private copy (of every day, for a plan with days) with the same exercises, order, alternatives and supersets; the user lands on
-   „Moje” with „Utworzono plan „…””. The copy becomes the active plan when none is. Or the user creates a plan from scratch: a name of 3 to 100 characters, an optional short name and 1
+   „Moje” with „Utworzono plan „…””. The copy becomes the active plan when none is. Or the user creates a plan from scratch: a name of 3 to 100 characters and 1
    to 50 different exercises in the order they will be done. Each exercise can get up to two
    alternatives („Alternatywy”), to do instead when, say, the machine is taken (#295); the picker lists the exercise's other
    versions (the same movement on other equipment, ADR 029) first, under „Inne wersje”, then other
@@ -83,7 +83,7 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
    `PUT` per changed day and one `POST` per new day, in that order; a repeated save after an error
    sends only what is left. Rules and errors are the same as in the form.
 3. **Changing.** Only the author changes or deletes a plan; built-in plans only an
-   administrator. A change can rename the plan, change its short name, the exercises and their
+   administrator. A change can rename the plan, change the exercises and their
    order. There is no „Publiczny plan” switch any more (#403); saving an own plan from the form
    makes it private. An administrator opens a built-in plan whole, from „Plany” in „Narzędzia administratora”;
    a bar says that everybody will see the change, and the way back leads to that list (ADR 132).
@@ -108,8 +108,8 @@ plans were removed (#403, ADR 055). The user does the same things in the PWA and
 7. **Starting a workout.** The active plan has the main button „Rozpocznij <today's day>”
    („Rozpocznij trening” for a one-day plan); any other day, of any own plan, starts with „Zacznij” in its row (a built-in plan has „Dodaj do moich planów” instead, and the new-workout sheet lists
    only own plans; without any own plan the Start screen and the new-workout sheet ask a few questions and propose a built-in plan (the variant for the chosen number of days; the X on Start, „Nie proponuj planu”, hides the proposal for good on this device, ADR 141), and „Wybieram ten plan” copies all its days,
-   makes it the active plan and does not start a workout yet, ADR 100): one tap creates a draft workout with the plan and its short name, or the full one when there is no
-   short one (ADR 024; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
+   makes it the active plan and does not start a workout yet, ADR 100): one tap creates a draft workout with the plan, called after the day, or after the plan when it has no days
+   (ADR 178; date = now, no gym), puts its exercises in it and opens it. If a workout is already in progress, that one is opened instead.
 
 In the app every change is first saved on the phone and reaches the server with the next sync,
 so it also works offline. In the PWA the plan actions need a connection. Starting a workout from
@@ -327,7 +327,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    użytkownik już ją ma; 3–100 znaków, nie nazwa innego planu użytkownika) i robi prywatną kopię
    (wszystkich dni, gdy to plan z dniami)
    z tymi samymi ćwiczeniami, kolejnością, alternatywami i superseriami; użytkownik ląduje w „Moje”
-   z „Utworzono plan „…””. Kopia staje się aktywnym planem, gdy żadnego nie ma. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków, opcjonalny skrót i od 1 do 50 różnych ćwiczeń
+   z „Utworzono plan „…””. Kopia staje się aktywnym planem, gdy żadnego nie ma. Albo użytkownik tworzy plan od zera: nazwa od 3 do 100 znaków i od 1 do 50 różnych ćwiczeń
    w kolejności wykonywania. Każde ćwiczenie może dostać do dwóch alternatyw („Alternatywy”),
    do zrobienia zamiast niego, np. gdy maszyna jest zajęta (#295); wybór pokazuje najpierw inne
    wersje ćwiczenia (ten sam ruch na innym sprzęcie, ADR 029) pod „Inne wersje”, potem inne ćwiczenia
@@ -346,7 +346,7 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
    `PUT` na zmieniony dzień i po jednym `POST` na nowy dzień, w tej kolejności; ponowny zapis po
    błędzie wysyła tylko to, co zostało. Reguły i błędy są takie same jak w formularzu.
 3. **Zmiana.** Plan zmienia albo usuwa tylko autor; plany wbudowane tylko administrator. Zmiana
-   może dotyczyć nazwy, skrótu, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
+   może dotyczyć nazwy, ćwiczeń i ich kolejności. Przełącznika „Publiczny plan” już nie ma
    (#403); zapis własnego planu z formularza robi go prywatnym. Administrator otwiera plan wbudowany
    w całości, z „Planów” w „Narzędziach administratora”; pasek mówi, że zmianę zobaczą wszyscy, a powrót prowadzi
    do tej listy (ADR 132).
@@ -371,8 +371,8 @@ publiczne: plany społeczności usunięto (#403, ADR 055). Użytkownik robi to s
 7. **Rozpoczęcie treningu.** Aktywny plan ma główny przycisk „Rozpocznij <dzisiejszy dzień>”
    („Rozpocznij trening” w planie jednodniowym); każdy inny dzień, dowolnego własnego planu, zaczyna „Zacznij” w jego wierszu (wbudowany ma zamiast niego „Dodaj do moich planów”, a arkusz nowego treningu
    pokazuje tylko własne plany; bez żadnego własnego planu ekran Start i arkusz nowego treningu zadają kilka pytań i proponują plan wbudowany (wariant na wybraną liczbę dni; X na Starcie, „Nie proponuj planu”, chowa propozycję na stałe na tym urządzeniu, ADR 141), a „Wybieram ten plan” kopiuje
-   wszystkie jego dni, ustawia go jako aktywny i nie zaczyna jeszcze treningu, ADR 100): jedno dotknięcie tworzy szkic treningu z planem i jego skrótem, a bez
-   skrótu z pełną nazwą (ADR 024; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
+   wszystkie jego dni, ustawia go jako aktywny i nie zaczyna jeszcze treningu, ADR 100): jedno dotknięcie tworzy szkic treningu z planem, nazwany jak dzień, a w planie bez dni
+   jak plan (ADR 178; data = teraz, bez siłowni), wstawia do niego ćwiczenia i od razu go otwiera. Gdy jakiś trening już trwa, otwiera się
    właśnie on.
 
 W aplikacji każda zmiana zapisuje się najpierw na telefonie i trafia na serwer przy następnej

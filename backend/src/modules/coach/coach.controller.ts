@@ -3,8 +3,9 @@ import { sendError } from "../../common/errors.js";
 import type { AuthRequest } from "../../common/middleware/auth.js";
 import * as service from "./coach.service.js";
 import * as settings from "./clientSettings.service.js";
+import * as tips from "./clientTips.service.js";
 
-type Params = { id: string; clientId: string; planKey: string };
+type Params = { id: string; clientId: string; planKey: string; exerciseId: string };
 const paramsOf = (req: AuthRequest) => req.params as unknown as Params;
 
 const handle =
@@ -34,3 +35,5 @@ export const activePlan = handle(200, (req) => service.setActivePlan(req.userId!
 export const removePlan = handle(204, (req) => service.deletePlan(req.userId!, paramsOf(req).clientId, paramsOf(req).planKey));
 export const clientSettings = handle(200, (req) => settings.getSettings(req.userId!, paramsOf(req).clientId));
 export const saveClientSettings = handle(200, (req) => settings.saveSettings(req.userId!, paramsOf(req).clientId, req.body));
+export const clientTips = handle(200, (req) => tips.getTips(req.userId!, paramsOf(req).clientId));
+export const saveClientTip = handle(200, (req) => tips.saveTip(req.userId!, paramsOf(req).clientId, paramsOf(req).exerciseId, req.body));

@@ -33,7 +33,7 @@ export function visiblePlans(list: WorkoutPlan[], search: string, sort: PlanSort
     newest: (a: WorkoutPlan, b: WorkoutPlan) => time(b) - time(a),
     oldest: (a: WorkoutPlan, b: WorkoutPlan) => time(a) - time(b),
   }[sort];
-  return list.filter((p) => fuzzyMatch(p.name, search) || fuzzyMatch(p.shortName ?? "", search)).sort(cmp);
+  return list.filter((p) => fuzzyMatch(p.name, search)).sort(cmp);
 }
 
 /** Up to `max` distinct main body parts of the plan's exercises, in plan order (#304). */
