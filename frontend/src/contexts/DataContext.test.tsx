@@ -148,6 +148,8 @@ describe("DataContext.createWorkout", () => {
     expect(created.id).toMatch(/^temp_workout_/);
     expect(created.status).toBe("DRAFT");
 
+    // Saved first, sent a moment later: wait for the send too, or it is counted in the next test.
+    await waitFor(() => expect(mockedFetch.mock.calls.filter(([url, opts]) => isWorkoutPost(url, opts))).toHaveLength(1));
     await waitFor(async () => expect(await queued()).toHaveLength(1));
     const createOps = (await queued()).filter((op) => op.entity === "workout" && op.type === "create");
     expect(createOps.length).toBe(1);
