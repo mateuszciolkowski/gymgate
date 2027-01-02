@@ -88,6 +88,18 @@ it("keeps both notes for the next workout and gives the right exercise the photo
   expect((await prisma.exercisePendingNote.findMany()).map((n) => [n.exerciseId, n.note])).toEqual([[squat.id, "Pas\nSzerzej"]]);
 });
 
+it("moves a coach's message; the one at the right exercise wins", async () => {
+  const at = "2027-01-02T10:00:00.000Z";
+  const tip = (note: string) => ({ weight: null, reps: null, note, at });
+  await prisma.user.update({ where: { id: anna.id }, data: { coachTips: { [double.id]: tip("Wolniej"), [lunge.id]: tip("Krok dłuższy") } } });
+  const bob = await createTestUser();
+  await prisma.user.update({ where: { id: bob.id }, data: { coachTips: { [double.id]: tip("Stara"), [squat.id]: tip("Nowa") } } });
+  expect((await merge()).status).toBe(200);
+  const tips = async (id: string) => (await prisma.user.findUniqueOrThrow({ where: { id }, select: { coachTips: true } })).coachTips;
+  expect(await tips(anna.id)).toEqual({ [squat.id]: tip("Wolniej"), [lunge.id]: tip("Krok dłuższy") });
+  expect(await tips(bob.id)).toEqual({ [squat.id]: tip("Nowa") });
+});
+
 it("saves what a phone or the PWA did offline with the old exercise under the right one", async () => {
   const open = await workout(anna, "20", [], "DRAFT");
   await merge();
