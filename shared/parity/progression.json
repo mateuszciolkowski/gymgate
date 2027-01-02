@@ -2834,6 +2834,72 @@
         "reps": 8,
         "sets": 2
       }
+    },
+    {
+      "name": "a mistyped session between two usual ones is left out (ADR 185)",
+      "history": {
+        "sessions": [
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "600",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "600",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "600",
+              "repetitions": 8
+            }
+          ],
+          [
+            {
+              "setNumber": 1,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 2,
+              "weight": "60",
+              "repetitions": 8
+            },
+            {
+              "setNumber": 3,
+              "weight": "60",
+              "repetitions": 8
+            }
+          ]
+        ],
+        "weeklySets": 12,
+        "daysSinceLast": 7,
+        "daysSinceLastWorkout": 7
+      },
+      "expected": {
+        "kind": "reps",
+        "weight": "60",
+        "sets": 3
+      }
     }
   ],
   "suggestedSet": [

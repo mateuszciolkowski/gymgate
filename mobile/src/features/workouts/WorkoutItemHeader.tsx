@@ -19,6 +19,7 @@ import { GymPhoto } from "./GymPhoto";
  * machine (#304) and the carry-over note.
  */
 export function WorkoutItemHeader({
+  reps,
   item,
   gymId,
   number,
@@ -58,6 +59,8 @@ export function WorkoutItemHeader({
   onDelete: () => void;
   /** From the plan and still without a set: the menu says "Pomiń ćwiczenie" (#653). */
   skips?: boolean;
+  /** The rep range, shown next to the sets on the open exercise of a workout in progress. */
+  reps?: { repMin: number; repMax: number } | null;
   /** "Zobacz historię" (#657); undefined hides the entry. */
   onOpenHistory?: () => void;
   /** "Brama szeroka · Dom", with its photo, only for a machine the user named; plain text, the action is in the menu (#332). */
@@ -108,7 +111,7 @@ export function WorkoutItemHeader({
   const { openAfterClose, onDismiss } = useOpenAfterClose(() => setMoreOpen(false));
   const photos = isExpanded && !!item.exercise.photos?.length;
   const more = isExpanded && (canSwap || canEdit);
-  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, unit });
+  const line = workoutLine({ parts: mainPartLabels(item.exercise).join(", "), sets: item.sets, target, open: isExpanded, reps, unit });
   const infoLines = info?.last || info?.record ? (
     <View testID={`item-info-${number}`}>
       {info.last ? (

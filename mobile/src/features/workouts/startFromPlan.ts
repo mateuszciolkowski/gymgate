@@ -1,9 +1,10 @@
-import { createPlan, createWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
+import { completeWorkout, createPlan, createWorkout, deleteWorkout, duplicatePlan, duplicateProgram, getActiveWorkout, getProfile, listAllPlans, setActivePlan } from "@/db/repositories";
 import type { Ctx } from "@/db/types";
 import { activeGroup, dayRowName, dayTitle, planKey } from "@/domain/planDays";
 import { fittedCopy } from "@/domain/planTailor";
 import { builtInCopy, ownCopyOf, starterDays } from "@/domain/starterPlans";
 import type { Workout, WorkoutPlan } from "@/domain/types";
+import { abandonedDurationSeconds } from "@/domain/workoutTimer";
 
 /**
  * The user's own copy of a built-in day, with every other day of its plan (ADR 076); also "Wybieram ten plan" (ADR 100). It becomes the active plan when
@@ -51,6 +52,14 @@ export function copyBuiltInPlan(ctx: Ctx, template: WorkoutPlan, fitted?: Readon
 /** One tap on a plan: opens the workout in progress, if any (also the one a first of two quick taps just made), else starts a new one. */
 export function openOrStartFromPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, "id"> {
   return getActiveWorkout(ctx.db) ?? startFromPlan(ctx, plan);
+}
+
+/** "Zakończ i zacznij …" (ADR 185): the running workout is finished as it is, or deleted when it has no set, and the plan's one starts. All or nothing. */
+export function switchToPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, "id"> {
+  const running = getActiveWorkout(ctx.db);
+  if (running?.items.some((i) => i.sets.length > 0)) completeWorkout(ctx, running.id, abandonedDurationSeconds(running), { force: true });
+  else if (running) deleteWorkout(ctx, running.id);
+  return startFromPlan(ctx, plan);
 }
 
 /** A new workout from a plan, empty: the user picks "Dodaj wszystkie" or "Po kolei" there (ADR 083). A built-in plan runs on the user's own copy (ADR 058). */

@@ -10,12 +10,14 @@ interface LineInput {
   /** Planned working sets (#304). */
   target: number;
   open: boolean;
+  /** The rep range, on the open exercise of a workout in progress; shown until the planned sets are done. */
+  reps?: { repMin: number; repMax: number } | null;
   /** How this machine is measured (ADR 085). */
   unit?: WeightUnit;
 }
 
 /** The grey line under an exercise's name in a workout (ADR 080): what is done, or what is still to do. */
-export function workoutLine({ parts, sets: all, target, open, unit = "kg" }: LineInput): string {
+export function workoutLine({ parts, sets: all, target, open, reps, unit = "kg" }: LineInput): string {
   const sets = workSets(all);
   const n = sets.length;
   if (!open && n > 0 && n >= target) {
@@ -27,5 +29,6 @@ export function workoutLine({ parts, sets: all, target, open, unit = "kg" }: Lin
     return `${n} ${setsWord(n)} · ${result}`;
   }
   const count = n > target ? `${n} ${setsWord(n)}` : `${n} z ${target} serii`;
-  return [parts, count].filter(Boolean).join(" · ");
+  const range = open && reps && n < target ? `${reps.repMin === reps.repMax ? reps.repMin : `${reps.repMin}-${reps.repMax}`} powt.` : "";
+  return [parts, count, range].filter(Boolean).join(" · ");
 }

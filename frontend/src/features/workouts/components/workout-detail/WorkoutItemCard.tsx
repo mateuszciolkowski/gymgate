@@ -13,6 +13,7 @@ import { ChainQuestion, SameQuestion } from "./MachineDialog";
 import { editorValues, lastValues as lastKnownValues, setChoices, type ReadySetInput, type ReadyValues } from "@/utils/readySet";
 import { newMachineTip, progressTip } from "@/utils/progressTip";
 import { exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ExerciseHistory } from "@/utils/progression";
+import { doubts } from "@/utils/doubtfulSet";
 import { isBarbell, PLATES_STORAGE_KEY } from "@/utils/plates";
 import { loadDeviceFlag, loadDeviceValue, loadProgressionSettings, loadWeightTracking, loadWeightStep, saveDeviceFlag, saveDeviceValue } from "@/utils/progressionStore";
 import { weightJump } from "@/utils/machineRatio";
@@ -174,6 +175,9 @@ export const WorkoutItemCard = memo(
     const bestSoFar = Math.max(0, ...loggedSets.map((s) => estimate1RM(s.weight, s.reps)));
     // After a newly saved set far from the last session on this machine: ask once per item whether the machine changed.
     // A set counts as new only by an id never seen here: an undone delete brings back a known set.
+    // A result far above the recent ones is asked about under its row (ADR 185); only a workout in progress has the history.
+    const asked = canEdit && history ? doubts(counted, history.sessions, unit, !!machine) : [];
+    const doubtOf = (set: (typeof item.sets)[number]) => asked[counted.findIndex((s) => s.id === set.id)] ?? null;
     const setKeys = item.sets.map(clientKey);
     const seenSets = useRef(new Set(setKeys));
     const listRef = useRef<HTMLDivElement>(null);
@@ -197,7 +201,7 @@ export const WorkoutItemCard = memo(
       }
       if (!added || !canEdit || !machine || loadDeviceFlag(flagKey("machineAsked"))) return;
       const set = item.sets.find((s) => clientKey(s) === newKey);
-      if (set && !set.warmUp && !isTimedSet(set) && weightJump(loggedSets, machine.lastBest)) {
+      if (set && !set.warmUp && !isTimedSet(set) && !doubtOf(set) && weightJump(loggedSets, machine.lastBest)) {
         saveDeviceFlag(flagKey("machineAsked"));
         const pounds = unit === "kg" && looksLikePounds(estimate1RM(Number(set.weight), set.repetitions), machine.lastBest);
         setPoundSet(pounds ? newKey : null);
@@ -257,6 +261,8 @@ export const WorkoutItemCard = memo(
       progression,
       machine: hint ? { weight: hint.kind === "sure" ? hint.weight : hint.kind === "rough" ? hint.min : null, reps: stats?.lastReps ?? null } : null,
     };
+    const before = readyInput.previousSet;
+    const beforeText = before && (Number(before.weight) > 0 ? `${weightText(before.weight, unit)} × ${before.repetitions}` : `${before.repetitions} powt.`).replace(/ /g, "\u00a0");
     const choices = choicesInUnit(setChoices(readyInput), unit, loadWeightStep());
     // The extra set the assistant asks for (ADR 020) is one above the planned sets.
     const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
@@ -332,6 +338,7 @@ export const WorkoutItemCard = memo(
           gymId={gymId}
           exerciseNumber={exerciseNumber}
           targetSets={targetSets}
+          reps={!isCompleted && !timed ? progression : null}
           isExpanded={isExpanded}
           canEdit={!!canEdit}
           canSwap={canSwap}
@@ -374,7 +381,8 @@ export const WorkoutItemCard = memo(
                       itemId={item.id}
                       onSave={onUpdateSet}
                       onDelete={deleteSet}
-                      record={i === recordIndex}
+                      record={i === recordIndex && !doubtOf(set)}
+                      doubt={doubtOf(set)}
                       bodyweight={bodyweight}
                       unit={unit}
                       onUnitChange={changeUnit}
@@ -410,6 +418,7 @@ export const WorkoutItemCard = memo(
                   <SetChoiceRow
                     setNumber={nextSetNumber}
                     limit={readyLimit}
+                    before={beforeText}
                     last={choices.last}
                     lastLabel={newMachine ? "Zacznij od" : undefined}
                     tip={tip}

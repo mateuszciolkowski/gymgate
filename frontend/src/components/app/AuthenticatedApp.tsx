@@ -1,3 +1,4 @@
+import { dayTitle } from "@/utils/planDays";
 import { useEffect, useRef, useState } from "react";
 import type { Theme } from "@/hooks/useTheme";
 import { useAuth } from "@/contexts/AuthContext";
@@ -62,6 +63,7 @@ import { ScreenSlide } from "./ScreenSlide";
 import { homeGymId } from "@/utils/machineRatio";
 import { unitsFromHistory } from "@/utils/weightUnit";
 import { setUnitsFromHistory } from "@/utils/weightUnitStore";
+import { RunningWorkoutDialog } from "./RunningWorkoutDialog";
 import { StaleWorkoutDialog } from "./StaleWorkoutDialog";
 import { Tour } from "./Tour";
 import { useTour } from "./useTour";
@@ -110,6 +112,7 @@ export function AuthenticatedApp({
     activeWorkoutId,
     getWorkout,
     completeWorkout,
+    deleteWorkout,
     isLoading,
     failedSyncOperations,
     dismissSyncFailures,
@@ -401,14 +404,33 @@ export function AuthenticatedApp({
     }
   };
 
-  // One tap from a plan card. Same rule as the "new workout" button: a workout in progress
-  // is opened instead of starting a second one. Default date = now, no gym.
+  // One tap from a plan card. Default date = now, no gym. Another workout in progress is asked about (ADR 185); the same day is simply opened.
   // A built-in plan (the starter card) is a template: the workout runs on the user's own copy (ADR 058).
   const copyDeps = { plans, userId: authUser?.id ?? "", duplicatePlan, createPlan, activePlanKey: authUser?.activePlanKey, setActivePlanKey };
-  const handleStartFromPlan = async (plan: WorkoutPlan) => {
+  const [startInstead, setStartInstead] = useState<WorkoutPlan | null>(null);
+  const openActiveWorkout = () => {
+    setStartInstead(null);
+    setSelectedWorkoutId(activeWorkoutId);
+    setScreen("workout-detail");
+  };
+  const handleSwitchWorkout = async () => {
+    const plan = startInstead;
+    setStartInstead(null);
+    try {
+      if (activeWorkout?.items.some((i) => i.sets.length > 0)) {
+        await completeWorkout(activeWorkout.id, Math.max(0, Math.floor((computeWorkoutLastActivity(activeWorkout) - new Date(activeWorkout.createdAt).getTime()) / 1000)));
+      } else if (activeWorkout) await deleteWorkout(activeWorkout.id);
+    } catch {
+      showToast("Nie udało się zakończyć treningu. Spróbuj ponownie.");
+      return;
+    }
+    if (plan) await handleStartFromPlan(plan, true);
+  };
+  const handleStartFromPlan = async (plan: WorkoutPlan, switched = false) => {
+    if (!switched && activeWorkout && activeWorkout.workoutPlanId !== plan.id) return setStartInstead(plan);
     try {
       const id = await startWorkoutFromPlan(plan, {
-        activeWorkout: activeWorkout ?? null,
+        activeWorkout: switched ? null : (activeWorkout ?? null),
         createWorkout,
         copy: copyDeps,
       });
@@ -804,7 +826,8 @@ export function AuthenticatedApp({
       case "plans":
         return (
           <PlansScreen
-            onStartWorkout={handleStartFromPlan}
+            onStartWorkout={(plan) => handleStartFromPlan(plan)}
+            onContinueWorkout={activeWorkout ? openActiveWorkout : undefined}
             onCreatePlan={(name) => {
               // "+ Nowy plan" (ADR 070): "Edytuj plan" of a new plan without days; nothing is saved until its first day.
               setPlanner(wide);
@@ -955,6 +978,10 @@ export function AuthenticatedApp({
       )}
 
       <CoachInviteLink />
+
+      {startInstead && activeWorkout && (
+        <RunningWorkoutDialog running={activeWorkout} next={dayTitle(startInstead)} onBack={openActiveWorkout} onSwitch={() => void handleSwitchWorkout()} onClose={() => setStartInstead(null)} />
+      )}
 
       {staleWorkout && askAboutStale && (
         <StaleWorkoutDialog

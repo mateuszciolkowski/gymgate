@@ -22,6 +22,8 @@ interface SetRowEditableProps {
   onUnitChange?: (unit: WeightUnit) => void;
   /** The best result so far, in a workout in progress (ADR 138). */
   record?: boolean;
+  /** "600 kg? Ostatnio 60 kg.": the result may be mistyped (ADR 185). */
+  doubt?: string | null;
   /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
   canWarmUp?: boolean;
   /** The set shows its reserve; never with the option "Zapas powtórzeń" off (ADR 159). */
@@ -29,7 +31,7 @@ interface SetRowEditableProps {
 }
 
 /** A saved set: tap to edit it; deleting is in the editor or a swipe (ADR 076), so the two targets cannot be mixed up. */
-export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record, canWarmUp = false, canRate = false }: SetRowEditableProps) {
+export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodyweight, unit = "kg", onUnitChange, record, doubt = null, canWarmUp = false, canRate = false }: SetRowEditableProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [isRating, setIsRating] = useState(false);
 
@@ -108,6 +110,14 @@ export function SetRowEditable({ set, position, itemId, onSave, onDelete, bodywe
         </svg>
       </div>
     </SwipeToDelete>
+    {doubt && (
+      <p role="status" data-testid="set-doubt" className="m-0 -mt-2 pl-[38px] flex flex-wrap items-center gap-x-2 text-[13px] leading-5 num-tabular" style={{ color: "var(--gg-text-sub)" }}>
+        {doubt}
+        <button type="button" onClick={() => setIsEditing(true)} className="min-h-11 px-2 -mx-2 border-0 bg-transparent cursor-pointer font-bold" style={{ color: "var(--gg-a2)", fontSize: "inherit" }}>
+          Popraw
+        </button>
+      </p>
+    )}
     {rated && isRating && (
       <ReservePicker
         value={set.repsInReserve ?? null}

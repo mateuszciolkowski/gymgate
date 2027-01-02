@@ -34,8 +34,11 @@ export function computePreviousSets(
   const previousSetsByExerciseId = new Map<string, PreviousSetData[]>();
   const previousTimesByExerciseId = new Map<string, TimeResult[]>();
 
+  // "Ostatnio" is before this workout, also for one added later with an earlier date.
+  const current = workouts.find((w) => w.id === excludeWorkoutId);
+  const until = current ? new Date(current.workoutDate).getTime() : Infinity;
   const sorted = [...workouts]
-    .filter((w) => w.id !== excludeWorkoutId)
+    .filter((w) => w.id !== excludeWorkoutId && !(new Date(w.workoutDate).getTime() > until))
     .sort((a, b) => new Date(b.workoutDate).getTime() - new Date(a.workoutDate).getTime());
 
   sorted.forEach((w) => {

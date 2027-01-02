@@ -11,6 +11,7 @@ import { fonts, MAX_FONT_SCALE, pwaBarlow, tabularNums, useTheme } from "@/theme
 export function SetChoiceRow({
   setNumber,
   limit,
+  before = null,
   last,
   lastLabel = "Powtórz",
   tip,
@@ -22,6 +23,8 @@ export function SetChoiceRow({
   /** The set about to be added and how many are planned: "Seria 2 z 3". */
   setNumber: number;
   limit: number;
+  /** What this very set was in the last workout: "· ostatnio 92,5 kg × 7", also with the suggestions off. */
+  before?: string | null;
   /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
   /** "Zacznij od" on a machine new to the user (ADR 166). */
@@ -38,6 +41,8 @@ export function SetChoiceRow({
   const { theme, display } = useTheme();
   const c = theme.colors;
   const { line, second } = tip;
+  // The line below may already name every set of that workout.
+  const shownBefore = line?.startsWith("Ostatnio") ? null : before;
   const small = [styles.unit, { color: c.textSub }];
   const option = (testID: string, label: string, more: string | null, { weight, reps }: ReadyValues) => {
     const loaded = Number(weight) > 0;
@@ -72,7 +77,10 @@ export function SetChoiceRow({
   return (
     <View style={[styles.root, { borderColor: c.border }]}>
       <View style={styles.head}>
-        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, tabularNums, { color: c.text }]}>{`Seria ${setNumber} z ${limit}`}</Text>
+        <Text accessibilityRole="header" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.title, tabularNums, { color: c.text }]}>
+          {`Seria ${setNumber} z ${limit}`}
+          {shownBefore ? <Text testID="set-before" style={[styles.before, { color: c.textSub }]}>{` · ostatnio ${shownBefore}`}</Text> : null}
+        </Text>
         {known && setNumber === 1 ? <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.hint, { color: c.textSub }]}>Dotknij, żeby zapisać</Text> : null}
       </View>
       {line ? (
@@ -103,6 +111,7 @@ const styles = StyleSheet.create({
   root: { borderTopWidth: 1, paddingTop: 14 },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", justifyContent: "space-between", columnGap: 8 },
   title: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 20 },
+  before: { fontFamily: fonts.dmSans[400], fontSize: 13 },
   hint: { fontFamily: fonts.dmSans[400], fontSize: 12, lineHeight: 18 },
   line: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 18, marginTop: 2 },
   choices: { gap: 8, marginTop: 10 },

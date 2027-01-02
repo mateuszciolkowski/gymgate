@@ -109,4 +109,11 @@ describe("computePreviousSets", () => {
       { setNumber: 1, weight: "40", repetitions: 10 },
     ]);
   });
+
+  it("'ostatnio' is before this workout: one added later with an earlier date does not read the newer one", () => {
+    const of = (id: string, workoutDate: string, weight: string) =>
+      ({ id, workoutDate, createdAt: workoutDate, status: "COMPLETED", items: [{ exerciseId: "e1", exercise: {}, sets: [{ setNumber: 1, weight, repetitions: 8 }] }] }) as never;
+    const all = [of("old", "2026-01-01T10:00:00.000Z", "60"), of("now", "2026-01-05T10:00:00.000Z", "65"), of("new", "2026-01-09T10:00:00.000Z", "70")];
+    expect(computePreviousSets(all, "now").previousSetsByExerciseId.get("e1")?.[0]?.weight).toBe("60");
+  });
 });

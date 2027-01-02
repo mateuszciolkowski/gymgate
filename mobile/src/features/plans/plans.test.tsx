@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 import { HttpError, NetworkError } from "@/api";
 import { planItems, plans, workoutItems, workoutSets, workouts } from "@/db/schema";
-import { createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan, setPlanFavorite, startPlanVersion, updatePlan } from "@/db/repositories";
+import { addItem, addSet, createPlan, createWorkout, getActiveWorkout, getPlan, getProfile, listAllPlans, setActivePlan, setPlanFavorite, startPlanVersion, updatePlan } from "@/db/repositories";
 import { outboxOps, seedExercise, setupWorld } from "@/db/testing";
 import type { Ctx, Db } from "@/db/types";
 import { operationSchema } from "@/sync/wireFixture";
@@ -168,7 +168,7 @@ describe("PlansScreen", () => {
     expect(outboxOps(ctx.db).map((o) => o.type)).toContain("workout.create");
   });
 
-  it("'Rozpocznij trening' on an own plan opens the workout in progress instead of a second one", async () => {
+  it("starting another plan while a workout runs asks: back to it, or finish it and start the other (ADR 185)", async () => {
     const { ctx } = world();
     const own = createPlan(ctx, { name: "Mój", exerciseIds: ["e1"], isPublic: false });
     const running = createWorkout(ctx, {});
@@ -177,9 +177,21 @@ describe("PlansScreen", () => {
     (mockRouter as Record<string, unknown>).navigate = navigate;
     await renderThemed(<PlansScreen />);
     await fireEvent.press(screen.getByTestId(`plan-start-${own.id}`));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(screen.getByText("Nie ma w nim jeszcze żadnej serii, więc po zakończeniu zniknie.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("running-back"));
     expect(navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: running.id } });
-    expect(mockRouter.push).not.toHaveBeenCalled();
     expect(ctx.db.select().from(workouts).all()).toHaveLength(1);
+    // Without a set the running one is deleted, not saved.
+    await fireEvent.press(screen.getByTestId(`plan-start-${own.id}`));
+    await fireEvent.press(screen.getByTestId("running-switch"));
+    expect(getActiveWorkout(ctx.db)).toMatchObject({ workoutPlanId: own.id });
+    expect(ctx.db.select().from(workouts).all().filter((w) => w.status === "COMPLETED")).toHaveLength(0);
+    // The same plan again: simply opened.
+    navigate.mockClear();
+    await fireEvent.press(screen.getByTestId(`plan-start-${own.id}`));
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("running-switch")).toBeNull();
   });
 
   it("search and sorting show from six plans; one plan beside the active one is open at a time", async () => {
@@ -1163,6 +1175,25 @@ describe("new plan and extra days (ADR 070)", () => {
     expect(screen.getByTestId("plan-start-today")).toHaveTextContent("Rozpocznij A");
     await fireEvent.press(screen.getByTestId("plan-start-today"));
     expect(getActiveWorkout(ctx.db)).toMatchObject({ workoutPlanId: a.id, items: [] });
+  });
+
+  it("a running workout with a set is finished before the other one starts; the big button goes back to it (ADR 185)", async () => {
+    const { ctx } = world();
+    const [a, b] = split(ctx);
+    setActivePlan(ctx, G);
+    const running = createWorkout(ctx, { workoutPlanId: a.id });
+    const item = addItem(ctx, running.id, "e1");
+    addSet(ctx, item.id, { weight: 60, repetitions: 8 });
+    const navigate = jest.fn();
+    (mockRouter as Record<string, unknown>).navigate = navigate;
+    await renderThemed(<PlansScreen />);
+    expect(screen.getByTestId("plan-start-today")).toHaveTextContent("Wróć do treningu");
+    await fireEvent.press(screen.getByTestId("plan-start-today"));
+    expect(navigate).toHaveBeenCalledWith({ pathname: "/workout/[id]", params: { id: running.id } });
+    await press(`plan-start-${b.id}`);
+    await fireEvent.press(screen.getByTestId("running-switch"));
+    expect(getActiveWorkout(ctx.db)).toMatchObject({ workoutPlanId: b.id });
+    expect(ctx.db.select().from(workouts).all().find((w) => w.id === running.id)).toMatchObject({ status: "COMPLETED" });
   });
 
   it("the active plan's other day starts from its row; an extra day shows 'Dodatkowy'", async () => {

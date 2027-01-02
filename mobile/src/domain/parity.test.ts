@@ -42,6 +42,7 @@ import { bannerAfter, currentItem, doneCount, finishQuestion, nextOpenItem, prog
 import { choicesInUnit, fromKg, looksLikePounds, parsePoundKeys, parseStatsUnit, pickedUnit, pointsInUnit, settableWeight, toKg, stepWeight, unitKey, unitsFromHistory, unitStep, weightText, withPickedUnit } from "./weightUnit";
 import { mainSets, repSets, setPlaces, shownTimes, timedResult, timedStats, timeGoal, withOwnMeasure } from "./timedSets";
 import { workoutLine } from "./workoutLine";
+import { doubts, withoutMistakes } from "./doubtfulSet";
 import { openPlans, otherPlans, planToolsShown, programLastDone, shelfOrder } from "./planShelf";
 import { ownCopyOf, starterDays } from "./starterPlans";
 import { aboutPlan, matchPlans, offeredPlans, togglePart, type FocusPart, type PlanAnswers } from "./planMatch";
@@ -661,6 +662,11 @@ describe("shared parity fixtures", () => {
       expect(pickedUnit(raw, key)).toBe(unit);
       for (const next of ["kg", "lb"] as const) expect(pickedUnit(withPickedUnit(raw, key, next), key)).toBe(next);
     }
+  });
+  it("doubtfulSet (ADR 185)", () => {
+    const f = fixture("doubtfulSet");
+    for (const c of f.doubts) expect([c.name, doubts(c.sets, c.sessions, c.unit, c.machine)]).toEqual([c.name, c.expected]);
+    for (const c of f.withoutMistakes) expect([c.name, withoutMistakes(c.sessions)]).toEqual([c.name, c.expected]);
   });
   it("workoutLine", () => {
     for (const c of fixture("workoutLine").cases) expect([c.name, workoutLine(c.in)]).toEqual([c.name, c.expected]);
