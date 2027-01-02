@@ -6,7 +6,7 @@ Purpose: One row is one workout plan: a named, ordered list of exercises. Built-
 
 - `id` — primary key (UUID).
 - `name` — plan name.
-- `shortName` — optional short label.
+- `shortName` — optional short label; only older app builds show it (ADR 178).
 - `creatorUserId` — owner (`users.id`); NULL means a built-in plan.
 - `isPublic` — true when other users can see and use the plan; default false.
 - `currentVersion` — the version the plan is on now, starting at 1; raised only by "Utwórz nową wersję" (ADR 046); default 1.
@@ -63,7 +63,7 @@ Cel: Jeden wiersz to jeden plan treningowy: nazwana, uporządkowana lista ćwicz
 
 - `id` — klucz główny (UUID).
 - `name` — nazwa planu.
-- `shortName` — opcjonalna krótka etykieta.
+- `shortName` — opcjonalna krótka etykieta; pokazują ją tylko starsze wersje apki (ADR 178).
 - `creatorUserId` — właściciel (`users.id`); NULL oznacza plan wbudowany.
 - `isPublic` — true, gdy inni użytkownicy widzą plan i mogą z niego korzystać; domyślnie false.
 - `currentVersion` — wersja, na której plan jest teraz, od 1; podnosi ją tylko „Utwórz nową wersję” (ADR 046); domyślnie 1.

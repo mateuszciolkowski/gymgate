@@ -6,6 +6,7 @@ import { BodyWeightDialog, useBodyWeight } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
 import type { Exercise, WorkoutPlan } from "@/types";
 import { parseBodyWeights, weightOn } from "@/utils/bodyWeight";
+import { coachFirst, waitingTips } from "@/utils/coachTip";
 import { dayCards, weekTile } from "@/utils/dayCard";
 import { fmtDuration } from "@/utils/formatDuration";
 import { quickStartPlans } from "@/utils/homeHints";
@@ -16,7 +17,7 @@ import { deviceGoals, loadDeviceFlag, loadProgressionSettings, loadWeightStep, l
 import { loadWeightUnit, useStatsUnit } from "@/utils/weightUnitStore";
 import { activeGroup, dayTitle, recommendedDayId } from "@/utils/planDays";
 import { otherWorkouts } from "@/utils/planShelf";
-import { mainWorkouts, planLabel, trainedToday } from "@/utils/workoutDates";
+import { mainWorkouts, trainedToday } from "@/utils/workoutDates";
 import { useRecordPlace } from "@/utils/recordPlaceStore";
 import { DayCard } from "./DayCard";
 import { FirstSetupCard } from "./FirstSetupCard";
@@ -115,10 +116,11 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
   const main = mainWorkouts(workouts, active?.days ?? []);
   const doneToday = !draft && trainedToday(main);
   const cards = useMemo(() => {
-    const settings = loadProgressionSettings();
+    // Start promises nothing else than what the coach asks for (ADR 177).
+    const settings = coachFirst(loadProgressionSettings(), waitingTips(user?.coachTips, workouts));
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weightLog, today)?.kg ?? null) : null;
     return dayCards({ workouts, now: new Date(), plan: nextPlan, doneToday, settings, step: loadWeightStep(), bodyKg, unitOf: loadWeightUnit, defaultGymId: homeGym, place, goals });
-  }, [workouts, nextPlan, doneToday, tracking, weightLog, today, homeGym, place, goals]);
+  }, [workouts, nextPlan, doneToday, tracking, weightLog, today, homeGym, place, goals, user?.coachTips]);
   const [showingDays, setShowingDays] = useState(false);
 
   if (isLoading) return null;
@@ -210,7 +212,7 @@ export const HomeScreen = memo(function HomeScreen({ onSelectWorkout, onNewWorko
               </div>
               <div className="flex flex-col gap-2.5">
                 {quick.map((plan) => (
-                  <StartRow key={plan.id} plan={plan} title={planLabel(plan)} onStart={onStartPlan} />
+                  <StartRow key={plan.id} plan={plan} title={plan.name} onStart={onStartPlan} />
                 ))}
               </div>
             </section>

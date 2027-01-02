@@ -9,6 +9,7 @@ import { syncManager } from "@/utils/syncManager";
 import { FETCH_TIMEOUT_MS, IS_COACH_KEY, isSessionRejected } from "@/utils/auth";
 import { adoptAccountHints, adoptAccountTraining, trainingSent, waitingTraining, clearDeviceGoals, deviceGoals, hintsSent, setHintListener, waitingHints } from "@/utils/progressionStore";
 import type { HintChange } from "@/utils/hintSettings";
+import type { CoachTips } from "@/utils/coachTip";
 import type { TrainingChange } from "@/utils/trainingSettings";
 import { refreshUnits } from "@/utils/weightUnitStore";
 import type { GoalPeriod } from "@/utils/weeklyStreak";
@@ -42,6 +43,8 @@ interface User {
   hintSettings?: HintChange | null;
   /** Undefined from a server older than ADR 173. */
   trainingSettings?: TrainingChange | null;
+  /** What the coach asks for, per exercise (ADR 177); absent on an older server. */
+  coachTips?: CoachTips | null;
 }
 
 interface AuthContextType {

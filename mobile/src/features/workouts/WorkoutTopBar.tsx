@@ -9,7 +9,7 @@ interface Props {
   workoutDate: string;
   editMode: boolean;
   onBack: () => void;
-  /** Toggles the exercise/set edit mode. */
+  /** Toggles the edit mode of the whole workout (#721). */
   onToggleEditMode: () => void;
   onDelete: () => void;
 }
@@ -50,7 +50,7 @@ export function WorkoutTopBar({
       </View>
       <View style={styles.topRight}>
         <IconButton
-          label={editMode ? "Zakończ edycję ćwiczeń" : "Edytuj ćwiczenia"}
+          label={editMode ? "Zakończ edycję" : "Edytuj trening"}
           testID="workout-edit"
           onPress={onToggleEditMode}
           variant={editMode ? "primary" : "secondary"}

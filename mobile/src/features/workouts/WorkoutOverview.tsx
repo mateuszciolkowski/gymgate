@@ -15,6 +15,8 @@ export function WorkoutOverview({
   records,
   items,
   planBanner,
+  editMode,
+  onStartEdit,
   onOpenNotes,
   onOpenDetails,
 }: {
@@ -25,6 +27,9 @@ export function WorkoutOverview({
   items: WorkoutItem[];
   /** The next plan exercise, when nothing in the workout is left to do (ADR 090). */
   planBanner: ReactNode;
+  /** A finished workout in its edit mode (#721). */
+  editMode: boolean;
+  onStartEdit: () => void;
   onOpenNotes: () => void;
   /** Opens the details (name, gym, date, duration) of a finished workout. */
   onOpenDetails: () => void;
@@ -33,7 +38,7 @@ export function WorkoutOverview({
   if (workout.status === "COMPLETED") {
     return (
       <>
-        <WorkoutSummaryCard workout={workout} records={records} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
+        <WorkoutSummaryCard workout={workout} records={records} editMode={editMode} onStartEdit={onStartEdit} onOpenNotes={onOpenNotes} onOpenDetails={onOpenDetails} />
         {/* Not while training: the owner wants the screen free of it (D-58). */}
         <WorkoutMuscleMap items={items} gender={loadBodyGender()} />
       </>

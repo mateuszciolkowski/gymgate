@@ -149,7 +149,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
   };
 
   // A plan matches when any of its days does, and always shows whole.
-  const matches = (p: WorkoutPlan) => fuzzyMatch(p.name, searchText) || fuzzyMatch(p.shortName ?? "", searchText);
+  const matches = (p: WorkoutPlan) => fuzzyMatch(p.name, searchText);
   const visiblePlans = [...tabPlans[activeTab]].sort(sortFn);
 
   const activeKey = user?.activePlanKey ?? null;

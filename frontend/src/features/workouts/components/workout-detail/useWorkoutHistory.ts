@@ -6,6 +6,7 @@ import { gymNamesById } from "@/utils/gymSearch";
 import { useGyms } from "@/utils/gyms";
 import { timedStats } from "@/utils/timedSets";
 import { computePreviousSets } from "@/utils/previousSets";
+import { waitingTips } from "@/utils/coachTip";
 import { exerciseHistory } from "@/utils/progression";
 import { loadWeightStep } from "@/utils/progressionStore";
 import { machineContext, type ItemMachineView } from "@/utils/machineSetups";
@@ -17,7 +18,8 @@ import { machineContext, type ItemMachineView } from "@/utils/machineSetups";
 export function useWorkoutHistory(workouts: Workout[], workoutId: string, workout: Workout | null | undefined) {
   const machines = useGymMachines();
   const gyms = useGyms();
-  const defaultGymId = useAuth().user?.defaultGymId ?? null;
+  const { user } = useAuth();
+  const defaultGymId = user?.defaultGymId ?? null;
   const machine = useMemo(() => {
     if (!workout) return null;
     const gymNames = gymNamesById(gyms);
@@ -34,6 +36,8 @@ export function useWorkoutHistory(workouts: Workout[], workoutId: string, workou
     () => (draftDate ? exerciseHistory(workouts, { id: workoutId, workoutDate: draftDate }, machine?.setupOf, machine?.currentSetupOf, machine?.elsewhereOf) : null),
     [workouts, workoutId, draftDate, machine],
   );
+  // What the coach asks for (ADR 177) is for the workout in progress only.
+  const coachTips = useMemo(() => (draftDate ? waitingTips(user?.coachTips, workouts) : undefined), [draftDate, user?.coachTips, workouts]);
   const machineByItemId = machine?.items ?? new Map<string, ItemMachineView>();
-  return { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, machineByItemId, gymId: machine?.gymId ?? null };
+  return { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, coachTips, machineByItemId, gymId: machine?.gymId ?? null };
 }

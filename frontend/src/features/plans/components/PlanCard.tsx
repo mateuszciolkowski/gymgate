@@ -153,7 +153,6 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
   const lastDone = mine ? programLastDone(days, workouts) : null;
   const meta = [
     programId ? family.variants.length > 1 ? "Kilka wariantów" : familyDays([group]) : `${first.items.length} ${exercisesWord(first.items.length)}`,
-    !programId && first.shortName && first.shortName !== first.name && `Skrót: ${first.shortName}`,
     mine && version > 1 && `Wersja ${version}`,
     mine ? (lastDone ? `ostatnio ${dayMonth(lastDone)}` : "jeszcze bez treningu") : family.who.length > 1 ? "Kobieta i mężczyzna" : AUDIENCE_LABEL[first.audience ?? "UNISEX"],
   ].filter(Boolean).join(" · ");

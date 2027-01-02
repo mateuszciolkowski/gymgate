@@ -17,6 +17,7 @@ export function RepRangeModal({
   defaultSets,
   suggests,
   timed = false,
+  measureLabel = "Co zapisujesz w serii",
   onSetTimed,
   onSave,
   onClose,
@@ -31,6 +32,8 @@ export function RepRangeModal({
   suggests: boolean | null;
   /** Measured in time (#591): no rep range and no suggestions then. */
   timed?: boolean;
+  /** Said otherwise when the exercise is somebody else's (D-231). */
+  measureLabel?: string;
   /** Called on "Zapisz" when the choice between time and repetitions changed. */
   onSetTimed: (timed: boolean) => void;
   /** null = use the default again. */
@@ -69,7 +72,7 @@ export function RepRangeModal({
       title={inTime ? "Serie i czas" : "Serie i powtórzenia"}
       subtitle={inTime ? undefined : "Według nich działają sugestie"}
     >
-      <Text style={[styles.label, { color: c.textMuted }]}>Co zapisujesz w serii</Text>
+      <Text style={[styles.label, { color: c.textMuted }]}>{measureLabel}</Text>
       <View style={styles.measure}>
         <Segments testID="rep-range-measure" options={MEASURES} value={inTime ? "time" : "reps"} onChange={(id) => setInTime(id === "time")} />
       </View>

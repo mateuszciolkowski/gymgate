@@ -30,6 +30,8 @@ export interface DataContextType {
   // Data
   workouts: Workout[];
   exercises: Exercise[];
+  /** The same without this person's own choice of time or repetitions: for somebody else's account. */
+  catalogue?: Exercise[];
   stats: ExerciseStats[];
   statsOverview: StatsOverview | null;
   activeWorkoutId: string | null;

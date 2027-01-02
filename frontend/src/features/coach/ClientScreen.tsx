@@ -56,7 +56,8 @@ interface Props {
 export function ClientScreen({ client, api = coachApi, role = "coach", intro, account, initialView, requestLeave, onBack }: Props) {
   const words = WORDS[role];
   const { user } = useAuth();
-  const { exercises: ownExercises, plans: ownPlans, isLoading, isOnline } = useData();
+  const { exercises: merged, catalogue, plans: ownPlans, isLoading, isOnline } = useData();
+  const ownExercises = catalogue ?? merged;
   const userId = user?.id ?? "";
   // Apart: "Podopieczni" drops a coach's drafts for people who are no longer trainees.
   const coachId = role === "admin" ? adminDrafts(userId) : userId;

@@ -222,7 +222,7 @@ export function WorkoutDetailScreen({
   const records = useMemo(() => (workout?.status === "COMPLETED" ? workoutRecords(workouts, place).get(workout.id) : undefined) ?? [], [workout?.status, workout?.id, workouts, place]);
   const drafted = workout && workout.status !== "COMPLETED" ? workout : null;
   const recordOf = useMemo(() => (drafted ? (item: typeof drafted.items[number]) => recordSetIndex(item, drafted, workouts, place) : undefined), [drafted, workouts, place]);
-  const { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
+  const { latestSetsByExerciseId, previousSetsByExerciseId, previousTimesByExerciseId, timesByExerciseId, historyByExerciseId, coachTips, machineByItemId, gymId } = useWorkoutHistory(workouts, workoutId, workout);
   const orderedWorkoutItems = useMemo(
     () => (workout ? [...workout.items].sort((a, b) => a.orderInWorkout - b.orderInWorkout) : []),
     [workout?.items],
@@ -439,6 +439,8 @@ export function WorkoutDetailScreen({
         <WorkoutOverview
           workout={workout}
           records={records}
+          isEditMode={isEditMode}
+          onStartEdit={() => setIsEditMode(true)}
           planBanner={bannerKey === null ? planBanner(false) : null}
           onOpenNotes={() => setIsWorkoutNotesModalOpen(true)}
           onOpenDetails={() => setIsWorkoutEditModalOpen(true)}
@@ -461,6 +463,7 @@ export function WorkoutDetailScreen({
           timesByExerciseId={timesByExerciseId}
           onSetTimed={handleSetTimed}
           historyByExerciseId={historyByExerciseId}
+          coachTips={coachTips}
           machineByItemId={machineByItemId}
           gymId={gymId}
           swapOptionsByExerciseId={swapOptionsByExerciseId}

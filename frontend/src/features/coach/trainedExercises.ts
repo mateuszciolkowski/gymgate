@@ -1,4 +1,5 @@
 import type { Workout } from "@/types";
+import { sessionText } from "@/utils/progressTip";
 import { bodyweightRecord, localExerciseStats, sessionSeries, type SessionPoint } from "@/utils/strengthMetrics";
 import { isTimedSet, repSets, timedStats, timeText, workSets } from "@/utils/timedSets";
 import { weightText, type WeightUnit } from "@/utils/weightUnit";
@@ -40,4 +41,14 @@ export function repsSeries(workouts: Workout[], exerciseId: string): SessionPoin
     ...p,
     value: Math.max(...byId.get(p.workoutId)!.items.filter((i) => i.exerciseId === exerciseId).flatMap((i) => repSets(i.sets).map((s) => s.repetitions))),
   }));
+}
+
+/** "60 kg × 8, 8, 8" of the newest workout with the exercise, for the coach who suggests the next one; null for a timed one. */
+export function lastText(workouts: Workout[], { id, timed }: TrainedExercise): string | null {
+  if (timed) return null;
+  for (const w of workouts) {
+    const sets = w.items.filter((i) => i.exerciseId === id).flatMap((i) => repSets(i.sets));
+    if (sets.length) return sessionText(sets.map((s) => ({ setNumber: s.setNumber, weight: String(s.weight), repetitions: s.repetitions })), "kg", 2.5);
+  }
+  return null;
 }

@@ -1,12 +1,11 @@
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { listAllPlans } from "@/db/repositories";
+import { listAllPlans, listCatalogue } from "@/db/repositories";
 import type { Db } from "@/db/types";
 import { plural } from "@/domain/formatters";
 import { groupPlanDays, newProgramError, programVersion, type PlanGroup } from "@/domain/planDays";
 import type { WorkoutPlan } from "@/domain/types";
-import { useExercises } from "@/features/workouts/queries";
 import { useDb, useDbQuery, useSync } from "@/providers";
 import { fonts, useTheme } from "@/theme";
 import { Button, ConfirmModal, EmptyState, FormField, Modal, ScreenContainer, ScreenHeader, Segments, showToast, TextField } from "@/ui";
@@ -40,7 +39,7 @@ export function ClientScreen({ linkId, userId: clientId, firstName, lastName }: 
   const api = useCoachApi();
   const { offline } = useSync();
   const { userId: coachId } = useDb();
-  const ownExercises = useExercises();
+  const ownExercises = useDbQuery(listCatalogue);
   const ownPlans = useDbQuery(useCallback((db: Db) => listAllPlans(db).filter((p) => p.creatorUserId === coachId), [coachId]));
   const [view, setView] = useState<(typeof VIEWS)[number]["id"]>("plan");
   const [data, setData] = useState<ClientPlans | null>(null);

@@ -16,6 +16,7 @@ import { discardDraft, draftChanges, draftError, draftFromGroup, draftNotice, ha
 import type { ClientPlans, PersonApi } from "./coachApi";
 import { WORDS, type Role } from "./coachText";
 import { NoticeBody } from "./NoticeBody";
+import { useClientSets } from "./useClientSets";
 
 interface Props {
   clientId: string;
@@ -39,6 +40,7 @@ interface Props {
 /** The editor of someone else's plan (ADR 074, 108): changes gather in a draft and go to that person together. */
 export function ClientPlanEditor({ clientId, clientName, coachId, api, role, initial, exercises, activePlanKey, planKeys, reload, requestLeave, onClose }: Props) {
   const words = WORDS[role];
+  const sets = useClientSets(api, clientId, exercises);
   const [draft, setDraft] = useState(initial);
   const [dayKey, setDayKey] = useState<string | null>(null);
   const [menuKey, setMenuKey] = useState<string | null>(null);
@@ -176,7 +178,11 @@ export function ClientPlanEditor({ clientId, clientName, coachId, api, role, ini
     <p role="alert" className="m-0 mb-4 text-[14px] font-medium" style={{ color: "var(--gg-error)" }}>{error}</p>
   );
   const items = (day: DraftDay) => (
-    <PlanItemsEditor items={day.items} onChange={(update) => setDay(day.key, (d) => ({ ...d, items: update(d.items) }))} exercises={exercises} foreign />
+    <>
+      <PlanItemsEditor items={day.items} onChange={(update) => setDay(day.key, (d) => ({ ...d, items: update(d.items) }))} exercises={exercises} foreign rowExtra={sets.rowExtra} />
+      {day.items.length > 0 && sets.note}
+      {sets.window}
+    </>
   );
 
   const day = draft.days.find((d) => d.key === dayKey);

@@ -9,10 +9,11 @@ import { dayCards, weekTile } from "@/domain/dayCard";
 import { exercisesWord, fmtDuration, setsWord } from "@/domain/formatters";
 import { formatNumber } from "@/domain/numberFormat";
 import { activeGroup, dayTitle, recommendedDayId } from "@/domain/planDays";
+import { coachFirst, waitingTips } from "@/domain/coachTip";
 import { quickStartPlans } from "@/domain/homeHints";
 import { otherWorkouts } from "@/domain/planShelf";
 import type { WorkoutPlan } from "@/domain/types";
-import { localDayString, mainWorkouts, planLabel, trainedToday } from "@/domain/workoutDates";
+import { localDayString, mainWorkouts, trainedToday } from "@/domain/workoutDates";
 import { PlanChangedCard, SettingsChangedCard } from "@/features/coach";
 import { BodyWeightDialog, useBodyWeights } from "@/features/bodyWeight";
 import { ArticleCard } from "@/features/knowledge";
@@ -74,11 +75,13 @@ export function HomeScreen() {
   const accountGoals = useDbQuery(useCallback((db: Db) => getProfile(db)?.weeklyGoals ?? null, []));
   const goals = useMemo(() => accountGoals ?? deviceGoals(), [accountGoals]);
   const doneToday = !draft && trainedToday(mainWorkouts(workouts, active?.days ?? []));
+  const coachTips = useDbQuery(useCallback((db: Db) => getProfile(db)?.coachTips ?? null, []));
   const cards = useMemo(() => {
-    const settings = loadProgressionSettings();
+    // Start promises nothing else than what the coach asks for (ADR 177).
+    const settings = coachFirst(loadProgressionSettings(), waitingTips(coachTips, workouts));
     const bodyKg = settings.useBodyWeight && tracking ? (weightOn(weights, today)?.kg ?? null) : null;
     return dayCards({ workouts, now: new Date(), plan: nextPlan, doneToday, settings, step: loadWeightStep(), bodyKg, unitOf: loadWeightUnit, defaultGymId: homeGym, place, goals });
-  }, [workouts, nextPlan, doneToday, tracking, weights, today, homeGym, place, goals]);
+  }, [workouts, nextPlan, doneToday, tracking, weights, today, homeGym, place, goals, coachTips]);
   const lastKg = weightOn(weights, today)?.kg ?? null;
 
   const open = (id: string) => router.navigate({ pathname: "/workout/[id]", params: { id } });
@@ -203,7 +206,7 @@ export function HomeScreen() {
           {quick.length > 0 ? (
             <View testID="quick-start">
               <Text style={[styles.label, styles.labelRow, { color: c.textSub }]}>Zacznij trening</Text>
-              <View style={styles.list}>{quick.map((plan) => planRow(plan, planLabel(plan)))}</View>
+              <View style={styles.list}>{quick.map((plan) => planRow(plan, plan.name))}</View>
             </View>
           ) : null}
         </View>

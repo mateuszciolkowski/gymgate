@@ -4,7 +4,6 @@ import { activeGroup, dayRowName, dayTitle, planKey } from "@/domain/planDays";
 import { fittedCopy } from "@/domain/planTailor";
 import { builtInCopy, ownCopyOf, starterDays } from "@/domain/starterPlans";
 import type { Workout, WorkoutPlan } from "@/domain/types";
-import { planLabel } from "@/domain/workoutDates";
 
 /**
  * The user's own copy of a built-in day, with every other day of its plan (ADR 076); also "Wybieram ten plan" (ADR 100). It becomes the active plan when
@@ -57,5 +56,5 @@ export function openOrStartFromPlan(ctx: Ctx, plan: WorkoutPlan): Pick<Workout, 
 /** A new workout from a plan, empty: the user picks "Dodaj wszystkie" or "Po kolei" there (ADR 083). A built-in plan runs on the user's own copy (ADR 058). */
 export function startFromPlan(ctx: Ctx, template: WorkoutPlan, data: Partial<Parameters<typeof createWorkout>[1]> = {}): Pick<Workout, "id"> {
   const plan = template.creatorUserId === null ? copyBuiltInPlan(ctx, template) : template;
-  return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: planLabel(plan), ...data, workoutPlanId: plan.id });
+  return createWorkout(ctx, { workoutDate: new Date().toISOString(), workoutName: dayTitle(plan), ...data, workoutPlanId: plan.id });
 }

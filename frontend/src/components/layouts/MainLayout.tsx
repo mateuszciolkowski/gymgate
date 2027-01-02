@@ -1,5 +1,5 @@
-import { memo, useCallback, useRef, type ReactNode, type WheelEvent } from "react";
-import { BOTTOM_BAR_SPACE, FORWARD_WHEEL_ATTR } from "./bottomBar";
+import { memo, useCallback, useRef, type CSSProperties, type ReactNode, type WheelEvent } from "react";
+import { BOTTOM_BAR_GAP, BOTTOM_BAR_SPACE, FORWARD_WHEEL_ATTR } from "./bottomBar";
 
 interface MainLayoutProps {
   children: ReactNode;
@@ -46,7 +46,8 @@ export const MainLayout = memo(function MainLayout({
         // A phone held sideways: the notch side.
         paddingLeft: "env(safe-area-inset-left, 0px)",
         paddingRight: "env(safe-area-inset-right, 0px)",
-      }}
+        "--gg-bar-gap": BOTTOM_BAR_GAP,
+      } as CSSProperties}
     >
       {sidebar}
       <div

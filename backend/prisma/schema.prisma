@@ -185,6 +185,8 @@ model User {
   hintSettings    Json?
   // Training settings once kept on the device (reserve, rest, plates...), only what was set (ADR 173). Null = never set.
   trainingSettings Json?
+  // What the coach asks for at the next workout with an exercise, `{ [exerciseId]: { weight, reps, note, at } }` (ADR 177). Null = nothing ever.
+  coachTips       Json?
   // The plan the user trains on now (ADR 067): a plan with days' programId, or a one-day plan's id. Null = none.
   activePlanKey   String?
   /// The admin marked the account for deletion (ADR 110): signing in is refused, the data stays until the final step. NULL = a normal account.

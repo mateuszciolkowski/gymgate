@@ -35,7 +35,7 @@ export interface ProgressTipInput {
 const NOTHING: ProgressTip = { line: null, second: null };
 
 /** "60 kg × 8, 8, 8"; the same weight in a row is said once, without a load only the reps. */
-function sessionText(sets: LoggedSet[], unit: WeightUnit, stepKg: number): string {
+export function sessionText(sets: LoggedSet[], unit: WeightUnit, stepKg: number): string {
   const groups: { weight: string; reps: number[] }[] = [];
   for (const s of sets) {
     const weight = settableWeight(s.weight, unit, stepKg);
@@ -59,7 +59,7 @@ function reasonLine(advice: ProgressionAdvice, lastSession: LoggedSet[], unit: W
 }
 
 /** "+2,5 kg", "+1 powt."; null when `next` is not more than `last`. */
-function moreText(next: ReadyValues, last: ReadyValues, unit: WeightUnit): string | null {
+export function moreText(next: ReadyValues, last: ReadyValues, unit: WeightUnit): string | null {
   const kg = Number(next.weight) - Number(last.weight);
   const reps = Number(next.reps) - Number(last.reps);
   // The difference of the numbers shown, so in lb it matches both buttons.

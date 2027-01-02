@@ -70,7 +70,6 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const dayOf = openedFrom && { ...openedFrom, programName: plans.find((p) => p.programId === openedFrom.programId)?.programName || openedFrom.programName };
   const isDay = !!dayOf;
   const programName = initial.programName ?? "";
-  const [shortName, setShortName] = useState(initial.shortName);
   const [isPublic] = useState(initial.isPublic);
   const [isGlobal, setIsGlobal] = useState(initial.isGlobal);
   const [audience, setAudience] = useState(initial.audience);
@@ -80,7 +79,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
   const [saving, setSaving] = useState(false);
   // Compared with the saved plan (or an empty one), not with a draft carried back from "new exercise".
   const [baseline] = useState(() => formValues(blank));
-  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, shortName, isPublic, isGlobal, audience, items }), () => handleSave());
+  const { isDirty, markSaved } = useFormDirty(baseline, formValues({ programName, name, isPublic, isGlobal, audience, items }), () => handleSave());
   const [error, setError] = useState<string | null>(null);
 
   const ownPlans = plans.filter((p) => p.creatorUserId === (isGlobal ? null : (user?.id ?? "")));
@@ -112,7 +111,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
       const days = dayOf ? { programId: dayOf.programId, programName: dayOf.programName, dayName: name.trim(), dayOrder } : {};
       const payload = {
         ...days,
-        ...planPayload({ shortName, isPublic, isGlobal, audience, items }, fullName, isAdmin, (id) => exercises.some((e) => e.id === id)),
+        ...planPayload({ isPublic, isGlobal, audience, items }, fullName, isAdmin, (id) => exercises.some((e) => e.id === id)),
       };
 
       let saved: { id: string; currentVersion?: number | null };
@@ -217,20 +216,6 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         />
       </FormField>
 
-      {/* Short name field */}
-      <FormField
-        label="Skrót"
-        optional
-        hint="Tak nazwiemy trening z tego planu"
-      >
-        <TextField
-          value={shortName}
-          onChange={(e) => setShortName(e.target.value)}
-          placeholder="np. Push"
-          maxLength={50}
-        />
-      </FormField>
-
       <div className="mb-5">
         <p className="block text-[12px] font-bold mb-2 m-0" style={{ color: "var(--gg-text-sub)" }}>Dla kogo</p>
         <div className="flex gap-2 flex-wrap" role="group" aria-label="Dla kogo">
@@ -259,7 +244,7 @@ export const PlanFormScreen = memo(function PlanFormScreen({
         items={items}
         onChange={setItems}
         exercises={exercises}
-        onCreateNewExercise={onCreateNewExercise && (() => onCreateNewExercise({ programName, name, shortName, isPublic, isGlobal, audience, items }))}
+        onCreateNewExercise={onCreateNewExercise && (() => onCreateNewExercise({ programName, name, isPublic, isGlobal, audience, items }))}
       />
 
       <div className="pt-2">

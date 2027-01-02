@@ -19,6 +19,7 @@ import { discardDraft, draftChanges, draftError, draftFromGroup, draftNotice, ha
 import { useCoachApi, type ClientPlans } from "./coachApi";
 import { NoticeBody } from "./NoticeBody";
 import { CardTitle, message, Note } from "./parts";
+import { useClientSets } from "./useClientSets";
 
 /** One day row (72) and the gap (10). */
 const DAY_ROW_HEIGHT = 82;
@@ -44,6 +45,7 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
   const insets = useSafeAreaInsets();
   const clearance = useBarClearance();
   const api = useCoachApi();
+  const sets = useClientSets(clientId, exercises);
   const [draft, setDraft] = useState(initial);
   const [hadBefore] = useState(planKeys);
   const [dayKey, setDayKey] = useState<string | null>(null);
@@ -218,13 +220,18 @@ export function ClientPlanEditor({ clientId, clientName, coachId, initial, exerc
   };
 
   const items = (day: DraftDay) => (
-    <PlanItemsEditor
-      items={day.items}
-      onChange={(change) => setItems(day.key, change)}
-      exercises={exercises}
-      onAdd={() => setPicking({ dayKey: day.key })}
-      onAddAlternative={(alternativeFor) => setPicking({ dayKey: day.key, alternativeFor })}
-    />
+    <>
+      <PlanItemsEditor
+        sets={sets.rows}
+        items={day.items}
+        onChange={(change) => setItems(day.key, change)}
+        exercises={exercises}
+        onAdd={() => setPicking({ dayKey: day.key })}
+        onAddAlternative={(alternativeFor) => setPicking({ dayKey: day.key, alternativeFor })}
+      />
+      {day.items.length > 0 ? sets.note : null}
+      {sets.window}
+    </>
   );
   const day = draft.days.find((d) => d.key === dayKey);
   const menuDay = draft.days.find((d) => d.key === menuKey);

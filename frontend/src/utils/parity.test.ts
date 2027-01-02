@@ -27,6 +27,7 @@ import { polishServerMessage } from "./serverMessages";
 import { INITIAL_SHAKE_STATE, stepShake } from "./shake";
 import { computePreviousSets } from "./previousSets";
 import { editorValues, setChoices } from "./readySet";
+import { coachFirst, coachSetTip, parseTip, waitingTips } from "./coachTip";
 import { newMachineTip, progressTip } from "./progressTip";
 import { typedGyms } from "./typedGyms";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, parseProgressionSettings, progressionAdvice, progressionSettingDescription, suggestedSet, usedStep } from "./progression";
@@ -465,6 +466,14 @@ describe("shared parity fixtures", () => {
 
   it("typedGyms", () => {
     for (const c of fixture("typedGyms").cases) expect([c.name, typedGyms(c.workouts)]).toEqual([c.name, c.expected]);
+  });
+
+  it("coachTip", () => {
+    const f = fixture("coachTip");
+    for (const c of f.waiting) expect([c.name, Object.keys(waitingTips(c.tips, c.workouts))]).toEqual([c.name, c.expected]);
+    for (const c of f.set) expect([c.name, coachSetTip(c.tip ?? undefined, c.last, c.unit, c.stepKg, c.lastSession ?? null)]).toEqual([c.name, c.expected]);
+    for (const c of f.coachFirst) expect([c.name, coachFirst({ muted: c.muted }, c.tips).muted]).toEqual([c.name, c.expected]);
+    for (const c of f.parse) expect([c.input, parseTip(c.input[0], c.input[1], c.input[2])]).toEqual([c.input, c.expected]);
   });
 
   it("progressTip", () => {

@@ -10,7 +10,7 @@ import { emit } from "./common";
 export type Profile = typeof profile.$inferSelect;
 
 /** Columns a login response does not decide. */
-type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises" | "hintSettings" | "trainingSettings";
+type AccountSetting = "activeWorkoutId" | "defaultGymId" | "weeklyGoals" | "bodyWeights" | "activePlanKey" | "timedExercises" | "hintSettings" | "trainingSettings" | "coachTips";
 
 export function getProfile(db: Db): Profile | null {
   return db.select().from(profile).limit(1).get() ?? null;
@@ -18,13 +18,13 @@ export function getProfile(db: Db): Profile | null {
 
 /** Upserts the signed-in user (from login or pull). Keeps the local active-workout pointer, default gym, weekly goals, body weights, active plan, timed exercises and hint settings unless given. */
 export function saveProfile(db: Db, p: Omit<Profile, AccountSetting> & Partial<Pick<Profile, AccountSetting>>): void {
-  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, timedExercises, hintSettings, trainingSettings, ...rest } = p;
+  const { activeWorkoutId, defaultGymId, weeklyGoals, bodyWeights, activePlanKey, timedExercises, hintSettings, trainingSettings, coachTips, ...rest } = p;
   db.insert(profile)
-    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null, timedExercises: timedExercises ?? null, hintSettings: hintSettings ?? null, trainingSettings: trainingSettings ?? null })
+    .values({ ...rest, activeWorkoutId: activeWorkoutId ?? null, defaultGymId: defaultGymId ?? null, weeklyGoals: weeklyGoals ?? null, bodyWeights: bodyWeights ?? null, activePlanKey: activePlanKey ?? null, timedExercises: timedExercises ?? null, hintSettings: hintSettings ?? null, trainingSettings: trainingSettings ?? null, coachTips: coachTips ?? null })
     .onConflictDoUpdate({
       target: profile.id,
       set: { ...rest, ...(activeWorkoutId !== undefined && { activeWorkoutId }), ...(defaultGymId !== undefined && { defaultGymId }), ...(weeklyGoals !== undefined && { weeklyGoals }),
-        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }), ...(timedExercises !== undefined && { timedExercises }), ...(hintSettings !== undefined && { hintSettings }), ...(trainingSettings !== undefined && { trainingSettings }),
+        ...(bodyWeights !== undefined && { bodyWeights }), ...(activePlanKey !== undefined && { activePlanKey }), ...(timedExercises !== undefined && { timedExercises }), ...(hintSettings !== undefined && { hintSettings }), ...(trainingSettings !== undefined && { trainingSettings }), ...(coachTips !== undefined && { coachTips }),
       },
     })
     .run();

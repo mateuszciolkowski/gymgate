@@ -10,6 +10,8 @@ import { saveWeightUnit, useWeightUnit } from "@/features/settings/weightUnitSto
 import { adviceStep, choicesInUnit, looksLikePounds, settableWeight, toKg, unitKey, weightText, type WeightUnit } from "@/domain/weightUnit";
 import { PlatesLine } from "./PlatesLine";
 import { SetChoiceRow } from "./SetChoiceRow";
+import { CoachNote } from "./CoachNote";
+import { coachSetTip, suggestsSet, type CoachTip } from "@/domain/coachTip";
 import { TimedNextSet } from "./TimedNextSet";
 import { isTimedSet, repSets, timeText, type TimeResult, setPlaces, RESERVE_STORAGE_KEY, USUAL_RESERVE, WARM_UP_STORAGE_KEY, workSets } from "@/domain/timedSets";
 import { newMachineTip, progressTip } from "@/domain/progressTip";
@@ -58,6 +60,8 @@ export interface ItemCardProps {
   onSetTimed?: (exerciseId: string, timed: boolean) => void;
   /** Earlier sessions for the progression assistant; only while the workout is in progress. */
   history?: ExerciseHistory;
+  /** What the coach asks for (ADR 177); only in a workout in progress. */
+  coachTip?: CoachTip;
   /** Given only while the workout is in progress: the place of the set marked "Rekord" (#613). */
   recordOf?: (item: WorkoutItem) => number;
   /** Today's logged body weight, null when the log is empty (ADR 039); used only for bodyweight exercises. */
@@ -127,6 +131,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   bestTime,
   onSetTimed,
   history,
+  coachTip,
   recordOf,
   bodyKg = null,
   onToggle,
@@ -260,7 +265,9 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   // Bodyweight exercises count the body weight when both switches are on (ADR 039, 053); a weight means the log has one.
   const bodyweight = item.exercise.equipment === "BODYWEIGHT";
   const adviceBodyKg = bodyweight && progression?.useBodyWeight && loadWeightTracking(true) ? bodyKg : null;
-  const advice = progression && suggestsFor(item.exercise.id, progression) ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), adviceBodyKg) : null;
+  // The coach's word comes before the assistant's (ADR 177).
+  const coached = !timed && suggestsSet(coachTip);
+  const advice = !coached && progression && suggestsFor(item.exercise.id, progression) ? progressionAdvice(history, progression, adviceStep(loadWeightStep(), unit), adviceBodyKg) : null;
 
   const hint = machine?.hint && canEdit ? machine.hint : null;
   const readyInput: ReadySetInput = {
@@ -279,8 +286,8 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
   const readyLimit = Math.max(targetSets, advice?.kind === "set" ? advice.sets : 0);
   const showChoices = canEdit && !timed && done.length < readyLimit;
   // On a machine new to the user the first sets say how heavy it is (#659).
-  const correction = hint && progression && suggestsFor(item.exercise.id, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
-  const tip = correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
+  const correction = !coached && hint && progression && suggestsFor(item.exercise.id, progression) ? newMachineTip({ sets: counted, progression, limit: readyLimit, unit, stepKg: loadWeightStep() }) : null;
+  const tip = coachSetTip(coached ? coachTip : undefined, choices.last, unit, loadWeightStep(), done.length === 0 ? (history?.sessions[0] ?? null) : null) ?? correction ?? (hint && done.length === 0 ? { line: newMachineLine(machine!, { here: unit, there: thereUnit }, loadWeightStep()), second: null } : progressTip({ advice, lastSession: history?.sessions[0] ?? null, progression, sets: counted, last: choices.last, suggested: choices.suggested, limit: readyLimit, unit, stepKg: loadWeightStep() }));
   const askChain = !!machine?.chain && !!hint && isExpanded && !timed && done.length === 0 && !answered;
   // Before the first set nobody knows how heavy a new machine is; after it the result says whether to ask at all (ADR 166).
   const askSame = !!machine && !!hint && !timed && done.length > 0 && !answered && asksSame(machine, bestSoFar);
@@ -391,6 +398,7 @@ export const WorkoutItemCard = memo(function WorkoutItemCard({
 
       {isExpanded ? (
         <View style={styles.body}>
+          {coachTip?.note ? <CoachNote note={coachTip.note} /> : null}
           {item.sets.length > 0 || showChoices || draft || (timed && canEdit) ? (
             <View>
               {leavingRow && removed?.at === 0 ? leavingRow : null}

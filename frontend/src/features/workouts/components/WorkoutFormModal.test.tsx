@@ -46,7 +46,7 @@ describe("WorkoutFormModal: the active plan (ADR 073)", () => {
     expect(rows.slice(-7)).toEqual(["Rozpocznij trening", "Góra0 ćwiczeń, ostatnio 12 lipca", "Ręcedodatkowy, 0 ćwiczeń", "Push dzień0 ćw.", "Bez gwiazdki0 ćw.", EMPTY, WHERE]);
     fireEvent.click(screen.getByText("Rozpocznij trening"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "b", workoutName: "Split - Dół" });
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "b", workoutName: "Dół" });
     cleanup();
     state.workouts = [{ status: "COMPLETED", workoutPlanId: "a", workoutDate: "2026-07-14T22:10:00.000Z" }]; // today in Poland
     render(<WorkoutFormModal onClose={vi.fn()} onOpenPlans={vi.fn()} onChoosePlan={vi.fn()} onSubmit={onSubmit} />);
@@ -91,9 +91,9 @@ describe("WorkoutFormModal", () => {
   it("shows favourites, the rest under 'Pozostałe plany', folded back from the top (#287); built-in plans are not offered (#402)", () => {
     render(<WorkoutFormModal onClose={vi.fn()} onOpenPlans={vi.fn()} onChoosePlan={vi.fn()} onSubmit={vi.fn()} />);
     const rows = () => screen.getAllByRole("button").map((b) => b.textContent);
-    expect(rows().slice(-4)).toEqual(["★PushPush dzień0 ćw.", "Pozostałe plany (1)", EMPTY, WHERE]);
+    expect(rows().slice(-4)).toEqual(["★Push dzień0 ćw.", "Pozostałe plany (1)", EMPTY, WHERE]);
     fireEvent.click(screen.getByText("Pozostałe plany (1)"));
-    expect(rows().slice(-5)).toEqual(["★PushPush dzień0 ćw.", "Zwiń pozostałe plany", "XBez gwiazdki0 ćw.", EMPTY, WHERE]);
+    expect(rows().slice(-5)).toEqual(["★Push dzień0 ćw.", "Zwiń pozostałe plany", "Bez gwiazdki0 ćw.", EMPTY, WHERE]);
     expect(screen.queryByText("Full Body")).toBeNull();
     fireEvent.click(screen.getByText("Zwiń pozostałe plany"));
     expect(rows().slice(-3)).toEqual(["Pozostałe plany (1)", EMPTY, WHERE]);
@@ -107,7 +107,7 @@ describe("WorkoutFormModal", () => {
     fireEvent.click(screen.getByText("Push dzień"));
     fireEvent.click(screen.getByText("Bez gwiazdki"));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
-    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "fav", workoutName: "Push", gymId: "g1" });
+    expect(onSubmit.mock.calls[0][0]).toMatchObject({ workoutPlanId: "fav", workoutName: "Push dzień", gymId: "g1" });
   });
 
   it("keeps a name typed under 'Zmień' when a plan starts", async () => {

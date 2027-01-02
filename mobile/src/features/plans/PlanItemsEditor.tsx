@@ -59,10 +59,12 @@ interface Props {
   exercises: ReadonlyArray<Pick<Exercise, "id" | "muscleGroups" | "primaryMuscleGroups" | "muscles" | "primaryMuscles">>;
   onAdd: () => void;
   onAddAlternative: (exerciseId: string) => void;
+  /** "3 × 6-8" under a name; a tap opens its window. Only in the coach's editor (D-231). */
+  sets?: { textOf: (exerciseId: string) => string | null; onEdit: (exerciseId: string) => void };
 }
 
 /** The exercises of one plan day: order, alternatives, supersets, muscle map. Shared by the plan form and the coach's editor (PWA PlanItemsEditor). */
-export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAlternative }: Props) {
+export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAlternative, sets }: Props) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const byId = new Map(exercises.map((e) => [e.id, e]));
@@ -151,7 +153,19 @@ export function PlanItemsEditor({ items, onChange, exercises, onAdd, onAddAltern
               </IconButton>
             </View>
             {/* One fixed-height line (ReorderList rows have a fixed height): a "lub <name>" chip per alternative. */}
-            <View testID={`plan-alternatives-${item.exerciseId}`} style={styles.alts}>
+            <View testID={`plan-alternatives-${item.exerciseId}`} style={[styles.alts, sets && styles.altsWithSets]}>
+              {sets?.textOf(item.exerciseId) ? (
+                <Pressable
+                  hitSlop={HIT_SLOP}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Serie i powtórzenia: ${sets.textOf(item.exerciseId)}, zmień`}
+                  testID={`plan-sets-${item.exerciseId}`}
+                  onPress={() => sets.onEdit(item.exerciseId)}
+                  style={[styles.sets, { backgroundColor: c.surface2, borderColor: c.borderMed }]}
+                >
+                  <Text style={[styles.setsText, { color: c.text }]}>{sets.textOf(item.exerciseId)}</Text>
+                </Pressable>
+              ) : null}
               {(item.alternatives ?? []).map((a) => (
                 <View
                   key={a.id}
@@ -309,6 +323,9 @@ const styles = StyleSheet.create({
     paddingRight: 8,
     overflow: "hidden",
   },
+  altsWithSets: { paddingLeft: 14 },
+  sets: { flexShrink: 0, minWidth: 76, height: 28, alignItems: "center", justifyContent: "center", borderRadius: 8, borderWidth: 1, paddingHorizontal: 8 },
+  setsText: { fontFamily: fonts.dmSans[700], fontSize: 14 },
   altOr: { fontFamily: fonts.dmSans[700], fontSize: 12 },
   altChip: {
     flexShrink: 1,

@@ -145,7 +145,7 @@ export const findGymMachines = (userId: string, withOrdinary: boolean, ids?: str
 export const findProfile = (userId: string) =>
   db().user.findUnique({
     where: { id: userId },
-    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true, timedExercises: true, hintSettings: true, trainingSettings: true, activePlanKey: true },
+    select: { id: true, email: true, firstName: true, lastName: true, phone: true, isAdmin: true, activeWorkoutId: true, defaultGymId: true, weeklyGoals: true, bodyWeights: true, timedExercises: true, hintSettings: true, trainingSettings: true, coachTips: true, activePlanKey: true },
   });
 
 /** One page of the initial snapshot: own workouts ordered by id, strictly after `afterId`. */

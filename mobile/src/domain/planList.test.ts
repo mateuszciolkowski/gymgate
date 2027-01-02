@@ -39,7 +39,7 @@ describe("visiblePlans", () => {
   it("searches fuzzily, ignoring order and Polish letters", () => {
     expect(visiblePlans(list, "push brzuch", "az").map((p) => p.id)).toEqual(["3"]);
     expect(visiblePlans(list, "zyrafa", "az").map((p) => p.id)).toEqual(["2"]);
-    expect(visiblePlans([plan("4", "Klatka i barki", { shortName: "Push" })], "push", "az")).toHaveLength(1); // ADR 024
+    expect(visiblePlans([plan("4", "Klatka i barki", { shortName: "Push" })], "push", "az")).toHaveLength(0); // a short name no longer counts (ADR 178)
   });
 });
 

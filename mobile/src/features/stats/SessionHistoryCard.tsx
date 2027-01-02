@@ -9,10 +9,11 @@ import { useStatsUnit } from "@/features/settings/weightUnitStore";
 const SESSIONS_PAGE = 12;
 
 /** "Ostatnie treningi" of one exercise as a month timeline (ADR 064, PWA SessionHistoryCard); own statistics and the coach's view of a trainee. */
-export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Parameters<typeof sessionTimeline>[0]; exerciseId: string; gymOf: (workoutId: string) => string | null }) {
+export function SessionHistoryCard({ rows, exerciseId, gymOf, order: chosen }: { rows: Parameters<typeof sessionTimeline>[0]; exerciseId: string; gymOf: (workoutId: string) => string | null; /** Chosen elsewhere on the screen: no switch here. */ order?: "desc" | "asc" }) {
   const { theme } = useTheme();
   const c = theme.colors;
-  const [order, setOrder] = useState<"desc" | "asc">("desc");
+  const [own, setOrder] = useState<"desc" | "asc">("desc");
+  const order = chosen ?? own;
   const [shownSessions, setShownSessions] = useState(SESSIONS_PAGE);
   const unit = useStatsUnit();
   const timeline = useMemo(() => sessionTimeline(rows, exerciseId, { order, limit: shownSessions, gymOf, unit }), [rows, exerciseId, order, shownSessions, gymOf, unit]);
@@ -25,7 +26,7 @@ export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Paramete
     >
       <View style={[styles.tableHead, { borderBottomColor: c.border }]}>
         <Text style={[styles.tableTitle, { color: c.textMuted }]}>Ostatnie treningi</Text>
-        <View style={[styles.sort, { backgroundColor: c.surface2 }]}>
+        {chosen ? null : <View style={[styles.sort, { backgroundColor: c.surface2 }]}>
           {(["desc", "asc"] as const).map((dir) => (
             <Pressable
               hitSlop={HIT_SLOP_Y}
@@ -43,7 +44,7 @@ export function SessionHistoryCard({ rows, exerciseId, gymOf }: { rows: Paramete
               </Text>
             </Pressable>
           ))}
-        </View>
+        </View>}
       </View>
       {timeline.months.map((month) => (
         <View key={month.key} testID="session-month">

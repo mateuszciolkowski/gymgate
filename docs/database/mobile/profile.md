@@ -18,6 +18,7 @@ Purpose: One row: the signed-in user; the local copy of the server table `users`
 - `timed_exercises` — the person's own choice per exercise as JSON (ADR 128): exercise id to true (time) or false (repetitions); an exercise without a key keeps `exercises.timed`. Set locally and sent as `profile.setExerciseTimed`; NULL when none.
 - `hint_settings` — JSON: the account's settings of the weight hints, only what the person changed (ADR 149); the screens read the device copy in the key-value store. Set locally and sent as `profile.setHintSettings`; NULL when never changed.
 - `training_settings` — JSON: the account's training settings, only what was set (ADR 173); the screens read the device copy in the key-value store. Set locally and sent as `profile.setTrainingSettings`; NULL when never set.
+- `coach_tips` — JSON: what a coach asks for at the next workout with an exercise (ADR 177), `{ [exerciseId]: { weight, reps, note, at } }`. Comes only from the server with a pull, never sent; NULL when none.
 
 ## Invariants
 
@@ -48,6 +49,7 @@ Cel: Jeden wiersz: zalogowany użytkownik; lokalna kopia serwerowej tabeli `user
 - `timed_exercises` — własny wybór osoby dla ćwiczeń jako JSON (ADR 128): id ćwiczenia i true (czas) albo false (powtórzenia); ćwiczenie bez klucza zostaje przy `exercises.timed`. Ustawiany lokalnie i wysyłany jako `profile.setExerciseTimed`; NULL, gdy brak.
 - `hint_settings` — JSON: ustawienia podpowiedzi ciężaru z konta, tylko to, co osoba zmieniła (ADR 149); ekrany czytają kopię z pamięci urządzenia. Ustawiane lokalnie i wysyłane jako `profile.setHintSettings`; NULL, gdy nigdy nie zmieniono.
 - `training_settings` — JSON: ustawienia treningu z konta, tylko to, co ustawiono (ADR 173); ekrany czytają kopię z pamięci urządzenia. Ustawiane lokalnie i wysyłane jako `profile.setTrainingSettings`; NULL, gdy nigdy nie ustawiono.
+- `coach_tips` — JSON: o co trener prosi na następnym treningu z ćwiczeniem (ADR 177), `{ [exerciseId]: { weight, reps, note, at } }`. Przychodzi tylko z serwera przy pobieraniu, nigdy nie jest wysyłane; NULL, gdy nie ma.
 
 ## Niezmienniki
 

@@ -258,5 +258,13 @@ export const migrations: Migration[] = [
     ],
     "folderMillis": 1798803670042,
     "hash": "0027_training_settings"
+  },
+  {
+    "sql": [
+      "ALTER TABLE `profile` ADD `coach_tips` text;",
+      "-- Builds before ADR 177 dropped what the coach asks for: without a cursor the next sync takes a full snapshot, so a message sent earlier arrives too.\nUPDATE `sync_state` SET `cursor` = NULL;"
+    ],
+    "folderMillis": 1798876995612,
+    "hash": "0028_coach_tips"
   }
 ];

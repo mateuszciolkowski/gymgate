@@ -3,6 +3,7 @@ import { index, integer, real, sqliteTable, text, uniqueIndex } from "drizzle-or
 import type { BodyWeight } from "../domain/bodyWeight";
 import type { PlanAudience, WorkoutPlan } from "../domain/types/workout";
 import type { HintChange } from "../domain/hintSettings";
+import type { CoachTips } from "../domain/coachTip";
 import type { TrainingChange } from "../domain/trainingSettings";
 import type { GoalPeriod } from "../domain/weeklyStreak";
 
@@ -215,6 +216,8 @@ export const profile = sqliteTable("profile", {
   hintSettings: text("hint_settings", { mode: "json" }).$type<HintChange>(),
   /** Training settings (ADR 173), only what was set; null = never. */
   trainingSettings: text("training_settings", { mode: "json" }).$type<TrainingChange>(),
+  /** What the coach asks for, per exercise (ADR 177); written by the server only. */
+  coachTips: text("coach_tips", { mode: "json" }).$type<CoachTips>(),
 });
 
 // ---- sync tables (PLAN 4.2) ----

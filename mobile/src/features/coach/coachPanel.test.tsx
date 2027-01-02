@@ -50,7 +50,7 @@ jest.mock("expo-router", () => ({
     });
   },
 }));
-const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), delete: jest.fn() };
+const mockApi = { get: jest.fn(), post: jest.fn(), patch: jest.fn(), put: jest.fn(), delete: jest.fn() };
 const mockSession = { session: { api: mockApi } };
 const mockSync = { offline: false, state: { lastSuccessAt: "t1" }, engine: null };
 const mockWorld: { ctx: Ctx } = { ctx: null as unknown as Ctx };
@@ -107,6 +107,7 @@ beforeEach(() => {
   const now = new Date().toISOString();
   mockApi.get.mockImplementation(async (url: string) => {
     calls.push(["GET", url]);
+    if (url.endsWith("/tips")) return { data: {} };
     if (url.endsWith("/clients"))
       return { data: { clients: [{ linkId: "l1", userId: "ola", firstName: "Ola", lastName: "Nowak", lastWorkoutAt: now, recentWorkouts: [now], activePlanName: "FBW" }], invites: [{ id: "i1", expiresAt: "2026-12-29T10:00:00.000Z" }] } };
     if (url.endsWith("/settings")) return { data: structuredClone(settings) };
@@ -251,6 +252,25 @@ describe("Plany podopiecznego", () => {
 });
 
 describe("Edycja planu podopiecznego", () => {
+  it("sets and repetitions on a row are the trainee's own settings, saved at once without sending the plan (D-231)", async () => {
+    settings = { ...settings, hintSettings: { enabled: true, sets: { s: 4 } } };
+    // The range follows what the trainee usually does, as in their workout.
+    workouts = async () => ({ workouts: Array.from({ length: 6 }, (_, n) => ({
+      id: `w${n}`, status: "COMPLETED", workoutName: "A", workoutDate: `2026-12-${10 + n}T10:00:00.000Z`, createdAt: `2026-12-${10 + n}T10:00:00.000Z`, durationSeconds: 60,
+      items: [{ id: `i${n}`, exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"] }, sets: [{ id: `x${n}`, setNumber: 1, weight: "40", repetitions: 18 }] }],
+    })) });
+    await editFbw();
+    await press("client-day-edit-d1");
+    const row = await screen.findByTestId("plan-sets-s");
+    expect(row).toHaveTextContent(/^4 × 15-20/);
+    await press("plan-sets-s");
+    await press("rep-range-sets-5");
+    await press("rep-range-save");
+    expect(screen.getByTestId("plan-sets-s")).toHaveTextContent(/^5 × /);
+    await waitFor(() => expect(calls).toContainEqual(["PATCH", expect.stringContaining("/settings"), { hintSettings: { sets: { s: 5 } } }]));
+    expect(calls.filter(([, url]) => url.endsWith("/publish"))).toEqual([]);
+  });
+
   it("nothing changed: nothing to send, and going back asks nothing", async () => {
     const alert = jest.spyOn(Alert, "alert");
     await editFbw();
@@ -520,6 +540,17 @@ describe("Postępy podopiecznego", () => {
     await press("client-workout-2");
     await press("client-exercise-s");
     expect(screen.getByText("Szac. 1RM")).toBeOnTheScreen();
+    // The choices of the chart wait behind one button.
+    expect(screen.queryByTestId("client-metric-e1rm")).toBeNull();
+    await press("client-chart-filter");
+    await press("client-metric-e1rm");
+    await press("client-range-3M");
+    expect(screen.queryByTestId("stats-order-asc")).toBeNull(); // the list has no switch of its own here
+    await press("client-order-asc");
+    expect(screen.getByTestId("client-order-asc")).toBeSelected();
+    await press("client-chart-done");
+    expect(screen.getByText("Szac. 1RM w czasie")).toBeOnTheScreen();
+    expect(screen.getByText("3 miesiące")).toBeOnTheScreen();
     expect(screen.getAllByTestId("stats-session")).toHaveLength(2);
     expect(screen.getByText(/mogą być inne niż u tej osoby/)).toBeOnTheScreen();
     await navigate("GO_BACK");
@@ -626,6 +657,32 @@ describe("Ustawienia podopiecznego (ADR 174)", () => {
     await press("client-measure-time");
     await waitFor(() => expect(sent()).toEqual([{ hintSettings: { sets: { s: null } } }, { hintSettings: { ranges: { s: { repMin: 8, repMax: 12 } } } }, { hintSettings: { muted: { s: true } } }, { exerciseTimed: { exerciseId: "s", timed: true } }]));
     expect(screen.queryByTestId("client-exercise-range")).toBeNull();
+  });
+});
+
+describe("a message for the next workout (ADR 177)", () => {
+  it("sends the weight, the repetitions and own words, and takes them back", async () => {
+    workouts = async () => ({ workouts: [{ id: "w", status: "COMPLETED", workoutName: "A", workoutDate: "2026-12-20T10:00:00.000Z", createdAt: "2026-12-20T10:00:00.000Z", durationSeconds: 60, items: [{ id: "i", exerciseId: "s", orderInWorkout: 1, exercise: { id: "s", name: "Przysiad", equipment: "BARBELL", muscleGroups: ["LEGS"], primaryMuscleGroups: [], muscles: [], primaryMuscles: [] }, sets: [{ id: "x", setNumber: 1, weight: "80", repetitions: 8 }] }] }] });
+    mockApi.put.mockImplementation(async (_url: string, tip: { note: string | null }) => ({ data: tip.note ? { s: { ...tip, at: new Date().toISOString() } } : {} }));
+    await openOla();
+    await press("client-view-progress");
+    await fireEvent.press(await screen.findByTestId("client-exercise-s"));
+    await waitFor(() => expect(screen.getByTestId("client-tip-open")).toBeEnabled());
+    await press("client-tip-open");
+    expect(screen.getByText(/^Ostatnio 80\skg\s×\s8$/)).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("client-tip-weight"), "0");
+    await press("client-tip-send");
+    expect(screen.getByText("Podaj ciężar większy od 0 i całą liczbę powtórzeń")).toBeOnTheScreen();
+    await fireEvent.changeText(screen.getByTestId("client-tip-weight"), "82,5");
+    await fireEvent.changeText(screen.getByTestId("client-tip-reps"), "6");
+    await fireEvent.changeText(screen.getByTestId("client-tip-note"), "Kolana na zewnątrz");
+    await press("client-tip-send");
+    expect(await screen.findByTestId("client-tip-waiting")).toHaveTextContent(/82,5\skg\s×\s6.*Kolana na zewnątrz/);
+    expect(mockApi.put).toHaveBeenLastCalledWith(expect.stringMatching(/\/tips\/s$/), { weight: 82.5, reps: 6, note: "Kolana na zewnątrz" });
+    await press("client-tip-waiting");
+    await press("client-tip-undo");
+    expect(await screen.findByTestId("client-tip-open")).toBeOnTheScreen();
+    expect(mockApi.put).toHaveBeenLastCalledWith(expect.anything(), { weight: null, reps: null, note: null });
   });
 });
 

@@ -4,6 +4,7 @@ import { useKeyboardState } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts, toBoxShadow, useTheme } from "@/theme";
 import { Icon, tourTarget } from "@/ui";
+import { barGap } from "@/ui/navigation/BottomBar";
 import { CustomTimerChip } from "./CustomTimerChip";
 import { RestOfferBar } from "./RestOfferBar";
 import { RestTimerChip } from "./RestTimerChip";
@@ -48,7 +49,7 @@ export function WorkoutActionBar({ isCompleted, editMode, workoutId, allDone = f
   if (isCompleted) return editMode ? <View style={styles.wide}>{add}</View> : null;
   if (keyboard) return null;
   return (
-    <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: Math.max(16, insets.bottom) }]}>
+    <View pointerEvents="box-none" style={[styles.outer, { paddingBottom: barGap(insets.bottom) }]}>
       {workoutId ? <CustomTimerChip workoutId={workoutId} /> : null}
       {workoutId ? <RestOfferBar workoutId={workoutId} /> : null}
       {workoutId ? <RestTimerChip workoutId={workoutId} /> : null}

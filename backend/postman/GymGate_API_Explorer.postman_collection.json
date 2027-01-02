@@ -1752,6 +1752,67 @@
               "raw": "{\n  \"hintSettings\": {\n    \"enabled\": true\n  },\n  \"trainingSettings\": {\n    \"restEnabled\": true,\n    \"restSeconds\": 120\n  }\n}"
             }
           }
+        },
+        {
+          "name": "GET /api/coach/clients/{{clientId}}/tips",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/clients/{{clientId}}/tips",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "clients",
+                "{{clientId}}",
+                "tips"
+              ]
+            },
+            "description": "Wiadomości trenera do ćwiczeń podopiecznego, także już wykorzystane (ADR 177)."
+          }
+        },
+        {
+          "name": "PUT /api/coach/clients/{{clientId}}/tips/{{exerciseId}}",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/coach/clients/{{clientId}}/tips/{{exerciseId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "coach",
+                "clients",
+                "{{clientId}}",
+                "tips",
+                "{{exerciseId}}"
+              ]
+            },
+            "description": "Sugestia i uwaga na następny trening z tym ćwiczeniem; same null cofają wiadomość (ADR 177).",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"weight\": 62.5,\n  \"reps\": 8,\n  \"note\": \"Kolana na zewnątrz\"\n}"
+            }
+          }
         }
       ]
     },

@@ -5,6 +5,7 @@ import { recordSetIndex, workoutRecords, type WorkoutRecord } from "@/domain/wor
 import { timedStats } from "@/domain/timedSets";
 import { computePreviousSets } from "@/domain/previousSets";
 import { parseBodyWeights, weightOn } from "@/domain/bodyWeight";
+import { waitingTips } from "@/domain/coachTip";
 import { exerciseHistory } from "@/domain/progression";
 import { localDayString } from "@/domain/workoutDates";
 import { computeWorkoutElapsed } from "@/domain/workoutTimer";
@@ -57,6 +58,7 @@ export function useWorkoutScreen(id: string) {
       return {
         workout,
         plan: planOfWorkout(db, id),
+        sentTips: workout?.status === "DRAFT" ? (getProfile(db)?.coachTips ?? null) : null,
         machineKey: machineKeyOf(db, workout?.gymId),
         /** Today's body weight from the account log, for bodyweight exercises' suggestions (ADR 039). */
         bodyKg: weightOn(parseBodyWeights(getProfile(db)?.bodyWeights), localDayString(new Date()))?.kg ?? null,
@@ -64,7 +66,7 @@ export function useWorkoutScreen(id: string) {
     },
     [id],
   );
-  const { machineKey, ...data } = useDbQuery(read);
+  const { machineKey, sentTips, ...data } = useDbQuery(read);
   const stats = useAllStats();
   // Previous sessions only change when this workout's exercises (or their machines) do: not re-hydrating the whole history on every set.
   const { db } = useDb();
@@ -85,6 +87,13 @@ export function useWorkoutScreen(id: string) {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, exerciseKey, machineKey, workoutDate]);
+  // What the coach asks for (ADR 177) is for the workout in progress only.
+  const tipsKey = JSON.stringify(sentTips);
+  const coachTips = useMemo(
+    () => (sentTips ? waitingTips(sentTips, listWorkouts(db)) : undefined),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [db, id, tipsKey],
+  );
   // Only for a finished workout, again after each edit of it (#501).
   const records = useMemo((): readonly WorkoutRecord[] => {
     if (w?.status !== "COMPLETED") return [];
@@ -92,7 +101,7 @@ export function useWorkoutScreen(id: string) {
     return workoutRecords(all, readRecordPlace(db, all)).get(id) ?? [];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [db, id, w, machineKey]);
-  return { ...data, records, recordOf, stats, previous, times, history, machineViews, gymId };
+  return { ...data, records, recordOf, stats, previous, times, history, coachTips, machineViews, gymId };
 }
 
 export function usePlansForNewWorkout(userId: string) {

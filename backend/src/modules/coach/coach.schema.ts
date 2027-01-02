@@ -83,3 +83,15 @@ export const settingsBodySchema = z
 export const clientSettingsSchema = z.object({ params: z.object({ clientId: uuid }), body: settingsBodySchema });
 
 export type SettingsDto = z.infer<typeof settingsBodySchema>;
+
+/** The coach's message at one exercise (ADR 177): always whole, so an empty one takes it back. */
+const tipBodySchema = z.object({
+  /** Kilograms, as in a set. */
+  weight: z.number().positive().max(9999.99).nullable(),
+  reps: z.number().int().positive().max(1000).nullable(),
+  note: z.string().trim().max(500, "Uwaga może mieć co najwyżej 500 znaków").nullable(),
+});
+
+export const clientTipSchema = z.object({ params: z.object({ clientId: uuid, exerciseId: uuid }), body: tipBodySchema });
+
+export type TipDto = z.infer<typeof tipBodySchema>;

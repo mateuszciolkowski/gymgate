@@ -73,7 +73,11 @@ export const removeLink = async (id: string, userId: string) => {
     await repo.endLink(id, new Date());
     return;
   }
-  await runInUserTx(link.clientUserId, () => repo.endLink(id, new Date()));
+  const clientId = link.clientUserId;
+  await runInUserTx(clientId, async () => {
+    // Only the end of a cooperation: an old link must not take away what the present coach sent.
+    if ((await repo.endLink(id, new Date())).count > 0) await repo.saveTips(clientId, null);
+  });
 };
 
 export const requireClient = async (coachId: string, clientId: string) => {

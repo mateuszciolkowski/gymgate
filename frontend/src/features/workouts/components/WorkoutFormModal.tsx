@@ -5,14 +5,14 @@ import { GymField } from "@/features/gyms/GymField";
 import { useGyms, type GymChoice } from "@/utils/gyms";
 import { Button, FormField, Invite, Modal, TextField } from "@/components/ui";
 import type { WorkoutPlan } from "@/types";
-import { activeGroup } from "@/utils/planDays";
+import { activeGroup, dayTitle } from "@/utils/planDays";
 import { otherWorkouts } from "@/utils/planShelf";
 import { OtherWorkouts, StartRow } from "./OtherWorkouts";
 import { PlanMatchCard } from "./PlanMatchCard";
 import { TodayPlan } from "./TodayPlan";
 import { SettingsRow, SettingsSection } from "@/features/menu/components/SettingsRow";
 import { canMatchPlan } from "@/utils/planMatch";
-import { localDayString, nextWorkoutName, parseDay, planLabel, startPlans, workoutDateIso } from "@/utils/workoutDates";
+import { localDayString, nextWorkoutName, parseDay, startPlans, workoutDateIso } from "@/utils/workoutDates";
 
 interface WorkoutFormModalProps {
   onClose: () => void;
@@ -131,7 +131,7 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onChoosePlan, onSubmit 
         {!noPlans && (
           <div className="flex flex-col gap-2">
             {favorites.map((plan) => (
-              <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+              <StartRow key={plan.id} label={dayTitle(plan)} subLabel={dayTitle(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
             ))}
             {/* Above the other plans, so they fold back from the same place (#287). */}
             {others.length > 0 && (
@@ -147,7 +147,7 @@ export function WorkoutFormModal({ onClose, onOpenPlans, onChoosePlan, onSubmit 
             )}
             {showOthers &&
               others.map((plan) => (
-                <StartRow key={plan.id} label={planLabel(plan)} subLabel={planLabel(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
+                <StartRow key={plan.id} label={dayTitle(plan)} subLabel={dayTitle(plan) === plan.name ? undefined : plan.name} favorite={plan.isFavorite} detail={`${plan.items.length} ćw.`} disabled={isSubmitting} onClick={() => void start(plan)} />
               ))}
             <StartRow label="Trenuj bez planu" subLabel="Ćwiczenia dodasz w trakcie" disabled={isSubmitting} onClick={() => void start()} />
           </div>

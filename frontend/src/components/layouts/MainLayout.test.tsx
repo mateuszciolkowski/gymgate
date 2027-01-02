@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MainLayout } from "./MainLayout";
-import { BOTTOM_BAR_SPACE, FORWARD_WHEEL_ATTR } from "./bottomBar";
+import { BOTTOM_BAR_GAP, BOTTOM_BAR_SPACE, FORWARD_WHEEL_ATTR } from "./bottomBar";
 
 const bar = (
   <div {...{ [FORWARD_WHEEL_ATTR]: "" }} className="absolute bottom-0">
@@ -27,6 +27,8 @@ describe("MainLayout: content and the floating bottom bar (#345)", () => {
   it("keeps room for the bar, safe-area inset included, as both padding and scroll padding", () => {
     const main = setup();
     expect(BOTTOM_BAR_SPACE).toContain("env(safe-area-inset-bottom");
+    expect(BOTTOM_BAR_SPACE).toContain(BOTTOM_BAR_GAP); // the space the bars leave under them (#722)
+    expect(main.parentElement!.parentElement!.style.getPropertyValue("--gg-bar-gap")).toBe(BOTTOM_BAR_GAP);
     expect(main.getAttribute("style")).toContain(`padding-bottom: ${BOTTOM_BAR_SPACE}`);
     expect(main.getAttribute("style")).toContain(`scroll-padding-bottom: ${BOTTOM_BAR_SPACE}`);
     expect(main.className).not.toContain("pb-24");
