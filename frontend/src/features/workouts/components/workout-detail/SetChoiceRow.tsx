@@ -7,6 +7,8 @@ interface SetChoiceRowProps {
   /** The set about to be added and how many are planned: "Seria 2 z 3". */
   setNumber: number;
   limit: number;
+  /** What this very set was in the last workout: "· ostatnio 92,5 kg × 7", also with the suggestions off. */
+  before?: string | null;
   /** "Powtórz": the previous set, before the first one the last workout; null when nothing is known. */
   last: ReadyValues | null;
   /** "Zacznij od" on a machine new to the user (ADR 166). */
@@ -40,8 +42,10 @@ function Values({ weight, reps, unit }: ReadyValues & { unit: WeightUnit }) {
 }
 
 /** The choice before a new set (ADR 101): "Powtórz" and the assistant's button save in one tap and look the same; typing another result is the quiet button below. */
-export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
+export function SetChoiceRow({ setNumber, limit, before = null, last, lastLabel = "Powtórz", tip, onPick, onOwn, unit = "kg" }: SetChoiceRowProps) {
   const { line, second } = tip;
+  // The line below may already name every set of that workout.
+  const shown = line?.startsWith("Ostatnio") ? null : before;
   const option = (testId: string, label: string, more: string | null, values: ReadyValues) => (
     <button
       type="button"
@@ -60,9 +64,10 @@ export function SetChoiceRow({ setNumber, limit, last, lastLabel = "Powtórz", t
   const known = last || second;
   return (
     <div className="flex flex-col pt-3.5" style={{ borderTop: "1px solid var(--gg-border)" }}>
-      <div className="flex items-baseline justify-between gap-2">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <h4 className="m-0 text-[14px] leading-5 font-bold num-tabular" style={{ color: "var(--gg-text)" }}>
           Seria {setNumber} z {limit}
+          {shown && <span data-testid="set-before" className="font-normal text-[13px]" style={{ color: "var(--gg-text-sub)" }}> · ostatnio {shown}</span>}
         </h4>
         {known && setNumber === 1 && (
           <span className="text-[12px]" style={{ color: "var(--gg-text-sub)" }}>

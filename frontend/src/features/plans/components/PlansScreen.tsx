@@ -35,6 +35,8 @@ interface PlansScreenProps {
   onEditProgram: (programId: string) => void;
   /** Starts a workout from the plan (or opens the one already in progress). */
   onStartWorkout: (plan: WorkoutPlan) => void | Promise<void>;
+  /** A workout is in progress: the big button goes back to it. */
+  onContinueWorkout?: () => void;
 }
 
 interface CopyPlanModalProps {
@@ -96,7 +98,7 @@ function CopyPlanModal({ templateName, dayNames, ownNames, onCreate, onClose }: 
   );
 }
 
-export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout }: PlansScreenProps) {
+export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan, onEditProgram, onStartWorkout, onContinueWorkout }: PlansScreenProps) {
   const { plans: allPlans, workouts, exercises, deletePlan, duplicatePlan, createPlan, createPlanVersion, favoritePlan, unfavoritePlan } = useData();
   const exercisesById = useMemo(() => new Map(exercises.map((e) => [e.id, e])), [exercises]);
   const { user, setActivePlanKey } = useAuth();
@@ -299,6 +301,7 @@ export const PlansScreen = memo(function PlansScreen({ onCreatePlan, onEditPlan,
                 exercisesById={exercisesById}
                 canEdit={mine || !!user?.isAdmin}
                 onStart={onStartWorkout}
+                onContinue={onContinueWorkout}
                 onCopy={() => setCopyFrom(g)}
                 onEditPlan={onEditPlan}
                 onEditProgram={onEditProgram}

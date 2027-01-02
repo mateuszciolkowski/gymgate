@@ -121,6 +121,8 @@ export interface PlanCardProps {
   /** The user may change this row: an admin also changes built-in ones. */
   canEdit: boolean;
   onStart: (plan: WorkoutPlan) => void;
+  /** A workout is in progress: the big button goes back to it. */
+  onContinue?: () => void;
   onCopy: () => void;
   onEditPlan: (plan: WorkoutPlan) => void;
   onEditProgram: (programId: string) => void;
@@ -134,7 +136,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, PWA PlanCard). Closed: one row. Open: its days as rows that show their exercises on a tap.
  * The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, canEdit, onStart, onContinue, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const { theme, display } = useTheme();
   const c = theme.colors;
   const [openDay, setOpenDay] = useState<string | null>(null);
@@ -227,8 +229,8 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
         </View>
       ) : isOpen && today ? (
         <View style={styles.main}>
-          <Button size="lg" fullWidth testID="plan-start-today" onPress={() => onStart(today)}>
-            {programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}
+          <Button size="lg" fullWidth testID="plan-start-today" onPress={() => (onContinue ? onContinue() : onStart(today))}>
+            {onContinue ? "Wróć do treningu" : programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}
           </Button>
         </View>
       ) : isOpen && !active ? (

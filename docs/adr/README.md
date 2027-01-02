@@ -191,8 +191,9 @@ One file per decision that is hard to reverse or easy to forget. Agents write AD
 | 182 | [Ask before overwriting a plan day changed meanwhile](182-ask-before-overwriting-a-changed-plan.md) |
 | 183 | [The better set wins, and trends can go down](183-better-set-wins-and-honest-trends.md) |
 | 184 | [A full dump every night, kept outside the server](184-nightly-dump-outside-the-server.md) |
+| 185 | [The workout says the plan, the last time and a likely mistake](185-the-workout-says-what-it-knows.md) |
 
-Next free number: 184
+Next free number: 186
 
 ---
 
@@ -392,5 +393,6 @@ Jeden plik na decyzję, którą trudno odwrócić albo łatwo zapomnieć. Agenci
 | 182 | [Pytanie przed nadpisaniem dnia planu zmienionego w międzyczasie](182-ask-before-overwriting-a-changed-plan.md) |
 | 183 | [Wygrywa lepsza seria, a trend może spaść](183-better-set-wins-and-honest-trends.md) |
 | 184 | [Pełny zrzut co noc, trzymany poza serwerem](184-nightly-dump-outside-the-server.md) |
+| 185 | [Trening mówi, jaki jest plan, jak było ostatnio i gdzie jest pewnie pomyłka](185-the-workout-says-what-it-knows.md) |
 
-Następny wolny numer: 184
+Następny wolny numer: 186

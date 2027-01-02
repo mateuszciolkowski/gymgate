@@ -1131,3 +1131,4 @@ Stan: 167 z 254 pozycji zweryfikowanych.
 - [~] FC11 Jeden przycisk „Filtruj” na ćwiczeniu podopiecznego (D-230): `coachPanel.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC12 Serie i powtórzenia w planie podopiecznego (D-231): `personSets.json` i `coachPanel.test.tsx` (oba); apka na urządzeniu niesprawdzona
 - [~] FC13 Bez skrótu planu, trening nazwany jak dzień (D-233, zmienia AD3, BE1, BH1, BH2): `workoutDates.json` w obu runnerach, testy w obu klientach; apka na urządzeniu niesprawdzona
+- [~] FC14 Zakres powtórzeń, ta sama seria ostatnio, pytanie o pomyłkę i o trwający trening (D-236): `doubtfulSet.json`, `workoutLine.json`, `WorkoutItemCard.test.tsx` (oba), `AuthenticatedApp.test.tsx` (PWA), `plans.test.tsx` (apka); apka na urządzeniu niesprawdzona

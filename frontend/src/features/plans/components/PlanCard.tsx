@@ -129,6 +129,8 @@ export interface PlanCardProps {
   /** The user may change this row: an admin also changes built-in ones. */
   canEdit: boolean;
   onStart: (plan: WorkoutPlan) => void | Promise<void>;
+  /** A workout is in progress: the big button goes back to it. */
+  onContinue?: () => void;
   onCopy: () => void;
   onEditPlan: (plan: WorkoutPlan) => void;
   onEditProgram: (programId: string) => void;
@@ -142,7 +144,7 @@ export interface PlanCardProps {
  * A plan on Plany (ADR 081, the app's PlanCard). Closed: one row. Open: its days as rows that show their exercises on a
  * tap. The active plan has the accent frame and the only filled button, for today's day; everything rare is under "⋯".
  */
-export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
+export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen, onToggle, workouts, exercisesById, canEdit, onStart, onContinue, onCopy, onEditPlan, onEditProgram, onActivate, onFavorite, onNewVersion, onDelete }: PlanCardProps) {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
   const { days, programId } = group;
@@ -238,8 +240,8 @@ export function PlanCard({ group, family, onWho, onVariant, mine, active, isOpen
               {!mine ? (
                 <Button size="lg" fullWidth data-tour="use" onClick={onCopy}>Dodaj do moich planów</Button>
               ) : today ? (
-                <Button size="lg" fullWidth data-testid="plan-start-today" disabled={starting} onClick={() => void start(today)}>
-                  {programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}
+                <Button size="lg" fullWidth data-testid="plan-start-today" disabled={starting} onClick={() => (onContinue ? onContinue() : void start(today))}>
+                  {onContinue ? "Wróć do treningu" : programId ? `Rozpocznij ${dayTitle(today)}` : "Rozpocznij trening"}
                 </Button>
               ) : (
                 <Button variant="secondary" fullWidth data-testid={`plan-active-${group.key}`} onClick={() => onActivate(true)}>Ustaw jako aktywny</Button>

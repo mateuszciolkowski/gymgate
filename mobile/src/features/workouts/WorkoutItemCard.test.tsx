@@ -40,6 +40,25 @@ const props = (over: Partial<Parameters<typeof WorkoutItemCard>[0]> = {}) => ({
 });
 
 describe("WorkoutItemCard", () => {
+  it("says the same set of the last workout and the rep range, with the suggestions off (ADR 185)", async () => {
+    const mk = (n: number, weight: string) => ({ id: `s${n}`, itemId: "i1", setNumber: n, weight, repetitions: 8, createdAt: "", updatedAt: "" });
+    const previousSets = [{ setNumber: 1, weight: "75", repetitions: 8 }, { setNumber: 2, weight: "92.5", repetitions: 7 }];
+    const p = { ...props({ previousSets }), onPlannedSetsDone: jest.fn() };
+    const { unmount } = await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1, "75")] }} />);
+    expect(screen.getByTestId("set-before")).toHaveTextContent("· ostatnio 92,5 kg × 7", { normalizer: (t) => t.replace(/\u00a0/g, " ").trim() });
+    expect(screen.getByText(/1 z 3 serii · \d+-\d+ powt\./)).toBeOnTheScreen();
+    await unmount();
+    await renderThemed(<WorkoutItemCard {...p} item={{ ...item, sets: [mk(1, "75"), mk(2, "75")] }} />);
+    expect(screen.queryByTestId("set-before")).toBeNull();
+  });
+  it("asks about 600 kg and 'Popraw' opens that set's editor (ADR 185)", async () => {
+    const sets = [{ id: "s1", itemId: "i1", setNumber: 1, weight: "600", repetitions: 8, createdAt: "", updatedAt: "" }];
+    const history = { sessions: [[{ setNumber: 1, weight: "60", repetitions: 8 }]], weeklySets: 1, daysSinceLast: 7, daysSinceLastWorkout: 7 };
+    await renderThemed(<WorkoutItemCard {...props({ item: { ...item, sets }, history })} />);
+    expect(screen.getByText("600\u00a0kg? Ostatnio 60\u00a0kg.")).toBeOnTheScreen();
+    await fireEvent.press(screen.getByTestId("set-fix-1"));
+    expect(screen.getByDisplayValue("600")).toBeOnTheScreen();
+  });
   it("marks the best set that beats every finished workout, only while the workout is in progress (#613)", async () => {
     const set = (id: string, setNumber: number, weight: string) => ({ id, itemId: "i1", setNumber, weight, repetitions: 5, createdAt: item.createdAt, updatedAt: item.updatedAt });
     const sets = [set("s1", 1, "80"), set("s2", 2, "85")];

@@ -25,10 +25,13 @@ export function SetRow({
   position,
   fresh = false,
   record = false,
+  doubt = null,
   canWarmUp = false,
   canRate = false,
 }: {
   set: WorkoutSet;
+  /** "600 kg? Ostatnio 60 kg.": the result may be mistyped (ADR 185). */
+  doubt?: string | null;
   /** The option "Serie rozgrzewkowe" is on; a set marked before keeps its switch without it. */
   canWarmUp?: boolean;
   /** The set shows its reserve; never with the option "Zapas powtórzeń" off (ADR 159). */
@@ -169,6 +172,22 @@ export function SetRow({
   return (
     <>
       <SwipeToDelete onDelete={() => onDelete(set.id)}>{row}</SwipeToDelete>
+      {doubt ? (
+        <View testID={`set-doubt-${position}`} style={styles.doubt}>
+          <Text accessibilityLiveRegion="polite" maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.doubtText, tabularNums, { color: c.textSub }]}>{doubt}</Text>
+          <Pressable
+            accessibilityRole="button"
+            testID={`set-fix-${position}`}
+            onPress={() => {
+              setIsNew(false);
+              setEditing(true);
+            }}
+            style={styles.fix}
+          >
+            <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.fixText, { color: c.a2 }]}>Popraw</Text>
+          </Pressable>
+        </View>
+      ) : null}
       {rated && rating ? (
         <ReservePicker
           value={set.repsInReserve ?? null}
@@ -184,6 +203,10 @@ export function SetRow({
 
 const styles = StyleSheet.create({
   setRow: { borderTopWidth: 1 },
+  doubt: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", marginTop: -8, paddingLeft: 38 },
+  doubtText: { fontFamily: fonts.dmSans[400], fontSize: 13, lineHeight: 20 },
+  fix: { minHeight: 44, paddingHorizontal: 8, justifyContent: "center" },
+  fixText: { fontFamily: fonts.dmSans[700], fontSize: 13, lineHeight: 20 },
   line: { minHeight: 48, flexDirection: "row", alignItems: "center", gap: 10 },
   check: { width: 28, alignItems: "center" },
   warmUp: { fontFamily: fonts.dmSans[700], fontSize: 14, lineHeight: 21 },

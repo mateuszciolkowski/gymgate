@@ -1,0 +1,546 @@
+{
+ "_doc": "ADR 185. doubts(sets, sessions, unit, machine): the quiet question under each set of this workout that is far above the recent ones (sessions newest first). withoutMistakes(sessions): sets far above both the session before and after are left out.",
+ "doubts": [
+  {
+   "name": "a zero too many",
+   "sets": [
+    {
+     "weight": "600",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     },
+     {
+      "weight": "60",
+      "repetitions": 7
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    "600 kg? Ostatnio 60 kg."
+   ]
+  },
+  {
+   "name": "corrected: silence",
+   "sets": [
+    {
+     "weight": "60",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "a big step that is still possible",
+   "sets": [
+    {
+     "weight": "80",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "light dumbbells double easily",
+   "sets": [
+    {
+     "weight": "5",
+     "repetitions": 10
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "2.5",
+      "repetitions": 10
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "repetitions: 80 instead of 8",
+   "sets": [
+    {
+     "weight": "60",
+     "repetitions": 80
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     },
+     {
+      "weight": "60",
+      "repetitions": 7
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    "80 powt.? Ostatnio 8."
+   ]
+  },
+  {
+   "name": "without a load only repetitions count",
+   "sets": [
+    {
+     "weight": "0",
+     "repetitions": 90
+    },
+    {
+     "weight": "0",
+     "repetitions": 10
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "0",
+      "repetitions": 9
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    "90 powt.? Ostatnio 9.",
+    null
+   ]
+  },
+  {
+   "name": "the first added load",
+   "sets": [
+    {
+     "weight": "20",
+     "repetitions": 5
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "0",
+      "repetitions": 12
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "a light set of many repetitions",
+   "sets": [
+    {
+     "weight": "40",
+     "repetitions": 25
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "100",
+      "repetitions": 5
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "nothing known yet",
+   "sets": [
+    {
+     "weight": "20",
+     "repetitions": 10
+    },
+    {
+     "weight": "60",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "the second set says the first was a mistake",
+   "sets": [
+    {
+     "weight": "600",
+     "repetitions": 8
+    },
+    {
+     "weight": "60",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    "600 kg? Ostatnio 60 kg.",
+    null
+   ]
+  },
+  {
+   "name": "twice the same: no mistake",
+   "sets": [
+    {
+     "weight": "120",
+     "repetitions": 8
+    },
+    {
+     "weight": "120",
+     "repetitions": 7
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null,
+    null
+   ]
+  },
+  {
+   "name": "the best of the recent sessions counts, the last one is named",
+   "sets": [
+    {
+     "weight": "110",
+     "repetitions": 5
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "50",
+      "repetitions": 10
+     }
+    ],
+    [
+     {
+      "weight": "80",
+      "repetitions": 6
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "a mistake in the history does not hide the next one",
+   "sets": [
+    {
+     "weight": "600",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": false,
+   "expected": [
+    "600 kg? Ostatnio 60 kg."
+   ]
+  },
+  {
+   "name": "a machine may be another one",
+   "sets": [
+    {
+     "weight": "110",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": true,
+   "expected": [
+    null
+   ]
+  },
+  {
+   "name": "a slipped digit on a machine",
+   "sets": [
+    {
+     "weight": "600",
+     "repetitions": 8
+    }
+   ],
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "unit": "kg",
+   "machine": true,
+   "expected": [
+    "600 kg? Ostatnio 60 kg."
+   ]
+  }
+ ],
+ "withoutMistakes": [
+  {
+   "name": "between two usual sessions only the mistake goes",
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     },
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "57.5",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "expected": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "57.5",
+      "repetitions": 8
+     }
+    ]
+   ]
+  },
+  {
+   "name": "a session of nothing else goes whole",
+   "sessions": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "expected": [
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ]
+  },
+  {
+   "name": "the newest and the oldest have no one on the other side",
+   "sessions": [
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "expected": [
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "600",
+      "repetitions": 8
+     }
+    ]
+   ]
+  },
+  {
+   "name": "steady progress stays",
+   "sessions": [
+    [
+     {
+      "weight": "90",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "80",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ],
+   "expected": [
+    [
+     {
+      "weight": "90",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "80",
+      "repetitions": 8
+     }
+    ],
+    [
+     {
+      "weight": "60",
+      "repetitions": 8
+     }
+    ]
+   ]
+  }
+ ]
+}

@@ -32,7 +32,8 @@ import { ownPlanName, planFamilies, shownVariant, type PlanFamily, type PlanWho 
 import type { WorkoutPlan } from "@/domain/types";
 import { useActiveWorkout } from "@/features/workouts/queries";
 import { PlanMatchCard } from "@/features/workouts/PlanMatchCard";
-import { copyBuiltInPlan, openOrStartFromPlan } from "@/features/workouts/startFromPlan";
+import { RunningWorkoutDialog } from "@/features/workouts/RunningWorkoutDialog";
+import { copyBuiltInPlan, openOrStartFromPlan, switchToPlan } from "@/features/workouts/startFromPlan";
 import { UndoToast } from "@/features/workouts/UndoToast";
 import { useUndoableSetDelete } from "@/features/workouts/useUndoableSetDelete";
 import { useAction, useDb, useDbQuery } from "@/providers";
@@ -122,23 +123,26 @@ export function PlansScreen() {
     },
     [router],
   );
-  // One tap from a plan card. Same rule as the "Nowy trening" button: while a workout is in progress
-  // the bar offers "Kontynuuj trening" instead, so this opens that workout rather than starting a second.
+  // One tap from a plan card. Another workout in progress is asked about (ADR 185); the same day is simply opened.
   const activeId = active?.id ?? null;
+  const activePlanId = active?.workoutPlanId ?? null;
+  const [startInstead, setStartInstead] = useState<WorkoutPlan | null>(null);
+  const goBack = useCallback(() => {
+    setStartInstead(null);
+    if (activeId) router.navigate({ pathname: "/workout/[id]", params: { id: activeId } });
+  }, [activeId, router]);
   const start = useCallback(
-    (p: WorkoutPlan) => {
-      if (activeId) {
-        router.navigate({ pathname: "/workout/[id]", params: { id: activeId } });
-        return;
-      }
+    (p: WorkoutPlan, switched = false) => {
+      if (activeId && !switched) return activePlanId === p.id ? goBack() : setStartInstead(p);
+      setStartInstead(null);
       try {
-        const w = act((ctx) => openOrStartFromPlan(ctx, p));
+        const w = act((ctx) => (switched ? switchToPlan(ctx, p) : openOrStartFromPlan(ctx, p)));
         router.navigate({ pathname: "/workout/[id]", params: { id: w.id } });
       } catch {
         showToast("Nie udało się utworzyć treningu");
       }
     },
-    [act, activeId, router],
+    [act, activeId, activePlanId, goBack, router],
   );
   // "Dodaj do moich planów" (#402, ADR 058, ADR 065): the copy lands in "Moje"; works offline like every local write.
   const createCopy = (name: string) => {
@@ -310,7 +314,8 @@ export function PlansScreen() {
             onToggle={isActive ? undefined : () => setPickedPlan(isOpen ? null : family.key)}
             workouts={doneWorkouts}
             canEdit={canEditPlan(g.days[0]!, userId, isAdmin)}
-            onStart={start}
+            onStart={(p) => start(p)}
+            onContinue={activeId ? goBack : undefined}
             onCopy={() => setCopyFrom(g)}
             onEditPlan={edit}
             onEditProgram={(programId) => router.push({ pathname: "/program-edit", params: { programId } })}
@@ -322,6 +327,9 @@ export function PlansScreen() {
         );
       }}
     />
+    {active ? (
+      <RunningWorkoutDialog running={active} next={startInstead && dayTitle(startInstead)} onBack={goBack} onSwitch={() => startInstead && start(startInstead, true)} onClose={() => setStartInstead(null)} />
+    ) : null}
     {creating ? <NewPlanModal own={tabbed.mine} onCreate={createProgram} onClose={() => setCreating(false)} /> : null}
     {pending ? <UndoToast message="Usunięto plan" onUndo={undo} bottom={clearance + 8} /> : null}
     {copyFrom ? (

@@ -17,6 +17,8 @@ interface WorkoutItemHeaderProps {
   exerciseNumber: number;
   /** Planned working sets (#304): "1 z 3 serii" under the name. */
   targetSets: number;
+  /** The rep range, shown next to the sets on the open exercise of a workout in progress. */
+  reps?: { repMin: number; repMax: number } | null;
   isExpanded: boolean;
   canEdit: boolean;
   canSwap: boolean;
@@ -74,6 +76,7 @@ export function WorkoutItemHeader({
   gymId,
   exerciseNumber,
   targetSets,
+  reps,
   isExpanded,
   canEdit,
   canSwap,
@@ -153,7 +156,10 @@ export function WorkoutItemHeader({
             </h3>
             <p data-testid={`workout-item-sets-${item.id}`} className="m-0 text-[13px] leading-snug num-tabular" style={{ color: isExpanded ? "var(--gg-text-sub)" : "var(--gg-text-muted)" }}>
               {supersetLabel && done && <span style={{ color: "var(--gg-a2)" }}>✓ </span>}
-              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, unit })}
+              {/* A narrow card breaks between the pieces, not inside "6-8 powt.". */}
+              {workoutLine({ parts: mainParts(item.exercise).map(bodyPartLabel).join(", "), sets: item.sets, target: targetSets, open: isExpanded, reps, unit })
+                .split(" · ")
+                .map((piece, i) => <span key={piece}>{i > 0 && " · "}<span className="inline-block">{piece}</span></span>)}
             </p>
           </div>
           {isExpanded && (

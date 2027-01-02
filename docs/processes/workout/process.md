@@ -58,8 +58,8 @@ the PWA then sends it at once over REST, the app in its next sync. What could no
    built-in one or a public one). "Nowy trening" shows the active plan's next day first ("Dziś: …", ADR 076) with roughly how long it takes ("ok. 50 min", ADR 126; the same on Start, nothing during the workout), its other days, your starred plans and, last, "Trenuj bez planu"; without an own plan it offers a survey that picks one, right there (ADR 141);
    "Pozostałe plany" shows your other plans and the built-in ones; one tap starts, and the line with the day and the gym opens name, gym and date with "Zmień". The Start tab (ADR 056) also starts one with one tap: up to three starred plans (else your own), the one done longest ago first, then "Trenuj" (opens "Nowy trening"); an empty workout without a plan suggests a few exercises to add with one tap; with a workout in progress it shows that workout instead, and leaving a workout goes back to the tab it was opened from, also with the browser's back in the PWA (ADR 077). After a finished workout today, from a plan or not, the Start tab offers no other one: it says "Trening zrobiony" and names the active plan's next day (ADR 098); "Trenuj" still starts one. Only the card "Luźny trening" with the user's other plans stays, and with an active plan a workout of another plan is not today's training there; it still counts towards the week (ADR 130). In the PWA, a workout that is still in progress comes back
    instead: the PWA opens it, and the server also answers a second start with that same
-   workout. In the app one tap on a plan (Start tab, plans) opens the workout in progress too, so two quick taps never
-   make two workouts; the "Nowy trening" sheet always starts a new one on the phone, even offline; when it reaches the
+   workout. In both clients one tap on the same plan day opens the workout in progress, so two quick taps never
+   make two workouts; another day asks first: back to the running one, or finish it and start the other, and a running one without a set is deleted (ADR 185); the "Nowy trening" sheet always starts a new one on the phone, even offline; when it reaches the
    server, the later start is the one in progress and an earlier one stays in progress too.
    The workout gets your default gym; you can pick another one (by name, street or
    city, or on a map, also with "W pobliżu"), add a missing one or choose none, at the start or
@@ -230,7 +230,8 @@ Not called by either client, kept for other callers: `GET /api/workouts/{id}/nex
   more it is (only when the progression assistant has a clear reason, ADR 114; "Lżej" after a long
   break, after a raised weight that did not go twice, or after a try below the range) save in one tap, nothing is pre-selected; "Wpisz inny wynik" below opens the editor
   (client-side only, `setChoices` and `progressTip`, fixtures `shared/parity/readySet.json` and
-  `progressTip.json`). One plain line under "Seria 2 z 3" gives the last session before the first
+  `progressTip.json`). "Seria 2 z 3" names the same set of the last workout, and a set far above the recent ones gets
+  "600 kg? Ostatnio 60 kg. Popraw" but is saved (ADR 185, `doubtfulSet.json`). One plain line under "Seria 2 z 3" gives the last session before the first
   set and how many more after a set done as suggested. On a machine new to the
   user the line says what they lift elsewhere ("Ostatnio w „Dom”: 50 kg") and, with a known ratio, "Zacznij od" has the
   matching weight; after a first set close to the usual one the card asks once "Jest tu tak samo ciężko jak w „Dom”?"
@@ -339,9 +340,9 @@ PWA wysyła ją potem od razu przez REST, aplikacja w najbliższej synchronizacj
 1. **Start.** Zaczynasz trening, pusty albo z planu treningowego, który widzisz (własnego,
    wbudowanego albo publicznego). „Nowy trening” pokazuje dni aktywnego planu (następny jako „Dziś: …”, ADR 076, z szacowanym czasem „ok. 50 min”, ADR 126; tak samo na Starcie, a w trakcie treningu nic), plany z gwiazdką i na końcu „Trenuj bez planu”; bez własnego planu proponuje ankietę, która go od razu dobiera (ADR 141);
    „Pozostałe plany” pokazuje resztę własnych i wbudowane; jedno dotknięcie zaczyna, a linijka z dniem i siłownią otwiera przez „Zmień” nazwę, siłownię i datę. Zakładka Start (ADR 056) też zaczyna jednym dotknięciem: do trzech planów z gwiazdką (bez nich własne), najdawniej robiony pierwszy, potem „Trenuj” (otwiera „Nowy trening”); pusty trening bez planu podpowiada kilka ćwiczeń do dodania jednym dotknięciem; gdy trening trwa, pokazuje go zamiast tego, a wyjście z treningu wraca do zakładki, z której go otwarto, w PWA także przez „wstecz” przeglądarki (ADR 077). Po ukończonym dziś treningu, z planu albo nie, zakładka Start nie proponuje kolejnego: pisze „Trening zrobiony” i podaje następny dzień aktywnego planu (ADR 098); „Trenuj” dalej zaczyna nowy. Zostaje tylko karta „Luźny trening” z innymi planami użytkownika, a przy aktywnym planie trening z innego planu nie jest tam dzisiejszym treningiem; do tygodnia i tak się liczy (ADR 130). W PWA zamiast tego wraca trening, który wciąż trwa: PWA go
-   otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W aplikacji
-   jedno dotknięcie planu (Start, plany) też otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch
-   treningów; okno „Nowy trening” zawsze zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
+   otwiera, a serwer też odpowiada na drugi start tym samym treningiem. W obu klientach
+   jedno dotknięcie tego samego dnia planu otwiera trwający trening, więc dwa szybkie dotknięcia nie robią dwóch
+   treningów; inny dzień najpierw pyta: wrócić do trwającego czy zakończyć go i zacząć tamten, a trwający bez serii jest usuwany (ADR 185); okno „Nowy trening” zawsze zaczyna nowy na telefonie, także bez sieci; gdy dotrze do serwera, trwającym jest późniejszy
    start, a wcześniejszy też zostaje w trakcie. Trening dostaje Twoją siłownię domyślną; możesz
    wybrać inną (po nazwie, ulicy albo mieście, albo na mapie, także przez
    „W pobliżu”), dodać brakującą albo nie wybrać żadnej, na początku albo później w edycji. Bez
@@ -511,7 +512,8 @@ brakujący 404.
   więcej (tylko gdy asystent progresji ma jasny powód, ADR 114; „Lżej” po długiej przerwie, po
   podniesionym ciężarze, który dwa razy nie poszedł, albo po próbie poniżej zakresu) zapisują jednym dotknięciem, nic nie jest zaznaczone; „Wpisz inny wynik” niżej otwiera
   edytor (tylko po stronie klienta, `setChoices` i `progressTip`, fixture `shared/parity/readySet.json`
-  i `progressTip.json`). Jedna zwykła linijka pod „Seria 2 z 3” podaje ostatni trening przed pierwszą
+  i `progressTip.json`). „Seria 2 z 3” podaje tę samą serię z ostatniego treningu, a seria mocno większa niż ostatnie dostaje
+  „600 kg? Ostatnio 60 kg. Popraw”, ale się zapisuje (ADR 185, `doubtfulSet.json`). Jedna zwykła linijka pod „Seria 2 z 3” podaje ostatni trening przed pierwszą
   serią, a po serii zrobionej jak w propozycji, ile jeszcze razy. Na maszynie nowej dla
   użytkownika linijka mówi, ile podnosi gdzie indziej („Ostatnio w „Dom”: 50 kg”), a przy znanym przełożeniu „Zacznij od”
   ma pasujący ciężar; po pierwszej serii zbliżonej do zwykłej karta pyta raz „Jest tu tak samo ciężko jak w „Dom”?”

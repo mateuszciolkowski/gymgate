@@ -1,3 +1,4 @@
+import { withoutMistakes } from "./doubtfulSet";
 import type { Elsewhere, SetupKey } from "./machineRatio";
 import { primaryMuscles } from "./primaryMuscles";
 import { repSets, workSets } from "./timedSets";
@@ -380,7 +381,7 @@ export function progressionAdvice(history: ExerciseHistory | undefined, settings
   if (away && away.change < -away.margin) return null;
   const daysSinceLast = away ? Math.min(away.days, history.daysSinceLast) : history.daysSinceLast;
   if (daysSinceLast > MAX_BREAK_DAYS || history.daysSinceLastWorkout >= MAX_REST_DAYS) return null;
-  const sessions = history.sessions.map((sets) => {
+  const sessions = withoutMistakes(history.sessions).map((sets) => {
     const working = workingSets(sets);
     const reps = working.map((s) => s.repetitions);
     const top = topWeight(sets);

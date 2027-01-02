@@ -6,6 +6,7 @@ import { useNavigation } from "@/hooks/useNavigation";
 import type { TabType } from "@/types";
 import { setFormDirty } from "@/utils/leaveGuard";
 import { useKeptState } from "@/hooks/useKeptState";
+import { startWorkoutFromPlan } from "@/features/plans";
 import { AuthenticatedApp } from "./AuthenticatedApp";
 
 /** A tab screen with a filter, for the exercises stub. */
@@ -16,7 +17,7 @@ function Filter() {
 
 // Screens are stubs: these tests cover only AuthenticatedApp's navigation and error wiring.
 type Props = Record<string, (...args: never[]) => unknown>;
-const { props, stub, data } = vi.hoisted(() => {
+const { props, stub, data, workouts } = vi.hoisted(() => {
   const props: Record<string, Props> = {};
   const stub = (name: string, render?: (p: Props) => ReactNode) => (p: Props) => {
     props[name] = p;
@@ -37,6 +38,7 @@ const { props, stub, data } = vi.hoisted(() => {
     // A workout started offline: the screen still holds temp_w1 after sync swapped in w1.
     getWorkout: (id: string) => workouts[id === "temp_w1" ? "w1" : id],
     completeWorkout: vi.fn(),
+    deleteWorkout: vi.fn(),
     isLoading: false,
     failedSyncOperations: [],
     dismissSyncFailures: vi.fn(),
@@ -48,7 +50,7 @@ const { props, stub, data } = vi.hoisted(() => {
     workouts: [],
     lastSync: null,
   };
-  return { props, stub, data };
+  return { props, stub, data, workouts };
 });
 vi.mock("@/contexts/data", () => ({ useData: () => data }));
 const auth = vi.hoisted(() => ({ user: { id: "u1", isAdmin: false } }));
@@ -237,6 +239,32 @@ describe("AuthenticatedApp", () => {
     render(<App tab="exercises" />);
     act(() => void props.exercises.onAddExercise());
     await expect(props["add-exercise"].onAddExercise({} as never)).rejects.toThrow("Nazwa musi mieć co najmniej 3 znaki");
+  });
+
+  it("another day started while a workout runs asks first; one without a set is deleted, one with sets finished (ADR 185)", async () => {
+    vi.mocked(startWorkoutFromPlan).mockResolvedValue({ id: "w2" } as never);
+    render(<App tab="plans" />);
+    const other = { id: "p2", name: "Dół A" } as never;
+    await act(async () => void (await props.plans.onStartWorkout(other)));
+    expect(startWorkoutFromPlan).not.toHaveBeenCalled();
+    await act(async () => void fireEvent.click(screen.getByText("Zakończ i zacznij Dół A")));
+    expect(data.deleteWorkout).toHaveBeenCalledWith("w1");
+    expect(data.completeWorkout).not.toHaveBeenCalled();
+    expect(startWorkoutFromPlan).toHaveBeenCalledWith(other, expect.objectContaining({ activeWorkout: null }));
+    cleanup();
+
+    workouts.w1.items = [{ sets: [{ createdAt: "2026-12-15T10:20:00.000Z", updatedAt: "2026-12-15T10:20:00.000Z" }] }] as never;
+    render(<App tab="plans" />);
+    await act(async () => void (await props.plans.onStartWorkout(other)));
+    await act(async () => void fireEvent.click(screen.getByText("Zakończ i zacznij Dół A")));
+    workouts.w1.items = [];
+    expect(data.completeWorkout).toHaveBeenCalledWith("w1", expect.any(Number));
+    expect(data.deleteWorkout).toHaveBeenCalledTimes(1);
+    cleanup();
+
+    render(<App tab="plans" />);
+    act(() => void props.plans.onContinueWorkout());
+    expect(props["workout-detail"].workoutId).toBe("w1");
   });
 
   it("the abandoned-workout dialog closes on the tap, without waiting for the network (#393)", async () => {

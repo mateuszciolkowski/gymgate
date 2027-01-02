@@ -98,6 +98,41 @@ describe("WorkoutItemCard draft prefill", () => {
   });
 });
 
+describe("WorkoutItemCard: the plan, the last time and a mistyped set (ADR 185)", () => {
+  afterEach(() => localStorage.clear());
+  const last = [{ setNumber: 1, weight: "75", repetitions: 8 }, { setNumber: 2, weight: "92.5", repetitions: 7 }];
+  const logged = (weight: string, repetitions: number, setNumber = 1) => ({ id: `s${setNumber}`, itemId: "item-1", setNumber, weight, repetitions, createdAt: "", updatedAt: "" });
+  const card = (sets: WorkoutItem["sets"], isCompleted = false) =>
+    render(
+      <WorkoutItemCard item={makeItem({ sets })} exerciseNumber={1} isCompleted={isCompleted} isExpanded previousSets={last}
+        history={isCompleted ? undefined : { sessions: [last], weeklySets: 2, daysSinceLast: 7, daysSinceLastWorkout: 7 }}
+        onToggleExpand={noop} onUpdateSet={noop} onDeleteSet={noop} onAddSet={noop} onDeleteExercise={noop} onUpdateExerciseNotes={vi.fn()} />,
+    );
+
+  it("says the same set of the last workout and the rep range, with the suggestions off", () => {
+    localStorage.setItem("progression", JSON.stringify({ enabled: false, ranges: { bench: { repMin: 6, repMax: 8 } } }));
+    card([logged("75", 8)]);
+    expect(screen.getByTestId("set-before").textContent).toBe(" · ostatnio 92,5\u00a0kg\u00a0×\u00a07");
+    expect(screen.getByText("6-8 powt.")).toBeTruthy();
+    cleanup();
+    card([logged("75", 8), logged("75", 8, 2)]);
+    expect(screen.queryByTestId("set-before")).toBeNull(); // no third set the last time
+    cleanup();
+    card([logged("75", 8)], true);
+    expect(screen.queryByText("6-8 powt.")).toBeNull();
+  });
+
+  it("asks about 600 kg and 'Popraw' opens that set's editor", () => {
+    card([logged("600", 8)]);
+    expect(screen.getByTestId("set-doubt").textContent).toContain("600\u00a0kg? Ostatnio 92,5\u00a0kg.");
+    fireEvent.click(screen.getByText("Popraw"));
+    expect(screen.getByDisplayValue("600")).toBeTruthy();
+    cleanup();
+    card([logged("77.5", 8)]);
+    expect(screen.queryByTestId("set-doubt")).toBeNull();
+  });
+});
+
 describe("WorkoutItemCard progression suggestion (#125)", () => {
   afterEach(() => localStorage.clear());
 

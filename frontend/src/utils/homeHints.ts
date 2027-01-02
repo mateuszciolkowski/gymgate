@@ -3,6 +3,7 @@
  * No new training rules: the advice is the progression assistant's (ADR 020). The card of the day is in `dayCard`. The app has the same module in `mobile/src/domain/homeHints.ts`;
  * both are checked by `shared/parity/homeHints.json`.
  */
+import { farAbove } from "./doubtfulSet";
 import { formatNumber } from "./numberFormat";
 import { setsWord } from "./plural";
 import { exerciseHistory, exerciseRepRange, exerciseTargetSets, progressionAdvice, suggestsFor, type ProgressionSettings } from "./progression";
@@ -153,7 +154,11 @@ export function dipNote(workouts: HintWorkout[], now: Date, defaultGymId: string
   if (!last || now.getTime() - Date.parse(last.workoutDate) > DIP_RECENT_DAYS * 86_400_000) return null;
   let dip: (DipNote & { drop: number }) | null = null;
   for (const item of last.items) {
-    const series = sessionSeries(atLastPlace(done, item.exerciseId, home, true), item.exerciseId, "weight");
+    const series = sessionSeries(atLastPlace(done, item.exerciseId, home, true), item.exerciseId, "weight").filter(({ value }, i, all) => {
+      // A mistyped weight between two usual sessions is not what to go back to (ADR 185).
+      const near = [all[i - 1], all[i + 1]];
+      return !near.every((p) => p && farAbove({ weight: value, repetitions: 0 }, [{ weight: p.value, repetitions: 0 }]));
+    });
     const at = series.findIndex((p) => p.workoutId === last.id);
     if (at < 0 || series[at]!.value <= 0) continue;
     const after = series[at]!.value;
