@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { act, fireEvent, screen } from "@testing-library/react-native";
 import type { Workout } from "@/domain/types";
 import { renderThemed } from "@/ui/testUtils";
 import { PlanBanner } from "./PlanBanner";
@@ -6,6 +6,15 @@ import { PlanChecklistModal } from "./PlanChecklistModal";
 import { WorkoutEditModal } from "./WorkoutEditModal";
 import { WorkoutNotesModal } from "./WorkoutNotesModal";
 
+// The native picker: the test picks a time through the props it was given.
+const mockPicker: { pick?: (event: unknown, date: Date) => void } = {};
+jest.mock("@react-native-community/datetimepicker", () => ({
+  __esModule: true,
+  default: ({ onChange }: { onChange: (event: unknown, date: Date) => void }) => {
+    mockPicker.pick = onChange;
+    return null;
+  },
+}));
 jest.mock("@/features/gyms/GymMap", () => ({ GymMap: () => null })); // native map
 jest.mock("@/providers", () => ({ useSync: () => ({ offline: false }), useAction: () => jest.fn(), useDbQuery: () => ({ gyms: [], profile: null, recent: [] }) }));
 
@@ -69,6 +78,15 @@ describe("WorkoutEditModal", () => {
     await fireEvent.changeText(screen.getByTestId("edit-name"), "Klatka B");
     await fireEvent.press(screen.getByTestId("edit-save"));
     expect(onSave).toHaveBeenCalledWith({ workoutName: "Klatka B", gymName: "CityFit", gymId: null, workoutDate: workout().workoutDate });
+  });
+  it("a changed start is saved together with the new duration", async () => {
+    const onSave = jest.fn();
+    const start = new Date(2026, 6, 14, 18, 0);
+    await renderThemed(<WorkoutEditModal isOpen workout={workout({ status: "COMPLETED", durationSeconds: 3600, createdAt: start.toISOString(), workoutDate: start.toISOString() })} onClose={jest.fn()} onSave={onSave} />);
+    await fireEvent.press(screen.getByTestId("edit-start"));
+    await act(() => mockPicker.pick?.({}, new Date(2026, 6, 14, 17, 30)));
+    await fireEvent.press(screen.getByTestId("edit-save"));
+    expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ startedAt: new Date(2026, 6, 14, 17, 30).toISOString(), workoutDate: new Date(2026, 6, 14, 17, 30).toISOString(), durationSeconds: 5400 }));
   });
 });
 

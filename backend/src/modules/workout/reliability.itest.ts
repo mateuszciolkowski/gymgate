@@ -85,6 +85,88 @@ describe("REST reliability", () => {
     expect(Date.now() - (await create(ago(400 * 86_400_000)))).toBeLessThan(60_000);
   });
 
+  describe("trening zaczęty offline, gdy inny już trwa", () => {
+    const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
+    const activeId = async () => (await request(app).get("/api/workouts/active").set(auth(user))).body.data.activeWorkoutId as string;
+    const start = async (body: object = {}) => (await post("/api/workouts", body)).body.data.id as string;
+
+    it("jest osobnym treningiem; trwa ten zaczęty później", async () => {
+      const running = await start({ workoutName: "na komputerze" });
+      const offline = await start({ workoutName: "z siłowni", startedAt: ago(3_600_000), clientId: "offline-1" });
+      expect(offline).not.toBe(running);
+      expect(await activeId()).toBe(running);
+      expect(await start({ startedAt: ago(3_600_000), clientId: "offline-1" })).toBe(offline);
+      expect(await prisma.workout.count({ where: { userId: user.id, status: "DRAFT" } })).toBe(2);
+    });
+
+    it("zaczęty później niż trwający sam staje się trwającym", async () => {
+      const old = await start();
+      await prisma.workout.update({ where: { id: old }, data: { createdAt: new Date(Date.now() - 86_400_000) } });
+      const offline = await start({ startedAt: ago(1_800_000) });
+      expect(offline).not.toBe(old);
+      expect(await activeId()).toBe(offline);
+    });
+
+    it("zwykłe drugie stuknięcie nadal zwraca trwający trening", async () => {
+      const running = await start({ startedAt: ago(500) });
+      expect(await start({ startedAt: ago(0) })).toBe(running);
+    });
+  });
+
+  describe("zmiana, która czekała w kolejce PWA (changeAgeMs)", () => {
+    const HOUR = 3_600_000;
+    const setup = async () => {
+      const exercise = await createTestExercise(null);
+      const w = (await post("/api/workouts", { startedAt: new Date(Date.now() - 2 * HOUR).toISOString(), changeAgeMs: 2 * HOUR })).body.data;
+      const item = (await post(`/api/workouts/${w.id}/exercises`, { exerciseId: exercise.id, changeAgeMs: 2 * HOUR })).body.data;
+      const set = (await post(`/api/workouts/items/${item.id}/sets`, { weight: 50, repetitions: 5, changeAgeMs: 2 * HOUR })).body.data;
+      return { w, item, set } as { w: { id: string }; item: { id: string }; set: { id: string } };
+    };
+
+    it("starsza nie nadpisuje nowszej: nazwa, notatka i seria", async () => {
+      const { w, item, set } = await setup();
+      await patch(`/api/workouts/${w.id}`, { workoutName: "nowa" });
+      await patch(`/api/workouts/items/${item.id}`, { notes: "nowa" });
+      await patch(`/api/workouts/sets/${set.id}`, { weight: 60 });
+
+      const late = await patch(`/api/workouts/${w.id}`, { workoutName: "stara", changeAgeMs: HOUR });
+      expect(late.status).toBe(200);
+      expect(late.body.data.workoutName).toBe("nowa");
+      expect((await patch(`/api/workouts/items/${item.id}`, { notes: "stara", changeAgeMs: HOUR })).body.data.notes).toBe("nowa");
+      expect(Number((await patch(`/api/workouts/sets/${set.id}`, { weight: 40, changeAgeMs: HOUR })).body.data.weight)).toBe(60);
+      expect(Number((await prisma.workoutSet.findUniqueOrThrow({ where: { id: set.id } })).weight)).toBe(60);
+    });
+
+    it("kolejne zmiany z jednej kolejki stosują się wszystkie, także po pominięciu ćwiczenia", async () => {
+      const { w, item, set } = await setup();
+      const skipped = await createTestExercise(null);
+      expect((await post(`/api/workouts/${w.id}/skip-plan-exercise`, { exerciseId: skipped.id, changeAgeMs: HOUR + 3000 })).status).toBe(200);
+      await patch(`/api/workouts/${w.id}`, { workoutName: "raz", changeAgeMs: HOUR + 2000 });
+      await patch(`/api/workouts/${w.id}`, { workoutName: "dwa", changeAgeMs: HOUR });
+      await patch(`/api/workouts/items/${item.id}`, { notes: "z sali", changeAgeMs: HOUR });
+      await patch(`/api/workouts/sets/${set.id}`, { weight: 55, changeAgeMs: HOUR });
+      const saved = await prisma.workout.findUniqueOrThrow({ where: { id: w.id }, include: { items: { include: { sets: true } } } });
+      expect(saved).toMatchObject({ workoutName: "dwa", items: [{ notes: "z sali" }] });
+      expect(saved.items[0]!.sets.map((s) => Number(s.weight))).toContain(55);
+    });
+
+    it("trening zakończony offline nie zostaje w toku, ale nowsza nazwa zostaje", async () => {
+      const { w } = await setup();
+      await patch(`/api/workouts/${w.id}`, { workoutName: "nowa" });
+      const res = await patch(`/api/workouts/${w.id}`, { status: "COMPLETED", workoutName: "stara", durationSeconds: 1800, changeAgeMs: HOUR });
+      expect(res.body.data).toMatchObject({ status: "COMPLETED", workoutName: "nowa", durationSeconds: 1800 });
+    });
+  });
+
+  it("poprawiona godzina rozpoczęcia zapisuje się jako start; przyszła staje się bieżącą", async () => {
+    const w = (await post("/api/workouts")).body.data as { id: string };
+    await patch(`/api/workouts/${w.id}`, { status: "COMPLETED", durationSeconds: 3600 });
+    const start = new Date(Date.now() - 2 * 3_600_000).toISOString();
+    expect((await patch(`/api/workouts/${w.id}`, { startedAt: start, durationSeconds: 5400 })).body.data).toMatchObject({ createdAt: start, durationSeconds: 5400 });
+    const future = await patch(`/api/workouts/${w.id}`, { startedAt: new Date(Date.now() + 3_600_000).toISOString() });
+    expect(new Date(future.body.data.createdAt).getTime()).toBeLessThanOrEqual(Date.now());
+  });
+
   it("powtórzone dodanie ćwiczenia z tym samym clientId zwraca tę samą pozycję", async () => {
     const exercise = await createTestExercise(null);
     const w = (await post("/api/workouts")).body.data as { id: string };

@@ -138,6 +138,23 @@ const omitInternalSyncFields = (
     ),
   );
 
+const WORKOUT_ENTITIES = new Set<SyncOperation["entity"]>(["workout", "workoutItem", "set"]);
+/** Below this a change is as good as new; the server allows two minutes between changes anyway. */
+const FRESH_MS = 10_000;
+/** The server takes no greater age. */
+const YEAR_MS = 366 * 86_400_000;
+
+/**
+ * The body as the server gets it. A change of a workout that waited in the queue says how long, so that it does not
+ * overwrite a newer one made on another device meanwhile. An age, not a time: this device's clock may be wrong.
+ */
+const toApiBody = (op: SyncOperation, data: unknown): unknown => {
+  if (!isPlainObject(data)) return data;
+  const body = mapInternalSyncFieldsToClientId(data);
+  const age = Math.min(Math.round(Date.now() - op.timestamp), YEAR_MS);
+  return WORKOUT_ENTITIES.has(op.entity) && age >= FRESH_MS ? { ...body, changeAgeMs: age } : body;
+};
+
 /**
  * Whether any unsynced workout-related change (the workout itself, a
  * workout item, or a set) is still waiting in the queue. If so, server
@@ -474,9 +491,7 @@ class SyncManager {
         }
 
         const send = (data: unknown) => {
-          const apiData = isPlainObject(data)
-            ? mapInternalSyncFieldsToClientId(data)
-            : data;
+          const apiData = toApiBody(op, data);
 
           const fetchOptions: RequestInit = {
             method: op.method,
@@ -834,7 +849,7 @@ class SyncManager {
     try {
       const response = await authFetch(`${API_BASE}${op.endpoint}`, {
         method: op.method,
-        ...(op.data ? { headers: getAuthHeaders(), body: JSON.stringify(mapInternalSyncFieldsToClientId(op.data as Record<string, unknown>)) } : {}),
+        ...(op.data ? { headers: getAuthHeaders(), body: JSON.stringify(toApiBody(op, op.data)) } : {}),
       });
       if (response.status >= 500 || TRANSIENT_STATUSES.has(response.status)) return null;
       // A refused set is never dropped: the queue retries it and then shows it in the banner.

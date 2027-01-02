@@ -203,6 +203,8 @@ export interface UpdateWorkoutInput {
   gymId?: string | null;
   workoutNotes?: string | null;
   durationSeconds?: number;
+  /** A corrected start; kept in `createdAt`, as on the server. */
+  startedAt?: string;
 }
 
 export function updateWorkout(ctx: Ctx, id: string, patch: UpdateWorkoutInput): void {
@@ -216,8 +218,9 @@ export function updateWorkout(ctx: Ctx, id: string, patch: UpdateWorkoutInput): 
       ...(patch.workoutNotes !== undefined && { workoutNotes: emptyToNull(patch.workoutNotes) }),
       ...(patch.durationSeconds !== undefined && { durationSeconds: patch.durationSeconds }),
     };
-    tx.update(workouts).set({ ...fields, updatedAt: at }).where(eq(workouts.id, id)).run();
-    emit(ctx, tx, at, "workout.update", "workout", id, { id, ...fields });
+    const { startedAt } = patch;
+    tx.update(workouts).set({ ...fields, ...(startedAt && { createdAt: startedAt }), updatedAt: at }).where(eq(workouts.id, id)).run();
+    emit(ctx, tx, at, "workout.update", "workout", id, { id, ...fields, ...(startedAt && { startedAt }) });
   });
 }
 

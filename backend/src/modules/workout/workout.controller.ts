@@ -229,6 +229,8 @@ export const skipPlanExercise = async (req: AuthRequest, res: Response) => {
       req.params.id!,
       req.userId!,
       req.body.exerciseId,
+      undefined,
+      req.body.changeAgeMs,
     ));
     res.json({ success: true, data });
   } catch (error) {

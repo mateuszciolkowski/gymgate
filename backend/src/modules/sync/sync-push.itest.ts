@@ -197,10 +197,11 @@ describe("POST /api/sync/push", () => {
     it("workout.update zmienia pola i pozwala je wyczyścić", async () => {
       const { id, create } = workoutOps();
       await pushOk(user, [create]);
-      const r = await pushOk(user, [op("workout.update", { id, workoutName: "Pull B", gymName: null, workoutNotes: "ok", durationSeconds: 300 })]);
+      const r = await pushOk(user, [op("workout.update", { id, workoutName: "Pull B", gymName: null, workoutNotes: "ok", durationSeconds: 300, startedAt: iso(-7_200_000) })]);
       expect(r[0]!.status).toBe("applied");
       const w = (await get(user, `/api/workouts/${id}`)).body.data;
       expect(w).toMatchObject({ workoutName: "Pull B", gymName: null, workoutNotes: "ok", durationSeconds: 300 });
+      expect(Date.now() - new Date(w.createdAt).getTime()).toBeGreaterThan(7_190_000);
     });
 
     it("item.delete i set.delete usuwają rekordy; usunięcie nieistniejących jest sukcesem", async () => {

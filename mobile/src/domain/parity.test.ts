@@ -63,7 +63,7 @@ import { syncStatus } from "./syncStatus";
 import { csvFileName, workoutsCsv } from "./workoutsCsv";
 import { copyName, copyNameError, defaultPlanTab, planSections, planTabs } from "./planList";
 import { activeGroup, dayOrderChanges, dayRowName, dayTitle, editSteps, groupPlanDays, lastDoneDate, planKey, programRename, programVersion, programVersionHistory, versionBumps, recommendedDayId, startDays, ownProgramNames, programChoice, programCopyError, programCopyName, newProgramError, type DayFields } from "./planDays";
-import { localDayString, mainWorkouts, movedWorkoutDate, nextWorkoutName, parseDay, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
+import { localDayString, mainWorkouts, movedWorkoutDate, nextWorkoutName, parseDay, startOn, startPlans, trainedToday, workoutDateIso } from "./workoutDates";
 import { customThemeColors, hexToHsv, hsvToHex, parseCustomTheme } from "./customTheme";
 import { computeWorkoutElapsed, computeWorkoutLastActivity } from "./workoutTimer";
 import { LOOSE_NOISE, MAX_MARGIN, PRIOR_NOISE, REPS_APART, SAMPLE_NOISE, strengthElsewhere, bestMatchingSetup, convertSeries, homeGymId, isMachineExercise, JUMP_HEAVIER, JUMP_LIGHTER, lastSetupFor, machineHint, machineRatios, OUTLIER_SHARE, OWN_HISTORY_DAYS, RATIO_WINDOW_DAYS, ratioSessions, REFERENCE_RECENT_DAYS, ROUGH_RANGE, setupKey, SURE_SAMPLES, SURE_SPREAD, weightJump, withMachinePriors, type RatioResult } from "./machineRatio";
@@ -712,6 +712,7 @@ describe("shared parity fixtures", () => {
     const f = fixture("workoutDates");
     for (const c of f.localDay) expect([c.name, localDayString(new Date(c.instant), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.workoutDateIso) expect([c.name, workoutDateIso(parseDay(c.day), new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
+    for (const c of f.startOn) expect([c.name, startOn(parseDay(c.day), c.time, new Date(c.now), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.movedWorkoutDate) expect([c.name, movedWorkoutDate(c.original, parseDay(c.day), c.timeZone)]).toEqual([c.name, c.expected]);
     for (const c of f.nextWorkoutName) expect([c.name, nextWorkoutName(c.current, c.plan)]).toEqual([c.name, c.expected]);
     for (const c of f.mainWorkouts) {

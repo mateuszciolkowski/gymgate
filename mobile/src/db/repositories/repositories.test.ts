@@ -97,6 +97,10 @@ describe("workout actions", () => {
     expect(getWorkout(db, w.id)).toMatchObject({ workoutName: null, durationSeconds: 90, workoutNotes: "n" });
     expect(outboxOps(db).at(-1)).toEqual(expect.objectContaining({ type: "workout.update", id: w.id, workoutName: null, durationSeconds: 90, workoutNotes: "n" }));
     expect(outboxOps(db).at(-1)).not.toHaveProperty("gymName");
+    expect(outboxOps(db).at(-1)).not.toHaveProperty("startedAt");
+    updateWorkout(ctx, w.id, { startedAt: "2026-01-01T08:30:00.000Z" });
+    expect(getWorkout(db, w.id)?.createdAt).toBe("2026-01-01T08:30:00.000Z");
+    expect(outboxOps(db).at(-1)).toEqual(expect.objectContaining({ type: "workout.update", startedAt: "2026-01-01T08:30:00.000Z" }));
     expectWireValid(db);
   });
 

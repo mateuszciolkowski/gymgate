@@ -5,7 +5,7 @@ import { Modal, Button, FormField } from "@/components/ui";
 import { useFormDirty } from "@/hooks/useFormDirty";
 import { GymField } from "@/features/gyms/GymField";
 import type { GymChoice } from "@/utils/gyms";
-import { localDayString, movedWorkoutDate, parseDay } from "@/utils/workoutDates";
+import { localDayString, movedWorkoutDate, parseDay, startOn } from "@/utils/workoutDates";
 
 interface WorkoutEditModalProps {
   isOpen: boolean;
@@ -25,6 +25,7 @@ interface WorkoutEditModalProps {
     gymId?: string | null;
     workoutDate: string;
     durationSeconds?: number;
+    startedAt?: string;
   }) => Promise<void> | void;
 }
 
@@ -136,6 +137,7 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
     gymId?: string | null;
         workoutDate: string;
         durationSeconds?: number;
+        startedAt?: string;
       } = {
         // Emptied fields are sent as "" so the server clears them (as the app does, D-23).
         workoutName: workoutName.trim(),
@@ -146,6 +148,11 @@ export const WorkoutEditModal = memo(function WorkoutEditModal({
       // Only a time the person changed: another edit must not invent or round the duration.
       if (editedDurationSeconds !== null && (startTime !== initialValues.startTime || endTime !== initialValues.endTime)) {
         payload.durationSeconds = editedDurationSeconds;
+      }
+      // The workout's date carries the hour too: a changed start moves both, or the header would show the old one.
+      if (isCompleted && workoutDate && startTime && startTime !== initialValues.startTime) {
+        payload.startedAt = startOn(parseDay(workoutDate), startTime);
+        payload.workoutDate = payload.startedAt;
       }
 
       await onSave(payload);

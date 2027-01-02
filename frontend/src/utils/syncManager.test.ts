@@ -58,12 +58,17 @@ const baseOp = (overrides: Partial<SyncOperation> = {}): SyncOperation => ({
   ...overrides,
 });
 
-// Parse the JSON body the SyncManager sent on its FIRST authFetch call.
-const sentBody = () => {
-  const firstCall = mockedFetch.mock.calls[0];
-  const init = firstCall?.[1] as RequestInit | undefined;
-  return init?.body ? JSON.parse(init.body as string) : null;
+// The queued changes here are from 1970, so each body also says how long it waited; that field has its own tests.
+const bodyOf = (call: unknown[] | undefined) => {
+  const init = call?.[1] as RequestInit | undefined;
+  if (!init?.body) return null;
+  const body = JSON.parse(init.body as string) as Record<string, unknown>;
+  delete body.changeAgeMs;
+  return body;
 };
+
+// Parse the JSON body the SyncManager sent on its FIRST authFetch call.
+const sentBody = () => bodyOf(mockedFetch.mock.calls[0]);
 
 const sentUrl = () => mockedFetch.mock.calls[0]?.[0] as string | undefined;
 
@@ -428,6 +433,22 @@ describe("syncManager", () => {
     expect(postCalls).toHaveLength(1);
   });
 
+  it("a workout change that waited says how long; a fresh one and other records do not", async () => {
+    const ages = async (op: Partial<SyncOperation>) => {
+      mockedFetch.mockClear();
+      mockedStore.getPendingSyncOperations.mockResolvedValue([baseOp(op)]);
+      mockedFetch.mockResolvedValue(makeRes(200, { data: { id: "x" } }));
+      await syncManager.syncNow();
+      return JSON.parse((mockedFetch.mock.calls[0]![1] as RequestInit).body as string).changeAgeMs as number | undefined;
+    };
+    const waited = await ages({ timestamp: Date.now() - 3_600_000 });
+    expect(waited).toBeGreaterThanOrEqual(3_600_000);
+    expect(waited).toBeLessThan(3_660_000);
+    expect(await ages({ timestamp: Date.now() - 2_000 })).toBeUndefined();
+    expect(await ages({ timestamp: Date.now() - 3_600_000, entity: "gym", endpoint: "/api/gyms/g1", method: "PATCH" })).toBeUndefined();
+    expect(await ages({ timestamp: 1 })).toBe(366 * 86_400_000); // the server takes no more
+  });
+
   it("replays create then delete of a temp set: resolves the temp id and deletes the real record", async () => {
     mockedStore.getPendingSyncOperations.mockResolvedValue([
       baseOp({
@@ -555,7 +576,7 @@ describe("syncManager", () => {
     const [skipUrl, skipInit] = mockedFetch.mock.calls[1];
     expect(String(skipUrl)).toMatch(/\/api\/workouts\/w-real\/skip-plan-exercise$/);
     expect((skipInit as RequestInit).method).toBe("POST");
-    expect(JSON.parse((skipInit as RequestInit).body as string)).toEqual({ exerciseId: "e1" });
+    expect(bodyOf(["", skipInit])).toEqual({ exerciseId: "e1" });
     expect(mockedStore.removePendingSync).toHaveBeenCalledWith("skip");
   });
 
@@ -573,7 +594,7 @@ describe("syncManager", () => {
 
     await syncManager.syncNow();
 
-    const retryBody = JSON.parse((mockedFetch.mock.calls[1][1] as RequestInit).body as string);
+    const retryBody = bodyOf(mockedFetch.mock.calls[1]);
     expect(retryBody).toEqual({ workoutName: "W", clientId: "temp_workout_1" });
     // The op is persisted without the dead plan id before the retry.
     expect(mockedStore.updatePendingSync).toHaveBeenCalledWith(

@@ -151,7 +151,7 @@ describe("workout.controller", () => {
       res,
     );
 
-    expect(workoutService.skipPlanExercise).toHaveBeenCalledWith("w1", "u1", "e1");
+    expect(workoutService.skipPlanExercise).toHaveBeenCalledWith("w1", "u1", "e1", undefined, undefined);
     expect(res.body).toEqual({ success: true, data: { workoutId: "w1" } });
   });
 });

@@ -1,5 +1,5 @@
 {
-  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). nextWorkoutName(current, plan): a typed name wins, else the day's name, or the plan's when it has no days (ADR 178). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts of another plan than the active one; all of them without an active plan (ADR 130).",
+  "_doc": "Workout day rules shared by both clients. A 'day' is a calendar date YYYY-MM-DD in the given IANA timeZone (the clients pass nothing = device zone). workoutDateIso(day, now): the chosen day at now's local hour and minute, as an ISO instant. movedWorkoutDate(original, day): the original ISO string untouched when the day did not change, else the new day at the original local time of day. localDay(instant): the calendar date of an instant in the zone (default of the date field; NOT the UTC date). startOn(day, time, now): a corrected start, the day at that local time, not after now. nextWorkoutName(current, plan): a typed name wins, else the day's name, or the plan's when it has no days (ADR 178). trainedToday(workouts, now): true when a COMPLETED workout has today's local date, whatever plan it was (ADR 098). mainWorkouts(workouts, activeDays): what trainedToday gets: without workouts of another plan than the active one; all of them without an active plan (ADR 130).",
   "localDay": [
     {
       "name": "00:30 Polish summer time is the next calendar day locally, but still yesterday in UTC",
@@ -61,6 +61,40 @@
       "now": "2026-07-15T03:20:00Z",
       "day": "2026-07-14",
       "expected": "2026-07-15T03:20:00.000Z"
+    }
+  ],
+  "startOn": [
+    {
+      "name": "an earlier hour of the same day",
+      "timeZone": "Europe/Warsaw",
+      "day": "2026-07-15",
+      "time": "17:45",
+      "now": "2026-07-20T10:00:00Z",
+      "expected": "2026-07-15T15:45:00.000Z"
+    },
+    {
+      "name": "another day and hour, winter time",
+      "timeZone": "Europe/Warsaw",
+      "day": "2026-12-09",
+      "time": "23:50",
+      "now": "2026-12-20T10:00:00Z",
+      "expected": "2026-12-09T22:50:00.000Z"
+    },
+    {
+      "name": "just after midnight stays on the chosen day",
+      "timeZone": "Europe/Warsaw",
+      "day": "2026-07-15",
+      "time": "00:10",
+      "now": "2026-07-20T10:00:00Z",
+      "expected": "2026-07-14T22:10:00.000Z"
+    },
+    {
+      "name": "an hour that is not here yet becomes now",
+      "timeZone": "Europe/Warsaw",
+      "day": "2026-07-15",
+      "time": "23:00",
+      "now": "2026-07-15T12:00:00.000Z",
+      "expected": "2026-07-15T12:00:00.000Z"
     }
   ],
   "movedWorkoutDate": [

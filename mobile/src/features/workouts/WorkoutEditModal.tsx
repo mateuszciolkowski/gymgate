@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { ScaledText as Text } from "@/ui/ScaledText";
 import { fmtDuration } from "@/domain/formatters";
-import { durationBetween, hhmm, initialTimes, movedWorkoutDate } from "@/domain/workoutEdit";
+import { durationBetween, hhmm, initialTimes, movedWorkoutDate, startOn } from "@/domain/workoutEdit";
 import type { Workout } from "@/domain/types";
 import { fonts, tabularNums, useTheme } from "@/theme";
 import { Button, FormField, Modal, showToast, useFormDirty } from "@/ui";
@@ -15,6 +15,7 @@ export interface WorkoutDetailsPatch {
   gymId: string | null;
   workoutDate: string;
   durationSeconds?: number;
+  startedAt?: string;
 }
 
 interface Props {
@@ -56,13 +57,16 @@ export function WorkoutEditModal({ isOpen, workout, onClose, onSave }: Props) {
 
   const save = () => {
     const before = load();
+    // The workout's date carries the hour too: a changed start moves both, or the header would show the old one.
+    const startedAt = completed && form.start !== before.start ? startOn(form.day, form.start) : undefined;
     try {
       onSave({
         workoutName: form.name.trim(),
         ...form.gym,
-        workoutDate: movedWorkoutDate(workout.workoutDate, form.day),
+        workoutDate: startedAt ?? movedWorkoutDate(workout.workoutDate, form.day),
         // Only a time the person changed: another edit must not invent or round the duration.
         ...(completed && (form.start !== before.start || form.end !== before.end) && { durationSeconds: total }),
+        ...(startedAt && { startedAt }),
       });
       onClose();
     } catch {

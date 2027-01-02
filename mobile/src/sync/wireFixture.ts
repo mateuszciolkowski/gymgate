@@ -84,6 +84,7 @@ export const operationSchema = z.discriminatedUnion("type", [
     workoutNotes: z.string().nullable().optional(),
     durationSeconds: z.number().int().nonnegative().optional(),
     outsideGoal: z.boolean().optional(),
+    startedAt: iso.optional(),
   }),
   op("workout.complete", { id, durationSeconds: z.number().int().nonnegative() }),
   op("workout.reopen", { id }),

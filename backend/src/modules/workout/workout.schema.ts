@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { changeAgeMs } from "./changeTime.js";
 
 // Same bounds as the sync push schema (sync.schema.ts): Decimal(6,2) weight and INT4 columns.
 // Without them an out-of-range value reached Postgres and came back as a 500.
@@ -24,6 +25,7 @@ export const itemMachineFields = {
 };
 
 const createWorkoutBody = z.object({
+  changeAgeMs,
   workoutDate: z.string().datetime().optional(),
   workoutName: z.string().optional(),
   gymName: z.string().optional(),
@@ -50,6 +52,7 @@ export const createWorkoutSchema = z.object({
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Nieprawidłowa data");
 
 const updateWorkoutBody = z.object({
+  changeAgeMs,
   workoutDate: z.union([z.string().datetime(), dateOnly]).optional(),
   status: z.enum(["DRAFT", "COMPLETED"]).optional(),
   workoutName: z.string().optional(),
@@ -59,6 +62,8 @@ const updateWorkoutBody = z.object({
   workoutNotes: z.string().optional(),
   durationSeconds: z.number().int().nonnegative().max(INT4_MAX).optional(),
   outsideGoal: z.boolean().optional(),
+  // A corrected start, stored as createdAt.
+  startedAt: z.string().datetime().optional(),
 });
 
 export const updateWorkoutSchema = z.object({
@@ -66,6 +71,7 @@ export const updateWorkoutSchema = z.object({
 });
 
 const addExerciseToWorkoutBody = z.object({
+  changeAgeMs,
   exerciseId: z.string().uuid(),
   orderInWorkout: order.optional(),
   notes: z.string().optional(),
@@ -83,6 +89,7 @@ export const addExerciseToWorkoutSchema = z.object({
 });
 
 const updateWorkoutItemBody = z.object({
+  changeAgeMs,
   orderInWorkout: order.optional(),
   notes: z.string().optional(),
   ...itemMachineFields,
@@ -96,6 +103,7 @@ export const updateWorkoutItemSchema = z.object({
 });
 
 const createWorkoutSetBody = z.object({
+  changeAgeMs,
   weight,
   repetitions: reps,
   durationSeconds: setDuration,
@@ -115,6 +123,7 @@ export const createWorkoutSetSchema = z.object({
 });
 
 const updateWorkoutSetBody = z.object({
+  changeAgeMs,
   weight: weight.optional(),
   repetitions: reps.optional(),
   durationSeconds: setDuration,
@@ -168,6 +177,7 @@ export const skipPlanExerciseSchema = z.object({
   }),
   body: z.object({
     exerciseId: z.string().uuid(),
+    changeAgeMs,
   }),
 });
 

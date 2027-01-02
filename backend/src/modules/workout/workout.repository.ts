@@ -87,6 +87,8 @@ const workoutInclude = {
 export const createWorkoutWithActiveGuard = async (
   userId: string,
   data: Prisma.WorkoutCreateInput,
+  /** Another workout than the running one (begun offline): never merged into it. */
+  isSeparate: (running: { createdAt: Date }) => boolean = () => false,
 ): Promise<{ workout: WorkoutWithItems; reused: boolean }> => {
   return runInTx(async (tx) => {
     // Lock wiersza użytkownika — serializuje równoległe tworzenie treningu.
@@ -107,6 +109,7 @@ export const createWorkoutWithActiveGuard = async (
       select: { activeWorkoutId: true },
     });
 
+    let keepActive = false;
     if (user?.activeWorkoutId) {
       const active = await tx.workout.findUnique({
         where: { id: user.activeWorkoutId },
@@ -114,7 +117,9 @@ export const createWorkoutWithActiveGuard = async (
       });
       // Reużyj tylko jeśli aktywny trening nadal istnieje i jest w trakcie (DRAFT).
       if (active && active.status === "DRAFT") {
-        return { workout: active, reused: true };
+        if (!isSeparate(active)) return { workout: active, reused: true };
+        // As in sync push: the later start is the active one, the other stays a DRAFT.
+        keepActive = data.createdAt !== undefined && active.createdAt.getTime() > new Date(data.createdAt).getTime();
       }
     }
 
@@ -123,10 +128,12 @@ export const createWorkoutWithActiveGuard = async (
       include: workoutInclude,
     });
 
-    await tx.user.update({
-      where: { id: userId },
-      data: { activeWorkoutId: workout.id },
-    });
+    if (!keepActive) {
+      await tx.user.update({
+        where: { id: userId },
+        data: { activeWorkoutId: workout.id },
+      });
+    }
 
     return { workout, reused: false };
   });
@@ -783,6 +790,7 @@ export const findWorkoutWithPlan = (id: string) => {
       userId: true,
       workoutPlanId: true,
       skippedPlanExerciseIds: true,
+      updatedAt: true,
       items: { select: { exerciseId: true } },
       plan: {
         select: {

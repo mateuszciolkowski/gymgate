@@ -168,6 +168,7 @@ const workoutHandlers = {
       ...(op.workoutNotes !== undefined && { workoutNotes: op.workoutNotes }),
       ...(op.durationSeconds !== undefined && { durationSeconds: op.durationSeconds }),
       ...(op.outsideGoal !== undefined && { outsideGoal: op.outsideGoal }),
+      ...(op.startedAt !== undefined && { startedAt: op.startedAt }),
     } as UpdateWorkoutDto;
     await workoutService.updateWorkout(op.id, c.userId, data, wo(c.at));
     return "applied";

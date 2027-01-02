@@ -25,6 +25,13 @@ components:
       bearerFormat: JWT
 
   schemas:
+    ChangeAgeMs:
+      type: integer
+      minimum: 0
+      maximum: 31622400000
+      description: >-
+        Ile milisekund temu zrobiono zmianę, która czekała w kolejce urządzenia (ADR 181). Gdy rekord zmieniono
+        później (ponad 2 minuty różnicy), serwer zostawia nowszą wersję i zwraca ją z kodem 200. Pominięte = zmiana z teraz.
     CoachPlanNotice:
       type: object
       description: Wiadomość dla podopiecznego o zmianie trenera (ADR 074)
@@ -486,7 +493,7 @@ components:
         Płaska operacja `{ opId, type, at, ...pola }`. `at` = czas zmiany na urządzeniu (serwer obcina
         przyszłość do własnego czasu). Typy i pola: `workout.create` (z opcjonalnym `workoutPlanVersion`, ADR 046, i `outsideGoal`, ADR 125: pominięte = wartość z planu)`|update|complete|delete|skipPlanExercise`,
         `item.add|update|delete`, `set.add|update|delete` (z opcjonalnym `durationSeconds`: seria na czas, ADR 128, `warmUp`: rozgrzewka, ADR 154, i `repsInReserve`: zapas powtórzeń, ADR 157), `exercise.create|update|delete`,
-        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal`), `gym.create|update|delete`,
+        `plan.create|update|delete|duplicate|favorite|unfavorite`, `plan.newVersion` (`id`; nowa wersja planu, jak `POST /api/plans/{id}/versions`, ADR 046) (create/update przyjmują opcjonalne `alternatives`, `supersetGroups`, `audience`, ADR 060, oraz pola dni `programId`, `programName`, `dayName`, `dayOrder`, ADR 065, `dayOptional`, ADR 070, i `outsideGoal`, ADR 125; `plan.duplicate` też `programId`, `programName` i `outsideGoal`; `workout.update` też `outsideGoal` i `startedAt`, poprawiony start), `gym.create|update|delete`,
         `gymMachine.create|update|delete` (#304), `item.add|update` z opcjonalnymi `gymMachineId`, `usualRatio` i `supersetGroup` (#341),
         `profile.setDefaultGym`, `profile.setWeeklyGoals`, `profile.setBodyWeight` (ADR 038), `profile.setExerciseTimed` (`id`, `exerciseId`, `timed`, ADR 128), `profile.setHintSettings` (`id`, `hintSettings`, ADR 149), `profile.setTrainingSettings` (`id`, `trainingSettings`, ADR 173), `profile.setActivePlan` (`id`, `planKey` albo null, ADR 067) (szczegóły: `backend/src/modules/sync/API.md`).
       required: [opId, type, at]
@@ -1501,6 +1508,7 @@ paths:
             schema:
               type: object
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 workoutDate: { type: string, format: date-time }
                 workoutName: { type: string }
                 gymName: { type: string }
@@ -1589,6 +1597,7 @@ paths:
             schema:
               type: object
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 workoutDate:
                   description: Pełny znacznik czasu ISO albo sama data `YYYY-MM-DD` (traktowana jako północ UTC).
                   oneOf:
@@ -1601,6 +1610,7 @@ paths:
                 workoutNotes: { type: string }
                 durationSeconds: { type: integer }
                 outsideGoal: { type: boolean, description: "ADR 125, od ADR 130 bez wpływu; pominięte = bez zmian" }
+                startedAt: { type: string, format: date-time, description: "Poprawiony start treningu, zapisywany jako `createdAt`; przyszły staje się bieżącym" }
       responses:
         "200":
           description: Zaktualizowany trening
@@ -1668,6 +1678,7 @@ paths:
               type: object
               required: [exerciseId]
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 exerciseId: { type: string, format: uuid }
       responses:
         "200":
@@ -1708,6 +1719,7 @@ paths:
               type: object
               required: [exerciseId]
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 exerciseId: { type: string, format: uuid }
                 orderInWorkout: { type: integer }
                 notes: { type: string }
@@ -1756,6 +1768,7 @@ paths:
             schema:
               type: object
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 orderInWorkout: { type: integer }
                 notes: { type: string, nullable: true }
                 gymMachineId:
@@ -1803,6 +1816,7 @@ paths:
               type: object
               required: [weight, repetitions]
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 weight: { type: number, minimum: 0 }
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
@@ -1842,6 +1856,7 @@ paths:
             schema:
               type: object
               properties:
+                changeAgeMs: { $ref: "#/components/schemas/ChangeAgeMs" }
                 weight: { type: number, minimum: 0 }
                 repetitions: { type: integer, minimum: 0, description: "0 tylko razem z durationSeconds" }
                 durationSeconds: { type: integer, minimum: 1, maximum: 86400, nullable: true, description: "Seria na czas (ADR 128); repetitions zapisuje się wtedy jako 0" }
